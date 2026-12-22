@@ -1,0 +1,110 @@
+# Guide
+
+## How it is built
+
+```
+foundation   tokens, looks, densities, brand, languages, formats
+core         components any application needs
+modules      production, materials, procurement, scheduling, nesting, quality, maintenance
+templates    nine pages made of the two above
+your app     data, rules, routes, permissions
+```
+
+A layer uses only the layers above it in this list. Nothing in the package calls a server, reads a database or knows an ERP. A component gets data and gives back events; whether an order may be closed or a material counts as short is decided by the application. The few calculations in the modules are arithmetic on what they are given (a share of a sheet, the days between two dates), and each is a named export with tests.
+
+Decisions, and why:
+
+| Decision | Why |
+|---|---|
+| A package, not copied files | A fix reaches every application by a version number. |
+| Plain CSS with variables, not Tailwind classes | Works beside Tailwind 3, Tailwind 4 and none. No build step in your application. |
+| Radix for windows, menus and popovers | Focus, Escape and right-to-left are hard to get right and already right there. Not used where the browser is enough. |
+| TanStack Virtual inside the table | Draws only rows in view. |
+| Lucide signs | One family, drawn in one weight. |
+
+## Principles
+
+1. **One main action on a page.** The rest is plain or quiet.
+2. **Colour never stands alone.** Every state has a sign and a word.
+3. **A figure opens the rows behind it,** and a figure people doubt shows its sum.
+4. **Unknown is a dash, never 0.**
+5. **Say the finding, not the topic,** above a chart.
+6. **Where things open:** details of a row beside the list; a record people share, on its own page; one decision, in a dialog; something small, in a popover. A dialog never opens another.
+7. **Undo before asking.** Ask only where there is no way back.
+8. **The age of the data is always in sight** where the data is not live.
+
+## Looks, themes, densities
+
+```tsx
+<HadiProvider profile="industrial" theme="dark" density="compact">
+```
+
+| `profile` | For | Look |
+|---|---|---|
+| `hadi` | Any business tool | White, open, lines instead of boxes |
+| `industrial` | Planning and other tables full of figures | Soft grey ground, framed blocks |
+| `control` | Screens on a wall | Always dark, strong states. Use with `density="board"` |
+
+`comfortable` is for forms and reading, `compact` for long tables, `board` for reading from across a room. A provider can stand inside a page, so one part of it can be denser than the rest.
+
+A brand is one object:
+
+```tsx
+brand={{ color: "#7a3e9d", colorButtons: true, font: '"My Font"' }}
+```
+
+The colour is used as given where it can be read, and moved toward black or white until it can where it cannot. The state colours do not change: red means the same in every application.
+
+## Tokens
+
+The one source is `src/foundation/tokens.mjs`. It becomes CSS variables (`--hd-…`) and `tokens.json` for other tools. In your own CSS use the variables, never the values:
+
+```css
+.my-block { background: var(--hd-surface); border: 1px solid var(--hd-border); padding: var(--hd-space-4); }
+```
+
+| | |
+|---|---|
+| Grounds | `bg`, `surface`, `quiet` |
+| Lines | `border` (between rows), `edge` (around a control), `rule` (under a heading) |
+| Words | `text`, `soft`, `muted`, `link` |
+| States | `success`, `info`, `warning`, `danger`, `unknown`, each with `-tint` for a ground and `-fill` for a shape |
+| Brand | `brand`, `on-brand`, `brand-tint`, `action`, `on-action` |
+| Charts | `brand`, then `hue-1` to `hue-5` |
+| Space | `space-1` to `space-8`, `gutter` |
+| Size, by density | `control`, `row`, `cell-y`, `fs-note`, `fs-table`, `fs-body`, `fs-heading`, `fs-title`, `fs-figure` |
+
+Your own states map to the five tones in one place in the application: `{ awaiting_qc: "warning" }`.
+
+## Arabic and English
+
+- `locale="ar-EG"` turns the side, the font, the words, the commas, the week (Saturday first) and the arrow keys. `dir` overrides only the side.
+- Digits are Latin by default, as factories print them; `digits="arab"` changes them. Number boxes read both.
+- Dates stay in the Gregorian calendar.
+- Codes and measures keep their own direction inside Arabic words. For your own, use `<bdi>`.
+- In your CSS write `margin-inline-start`, not `margin-left`.
+- Sheet drawings are never mirrored: the sheet on the machine is not.
+- For another language pass `strings`; TypeScript names the ones that are missing.
+
+## Screens
+
+| Width | |
+|---|---|
+| 1024px and more | Menu at the side, or on top |
+| under 1024px | Menu in a drawer |
+| under 900px | A side panel takes the page |
+| under 640px | One column, dialogs from the foot, tables scroll or turn into cards |
+
+On a touch screen controls are at least 44px high; links inside lists and tables are at least 32px.
+
+## Accessibility
+
+Aimed at WCAG 2.2 AA. Checked by `npm run test:look` (axe in every look, language and size), `npm run test:use` (axe with menus, dialogs and panels open) and the contrast tests. **Not** checked: a full pass with a person who uses a screen reader. Tools find only part of what can be wrong.
+
+What stays with you: a real `label` for each field, table and icon button, headings in order, and words for your own states.
+
+## Versions
+
+`0.1.1` fixes, `0.2.0` adds and may change props until 1.0, and says how in the change list. An application changes only when its own `package.json` does.
+
+A module goes from **experimental** to **ready** when an application has used it in real work and its props held.

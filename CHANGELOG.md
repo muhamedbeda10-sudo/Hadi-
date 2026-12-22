@@ -1,0 +1,12 @@
+# Changes
+
+Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
+
+## 0.1.0 (2026-12-22)
+
+First version.
+
+- Foundation: tokens, three looks (hadi, industrial, control), light and dark, three densities, a brand from one colour, Arabic and English.
+- Core: buttons, windows and panels, form fields, figures and states, frame and navigation, data table, charts.
+- Modules: materials, production and procurement are ready. Scheduling, nesting, quality and maintenance are experimental.
+- Nine page templates and three demos.

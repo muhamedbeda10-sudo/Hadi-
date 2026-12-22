@@ -1,0 +1,7 @@
+node_modules
+dist
+gallery-dist
+look
+*.log
+claude-ds
+live

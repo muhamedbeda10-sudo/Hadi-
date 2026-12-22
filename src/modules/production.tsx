@@ -1,0 +1,60 @@
+import type { ReactNode } from "react";
+import { Chart } from "../core/chart";
+import { Notice, Progress, Status } from "../core/show";
+import { DataTable } from "../core/table";
+import { type Tone, useHadi } from "../foundation/provider";
+import { daysBetween, isoDay } from "../foundation/format";
+import { type TableRest, Two, useWords } from "./shared";
+
+export type OrderState = "planned" | "running" | "held" | "done" | "late";
+export interface Stage { name: string; done: number }
+export interface ProductionOrder { id: string; item: string; quantity: number; due: string; state: OrderState; stages: Stage[]; /** Name of the stage that holds it back. */ heldAt?: string; line?: string }
+const TONE: Record<OrderState, Tone> = { planned: "neutral", running: "info", held: "warning", done: "success", late: "danger" };
+const W = { en: { planned: "Planned", running: "Running", held: "Held", done: "Finished", late: "Late", order: "Order", quantity: "Ordered", progress: "Progress", due: "Due", state: "State", line: "Line", noun: "orders" }, ar: { planned: "مخطط", running: "شغال", held: "متوقف", done: "انتهى", late: "متأخر", order: "الأمر", quantity: "المطلوب", progress: "التقدم", due: "التسليم", state: "الحالة", line: "الخط", noun: "أمر" } };
+export function ProductionStatus({ state, words }: { state: OrderState; words?: Partial<(typeof W)["en"]> }) { const w = useWords(W, words); return <Status tone={TONE[state]}>{w[state]}</Status>; }
+
+/** Finished of ordered, over one segment per stage. The stage that holds the order is named. */
+export function StageCell({ quantity, stages, heldAt }: { quantity: number; stages: Stage[]; heldAt?: string }) {
+  const { format, t } = useHadi(), last = stages.at(-1)?.done ?? 0;
+  return <span className="hd-stagecell" data-held={!!heldAt || undefined}><span><b>{format.number(last)}</b>/{format.number(quantity)}{heldAt && <b className="hd-stage-held"> {heldAt}</b>}</span><span className="hd-stages" role="img" aria-label={stages.map((s) => `${s.name} ${format.number(s.done)} ${t.of} ${format.number(quantity)}`).join(t.comma)}>{stages.map((s) => <i key={s.name}><i style={{ inlineSize: `${quantity ? Math.min(100, (s.done / quantity) * 100) : 0}%` }} /></i>)}</span></span>;
+}
+/** Production orders with their stages, the late ones marked in words. */
+export function ProductionOrders({ orders, today = isoDay(new Date()), words, ...rest }: { orders: ProductionOrder[]; today?: string; words?: Partial<(typeof W)["en"]> } & TableRest<ProductionOrder>) {
+  const w = useWords(W, words), { format, t } = useHadi();
+  return <DataTable label={w.noun} noun={w.noun} {...rest} rows={orders} rowKey={(o) => o.id} columns={[
+    { id: "id", header: w.order, value: (o) => o.id, width: 150, pinned: true, cell: (o) => <Two top={o.id} sub={o.item} /> }, { id: "state", header: w.state, value: (o) => w[o.state], width: 115, cell: (o) => <ProductionStatus state={o.state} words={words} /> },
+    { id: "stages", header: w.progress, value: (o) => (o.quantity ? (o.stages.at(-1)?.done ?? 0) / o.quantity : 0), width: 180, filterable: false, cell: (o) => <StageCell quantity={o.quantity} stages={o.stages} heldAt={o.heldAt} /> }, { id: "quantity", header: w.quantity, value: (o) => o.quantity, kind: "number", width: 90 },
+    { id: "due", header: w.due, value: (o) => o.due, kind: "date", width: 135, cell: (o) => { const n = daysBetween(o.due, today); return o.state !== "done" && n > 0 ? <span data-tone="danger">{t.late(n)}</span> : format.date(o.due); } }, { id: "line", header: w.line, value: (o) => o.line, width: 90, hidden: true }]} />;
+}
+
+export type CenterState = "running" | "idle" | "setup" | "down";
+export interface WorkCenter { id: string; name: string; state: CenterState; order?: string; /** Made and planned in this shift. */ made?: number; planned?: number; note?: string }
+const CT: Record<CenterState, Tone> = { running: "success", idle: "neutral", setup: "info", down: "danger" };
+const CW = { en: { running: "Running", idle: "Idle", setup: "Setting up", down: "Down" }, ar: { running: "تعمل", idle: "متوقفة بلا عمل", setup: "تجهيز", down: "معطلة" } };
+/** Every work center with its state, its order and its shift so far. Down ones come first. */
+export function WorkCenters({ centers, onOpen, label }: { centers: WorkCenter[]; onOpen?: (c: WorkCenter) => void; label: string }) {
+  const w = useWords(CW), rank = { down: 0, setup: 1, idle: 2, running: 3 };
+  return <ul className="hd-centers" aria-label={label}>{[...centers].sort((a, b) => rank[a.state] - rank[b.state]).map((c) => <li key={c.id} className="hd-block" data-tone={CT[c.state]}><div className="hd-row">{onOpen ? <button type="button" className="hd-link hd-grow" onClick={() => onOpen(c)}>{c.name}</button> : <b className="hd-grow">{c.name}</b>}<Status tone={CT[c.state]}>{w[c.state]}</Status></div>{c.order && <div className="hd-muted">{c.order}</div>}{c.planned !== undefined && <Progress value={c.made ?? 0} of={c.planned} label={c.name} tone={CT[c.state] === "danger" ? "danger" : "success"} />}{c.note && <div className="hd-note">{c.note}</div>}</li>)}</ul>;
+}
+const PW = { en: { planned: "Planned", actual: "Made" }, ar: { planned: "المخطط", actual: "المنفذ" } };
+/** Planned beside made, by day, shift or line. */
+export function PlannedVsActual({ title, points, unit, onOpen }: { title: string; points: { label: string; planned: number; actual: number | null }[]; unit?: string; onOpen?: (label: string) => void }) { const w = useWords(PW); return <Chart title={title} unit={unit} labels={points.map((p) => p.label)} onOpen={onOpen} series={[{ name: w.planned, values: points.map((p) => p.planned), tone: "neutral" }, { name: w.actual, values: points.map((p) => p.actual) }]} />; }
+
+export interface Shift { id: string; name: string; planned: number; made: number; good: number; stopMinutes: number; people?: number }
+const SW = { en: { shift: "Shift", planned: "Planned", made: "Made", share: "Of plan", good: "Good", stop: "Stopped, min", people: "People", noun: "shifts" }, ar: { shift: "الوردية", planned: "المخطط", made: "المنفذ", share: "من الخطة", good: "السليم", stop: "التوقف بالدقيقة", people: "الأفراد", noun: "وردية" } };
+/** Shifts side by side: plan, made, good and minutes stopped. */
+export function ShiftPerformance({ shifts, target = 0.9, ...rest }: { shifts: Shift[]; /** Share of the plan below which the figure is marked. */ target?: number } & TableRest<Shift>) {
+  const w = useWords(SW), { format } = useHadi();
+  return <DataTable label={w.noun} noun={w.noun} {...rest} rows={shifts} rowKey={(s) => s.id} columns={[{ id: "name", header: w.shift, value: (s) => s.name, width: 150, pinned: true }, { id: "planned", header: w.planned, value: (s) => s.planned, kind: "number", total: "sum" }, { id: "made", header: w.made, value: (s) => s.made, kind: "number", total: "sum" },
+    { id: "share", header: w.share, value: (s) => (s.planned ? s.made / s.planned : null), kind: "number", filterable: false, cell: (s) => { const v = s.planned ? s.made / s.planned : null; return v !== null && v < target ? <span data-tone="warning">{format.percent(v)}</span> : format.percent(v); }, total: (r) => { const p = r.reduce((n, s) => n + s.planned, 0); return format.percent(p ? r.reduce((n, s) => n + s.made, 0) / p : null); } },
+    { id: "good", header: w.good, value: (s) => s.good, kind: "number", total: "sum" }, { id: "stop", header: w.stop, value: (s) => s.stopMinutes, kind: "number", width: 130, total: "sum" }, { id: "people", header: w.people, value: (s) => s.people, kind: "number", hidden: true }]} />;
+}
+export interface Pile { station: string; /** What the units wait for: "to weld". */ label: string; count: number; days?: number }
+/** Where work is piling up: a figure per station and one bar in proportion. The largest pile is marked. */
+export function WipFlow({ piles, done, label, onOpen }: { piles: Pile[]; done?: { label: string; count: number }; label: string; onOpen?: (p: Pile) => void }) {
+  const { format } = useHadi(), most = Math.max(...piles.map((p) => p.count));
+  return <div className="hd-wip" role="group" aria-label={label}><div className="hd-wip-piles">{piles.map((p) => <div key={p.station} style={{ flexGrow: 1 }} data-most={(p.count === most && most > 0) || undefined}>{onOpen ? <button type="button" className="hd-open hd-figure" onClick={() => onOpen(p)}>{format.number(p.count)}</button> : <span className="hd-figure">{format.number(p.count)}</span>}<div>{p.label}</div></div>)}{done && <div><span className="hd-figure" data-tone="success">{format.number(done.count)}</span><div>{done.label}</div></div>}</div><div className="hd-bar" aria-hidden>{piles.filter((p) => p.count > 0).map((p) => <i key={p.station} data-tone={p.count === most ? "warning" : "neutral"} style={{ flexGrow: p.count }} />)}{done && done.count > 0 && <i data-tone="success" style={{ flexGrow: done.count }} />}</div></div>;
+}
+const BW = { en: { holds: (s: string, n: string) => `${s} holds ${n} units` }, ar: { holds: (s: string, n: string) => `${s} يعطل ${n} وحدة` } };
+/** The station that holds the line, why, and what to do about it. */
+export function Bottleneck({ station, waiting, reason, action }: { station: string; waiting: number; reason?: ReactNode; action?: ReactNode }) { const w = useWords(BW), { format } = useHadi(); return <Notice tone="warning" action={action}><b>{w.holds(station, format.number(waiting))}</b>{reason && <>. {reason}</>}</Notice>; }

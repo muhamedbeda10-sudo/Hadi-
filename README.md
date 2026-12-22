@@ -1,0 +1,65 @@
+# Hadi
+
+One design system for any web application: calm by default, dense where work is dense, in English and Arabic.
+
+[اقرأه بالعربية](README.ar.md)
+
+- **Three looks** from the same components: `hadi` for any business tool, `industrial` for planning tables, `control` for wall screens. Light and dark, three densities.
+- **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
+- **Arabic and English** down to the arrow keys. The side follows the language.
+- **Seven industry modules**, each imported on its own, so an application without a factory carries none of them.
+- **Nine page templates.**
+
+React 18.2 or newer. Works in Next.js, Vite, with or without Tailwind, and in Windows applications that show web pages (Tauri, Electron, an installed web app).
+
+## Start
+
+```sh
+npm install hadi-ui
+```
+
+```tsx
+import "hadi-ui/fonts.css";   // carries its fonts, no internet needed
+import "hadi-ui/styles.css";  // with Tailwind 3 use "hadi-ui/styles.unlayered.css"
+import { AppShell, HadiProvider, ToastProvider } from "hadi-ui";
+
+<HadiProvider fullPage profile="hadi" theme="system" locale="ar-EG" brand={{ color: "#0f6f8a" }}>
+  <ToastProvider>
+    <AppShell brand="My app" title="Orders" items={menu}>…</AppShell>
+  </ToastProvider>
+</HadiProvider>
+```
+
+A list that sorts, filters, remembers its columns and draws 5,000 rows:
+
+```tsx
+import { DataTable } from "hadi-ui";
+
+<DataTable label="Orders" noun="orders" name="orders" rows={orders} rowKey={(o) => o.id} onOpen={open}
+  columns={[
+    { id: "id", header: "Order", value: (o) => o.id, pinned: true },
+    { id: "due", header: "Due", value: (o) => o.due, kind: "date" },
+    { id: "qty", header: "Quantity", value: (o) => o.qty, kind: "number", total: "sum" },
+  ]} />
+```
+
+## Read on
+
+| | |
+|---|---|
+| [Guide](docs/guide.md) | How it is built, principles, tokens, looks, languages, screens, accessibility |
+| [Putting it into an application](docs/integration.md) | Next.js, Vite, Tailwind 3 and 4, Windows, moving an existing application over |
+| [Components](docs/components.md), [modules](docs/modules.md), [templates](docs/templates.md) | Every prop, with keys, states and small screens |
+| [Changes](CHANGELOG.md) | |
+
+## Work on it
+
+```sh
+npm install
+npm run gallery        # every component, module and demo, with switches for look and language
+npm test               # behaviour, keyboard, contrast
+npm run gallery:build && npm run test:look && npm run test:use   # in a real browser
+npm run build && npm run docs
+```
+
+MIT. The fonts are under the SIL Open Font License.

@@ -1,0 +1,211 @@
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Columns3, EllipsisVertical, Filter, Save, Trash2 } from "lucide-react";
+import { Fragment, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useMedia, useStored } from "../foundation/hooks";
+import { useHadi } from "../foundation/provider";
+import { Button, IconButton } from "./button";
+import { fold } from "./choose";
+import { Checkbox, SearchInput, TextInput } from "./field";
+import { Popover } from "./overlay";
+import { Empty, Failed, Loading } from "./show";
+
+type Plain = string | number | null | undefined;
+export interface Column<T> {
+  id: string;
+  header: string;
+  /** Plain value: sorting, filtering, copying and export read it. */
+  value: (row: T) => Plain;
+  /** What the cell shows. Default: the value, formatted. */
+  cell?: (row: T) => ReactNode;
+  /** `number` lines up at the end. */
+  kind?: "text" | "number" | "date";
+  width?: number;
+  /** Stays in place while the table scrolls sideways. Give it to the first column. */
+  pinned?: boolean;
+  hidden?: boolean;
+  /** Set to false to switch off what does not make sense for this column. */
+  sortable?: boolean;
+  filterable?: boolean;
+  /** Columns under one heading, such as a month. */
+  group?: string;
+  /** `sum` adds the column up at the foot. Only where the units are the same. */
+  total?: "sum" | ((rows: T[]) => ReactNode);
+}
+export interface Sort { id: string; desc: boolean }
+/** Everything a person changed in a table. Keep it in the address, a saved view or this browser. */
+export interface TableState { sort: Sort[]; filters: Record<string, string[]>; hidden: Record<string, boolean>; order: string[]; widths: Record<string, number>; page: number }
+export const emptyState: TableState = { sort: [], filters: {}, hidden: {}, order: [], widths: {}, page: 1 };
+interface View { name: string; state: TableState }
+
+export interface DataTableProps<T> {
+  /** Spoken name of the table. */
+  label: string;
+  columns: Column<T>[];
+  rows: T[];
+  rowKey: (row: T) => string;
+  /** Noun after the count: orders, materials. */
+  noun?: string;
+  /** Remembers the person's layout and views in this browser under this name. */
+  name?: string;
+  /** Controlled state. With `server`, sort, filter and page are the application's work. */
+  state?: TableState;
+  onState?: (state: TableState) => void;
+  /** Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters. */
+  server?: { total: number; pageSize: number; choices?: Record<string, string[]> };
+  /** Rows a page when the table pages by itself. Default: all, drawn as they scroll. */
+  pageSize?: number;
+  loading?: boolean;
+  /** Newer rows are on their way: the old ones stay. */
+  busy?: boolean;
+  error?: { title: string; body?: ReactNode; onRetry?: () => void };
+  empty?: ReactNode;
+  /** Adds a tick to each row. `bulk` gets the chosen rows. */
+  bulk?: (rows: T[], clear: () => void) => ReactNode;
+  /** Opens a row, such as in the side panel. */
+  onOpen?: (row: T) => void;
+  openKey?: string | null;
+  /** More about a row, under it. */
+  expand?: (row: T) => ReactNode;
+  /** Colours a row's edge. */
+  rowTone?: (row: T) => "danger" | "warning" | undefined;
+  /** At the start of the bar over the table: search and filters. */
+  toolbar?: ReactNode;
+  /** One quiet line at the foot: what the order is, what overlaps. */
+  note?: ReactNode;
+  /** On a phone: `scroll` keeps the table, `cards` turns each row into a card. */
+  phone?: "scroll" | "cards";
+  /** Fills the height of its parent and scrolls inside. */
+  fill?: boolean;
+  onExport?: (rows: T[], columns: Column<T>[]) => void;
+}
+const BLANK = "\u0000", VIRTUAL = 80, MIN = 56;
+const textOf = (v: Plain) => (v === null || v === undefined || v === "" ? BLANK : String(v));
+
+/** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
+export function DataTable<T>(p: DataTableProps<T>) {
+  const { t, format, dir, density } = useHadi();
+  const [kept, keep] = useStored<TableState>(p.name && `table.${p.name}`, emptyState);
+  const state = p.state ?? { ...emptyState, ...kept };
+  const set = (next: Partial<TableState>) => { const s = { ...state, page: 1, ...next }; if (p.onState) p.onState(s); if (!p.state) keep(s); };
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()), [opened, setOpened] = useState<ReadonlySet<string>>(new Set()), [said, say] = useState("");
+  const phone = useMedia("(max-width: 640px)"), id = useId(), scroller = useRef<HTMLDivElement>(null), collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), []);
+
+  const place = (c: Column<T>) => { const i = state.order.indexOf(c.id); return i < 0 ? state.order.length + p.columns.indexOf(c) : i; };
+  const ordered = [...p.columns].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || place(a) - place(b));
+  const shown = ordered.filter((c) => !(state.hidden[c.id] ?? c.hidden));
+  const width = (c: Column<T>) => state.widths[c.id] ?? c.width ?? (c.kind === "number" ? 110 : 160);
+
+  const passed = useMemo(() => {
+    if (p.server) return p.rows;
+    const on = Object.entries(state.filters).filter(([, v]) => v.length).map(([k, v]) => [p.columns.find((c) => c.id === k), new Set(v)] as const);
+    let rows = on.length ? p.rows.filter((r) => on.every(([c, v]) => !c || v.has(textOf(c.value(r))))) : p.rows;
+    if (state.sort.length) {
+      const by = state.sort.map((s) => [p.columns.find((c) => c.id === s.id), s.desc ? -1 : 1] as const);
+      rows = [...rows].sort((a, b) => { for (const [c, f] of by) { if (!c) continue; const x = c.value(a), y = c.value(b), ex = x === null || x === undefined || x === "", ey = y === null || y === undefined || y === ""; if (ex || ey) { if (ex !== ey) return ex ? 1 : -1; continue; } const d = typeof x === "number" && typeof y === "number" ? x - y : collator.compare(String(x), String(y)); if (d) return d * f; } return 0; });
+    }
+    return rows;
+  }, [p.rows, p.columns, p.server, state.filters, state.sort, collator]);
+  const size = p.server?.pageSize ?? p.pageSize, count = p.server?.total ?? passed.length, pages = size ? Math.max(1, Math.ceil(count / size)) : 1, page = Math.min(state.page, pages);
+  const rows = size && !p.server ? passed.slice((page - 1) * size, page * size) : passed;
+
+  const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
+  const virtual = rows.length > VIRTUAL && opened.size === 0 && !!p.fill;
+  const v = useVirtualizer({ count: rows.length, getScrollElement: () => scroller.current, estimateSize: () => rowHeight, overscan: 12, enabled: virtual });
+  const drawn = virtual ? v.getVirtualItems() : [], before = drawn[0]?.start ?? 0, after = virtual ? v.getTotalSize() - (drawn.at(-1)?.end ?? 0) : 0;
+  const visible = virtual ? drawn.map((d) => [rows[d.index]!, d.index] as const) : rows.map((r, i) => [r, i] as const);
+  useEffect(() => { scroller.current?.scrollTo?.({ top: 0 }); }, [page]);
+
+  const picked = p.rows.filter((r) => chosen.has(p.rowKey(r))), here = rows.map(p.rowKey), allHere = here.length > 0 && here.every((k) => chosen.has(k));
+  const toggle = (set0: ReadonlySet<string>, k: string) => { const n = new Set(set0); if (!n.delete(k)) n.add(k); return n; };
+  const sortBy = (c: Column<T>, add: boolean) => { const now = state.sort.find((s) => s.id === c.id), next = !now ? { id: c.id, desc: false } : now.desc ? null : { id: c.id, desc: true }; const rest = add ? state.sort.filter((s) => s.id !== c.id) : []; set({ sort: next ? [...rest, next] : rest }); say(next ? `${c.header}: ${next.desc ? t.sortDown : t.sortUp}` : ""); };
+  const shift = (c: Column<T>, by: number) => { const free = ordered.filter((x) => !x.pinned).map((x) => x.id), i = free.indexOf(c.id), j = i + by; if (i < 0 || j < 0 || j >= free.length) return; [free[i], free[j]] = [free[j]!, free[i]!]; set({ order: [...ordered.filter((x) => x.pinned).map((x) => x.id), ...free], page }); };
+  const resize = (c: Column<T>, w: number) => set({ widths: { ...state.widths, [c.id]: Math.max(MIN, Math.round(w)) }, page });
+  const drag = (c: Column<T>) => (e: PointerEvent<HTMLElement>) => { e.preventDefault(); const from = e.clientX, base = width(c), f = dir === "rtl" ? -1 : 1, el = e.currentTarget; el.setPointerCapture?.(e.pointerId); const move = (ev: globalThis.PointerEvent) => resize(c, base + (ev.clientX - from) * f); const stop = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", stop); }; el.addEventListener("pointermove", move); el.addEventListener("pointerup", stop); };
+  const face = (c: Column<T>, r: T) => c.cell?.(r) ?? (c.kind === "number" ? format.number(c.value(r)) : c.kind === "date" ? format.date(c.value(r) as string) : c.value(r) ?? "—");
+
+  // arrow keys between cells, Enter opens, Ctrl+C copies the cell
+  const key = (e: KeyboardEvent<HTMLTableElement>) => {
+    const cell = (e.target as HTMLElement).closest<HTMLElement>("td,tbody th"); if (!cell || (e.target as HTMLElement).matches("input,select,textarea")) return;
+    const row = cell.parentElement as HTMLTableRowElement, f = dir === "rtl" ? -1 : 1, i = [...row.children].indexOf(cell);
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyC" && !String(getSelection?.() ?? "")) { void navigator.clipboard?.writeText(cell.dataset.copy ?? cell.innerText ?? ""); say(t.copy); return; }
+    const next = e.key === "ArrowRight" ? row.children[i + f] : e.key === "ArrowLeft" ? row.children[i - f] : e.key === "ArrowDown" ? sibling(row, 1)?.children[i] : e.key === "ArrowUp" ? sibling(row, -1)?.children[i] : null;
+    if (next instanceof HTMLElement) { e.preventDefault(); (next.querySelector<HTMLElement>("a,button,input") ?? next).focus(); }
+  };
+  const filtersOn = Object.values(state.filters).some((f) => f.length);
+  const span = shown.length + (p.bulk ? 1 : 0) + (p.expand ? 1 : 0), leads = (p.bulk ? 40 : 0) + (p.expand ? 40 : 0);
+  let edge = leads; const pin = new Map<string, number>(); for (const c of shown) if (c.pinned) { pin.set(c.id, edge); edge += width(c); }
+  const stick = (c: Column<T>) => (pin.has(c.id) && !phone ? { insetInlineStart: pin.get(c.id) } : undefined), grouped = shown.some((c) => c.group), totals = shown.some((c) => c.total);
+  const bar = (p.toolbar || p.name || p.onExport || filtersOn) && (
+    <div className="hd-toolbar">{p.toolbar}{filtersOn && <Button variant="quiet" onClick={() => set({ filters: {} })}>{t.clearFilters}</Button>}
+      <div className="hd-end hd-row"><Views name={p.name} state={state} onPick={(s) => set(s)} />
+        <Popover label={t.columns} align="end" trigger={<Button variant="quiet" icon={<Columns3 />}>{t.columns}</Button>}><div className="hd-columns">{ordered.map((c) => <div key={c.id}><Checkbox label={c.header} checked={shown.includes(c)} disabled={c.pinned || (shown.length === 1 && shown[0] === c)} onChange={() => set({ hidden: { ...state.hidden, [c.id]: shown.includes(c) }, page })} />{!c.pinned && <span className="hd-row"><IconButton tip={false} label={`${t.moveStart}: ${c.header}`} icon={<ArrowUp />} onClick={() => shift(c, -1)} /><IconButton tip={false} label={`${t.moveEnd}: ${c.header}`} icon={<ArrowDown />} onClick={() => shift(c, 1)} /></span>}</div>)}<Button variant="quiet" onClick={() => set({ ...emptyState, filters: state.filters })}>{t.resetTable}</Button></div></Popover>
+        {p.onExport && <Button onClick={() => p.onExport!(passed, shown)}>{t.export}</Button>}</div></div>
+  );
+  if (p.error) return <div className="hd-table-wrap">{bar}<Failed title={p.error.title} onRetry={p.error.onRetry}>{p.error.body}</Failed></div>;
+  if (p.loading) return <div className="hd-table-wrap">{bar}<Loading rows={8} label={`${t.loading}: ${p.label}`} /></div>;
+  const none = rows.length === 0 && (p.empty && !filtersOn ? p.empty : <Empty title={t.noMatch} action={filtersOn ? <Button onClick={() => set({ filters: {} })}>{t.clearFilters}</Button> : undefined} />);
+  const foot = (p.note || count > 0) && <div className="hd-table-foot"><span>{p.note}</span><span className="hd-end">{size ? t.rowsOf((page - 1) * size + (count ? 1 : 0), Math.min(count, page * size), count, p.noun ?? t.rows) : `${format.number(count)}${!p.server && count !== p.rows.length ? ` ${t.of} ${format.number(p.rows.length)}` : ""} ${p.noun ?? t.rows}`}</span>{pages > 1 && <span className="hd-row"><Button disabled={page <= 1} onClick={() => set({ page: page - 1 })}>{t.previous}</Button><Button disabled={page >= pages} onClick={() => set({ page: page + 1 })}>{t.next}</Button></span>}</div>;
+  return (
+    <div className="hd-table-wrap" data-fill={p.fill || undefined}>
+      {bar}
+      {picked.length > 0 && p.bulk && <div className="hd-bulk" role="region" aria-label={t.selected(picked.length)}><strong>{t.selected(picked.length)}</strong>{p.bulk(picked, () => setChosen(new Set()))}<Button variant="quiet" onClick={() => setChosen(new Set())}>{t.clear}</Button></div>}
+      <span className="hd-sr" role="status">{said}</span>
+      {none || (phone && p.phone === "cards" ? (
+        <ul className="hd-cards" aria-label={p.label}>{rows.map((r) => <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}><div className="hd-card-head">{p.bulk && <input type="checkbox" className="hd-box" aria-label={`${t.selectRow}: ${textOf(shown[0]!.value(r))}`} checked={chosen.has(p.rowKey(r))} onChange={() => setChosen(toggle(chosen, p.rowKey(r)))} />}<div className="hd-grow">{face(shown[0]!, r)}</div>{p.onOpen && <Button variant="quiet" onClick={() => p.onOpen!(r)}>{t.details}</Button>}</div><dl>{shown.slice(1).map((c) => <div key={c.id}><dt>{c.group ? `${c.group}${t.comma}${c.header}` : c.header}</dt><dd>{face(c, r)}</dd></div>)}</dl></li>)}</ul>
+      ) : (
+        <div className="hd-scroll" ref={scroller} tabIndex={0} role="region" aria-label={p.label} aria-busy={p.busy || undefined}>
+          <table className="hd-table" style={{ inlineSize: shown.reduce((s, c) => s + width(c), leads) }} onKeyDown={key} aria-rowcount={virtual ? rows.length + 1 : undefined}>
+            <caption className="hd-sr">{p.label}</caption>
+            <colgroup>{p.expand && <col style={{ inlineSize: 40 }} />}{p.bulk && <col style={{ inlineSize: 40 }} />}{shown.map((c) => <col key={c.id} style={{ inlineSize: width(c) }} />)}</colgroup>
+            <thead>
+              {grouped && <tr className="hd-groups">{p.expand && <td />}{p.bulk && <td />}{shown.reduce<{ g: string; n: number; first: Column<T> }[]>((a, c) => { const last = a.at(-1); if (last && last.g === (c.group ?? "") && last.g) last.n++; else a.push({ g: c.group ?? "", n: 1, first: c }); return a; }, []).map((g) => g.g ? <th key={g.first.id} colSpan={g.n} scope="colgroup">{g.g}</th> : <td key={g.first.id} data-pin={pin.has(g.first.id) || undefined} style={stick(g.first)} />)}</tr>}
+              <tr>{p.expand && <th scope="col" className="hd-lead"><span className="hd-sr">{t.details}</span></th>}
+                {p.bulk && <th scope="col" className="hd-lead"><input type="checkbox" className="hd-box" aria-label={t.selectAll} checked={allHere} ref={(el) => { if (el) el.indeterminate = !allHere && here.some((k) => chosen.has(k)); }} onChange={() => { const n = new Set(chosen); for (const k of here) if (allHere) n.delete(k); else n.add(k); setChosen(n); }} /></th>}
+                {shown.map((c) => { const s = state.sort.find((x) => x.id === c.id), on = (state.filters[c.id]?.length ?? 0) > 0; return (
+                  <th key={c.id} scope="col" data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)} aria-sort={s ? (s.desc ? "descending" : "ascending") : c.sortable === false ? undefined : "none"}>
+                    <div className="hd-th">{c.sortable === false ? <span className="hd-clip">{c.header}</span> : <button type="button" className="hd-th-sort" title={c.header} onClick={(e) => sortBy(c, e.shiftKey)}><span className="hd-clip">{c.header}</span>{s && (s.desc ? <ArrowDown aria-hidden /> : <ArrowUp aria-hidden />)}</button>}
+                      <Popover label={`${c.header}`} align="end" className="hd-headmenu" trigger={<button type="button" className="hd-th-menu" data-on={on || undefined} aria-label={`${t.filter}: ${c.header}`}>{on ? <Filter /> : <EllipsisVertical />}</button>}>{(close) => <HeadMenu column={c} rows={p.rows} choices={p.server?.choices?.[c.id]} server={!!p.server} value={state.filters[c.id] ?? []} sorted={s} show={(x) => (x === BLANK ? "—" : c.kind === "number" ? format.number(x) : c.kind === "date" ? format.date(x) : x)} onSort={(desc) => { set({ sort: [{ id: c.id, desc }] }); close(); }} onFilter={(f) => set({ filters: { ...state.filters, [c.id]: f } })} onHide={c.pinned ? undefined : () => { set({ hidden: { ...state.hidden, [c.id]: true }, page }); close(); }} onMove={c.pinned ? undefined : (by) => shift(c, by)} />}</Popover></div>
+                    <span className="hd-grip" role="separator" aria-orientation="vertical" aria-label={`${t.resize} ${c.header}`} aria-valuenow={width(c)} aria-valuemin={MIN} tabIndex={0} onPointerDown={drag(c)} onDoubleClick={() => { const w = { ...state.widths }; delete w[c.id]; set({ widths: w, page }); }} onKeyDown={(e) => { const f = dir === "rtl" ? -1 : 1, d = { ArrowRight: 16 * f, ArrowLeft: -16 * f }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); resize(c, width(c) + d); } }} />
+                  </th>); })}</tr>
+            </thead>
+            <tbody>{before > 0 && <tr aria-hidden><td colSpan={span} style={{ blockSize: before, padding: 0, border: 0 }} /></tr>}
+              {visible.map(([r, i]) => { const k = p.rowKey(r), is = opened.has(k), more = `${id}-${i}`; return <Fragment key={k}>
+                <tr aria-selected={p.bulk ? chosen.has(k) : undefined} data-open={p.openKey === k || undefined} data-tone={p.rowTone?.(r)} aria-rowindex={virtual ? i + 2 : undefined} data-row>
+                  {p.expand && <td className="hd-lead"><IconButton tip={false} label={`${t.details}: ${textOf(shown[0]!.value(r))}`} aria-expanded={is} aria-controls={is ? more : undefined} icon={is ? <ChevronDown /> : dir === "rtl" ? <ChevronLeft /> : <ChevronRight />} onClick={() => setOpened(toggle(opened, k))} /></td>}
+                  {p.bulk && <td className="hd-lead"><input type="checkbox" className="hd-box" aria-label={`${t.selectRow}: ${textOf(shown[0]!.value(r))}`} checked={chosen.has(k)} onChange={() => setChosen(toggle(chosen, k))} /></td>}
+                  {shown.map((c, j) => { const Cell = j === 0 ? "th" : "td", body = face(c, r); return <Cell key={c.id} scope={j === 0 ? "row" : undefined} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)} tabIndex={-1} data-copy={String(c.value(r) ?? "")}>{j === 0 && p.onOpen ? <button type="button" className="hd-open" onClick={() => p.onOpen!(r)}>{body}</button> : body}</Cell>; })}
+                </tr>{is && <tr className="hd-expanded" id={more}><td colSpan={span}>{p.expand!(r)}</td></tr>}</Fragment>; })}
+              {after > 0 && <tr aria-hidden><td colSpan={span} style={{ blockSize: after, padding: 0, border: 0 }} /></tr>}</tbody>
+            {totals && <tfoot><tr>{p.expand && <td />}{p.bulk && <td />}{shown.map((c) => <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)}>{c.total === "sum" ? format.number(passed.reduce((s, r) => s + (Number(c.value(r)) || 0), 0)) : c.total?.(passed)}</td>)}</tr></tfoot>}
+          </table>
+        </div>
+      ))}
+      {foot}
+    </div>
+  );
+}
+const sibling = (row: HTMLTableRowElement, by: 1 | -1) => { let r = (by > 0 ? row.nextElementSibling : row.previousElementSibling) as HTMLElement | null; while (r && !r.hasAttribute("data-row")) r = (by > 0 ? r.nextElementSibling : r.previousElementSibling) as HTMLElement | null; return r; };
+
+function HeadMenu<T>({ column: c, rows, choices, server, value, sorted, show, onSort, onFilter, onHide, onMove }: { column: Column<T>; rows: T[]; choices?: string[]; server: boolean; value: string[]; sorted?: Sort; show: (v: string) => string; onSort: (desc: boolean) => void; onFilter: (value: string[]) => void; onHide?: () => void; onMove?: (by: number) => void }) {
+  const { t, format } = useHadi();
+  const [text, setText] = useState("");
+  const all = useMemo(() => { if (server) return (choices ?? []).map((x) => [x, null] as const); const n = new Map<string, number>(); for (const r of rows) { const v = textOf(c.value(r)); n.set(v, (n.get(v) ?? 0) + 1); } return [...n].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })); }, [rows, c, choices, server]);
+  const found = all.filter(([v]) => fold(show(v)).includes(fold(text))), on = new Set(value);
+  return <div className="hd-headmenu-in">
+    {c.sortable !== false && <div className="hd-headmenu-top"><Button variant="quiet" icon={<ArrowUp />} aria-pressed={!!sorted && !sorted.desc} onClick={() => onSort(false)}>{t.sortUp}</Button><Button variant="quiet" icon={<ArrowDown />} aria-pressed={!!sorted?.desc} onClick={() => onSort(true)}>{t.sortDown}</Button></div>}
+    {c.filterable !== false && all.length > 0 && <div><SearchInput value={text} onChange={setText} label={`${t.search}: ${c.header}`} placeholder={t.search} /><div className="hd-values">{found.slice(0, 200).map(([v, n]) => <label key={v} className="hd-check"><input type="checkbox" checked={on.has(v)} onChange={() => onFilter(on.has(v) ? value.filter((x) => x !== v) : [...value, v])} /><span className="hd-grow hd-clip">{show(v)}</span>{n !== null && <span className="hd-muted">{format.number(n)}</span>}</label>)}{found.length === 0 && <p className="hd-muted">{t.noResults}</p>}</div><div className="hd-row"><Button variant="quiet" onClick={() => onFilter([...new Set([...value, ...found.map(([v]) => v)])])}>{t.all}</Button><Button variant="quiet" disabled={!value.length} onClick={() => onFilter([])}>{t.clear}</Button></div></div>}
+    {(onHide || onMove) && <div>{onMove && <><Button variant="quiet" onClick={() => onMove(-1)}>{t.moveStart}</Button><Button variant="quiet" onClick={() => onMove(1)}>{t.moveEnd}</Button></>}{onHide && <Button variant="quiet" onClick={onHide}>{t.hide}</Button>}</div>}
+  </div>;
+}
+function Views({ name, state, onPick }: { name?: string; state: TableState; onPick: (state: TableState) => void }) {
+  const { t } = useHadi();
+  const [views, setViews] = useStored<View[]>(name && `views.${name}`, []), [text, setText] = useState("");
+  if (!name) return null;
+  const save = () => { const n = text.trim(); if (n) { setViews([...views.filter((v) => v.name !== n), { name: n, state: { ...state, page: 1 } }]); setText(""); } };
+  return <Popover label={t.views} align="end" trigger={<Button variant="quiet" icon={<Save />}>{t.views}</Button>}>{(close) => <div className="hd-views">{views.map((v) => <div key={v.name} className="hd-row"><Button variant="quiet" className="hd-grow" onClick={() => { onPick(v.state); close(); }}>{v.name}</Button><IconButton tip={false} label={`${t.deleteView}: ${v.name}`} icon={<Trash2 />} onClick={() => setViews(views.filter((x) => x !== v))} /></div>)}<div className="hd-row"><TextInput aria-label={t.viewName} placeholder={t.viewName} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} /><Button disabled={!text.trim()} onClick={save}>{t.saveView}</Button></div></div>}</Popover>;
+}
+/** The rows and columns on screen as text a spreadsheet opens. Cells that start like a formula are made safe. */
+export function toCsv<T>(rows: T[], columns: Column<T>[]): string {
+  const q = (v: Plain) => { let s = String(v ?? ""); if (/^[=+@\t\r]/.test(s) || (/^-/.test(s) && Number.isNaN(Number(s)))) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return `\ufeff${[columns.map((c) => q(c.group ? `${c.group} ${c.header}` : c.header)), ...rows.map((r) => columns.map((c) => q(c.value(r))))].map((l) => l.join(",")).join("\r\n")}`;
+}
