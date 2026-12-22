@@ -18,7 +18,7 @@ It is not on npm yet. Install it from this repository, which builds itself, or f
 
 ```sh
 npm install github:OWNER/hadi-ui#v0.2.0
-npm install ./hadi-ui-0.2.0.tgz
+npm install ./hadi-ui-0.3.0.tgz
 ```
 
 ```tsx

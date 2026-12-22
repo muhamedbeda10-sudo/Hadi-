@@ -1,7 +1,7 @@
 /* The modern look: the hadi layout with softer components. Only shape and depth change here; colours stand in the tokens. */
 .hd-root[data-profile="modern"]{--m-low:0 1px 2px #0f1a150f;--m-card:0 1px 2px #0f1a150a,0 1px 1px #0f1a1508;--m-high:0 12px 32px -8px #0f1a1533,0 2px 6px #0f1a1514;letter-spacing:-.003em}
 .hd-root[data-profile="modern"][data-theme="dark"]{--m-low:0 1px 2px #0006;--m-card:none;--m-high:0 16px 40px -8px #000b,0 2px 6px #0006}
-[data-profile="modern"] :is(.hd-btn,.hd-input,.hd-segmented button,.hd-tabs>*,.hd-side-list a,.hd-menu-item,.hd-steps li,.hd-centers>li,.hd-queue button){transition:background var(--hd-time) var(--hd-ease),border-color var(--hd-time) var(--hd-ease),box-shadow var(--hd-time) var(--hd-ease)}
+[data-profile="modern"] :is(.hd-btn,.hd-input,.hd-segmented>*,.hd-tabs>*,.hd-side-list a,.hd-menu-item,.hd-steps li,.hd-centers>li,.hd-queue button){transition:background var(--hd-time) var(--hd-ease),border-color var(--hd-time) var(--hd-ease),box-shadow var(--hd-time) var(--hd-ease)}
 
 /* buttons and fields */
 [data-profile="modern"] .hd-btn:not(.hd-btn-quiet,:disabled){box-shadow:var(--m-low)}
@@ -16,10 +16,10 @@
 
 /* a choice of a few: a soft track with a raised thumb */
 [data-profile="modern"] .hd-segmented{gap:2px;padding:3px;border-color:var(--hd-border);background:var(--hd-quiet)}
-[data-profile="modern"] .hd-segmented button{min-block-size:calc(var(--hd-control) - 8px);border-radius:calc(var(--hd-radius-control) - 3px);background:none;color:var(--hd-soft)}
-[data-profile="modern"] .hd-segmented button:hover{color:var(--hd-text)}
-[data-profile="modern"] .hd-segmented button[aria-checked="true"]{background:var(--hd-surface);color:var(--hd-text);box-shadow:0 0 0 1px var(--hd-edge),var(--m-low)}
-[data-profile="modern"] .hd-segmented button:focus-visible{outline-offset:-2px;outline-color:var(--hd-brand)}
+[data-profile="modern"] .hd-segmented>*{min-block-size:calc(var(--hd-control) - 8px);border-radius:calc(var(--hd-radius-control) - 3px);background:none;color:var(--hd-soft)}
+[data-profile="modern"] .hd-segmented>*:hover{color:var(--hd-text)}
+[data-profile="modern"] .hd-segmented>:is([aria-checked="true"],[aria-pressed="true"],[aria-current]){background:var(--hd-surface);color:var(--hd-text);box-shadow:0 0 0 1px var(--hd-edge),var(--m-low)}
+[data-profile="modern"] .hd-segmented>*:focus-visible{outline-offset:-2px;outline-color:var(--hd-brand)}
 
 /* tabs and menus */
 [data-profile="modern"] .hd-tabs>*{border-radius:var(--hd-radius-control) var(--hd-radius-control) 0 0}[data-profile="modern"] .hd-tabs>:hover{background:var(--hd-quiet)}
@@ -61,5 +61,5 @@
 [data-profile="modern"] .hd-page .hd-table-wrap:not([data-fill]) .hd-table tbody tr:last-child>:is(th,td){border-block-end-color:transparent}
 [data-profile="modern"] .hd-table-foot{border-block-start:1px solid var(--hd-border)}
 [data-profile="modern"] .hd-savebar{border-block-start-color:var(--hd-border);box-shadow:0 -6px 20px -10px #0f1a1526}
-@media(forced-colors:active){[data-profile="modern"] .hd-segmented button[aria-checked="true"]{outline:2px solid Highlight}}
+@media(forced-colors:active){[data-profile="modern"] .hd-segmented>:is([aria-checked="true"],[aria-pressed="true"],[aria-current]){outline:2px solid Highlight}}
 @media(pointer:coarse){[data-profile="modern"] .hd-calendar td button{inline-size:44px;block-size:44px;margin-inline:0}}

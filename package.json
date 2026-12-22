@@ -1,6 +1,6 @@
 {
   "name": "hadi-ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Hadi: one design system for any web application. Four looks, Arabic and English, industry modules.",
   "license": "MIT",
   "type": "module",
@@ -53,6 +53,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./styles.unlayered.css": "./dist/styles.unlayered.css",
+    "./adopt.css": "./dist/adopt.css",
     "./fonts.css": "./dist/fonts.css",
     "./tokens.json": "./dist/tokens.json"
   },
@@ -75,7 +76,7 @@
     "@radix-ui/react-popover": "^1.4.1",
     "@radix-ui/react-tooltip": "^1.5.1",
     "@tanstack/react-virtual": "^3.15.4",
-    "lucide-react": "^1.95.0"
+    "lucide-react": "^1.25.0"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

@@ -18,6 +18,11 @@ copyFileSync(at("src/foundation/tokens.d.mts"), at("dist/types/foundation/tokens
 
 const css = ["src/styles/tokens.css", "src/styles/core.css", "src/modules/modules.css", "src/templates/templates.css", "src/styles/modern.css"].map((f) => readFileSync(at(f), "utf8")).join("\n");
 writeFileSync(at("dist/styles.unlayered.css"), css); writeFileSync(at("dist/styles.css"), `@layer hadi{\n${css}\n}\n`);
+// For an application that has screens of its own: the tokens and the components, and nothing that touches a plain element.
+// The page itself carries class="hd-root"; its dark theme is data-theme="dark" or a class "dark" on that same element. Paper is always light.
+const plain = /^\.hd-root(:lang\(ar\)| \*|\{--hd-font-arabic| :where\(| :focus-visible| kbd|\[dir="rtl"\]\{line-height)|^span\[data-tone\]|^html:has/;
+const adopt = ["src/styles/tokens.css", "src/styles/core.css", "src/styles/modern.css"].map((f) => readFileSync(at(f), "utf8")).join("\n").split("\n").filter((l) => !plain.test(l)).join("\n").split("\n").map((l) => (/^\.hd-root\[data-profile="\w+"\]\[data-theme="dark"\]\{--/.test(l) || /^\.hd-root\[data-theme="dark"\]/.test(l) ? `@media screen{${l}}` : l)).join("\n").replaceAll('[data-theme="dark"]', ':is([data-theme="dark"],.dark)');
+writeFileSync(at("dist/adopt.css"), `.hd-root{--hd-font-arabic:"IBM Plex Sans Arabic";--hd-tail:ui-sans-serif,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}\n${adopt}`);
 writeFileSync(at("dist/tokens.json"), JSON.stringify({ version: pkg.version, shared: SHARED, density: DENSITY, profiles: PROFILES }, null, 2));
 
 // Fonts travel with the package, so a factory without internet still sees them.

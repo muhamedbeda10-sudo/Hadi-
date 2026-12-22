@@ -2,6 +2,12 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.3.0
+
+- `hadi-ui/adopt.css`: the tokens and the components for an application that has screens of its own. It touches no plain element; the page carries `class="hd-root"`, its dark theme may be a class `dark` on the same element, and paper is always light.
+- The switch (`hd-segmented`) also draws links and pressed buttons.
+- `lucide-react` from 1.25 up.
+
 ## 0.2.0 (2026-12-22)
 
 - New look `modern`, and it is the default: soft corners, light shadows, white cards, pills, bars with round ends. Same layout, props and words.
