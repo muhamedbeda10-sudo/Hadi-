@@ -1,7 +1,7 @@
 {
   "name": "hadi-ui",
-  "version": "0.1.1",
-  "description": "Hadi: one design system for any web application. Three looks, Arabic and English, industry modules.",
+  "version": "0.2.0",
+  "description": "Hadi: one design system for any web application. Four looks, Arabic and English, industry modules.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [

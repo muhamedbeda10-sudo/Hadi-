@@ -8,7 +8,7 @@ import { axe, axeSource, base, browser, done, faults, out } from "./browser.mjs"
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")).map(([k, v]) => [k, v ?? true]));
 const pages = ["foundation", "buttons", "form", "show", "navigation", "overlays", "table", "chart", "materials", "production", "scheduling", "nesting", "quality", "maintenance", "procurement", "templates", "demo/planning/today", "demo/planning/materials", "demo/planning/schedule", "demo/quality/overview", "demo/quality/inspection", "demo/quality/report", "demo/business/summary", "demo/business/approvals", "demo/business/settings"].filter((p) => !args.only || String(args.only).split(",").some((o) => p.includes(o)));
 const sizes = { phone: [390, 844], tablet: [820, 1180], laptop: [1366, 768], wide: [1920, 1080] };
-const looks = args.quick ? [["hadi", "light"], ["industrial", "dark"]] : [["hadi", "light"], ["hadi", "dark"], ["industrial", "light"], ["industrial", "dark"], ["control", "dark"]];
+const looks = args.quick ? [["modern", "light"], ["modern", "dark"], ["hadi", "light"], ["industrial", "dark"]] : [["modern", "light"], ["modern", "dark"], ["hadi", "light"], ["hadi", "dark"], ["industrial", "light"], ["industrial", "dark"], ["control", "dark"]];
 const use = args.sizes ? String(args.sizes).split(",") : Object.keys(sizes);
 if (!args.quick) looks.push(["control", "dark", "board"]);
 const langs = args.lang ? [args.lang] : ["en", "ar"];

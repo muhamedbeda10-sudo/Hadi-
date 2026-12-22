@@ -2,6 +2,11 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.2.0 (2026-12-22)
+
+- New look `modern`, and it is the default: soft corners, light shadows, white cards, pills, bars with round ends. Same layout, props and words.
+- The look before it stays as `hadi`: write `profile="hadi"` to keep it.
+
 ## 0.1.1 (2026-12-22)
 
 - The line under a table's last row stays in an application that takes it away from its own tables.

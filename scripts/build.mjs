@@ -16,7 +16,7 @@ await build({ root, configFile: false, logLevel: "warn", plugins: [react()], bui
 execFileSync("npx", ["tsc", "-p", at("tsconfig.build.json")], { stdio: "inherit", cwd: root });
 copyFileSync(at("src/foundation/tokens.d.mts"), at("dist/types/foundation/tokens.d.mts"));
 
-const css = ["src/styles/tokens.css", "src/styles/core.css", "src/modules/modules.css", "src/templates/templates.css"].map((f) => readFileSync(at(f), "utf8")).join("\n");
+const css = ["src/styles/tokens.css", "src/styles/core.css", "src/modules/modules.css", "src/templates/templates.css", "src/styles/modern.css"].map((f) => readFileSync(at(f), "utf8")).join("\n");
 writeFileSync(at("dist/styles.unlayered.css"), css); writeFileSync(at("dist/styles.css"), `@layer hadi{\n${css}\n}\n`);
 writeFileSync(at("dist/tokens.json"), JSON.stringify({ version: pkg.version, shared: SHARED, density: DENSITY, profiles: PROFILES }, null, 2));
 

@@ -9,12 +9,20 @@ const control = { bg: "#0b1015", surface: "#121921", quiet: "#1b2530", text: "#e
 
 export const PROFILES = {
   hadi: {
-    title: "Hadi",
-    use: "Any business tool, SaaS or daily routine: calm, one question a page.",
+    title: "Hadi classic",
+    use: "The same with square corners and lines in place of cards.",
     light: { bg: "#ffffff", surface: "#ffffff", quiet: "#f3f6f3", text: "#13201a", soft: "#3b4a41", muted: "#54635a", border: "#d3dbd5", edge: "#7c8a81", rule: "#13201a", action: "#1a8150", "on-action": "#ffffff", brand: "#1a8150", "on-brand": "#ffffff", "brand-tint": "#e4f2ea", link: "#12633c", scrim: "#13201a80",
       ...tones({ success: ["#0f5a37", "#e4f2ea", "#1a8150"], info: ["#1d5aa8", "#e4eefb", "#4a7fdc"], warning: ["#8a5200", "#ffe9bf", "#bb7710"], danger: ["#b3261e", "#fce9e7", "#c8443a"], unknown: ["#5b3fa8", "#efeafb", "#9181c4"] }) },
     dark: { bg: "#111915", surface: "#111915", quiet: "#1a2420", text: "#edf3ef", soft: "#c7d2cb", muted: "#9dada3", border: "#2c3932", edge: "#75867b", rule: "#edf3ef", action: "#4cbf86", "on-action": "#0b1f15", brand: "#4cbf86", "on-brand": "#0b1f15", "brand-tint": "#17301f", link: "#8addb3", scrim: "#000000a6", ...darkTones },
     shape: { "radius-control": "4px", "radius-block": "0px", "radius-badge": "3px", "radius-dialog": "0px", frame: "0px", gutter: "28px", "font-latin": "\"Archivo Variable\", Archivo", "figure-stretch": "75%" },
+  },
+  modern: {
+    title: "Modern",
+    use: "Any business tool, SaaS or daily routine. Soft components, light shadows, white cards on a pale page.",
+    light: { bg: "#f7f9f8", surface: "#ffffff", quiet: "#f1f5f3", text: "#13201a", soft: "#3b4a41", muted: "#56645c", border: "#e3e9e5", edge: "#7f8d85", rule: "#dfe6e2", action: "#1a8150", "on-action": "#ffffff", brand: "#1a8150", "on-brand": "#ffffff", "brand-tint": "#e5f3eb", link: "#12633c", scrim: "#0f1a1566",
+      ...tones({ success: ["#0f5a37", "#e2f4ea", "#1f9460"], info: ["#1d5aa8", "#e6effc", "#4f84e6"], warning: ["#875000", "#fdf0d3", "#bd7a14"], danger: ["#b3261e", "#fdeceb", "#d64f47"], unknown: ["#5b3fa8", "#f0ebfc", "#9181c4"] }) },
+    dark: { bg: "#0d1411", surface: "#151d19", quiet: "#1e2823", text: "#edf3ef", soft: "#c7d2cb", muted: "#9dada3", border: "#27322d", edge: "#718278", rule: "#2f3b35", action: "#4cbf86", "on-action": "#0b1f15", brand: "#4cbf86", "on-brand": "#0b1f15", "brand-tint": "#173324", link: "#8addb3", scrim: "#000000a6", ...darkTones },
+    shape: { "radius-control": "9px", "radius-block": "14px", "radius-badge": "99px", "radius-dialog": "18px", frame: "1px", gutter: "24px", "font-latin": "\"Archivo Variable\", Archivo", "figure-stretch": "100%" },
   },
   industrial: {
     title: "Industrial",

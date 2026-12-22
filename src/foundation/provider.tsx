@@ -7,14 +7,14 @@ import { STRINGS, type Strings } from "./strings";
 import { PROFILES } from "./tokens.mjs";
 import { useMedia } from "./hooks";
 
-export type Profile = "hadi" | "industrial" | "control";
+export type Profile = "hadi" | "modern" | "industrial" | "control";
 export type Theme = "light" | "dark" | "system";
 export type Density = "comfortable" | "compact" | "board";
 export type Tone = "success" | "info" | "warning" | "danger" | "unknown" | "neutral";
 export type LinkComponent = ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
 
 export interface HadiConfig {
-  /** The look: `hadi` for any business tool, `industrial` for planning tables, `control` for wall screens. */
+  /** The look: `modern` (default) for any business tool, `hadi` the same with square corners and lines, `industrial` for planning tables, `control` for wall screens. */
   profile?: Profile;
   theme?: Theme;
   density?: Density;
@@ -38,7 +38,7 @@ const HadiContext = createContext<Ctx | null>(null);
 const RTL = /^(ar|fa|he|ur)\b/i;
 
 /** Wraps an application, or one part of it. Every look, language and density comes from its props. */
-export function HadiProvider({ profile = "hadi", theme = "system", density = "comfortable", locale = "en", dir, brand, link = Plain, strings, digits = "latn", fullPage = false, children }: HadiConfig & { /** Fills the window with the profile's ground. */ fullPage?: boolean; children: ReactNode }) {
+export function HadiProvider({ profile = "modern", theme = "system", density = "comfortable", locale = "en", dir, brand, link = Plain, strings, digits = "latn", fullPage = false, children }: HadiConfig & { /** Fills the window with the profile's ground. */ fullPage?: boolean; children: ReactNode }) {
   const systemDark = useMedia("(prefers-color-scheme: dark)");
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const shown = profile === "control" ? "dark" : theme === "system" ? (systemDark ? "dark" : "light") : theme;

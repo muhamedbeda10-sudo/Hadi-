@@ -4,7 +4,7 @@ One design system for any web application: calm by default, dense where work is 
 
 [اقرأه بالعربية](README.ar.md)
 
-- **Three looks** from the same components: `hadi` for any business tool, `industrial` for planning tables, `control` for wall screens. Light and dark, three densities.
+- **Four looks** from the same components: `modern` for any business tool, `hadi` the same in square corners and lines, `industrial` for planning tables, `control` for wall screens. Light and dark, three densities.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
 - **Seven industry modules**, each imported on its own, so an application without a factory carries none of them.
@@ -17,8 +17,8 @@ React 18.2 or newer. Works in Next.js, Vite, with or without Tailwind, and in Wi
 It is not on npm yet. Install it from this repository, which builds itself, or from the packed file:
 
 ```sh
-npm install github:OWNER/hadi-ui#v0.1.1
-npm install ./hadi-ui-0.1.1.tgz
+npm install github:OWNER/hadi-ui#v0.2.0
+npm install ./hadi-ui-0.2.0.tgz
 ```
 
 ```tsx
@@ -26,7 +26,7 @@ import "hadi-ui/fonts.css";   // carries its fonts, no internet needed
 import "hadi-ui/styles.css";  // with Tailwind 3 use "hadi-ui/styles.unlayered.css"
 import { AppShell, HadiProvider, ToastProvider } from "hadi-ui";
 
-<HadiProvider fullPage profile="hadi" theme="system" locale="ar-EG" brand={{ color: "#0f6f8a" }}>
+<HadiProvider fullPage profile="modern" theme="system" locale="ar-EG" brand={{ color: "#0f6f8a" }}>
   <ToastProvider>
     <AppShell brand="My app" title="Orders" items={menu}>…</AppShell>
   </ToastProvider>

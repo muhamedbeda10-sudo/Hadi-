@@ -5,7 +5,7 @@ import { axe, axeSource, base, browser, done, faults, out } from "./browser.mjs"
 
 const failed = []; let passed = 0;
 const say = (name, ok, more = "") => { if (ok) passed++; else failed.push(`${name} ${more}`); };
-for (const [lang, profile, theme, width] of [["en", "hadi", "light", 1366], ["ar", "industrial", "dark", 1366], ["ar", "hadi", "light", 390], ["en", "control", "dark", 1366]]) {
+for (const [lang, profile, theme, width] of [["en", "modern", "light", 1366], ["ar", "modern", "dark", 390], ["en", "hadi", "light", 1366], ["ar", "industrial", "dark", 1366], ["ar", "hadi", "light", 390], ["en", "control", "dark", 1366]]) {
   const L = (en, ar) => (lang === "ar" ? ar : en), who = `[${lang} ${profile} ${width}]`, phone = width < 600;
   const context = await browser.newContext({ viewport: { width, height: phone ? 844 : 768 }, hasTouch: phone, isMobile: phone, reducedMotion: "reduce" });
   await context.addInitScript(axeSource);

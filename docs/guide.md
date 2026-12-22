@@ -41,7 +41,8 @@ Decisions, and why:
 
 | `profile` | For | Look |
 |---|---|---|
-| `hadi` | Any business tool | White, open, lines instead of boxes |
+| `modern` (default) | Any business tool | Soft corners, light shadows, white cards on a pale page |
+| `hadi` | The same, classic | White, square corners, lines instead of cards |
 | `industrial` | Planning and other tables full of figures | Soft grey ground, framed blocks |
 | `control` | Screens on a wall | Always dark, strong states. Use with `density="board"` |
 
