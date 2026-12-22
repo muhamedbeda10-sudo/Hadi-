@@ -37,6 +37,8 @@ The two CSS imports in `main.tsx`, then the provider around the application. For
 
 - **Tailwind 3:** `styles.unlayered.css`, because the reset of Tailwind 3 is in no layer and would win.
 
+- **An application with global styles of its own** outside any layer (`main table td { … }`): `styles.unlayered.css` too, imported after them, whatever the Tailwind version. If a script of the application rearranges every table on the page, keep it away from `.hd-table`.
+
 Your utilities work on the components' `className`.
 
 ## Windows

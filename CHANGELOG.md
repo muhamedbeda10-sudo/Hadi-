@@ -2,6 +2,11 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.1.1 (2026-12-22)
+
+- The line under a table's last row stays in an application that takes it away from its own tables.
+- Integration guide: applications with global table styles of their own.
+
 ## 0.1.0 (2026-12-22)
 
 First version.

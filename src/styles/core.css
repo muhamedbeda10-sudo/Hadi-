@@ -145,6 +145,8 @@ span.hd-figure[data-tone]{font-weight:700}.hd-fig{padding-inline:var(--hd-space-
 .hd-table :is(th,td)[data-kind="number"]{text-align:end;white-space:nowrap}.hd-table [data-kind="date"]{white-space:nowrap}
 .hd-table tr>:first-child{padding-inline-start:var(--hd-gutter)}.hd-table tr>:last-child{padding-inline-end:var(--hd-gutter)}[data-profile="hadi"] .hd-page .hd-table tr>:first-child{padding-inline-start:0}[data-profile="hadi"] .hd-page .hd-table tr>:last-child{padding-inline-end:0}.hd-table tr>.hd-lead{padding-inline:8px 0;text-align:center}.hd-table .hd-lead+.hd-lead{padding-inline:0}
 .hd-table thead :is(th,td){position:sticky;inset-block-start:0;z-index:var(--hd-z-sticky);block-size:auto;padding-block:4px;font-size:var(--hd-fs-note);color:var(--hd-muted);border-block-end-color:var(--hd-rule);overflow:visible}.hd-table thead tr.hd-groups>*{position:static;border-block-end:0;padding-block:6px 0;font-weight:700;color:var(--hd-text)}
+/* also inside an application whose own table styles take the last line away */
+.hd-root .hd-table tbody tr:last-child>:is(th,td){border-block-end:1px solid var(--hd-border)}
 .hd-table tbody th{font-weight:600}.hd-table small{display:block;font-size:var(--hd-fs-note);font-weight:400;color:var(--hd-muted)}
 .hd-table [data-pin]{position:sticky;z-index:1}.hd-table thead [data-pin]{z-index:calc(var(--hd-z-sticky) + 1)}
 .hd-table tbody tr:hover>*{background:var(--hd-quiet)}.hd-table tbody tr:is([aria-selected="true"],[data-open])>*{background:var(--hd-brand-tint)}
