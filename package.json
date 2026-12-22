@@ -60,6 +60,7 @@
     "gallery": "vite",
     "gallery:build": "vite build --outDir ../gallery-dist",
     "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:look": "node scripts/look.mjs",
