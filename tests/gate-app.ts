@@ -31,6 +31,8 @@ type Task = {
   rules?: string;
   batch?: number;
   until?: string;
+  test?: string;
+  checked?: string;
   review?: string;
 };
 /** The file of a task, whole unless it says otherwise. */
@@ -42,11 +44,13 @@ export const task = (no: string, more: Task = {}) => {
     rules: "R001",
     batch: 1,
     until: "- A fourth is refused.",
+    test: "- a fourth is refused",
+    checked: "ok: another conversation, 2026-01-02",
     review: "Nothing left.",
     ...more,
   };
   return {
-    [`docs/tasks/${no}-issue.md`]: `# ${no} · Issue\nState: ${t.state}. After: ${t.after}. Feature: ${t.feature}. Rules: ${t.rules}. Batch: ${t.batch}.\n\n## What\nIssue\n\n## Done when\n${t.until}\n\n## Built\nThe page.\n\n## Review\n${t.review}\n`,
+    [`docs/tasks/${no}-issue.md`]: `# ${no} · Issue\nState: ${t.state}. After: ${t.after}. Feature: ${t.feature}. Rules: ${t.rules}. Batch: ${t.batch}.\n\n## What\nIssue\n\n## Done when\n${t.until}\n\n## Test\n${t.test}\n\n## Checked by\n${t.checked}\n\n## Built\nThe page.\n\n## Review\n${t.review}\n`,
   };
 };
 /** An application with its main version on a "GitHub" of its own, and the gates in it. */

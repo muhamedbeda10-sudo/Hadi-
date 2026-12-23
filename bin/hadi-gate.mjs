@@ -362,7 +362,10 @@ const tasks = (docs) => {
 /** Why a task cannot be built and checked as it is written. A repair has a line in the record and no feature. */
 const unfit = (t, features, way) => [
   ...(t.twin ? [`${t.twin} and ${t.file} have one number: give one of them the next free one`] : []),
-  ...(t.part("Done when") ? [] : [`${t.file}: "Done when" is empty`]),
+  ...["Done when", "Test"].filter((name) => !t.part(name)).map((name) => `${t.file}: "${name}" is empty`),
+  ...(/^(?:ok|سليم|تمام)(?![\p{L}\d])/iu.test(t.part("Checked by"))
+    ? []
+    : [`${t.file}: "Checked by" does not say ok: someone who did not write the task reads it before the yes`]),
   ...(planned(way) && features.size && !t.features.length
     ? [`${t.file} names no feature of docs/product.md, such as P001`]
     : []),

@@ -33,6 +33,10 @@ Data, rules, action, screen: what changes in each. A change to the tables change
 Only when something outside calls it: the address, what is sent, what comes back, each refusal, who may.
 ## Done when
 - A fourth open issue is refused, and the person is told why.
+## Test
+- The rule at its edge: the test `three pass, a fourth is refused`. The words the person sees: row 4 of `docs/tests.md`.
+## Checked by
+ok: a conversation that did not write it, date. (Or: must change, and what.)
 ## Questions
 None. (Or: the question, the recommended answer, the answer and its date.)
 ## Built
@@ -41,9 +45,9 @@ What was made, what differs from the plan and why, what was run.
 What was found, what was done about it.
 ```
 
-"Done when" is written so that anyone can see it true or false, the refusals too. Together the tasks of a feature cover every line of its "done when" in `docs/product.md`: check it both ways.
+"Done when" is written so that anyone can see it true or false, the refusals too. "Test" says for each of its lines what shows it: the name of a test, or the row of `docs/tests.md` that someone walks. "Checked by" says who read the task before the yes and did not write it, with "ok" first; empty, "nobody" and "must change" are no check. Together the tasks of a feature cover every line of its "done when" in `docs/product.md`: check it both ways.
 
-**Ask before the first task, not in the middle of the third.** Write the plan of every task in the batch, go through each by `questions.md` of the `hadi` skill (who, how much, not as usual, refused, afterwards), and ask what is open in rounds, each with your recommended answer. The answers go into the tasks, and into `docs/system.md` when they are rules. Then show the list, get one yes for all of it, and save the plans by themselves, before any code. Where the application has `hadi-gate` the plans are committed first and `yes 6` is said to them: it is refused while there are none, or while one has no "Done when" or no feature, or while a feature of the product page is in no task and was not put off.
+**Ask before the first task, not in the middle of the third.** Write the plan of every task in the batch, go through each by `questions.md` of the `hadi` skill (who, how much, not as usual, refused, afterwards), and ask what is open in rounds, each with your recommended answer. The answers go into the tasks, and into `docs/system.md` when they are rules. Then show the list, get one yes for all of it, and save the plans by themselves, before any code. Where the application has `hadi-gate` the plans are committed first and `yes 6` is said to them: it is refused while there are none, or while one has no "Done when", no "Test", no "Checked by" that says ok, or no feature, or while a feature of the product page is in no task and was not put off.
 
 ## 2. The states
 

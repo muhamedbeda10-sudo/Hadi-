@@ -56,6 +56,13 @@ describe.concurrent("what an independent review got past the gates", () => {
     await opened(a);
     a.save(task("T001", { state: "planned", until: "" }));
     expect(await a.run(YES)).toMatchObject({ code: 2, out: expect.stringContaining('"Done when" is empty') });
+    for (const checked of ["", "nobody", "must change: the limit is missing", "okay"]) {
+      a.save(task("T001", { state: "planned", test: "", checked }));
+      const { code, out } = await a.run(YES);
+      expect(code).toBe(2);
+      expect(out).toContain('"Test" is empty');
+      expect(out).toContain('"Checked by" does not say ok');
+    }
   }, 60_000);
   it("D: code first, and every step told afterwards", async () => {
     const a = await begun();
