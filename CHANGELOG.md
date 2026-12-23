@@ -2,6 +2,13 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.5.2 (2026-12-23)
+
+No component changed.
+
+- The files name the repository `muhamedbeda10-sudo/Hadi-` again. 0.5.1 named it without the dash before it was renamed, so its install line and the `hadi-look` skill pointed at an address that did not exist. The address with the dash works now, and goes on working after a rename.
+- The design system for Claude takes its rules from the guide, so they are written in one place.
+
 ## 0.5.1 (2026-12-23)
 
 No component changed.
@@ -9,7 +16,6 @@ No component changed.
 - The skills cannot fall behind the guide: the lists `arrange-screens` shares with it (what comes first, use the space, the ten questions) are written from the guide by `npm run docs`, and `npm run check:rules` fails when a skill is behind or names a component the package does not have.
 - The source is formatted with Prettier: `npm run format`, and `npm run format:check` in the checks. The styles keep their one rule to a line, which the build reads.
 - A version that reaches `main` gets its tag and a release holding the packed file, so an older version can always be fetched. It goes to npm too once the repository has a secret named `NPM_TOKEN`.
-- The repository is `muhamedbeda10-sudo/Hadi`, without the dash. The old address still leads to it.
 
 ## 0.5.0 (2026-12-23)
 

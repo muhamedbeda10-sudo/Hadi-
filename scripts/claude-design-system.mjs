@@ -446,7 +446,7 @@ put(
   "README.md",
   `Hadi Universal is one design system for any web application. It is calm by default and dense where the work is dense. It has one look, in the light and in the dark, and speaks English and Arabic.
 
-The code is the package \`hadi-ui\`, version ${version}. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi, the folder \`packed\`) or from the file \`hadi-ui-${version}.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
+The code is the package \`hadi-ui\`, version ${version}. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi-, the folder \`packed\`) or from the file \`hadi-ui-${version}.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
 
 ## One look
 
