@@ -8,7 +8,7 @@ One design system for any web application: calm by default, dense where work is 
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
 - **A way of working:** ten stations from the seed of an idea to code review, release and the remarks of who uses it, with a short way for small changes. The skill `hadi` holds it.
 - **The assistant, one look for it:** beside the page, with its sources, and nothing changed without a press.
-- **`npx hadi-check`** tells when a change to an application leaves these rules.
+- **`npx --no hadi-check`** tells when a change to an application leaves these rules.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
 - **Seven industry modules**, each imported on its own, so an application without a factory carries none of them.

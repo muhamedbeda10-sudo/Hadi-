@@ -101,8 +101,10 @@ The library draws and asks nothing. `onSend` gives you the words and the files; 
 ## Hadi's rules in your own checks
 
 ```sh
-npx hadi-check --save     # once: accepts what is there now, in .hadi-check.json
-npx hadi-check            # fails when there is more of it than was accepted
+npx --no hadi-check --save     # once: accepts what is there now, in .hadi-check.json
+npx --no hadi-check            # fails when there is more of it than was accepted
 ```
+
+`--no` keeps npx from fetching a package of that name from outside when Hadi is not installed. From a copy of this repository it runs on any folder: `node bin/hadi-check.mjs ../my-app --warn`.
 
 It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. The accepted numbers only go down: run `--save` again after repairs. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.

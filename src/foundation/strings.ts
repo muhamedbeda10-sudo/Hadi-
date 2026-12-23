@@ -168,6 +168,7 @@ const en = {
   savedFirst: (who: string) => `${who} saved it first,`,
   yours: "You",
   saving: "Saving",
+  inLine: (n: number) => `${n} more waiting`,
   waitingToSend: (n: number) =>
     n === 0
       ? "No connection. What you write is kept on this device"
@@ -403,6 +404,7 @@ const ar: Strings = {
   savedFirst: (who) => `سبقك ${who} بالحفظ،`,
   yours: "أنت",
   saving: "جارٍ الحفظ",
+  inLine: (n) => (n === 1 ? "واحد في الانتظار" : n === 2 ? "اثنان في الانتظار" : `${n} في الانتظار`),
   waitingToSend: (n) =>
     n === 0
       ? "لا يوجد اتصال. ما تكتبه محفوظ على هذا الجهاز"

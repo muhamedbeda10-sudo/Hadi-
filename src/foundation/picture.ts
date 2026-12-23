@@ -51,7 +51,12 @@ async function styles(): Promise<string> {
   // The page's own `html` and `body` stand in the picture as boxes of these names.
   return (await Promise.all(out)).join("\n").replace(/(^|[\s,}>])(html|body)(?=[\s,{.:[>])/gm, "$1.hd-shot-$2");
 }
-const hidden = "script,noscript,style,link,meta,title,iframe,video,audio,object,embed";
+// The menu of a small screen too: the way to send a remark stands in it, and it would cover what the remark is about.
+const hidden =
+  ".hd-drawer-menu,.hd-scrim:has(+.hd-drawer-menu),script,noscript,style,link,meta,title,iframe,video,audio,object,embed";
+
+/** A password, also while it is being shown. */
+const secret = (e: HTMLInputElement) => e.type === "password" || /password|one-time-code/.test(e.autocomplete);
 
 /** A picture of the page as the person sees it now, or null when the browser cannot make one. Passwords and whatever stands inside `data-private` are left out. */
 export async function takePicture(): Promise<Blob | null> {
@@ -86,13 +91,22 @@ export async function takePicture(): Promise<Blob | null> {
       const c = copy[i]!;
       if (e.hasAttribute("data-private")) {
         const r = e.getBoundingClientRect();
-        c.replaceChildren();
-        c.style.cssText += `;display:inline-block;inline-size:${r.width}px;block-size:${r.height}px;background:currentColor;opacity:.25`;
+        // A picture or a field shows itself and not its children: an empty box takes its place.
+        const cover = e.matches("img,svg,canvas,video,iframe,object,embed,input,textarea,select")
+          ? (document.createElementNS(XHTML, "span") as HTMLElement)
+          : c;
+        if (cover !== c) {
+          cover.setAttribute("class", c.getAttribute("class") ?? "");
+          cover.style.cssText = c.style.cssText;
+          c.replaceWith(cover);
+        }
+        cover.replaceChildren();
+        cover.style.cssText += `;display:inline-block;inline-size:${r.width}px;block-size:${r.height}px;background:currentColor;opacity:.25`;
         return;
       }
       if (e instanceof HTMLInputElement) {
         if (e.type === "checkbox" || e.type === "radio") c.toggleAttribute("checked", e.checked);
-        else c.setAttribute("value", e.type === "password" ? "•".repeat(Math.min(8, e.value.length)) : e.value);
+        else c.setAttribute("value", secret(e) ? "•".repeat(Math.min(8, e.value.length)) : e.value);
       } else if (e instanceof HTMLTextAreaElement) c.textContent = e.value;
       else if (e instanceof HTMLSelectElement)
         [...(c as HTMLSelectElement).options].forEach((o, j) => o.toggleAttribute("selected", j === e.selectedIndex));

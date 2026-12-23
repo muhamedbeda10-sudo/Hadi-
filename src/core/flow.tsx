@@ -146,7 +146,8 @@ export function ColumnMatch({
           </thead>
           <tbody>
             {fields.map((f) => {
-              const col = value[f.id];
+              // A choice left from an earlier file does not count.
+              const col = columns.includes(value[f.id]!) ? value[f.id] : undefined;
               return (
                 <tr key={f.id} data-tone={f.required && !col ? "danger" : undefined}>
                   <th scope="row">

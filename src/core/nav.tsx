@@ -170,6 +170,7 @@ export function AppShell({
           )}
           <strong className="hd-grow hd-clip">{title}</strong>
           {onSearch && <IconButton label={t.search} icon={<Search />} tip={false} onClick={onSearch} />}
+          {bar && report}
           {notifications}
           {assistant}
           {start && <div className="hd-smallbar-start">{start}</div>}

@@ -73,6 +73,6 @@ Measured problems from past work, so check for them:
 - A print from the dark theme. Paper is always light.
 - Menus and dialogs, open, in both themes.
 
-Run the application with realistic data and look at every page, not one: laptop and phone, light and dark, the top and the foot. Work the filters, sorting, a save, an export and a print. Run the project's own checks and build, and `npx hadi-check` for what leaves Hadi's rules.
+Run the application with realistic data and look at every page, not one: laptop and phone, light and dark, the top and the foot. Work the filters, sorting, a save, an export and a print. Run the project's own checks and build, and `npx --no hadi-check` for what leaves Hadi's rules.
 
 Report in short Egyptian Arabic: what changed, what was tested, what was not tested, and the version to go back to. If the library lacked something, say what, so it is added there and not patched in one application.

@@ -46,7 +46,7 @@ type Block =
   | { kind: "p"; text: string }
   | { kind: "h"; text: string }
   | { kind: "ul"; items: string[] }
-  | { kind: "ol"; items: string[] }
+  | { kind: "ol"; items: string[]; start: number }
   | { kind: "code"; text: string }
   | { kind: "table"; head: string[]; rows: string[][] };
 const cells = (line: string) =>
@@ -77,8 +77,10 @@ export function blocks(text: string): Block[] {
       const mark = /^\s*(?:([-*•])|(\d+)[.)])\s+(.*)$/.exec(line);
       const last = out.at(-1),
         kind = mark ? (mark[1] ? "ul" : "ol") : "p";
-      if (mark && last?.kind === kind && lines[i - 1]?.trim()) (last as { items: string[] }).items.push(mark[3]!);
-      else if (mark) out.push({ kind: kind as "ul", items: [mark[3]!] });
+      // An empty line between two points does not end a list, and one that goes on after other words keeps its number.
+      if (mark && last?.kind === kind) (last as { items: string[] }).items.push(mark[3]!);
+      else if (mark?.[2]) out.push({ kind: "ol", items: [mark[3]!], start: Number(mark[2]) });
+      else if (mark) out.push({ kind: "ul", items: [mark[3]!] });
       else if (last?.kind === "p" && lines[i - 1]?.trim()) last.text += `\n${line}`;
       else out.push({ kind: "p", text: line });
     }
@@ -140,7 +142,7 @@ export function RichText({ text }: { text: string }) {
             <code>{b.text}</code>
           </pre>
         ) : b.kind === "ul" || b.kind === "ol" ? (
-          <b.kind key={i}>
+          <b.kind key={i} start={b.kind === "ol" ? b.start : undefined}>
             {b.items.map((x, j) => (
               <li key={j}>
                 <Line text={x} />
@@ -424,6 +426,7 @@ export function Assistant({
     setText("");
     setFiles([]);
     setAway(false);
+    setPast(false);
   };
   const key = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // While a word is being composed Enter belongs to the keyboard, and on a touch screen it is a new line.

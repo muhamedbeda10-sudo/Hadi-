@@ -273,6 +273,26 @@ const person = async ([lang, theme, width]) => {
         await page.keyboard.up("Control");
         await page.waitForTimeout(80);
         say(`${who} Ctrl and the wheel make it larger`, (await wide()) > was * 1.05, `${was} ${await wide()}`);
+        const place = () =>
+          page.evaluate(() => {
+            const b = document.querySelector(".hd-table").closest(".hd-scroll");
+            return (b.scrollTop + b.clientHeight / 2) / b.scrollHeight;
+          });
+        await page.locator(".hd-table tbody").first().hover();
+        await page.evaluate(() => {
+          document.querySelector(".hd-table").closest(".hd-scroll").scrollTop = 1e7;
+        });
+        await page.waitForTimeout(150);
+        const end = await place();
+        await page.keyboard.down("Control");
+        for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -60);
+        await page.keyboard.up("Control");
+        await page.waitForTimeout(150);
+        say(
+          `${who} near the end of a long list its place is kept`,
+          Math.abs((await place()) - end) < 0.004,
+          `${end} ${await place()}`,
+        );
         await page.reload();
         await page.waitForTimeout(200);
         say(`${who} the size is remembered`, (await wide()) > was * 1.05, `${was} ${await wide()}`);
@@ -307,11 +327,34 @@ const person = async ([lang, theme, width]) => {
   });
   await step(async () => {
     await go("demo/planning/today");
+    // What may not leave the screen, and the text of the picture as it is made.
+    await page.evaluate(() => {
+      const main = document.querySelector("main");
+      main.insertAdjacentHTML(
+        "afterbegin",
+        '<input autocomplete="current-password" value="secret-word"><p data-private>secret-price</p><img data-private alt="" width="20" height="20" src="data:image/svg+xml,secret-face"><input data-private value="secret-name">',
+      );
+      const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+      Object.defineProperty(HTMLImageElement.prototype, "src", {
+        ...src,
+        set(v) {
+          if (v.startsWith("data:image/svg+xml;")) window.shot = decodeURIComponent(v);
+          src.set.call(this, v);
+        },
+      });
+    });
     if (phone) await page.getByRole("button", { name: L("Menu", "القائمة") }).click();
     await page.getByRole("button", { name: L("Something is wrong here", "توجد مشكلة هنا") }).click();
     const shot = page.locator(".hd-report-picture");
     await shot.waitFor({ timeout: 10000 });
     await clean("problem");
+    const made = await page.evaluate(() => window.shot ?? "");
+    say(
+      `${who} nothing private is in the picture`,
+      made.includes("hd-main") && !/secret-/.test(made),
+      made.match(/.{0,40}secret-\w+/)?.[0],
+    );
+    say(`${who} the menu does not cover the page in the picture`, !/<[^>]+hd-drawer-menu/.test(made));
     say(
       `${who} the picture shows the screen`,
       await page.evaluate(async () => {
@@ -375,6 +418,21 @@ const person = async ([lang, theme, width]) => {
     );
     await button(L("part drawing.svg", "رسم القطعة.svg")).click();
     await clean("viewer");
+    await button(L("Turn", "تدوير")).click();
+    say(
+      `${who} a turned picture stays inside its window`,
+      await page.evaluate(() => {
+        const p = document.querySelector(".hd-viewer-image").getBoundingClientRect(),
+          b = document.querySelector(".hd-viewer .hd-scroll").getBoundingClientRect();
+        return (
+          p.height > 20 &&
+          p.top >= b.top - 1 &&
+          p.bottom <= b.bottom + 1 &&
+          p.left >= b.left - 1 &&
+          p.right <= b.right + 1
+        );
+      }),
+    );
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: /^\+2/ }).click();
     await clean("a full day");

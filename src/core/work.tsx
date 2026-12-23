@@ -515,6 +515,7 @@ export function Comments({
             dir="auto"
             rows={2}
             value={text}
+            readOnly={busy}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -607,8 +608,12 @@ export function Viewer({
   const { t, portal, dir, format } = useHadi();
   const i = papers.findIndex((p) => p.id === at),
     now = papers[i],
-    [turn, setTurn] = useState(0);
-  useEffect(() => setTurn(0), [at]);
+    [turn, setTurn] = useState(0),
+    [size, setSize] = useState([1, 1]);
+  useEffect(() => {
+    setTurn(0);
+    setSize([1, 1]);
+  }, [at]);
   if (!now) return null;
   const go = (by: number) => {
     const next = papers[i + by];
@@ -652,7 +657,23 @@ export function Viewer({
           </div>
           {kindOf(now) === "image" ? (
             <Zoomable key={now.id} label={now.name} min={0.25} max={4}>
-              <img className="hd-viewer-image" src={now.url} alt={now.name} style={{ rotate: `${turn}deg` }} />
+              {/* On its side a picture takes another room: its width is the room's height. */}
+              <div
+                className="hd-viewer-turn"
+                data-side={turn % 180 ? true : undefined}
+                style={{ "--w": size[0], "--h": size[1] } as CSSProperties}
+              >
+                <img
+                  className="hd-viewer-image"
+                  src={now.url}
+                  alt={now.name}
+                  style={{ rotate: `${turn}deg` }}
+                  onLoad={(e) => {
+                    const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                    if (w && h) setSize([w, h]);
+                  }}
+                />
+              </div>
             </Zoomable>
           ) : (
             <iframe className="hd-viewer-paper" src={now.url} title={now.name} />

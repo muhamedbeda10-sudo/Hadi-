@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Looks through an application for what leaves Hadi's rules: colours of its own, left and right, browser windows, a second kit.
-//   npx hadi-check            fails when there is more of it than was accepted, and says where
-//   npx hadi-check --warn     the same, without failing
-//   npx hadi-check --all      lists the accepted ones too
-//   npx hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
+//   npx --no hadi-check            fails when there is more of it than was accepted, and says where
+//   npx --no hadi-check --warn     the same, without failing
+//   npx --no hadi-check --all      lists the accepted ones too
+//   npx --no hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
 // A line that has to be so carries its reason: hadi-ok: the colours of the customer's logo
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -97,6 +97,27 @@ const files = (dir, root, skip) =>
     if (e.isDirectory()) return files(p, root, skip);
     return e.isFile() && ANY.test(e.name) && !/\.(test|spec|stories|min|d)\.\w+$/.test(e.name) ? [r] : [];
   });
+/** The line without its comments, and whether a comment goes on after it. A sign inside quotes, such as accept="image/*", opens none. */
+const code = (line, inside) => {
+  let out = "",
+    quote = "";
+  for (let i = 0; i < line.length; i++) {
+    const two = line.slice(i, i + 2);
+    if (inside) {
+      if (two === "*/") ((inside = false), i++);
+    } else if (quote) {
+      out += line[i];
+      if (line[i] === "\\") out += line[++i] ?? "";
+      else if (line[i] === quote) quote = "";
+    } else if (two === "/*") ((inside = true), i++);
+    else {
+      // The mark in "don't" is no quote.
+      if (/["'`]/.test(line[i]) && !(line[i] === "'" && /\w/.test(line[i - 1] ?? ""))) quote = line[i];
+      out += line[i];
+    }
+  }
+  return [out, inside];
+};
 /** All that leaves the rules: `{rule, file, line, text, say}`. */
 export function look(root, skip = []) {
   const found = [];
@@ -104,12 +125,10 @@ export function look(root, skip = []) {
     const lines = readFileSync(join(root, file), "utf8").split("\n");
     let note = false;
     lines.forEach((line, i) => {
-      const inside = note;
-      if (/\/\*/.test(line) && !/\*\/.*$/.test(line.slice(line.lastIndexOf("/*")))) note = true;
-      else if (/\*\//.test(line)) note = false;
-      if (inside || /^\s*(\/\/|\*)/.test(line)) return;
+      let bare;
+      [bare, note] = code(line, note);
+      if (!bare.trim() || /^\s*\/\//.test(bare)) return;
       if (/hadi-ok:\s*\S/.test(line) || /hadi-ok:\s*\S/.test(lines[i - 1] ?? "")) return;
-      const bare = line.replace(/\/\*.*?\*\//g, "");
       for (const r of RULES)
         if (r.in(file) && r.find(bare, file))
           found.push({ rule: r.id, file, line: i + 1, text: line.trim().slice(0, 110), say: r.say });

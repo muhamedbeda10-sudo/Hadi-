@@ -12,12 +12,14 @@ Hadi becomes the whole way of building a system, and has what applications will 
 - The search and the notifications moved from the menu to one thin bar on top. Nothing to do for who passes `onSearch` and `notifications`. `foot` is for the account; the age of the data goes to the new `start`. A sticky thing of your own under the bar starts at `var(--hd-bar-size)`.
 - `DataTable` and `Gantt` can be made larger and smaller. A foot stands under every table for the buttons; `zoom={false}` takes them away. The size is kept under `name`; `Gantt` has a `name` now.
 
+- For people who ask their system for less motion nothing slides or fades any more. Until now every change of size took one frame too long there.
+
 **The way of working**
 
 - A new skill, `hadi`, comes first: ten stations from the seed of an idea to code review, release and remarks, each with a gate and the skill that serves it, a short way for small changes, and one record in the application, `docs/hadi.md`.
 - "Apply Hadi" now means: check the application, ask about the working day, ask which parts, propose in each, show before and after, count the presses, lose no function, build in batches, and end with the list of rules applied and not. Changes to a calculation are proposed by themselves.
 - The guide has "The whole way", "Applying Hadi to an application that exists", "The assistant", "Larger and smaller", 30 more rows in "Which shape for what", and what is left out on purpose.
-- `npx hadi-check` finds what leaves the rules in an application's code, and fails only for what is new.
+- `npx --no hadi-check` finds what leaves the rules in an application's code, and fails only for what is new.
 
 **New components.** They are experimental: no application uses them yet, and their props may still change.
 

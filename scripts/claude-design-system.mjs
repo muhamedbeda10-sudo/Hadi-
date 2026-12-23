@@ -226,6 +226,11 @@ for (const [id, group] of [
   ["overlays", "Windows and panels"],
   ["table", "Data"],
   ["chart", "Data"],
+  ["trend", "Data"],
+  ["assistant", "The assistant"],
+  ["entry", "Entry on the floor and in a row"],
+  ["flow", "Steps, saving and long work"],
+  ["records", "People, papers and boards"],
   ["materials", "Module: materials"],
   ["production", "Module: production"],
   ["procurement", "Module: procurement"],
@@ -339,6 +344,7 @@ for (const [dir, route, q = "", look] of [
   ["ManagementDashboard", "business/summary"],
   ["ApprovalPage", "business/approvals"],
   ["SettingsPage", "business/settings"],
+  ["SignInPage", "planning/signin"],
 ])
   await whole(dir, "Templates", `${q}lang=en#/demo/${route}`, [dir], look);
 await whole(
@@ -427,6 +433,8 @@ const part = (heading) => {
   return found.trim();
 };
 const rules = [
+  "The whole way",
+  "Applying Hadi to an application that exists",
   "From the work to the screens",
   "The story of a page",
   "The head of a page",
@@ -434,6 +442,8 @@ const rules = [
   "What comes first",
   "Every figure explains itself",
   "Which shape for what",
+  "Larger and smaller",
+  "The assistant",
   "Use the space",
   "Actual against plan",
   "Menus",
@@ -445,7 +455,7 @@ const rules = [
   .join("\n\n");
 put(
   "README.md",
-  `Hadi Universal is one design system for any web application. It is calm by default and dense where the work is dense. It has one look, in the light and in the dark, and speaks English and Arabic.
+  `Hadi Universal is one way of building a web application and one look for it. The look is calm by default and dense where the work is dense. It has one look, in the light and in the dark, and speaks English and Arabic.
 
 The code is the package \`hadi-ui\`, version ${version}. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi-, the folder \`packed\`) or from the file \`hadi-ui-${version}.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
 
@@ -480,7 +490,7 @@ Plain sentences in sentence case. A button names its result: "Delete order", not
 
 ## Ready and experimental
 
-Core, templates, materials, production and purchasing are ready. Scheduling, nesting, quality and maintenance are experimental: no application uses them yet and their props may change. Modules draw what they are given; planning, nesting and stock rules belong to the application.
+Core, templates, materials, production and purchasing are ready. Scheduling, nesting, quality and maintenance are experimental: no application uses them yet and their props may change. So are the parts that came with 0.7.0: the assistant, entry on the floor, steps and long work, people and papers, small charts, remarks. Modules draw what they are given; planning, nesting and stock rules belong to the application.
 `,
 );
 const now = new Date().toISOString().slice(0, 19) + "Z";
@@ -503,7 +513,7 @@ put(
         by: "Beda",
         at: now,
         via: "Claude",
-        note: `${version}: one look, figures that explain themselves, the rules of the guide`,
+        note: `${version}: the whole way from idea to release, pages at the side with one thin bar on top, the assistant, larger and smaller`,
       },
     },
     null,

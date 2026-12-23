@@ -506,14 +506,20 @@ export function ImportPage({
 }) {
   const { t, format } = useHadi(),
     [at, setAt] = useState(0);
-  const missing = fields.filter((f) => f.required && !match[f.id]).map((f) => f.label);
+  // A choice left from an earlier file does not count.
+  const found = Object.fromEntries(Object.entries(match).filter(([, column]) => columns.includes(column)));
+  const missing = fields.filter((f) => f.required && !found[f.id]).map((f) => f.label);
+  const go = (next: number) => {
+    if (next > 1 && Object.keys(found).length < Object.keys(match).length) onMatch(found);
+    setAt(next);
+  };
   return (
     <Page>
       <PageHead named title={title} />
       <Wizard
         label={title}
         at={at}
-        onStep={setAt}
+        onStep={go}
         busy={busy}
         finishLabel={finishLabel}
         onFinish={onImport}

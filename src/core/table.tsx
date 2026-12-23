@@ -18,6 +18,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useId,
   useMemo,
   useRef,
@@ -202,7 +203,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     overscan: 12,
     enabled: virtual,
   });
-  useEffect(() => {
+  // Before anything is painted, so the place under the pointer can be found in the new height.
+  useLayoutEffect(() => {
     v.measure();
   }, [z, rowHeight]);
   const drawn = virtual ? v.getVirtualItems() : [],

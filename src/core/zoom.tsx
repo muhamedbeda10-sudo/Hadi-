@@ -56,7 +56,7 @@ export function useZoom({
   const zoom = on ? clampZoom(kept, min, max) : 1;
   const [el, box] = useState<HTMLElement | null>(null);
   // The point that must not move: where it lies in the content at 100%, and where it shows in the box.
-  const hold = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const hold = useRef<{ x: number; y: number; px: number; py: number; to: number } | null>(null);
   const rtl = () => !!el && getComputedStyle(el).direction === "rtl";
   const change = (next: number, at?: { x: number; y: number }) => {
     const to = clampZoom(next, min, max);
@@ -66,19 +66,23 @@ export function useZoom({
       // Buttons keep the start and the top in place; the wheel and the fingers keep what they point at.
       const px = at ? Math.max(fixed, rtl() ? r.right - at.x : at.x - r.left) : fixed,
         py = at ? at.y - r.top : 0;
-      hold.current = { x: (Math.abs(el.scrollLeft) + px - fixed) / zoom, y: (el.scrollTop + py) / zoom, px, py };
+      hold.current = { x: (Math.abs(el.scrollLeft) + px - fixed) / zoom, y: (el.scrollTop + py) / zoom, px, py, to };
     }
     keep(to);
   };
+  // After every render until the next frame, not once: a long list gets its new height only in the render after this one.
   useLayoutEffect(() => {
     const h = hold.current;
-    if (!el || !h) return;
-    hold.current = null;
+    if (!el || !h || Math.abs(h.to - zoom) > 0.001) return;
     el.scrollLeft = Math.max(0, h.x * zoom + fixed - h.px) * (rtl() ? -1 : 1);
     if (axis === "both") el.scrollTop = Math.max(0, h.y * zoom - h.py);
-  }, [zoom]);
+    requestAnimationFrame(() => {
+      if (hold.current === h) hold.current = null;
+    });
+  });
   const now = useRef({ change, zoom });
-  useEffect(() => {
+  // With the paint, not after it: a second turn of the wheel must not work from the size before the last.
+  useLayoutEffect(() => {
     now.current = { change, zoom };
   });
   useEffect(() => {

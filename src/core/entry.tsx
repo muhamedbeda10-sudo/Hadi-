@@ -80,7 +80,14 @@ export function ScanInput({
   const { t } = useHadi(),
     id = useId();
   const [text, setText] = useState(""),
+    [waiting, setWaiting] = useState<string[]>([]),
     box = useRef<HTMLInputElement>(null);
+  // A reader does not wait: what it reads while the last one is being kept stands in line, and none is lost.
+  useEffect(() => {
+    if (busy || !waiting.length) return;
+    setWaiting(waiting.slice(1));
+    onScan(waiting[0]!);
+  }, [busy, waiting]);
   return (
     <div className="hd-scan" data-tone={last?.tone}>
       <label className="hd-label" htmlFor={id}>
@@ -104,9 +111,10 @@ export function ScanInput({
             if (e.key !== "Enter") return;
             e.preventDefault();
             const code = text.trim();
-            if (!code || busy) return;
-            onScan(code);
+            if (!code) return;
             setText("");
+            if (busy || waiting.length) setWaiting([...waiting, code]);
+            else onScan(code);
           }}
         />
         {onCamera && <Button onClick={onCamera}>{t.camera}</Button>}
@@ -124,6 +132,7 @@ export function ScanInput({
             {last.words}
           </Status>
         )}
+        {waiting.length > 0 && <span className="hd-note">{t.inLine(waiting.length)}</span>}
       </div>
     </div>
   );
@@ -309,6 +318,7 @@ export function EditCell({ label, value, children, kind = "text", options, check
     [wrong, setWrong] = useState<string | null>(null),
     id = useId();
   const open = useRef<HTMLButtonElement>(null),
+    box = useRef<HTMLSpanElement>(null),
     done = useRef(false);
   useEffect(() => {
     if (state !== "saved") return;
@@ -338,10 +348,13 @@ export function EditCell({ label, value, children, kind = "text", options, check
     setWrong(null);
     try {
       await onSave(next as string | number | null);
+      // By now the person may be typing in another cell: the focus is taken back only from here.
+      const now = document.activeElement,
+        here = !now || now === document.body || !!box.current?.contains(now);
       done.current = true;
       setText(null);
       setState("saved");
-      if (stay) back();
+      if (stay && here) back();
     } catch (e) {
       setState("");
       setWrong(e instanceof Error && e.message ? e.message : t.notSaved);
@@ -359,6 +372,7 @@ export function EditCell({ label, value, children, kind = "text", options, check
             type="button"
             onClick={() => {
               done.current = false;
+              setWrong(null);
               setText(value === null ? "" : String(value));
             }}
           >
@@ -387,14 +401,15 @@ export function EditCell({ label, value, children, kind = "text", options, check
         void save(text, true);
       } else if (e.key === "Escape") {
         e.preventDefault();
-        leave();
+        // What is on its way cannot be called back: the cell stays open until it is known what became of it.
+        if (state !== "busy") leave();
       }
     },
     // Leaving the cell keeps it, as in a spreadsheet. A wrong value stays open with its reason.
     onBlur: () => void save(text, false),
   };
   return (
-    <span className="hd-editcell" data-open data-kind={kind} aria-busy={state === "busy" || undefined}>
+    <span ref={box} className="hd-editcell" data-open data-kind={kind} aria-busy={state === "busy" || undefined}>
       {options ? (
         <Select {...shared} options={options} onChange={(e) => state !== "busy" && setText(e.target.value)} />
       ) : (

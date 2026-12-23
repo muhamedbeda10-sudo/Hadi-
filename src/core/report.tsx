@@ -38,7 +38,8 @@ export function ReportProblem({
     [url, setUrl] = useState(""),
     [mark, setMark] = useState<{ x: number; y: number } | null>(null),
     [state, setState] = useState<"" | "none" | "busy" | "failed" | "sent">("");
-  const file = useRef<HTMLInputElement>(null);
+  const file = useRef<HTMLInputElement>(null),
+    turn = useRef(0);
   useEffect(() => {
     if (!picture || !URL.createObjectURL) return setUrl("");
     const u = URL.createObjectURL(picture);
@@ -46,6 +47,7 @@ export function ReportProblem({
     return () => URL.revokeObjectURL(u);
   }, [picture]);
   const start = async () => {
+    turn.current++;
     setTaking(true);
     const p = await make().catch(() => null);
     setTaking(false);
@@ -57,6 +59,9 @@ export function ReportProblem({
   };
   const send = async () => {
     if (!words.trim()) return setState("none");
+    // An earlier remark that was closed while it was being sent says nothing about this one.
+    const own = turn.current,
+      became = (s: "sent" | "failed") => own === turn.current && setState(s);
     setState("busy");
     try {
       await onSend({
@@ -67,9 +72,9 @@ export function ReportProblem({
         when: new Date().toISOString(),
         screen: { width: innerWidth, height: innerHeight, theme, language: locale },
       });
-      setState("sent");
+      became("sent");
     } catch {
-      setState("failed");
+      became("failed");
     }
   };
   const close = () => setOpen(false);

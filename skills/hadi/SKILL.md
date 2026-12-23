@@ -119,7 +119,7 @@ Hadi's look, real rows, the longest names, a bad day and not a tidy one. For an 
 - The common tasks from opening to saving, with the keyboard, on the desk and on the phone, counting the presses.
 - The list of functions, one by one.
 - Both themes, both languages if the application has them, empty, failed, one row, too many, two people on one record, no connection.
-- `npx hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx hadi-check --save` once, so only new faults are told.
+- `npx --no hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no hadi-check --save` once, so only new faults are told.
 - After a failure run again only what failed, then the whole once at the end.
 
 ### 8. The review
@@ -139,7 +139,7 @@ Read the change as someone who did not write it. In order: can it lose or overwr
 ## 3. An application that exists
 
 <!-- guide: Applying Hadi to an application that exists -->
-1. **Check first, change nothing.** Run `npx hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen.
+1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen.
 2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
 3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
 4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.
@@ -151,6 +151,8 @@ Read the change as someone who did not write it. In order: can it lose or overwr
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
 11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
 <!-- /guide -->
+
+Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 
 The parts to choose from, the first one always "all of it", and what is asked in each:
 

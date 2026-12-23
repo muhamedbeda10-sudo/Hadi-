@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -79,6 +79,14 @@ describe("the assistant", () => {
     const links = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(links).toEqual(["https://a.test/"]);
   });
+  it("a numbered list keeps its numbers", () => {
+    const { container } = show(<H.RichText text={"1. Stop\n\n2. Call\n- quality\n3. Start again"} />);
+    const lists = [...container.querySelectorAll("ol")];
+    expect(lists.map((l) => [l.start, l.children.length])).toEqual([
+      [1, 2],
+      [3, 1],
+    ]);
+  });
   it("a proposal acts only on a press, and not when it is old", async () => {
     const u = userEvent.setup(),
       apply = vi.fn();
@@ -113,6 +121,46 @@ describe("entry", () => {
     expect(box).toHaveValue("");
     await u.type(box, "{Enter}");
     expect(scan).toHaveBeenCalledOnce();
+  });
+  it("what is read while the last code is being kept stands in line, and none is lost", async () => {
+    const u = userEvent.setup(),
+      scan = vi.fn();
+    const at = (busy: boolean) => (
+      <H.HadiProvider theme="light">
+        <H.ScanInput label="Label" onScan={scan} busy={busy} />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(at(true));
+    await u.type(screen.getByRole("textbox"), "A-101{Enter}A-102{Enter}");
+    expect(scan).not.toHaveBeenCalled();
+    expect(screen.getByText("2 more waiting")).toBeInTheDocument();
+    rerender(at(false));
+    expect(scan.mock.calls).toEqual([["A-101"], ["A-102"]]);
+  });
+  it("a cell that was kept does not take the focus from the next one", async () => {
+    const u = userEvent.setup();
+    let kept = () => {};
+    const second = vi.fn();
+    show(
+      <>
+        <H.EditCell label="First" value={5} kind="number" onSave={() => new Promise<void>((ok) => (kept = ok))} />
+        <H.EditCell label="Second" value={6} kind="number" onSave={second} />
+      </>,
+    );
+    await u.click(screen.getByRole("button", { name: /First/ }));
+    await u.clear(screen.getByRole("textbox"));
+    await u.keyboard("75{Enter}{Escape}");
+    expect(screen.getByRole("textbox", { name: "First" })).toHaveValue("75");
+    await u.click(screen.getByRole("button", { name: /Second/ }));
+    const next = screen.getByRole("textbox", { name: "Second" });
+    await u.clear(next);
+    await u.type(next, "1");
+    await act(async () => {
+      kept();
+      await new Promise((ok) => setTimeout(ok, 40));
+    });
+    expect(next).toHaveFocus();
+    expect(second).not.toHaveBeenCalled();
   });
   it("a cell keeps what was typed when it could not be kept", async () => {
     const u = userEvent.setup(),
@@ -193,6 +241,18 @@ describe("steps and saving", () => {
     await u.click(screen.getByRole("button", { name: /Next/ }));
     expect(screen.getByText("Choose a file first")).toBeInTheDocument();
     expect(go).not.toHaveBeenCalled();
+  });
+  it("a column chosen from an earlier file does not count", () => {
+    show(
+      <H.ColumnMatch
+        label="Columns"
+        fields={[{ id: "code", label: "Code", required: true }]}
+        columns={["Number"]}
+        value={{ code: "Item" }}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("row", { name: /Code/ })).toHaveAttribute("data-tone", "danger");
   });
   it("two people's changes: nothing is kept before each field is chosen", async () => {
     const u = userEvent.setup(),
@@ -331,6 +391,15 @@ describe("hadi-check", () => {
       "side src/a.css:2",
       "table src/a.tsx:1",
       "window src/a.tsx:2",
+    ]);
+  });
+  it("a sign of a comment inside quotes hides nothing, and what follows a comment is read", () => {
+    const root = app({
+      "src/a.tsx": '<input accept="image/*" />\n<table />\n/* one\n<table />\ntwo */ <select />\n{/* <table /> */}\n',
+    });
+    expect(look(root).map((f: { rule: string; line: number }) => `${f.rule}:${f.line}`)).toEqual([
+      "table:2",
+      "field:5",
     ]);
   });
   it("leaves alone what is right, and a line that says why", () => {
