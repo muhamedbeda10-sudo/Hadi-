@@ -19,6 +19,8 @@ The problem: . Who has it: . Solved looks like (a figure): .
 | Question | Recommended | Waits for |
 ```
 
+**What a plan, a picture or an answer promises the person is a line here too,** with its "done when": what stands only in a conversation is not built and not checked.
+
 A feature that needs more than a line gets its own page, `docs/product/P004-issue.md`, and the table points to it.
 
 `docs/hadi.md` in the application. Roles, not people's names.
