@@ -41,7 +41,7 @@ What was found, what was done about it.
 
 "Done when" is written so that anyone can see it true or false, the refusals too.
 
-Save the plans of the batch by themselves, before any code. At station 6 show the person the list once, with the questions of all its tasks together.
+**Ask before the first task, not in the middle of the third.** Write the plan of every task in the batch, go through each by "The questions" of the `hadi` skill (who, how much, not as usual, refused, afterwards), and ask what is open in rounds, each with your recommended answer. The answers go into the tasks, and into `docs/system.md` when they are rules. Then show the list, get one yes for all of it, and save the plans by themselves, before any code.
 
 ## 2. The states
 
@@ -67,7 +67,7 @@ Where each merge goes straight to the people who use it, a task that is not usef
 
 ## 4. The line runs by itself
 
-After the list is agreed, go from one task to the next without asking. A question that only one task needs does not stop the others: mark it waiting and take the next ready one.
+After the list is agreed, go from one task to the next without asking. When the work meets something the answers do not cover, and it touches what people see, a rule or the data, write it as a question on that task with your recommendation, mark the task waiting, tell the person, and take the next ready one. A small thing that can be undone is yours, marked "assumed" under "Built".
 
 Stop and ask only when:
 

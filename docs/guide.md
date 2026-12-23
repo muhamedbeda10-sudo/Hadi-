@@ -37,6 +37,8 @@ Hadi is a way of building a system, not only a look. Each station has something 
 9. **The release:** and a look at the main tasks in the real place.
 10. **The remarks:** of the people who use it, which start the next round. Each fault leaves behind something that would have caught it.
 
+Before anything is built every detail is asked about, small ones too: who may, how much, what is refused and with which words, what happens afterwards. The questions come in rounds, each with a recommended answer, and what was answered is written and never asked again. Building starts when none is open, and then goes on without stopping.
+
 Stations 3 and 4 decide whether the application is good. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
 
 ## Applying Hadi to an application that exists

@@ -11,8 +11,9 @@ It writes one file in the application, `docs/system.md`. In an application that 
 
 ## How a decision is taken
 
-- **Nothing is assumed in silence.** What you filled in yourself is marked "assumed". A rule, a calculation, a permission or a cost that is only assumed is not built on: ask, with your recommended answer. A small technical choice that can be undone is yours: take it, write it, go on.
-- **Ask together, once.** Bring the open questions of the whole plan in one round, each with a recommendation. Give more than one way only where it changes speed, safety, cost or upkeep.
+- **Nothing is assumed in silence.** What you filled in yourself is marked "assumed". A rule, a calculation, a permission or a cost that is only assumed is not built on: ask, with your recommended answer.
+- **Ask about every detail,** by "The questions" of the `hadi` skill: in rounds, the ones that change most first, each with a recommendation, why, and what another answer would change. Technical ones too, in plain words: the version, where it runs, what the checks cover, what happens to a message that was not answered. Show more than one way where it changes speed, safety, cost or upkeep. The plan is finished when part 8 of the file has no open line.
+- **Look for gaps between the answers.** Two rules that disagree, a part that does another's work, a case no rule covers: bring each as a question, not as a silent repair.
 - **Agreed is not proposed.** Each rule and decision has a state: assumed, agreed, or replaced by another number. Only the person makes a rule agreed.
 - **The file lives.** When work changes a rule or a decision, the same change brings the file up to date, with the date. A replaced line stays and names what replaced it.
 

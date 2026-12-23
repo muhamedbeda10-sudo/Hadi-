@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.8.1 (2026-12-23)
+
+No component changed. Every detail is asked about before building.
+
+- `hadi` has "The questions": what to ask about each thing, action and figure (who, how much, when, not as usual, refused, afterwards, who hears, the words, where it ends), in rounds, each with a recommended answer and what another answer would change. A station closes when no question is open. What was answered is never asked again.
+- `hadi` has "The way of thinking": from the work to the code, the worst day first, one real case walked through, ways before a repair, seen working.
+- `plan-system` asks about the technical details too, in plain words, and brings gaps between the answers as questions. `build-line` asks the questions of all tasks before the first one, and then runs without stopping.
+
 ## 0.8.0 (2026-12-23)
 
 No component changed. The way of working gets the part it lacked: what stands between pages that were agreed and code that runs.

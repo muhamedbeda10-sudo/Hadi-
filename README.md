@@ -21,7 +21,7 @@ React 18.2 or newer. Works in Next.js, Vite, with or without Tailwind, and in Wi
 It is not on npm yet. Take the packed file from [`packed/`](packed) (older versions are under Releases), or install from this repository, which builds itself:
 
 ```sh
-npm install ./hadi-ui-0.8.0.tgz                      # from the folder packed/
+npm install ./hadi-ui-0.8.1.tgz                      # from the folder packed/
 npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 

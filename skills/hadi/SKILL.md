@@ -9,13 +9,25 @@ Hadi is a way of working, and the look is one station of it. A system goes throu
 
 The heart of it is stations 3 and 4: what the application must work out, the flow of the work, the story each page tells, and what matters most on it. They come from the logic of this application, never from a look. An application that got new colours and kept a confused flow has not had Hadi applied.
 
+## The way of thinking
+
+The stations are the order. This is how to think inside each one.
+
+1. **From the work to the code, never back.** What is it for and who has the pain; how the work goes; what the system must hold for that; the technical choices; the code last. When a later step has no answer in the one before it, go back and get it.
+2. **A guess is a debt.** One sentence and an empty folder make a program full of choices nobody took. What is not known is asked, and the answer is written where the next conversation will find it.
+3. **Think of the worst day first.** Pressed twice, two at once, no answer, half done. Design those, then the day when all goes well.
+4. **Walk one real case through** from the first hand to the last: what moves, what is written, where it can stop. A rule that was not walked with real numbers is not understood yet.
+5. **Ways before a repair.** Show the ways there are, what each costs, and the one you would take. The person decides, and can only decide what was explained in plain words.
+6. **Look at the thing itself.** The screen, the message, the row, the paper. Working means it was seen working, not that the tests passed.
+7. **Leave the line better.** What went wrong once becomes a rule, a check or a test.
+
 ## Rules at every station
 
 - **Understand, then propose.** At each station bring your own proposals for this application, the best one first, each with its reason and what it saves. "What do you want?" alone is not a question to ask. Where nothing should change, say so and why.
-- **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first. Ask only what these cannot tell. Put each question with a recommended answer, so that "yes" is enough, and the questions of a station together.
+- **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first, so that no question is about something they tell. Then ask about every detail that is left, small ones too: see "The questions" below.
 - **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too. It points to the three files that hold the rest: `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work and where it stands). A thing is written in one of them only, and work that changes it changes the file.
 - **What you assumed is marked "assumed".** A rule, a calculation, a permission or a cost that is only assumed is never built on.
-- **Between gates go on without stopping.** Small choices that can be undone are yours: make them and say so at the end.
+- **Ask before building, not during it.** Once the questions of the plan are closed, go on without stopping. A small choice met on the way that no answer covers, and that can be undone, is yours: make it, mark it "assumed", and say so at the end.
 - **Never in silence:** a change to a calculation or a rule, to permissions, to data that exists, to the addresses people use, or the loss of a function. Never at all without a clear yes: deleting data, a step with no way back, a new cost.
 - **Say only what was seen.** What was not run is written as not run.
 
@@ -44,7 +56,37 @@ When a short change turns out to touch a calculation, a permission, data that ex
 | 9 | The release | A reviewed batch | In use, with a version to go back to | The main tasks work in the real place |
 | 10 | The remarks | People using it | The next list, and what goes back to Hadi | Each remark has an answer |
 
-Stations 6 to 9 go round once for each batch. At a gate in bold show one page of findings and one question; do what does not depend on the answer while you wait.
+Stations 6 to 9 go round once for each batch. At a gate in bold the questions of the station are closed first; then show one page of findings and ask for the yes. Do what does not depend on an answer while you wait.
+
+### The questions
+
+Stations 1 to 4, and the plan at the start of station 6, ask about every detail that someone who uses, pays for or keeps the system would notice. Details are where a system goes wrong, and the person knows things about them that no file holds.
+
+**What to ask about.** Take each thing, each action and each figure, and go down the list:
+
+| | For example |
+|---|---|
+| Who | Who does it, who may not, and the odd case: may the storekeeper issue to himself? |
+| How much | The least, the most, the unit, how it is rounded, who may change the limit |
+| When | From when to when, what is late, what a day is when a shift passes midnight |
+| Not as usual | Nothing, zero, missing, part of it, a return, twice, more than was asked |
+| Refused | What stops it, what the person is told, who may allow it anyway |
+| Afterwards | Can it be changed or taken back, by whom, until when, what is kept |
+| Who hears | Who is told, how, and what they do then |
+| The words | The name the floor uses, and the one that is not to be used |
+| Where it ends | What this does not do, and what stays on paper |
+| Seen before | Something like it exists: the same here, or different, and why |
+
+**How to ask.**
+
+- In rounds of five to ten, the ones that change most first. The answers of a round open the next one. A choice between ways is given as two to four ways.
+- Each question is one plain sentence with a case from this work, the answer you recommend, why, and what would change with another answer. A technical one is asked by what it changes for the person: speed, cost, safety, upkeep.
+- "Yes to all" is an answer. Say back what it settled, the rules, permissions and costs first.
+- "I do not know" is one too: say how to find out, or go on with your recommendation marked "assumed". "Later" leaves it open, and only what needs it waits.
+- Write each answer at once where it belongs. What is written is never asked again, unless something changed; then say what.
+- Bring at least one question the person did not think of.
+
+**When it ends.** No question is open, or each open one says what waits for it. Then say in a few lines what was understood, and get the yes. Names inside the code and other things nobody would notice are not asked about.
 
 ### Which skill, where and how
 
@@ -210,7 +252,7 @@ Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Test
 
 ## 5. The short way
 
-1. Say in one line what you understood, and read `docs/hadi.md` for anything decided about it.
+1. Say in one line what you understood, and read `docs/hadi.md` for anything decided about it. If details of it are open (who, how much, refused, afterwards), ask them together, with your answers, before starting.
 2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history. A fault goes by the part "A fault" of `build-line`: find the cause before touching anything.
 3. If you see something better beside it, propose it in one line. Do not build it.
 4. Run the checks of what was touched, then read the change once by the list of station 8.
