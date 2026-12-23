@@ -885,12 +885,12 @@ Bars, stacked bars or lines with an axis, a value on hover and by keyboard, and 
 
 ### Against
 
-Actual against plan, one line for each thing: a solid bar in an empty outline, and the difference in words. Every plan is drawn to the same length, so different units can stand together. E
+Actual against plan, one line for each thing: a solid bar in an empty outline, and the difference in words. Every plan is drawn to the same length, so different units can stand together. Draws what it is given, in the order given. The title says the finding.
 
-- **Interaction:** a
-- **States:** c
-- **Small screens:** h
-- **Accessibility:**  
+- **Interaction:** A name with `href` or `onOpen` opens the rows behind it.
+- **States:** Not known is a dash with no bar; no plan says so; a bar past twice its plan is cut and marked.
+- **Small screens:** On a wide block a line each: name, bar, figures. On a narrow one the bar goes under the words.
+- **Accessibility:** The figures are words; the bar is hidden from a screen reader.
 
 | Prop | Type | | |
 |---|---|---|---|

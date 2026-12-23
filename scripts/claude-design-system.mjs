@@ -203,5 +203,5 @@ Plain sentences in sentence case. A button names its result: "Delete order", not
 Core, templates, materials, production and purchasing are ready. Scheduling, nesting, quality and maintenance are experimental: no application uses them yet and their props may change. Modules draw what they are given; planning, nesting and stock rules belong to the application.
 `);
 const now = new Date().toISOString().slice(0, 19) + "Z";
-put("design-system.json", JSON.stringify({ v: 3, layout: "files", createdOnFiles: { v: 1, at: now }, title: "Hadi Universal", namespace: "Hadi", libraries: [], sections: {}, groups: [], assetGroups: {}, blobs: {}, docs: { sections: [] }, lastChange: { by: "Beda", at: now, via: "Claude", note: "Modern look as the default; four looks, seven modules, nine templates" } }, null, 1));
+put("design-system.json", JSON.stringify({ v: 3, layout: "files", createdOnFiles: { v: 1, at: now }, title: "Hadi Universal", namespace: "Hadi", libraries: [], sections: {}, groups: [], assetGroups: {}, blobs: {}, docs: { sections: [] }, lastChange: { by: "Beda", at: now, via: "Claude", note: "0.4.0: actual against plan, and the review list" } }, null, 1));
 console.log(`${readdirSync(`${out}components`).length - 1} cards`);
