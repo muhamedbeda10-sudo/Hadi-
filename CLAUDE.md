@@ -1,6 +1,6 @@
 # Hadi, for Claude
 
-This repository is the source of the design system Hadi: the library `hadi-ui`, its guide, and four skills. The owner opens it in two ways.
+This repository is the source of the design system Hadi: the library `hadi-ui`, its guide, and six skills. The owner opens it in two ways.
 
 ## "Use Hadi in my application"
 
@@ -10,6 +10,8 @@ Read the skill that fits and follow it. They are ordinary files, so they work wh
 |---|---|
 | "طبق هادي", a new application from its idea, or work on one that exists: the whole way, with its stations and gates | `skills/hadi/SKILL.md`, first |
 | The station of the flow, for a new application, module, feature or page: تطبيق جديد, صمم التطبيق, خطط الشاشات, ميزة جديدة. Also an application that has no `docs/design.md` | `skills/plan-app/SKILL.md` |
+| What stands behind the screens: rules, technical decisions, data, a link to another system, stock or money: صمم السيستم, الداتابيز, ربط بنظام تاني | `skills/plan-system/SKILL.md` |
+| Building an agreed plan task by task, carrying on earlier work, or finding the cause of a fault: ابدأ التنفيذ, قسم الشغل, كمل لوحدك, اعرف سبب العطل | `skills/build-line/SKILL.md` |
 | The look alone: same look, modern look, a new screen | `skills/hadi-look/SKILL.md` |
 | The order: رتب الشاشات, الفلو, زحمة, hard to read, empty space, a slow form, a review | `skills/arrange-screens/SKILL.md` |
 | Reports, figures against a target | "Actual against plan" in `docs/guide.md`, then both skills where they touch the page |

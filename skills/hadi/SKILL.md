@@ -13,7 +13,8 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 
 - **Understand, then propose.** At each station bring your own proposals for this application, the best one first, each with its reason and what it saves. "What do you want?" alone is not a question to ask. Where nothing should change, say so and why.
 - **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first. Ask only what these cannot tell. Put each question with a recommended answer, so that "yes" is enough, and the questions of a station together.
-- **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too.
+- **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too. It points to the three files that hold the rest: `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work and where it stands). A thing is written in one of them only, and work that changes it changes the file.
+- **What you assumed is marked "assumed".** A rule, a calculation, a permission or a cost that is only assumed is never built on.
 - **Between gates go on without stopping.** Small choices that can be undone are yours: make them and say so at the end.
 - **Never in silence:** a change to a calculation or a rule, to permissions, to data that exists, to the addresses people use, or the loss of a function. Never at all without a clear yes: deleting data, a step with no way back, a new cost.
 - **Say only what was seen.** What was not run is written as not run.
@@ -37,7 +38,7 @@ When a short change turns out to touch a calculation, a permission, data that ex
 | 3 | The ground | Papers, files, the database | Things and their states, every figure and rule with a worked example, who may do what, where data comes from | **Each rule agreed** on real numbers |
 | 4 | The flow | Stations 1 to 3 | The pages, their order, the story of each, what comes first, the presses of the common tasks: `docs/design.md` | **The person agrees**, seeing before and after |
 | 5 | The model | Station 4 | The main pages in Hadi's look with real data, on a desk and a phone | **The person agrees** |
-| 6 | The build | Station 5 | Working batches, each whole from entry to result | The application's own checks pass |
+| 6 | The build | Station 5 | The plan of the system, the list of tasks, then working batches, each whole from entry to result | **The person agrees** to the decisions that are hard to undo or cost money, once. Then for each batch: the application's own checks pass |
 | 7 | The tests | A batch | What was run and what it showed | No failure that the batch made |
 | 8 | The review | A tested batch | Faults found and repaired | Nothing left that stops work or loses data |
 | 9 | The release | A reviewed batch | In use, with a version to go back to | The main tasks work in the real place |
@@ -53,9 +54,11 @@ Use a skill for the part of it named here. This process's gates and its record s
 |---|---|---|---|
 | 1 to 3, a factory's work | `manufacturing-systems-architect` | Its first stages, and the one module of the domain (planning, stock, quality, maintenance, nesting) | Walk one real order from start to end: who, what they write, where it waits, how it goes wrong |
 | 1 and 2, when the idea is loose | `grill-me` | Rounds of questions, each with its recommended answer | The same by hand: all open decisions at once, the biggest first |
-| 3, in code that exists | `grill-with-docs` | One word for one thing, and a note for a decision that is hard to undo | The words table of `docs/design.md` |
+| 3, in code that exists | `grill-with-docs` | One word for one thing, and a note for a decision that is hard to undo. The words go to `docs/design.md` and the decisions to `docs/system.md`, not to files of its own | The words table of `docs/design.md` |
 | 4, new pages | `plan-app` | From the work to the story of each page | "From the work to the screens" in the guide |
 | 4, pages that exist | `arrange-screens` | What comes first, the space, the ten questions | "Arrange a page" and "What comes first" in the guide |
+| 3 and 6, whenever something is stored, counted or linked to another system | `plan-system` | The rules with their numbers in station 3; the decisions, parts, data and protections before the first task | Its table "What goes wrong, what stops it", asked of each record of quantity, money or approval |
+| 6 to 9 | `build-line` | Cuts a batch into tasks and takes each one from plan to merge, by itself | One problem at a time, each with "done when" written first |
 | 5 and 6 | `hadi-look` | The library, the frame, the shapes | `docs/guide.md` and `docs/components.md` in the package |
 | 6, long lists or a slow page | `react-performance` | Measure, then repair in its order | Measure before and after; draw only the rows in view |
 | 6, an assistant in the application | `claude-api` | Models, tools and limits as they are today | The maker's own current documents, never memory |
@@ -69,7 +72,7 @@ Not used, on purpose: skills that bring a look of their own (`frontend-design`, 
 
 ### 1. The idea
 
-Write in five lines: the problem in the person's words, who has it, what it costs today, what "solved" looks like as a figure, and what is not known yet. Then the working day, for each kind of person:
+Take the idea as it comes: spoken, a photo of a paper, a picture of a screen, an Excel file. Then write in five lines: the problem in the person's words, who has it, what it costs today, what "solved" looks like as a figure, and what is not known yet. Then the working day, for each kind of person:
 
 1. Who opens the application, when, where they stand (a desk, the floor, a phone, gloves on), and what has just happened?
 2. What do they look for first, and what do they do when they have found it?
@@ -80,12 +83,13 @@ Ask whether an application is the answer at all. A better paper or a report from
 
 ### 2. The scope
 
-Three lists: in now, later, not at all, each line with its reason. Mark the one thing the application must get right. The first piece runs from entry to result for one real case.
+Three lists: in now, later, not at all, each line with its reason. Mark the one thing the application must get right. The first piece runs from entry to result for one real case, its refusals and a repeated press included: what loses or doubles a record is never "later".
 
 ### 3. The ground
 
 - **The things** and their states, in the words of the floor, and who moves them from one to the next.
 - **Every figure and rule:** what it counts, how it is worked out, its unit, a worked example from real numbers, the edge cases (zero, missing, a day not over, a return). One function for each, with tests from those examples.
+- **The rules of the work,** each with a number, in part 1 of `docs/system.md`: what is allowed, what is refused, and the words the person is told when it is. Who works the rule out later points to the number.
 - **Who may see and do what,** kept on the server.
 - **The data:** where each thing comes from, how late, who is right when two sources differ, what happens when two people change one record, what is kept for ever.
 
@@ -108,6 +112,8 @@ Hadi's look, real rows, the longest names, a bad day and not a tidy one. For an 
 
 ### 6. The build
 
+First the plan of the system with `plan-system`: the technical decisions, the parts, the data, and for each record of quantity, money or approval what protects it from being lost, doubled or guessed. Then cut the batch with `build-line` and let it run: it stops only for what needs the person.
+
 - Batches of one to three pages, each useful by itself. The riskiest or most used first. Old and new may live side by side.
 - Each batch has its own branch or version, and a line in the record that says how to go back.
 - Changes to the database only add, until the old way is no longer used.
@@ -118,28 +124,30 @@ Hadi's look, real rows, the longest names, a bad day and not a tidy one. For an 
 - The figures against the worked examples of station 3.
 - The common tasks from opening to saving, with the keyboard, on the desk and on the phone, counting the presses.
 - The list of functions, one by one.
+- The test sheet of the batch, `docs/tests.md`: each step with what must be seen, run on the place for trying, and what was seen written beside it. Pressed twice, refused, and the other system silent are steps in it.
 - Both themes, both languages if the application has them, empty, failed, one row, too many, two people on one record, no connection.
 - `npx --no hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no hadi-check --save` once, so only new faults are told.
 - After a failure run again only what failed, then the whole once at the end.
 
 ### 8. The review
 
-Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak. Repair what is found, then run the tests of what was touched.
+Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak. Then: was a layer jumped, or another part's table written. Tests that passed are no reason to skip this station. Repair what is found, write down what was left and why, then run the tests of what was touched.
 
 ### 9. The release
 
-- Before: checks pass, the change to the database tried on a copy, the version to go back to named, a time when the floor is least busy.
+- A place for trying stands apart from the real one from the first batch, not from the last, and gets every change first.
+- Before: checks pass, the change to the database tried on a copy and run before the new code, the new settings of the server in place, the version to go back to named, a time when the floor is least busy.
 - At once after: open it as each kind of person, do the main tasks, look at the errors. Decide beforehand what makes you go back.
 - Follow the person's standing rule on merging and releasing. Where they have none, ask before it reaches people.
 
 ### 10. The remarks
 
-`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. What would suit every application is proposed for Hadi itself. Look again at the figure of station 1: did it move?
+`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. A fault goes by the part "A fault" of `build-line`: the symptom first, the cause shown, a test that failed before. **The line learns:** each fault, and each correction from the person, leaves behind one thing that would have caught it: a test, an automatic check, a rule in the application, or a line for Hadi itself. What would suit every application is proposed for Hadi. Look again at the figure of station 1: did it move?
 
 ## 3. An application that exists
 
 <!-- guide: Applying Hadi to an application that exists -->
-1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen.
+1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its parts, its rules, the path of one request, and which records nothing protects from being lost or doubled.
 2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
 3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
 4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.
@@ -175,6 +183,7 @@ The parts to choose from, the first one always "all of it", and what is asked in
 ```md
 # Hadi in <application>
 Hadi <version>. Way: new or existing. Station now: . Waiting for: .
+Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md.
 
 ## The working day
 | Who | When, where | Looks first for | Then does |
@@ -202,7 +211,7 @@ Hadi <version>. Way: new or existing. Station now: . Waiting for: .
 ## 5. The short way
 
 1. Say in one line what you understood, and read `docs/hadi.md` for anything decided about it.
-2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history.
+2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history. A fault goes by the part "A fault" of `build-line`: find the cause before touching anything.
 3. If you see something better beside it, propose it in one line. Do not build it.
 4. Run the checks of what was touched, then read the change once by the list of station 8.
 5. Release by the person's standing rule, and add a line to the record if something was decided.

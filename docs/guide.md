@@ -31,17 +31,17 @@ Hadi is a way of building a system, not only a look. Each station has something 
 3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from.
 4. **The flow:** the pages, their order, the story of each, and what comes first on it.
 5. **The model:** the main pages in this look, with real data.
-6. **The build:** in batches, each with a version to go back to.
+6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
 7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
 8. **The review:** of the code, for faults, for what repeats, for holes.
 9. **The release:** and a look at the main tasks in the real place.
-10. **The remarks:** of the people who use it, which start the next round.
+10. **The remarks:** of the people who use it, which start the next round. Each fault leaves behind something that would have caught it.
 
-Stations 3 and 4 decide whether the application is good. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, and the short way for a small change.
+Stations 3 and 4 decide whether the application is good. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
 
 ## Applying Hadi to an application that exists
 
-1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen.
+1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its parts, its rules, the path of one request, and which records nothing protects from being lost or doubled.
 2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
 3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
 4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.

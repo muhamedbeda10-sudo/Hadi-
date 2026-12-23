@@ -1,0 +1,109 @@
+---
+name: "build-line"
+description: "Build an agreed plan as small tasks on a line: plan, refresh, build, review, finish, then the next by itself. Use for ابدأ التنفيذ, قسم الشغل, كمل لوحدك, نفذ المهام, اعرف سبب العطل, or carrying on work from an earlier conversation."
+---
+
+# The line
+
+Give a whole plan to be built at once and the details are guessed. Cut into small tasks, each with its own end, it can run from the first to the last without anyone standing over it. This skill is stations 6 to 9 of the `hadi` skill for one batch. It needs what came before: the pages agreed in `docs/design.md`, the rules and decisions in `docs/system.md`.
+
+A **batch** is what people receive: one to three pages that are useful together. A **task** is one problem inside it.
+
+A single clear change goes by the short way of `hadi` and needs no task file. Write one when the work takes more than one sitting, or when another conversation will carry it on.
+
+## 1. Cut the batch
+
+- One task, one problem, one part of the system where possible. When a task grows a second problem, cut it in two.
+- Before writing a task look in the list: if the same problem was planned or solved, say what is different.
+- Order by what depends on what: the data, then the rules, then the screens. The riskiest first among equals.
+- **The first task of a new application is a thin whole:** one page that reads one row, the database, the automatic checks, and its release to the place for trying. Everything after it grows on something that runs, and the settings of the server come one at a time instead of all on the last day.
+- The core first: the good path, the refusals, and the protections of `docs/system.md`. Reports and comforts come after.
+
+Each task is a file, `docs/tasks/T001-short-name.md`, and a line in `docs/tasks/README.md`: number, name, state, what it waits for. Numbers are never used twice. Whoever opens the list knows where the work stands.
+
+```md
+# T006 · Issue a part to the line
+State: ready. After: T002, T004. Rules: R003, R007. Batch: 2.
+
+## What
+## Why now
+## How
+Data, rules, action, screen: what changes in each, and what is called from outside.
+## Done when
+- A fourth open issue is refused, and the person is told why.
+## Questions
+None. (Or: the question, the recommended answer, the answer and its date.)
+## Built
+What was made, what differs from the plan and why, what was run.
+## Review
+What was found, what was done about it.
+```
+
+"Done when" is written so that anyone can see it true or false, the refusals too.
+
+Save the plans of the batch by themselves, before any code. At station 6 show the person the list once, with the questions of all its tasks together.
+
+## 2. The states
+
+| State | Means |
+|---|---|
+| Planned | Written |
+| Waiting | A question, or a task before it, is open |
+| Ready | No open question, the tasks before it are done, and every rule and decision it uses is agreed |
+| Working | Being built now. One at a time |
+| Done | Every line of "Done when" was seen true, and it is merged |
+
+Only a ready task is started.
+
+## 3. One task through the line
+
+1. **Refresh.** Read the task, the rules it names, and the code as it is now. If the plan is older than the last change near it, look for what moved: the code, a rule, a task before it. Correct the task before building. Skip only when it was written just now.
+2. **Build** from the bottom up: the database, the store, the rules, the action, the screen. Each rule gets a test from its worked example, the refusal too. A change that makes a rule or decision untrue changes `docs/system.md` with it.
+3. **Prove.** The application's own checks, then run it and do the task as each kind of person. Passing tests are not the same as working. No test is skipped or loosened to get through.
+4. **Review** with fresh eyes, by station 8 of `hadi`, even when every test passed: who builds looks at making it run, who reviews looks at how it breaks. Check too that no layer was jumped, no part writes another's tables, and names say what things are. Repair what matters, and write down what was left and why.
+5. **Finish.** One branch for each task, one clear change. Wait for the automatic checks on the repository to be green, then merge by the person's standing rule. Mark the task done, bring the list up to date, and start the next from the fresh main version.
+
+Where each merge goes straight to the people who use it, a task that is not useful by itself stays behind a switch, or the batch has a branch of its own that is merged once. Nobody meets half a page.
+
+## 4. The line runs by itself
+
+After the list is agreed, go from one task to the next without asking. A question that only one task needs does not stop the others: mark it waiting and take the next ready one.
+
+Stop and ask only when:
+
+- the work shows that an agreed rule, calculation or permission must change;
+- the step deletes data, has no way back, costs money, or reaches outside the plan;
+- the same check failed three times and the cause is not known;
+- nothing is ready.
+
+When stopping say what was found, what you recommend, and what goes on meanwhile. The state is always in the files, never only in the conversation, so that a new one carries on from the list.
+
+## 5. The test sheet
+
+For each batch write `docs/tests.md`: every main task as steps, each with what must be seen. Put in what goes wrong as well as what goes right: a wrong value, no permission, pressed twice, two people at once, the other system silent, and that the balance after is what the sum says. Run all of it on the place for trying after its release, and write what was seen beside what was expected. In the real place run only what leaves nothing behind.
+
+## 6. A fault
+
+1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
+2. **Make it happen again.** Then look for the cause, and say how you know.
+3. **Say what it touched:** which records are wrong already. Repairing them is a step of its own, with a yes.
+4. **Repair the cause.** When there is more than one real way, show them with what each costs, and recommend one. If the floor is stopped, a quick repair may come first; write the task for the real one at once.
+5. **A test that failed before and passes now.**
+6. **Learn,** as below.
+
+## 7. The line learns
+
+After each fault, each finding of a review that could come back, and each correction from the person, ask: what would have caught this?
+
+| It belongs to | It becomes |
+|---|---|
+| This piece of code | A test |
+| A pattern that a program can see | An automatic check. Plant the fault once and see the check catch it, then take the fault out |
+| This application | A rule in `docs/system.md`, or a line in the application's `CLAUDE.md` |
+| Every application | A line under "For Hadi itself" in `docs/hadi.md`, brought to Hadi with the next release |
+
+One line each. A rule that never caught anything for a long time is proposed for removal, so that the list stays read.
+
+## Report
+
+In short Egyptian Arabic: tasks done out of all, what was run and what it showed, what was not run, what waits for an answer with your recommendation, and what the line learned.

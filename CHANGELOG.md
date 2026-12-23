@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.8.0 (2026-12-23)
+
+No component changed. The way of working gets the part it lacked: what stands between pages that were agreed and code that runs.
+
+- A new skill, `plan-system`: the rules of the work with numbers and worked examples, the technical decisions with exact versions, the parts and who may call whom, the data, and a list of what goes wrong with records of quantity, money and approval (lost, doubled, guessed, drifted from the other system) with what stops each. It writes `docs/system.md`.
+- A new skill, `build-line`: a batch is cut into small tasks, each with "done when" written first, and each goes through refresh, build, prove, review and finish. After the list is agreed the line runs by itself and stops only for what needs the person. The state stands in `docs/tasks/`, so a new conversation carries on from it.
+- A fault starts from its symptom, is made to happen again, and leaves behind what would have caught it: a test, a check, a rule in the application, or a line for Hadi.
+- Station 6 starts with the plan of the system, station 7 has a test sheet that is run on a place for trying, station 8 is never skipped because tests passed, and station 9 has that place from the first batch.
+- What was only assumed is marked so, and a rule, a calculation, a permission or a cost that is assumed is never built on.
+
+**How to move over:** nothing to do. An application that exists gets `docs/system.md` the next time Hadi is applied to it.
+
 ## 0.7.0 (2026-12-23)
 
 Hadi becomes the whole way of building a system, and has what applications will need before they ask for it.
