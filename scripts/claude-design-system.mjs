@@ -429,6 +429,7 @@ const part = (heading) => {
 const rules = [
   "From the work to the screens",
   "The story of a page",
+  "The head of a page",
   "Arrange a page",
   "What comes first",
   "Every figure explains itself",
