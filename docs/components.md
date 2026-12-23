@@ -522,7 +522,7 @@ A worked-out figure in a line of words or a table cell. A mouse resting on it sh
 
 | Prop | Type | | |
 |---|---|---|---|
-| `label` | `string` | needed |  |
+| `label` | `string` | needed | Name of the figure, in the card and for a screen reader. |
 | `children` | `ReactNode` | needed |  |
 
 ### DataAge
@@ -894,7 +894,7 @@ Actual against plan, one line for each thing: a solid bar in an empty outline, a
 
 | Prop | Type | | |
 |---|---|---|---|
-| `title` | `string` | needed |  |
+| `title` | `string` | needed | Says the finding, not the topic. |
 | `items` | `AgainstItem[]` | needed |  |
 | `note` | `ReactNode` |  |  |
 | `words` | `{ actual?: string; plan?: string; }` |  | The words of the key, when the application calls them something else. |

@@ -56,7 +56,7 @@ A list that fills the window: one strip, one toolbar, the table, and the details
 
 | Prop | Type | | |
 |---|---|---|---|
-| `title` | `string` | needed |  |
+| `title` | `string` | needed | Heard by a screen reader; the menu and the tabs already show it. |
 | `strip` | `ReactNode` |  | Tabs or counts that filter. |
 | `table` | `ReactNode` | needed | A `DataTable` with `fill`. |
 | `panel` | `ReactNode` |  |  |

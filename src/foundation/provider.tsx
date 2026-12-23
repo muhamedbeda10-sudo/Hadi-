@@ -1,6 +1,16 @@
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
-import { createContext, type AnchorHTMLAttributes, type ComponentType, type CSSProperties, type ReactNode, useContext, useMemo, useState, useEffect } from "react";
+import {
+  createContext,
+  type AnchorHTMLAttributes,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useState,
+  useEffect,
+} from "react";
 import { type Brand, brandVars } from "./brand";
 import { createFormat, type Format } from "./format";
 import { STRINGS, type Strings } from "./strings";
@@ -29,26 +39,76 @@ export interface HadiConfig {
   digits?: "latn" | "arab";
 }
 
-interface Ctx extends Required<Pick<HadiConfig, "density" | "locale">> { theme: "light" | "dark"; dir: "ltr" | "rtl"; t: Strings; format: Format; link: LinkComponent; portal: HTMLElement | null }
+interface Ctx extends Required<Pick<HadiConfig, "density" | "locale">> {
+  theme: "light" | "dark";
+  dir: "ltr" | "rtl";
+  t: Strings;
+  format: Format;
+  link: LinkComponent;
+  portal: HTMLElement | null;
+}
 const Plain: LinkComponent = (p) => <a {...p} />;
 const HadiContext = createContext<Ctx | null>(null);
 const RTL = /^(ar|fa|he|ur)\b/i;
 
 /** Wraps an application, or one part of it. The theme, language and density come from its props. */
-export function HadiProvider({ theme = "system", density = "comfortable", locale = "en", dir, brand, link = Plain, strings, digits = "latn", fullPage = false, children }: HadiConfig & { /** Fills the window with the page's ground. */ fullPage?: boolean; children: ReactNode }) {
+export function HadiProvider({
+  theme = "system",
+  density = "comfortable",
+  locale = "en",
+  dir,
+  brand,
+  link = Plain,
+  strings,
+  digits = "latn",
+  fullPage = false,
+  children,
+}: HadiConfig & { /** Fills the window with the page's ground. */ fullPage?: boolean; children: ReactNode }) {
   const systemDark = useMedia("(prefers-color-scheme: dark)");
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const shown = theme === "system" ? (systemDark ? "dark" : "light") : theme;
   const direction = dir ?? (RTL.test(locale) ? "rtl" : "ltr");
-  const style = useMemo(() => (brand ? (brandVars(brand, LOOK[shown], shown === "dark") as CSSProperties) : undefined), [brand, shown]);
-  const value = useMemo<Ctx>(() => ({ theme: shown, density, locale, dir: direction, link, portal, t: { ...(locale.toLowerCase().startsWith("ar") ? STRINGS.ar : STRINGS.en), ...strings }, format: createFormat(locale, digits) }), [shown, density, locale, direction, link, portal, strings, digits]);
+  const style = useMemo(
+    () => (brand ? (brandVars(brand, LOOK[shown], shown === "dark") as CSSProperties) : undefined),
+    [brand, shown],
+  );
+  const value = useMemo<Ctx>(
+    () => ({
+      theme: shown,
+      density,
+      locale,
+      dir: direction,
+      link,
+      portal,
+      t: { ...(locale.toLowerCase().startsWith("ar") ? STRINGS.ar : STRINGS.en), ...strings },
+      format: createFormat(locale, digits),
+    }),
+    [shown, density, locale, direction, link, portal, strings, digits],
+  );
   // A whole page tells the browser its language and side too, for readers and for the scroll bar.
-  useEffect(() => { if (!fullPage) return; const h = document.documentElement, was = [h.lang, h.dir]; h.lang = locale; h.dir = direction; return () => { h.lang = was[0]!; h.dir = was[1]!; }; }, [fullPage, locale, direction]);
+  useEffect(() => {
+    if (!fullPage) return;
+    const h = document.documentElement,
+      was = [h.lang, h.dir];
+    h.lang = locale;
+    h.dir = direction;
+    return () => {
+      h.lang = was[0]!;
+      h.dir = was[1]!;
+    };
+  }, [fullPage, locale, direction]);
   return (
     <HadiContext.Provider value={value}>
       <DirectionProvider dir={direction}>
         <TooltipProvider delayDuration={350}>
-          <div className={`hd-root${fullPage ? " hd-full" : ""}`} data-theme={shown} data-density={density} dir={direction} lang={locale} style={style}>
+          <div
+            className={`hd-root${fullPage ? " hd-full" : ""}`}
+            data-theme={shown}
+            data-density={density}
+            dir={direction}
+            lang={locale}
+            style={style}
+          >
             {children}
             <div ref={setPortal} className="hd-portal" />
           </div>

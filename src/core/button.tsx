@@ -10,9 +10,20 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   busy?: boolean;
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ variant = "plain", icon, busy, className, children, onClick, type = "button", ...rest }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = "plain", icon, busy, className, children, onClick, type = "button", ...rest },
+  ref,
+) {
   return (
-    <button ref={ref} type={type} className={cx("hd-btn", `hd-btn-${variant}`, className)} aria-busy={busy || undefined} aria-disabled={busy || undefined} onClick={busy ? (e) => e.preventDefault() : onClick} {...rest}>
+    <button
+      ref={ref}
+      type={type}
+      className={cx("hd-btn", `hd-btn-${variant}`, className)}
+      aria-busy={busy || undefined}
+      aria-disabled={busy || undefined}
+      onClick={busy ? (e) => e.preventDefault() : onClick}
+      {...rest}
+    >
       {busy ? <span className="hd-spin" aria-hidden /> : icon}
       {children}
     </button>
@@ -27,7 +38,19 @@ export interface IconButtonProps extends Omit<ButtonProps, "children" | "icon"> 
   tip?: boolean;
 }
 
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ label, icon, tip = true, variant = "quiet", className, ...rest }, ref) {
-  const button = <Button ref={ref} variant={variant} className={cx("hd-btn-icon", className)} aria-label={label} icon={icon} {...rest} />;
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  { label, icon, tip = true, variant = "quiet", className, ...rest },
+  ref,
+) {
+  const button = (
+    <Button
+      ref={ref}
+      variant={variant}
+      className={cx("hd-btn-icon", className)}
+      aria-label={label}
+      icon={icon}
+      {...rest}
+    />
+  );
   return tip ? <Tooltip words={label}>{button}</Tooltip> : button;
 });

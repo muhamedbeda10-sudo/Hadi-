@@ -3,7 +3,10 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useR
 import { useHadi } from "../foundation/provider";
 import { IconButton } from "./button";
 
-export interface ToastOptions { undo?: () => void; /** Milliseconds on screen. It waits while pointed at or focused. */ time?: number }
+export interface ToastOptions {
+  undo?: () => void;
+  /** Milliseconds on screen. It waits while pointed at or focused. */ time?: number;
+}
 type Shown = ToastOptions & { id: number; words: ReactNode };
 const ToastContext = createContext<((words: ReactNode, options?: ToastOptions) => void) | null>(null);
 
@@ -13,17 +16,44 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Shown | null>(null);
   const [held, setHeld] = useState(false);
   const count = useRef(0);
-  const show = useCallback((words: ReactNode, options: ToastOptions = {}) => { setHeld(false); setToast({ ...options, words, id: ++count.current }); }, []);
-  useEffect(() => { if (!toast || held) return; const timer = setTimeout(() => setToast(null), toast.time ?? 8000); return () => clearTimeout(timer); }, [toast, held]);
+  const show = useCallback((words: ReactNode, options: ToastOptions = {}) => {
+    setHeld(false);
+    setToast({ ...options, words, id: ++count.current });
+  }, []);
+  useEffect(() => {
+    if (!toast || held) return;
+    const timer = setTimeout(() => setToast(null), toast.time ?? 8000);
+    return () => clearTimeout(timer);
+  }, [toast, held]);
   return (
     <ToastContext.Provider value={show}>
       {children}
       <div className="hd-toasts" role="status" aria-live="polite">
-        {toast && <div key={toast.id} className="hd-toast" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-          <span>{toast.words}</span>
-          {toast.undo && <button type="button" className="hd-toast-undo" onClick={() => { toast.undo!(); setToast(null); }}>{t.undo}</button>}
-          <IconButton label={t.close} icon={<X />} tip={false} onClick={() => setToast(null)} />
-        </div>}
+        {toast && (
+          <div
+            key={toast.id}
+            className="hd-toast"
+            onPointerEnter={() => setHeld(true)}
+            onPointerLeave={() => setHeld(false)}
+            onFocus={() => setHeld(true)}
+            onBlur={() => setHeld(false)}
+          >
+            <span>{toast.words}</span>
+            {toast.undo && (
+              <button
+                type="button"
+                className="hd-toast-undo"
+                onClick={() => {
+                  toast.undo!();
+                  setToast(null);
+                }}
+              >
+                {t.undo}
+              </button>
+            )}
+            <IconButton label={t.close} icon={<X />} tip={false} onClick={() => setToast(null)} />
+          </div>
+        )}
       </div>
     </ToastContext.Provider>
   );

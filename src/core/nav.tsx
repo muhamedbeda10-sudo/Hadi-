@@ -7,8 +7,17 @@ import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Popover } from "./overlay";
 
-export interface NavItem { href: string; label: string; icon: ReactNode; /** Work waiting there. Nothing waiting, no count. `null` while it is still being counted: its room is kept, so the menu does not move when it arrives. */ count?: number | null; current?: boolean; /** Entries with the same group stand together, parted by a line. */ group?: string }
-const groups = (items: NavItem[]) => [...new Set(items.map((i) => i.group ?? ""))].map((g) => items.filter((i) => (i.group ?? "") === g));
+export interface NavItem {
+  href: string;
+  label: string;
+  icon: ReactNode;
+  /** Work waiting there. Nothing waiting, no count. `null` while it is still being counted: its room is kept, so the menu does not move when it arrives. */ count?:
+    number | null;
+  current?: boolean;
+  /** Entries with the same group stand together, parted by a line. */ group?: string;
+}
+const groups = (items: NavItem[]) =>
+  [...new Set(items.map((i) => i.group ?? ""))].map((g) => items.filter((i) => (i.group ?? "") === g));
 
 export interface AppShellProps {
   /** Logo and name of the application. */
@@ -30,105 +39,559 @@ export interface AppShellProps {
   bottomBar?: boolean;
 }
 /** The frame of an application: a menu that can be narrow, a drawer on a tablet, a bar on a phone. */
-export function AppShell({ brand, mark, items, nav = "side", children, onSearch, notifications, foot, title, bottomBar }: AppShellProps) {
+export function AppShell({
+  brand,
+  mark,
+  items,
+  nav = "side",
+  children,
+  onSearch,
+  notifications,
+  foot,
+  title,
+  bottomBar,
+}: AppShellProps) {
   const { t, portal, dir } = useHadi();
-  const [narrow, setNarrow] = useStored("menu.narrow", false), [drawer, setDrawer] = useState(false);
-  const small = useMedia("(max-width: 1023px)"), phone = useMedia("(max-width: 640px)"), bar = phone && bottomBar;
-  const list = (inDrawer = false, slim = false) => groups(items).map((g, i) => <ul key={i}>{g.map((n) => <li key={n.href}><Link href={n.href} aria-current={n.current ? "page" : undefined} onClick={inDrawer ? () => setDrawer(false) : undefined}>{n.icon}<span>{n.label}</span>{n.count === null ? !slim && <b className="hd-count-wait" aria-hidden /> : !!n.count && <b className={slim ? "hd-count" : undefined}>{n.count > 999 ? "999+" : n.count}</b>}</Link></li>)}</ul>);
-  const Close = dir === "rtl" ? PanelLeftOpen : PanelLeftClose, Open = dir === "rtl" ? PanelLeftClose : PanelLeftOpen;
+  const [narrow, setNarrow] = useStored("menu.narrow", false),
+    [drawer, setDrawer] = useState(false);
+  const small = useMedia("(max-width: 1023px)"),
+    phone = useMedia("(max-width: 640px)"),
+    bar = phone && bottomBar;
+  const list = (inDrawer = false, slim = false) =>
+    groups(items).map((g, i) => (
+      <ul key={i}>
+        {g.map((n) => (
+          <li key={n.href}>
+            <Link
+              href={n.href}
+              aria-current={n.current ? "page" : undefined}
+              onClick={inDrawer ? () => setDrawer(false) : undefined}
+            >
+              {n.icon}
+              <span>{n.label}</span>
+              {n.count === null
+                ? !slim && <b className="hd-count-wait" aria-hidden />
+                : !!n.count && <b className={slim ? "hd-count" : undefined}>{n.count > 999 ? "999+" : n.count}</b>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    ));
+  const Close = dir === "rtl" ? PanelLeftOpen : PanelLeftClose,
+    Open = dir === "rtl" ? PanelLeftClose : PanelLeftOpen;
   return (
     <div className="hd-shell" data-nav={nav} data-small={small || undefined}>
-      <a className="hd-skip" href="#hd-main">{t.main}</a>
+      <a className="hd-skip" href="#hd-main">
+        {t.main}
+      </a>
       {small ? (
         <header className="hd-smallbar">
-          {!bar && <RD.Root open={drawer} onOpenChange={setDrawer}><RD.Trigger asChild><IconButton label={t.menu} icon={<MenuIcon />} tip={false} /></RD.Trigger><RD.Portal container={portal}><RD.Overlay className="hd-scrim" /><RD.Content className="hd-drawer hd-drawer-menu" aria-describedby={undefined}><RD.Title className="hd-sr">{t.menu}</RD.Title><div className="hd-side-top">{brand}</div><nav className="hd-side-list" aria-label={t.menu}>{list(true)}</nav>{foot && <div className="hd-side-foot">{foot}</div>}</RD.Content></RD.Portal></RD.Root>}
-          <strong className="hd-grow hd-clip">{title}</strong>{onSearch && <IconButton label={t.search} icon={<Search />} tip={false} onClick={onSearch} />}{notifications}
+          {!bar && (
+            <RD.Root open={drawer} onOpenChange={setDrawer}>
+              <RD.Trigger asChild>
+                <IconButton label={t.menu} icon={<MenuIcon />} tip={false} />
+              </RD.Trigger>
+              <RD.Portal container={portal}>
+                <RD.Overlay className="hd-scrim" />
+                <RD.Content className="hd-drawer hd-drawer-menu" aria-describedby={undefined}>
+                  <RD.Title className="hd-sr">{t.menu}</RD.Title>
+                  <div className="hd-side-top">{brand}</div>
+                  <nav className="hd-side-list" aria-label={t.menu}>
+                    {list(true)}
+                  </nav>
+                  {foot && <div className="hd-side-foot">{foot}</div>}
+                </RD.Content>
+              </RD.Portal>
+            </RD.Root>
+          )}
+          <strong className="hd-grow hd-clip">{title}</strong>
+          {onSearch && <IconButton label={t.search} icon={<Search />} tip={false} onClick={onSearch} />}
+          {notifications}
         </header>
       ) : nav === "top" ? (
-        <header className="hd-topbar"><div className="hd-topbar-brand">{brand}</div><nav aria-label={t.menu}>{items.map((n) => <Link key={n.href} href={n.href} aria-current={n.current ? "page" : undefined}>{n.label}{n.count === null ? <b className="hd-count-wait" aria-hidden /> : !!n.count && <b>{n.count}</b>}</Link>)}</nav><div className="hd-end hd-row">{onSearch && <IconButton label={t.search} icon={<Search />} onClick={onSearch} />}{notifications}{foot}</div></header>
+        <header className="hd-topbar">
+          <div className="hd-topbar-brand">{brand}</div>
+          <nav aria-label={t.menu}>
+            {items.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={n.current ? "page" : undefined}>
+                {n.label}
+                {n.count === null ? <b className="hd-count-wait" aria-hidden /> : !!n.count && <b>{n.count}</b>}
+              </Link>
+            ))}
+          </nav>
+          <div className="hd-end hd-row">
+            {onSearch && <IconButton label={t.search} icon={<Search />} onClick={onSearch} />}
+            {notifications}
+            {foot}
+          </div>
+        </header>
       ) : (
         <header className="hd-side" data-narrow={narrow || undefined}>
-          <div className="hd-side-top">{narrow ? mark ?? brand : <><span className="hd-grow">{brand}</span>{notifications}<IconButton label={t.narrow} icon={<Close />} onClick={() => setNarrow(true)} /></>}</div>
-          {onSearch && (narrow ? <IconButton label={`${t.search} (Ctrl+K)`} icon={<Search />} onClick={onSearch} /> : <Button className="hd-side-search" icon={<Search />} onClick={onSearch}><span className="hd-grow">{t.search}</span><kbd>Ctrl K</kbd></Button>)}
+          <div className="hd-side-top">
+            {narrow ? (
+              (mark ?? brand)
+            ) : (
+              <>
+                <span className="hd-grow">{brand}</span>
+                {notifications}
+                <IconButton label={t.narrow} icon={<Close />} onClick={() => setNarrow(true)} />
+              </>
+            )}
+          </div>
+          {onSearch &&
+            (narrow ? (
+              <IconButton label={`${t.search} (Ctrl+K)`} icon={<Search />} onClick={onSearch} />
+            ) : (
+              <Button className="hd-side-search" icon={<Search />} onClick={onSearch}>
+                <span className="hd-grow">{t.search}</span>
+                <kbd>Ctrl K</kbd>
+              </Button>
+            ))}
           {narrow && notifications}
-          <nav className="hd-side-list" aria-label={t.menu}>{list(false, narrow)}</nav>
-          <div className="hd-side-foot">{foot}{narrow && <IconButton label={t.wide} icon={<Open />} onClick={() => setNarrow(false)} />}</div>
+          <nav className="hd-side-list" aria-label={t.menu}>
+            {list(false, narrow)}
+          </nav>
+          <div className="hd-side-foot">
+            {foot}
+            {narrow && <IconButton label={t.wide} icon={<Open />} onClick={() => setNarrow(false)} />}
+          </div>
         </header>
       )}
-      <main id="hd-main" className="hd-main" tabIndex={-1}>{children}</main>
-      {bar && <nav className="hd-bottom" aria-label={t.menu}>{items.slice(0, 5).map((n) => <Link key={n.href} href={n.href} aria-current={n.current ? "page" : undefined}>{n.icon}<span>{n.label}</span>{!!n.count && <b className="hd-count">{n.count}</b>}</Link>)}</nav>}
+      <main id="hd-main" className="hd-main" tabIndex={-1}>
+        {children}
+      </main>
+      {bar && (
+        <nav className="hd-bottom" aria-label={t.menu}>
+          {items.slice(0, 5).map((n) => (
+            <Link key={n.href} href={n.href} aria-current={n.current ? "page" : undefined}>
+              {n.icon}
+              <span>{n.label}</span>
+              {!!n.count && <b className="hd-count">{n.count}</b>}
+            </Link>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }
 
 /** Name of a page or a record, what it is, and its actions. */
-export function PageHead({ title, sub, actions, path }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; path?: Crumb[] }) { return <header className="hd-pagehead">{path && <Breadcrumbs path={path} />}<div className="hd-pagehead-row"><div className="hd-grow"><h1>{title}</h1>{sub && <p className="hd-muted">{sub}</p>}</div>{actions && <div className="hd-row">{actions}</div>}</div></header>; }
-export interface Crumb { label: string; href?: string }
-/** Where a record stands. Only for depth of three or more; a phone shows the way back one step. */
-export function Breadcrumbs({ path }: { path: Crumb[] }) { const { t, dir } = useHadi(); const On = dir === "rtl" ? ChevronLeft : ChevronRight; return <nav className="hd-crumbs" aria-label={t.path}><ol>{path.map((c, i) => <li key={c.label}>{i > 0 && <On aria-hidden />}{c.href && i < path.length - 1 ? <Link href={c.href}>{c.label}</Link> : <span aria-current={i === path.length - 1 ? "page" : undefined}>{c.label}</span>}</li>)}</ol></nav>; }
-
-export interface Tab { value: string; label: string; count?: number; href?: string }
-/** Pages of one menu entry, or views of one thing. With `href` they are links, without it arrow keys move between them. */
-export function Tabs({ tabs, value, onChange, label }: { tabs: Tab[]; value: string; onChange?: (value: string) => void; label: string }) {
-  const { dir } = useHadi();
-  const linked = tabs.some((t) => t.href);
-  const body = (t: Tab) => <>{t.label}{t.count !== undefined && <b>{t.count}</b>}</>;
-  if (linked) return <nav className="hd-tabs" aria-label={label}>{tabs.map((t) => <Link key={t.value} href={t.href ?? "#"} aria-current={t.value === value ? "page" : undefined}>{body(t)}</Link>)}</nav>;
-  return <div className="hd-tabs" role="tablist" aria-label={label} onKeyDown={(e) => arrows(e, dir, "tab")}>{tabs.map((t) => <button key={t.value} type="button" role="tab" aria-selected={t.value === value} tabIndex={t.value === value ? 0 : -1} onClick={() => onChange?.(t.value)}>{body(t)}</button>)}</div>;
-}
-function arrows(e: KeyboardEvent<HTMLElement>, dir: string, role: string) {
-  const f = dir === "rtl" ? -1 : 1, step = { ArrowRight: f, ArrowLeft: -f }[e.key];
-  const all = [...e.currentTarget.querySelectorAll<HTMLElement>(`[role="${role}"]:not([disabled])`)], at = all.indexOf(document.activeElement as HTMLElement);
-  const to = step !== undefined ? all[(at + step + all.length) % all.length] : e.key === "Home" ? all[0] : e.key === "End" ? all.at(-1) : undefined;
-  if (to) { e.preventDefault(); to.focus(); to.click(); }
-}
-/** Two to four choices that change what the page shows, all in view. */
-export function Segmented({ options, value, onChange, label }: { options: { value: string; label: string; icon?: ReactNode }[]; value: string; onChange: (value: string) => void; label: string }) {
-  const { dir } = useHadi();
-  return <div className="hd-segmented" role="radiogroup" aria-label={label} onKeyDown={(e) => arrows(e, dir, "radio")}>{options.map((o) => <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)}>{o.icon}{o.label}</button>)}</div>;
-}
-/** Counts that filter the table under them. They may overlap: say so under the table. */
-export function CountFilter({ options, value, onChange, label }: { options: { value: string; label: string; count: number }[]; value: string[]; onChange: (value: string[]) => void; label: string }) { const { format } = useHadi(); return <div className="hd-tabs" role="group" aria-label={label}>{options.map((o) => { const on = value.includes(o.value); return <button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}><b>{format.number(o.count)}</b>{o.label}</button>; })}</div>; }
-
-export interface Command { id: string; label: string; group: string; icon?: ReactNode; /** Other words people may type. */ words?: string; keys?: string; run: () => void }
-export interface CommandPaletteProps { open: boolean; onOpen: (open: boolean) => void; commands: Command[]; /** Records found on the server for what is typed. */ find?: (text: string) => Promise<Command[]>; /** Opens it. Set to null to leave the keys alone. */ shortcut?: string | null }
-/** Search for pages, records and actions from anywhere. */
-export function CommandPalette({ open, onOpen, commands, find, shortcut = "ctrl+k" }: CommandPaletteProps) {
-  const { t, portal } = useHadi();
-  const [text, setText] = useState(""), [at, setAt] = useState(0), [found, setFound] = useState<Command[]>([]), [busy, setBusy] = useState(false);
-  const list = useRef<HTMLDivElement>(null), ask = useRef(find);
-  useEffect(() => { ask.current = find; });
-  useShortcut(shortcut ?? "f24", () => onOpen(!open), shortcut !== null);
-  useEffect(() => { if (open) { setText(""); setAt(0); setFound([]); } }, [open]);
-  useEffect(() => {
-    const q = text.trim();
-    if (!ask.current || q.length < 2) { setFound([]); setBusy(false); return; }
-    let live = true; setBusy(true);
-    const timer = setTimeout(() => ask.current!(q).then((r) => live && setFound(r), () => live && setFound([])).finally(() => live && setBusy(false)), 200);
-    return () => { live = false; clearTimeout(timer); };
-  }, [text]);
-  const shown = useMemo(() => { const q = fold(text.trim()); const own = q ? commands.filter((c) => q.split(/\s+/).every((w) => fold(`${c.label} ${c.words ?? ""} ${c.group}`).includes(w))) : commands; const all = [...own, ...found]; return [...new Set(all.map((c) => c.group))].flatMap((g) => all.filter((c) => c.group === g)); }, [commands, found, text]);
-  const go = (c?: Command) => { if (c) { onOpen(false); c.run(); } };
-  const key = (e: KeyboardEvent) => { const n = e.key === "ArrowDown" ? at + 1 : e.key === "ArrowUp" ? at - 1 : null; if (n !== null) { e.preventDefault(); const to = (n + shown.length) % Math.max(1, shown.length); setAt(to); list.current?.querySelectorAll('[role="option"]')[to]?.scrollIntoView?.({ block: "nearest" }); } else if (e.key === "Enter") { e.preventDefault(); go(shown[at]); } };
+export function PageHead({
+  title,
+  sub,
+  actions,
+  path,
+}: {
+  title: ReactNode;
+  sub?: ReactNode;
+  actions?: ReactNode;
+  path?: Crumb[];
+}) {
   return (
-    <RD.Root open={open} onOpenChange={onOpen}><RD.Portal container={portal}><RD.Overlay className="hd-scrim" /><RD.Content className="hd-dialog hd-palette" aria-describedby={undefined}><RD.Title className="hd-sr">{t.commands}</RD.Title>
-      <div className="hd-palette-top"><Search aria-hidden /><input role="combobox" aria-expanded aria-controls="hd-palette-list" aria-activedescendant={shown[at] ? `hd-cmd-${at}` : undefined} aria-label={t.commands} placeholder={t.commands} value={text} onChange={(e) => { setText(e.target.value); setAt(0); }} onKeyDown={key} />{busy && <span className="hd-spin" role="status" aria-label={t.loading} />}</div>
-      <div ref={list} id="hd-palette-list" role="listbox" aria-label={t.commands} className="hd-options" tabIndex={-1}>{shown.map((c, i) => <Fragment key={c.id}>{shown[i - 1]?.group !== c.group && <div className="hd-option-group" role="presentation">{c.group}</div>}<div id={`hd-cmd-${i}`} role="option" aria-selected={i === at} data-at={i === at || undefined} onPointerMove={() => i !== at && setAt(i)} onClick={() => go(c)}>{c.icon}<span className="hd-grow">{c.label}</span>{c.keys && <kbd>{c.keys}</kbd>}</div></Fragment>)}{shown.length === 0 && !busy && <div className="hd-none hd-muted" role="presentation">{t.noResults}</div>}</div>
-    </RD.Content></RD.Portal></RD.Root>
+    <header className="hd-pagehead">
+      {path && <Breadcrumbs path={path} />}
+      <div className="hd-pagehead-row">
+        <div className="hd-grow">
+          <h1>{title}</h1>
+          {sub && <p className="hd-muted">{sub}</p>}
+        </div>
+        {actions && <div className="hd-row">{actions}</div>}
+      </div>
+    </header>
+  );
+}
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+/** Where a record stands. Only for depth of three or more; a phone shows the way back one step. */
+export function Breadcrumbs({ path }: { path: Crumb[] }) {
+  const { t, dir } = useHadi();
+  const On = dir === "rtl" ? ChevronLeft : ChevronRight;
+  return (
+    <nav className="hd-crumbs" aria-label={t.path}>
+      <ol>
+        {path.map((c, i) => (
+          <li key={c.label}>
+            {i > 0 && <On aria-hidden />}
+            {c.href && i < path.length - 1 ? (
+              <Link href={c.href}>{c.label}</Link>
+            ) : (
+              <span aria-current={i === path.length - 1 ? "page" : undefined}>{c.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
-export interface Note { id: string; title: string; body?: string; when: string; read?: boolean; href?: string; onOpen?: () => void }
+export interface Tab {
+  value: string;
+  label: string;
+  count?: number;
+  href?: string;
+}
+/** Pages of one menu entry, or views of one thing. With `href` they are links, without it arrow keys move between them. */
+export function Tabs({
+  tabs,
+  value,
+  onChange,
+  label,
+}: {
+  tabs: Tab[];
+  value: string;
+  onChange?: (value: string) => void;
+  label: string;
+}) {
+  const { dir } = useHadi();
+  const linked = tabs.some((t) => t.href);
+  const body = (t: Tab) => (
+    <>
+      {t.label}
+      {t.count !== undefined && <b>{t.count}</b>}
+    </>
+  );
+  if (linked)
+    return (
+      <nav className="hd-tabs" aria-label={label}>
+        {tabs.map((t) => (
+          <Link key={t.value} href={t.href ?? "#"} aria-current={t.value === value ? "page" : undefined}>
+            {body(t)}
+          </Link>
+        ))}
+      </nav>
+    );
+  return (
+    <div className="hd-tabs" role="tablist" aria-label={label} onKeyDown={(e) => arrows(e, dir, "tab")}>
+      {tabs.map((t) => (
+        <button
+          key={t.value}
+          type="button"
+          role="tab"
+          aria-selected={t.value === value}
+          tabIndex={t.value === value ? 0 : -1}
+          onClick={() => onChange?.(t.value)}
+        >
+          {body(t)}
+        </button>
+      ))}
+    </div>
+  );
+}
+function arrows(e: KeyboardEvent<HTMLElement>, dir: string, role: string) {
+  const f = dir === "rtl" ? -1 : 1,
+    step = { ArrowRight: f, ArrowLeft: -f }[e.key];
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>(`[role="${role}"]:not([disabled])`)],
+    at = all.indexOf(document.activeElement as HTMLElement);
+  const to =
+    step !== undefined
+      ? all[(at + step + all.length) % all.length]
+      : e.key === "Home"
+        ? all[0]
+        : e.key === "End"
+          ? all.at(-1)
+          : undefined;
+  if (to) {
+    e.preventDefault();
+    to.focus();
+    to.click();
+  }
+}
+/** Two to four choices that change what the page shows, all in view. */
+export function Segmented({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: string; label: string; icon?: ReactNode }[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+}) {
+  const { dir } = useHadi();
+  return (
+    <div className="hd-segmented" role="radiogroup" aria-label={label} onKeyDown={(e) => arrows(e, dir, "radio")}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          tabIndex={o.value === value ? 0 : -1}
+          onClick={() => onChange(o.value)}
+        >
+          {o.icon}
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+/** Counts that filter the table under them. They may overlap: say so under the table. */
+export function CountFilter({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: string; label: string; count: number }[];
+  value: string[];
+  onChange: (value: string[]) => void;
+  label: string;
+}) {
+  const { format } = useHadi();
+  return (
+    <div className="hd-tabs" role="group" aria-label={label}>
+      {options.map((o) => {
+        const on = value.includes(o.value);
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
+          >
+            <b>{format.number(o.count)}</b>
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export interface Command {
+  id: string;
+  label: string;
+  group: string;
+  icon?: ReactNode;
+  /** Other words people may type. */ words?: string;
+  keys?: string;
+  run: () => void;
+}
+export interface CommandPaletteProps {
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  commands: Command[];
+  /** Records found on the server for what is typed. */ find?: (text: string) => Promise<Command[]>;
+  /** Opens it. Set to null to leave the keys alone. */ shortcut?: string | null;
+}
+/** Search for pages, records and actions from anywhere. */
+export function CommandPalette({ open, onOpen, commands, find, shortcut = "ctrl+k" }: CommandPaletteProps) {
+  const { t, portal } = useHadi();
+  const [text, setText] = useState(""),
+    [at, setAt] = useState(0),
+    [found, setFound] = useState<Command[]>([]),
+    [busy, setBusy] = useState(false);
+  const list = useRef<HTMLDivElement>(null),
+    ask = useRef(find);
+  useEffect(() => {
+    ask.current = find;
+  });
+  useShortcut(shortcut ?? "f24", () => onOpen(!open), shortcut !== null);
+  useEffect(() => {
+    if (open) {
+      setText("");
+      setAt(0);
+      setFound([]);
+    }
+  }, [open]);
+  useEffect(() => {
+    const q = text.trim();
+    if (!ask.current || q.length < 2) {
+      setFound([]);
+      setBusy(false);
+      return;
+    }
+    let live = true;
+    setBusy(true);
+    const timer = setTimeout(
+      () =>
+        ask.current!(q)
+          .then(
+            (r) => live && setFound(r),
+            () => live && setFound([]),
+          )
+          .finally(() => live && setBusy(false)),
+      200,
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [text]);
+  const shown = useMemo(() => {
+    const q = fold(text.trim());
+    const own = q
+      ? commands.filter((c) => q.split(/\s+/).every((w) => fold(`${c.label} ${c.words ?? ""} ${c.group}`).includes(w)))
+      : commands;
+    const all = [...own, ...found];
+    return [...new Set(all.map((c) => c.group))].flatMap((g) => all.filter((c) => c.group === g));
+  }, [commands, found, text]);
+  const go = (c?: Command) => {
+    if (c) {
+      onOpen(false);
+      c.run();
+    }
+  };
+  const key = (e: KeyboardEvent) => {
+    const n = e.key === "ArrowDown" ? at + 1 : e.key === "ArrowUp" ? at - 1 : null;
+    if (n !== null) {
+      e.preventDefault();
+      const to = (n + shown.length) % Math.max(1, shown.length);
+      setAt(to);
+      list.current?.querySelectorAll('[role="option"]')[to]?.scrollIntoView?.({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      go(shown[at]);
+    }
+  };
+  return (
+    <RD.Root open={open} onOpenChange={onOpen}>
+      <RD.Portal container={portal}>
+        <RD.Overlay className="hd-scrim" />
+        <RD.Content className="hd-dialog hd-palette" aria-describedby={undefined}>
+          <RD.Title className="hd-sr">{t.commands}</RD.Title>
+          <div className="hd-palette-top">
+            <Search aria-hidden />
+            <input
+              role="combobox"
+              aria-expanded
+              aria-controls="hd-palette-list"
+              aria-activedescendant={shown[at] ? `hd-cmd-${at}` : undefined}
+              aria-label={t.commands}
+              placeholder={t.commands}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                setAt(0);
+              }}
+              onKeyDown={key}
+            />
+            {busy && <span className="hd-spin" role="status" aria-label={t.loading} />}
+          </div>
+          <div
+            ref={list}
+            id="hd-palette-list"
+            role="listbox"
+            aria-label={t.commands}
+            className="hd-options"
+            tabIndex={-1}
+          >
+            {shown.map((c, i) => (
+              <Fragment key={c.id}>
+                {shown[i - 1]?.group !== c.group && (
+                  <div className="hd-option-group" role="presentation">
+                    {c.group}
+                  </div>
+                )}
+                <div
+                  id={`hd-cmd-${i}`}
+                  role="option"
+                  aria-selected={i === at}
+                  data-at={i === at || undefined}
+                  onPointerMove={() => i !== at && setAt(i)}
+                  onClick={() => go(c)}
+                >
+                  {c.icon}
+                  <span className="hd-grow">{c.label}</span>
+                  {c.keys && <kbd>{c.keys}</kbd>}
+                </div>
+              </Fragment>
+            ))}
+            {shown.length === 0 && !busy && (
+              <div className="hd-none hd-muted" role="presentation">
+                {t.noResults}
+              </div>
+            )}
+          </div>
+        </RD.Content>
+      </RD.Portal>
+    </RD.Root>
+  );
+}
+
+export interface Note {
+  id: string;
+  title: string;
+  body?: string;
+  when: string;
+  read?: boolean;
+  href?: string;
+  onOpen?: () => void;
+}
 /** What happened that this person should know. The bell counts only what is unread. */
 export function Notifications({ notes, onReadAll }: { notes: Note[]; onReadAll?: () => void }) {
   const { t, format } = useHadi();
   const fresh = notes.filter((n) => !n.read).length;
   return (
-    <Popover label={t.notifications} align="end" className="hd-notes" trigger={<button type="button" className="hd-btn hd-btn-quiet hd-btn-icon" aria-label={fresh ? `${t.notifications}: ${fresh}` : t.notifications}><Bell />{fresh > 0 && <b className="hd-count">{fresh > 99 ? "99+" : fresh}</b>}</button>}>
-      {(close) => <><div className="hd-notes-head"><strong>{t.notifications}</strong>{fresh > 0 && onReadAll && <Button variant="quiet" onClick={onReadAll}>{t.allRead}</Button>}</div>{notes.length === 0 ? <p className="hd-none hd-muted">{t.noNotifications}</p> : <ul>{notes.map((n) => { const body = <><span className="hd-note-title">{n.title}</span>{n.body && <span>{n.body}</span>}<time className="hd-note" dateTime={n.when}>{format.time(n.when)}</time></>; const press = () => { n.onOpen?.(); close(); }; return <li key={n.id} data-new={!n.read || undefined}>{n.href ? <Link href={n.href} onClick={press}>{body}</Link> : <button type="button" onClick={press}>{body}</button>}</li>; })}</ul>}</>}
+    <Popover
+      label={t.notifications}
+      align="end"
+      className="hd-notes"
+      trigger={
+        <button
+          type="button"
+          className="hd-btn hd-btn-quiet hd-btn-icon"
+          aria-label={fresh ? `${t.notifications}: ${fresh}` : t.notifications}
+        >
+          <Bell />
+          {fresh > 0 && <b className="hd-count">{fresh > 99 ? "99+" : fresh}</b>}
+        </button>
+      }
+    >
+      {(close) => (
+        <>
+          <div className="hd-notes-head">
+            <strong>{t.notifications}</strong>
+            {fresh > 0 && onReadAll && (
+              <Button variant="quiet" onClick={onReadAll}>
+                {t.allRead}
+              </Button>
+            )}
+          </div>
+          {notes.length === 0 ? (
+            <p className="hd-none hd-muted">{t.noNotifications}</p>
+          ) : (
+            <ul>
+              {notes.map((n) => {
+                const body = (
+                  <>
+                    <span className="hd-note-title">{n.title}</span>
+                    {n.body && <span>{n.body}</span>}
+                    <time className="hd-note" dateTime={n.when}>
+                      {format.time(n.when)}
+                    </time>
+                  </>
+                );
+                const press = () => {
+                  n.onOpen?.();
+                  close();
+                };
+                return (
+                  <li key={n.id} data-new={!n.read || undefined}>
+                    {n.href ? (
+                      <Link href={n.href} onClick={press}>
+                        {body}
+                      </Link>
+                    ) : (
+                      <button type="button" onClick={press}>
+                        {body}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
     </Popover>
   );
 }
 /** The frame narrows its entries by what a person may open: pass only those. */
-export const allowed = <T extends { need?: string }>(items: T[], may: readonly string[]) => items.filter((i) => !i.need || may.includes(i.need));
+export const allowed = <T extends { need?: string }>(items: T[], may: readonly string[]) =>
+  items.filter((i) => !i.need || may.includes(i.need));
 export { cx };

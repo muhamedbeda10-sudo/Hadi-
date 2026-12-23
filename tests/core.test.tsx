@@ -5,58 +5,463 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 
-const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) => render(<H.HadiProvider theme="light" {...p}><H.ToastProvider>{ui}</H.ToastProvider></H.HadiProvider>);
-interface Row { id: string; name: string; n: number | null; line: string }
-const rows: Row[] = [{ id: "a", name: "Tank", n: 10, line: "A" }, { id: "b", name: "Cabinet", n: null, line: "B" }, { id: "c", name: "Radiator", n: 2, line: "A" }];
-const columns: H.Column<Row>[] = [{ id: "name", header: "Name", value: (r) => r.name }, { id: "n", header: "Count", value: (r) => r.n, kind: "number", total: "sum" }, { id: "line", header: "Line", value: (r) => r.line }];
+const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) =>
+  render(
+    <H.HadiProvider theme="light" {...p}>
+      <H.ToastProvider>{ui}</H.ToastProvider>
+    </H.HadiProvider>,
+  );
+interface Row {
+  id: string;
+  name: string;
+  n: number | null;
+  line: string;
+}
+const rows: Row[] = [
+  { id: "a", name: "Tank", n: 10, line: "A" },
+  { id: "b", name: "Cabinet", n: null, line: "B" },
+  { id: "c", name: "Radiator", n: 2, line: "A" },
+];
+const columns: H.Column<Row>[] = [
+  { id: "name", header: "Name", value: (r) => r.name },
+  { id: "n", header: "Count", value: (r) => r.n, kind: "number", total: "sum" },
+  { id: "line", header: "Line", value: (r) => r.line },
+];
 const names = () => screen.getAllByRole("rowheader").map((c) => c.textContent);
 
 describe("provider", () => {
-  it("sets side and language, and Arabic words", () => { const { container } = show(<H.Loading />, { locale: "ar-EG" }); const root = container.querySelector(".hd-root")!; expect(root).toHaveAttribute("dir", "rtl"); expect(root).toHaveAttribute("lang", "ar-EG"); expect(screen.getByText("جاري التحميل")).toBeInTheDocument(); });
-  it("two applications' colours can stand in one page", () => { const { container } = render(<><H.HadiProvider><i /></H.HadiProvider><H.HadiProvider brand={{ color: "#c2410c" }}><i /></H.HadiProvider></>); const [a, b] = container.querySelectorAll<HTMLElement>(".hd-root"); expect(a!.style.getPropertyValue("--hd-brand")).toBe(""); expect(b!.style.getPropertyValue("--hd-brand")).not.toBe(""); });
-  it("draws on a server", () => { expect(renderToString(<H.HadiProvider><H.Button>Save</H.Button><H.DataTable label="t" rows={rows} columns={columns} rowKey={(r) => r.id} /></H.HadiProvider>)).toContain("Radiator"); });
-  it("uses the application's own link", () => { show(<H.Link href="/x">Go</H.Link>, { link: ({ href, ...p }) => <a data-router href={`/app${href}`} {...p} /> }); expect(screen.getByRole("link")).toHaveAttribute("href", "/app/x"); });
+  it("sets side and language, and Arabic words", () => {
+    const { container } = show(<H.Loading />, { locale: "ar-EG" });
+    const root = container.querySelector(".hd-root")!;
+    expect(root).toHaveAttribute("dir", "rtl");
+    expect(root).toHaveAttribute("lang", "ar-EG");
+    expect(screen.getByText("جاري التحميل")).toBeInTheDocument();
+  });
+  it("two applications' colours can stand in one page", () => {
+    const { container } = render(
+      <>
+        <H.HadiProvider>
+          <i />
+        </H.HadiProvider>
+        <H.HadiProvider brand={{ color: "#c2410c" }}>
+          <i />
+        </H.HadiProvider>
+      </>,
+    );
+    const [a, b] = container.querySelectorAll<HTMLElement>(".hd-root");
+    expect(a!.style.getPropertyValue("--hd-brand")).toBe("");
+    expect(b!.style.getPropertyValue("--hd-brand")).not.toBe("");
+  });
+  it("draws on a server", () => {
+    expect(
+      renderToString(
+        <H.HadiProvider>
+          <H.Button>Save</H.Button>
+          <H.DataTable label="t" rows={rows} columns={columns} rowKey={(r) => r.id} />
+        </H.HadiProvider>,
+      ),
+    ).toContain("Radiator");
+  });
+  it("uses the application's own link", () => {
+    show(<H.Link href="/x">Go</H.Link>, { link: ({ href, ...p }) => <a data-router href={`/app${href}`} {...p} /> });
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/app/x");
+  });
 });
 describe("button and field", () => {
-  it("a busy button cannot be pressed twice", async () => { const f = vi.fn(); show(<H.Button busy onClick={f}>Save</H.Button>); await userEvent.click(screen.getByRole("button")); expect(f).not.toHaveBeenCalled(); });
-  it("links the name and the error to the control, also through a wrapper", () => { const Wrap = () => <div><H.NumberInput value={1} onChange={() => {}} /></div>; show(<H.Field label="Count" error="Only 60 were ordered"><Wrap /></H.Field>); const box = screen.getByLabelText("Count"); expect(box).toBeInvalid(); expect(box).toHaveAccessibleDescription("Only 60 were ordered"); });
-  it("an empty number is null", async () => { const f = vi.fn(); const T = () => { const [v, s] = useState<number | null>(5); return <H.NumberInput aria-label="n" value={v} onChange={(x) => { s(x); f(x); }} />; }; show(<T />); await userEvent.clear(screen.getByLabelText("n")); expect(f).toHaveBeenLastCalledWith(null); });
-  it("a combobox filters and picks by keyboard", async () => { const f = vi.fn(); show(<H.Field label="Supplier"><H.Combobox label="Supplier" value={null} onChange={f} options={[{ value: "1", label: "Delta" }, { value: "2", label: "Ceram" }]} /></H.Field>); await userEvent.click(screen.getByLabelText("Supplier")); await userEvent.keyboard("cer{Enter}"); expect(f).toHaveBeenCalledWith("2"); });
+  it("a busy button cannot be pressed twice", async () => {
+    const f = vi.fn();
+    show(
+      <H.Button busy onClick={f}>
+        Save
+      </H.Button>,
+    );
+    await userEvent.click(screen.getByRole("button"));
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("links the name and the error to the control, also through a wrapper", () => {
+    const Wrap = () => (
+      <div>
+        <H.NumberInput value={1} onChange={() => {}} />
+      </div>
+    );
+    show(
+      <H.Field label="Count" error="Only 60 were ordered">
+        <Wrap />
+      </H.Field>,
+    );
+    const box = screen.getByLabelText("Count");
+    expect(box).toBeInvalid();
+    expect(box).toHaveAccessibleDescription("Only 60 were ordered");
+  });
+  it("an empty number is null", async () => {
+    const f = vi.fn();
+    const T = () => {
+      const [v, s] = useState<number | null>(5);
+      return (
+        <H.NumberInput
+          aria-label="n"
+          value={v}
+          onChange={(x) => {
+            s(x);
+            f(x);
+          }}
+        />
+      );
+    };
+    show(<T />);
+    await userEvent.clear(screen.getByLabelText("n"));
+    expect(f).toHaveBeenLastCalledWith(null);
+  });
+  it("a combobox filters and picks by keyboard", async () => {
+    const f = vi.fn();
+    show(
+      <H.Field label="Supplier">
+        <H.Combobox
+          label="Supplier"
+          value={null}
+          onChange={f}
+          options={[
+            { value: "1", label: "Delta" },
+            { value: "2", label: "Ceram" },
+          ]}
+        />
+      </H.Field>,
+    );
+    await userEvent.click(screen.getByLabelText("Supplier"));
+    await userEvent.keyboard("cer{Enter}");
+    expect(f).toHaveBeenCalledWith("2");
+  });
 });
 describe("dates and repeated lines", () => {
-  it("the calendar goes to the ends of a week, by the week of the language", async () => { const f = vi.fn(); show(<H.DateInput label="Due" value="2027-01-13" onChange={f} />, { locale: "ar-EG" }); await userEvent.click(screen.getByRole("button", { name: /Due/ })); await userEvent.keyboard("{Home}{Enter}"); expect(f).toHaveBeenLastCalledWith("2027-01-09"); });
-  it("a new line takes the focus", async () => { const T = () => { const [v, s] = useState(["a"]); return <H.RepeatSection title="Lines" items={v} onChange={s} make={() => ""}>{(x, put, i) => <H.TextInput aria-label={`line ${i}`} value={x} onChange={(e) => put(e.target.value)} />}</H.RepeatSection>; }; show(<T />); await userEvent.click(screen.getByRole("button", { name: "Add" })); expect(screen.getByLabelText("line 1")).toHaveFocus(); });
+  it("the calendar goes to the ends of a week, by the week of the language", async () => {
+    const f = vi.fn();
+    show(<H.DateInput label="Due" value="2027-01-13" onChange={f} />, { locale: "ar-EG" });
+    await userEvent.click(screen.getByRole("button", { name: /Due/ }));
+    await userEvent.keyboard("{Home}{Enter}");
+    expect(f).toHaveBeenLastCalledWith("2027-01-09");
+  });
+  it("a new line takes the focus", async () => {
+    const T = () => {
+      const [v, s] = useState(["a"]);
+      return (
+        <H.RepeatSection title="Lines" items={v} onChange={s} make={() => ""}>
+          {(x, put, i) => <H.TextInput aria-label={`line ${i}`} value={x} onChange={(e) => put(e.target.value)} />}
+        </H.RepeatSection>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(screen.getByLabelText("line 1")).toHaveFocus();
+  });
 });
 describe("windows", () => {
-  it("typed words are asked about before a dialog closes", async () => { const f = vi.fn(); show(<H.Dialog open dirty title="Add" onClose={f}>x</H.Dialog>); await userEvent.keyboard("{Escape}"); expect(f).not.toHaveBeenCalled(); await userEvent.click(screen.getByRole("button", { name: "Discard" })); expect(f).toHaveBeenCalledOnce(); });
-  it("a question starts on the safe answer and Escape means no", async () => { let said: boolean | undefined; const T = () => { const [ask, node] = H.useConfirm(); return <>{node}<button type="button" onClick={async () => { said = await ask({ title: "Delete?", confirm: "Delete", danger: true }); }}>go</button></>; }; show(<T />); await userEvent.click(screen.getByText("go")); expect(screen.getByRole("alertdialog")).toBeInTheDocument(); expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus(); await userEvent.keyboard("{Escape}"); await waitFor(() => expect(said).toBe(false)); });
-  it("a side panel takes the focus to its title and Escape closes it", async () => { const f = vi.fn(); show(<H.SidePanel title="WO-1" onClose={f}>x</H.SidePanel>); expect(screen.getByRole("heading", { name: "WO-1" })).toHaveFocus(); await userEvent.keyboard("{Escape}"); expect(f).toHaveBeenCalled(); });
-  it("a message offers undo", async () => { const f = vi.fn(); const T = () => { const toast = H.useToast(); return <button type="button" onClick={() => toast("Deleted", { undo: f })}>go</button>; }; show(<T />); await userEvent.click(screen.getByText("go")); await userEvent.click(await screen.findByRole("button", { name: "Undo" })); expect(f).toHaveBeenCalled(); });
+  it("typed words are asked about before a dialog closes", async () => {
+    const f = vi.fn();
+    show(
+      <H.Dialog open dirty title="Add" onClose={f}>
+        x
+      </H.Dialog>,
+    );
+    await userEvent.keyboard("{Escape}");
+    expect(f).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(f).toHaveBeenCalledOnce();
+  });
+  it("a question starts on the safe answer and Escape means no", async () => {
+    let said: boolean | undefined;
+    const T = () => {
+      const [ask, node] = H.useConfirm();
+      return (
+        <>
+          {node}
+          <button
+            type="button"
+            onClick={async () => {
+              said = await ask({ title: "Delete?", confirm: "Delete", danger: true });
+            }}
+          >
+            go
+          </button>
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("go"));
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(said).toBe(false));
+  });
+  it("a side panel takes the focus to its title and Escape closes it", async () => {
+    const f = vi.fn();
+    show(
+      <H.SidePanel title="WO-1" onClose={f}>
+        x
+      </H.SidePanel>,
+    );
+    expect(screen.getByRole("heading", { name: "WO-1" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(f).toHaveBeenCalled();
+  });
+  it("a message offers undo", async () => {
+    const f = vi.fn();
+    const T = () => {
+      const toast = H.useToast();
+      return (
+        <button type="button" onClick={() => toast("Deleted", { undo: f })}>
+          go
+        </button>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("go"));
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(f).toHaveBeenCalled();
+  });
 });
 describe("table", () => {
-  const table = (p: Partial<H.DataTableProps<Row>> = {}, c: Partial<H.HadiConfig> = {}) => show(<H.DataTable label="Things" noun="things" rows={rows} columns={columns} rowKey={(r) => r.id} {...p} />, c);
-  it("sorts numbers as numbers and leaves the unknown last both ways", async () => { table(); const head = screen.getByRole("button", { name: "Count" }); await userEvent.click(head); expect(names()).toEqual(["Radiator", "Tank", "Cabinet"]); await userEvent.click(head); expect(names()).toEqual(["Tank", "Radiator", "Cabinet"]); });
-  it("says how it is sorted", async () => { table(); await userEvent.click(screen.getByRole("button", { name: "Name" })); expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "ascending"); });
-  it("keeps the person's layout in this browser", async () => { const { unmount } = table({ name: "x" }); await userEvent.click(screen.getByRole("button", { name: "Name" })); unmount(); table({ name: "x" }); expect(names()).toEqual(["Cabinet", "Radiator", "Tank"]); });
-  it("lets the server sort", async () => { const f = vi.fn(); table({ server: { total: 500, pageSize: 3 }, state: H.emptyState, onState: f }); await userEvent.click(screen.getByRole("button", { name: "Name" })); expect(names()).toEqual(["Tank", "Cabinet", "Radiator"]); expect(f).toHaveBeenCalledWith(expect.objectContaining({ sort: [{ id: "name", desc: false }] })); });
-  it("counts chosen rows and gives them to the action", async () => { const f = vi.fn(); table({ bulk: (r) => <button type="button" onClick={() => f(r.map((x) => x.id))}>Move {r.length}</button> }); await userEvent.click(screen.getAllByRole("checkbox")[1]!); await userEvent.click(screen.getByText("Move 1")); expect(f).toHaveBeenCalledWith(["a"]); });
-  it("shows loading, failure and nothing apart", () => { const { rerender } = table({ rows: [], loading: true }); expect(screen.getByText("Loading: Things")).toBeInTheDocument(); const again = (p: object) => rerender(<H.HadiProvider><H.DataTable label="t" rows={[] as Row[]} columns={columns} rowKey={(r) => r.id} {...p} /></H.HadiProvider>); again({ error: { title: "No connection" } }); expect(screen.getByRole("alert")).toHaveTextContent("No connection"); again({ empty: <b>None yet</b> }); expect(screen.getByText("None yet")).toBeInTheDocument(); });
-  it("draws only the rows in view of 5,000", () => { const many = Array.from({ length: 5000 }, (_, i) => ({ id: String(i), name: `n${i}`, n: i, line: "A" })); table({ rows: many, fill: true }); expect(screen.getAllByRole("row").length).toBeLessThan(120); });
-  it("writes a file a spreadsheet can open, and no formula from a cell", () => { const csv = H.toCsv([{ id: "1", name: '=HYPERLINK("x")', n: -4, line: 'a "b", c' }], columns); expect(csv).toContain("-4"); expect(csv).toContain('"a ""b"", c"'); expect(csv).not.toMatch(/(^|[,\n]|")=HYPER/); });
+  const table = (p: Partial<H.DataTableProps<Row>> = {}, c: Partial<H.HadiConfig> = {}) =>
+    show(<H.DataTable label="Things" noun="things" rows={rows} columns={columns} rowKey={(r) => r.id} {...p} />, c);
+  it("sorts numbers as numbers and leaves the unknown last both ways", async () => {
+    table();
+    const head = screen.getByRole("button", { name: "Count" });
+    await userEvent.click(head);
+    expect(names()).toEqual(["Radiator", "Tank", "Cabinet"]);
+    await userEvent.click(head);
+    expect(names()).toEqual(["Tank", "Radiator", "Cabinet"]);
+  });
+  it("says how it is sorted", async () => {
+    table();
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "ascending");
+  });
+  it("keeps the person's layout in this browser", async () => {
+    const { unmount } = table({ name: "x" });
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    unmount();
+    table({ name: "x" });
+    expect(names()).toEqual(["Cabinet", "Radiator", "Tank"]);
+  });
+  it("lets the server sort", async () => {
+    const f = vi.fn();
+    table({ server: { total: 500, pageSize: 3 }, state: H.emptyState, onState: f });
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(names()).toEqual(["Tank", "Cabinet", "Radiator"]);
+    expect(f).toHaveBeenCalledWith(expect.objectContaining({ sort: [{ id: "name", desc: false }] }));
+  });
+  it("counts chosen rows and gives them to the action", async () => {
+    const f = vi.fn();
+    table({
+      bulk: (r) => (
+        <button type="button" onClick={() => f(r.map((x) => x.id))}>
+          Move {r.length}
+        </button>
+      ),
+    });
+    await userEvent.click(screen.getAllByRole("checkbox")[1]!);
+    await userEvent.click(screen.getByText("Move 1"));
+    expect(f).toHaveBeenCalledWith(["a"]);
+  });
+  it("shows loading, failure and nothing apart", () => {
+    const { rerender } = table({ rows: [], loading: true });
+    expect(screen.getByText("Loading: Things")).toBeInTheDocument();
+    const again = (p: object) =>
+      rerender(
+        <H.HadiProvider>
+          <H.DataTable label="t" rows={[] as Row[]} columns={columns} rowKey={(r) => r.id} {...p} />
+        </H.HadiProvider>,
+      );
+    again({ error: { title: "No connection" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("No connection");
+    again({ empty: <b>None yet</b> });
+    expect(screen.getByText("None yet")).toBeInTheDocument();
+  });
+  it("draws only the rows in view of 5,000", () => {
+    const many = Array.from({ length: 5000 }, (_, i) => ({ id: String(i), name: `n${i}`, n: i, line: "A" }));
+    table({ rows: many, fill: true });
+    expect(screen.getAllByRole("row").length).toBeLessThan(120);
+  });
+  it("writes a file a spreadsheet can open, and no formula from a cell", () => {
+    const csv = H.toCsv([{ id: "1", name: '=HYPERLINK("x")', n: -4, line: 'a "b", c' }], columns);
+    expect(csv).toContain("-4");
+    expect(csv).toContain('"a ""b"", c"');
+    expect(csv).not.toMatch(/(^|[,\n]|")=HYPER/);
+  });
 });
 describe("chart and navigation", () => {
-  it("every point has its numbers in words, and there is a table", async () => { show(<H.Chart title="Made" labels={["Mon", "Tue"]} unit="pcs" series={[{ name: "Day", values: [4, null] }]} />); expect(screen.getByRole("img", { name: "Mon: Day 4 pcs" })).toBeInTheDocument(); expect(screen.getByRole("img", { name: /Tue: Day —/ })).toBeInTheDocument(); await userEvent.click(screen.getByRole("button", { name: "Show as a table" })); expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3); });
-  it("actual against plan: the difference with its side, unknown a dash", () => { show(<H.Against title="Day" items={[{ label: "A", actual: 24, plan: 23 }, { label: "B", actual: 150, plan: 300 }, { label: "C", actual: null, plan: 4 }, { label: "D", actual: 310, plan: 120, better: "less" }, { label: "E", actual: 7, plan: null }, { label: "F", actual: 0, plan: 4 }]} />); const rows = screen.getAllByRole("listitem").filter((x) => x.querySelector(".hd-against-words")); const gap = (i: number) => rows[i]!.querySelector(".hd-against-gap")!; expect(rows.map((_, i) => gap(i).textContent)).toEqual(["+1", "−150", "", "+190", "", "−4"]); expect(gap(0)).toHaveAttribute("data-tone", "success"); expect(gap(3)).toHaveAttribute("data-tone", "danger"); expect(rows[2]).toHaveTextContent("—"); expect(rows[4]).toHaveTextContent("no plan"); expect(rows[3]!.querySelector("[data-over]")).not.toBeNull(); expect(H.met({ actual: 5, plan: 5 })).toBe(true); expect(H.difference(0.3, 0.1)).toBe(0.2); });
-  it("a chart draws the plan as an outline behind solid bars", () => { const { container } = show(<H.Chart title="Made" labels={["Mon", "Tue"]} series={[{ name: "Plan", plan: true, values: [5, 5] }, { name: "Made", values: [4, null] }]} />); expect(container.querySelectorAll("rect.hd-plan")).toHaveLength(2); expect(container.querySelectorAll('rect[data-hue="ink"]')).toHaveLength(1); });
-  it("tabs move by arrow, the other way round in Arabic", async () => { const T = () => { const [v, s] = useState("1"); return <H.Tabs label="t" value={v} onChange={s} tabs={[{ value: "1", label: "One" }, { value: "2", label: "Two" }, { value: "3", label: "Three" }]} />; }; show(<T />, { locale: "ar" }); act(() => screen.getByRole("tab", { name: "One" }).focus()); await userEvent.keyboard("{ArrowLeft}"); expect(screen.getByRole("tab", { name: "Two" })).toHaveAttribute("aria-selected", "true"); });
-  it("the palette opens by its keys", async () => { const run = vi.fn(); const T = () => { const [o, s] = useState(false); return <H.CommandPalette open={o} onOpen={s} commands={[{ id: "1", label: "Orders", group: "Pages", run }]} />; }; show(<T />); await userEvent.keyboard("{Control>}k{/Control}"); await userEvent.keyboard("ord{Enter}"); expect(run).toHaveBeenCalled(); });
-  it("hides what a person may not open", () => expect(H.allowed([{ a: 1 }, { a: 2, need: "admin" }] as { a: number; need?: string }[], ["view"])).toEqual([{ a: 1 }]));
+  it("every point has its numbers in words, and there is a table", async () => {
+    show(<H.Chart title="Made" labels={["Mon", "Tue"]} unit="pcs" series={[{ name: "Day", values: [4, null] }]} />);
+    expect(screen.getByRole("img", { name: "Mon: Day 4 pcs" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Tue: Day —/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show as a table" }));
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+  });
+  it("actual against plan: the difference with its side, unknown a dash", () => {
+    show(
+      <H.Against
+        title="Day"
+        items={[
+          { label: "A", actual: 24, plan: 23 },
+          { label: "B", actual: 150, plan: 300 },
+          { label: "C", actual: null, plan: 4 },
+          { label: "D", actual: 310, plan: 120, better: "less" },
+          { label: "E", actual: 7, plan: null },
+          { label: "F", actual: 0, plan: 4 },
+        ]}
+      />,
+    );
+    const rows = screen.getAllByRole("listitem").filter((x) => x.querySelector(".hd-against-words"));
+    const gap = (i: number) => rows[i]!.querySelector(".hd-against-gap")!;
+    expect(rows.map((_, i) => gap(i).textContent)).toEqual(["+1", "−150", "", "+190", "", "−4"]);
+    expect(gap(0)).toHaveAttribute("data-tone", "success");
+    expect(gap(3)).toHaveAttribute("data-tone", "danger");
+    expect(rows[2]).toHaveTextContent("—");
+    expect(rows[4]).toHaveTextContent("no plan");
+    expect(rows[3]!.querySelector("[data-over]")).not.toBeNull();
+    expect(H.met({ actual: 5, plan: 5 })).toBe(true);
+    expect(H.difference(0.3, 0.1)).toBe(0.2);
+  });
+  it("a chart draws the plan as an outline behind solid bars", () => {
+    const { container } = show(
+      <H.Chart
+        title="Made"
+        labels={["Mon", "Tue"]}
+        series={[
+          { name: "Plan", plan: true, values: [5, 5] },
+          { name: "Made", values: [4, null] },
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll("rect.hd-plan")).toHaveLength(2);
+    expect(container.querySelectorAll('rect[data-hue="ink"]')).toHaveLength(1);
+  });
+  it("tabs move by arrow, the other way round in Arabic", async () => {
+    const T = () => {
+      const [v, s] = useState("1");
+      return (
+        <H.Tabs
+          label="t"
+          value={v}
+          onChange={s}
+          tabs={[
+            { value: "1", label: "One" },
+            { value: "2", label: "Two" },
+            { value: "3", label: "Three" },
+          ]}
+        />
+      );
+    };
+    show(<T />, { locale: "ar" });
+    act(() => screen.getByRole("tab", { name: "One" }).focus());
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("tab", { name: "Two" })).toHaveAttribute("aria-selected", "true");
+  });
+  it("the palette opens by its keys", async () => {
+    const run = vi.fn();
+    const T = () => {
+      const [o, s] = useState(false);
+      return <H.CommandPalette open={o} onOpen={s} commands={[{ id: "1", label: "Orders", group: "Pages", run }]} />;
+    };
+    show(<T />);
+    await userEvent.keyboard("{Control>}k{/Control}");
+    await userEvent.keyboard("ord{Enter}");
+    expect(run).toHaveBeenCalled();
+  });
+  it("hides what a person may not open", () =>
+    expect(H.allowed([{ a: 1 }, { a: 2, need: "admin" }] as { a: number; need?: string }[], ["view"])).toEqual([
+      { a: 1 },
+    ]));
 });
 describe("figures", () => {
-  it("shows how a figure is worked out when a mouse rests on it, and from its button", async () => { show(<H.Figure value="112" label="made" how={{ counts: "Whole units, both shifts", lines: [{ label: "Day", value: "64" }, { label: "Night", value: "48" }, { label: "Made", value: "112" }] }} />); const at = screen.getByText("112"); expect(screen.queryByText("Whole units, both shifts")).toBeNull(); await userEvent.hover(at); expect(await screen.findByText("Whole units, both shifts")).toBeInTheDocument(); await userEvent.unhover(at); await waitFor(() => expect(screen.queryByText("Whole units, both shifts")).toBeNull()); await userEvent.click(screen.getByRole("button", { name: "How it is worked out: made" })); expect(screen.getByText("Whole units, both shifts")).toBeInTheDocument(); expect(screen.getByText("Night")).toBeInTheDocument(); });
-  it("a figure that explains itself still opens its rows when pressed", async () => { const f = vi.fn(); show(<H.Figure value="42" label="orders running" onOpen={f} how={{ counts: "Released and not finished" }} />); await userEvent.click(screen.getByRole("button", { name: "42" })); expect(f).toHaveBeenCalledTimes(1); });
-  it("a press keeps the card of an explained figure open after the mouse leaves", async () => { show(<H.Explained label="Short" counts="What stock does not cover" lines={[{ label: "Short", value: "-45" }]}>-45</H.Explained>); const at = screen.getByRole("button", { name: "-45" }); await userEvent.hover(at); expect(await screen.findByText("What stock does not cover")).toBeInTheDocument(); await userEvent.click(at); await userEvent.unhover(at); await new Promise((r) => setTimeout(r, 350)); expect(screen.getByText("What stock does not cover")).toBeInTheDocument(); await userEvent.keyboard("{Escape}"); await waitFor(() => expect(screen.queryByText("What stock does not cover")).toBeNull()); });
-  it("a figure against its plan says the difference with its sign, and knows which side is good", () => { show(<><H.Figure value="112" label="made" against={{ actual: 112, plan: 120, word: "planned" }} /><H.Figure value="4.7" label="scrap" against={{ actual: 4.7, plan: 5, better: "less" }} /><H.Figure value="9" label="extra" against={{ actual: 9, plan: null }} /><H.Figure value="—" label="not counted" against={{ actual: null, plan: 30 }} /></>); expect(screen.getByText("of 120 planned")).toBeInTheDocument(); expect(screen.getByText("−8").closest("b")).toHaveAttribute("data-tone", "danger"); expect(screen.getByText("−0.3").closest("b")).toHaveAttribute("data-tone", "success"); expect(screen.getByText("no plan")).toBeInTheDocument(); expect(screen.getByText("of 30")).toBeInTheDocument(); });
-  it("a menu count that is still being counted keeps its room", () => { const { container } = show(<H.AppShell brand="Plant" title="Today" items={[{ href: "#a", label: "Orders", icon: <i />, count: null }, { href: "#b", label: "Records", icon: <i />, count: 3 }]}>x</H.AppShell>); expect(container.querySelectorAll(".hd-count-wait")).toHaveLength(1); expect(screen.getByText("3")).toBeInTheDocument(); });
-  it("counts rows in Arabic with the right form", () => { show(<H.DataTable label="t" noun={{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }} rows={rows} columns={columns} rowKey={(r) => r.id} />, { locale: "ar-EG" }); expect(screen.getByText("3 أوامر")).toBeInTheDocument(); });
+  it("shows how a figure is worked out when a mouse rests on it, and from its button", async () => {
+    show(
+      <H.Figure
+        value="112"
+        label="made"
+        how={{
+          counts: "Whole units, both shifts",
+          lines: [
+            { label: "Day", value: "64" },
+            { label: "Night", value: "48" },
+            { label: "Made", value: "112" },
+          ],
+        }}
+      />,
+    );
+    const at = screen.getByText("112");
+    expect(screen.queryByText("Whole units, both shifts")).toBeNull();
+    await userEvent.hover(at);
+    expect(await screen.findByText("Whole units, both shifts")).toBeInTheDocument();
+    await userEvent.unhover(at);
+    await waitFor(() => expect(screen.queryByText("Whole units, both shifts")).toBeNull());
+    await userEvent.click(screen.getByRole("button", { name: "How it is worked out: made" }));
+    expect(screen.getByText("Whole units, both shifts")).toBeInTheDocument();
+    expect(screen.getByText("Night")).toBeInTheDocument();
+  });
+  it("a figure that explains itself still opens its rows when pressed", async () => {
+    const f = vi.fn();
+    show(<H.Figure value="42" label="orders running" onOpen={f} how={{ counts: "Released and not finished" }} />);
+    await userEvent.click(screen.getByRole("button", { name: "42" }));
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+  it("a press keeps the card of an explained figure open after the mouse leaves", async () => {
+    show(
+      <H.Explained label="Short" counts="What stock does not cover" lines={[{ label: "Short", value: "-45" }]}>
+        -45
+      </H.Explained>,
+    );
+    const at = screen.getByRole("button", { name: "-45" });
+    await userEvent.hover(at);
+    expect(await screen.findByText("What stock does not cover")).toBeInTheDocument();
+    await userEvent.click(at);
+    await userEvent.unhover(at);
+    await new Promise((r) => setTimeout(r, 350));
+    expect(screen.getByText("What stock does not cover")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByText("What stock does not cover")).toBeNull());
+  });
+  it("a figure against its plan says the difference with its sign, and knows which side is good", () => {
+    show(
+      <>
+        <H.Figure value="112" label="made" against={{ actual: 112, plan: 120, word: "planned" }} />
+        <H.Figure value="4.7" label="scrap" against={{ actual: 4.7, plan: 5, better: "less" }} />
+        <H.Figure value="9" label="extra" against={{ actual: 9, plan: null }} />
+        <H.Figure value="—" label="not counted" against={{ actual: null, plan: 30 }} />
+      </>,
+    );
+    expect(screen.getByText("of 120 planned")).toBeInTheDocument();
+    expect(screen.getByText("−8").closest("b")).toHaveAttribute("data-tone", "danger");
+    expect(screen.getByText("−0.3").closest("b")).toHaveAttribute("data-tone", "success");
+    expect(screen.getByText("no plan")).toBeInTheDocument();
+    expect(screen.getByText("of 30")).toBeInTheDocument();
+  });
+  it("a menu count that is still being counted keeps its room", () => {
+    const { container } = show(
+      <H.AppShell
+        brand="Plant"
+        title="Today"
+        items={[
+          { href: "#a", label: "Orders", icon: <i />, count: null },
+          { href: "#b", label: "Records", icon: <i />, count: 3 },
+        ]}
+      >
+        x
+      </H.AppShell>,
+    );
+    expect(container.querySelectorAll(".hd-count-wait")).toHaveLength(1);
+    expect(screen.getByText("3")).toBeInTheDocument();
+  });
+  it("counts rows in Arabic with the right form", () => {
+    show(
+      <H.DataTable
+        label="t"
+        noun={{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }}
+        rows={rows}
+        columns={columns}
+        rowKey={(r) => r.id}
+      />,
+      { locale: "ar-EG" },
+    );
+    expect(screen.getByText("3 أوامر")).toBeInTheDocument();
+  });
 });

@@ -1,0 +1,10 @@
+# The build reads the styles one rule to a line, and the docs below are written by scripts.
+*.css
+*.md
+dist
+gallery-dist
+look
+claude-ds
+packed
+package-lock.json
+src/styles/tokens.css

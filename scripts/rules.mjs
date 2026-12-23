@@ -23,21 +23,37 @@ function list(heading) {
 const behind = [];
 for (const file of skills) {
   const was = read(file);
-  const now = was.replace(/<!-- guide: (.+?) -->\n[\s\S]*?<!-- \/guide -->/g, (_, heading) => `<!-- guide: ${heading} -->\n${list(heading)}\n<!-- /guide -->`);
+  const now = was.replace(
+    /<!-- guide: (.+?) -->\n[\s\S]*?<!-- \/guide -->/g,
+    (_, heading) => `<!-- guide: ${heading} -->\n${list(heading)}\n<!-- /guide -->`,
+  );
   if (now === was) continue;
   if (check) behind.push(file);
   else writeFileSync(at(file), now);
 }
 
 // 2. A component named in the guide or in a skill is one the package has.
-const sources = (dir) => readdirSync(at(dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sources(`${dir}/${e.name}`) : /\.(tsx?|mjs)$/.test(e.name) ? [read(`${dir}/${e.name}`)] : []));
-const has = new Set(sources("src").flatMap((s) => [...s.matchAll(/export (?:function|const|interface|type) (\w+)/g)].map((m) => m[1])));
+const sources = (dir) =>
+  readdirSync(at(dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? sources(`${dir}/${e.name}`) : /\.(tsx?|mjs)$/.test(e.name) ? [read(`${dir}/${e.name}`)] : [],
+  );
+const has = new Set(
+  sources("src").flatMap((s) => [...s.matchAll(/export (?:function|const|interface|type) (\w+)/g)].map((m) => m[1])),
+);
 const unknown = [];
 for (const file of ["docs/guide.md", ...skills]) {
-  const named = new Set([...read(file).matchAll(/`([A-Z][a-z]+(?:[A-Z][a-z]+)*)(?: \w+="[^"`]*")?`/g)].map((m) => m[1]));
-  for (const name of named) if (!has.has(name)) unknown.push(`${file} names \`${name}\`, which the package does not have`);
+  const named = new Set(
+    [...read(file).matchAll(/`([A-Z][a-z]+(?:[A-Z][a-z]+)*)(?: \w+="[^"`]*")?`/g)].map((m) => m[1]),
+  );
+  for (const name of named)
+    if (!has.has(name)) unknown.push(`${file} names \`${name}\`, which the package does not have`);
 }
 
 const faults = [...behind.map((f) => `${f} is behind the guide: run npm run docs`), ...unknown];
-if (faults.length) { console.error(faults.join("\n")); process.exit(1); }
-console.log(check ? `${skills.length} skills are in step with the guide` : `${skills.length} skills written from the guide`);
+if (faults.length) {
+  console.error(faults.join("\n"));
+  process.exit(1);
+}
+console.log(
+  check ? `${skills.length} skills are in step with the guide` : `${skills.length} skills written from the guide`,
+);

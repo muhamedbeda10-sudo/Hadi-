@@ -3,7 +3,10 @@
   "version": "0.5.1",
   "description": "Hadi: one design system for any web application. One look, rules for pages and figures, Arabic and English, industry modules.",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/muhamedbeda10-sudo/Hadi.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muhamedbeda10-sudo/Hadi.git"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -64,6 +67,8 @@
     "gallery:build": "vite build --outDir ../gallery-dist",
     "build": "node scripts/build.mjs",
     "prepare": "node scripts/build.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:look": "node scripts/look.mjs",
@@ -94,6 +99,7 @@
     "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
     "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
