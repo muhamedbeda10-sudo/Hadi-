@@ -2,6 +2,12 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.14.1 (2026-12-23)
+
+- **The checklist has a line for the pictures, and it names every page and view of the piece.** A plan passed its readers although some of its views had no picture. The yes to the plan is refused while a page or view that is named has no picture of its own, and the tests while the builder does not show each of them as it became. A piece that changes no page says why it is not needed. A view that nobody named is still for the reader to find.
+
+**How to move over:** with `hadi-gate`, run `init` again from this version. A checklist that was begun with 0.14.0 gets its new row with `checklist`.
+
 ## 0.14.0 (2026-12-23)
 
 One checklist that whoever plans, builds, reviews and coordinates walks, so that nothing is lost between them. No component changed.

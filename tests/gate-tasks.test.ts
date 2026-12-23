@@ -1,5 +1,5 @@
 // @ts-expect-error a script without types
-import { dead } from "../bin/hadi-gate.mjs";
+import { dead, shots } from "../bin/hadi-gate.mjs";
 import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -154,6 +154,7 @@ describe.concurrent("the list of a batch", () => {
     a.save({ ...PLANNED, ...task("T003", { state: "planned", batch: 2 }) });
     expect((await a.run(YES)).out).toContain("more than one batch (1, 2)");
     await a.line(["checklist", "--batch", "1"]);
+    cells(a, 2, "not needed: no page is built", "L002", (no) => no === "D3");
     fill(a, 2, "T001");
     expect(await a.line([...YES, "--batch", "1"])).toContain("The yes is to T001, T002.");
     // The yes is said again when the list changes, and stays with its batch.
@@ -458,7 +459,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await a.passes();
     a.git("rm", "-q", "docs/checks/L002.md");
     a.save({ "docs/asks.md": "# Asks\n" });
-    await a.refused("A001 was taken away", "D2 was taken away");
+    await a.refused("A001 was taken away", "D3 was taken away");
   }, 90_000);
   it("adds what is missing and leaves the rest of the sheet as it is", async () => {
     const a = await begun();
@@ -498,6 +499,36 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     a.git("merge", "-q", "-X", "ours", "old");
     expect((await a.run(["check"])).out).not.toContain("committed together");
+  }, 60_000);
+  it("the pictures name every page and view, before the yes and after the build", async () => {
+    expect(shots("Orders, by station: `docs/a.png`; Orders, late ones [x](../b.png)؛ Print")).toEqual([
+      { name: "Orders, by station", file: "docs/a.png" },
+      { name: "Orders, late ones", file: "../b.png" },
+      { name: "Print", file: undefined },
+    ]);
+    const a = await begun();
+    await opened(a);
+    a.save({ ...task("T001", { state: "planned" }), "docs/shots/a.png": "a", "docs/shots/b.png": "b" });
+    await sheet(a);
+    const says = async (column: number, text: string, step: string[]) => {
+      row(a, "D3", column, text);
+      a.save();
+      return (await a.run(step)).out;
+    };
+    expect(await says(2, "T001", YES)).toContain('"T001" has no picture');
+    expect(await says(2, "`docs/shots/a.png`", YES)).toContain("does not say which page");
+    expect(await says(2, "Orders `docs/shots/a.png`; Late ones", YES)).toContain('"Late ones" has no picture');
+    expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/c.png`", YES)).toContain("is not there");
+    expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/a.png`", YES)).toContain("more than one");
+    expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/b.png`", YES)).toContain(
+      "The yes is to T001",
+    );
+    a.save();
+    await build(a, 1);
+    await a.line(["pass", "6", "--note", "built"], ["start", "7"]);
+    fill(a, 3, PROOF, "L002", /^(?!D3)/);
+    expect(await says(3, "Orders `docs/shots/a.png`", PASS7)).toContain('the plan showed "Late ones"');
+    expect(await says(3, "Late ones `docs/shots/b.png`; orders `docs/shots/a.png`", PASS7)).toContain("Passed: 6, 7");
   }, 60_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();

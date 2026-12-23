@@ -18,7 +18,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 
 ## The sheet
 
-`docs/checks/L002.md`, written by `node .github/hadi-gate.mjs checklist` after `start 6`, when the tasks are saved. It puts in the rows itself: each ask that lands in this piece, each feature and each rule of its tasks, the nine connected places, and the two drawings. When something is added later, say `checklist` again: it adds the rows and leaves the rest as it is. A row for something of your own, such as an old function that has to stay, is E001 and on.
+`docs/checks/L002.md`, written by `node .github/hadi-gate.mjs checklist` after `start 6`, when the tasks are saved. It puts in the rows itself: each ask that lands in this piece, each feature and each rule of its tasks, the nine connected places, the two drawings, and the pictures. When something is added later, say `checklist` again: it adds the rows and leaves the rest as it is. A row for something of your own, such as an old function that has to stay, is E001 and on.
 
 | No. | Line | In the plan | Builder's proof | Reviewer opened | Coordinator |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 
 - **Connected places (C1 to C9):** pages; data; work in the background and links; search and filters; reports, print and export; permissions; history; alerts; figures. Each is looked at, also when the answer is that nothing changes there.
 - **The two drawings (D1, D2):** the parts and the tables, as they are after this piece, in the page the person reads (`docs/system.md` or what it points to).
+- **The pictures (D3):** the plan names every page **and every view** the piece builds or changes, each with a picture of its own, before the yes: `Orders, by station \`docs/shots/orders.png\`; Orders, late ones \`docs/shots/late.png\``. A tab, a dialog and what the phone shows differently are views. "Before and after" names nothing. The builder puts the picture of each as it became, under the same names. A picture is an image, a PDF or a drawn page (`.html`) in the repository. A piece that changes no page says `not needed: why`. The reader of the plan compares the names with the tasks, one by one: a view that nobody named is what a program cannot see.
 - What the stations, the tasks and the test sheet already hold is not written here again. The sheet points to it.
 
 ## Who fills what, and when
@@ -54,4 +55,6 @@ The coordinator looks at the asks once more before saying that something is fini
 
 A row that was merged, of an ask or of a sheet, is not taken away: it stays and says `refused: why` or `not needed: why`.
 
-It cannot see an ask that was never written down, whether a proof shows what the line says, or whether two columns were filled by two different hands: it sees only separate commits. Those three are yours.
+A page or view in D3 without a picture of its own, or that the plan showed and the builder does not, is refused too.
+
+It cannot see an ask that was never written down, a view that was never named, whether a proof shows what the line says, or whether two columns were filled by two different hands: it sees only separate commits. Those are yours.

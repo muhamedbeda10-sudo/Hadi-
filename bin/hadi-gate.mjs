@@ -440,7 +440,9 @@ const sheetOf = (id) => `${SHEETS}/${id}.md`;
 /** The kinds of rows in their order: asks, features, rules, what someone added, places, drawings. */
 const LINES = "APRECD";
 const sheetRows = (text) => rows(text, `[${LINES}]`);
-/** The places every piece is asked about, and the two drawings. */
+/** The row whose plan holds the pictures themselves: what is built is seen before the yes. */
+const SHOTS = "D3";
+/** The places every piece is asked about, the two drawings, and the pictures. */
 const PLACES = {
   C1: "Pages: every page where the thing appears",
   C2: "Data: tables, old rows, what fills them",
@@ -453,6 +455,7 @@ const PLACES = {
   C9: "Figures and totals",
   D1: "The drawing of the parts, as they are now",
   D2: "The drawing of the tables, as they are now",
+  [SHOTS]: "Pictures: every page and every view this piece builds or changes, each by its name",
 };
 const HEAD = ["No.", "Line", "In the plan", "Builder's proof", "Reviewer opened", "Coordinator"];
 const [PLAN_BOX, BUILDER, REVIEWER, COORDINATOR] = [2, 3, 4, 5];
@@ -511,6 +514,34 @@ export function dead(text, open) {
     ? `it says which file and not where in it: a line (\`${opened[0][0]}:12\`) or its words in quotes`
     : "it names nothing that opens: a file with its line or its words, or a picture, in backticks";
 }
+/** The pages and views of the row of pictures, each with its picture: "Orders, by station `docs/shots/a.png`; …". */
+export function shots(text) {
+  return text
+    .split(/[;؛]|<br\s*\/?>/)
+    .map((part) => ({
+      name: tidy(part.replace(/`[^`]*`|!?\[[^\]]*\]\([^)]*\)/g, " ").replace(/[:،,–—-]+\s*$/, "")),
+      file: part
+        .match(/`([^`]+)`|\]\(([^)\s]+)\)/)
+        ?.slice(1)
+        .find(Boolean),
+    }))
+    .filter((s) => s.name || s.file);
+}
+/** Why the row of pictures does not show every page and view it names, or null. `names` are those that must be there. */
+function unshown(text, open, names = []) {
+  const all = shots(text);
+  for (const { name, file } of all) {
+    if (!name) return `${file} does not say which page or view it shows`;
+    if (!file || !/\.(?:png|jpe?g|webp|gif|svg|pdf|html)$/i.test(file))
+      return `"${name}" has no picture: name each page and view with its own, such as Orders, by station \`docs/shots/orders.png\`; Orders, late ones \`docs/shots/late.png\``;
+    const why = dead(`\`${file}${/\.html$/i.test(file) ? ":1" : ""}\``, open);
+    if (why) return why;
+  }
+  const twice = all.find((s, i) => all.findIndex((o) => o.file === s.file) < i);
+  if (twice) return `${twice.file} stands for more than one page or view: each has its own picture`;
+  const lost = names.filter((n) => !all.some((s) => s.name.toLowerCase() === n.toLowerCase()));
+  return lost.length ? `the plan showed ${lost.map((n) => `"${n}"`).join(", ")} and it is not here` : null;
+}
 /** What a version of the repository opens. */
 const opener = (root, ref, docs) => {
   const known = new Map(docs);
@@ -555,14 +586,19 @@ function lacking({ data, state }, { docs, files, others, open }) {
     if (all.length > 1) faults.push(`${path} has ${no} more than once`);
     const lands = plan.match(/\bT\d{3,}\b/g) ?? [],
       off = NOT_NEEDED.test(plan);
+    const pictures = no === SHOTS && !off;
     if (!plan) say(PLAN_BOX, "empty");
-    else if (!off && lists(way) && !lands.length) say(PLAN_BOX, 'names no task, and is no "not needed: why"');
+    else if (pictures) {
+      const why = unshown(plan, open);
+      if (why) say(PLAN_BOX, why);
+    } else if (!off && lists(way) && !lands.length) say(PLAN_BOX, 'names no task, and is no "not needed: why"');
     else if (lands.some((x) => !files.has(x)))
       say(PLAN_BOX, `${lands.filter((x) => !files.has(x)).join(", ")} is nowhere`);
     if (stage < 7) continue;
     const spared = off || NOT_NEEDED.test(built),
       proof = (n, text) => {
-        const why = !text ? "empty" : NOT_SEEN.test(text) ? null : dead(text, open);
+        const names = pictures && n === BUILDER ? shots(plan).map((s) => s.name) : null,
+          why = !text ? "empty" : NOT_SEEN.test(text) ? null : names ? unshown(text, open, names) : dead(text, open);
         if (why) say(n, why);
       };
     if (!spared) proof(BUILDER, built);

@@ -168,7 +168,7 @@ Bring to the person:
 
 ### 5. The model
 
-The shape and the style that were chosen, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. Show the main pages, not all, and say what is still a guess. Real rows come from a paper or a file of the person's; before there are any, say that the rows are made up. For something new the model is thrown away or becomes the first pages of the build: say which.
+The shape and the style that were chosen, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. Show the main pages and say what is a guess; the plan of a batch shows its every page and view. Real rows come from a paper or a file of the person's; before there are any, say that the rows are made up. Say whether a new model is thrown away or becomes the first pages.
 
 ### 6. The build
 

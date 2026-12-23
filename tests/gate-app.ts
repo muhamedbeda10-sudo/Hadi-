@@ -205,6 +205,7 @@ export const fill = (a: App, column: number, text: string, piece = "L002", only 
 /** The checklist of a piece as the yes to its plan asks for it. */
 export const sheet = async (a: App, plan = "T001", piece = "L002") => {
   await a.line(["checklist", "--piece", piece]);
+  cells(a, 2, "not needed: no page is built", piece, (no, was) => no === "D3" && !was);
   fill(a, 2, plan, piece);
 };
 export const PROOF = '`docs/tests.md` "Issue: seen"';
