@@ -369,6 +369,34 @@ const person = async ([lang, theme, width]) => {
   });
   await step(async () => {
     await go("table");
+    const wrong = await page.evaluate(async () => {
+      const table = [...document.querySelectorAll(".hd-table")].find((t) => t.tFoot),
+        box = table.closest(".hd-scroll"),
+        bad = [];
+      // Narrow enough to scroll sideways at every size of the window.
+      table.closest(".g-frame").style.maxInlineSize = "480px";
+      box.scrollIntoView({ block: "center" });
+      const cell = (x, y) => document.elementFromPoint(x, y)?.closest("th,td");
+      for (const side of [0, 60, 200]) {
+        box.scrollTo({ top: 905, left: getComputedStyle(box).direction === "rtl" ? -side : side });
+        await new Promise((r) => setTimeout(r, 150));
+        const { left, top } = box.getBoundingClientRect(),
+          under = top + box.clientHeight - table.tFoot.offsetHeight / 2,
+          over = table.tHead.lastElementChild.lastElementChild.getBoundingClientRect().bottom - 4;
+        for (let x = left + 3; x < left + box.clientWidth - 3; x += 8) {
+          const total = cell(x, under),
+            head = cell(x, over);
+          if (total?.closest("tbody")) bad.push(`${side}: the row ${total.innerText} shows in the totals`);
+          else if (total && head && total.cellIndex !== head.cellIndex)
+            bad.push(`${side}: total ${total.cellIndex} under head ${head.cellIndex}`);
+        }
+      }
+      return [...new Set(bad)];
+    });
+    say(`${who} the totals cover the rows, each under its own head`, !wrong.length, wrong.join("; "));
+  });
+  await step(async () => {
+    await go("table");
     const list = page.locator(".hd-table-wrap").nth(1),
       group = (n) => list.getByRole("button", { name: `${L("Product", "المنتج")} ${n}:` }),
       row = (n) => list.locator("tbody tr, .hd-cards > li").filter({ hasText: `WO-${n}` });

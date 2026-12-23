@@ -7,8 +7,9 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 Repaired:
 
 - **A list, a menu or a calendar that opens in a dialog or a side drawer lies above it.** It was drawn under the dialog, on a desk as on a phone, so a date could not be chosen there.
+- **The row of totals covers the rows under it, and each total stays under its own head.** On a phone the first, pinned cell of the totals did not stay in place, so the name or the figure of a row stood in the line of totals. On wider screens, a table scrolled sideways drew the totals of other columns over its pinned column.
 
-**How to move over:** nothing to do. An application on an older version can set `--hd-z-menu: 50` on `.hd-root` until it takes this one, and takes that line out afterwards.
+**How to move over:** nothing to do. An application on an older version can set `--hd-z-menu: 50` on `.hd-root` until it takes this one, and takes that line out afterwards. One that keeps `.hd-table tfoot [data-pin]` in place with a rule of its own takes that rule out too.
 
 ## 0.15.0 (2026-12-23)
 
