@@ -1,0 +1,55 @@
+# The checklist
+
+Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page or repair, that whoever builds, reviews or coordinates walks line by line, so that nothing is lost between them. A short change has none.
+
+## What the person asked for
+
+`docs/asks.md` holds every ask of the person, one row each, written the moment it is said and in the record of the application, never in a public place. A message with three asks is three rows. A remark, a correction and a "by the way" are asks too.
+
+```md
+# Asks
+| No. | Asked | Date | Lands in |
+|---|---|---|---|
+| A001 | Refuse a fourth open issue | 2026-01-02 | P004 |
+| A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
+```
+
+"Lands in" names what carries it: a feature (P), a task (T) or a piece of work (L). Otherwise `later: why`, `refused: why` or `not needed: why`. An ask that lands nowhere stops the plan of any piece. **Before a plan is shown, read the conversation once from its beginning for asks that have no row.** No program can do that for you.
+
+## The sheet
+
+`docs/checks/L002.md`, written by `node .github/hadi-gate.mjs checklist` after `start 6`, when the tasks are saved. It puts in the rows itself: each ask that lands in this piece, each feature and each rule of its tasks, the nine connected places, and the two drawings. When something is added later, say `checklist` again: it adds the rows and leaves what is filled. A row for something of your own, such as an old function that has to stay, is E001 and on.
+
+| No. | Line | In the plan | Builder's proof | Reviewer opened | Coordinator |
+|---|---|---|---|---|---|
+| A001 | Refuse a fourth open issue | T006 | `tests/issue.test.ts` "a fourth is refused" | `docs/tests.md` "row 4: refused, seen" | told: shown, agreed |
+| C5 | Reports, print and export | not needed: nothing of it is printed | | | |
+| C8 | Alerts and automatic steps | T007 | `src/alerts.ts:40` | not seen: no phone was at hand | told: tries it tomorrow |
+
+- **Connected places (C1 to C9):** pages; data; work in the background and links; search and filters; reports, print and export; permissions; history; alerts; figures. Each is looked at, also when the answer is that nothing changes there.
+- **The two drawings (D1, D2):** the parts and the tables, as they are after this piece, in the page the person reads (`docs/system.md` or what it points to).
+- What the stations, the tasks and the test sheet already hold is not written here again. The sheet points to it.
+
+## Who fills what, and when
+
+| Column | Who | When |
+|---|---|---|
+| In the plan | Who plans | Before the yes to the plan: the task that does it, or `not needed: why` |
+| Builder's proof | Who builds | Before `pass 7` |
+| Reviewer opened | Who reviews, and did not build | Before `pass 8`: what they opened themselves, not the builder's proof copied |
+| Coordinator | Who speaks with the person | Before `pass 8`: each ask, and each line that was not seen |
+
+**Each fills their own column only, in a commit of their own,** after the one it is about. When a proof changes, the reviewer opens that line again. Where one conversation does all, the reviewer is a separate reader that is given the request, the task and the version; what they write is saved as they wrote it.
+
+**A box holds a proof that opens, never "done":** a file with its line (`src/issue.ts:42`), a file with its words in quotes, a picture in the repository, or the short name of a version. An address on the web may stand beside it and does not count, since it can change. Two other things may stand there:
+
+- `not needed: why`. In the plan it frees the line from the other columns.
+- `not seen: why`, when it could not be looked at. That is honest and no fault. It goes to the person: the coordinator tells them and writes `told: what they answered`. The check repeats these lines in its result, so put them in the report.
+
+The coordinator looks at the asks once more before saying that something is finished: does each have its row, and does its proof show what was asked, not only something near it.
+
+## What the program refuses
+
+`yes 6`, `pass 7`, `pass 8` and the check before a merge refuse a missing row, an empty box of that stage, a proof that does not open, an ask that lands nowhere, and a column that was committed together with what it is about or before it. A plan that had its yes before there were checklists goes on without one.
+
+It cannot see an ask that was never written down, whether a proof shows what the line says, or whether two columns were filled by two different hands: it sees only separate commits. Those three are yours.

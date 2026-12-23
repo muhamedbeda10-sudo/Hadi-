@@ -564,9 +564,11 @@ function lacking({ piece: id, way }, docs, files, list, others, stage, open) {
     if (stage < 8) continue;
     if (!(spared && NOT_NEEDED.test(review))) proof(REVIEWER, review);
     const blind = [built, review].filter((x) => NOT_SEEN.test(x));
-    if (blind.length) unseen.push(`${id}, ${no} (${cells[1]}): ${blind.join("; ")}`);
+    if (blind.length) unseen.push(`For the owner, not seen. ${id}, ${no} (${cells[1]}): ${blind.join("; ")}`);
     if ((no[0] === "A" || blind.length) && !TOLD.test(answer)) proof(COORDINATOR, NOT_SEEN.test(answer) ? "" : answer);
   }
+  if (![...sheet.keys()].some((no) => no[0] === "A"))
+    unseen.push(`${id}: no ask of the owner in ${ASKS} lands in it, so nothing shows who wanted it`);
   return { faults, unseen };
 }
 /** Who filled which box shows in the commits: a box of the reviewer or the coordinator comes after what it is about, by itself. */
@@ -903,7 +905,7 @@ function check(root, base, head, config, squashed) {
         : { faults: [], unseen: [] };
       const by = squashed ? { faults: [], notes: [] } : hands(root, from, head, sheet);
       faults.push(...lacks, ...by.faults);
-      notes.push(...by.notes, ...unseen.map((u) => `For the owner, not seen. ${u}`));
+      notes.push(...by.notes, ...unseen);
     }
     if (id !== through && !(state.closed[8] && !was[id]?.state?.closed[8])) continue;
     const closed = { ...is[data.from]?.state?.closed, ...state.closed };

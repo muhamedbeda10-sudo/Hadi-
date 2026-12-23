@@ -1,6 +1,6 @@
 # The record
 
-Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/line/` is written by `hadi-gate`.
+Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` and `docs/checks/` in `checklist.md`. `docs/line/` is written by `hadi-gate`.
 
 The product page, `docs/product.md`:
 
@@ -19,6 +19,8 @@ The problem: . Who has it: . Solved looks like (a figure): .
 | Question | Recommended | Waits for |
 ```
 
+**What the person asks for is a row in `docs/asks.md`** the moment it is said (`checklist.md`), and lands in a feature here.
+
 **What a plan, a picture or an answer promises the person is a line here too,** with its "done when": what stands only in a conversation is not built and not checked.
 
 A feature that needs more than a line gets its own page, `docs/product/P004-issue.md`, and the table points to it.
@@ -28,7 +30,7 @@ A feature that needs more than a line gets its own page, `docs/product/P004-issu
 ```md
 # Hadi in <application>
 Hadi <version>. Way: new or existing. Station now: . Waiting for: .
-Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md. The line: docs/line/.
+Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md. Asks: docs/asks.md. The line: docs/line/.
 
 ## The working day
 | Who | When, where | Looks first for | Then does |

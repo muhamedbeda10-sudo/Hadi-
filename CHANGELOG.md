@@ -2,6 +2,19 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.14.0 (2026-12-23)
+
+One checklist that whoever plans, builds, reviews and coordinates walks, so that nothing is lost between them. No component changed.
+
+- **`docs/asks.md`: every ask of the owner is a row,** and says where it lands. One that lands nowhere stops the yes to a plan.
+- **`hadi-gate checklist` writes the sheet of a piece,** `docs/checks/L002.md`: its asks, the features and rules of its tasks, nine connected places (pages, data, background work and links, search, reports and export, permissions, history, alerts, figures) and the two drawings. Nobody copies them by hand. What the tasks and the test sheet hold is not repeated.
+- **A box holds a proof that opens, never "done":** a file with its line or its words, a picture, a version. `not needed` and `not seen` say why; what was not seen is repeated in the result for the owner.
+- **Each fills their own column, in a commit of their own.** The plan is refused without its column, the tests without the builder's, the review and the merge without the reviewer's and the coordinator's, and when a column was committed together with what it is about or before it.
+- It takes the place of the table at the end of the check of a whole piece. Short changes have no checklist.
+- How it is walked: `skills/hadi/checklist.md`.
+
+**How to move over:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, as for 0.12.0, and write `docs/asks.md` with what is still open of what was asked. A plan that has its yes on the main version goes on without a checklist; the next piece has one.
+
 ## 0.13.0 (2026-12-23)
 
 Twelve rules of the way of working, and a yes from the conversation where it is enough. All agreed by the owner. No component changed.

@@ -11,7 +11,7 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
 - **The assistant, one look for it:** beside the page, with its sources, and nothing changed without a press.
 - **`npx --no -- hadi-check`** tells when a change to an application leaves these rules.
-- **`hadi-gate`** refuses a merge while a gate of the line is open, a task of the batch was not told or the record is short, speaks on every push before that, and measures the line: time in each station, ways back, faults after a release.
+- **`hadi-gate`** refuses a merge while a gate of the line is open, a task of the batch was not told, the record is short, or a line of the checklist has no proof that opens, speaks on every push before that, and measures the line: time in each station, ways back, faults after a release.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
 - **Seven industry modules** that draw and do not decide, each imported on its own, so an application without a factory carries none of them.
@@ -24,7 +24,7 @@ React 18.2 or newer: the checks run on 18.2 and on 19. Works in Next.js, Vite, w
 It is not on npm yet. Take the packed file from [`packed/`](packed) (older versions are under Releases), or install from this repository, which builds itself:
 
 ```sh
-npm install ./hadi-ui-0.13.0.tgz                      # from the folder packed/
+npm install ./hadi-ui-0.14.0.tgz                      # from the folder packed/
 npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 

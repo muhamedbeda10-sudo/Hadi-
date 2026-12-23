@@ -27,10 +27,11 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
 | `questions.md` | What to ask, how, and when it ends | Before the first question of stations 1 to 4 and 6 |
 | `gates.md` | The standing rule to go on, the five that wait for a yes, `hadi-gate` | Before the first gate, and before the first merge |
+| `checklist.md` | The asks of the person, and the sheet everyone walks | At the first ask, and before the plan of station 6 |
 | `skills.md` | Which skill serves which station | At the start of a station |
 | `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
 
-Each is a page of its own, so that it is read whole at the moment it is needed: open it then, and do not go by what is remembered of it.
+Each is read whole at the moment it is needed: open it then, and do not go by memory.
 
 They stand in the folder of this skill, in the repository `muhamedbeda10-sudo/Hadi-` on GitHub, which is the only copy of Hadi. When it cannot be reached they are in `node_modules/hadi-ui/skills/hadi/` of an application that has the package from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read: when it cannot be reached, say so and ask for it.
 
@@ -107,7 +108,7 @@ Stations 6 to 9 go round once for each batch. At a gate in bold the questions of
 
 ### The gates, and the program that keeps them
 
-`gates.md`: what a gate becomes where the owner's standing rule is to go on without waiting, the five things that wait for a clear yes all the same, and `hadi-gate`, which refuses a merge while the record is short or a gate is open. Where the application has it, each step is told to it when it happens, never afterwards from memory. Never write in `docs/line/` by hand, and never write the owner's comment on GitHub yourself, not even when asked.
+`gates.md`: what a gate becomes where the owner's standing rule is to go on without waiting, the five things that wait for a clear yes all the same, and `hadi-gate`, which refuses a merge while the record is short or a gate is open. Each step is told to it when it happens, never from memory. Never write in `docs/line/` by hand, and never write the owner's comment on GitHub yourself, not even when asked.
 
 ### The questions
 
@@ -190,7 +191,7 @@ First the plan of the system with `plan-system`: what is left of the technical d
 
 ### 8. The review
 
-Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak; what grows without a limit; what is left behind when the program is stopped in the middle. Then: was a layer jumped, or another part's table written. The tasks were reviewed one by one as they were built; here the batch is read as a whole, for what falls between them. Tests that passed are no reason to skip this station. **The check of a whole piece changes no code.** It ends in one table: each line of the product page, each rule, each numbered case of the owner's file and each thing that was promised, the test or step that shows it, and passed, failed or not tested. Repairs come after the table, and what they touched is checked again. Repair what matters, and stop at good: 80 to 90 percent is enough to go on once the work was seen running and the checks are green. What is left goes into the list, each line with what it does to the work, then run the tests of what was touched.
+Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak; what grows without a limit; what is left behind when the program is stopped in the middle. Then: was a layer jumped, or another part's table written. The tasks were reviewed one by one as they were built; here the batch is read as a whole, for what falls between them. Tests that passed are no reason to skip this station. **The check of a whole piece changes no code.** It ends in one table, `checklist.md`: each ask, each line of the product page, each rule and each connected place, with what the reader opened. Each numbered case of the owner's file stands in `docs/tests.md`: passed, failed or not tested. Repairs come after, and what they touched is checked again. Repair what matters, and stop at good: 80 to 90 percent is enough to go on once the work was seen running and the checks are green. What is left goes into the list, each line with what it does to the work, then run the tests of what was touched.
 
 ### 9. The release
 

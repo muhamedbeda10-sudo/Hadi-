@@ -9,4 +9,4 @@ It is not for a change to a calculation, a permission or saved data that exists:
 3. **One reader** who wrote none of it reads the task and the picture before the yes, and the change after it was built.
 4. **One yes,** to the task and the picture together. Then it is built, tried by its "Test", and released by the person's standing rule, without a second yes to the same thing. The five that always wait still wait.
 
-Where the application has `hadi-gate`: `new "<name>" --way page`, `start 6`, commit the task, `yes 6`, then `task`, `pass 6`, and stations 7 and 8. More than one task is a batch, and goes the way of one.
+Where the application has `hadi-gate`: `new "<name>" --way page`, `start 6`, commit the task, `checklist`, fill "In the plan" and commit it, `yes 6`, then `task`, `pass 6`, and stations 7 and 8 with their columns of the checklist (`checklist.md`). More than one task is a batch, and goes the way of one.
