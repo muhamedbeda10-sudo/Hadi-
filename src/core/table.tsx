@@ -254,15 +254,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
     for (const k of kept.keys()) if (!chosen.has(k)) kept.delete(k);
     if (fromServer && chosen.size) for (const r of p.rows) if (chosen.has(rowKey(r))) kept.set(rowKey(r), r);
   }, [p.rows, chosen, rowKey, fromServer]);
-  const found = p.rows.filter((r) => chosen.has(rowKey(r))),
-    there = new Set(found.map(rowKey)),
-    picked = fromServer
-      ? [...[...lastSeen.current].flatMap(([k, r]) => (chosen.has(k) && !there.has(k) ? [r] : [])), ...found]
-      : found;
-  const here = rows.map(rowKey),
-    inSight = new Set(here),
-    away = picked.filter((r) => !inSight.has(rowKey(r))).length,
-    allHere = here.length > 0 && here.every((k) => chosen.has(k));
+  // Kept while the table scrolls, which draws it again for every few rows.
+  const here = useMemo(() => rows.map(rowKey), [rows, rowKey]);
+  const { picked, away, allHere } = useMemo(() => {
+    const now = new Map(p.rows.flatMap((r) => (chosen.has(rowKey(r)) ? [[rowKey(r), r] as const] : [])));
+    const picked = fromServer
+      ? [...chosen].flatMap((k) => now.get(k) ?? lastSeen.current.get(k) ?? [])
+      : [...now.values()];
+    const chosenHere = here.filter((k) => chosen.has(k)).length;
+    return { picked, away: picked.length - chosenHere, allHere: here.length > 0 && chosenHere === here.length };
+  }, [p.rows, here, chosen, rowKey, fromServer]);
   const toggle = (set0: ReadonlySet<string>, k: string) => {
     const n = new Set(set0);
     if (!n.delete(k)) n.add(k);

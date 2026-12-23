@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+// @ts-expect-error a script without types
+import { look } from "../bin/hadi-check.mjs";
 
 const homes: string[] = [];
 afterEach(() => {
@@ -100,5 +102,46 @@ describe("hadi-check, run on an application", () => {
     const b = app({ "src/a.css": `${RED}\n` });
     b.run();
     expect(() => b.book()).toThrow();
+  });
+});
+
+describe("what hadi-check finds", () => {
+  it("finds what leaves the rules, and where", () => {
+    const { root } = app({
+      "src/a.css": ".a { color: #123456; }\n.b { margin-left: 4px; }\n.c { outline: none; }\n",
+      "src/a.tsx":
+        'const A = () => <table><tr /></table>;\nconst b = () => confirm("Sure?");\n<AppShell nav="top" />\n',
+      "package.json": '{"dependencies":{"antd":"5"}}',
+    });
+    expect(
+      look(root)
+        .map((f: { rule: string; file: string; line: number }) => `${f.rule} ${f.file}:${f.line}`)
+        .sort(),
+    ).toEqual([
+      "colour src/a.css:1",
+      "focus src/a.css:3",
+      "kit package.json:1",
+      "side src/a.css:2",
+      "table src/a.tsx:1",
+      "window src/a.tsx:2",
+    ]);
+  });
+  it("a sign of a comment inside quotes hides nothing, and what follows a comment is read", () => {
+    const { root } = app({
+      "src/a.tsx": '<input accept="image/*" />\n<table />\n/* one\n<table />\ntwo */ <select />\n{/* <table /> */}\n',
+    });
+    expect(look(root).map((f: { rule: string; line: number }) => `${f.rule}:${f.line}`)).toEqual([
+      "table:2",
+      "field:5",
+    ]);
+  });
+  it("leaves alone what is right, and a line that says why", () => {
+    const { root } = app({
+      "src/a.css":
+        ".a { color: var(--hd-ink); margin-inline-start: 4px; }\n/* hadi-ok: the colours of a customer's logo */\n.b { color: #123456; }\n",
+      "src/a.tsx": 'const ask = useConfirm();\nconst ok = await ask({ title: "Sure?" });\n<a href="#abc">Go</a>\n',
+      "tests/x.css": ".a { color: #123456; }\n",
+    });
+    expect(look(root)).toEqual([]);
   });
 });

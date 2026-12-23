@@ -2,6 +2,7 @@
 // npm run build && npm run docs && npm run gallery:build && node scripts/claude-design-system.mjs
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { ready } from "../docs/behaviour.mjs";
 import { DENSITY, LOOK, SHARED } from "../src/foundation/tokens.mjs";
 import { base, browser, done } from "./browser.mjs";
 const home = fileURLToPath(new URL("..", import.meta.url)),
@@ -233,13 +234,13 @@ for (const [id, group] of [
   ["entry", "Entry on the floor and in a row"],
   ["flow", "Steps, saving and long work"],
   ["records", "People, papers and boards"],
-  ["materials", "Module: materials"],
-  ["production", "Module: production"],
-  ["procurement", "Module: procurement"],
-  ["scheduling", "Module: scheduling (experimental)"],
-  ["nesting", "Module: nesting (experimental)"],
-  ["quality", "Module: quality (experimental)"],
-  ["maintenance", "Module: maintenance (experimental)"],
+  ["materials", `Module: materials (${ready.materials.toLowerCase()})`],
+  ["production", `Module: production (${ready.production.toLowerCase()})`],
+  ["procurement", `Module: procurement (${ready.procurement.toLowerCase()})`],
+  ["scheduling", `Module: scheduling (${ready.scheduling.toLowerCase()})`],
+  ["nesting", `Module: nesting (${ready.nesting.toLowerCase()})`],
+  ["quality", `Module: quality (${ready.quality.toLowerCase()})`],
+  ["maintenance", `Module: maintenance (${ready.maintenance.toLowerCase()})`],
 ]) {
   await visit(`lang=en#/${id}`);
   for (const it of await page.evaluate(() =>
@@ -492,7 +493,7 @@ Plain sentences in sentence case. A button names its result: "Delete order", not
 
 ## Ready and experimental
 
-Core, templates, materials, production and purchasing are ready. Scheduling, nesting, quality and maintenance are experimental: no application uses them yet and their props may change. So are the parts that came with 0.7.0: the assistant, entry on the floor, steps and long work, people and papers, small charts, remarks. Modules draw what they are given; planning, nesting and stock rules belong to the application.
+Core and templates are ready. Materials, production and purchasing are ready to show. Scheduling, nesting, quality and maintenance are experimental: no application uses them yet and their props may change. So are the parts that came with 0.7.0: the assistant, entry on the floor, steps and long work, people and papers, small charts, remarks. Modules draw what they are given; planning, nesting and stock rules belong to the application.
 `,
 );
 const now = new Date().toISOString().slice(0, 19) + "Z";

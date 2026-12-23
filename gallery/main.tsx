@@ -173,8 +173,12 @@ function T({
             title={leaf.title}
             sub={leaf.group}
             actions={
-              <H.Badge tone={leaf.ready === "ready" ? "success" : "warning"}>
-                {leaf.ready === "ready" ? l("Ready to show", "جاهز للعرض") : l("Experimental", "تجريبي")}
+              <H.Badge tone={leaf.ready === "experimental" ? "warning" : "success"}>
+                {leaf.ready === "ready"
+                  ? l("Ready", "جاهز")
+                  : leaf.ready === "show"
+                    ? l("Ready to show", "جاهز للعرض")
+                    : l("Experimental", "تجريبي")}
               </H.Badge>
             }
           />

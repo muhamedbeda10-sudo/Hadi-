@@ -169,7 +169,7 @@ export function modulePages(l: L): Leaf[] {
     },
   ];
   return [
-    page("materials", l("Materials", "المواد"), "ready", [
+    page("materials", l("Materials", "المواد"), "show", [
       {
         name: "AvailabilityMatrix",
         wide: true,
@@ -214,7 +214,7 @@ export function modulePages(l: L): Leaf[] {
         ),
       },
     ]),
-    page("production", l("Production", "الإنتاج"), "ready", [
+    page("production", l("Production", "الإنتاج"), "show", [
       {
         name: "ProductionOrders",
         wide: true,
@@ -472,7 +472,7 @@ export function modulePages(l: L): Leaf[] {
         ),
       },
     ]),
-    page("procurement", l("Purchasing and stock", "المشتريات والمخزون"), "ready", [
+    page("procurement", l("Purchasing and stock", "المشتريات والمخزون"), "show", [
       {
         name: "PurchaseOrders",
         wide: true,

@@ -14,7 +14,8 @@ export interface Leaf {
   id: string;
   title: string;
   group: string;
-  ready: "ready" | "experimental";
+  /** A module only draws, so a settled one is ready to show. */
+  ready: "ready" | "show" | "experimental";
   items: Specimen[];
 }
 const Hold = <T,>({ start, children }: { start: T; children: (v: T, set: (v: T) => void) => ReactNode }) => {

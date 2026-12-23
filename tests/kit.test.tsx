@@ -1,12 +1,7 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-// @ts-expect-error a script without types
-import { look } from "../bin/hadi-check.mjs";
 import * as H from "../src";
 import { clampZoom, nextZoom } from "../src/core/zoom";
 
@@ -377,54 +372,5 @@ describe("a remark from the page", () => {
     await u.click(within(box).getByRole("button", { name: /^Send/ }));
     await waitFor(() => expect(send).toHaveBeenCalledOnce());
     expect(send.mock.calls[0]![0]).toMatchObject({ words: "The total is wrong", title: "Orders", picture: null });
-  });
-});
-
-describe("hadi-check", () => {
-  const app = (files: Record<string, string>) => {
-    const root = mkdtempSync(join(tmpdir(), "hadi-"));
-    for (const [f, text] of Object.entries(files)) {
-      mkdirSync(join(root, f, ".."), { recursive: true });
-      writeFileSync(join(root, f), text);
-    }
-    return root;
-  };
-  it("finds what leaves the rules, and where", () => {
-    const root = app({
-      "src/a.css": ".a { color: #123456; }\n.b { margin-left: 4px; }\n.c { outline: none; }\n",
-      "src/a.tsx":
-        'const A = () => <table><tr /></table>;\nconst b = () => confirm("Sure?");\n<AppShell nav="top" />\n',
-      "package.json": '{"dependencies":{"antd":"5"}}',
-    });
-    expect(
-      look(root)
-        .map((f: { rule: string; file: string; line: number }) => `${f.rule} ${f.file}:${f.line}`)
-        .sort(),
-    ).toEqual([
-      "colour src/a.css:1",
-      "focus src/a.css:3",
-      "kit package.json:1",
-      "side src/a.css:2",
-      "table src/a.tsx:1",
-      "window src/a.tsx:2",
-    ]);
-  });
-  it("a sign of a comment inside quotes hides nothing, and what follows a comment is read", () => {
-    const root = app({
-      "src/a.tsx": '<input accept="image/*" />\n<table />\n/* one\n<table />\ntwo */ <select />\n{/* <table /> */}\n',
-    });
-    expect(look(root).map((f: { rule: string; line: number }) => `${f.rule}:${f.line}`)).toEqual([
-      "table:2",
-      "field:5",
-    ]);
-  });
-  it("leaves alone what is right, and a line that says why", () => {
-    const root = app({
-      "src/a.css":
-        ".a { color: var(--hd-ink); margin-inline-start: 4px; }\n/* hadi-ok: the colours of a customer's logo */\n.b { color: #123456; }\n",
-      "src/a.tsx": 'const ask = useConfirm();\nconst ok = await ask({ title: "Sure?" });\n<a href="#abc">Go</a>\n',
-      "tests/x.css": ".a { color: #123456; }\n",
-    });
-    expect(look(root)).toEqual([]);
   });
 });

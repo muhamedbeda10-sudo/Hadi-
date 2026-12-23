@@ -874,7 +874,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `busy` | `boolean` |  | Newer rows are on their way: the old ones stay. |
 | `error` | `{ title: string; body?: ReactNode; onRetry?: () => void; }` |  |  |
 | `empty` | `ReactNode` |  |  |
-| `bulk` | `(rows: T[], clear: () => void) => ReactNode` |  | Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed. |
+| `bulk` | `(rows: T[], clear: () => void) => ReactNode` |  | Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed or gone. Call `clear` when the action is done, and give a table that gets another list another `key`. |
 | `onOpen` | `(row: T) => void` |  | Opens a row, such as in the side panel. |
 | `openKey` | `string \| null` |  |  |
 | `expand` | `(row: T) => ReactNode` |  | More about a row, under it. |

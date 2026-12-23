@@ -115,7 +115,7 @@ const code = (line, inside) => {
 };
 /** What tells one finding from another: its words, and in a stylesheet the selector over it. Not its number, so that it may move or be indented again. */
 const mark = (text, under = "") =>
-  createHash("sha256").update(`${under.trim()} ${text.trim()}`.replace(/\s+/g, " ")).digest("hex").slice(0, 10);
+  createHash("sha256").update(`${under} ${text}`.replace(/\s+/g, " ").trim()).digest("hex").slice(0, 10);
 /** All that leaves the rules: `{rule, file, line, text, mark, say}`. */
 export function look(root, skip = []) {
   const found = [];
@@ -158,27 +158,19 @@ export function look(root, skip = []) {
   return found;
 }
 /** The findings by rule and file. */
-const book = (found) => {
+const book = (found, as = (f) => f) => {
   const n = {};
-  for (const f of found) ((n[f.rule] ??= {})[f.file] ??= []).push(f);
+  for (const f of found) ((n[f.rule] ??= {})[f.file] ??= []).push(as(f));
   return n;
 };
-/** What is new in one file, and how many of the accepted ones are gone. */
-const compare = (own, accepted = []) => {
-  // Before 0.10.2 a number was kept, which cannot tell a new one in the place of an old one.
-  if (typeof accepted === "number")
-    return {
-      fresh: own.length > accepted ? own : [],
-      more: Math.max(0, own.length - accepted),
-      gone: Math.max(0, accepted - own.length),
-    };
+/** The findings of one file whose mark was not accepted. A mark accepted once passes one of them. */
+const unknown = (own, accepted = []) => {
   const left = [...accepted];
-  const fresh = own.filter((f) => {
+  return own.filter((f) => {
     const i = left.indexOf(f.mark);
     if (i >= 0) left.splice(i, 1);
     return i < 0;
   });
-  return { fresh, more: fresh.length, gone: left.length };
 };
 
 if (
@@ -198,12 +190,8 @@ if (
   const found = look(root, kept.skip ?? []),
     now = book(found);
   if (args.includes("--save")) {
-    const known = Object.fromEntries(
-      Object.entries(now).map(([rule, inFiles]) => [
-        rule,
-        Object.fromEntries(Object.entries(inFiles).map(([f, own]) => [f, own.map((o) => o.mark).sort()])),
-      ]),
-    );
+    const known = book(found, (f) => f.mark);
+    for (const inFiles of Object.values(known)) for (const marks of Object.values(inFiles)) marks.sort();
     writeFileSync(file, `${JSON.stringify({ skip: kept.skip ?? [], known }, null, 2)}\n`);
     console.log(`Accepted ${found.length} from before. From now on only new ones are told.`);
     process.exit(0);
@@ -219,24 +207,27 @@ if (
     }
     console.log("");
   }
-  let extra = 0,
-    less = 0,
-    old = false;
-  for (const rule of new Set([...Object.keys(now), ...Object.keys(accepted)]))
-    for (const f of new Set([...Object.keys(now[rule] ?? {}), ...Object.keys(accepted[rule] ?? {})])) {
+  // A number cannot tell a new one in the place of an old one: then the count alone decides, and all of the file are shown.
+  const before = Object.values(accepted).flatMap((inFiles) => Object.values(inFiles)),
+    old = typeof before[0] === "number",
+    size = (was = 0) => was.length ?? was;
+  let extra = 0;
+  for (const [rule, inFiles] of Object.entries(now))
+    for (const [f, own] of Object.entries(inFiles)) {
       const was = accepted[rule]?.[f],
-        { fresh, more, gone } = compare(now[rule]?.[f] ?? [], was);
-      old ||= typeof was === "number";
+        fresh = !old ? unknown(own, was) : own.length > size(was) ? own : [];
+      if (!fresh.length) continue;
+      const more = old ? own.length - size(was) : fresh.length;
       extra += more;
-      less += gone;
-      if (!more) continue;
-      const before = typeof was === "number" ? was : (was?.length ?? 0);
-      console.log(`\n${rule}: ${more} new in ${f}${before ? ` (${before} accepted before)` : ""}. ${fresh[0].say}`);
+      console.log(
+        `\n${rule}: ${more} new in ${f}${size(was) ? ` (${size(was)} accepted before)` : ""}. ${fresh[0].say}`,
+      );
       fresh.slice(0, 12).forEach(tell);
       if (fresh.length > 12) console.log(`  and ${fresh.length - 12} more`);
       if (process.env.GITHUB_ACTIONS)
         console.log(`::warning file=${f},line=${fresh.at(-1).line}::Hadi, ${rule}: ${fresh[0].say}`);
     }
+  const less = before.reduce((sum, was) => sum + size(was), 0) + extra - found.length;
   console.log(
     extra
       ? `\n${extra} new, ${found.length} in all.`
