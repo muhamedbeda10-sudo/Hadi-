@@ -112,6 +112,20 @@ const person = async ([lang, theme, width]) => {
     await go("overlays");
     await button(L("Add a work center", "إضافة مركز عمل")).click();
     await clean("dialog");
+    await page.getByRole("button", { name: new RegExp(`^${L("In use from", "يعمل من")}`) }).click();
+    await page.locator(".hd-float table").waitFor();
+    say(
+      `${who} a menu opened in a dialog lies above it`,
+      await page.evaluate(() => {
+        const days = [...document.querySelectorAll(".hd-float td button")];
+        return days.every((day) => {
+          const { x, y, width, height } = day.getBoundingClientRect(),
+            top = document.elementFromPoint(x + width / 2, y + height / 2);
+          return !top || day.contains(top) || top === day;
+        });
+      }),
+    );
+    await page.keyboard.press("Escape");
     await page.getByLabel(L("Name", "الاسم")).fill("x");
     await page.keyboard.press("Escape");
     await clean("unsaved");

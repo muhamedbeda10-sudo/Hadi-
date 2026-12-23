@@ -60,7 +60,8 @@ function Toasting({ l }: { l: L }) {
 }
 function Dialogs({ l }: { l: L }) {
   const [open, setOpen] = useState(false),
-    [name, setName] = useState("");
+    [name, setName] = useState(""),
+    [from, setFrom] = useState<string | null>(null);
   return (
     <>
       <H.Button onClick={() => setOpen(true)}>{l("Add a work center", "إضافة مركز عمل")}</H.Button>
@@ -81,6 +82,7 @@ function Dialogs({ l }: { l: L }) {
         <H.Field label={l("Name", "الاسم")}>
           <H.TextInput value={name} onChange={(e) => setName(e.target.value)} />
         </H.Field>
+        <H.DateInput label={l("In use from", "يعمل من")} value={from} onChange={setFrom} />
       </H.Dialog>
     </>
   );

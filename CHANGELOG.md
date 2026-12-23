@@ -2,6 +2,12 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Next
+
+Repaired:
+
+- **A list, a menu or a calendar that opens in a dialog or a side drawer lies above it.** It was drawn under the dialog, on a desk as on a phone, so a date could not be chosen there. An application on an older version can set `--hd-z-menu: 50` on `.hd-root` until it takes this one.
+
 ## 0.15.0 (2026-12-23)
 
 What an application that rebuilds its pages beside the old ones needed. An application that uses none of it sees no difference but the repairs below.

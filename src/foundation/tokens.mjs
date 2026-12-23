@@ -128,7 +128,8 @@ export const SHARED = {
   touch: "44px",
   "z-sticky": "10",
   "z-panel": "20",
-  "z-menu": "40",
+  // One layer: what was opened last lies on top, a menu in a dialog and a dialog out of a menu alike.
+  "z-menu": "50",
   "z-dialog": "50",
   "z-toast": "60",
   time: "140ms",
