@@ -17,6 +17,7 @@ import { createFormat, type Format } from "./format";
 import { STRINGS, type Strings } from "./strings";
 import { LOOK } from "./tokens.mjs";
 import { useMedia } from "./hooks";
+import { type HadiStore, StoreContext } from "./store";
 
 export type Theme = "light" | "dark" | "system";
 export type Density = "comfortable" | "compact" | "board";
@@ -40,6 +41,8 @@ export interface HadiConfig {
   strings?: Partial<Strings>;
   /** Digits: Latin (1 2 3) by default, `arab` for Arabic-Indic. */
   digits?: "latn" | "arab";
+  /** Keeps what a person set for themselves (tables, their saved views, sizes, the menu) with the application, such as on their account. Default: in this browser. Give the same object from one drawing to the next: another one is read again. A provider inside another takes its store. */
+  store?: HadiStore;
 }
 
 interface Ctx extends Required<Pick<HadiConfig, "density" | "locale">> {
@@ -66,6 +69,7 @@ export function HadiProvider({
   link = Plain,
   strings,
   digits = "latn",
+  store: ownStore,
   fullPage = false,
   children,
 }: HadiConfig & { /** Fills the window with the page's ground. */ fullPage?: boolean; children: ReactNode }) {
@@ -75,6 +79,8 @@ export function HadiProvider({
   const direction = dir ?? (RTL.test(locale) ? "rtl" : "ltr");
   const outer = useContext(HadiContext)?.look,
     look = own ?? outer;
+  const outerStore = useContext(StoreContext),
+    store = ownStore ?? outerStore;
   const style = useMemo(() => {
     if (!look && !brand) return undefined;
     const dark = shown === "dark";
@@ -111,21 +117,23 @@ export function HadiProvider({
   }, [fullPage, locale, direction]);
   return (
     <HadiContext.Provider value={value}>
-      <DirectionProvider dir={direction}>
-        <TooltipProvider delayDuration={350}>
-          <div
-            className={`hd-root${fullPage ? " hd-full" : ""}`}
-            data-theme={shown}
-            data-density={density}
-            dir={direction}
-            lang={locale}
-            style={style}
-          >
-            {children}
-            <div ref={setPortal} className="hd-portal" />
-          </div>
-        </TooltipProvider>
-      </DirectionProvider>
+      <StoreContext.Provider value={store}>
+        <DirectionProvider dir={direction}>
+          <TooltipProvider delayDuration={350}>
+            <div
+              className={`hd-root${fullPage ? " hd-full" : ""}`}
+              data-theme={shown}
+              data-density={density}
+              dir={direction}
+              lang={locale}
+              style={style}
+            >
+              {children}
+              <div ref={setPortal} className="hd-portal" />
+            </div>
+          </TooltipProvider>
+        </DirectionProvider>
+      </StoreContext.Provider>
     </HadiContext.Provider>
   );
 }

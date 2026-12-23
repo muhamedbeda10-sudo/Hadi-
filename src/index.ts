@@ -12,6 +12,7 @@ export {
   type Tone,
   useHadi,
 } from "./foundation/provider";
+export type { HadiStore } from "./foundation/store";
 export { takePicture } from "./foundation/picture";
 export type { Strings } from "./foundation/strings";
 export { DENSITY, LOOK, TONES } from "./foundation/tokens.mjs";

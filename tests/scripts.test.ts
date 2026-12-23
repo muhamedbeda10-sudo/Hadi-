@@ -19,7 +19,7 @@ describe("scripts", () => {
         cpSync(join(root, f), join(home, f), { recursive: true });
       symlinkSync(join(root, "node_modules"), join(home, "node_modules"), "junction");
       execFileSync(process.execPath, [join(home, "scripts/build.mjs")], { cwd: home, stdio: "pipe" });
-      for (const f of ["index.js", "styles.css", "fonts.css", "types/index.d.ts"])
+      for (const f of ["index.js", "styles.css", "styles.scoped.css", "fonts.css", "types/index.d.ts"])
         expect(existsSync(join(home, "dist", f)), f).toBe(true);
     } finally {
       rmSync(home, { recursive: true, force: true });

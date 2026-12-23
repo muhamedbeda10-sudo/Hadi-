@@ -163,7 +163,11 @@ span.hd-figure[data-tone]{font-weight:700}.hd-fig{padding-inline:var(--hd-space-
 .hd-table :is(th,td){block-size:var(--hd-row);padding:var(--hd-cell-y) 10px;border-block-end:1px solid var(--hd-border);text-align:start;font-weight:400;overflow:hidden;text-overflow:ellipsis;background:var(--hd-surface);overflow-wrap:anywhere}
 .hd-table :is(th,td)[data-kind="number"]{text-align:end;white-space:nowrap}.hd-table [data-kind="date"]{white-space:nowrap}
 .hd-table tr>:first-child{padding-inline-start:var(--hd-gutter)}.hd-table tr>:last-child{padding-inline-end:var(--hd-gutter)}.hd-table tr>.hd-lead{padding-inline:8px 0;text-align:center}.hd-table .hd-lead+.hd-lead{padding-inline:0}
-.hd-table thead :is(th,td){position:sticky;inset-block-start:0;z-index:var(--hd-z-sticky);block-size:auto;padding-block:4px;font-size:var(--hd-fs-note);color:var(--hd-muted);border-block-end-color:var(--hd-rule);overflow:visible}.hd-table thead tr.hd-groups>*{position:static;border-block-end:0;padding-block:6px 0;font-weight:700;color:var(--hd-text)}
+.hd-table thead :is(th,td){position:sticky;inset-block-start:0;z-index:var(--hd-z-sticky);block-size:auto;padding-block:4px;font-size:var(--hd-fs-note);color:var(--hd-muted);border-block-end-color:var(--hd-rule);overflow:visible}.hd-table thead tr.hd-groups>*{border-block-end:0;padding-block:6px 0;font-weight:700;color:var(--hd-text)}
+/* two lines of heads stay in view as one: the second cannot know the height of the first */
+.hd-table .hd-heads{position:sticky;inset-block-start:0;z-index:calc(var(--hd-z-sticky) + 1)}
+/* the head of a group of rows */
+.hd-table tbody .hd-group>*{background:var(--hd-quiet)}.hd-group-name{display:flex;align-items:center;gap:var(--hd-space-1);font-weight:600}.hd-group-name>.hd-btn{inline-size:28px;min-block-size:28px;flex:none;margin-inline-start:-6px}.hd-cards>.hd-group{background:var(--hd-quiet)}
 /* also inside an application whose own table styles take the last line away */
 .hd-root .hd-table tbody tr:last-child>:is(th,td){border-block-end:1px solid var(--hd-border)}
 .hd-table tbody th{font-weight:600}.hd-table small{display:block;font-size:var(--hd-fs-note);font-weight:400;color:var(--hd-muted)}

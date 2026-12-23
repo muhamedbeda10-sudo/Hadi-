@@ -60,6 +60,8 @@ const css = [
   .join("\n");
 writeFileSync(at("dist/styles.unlayered.css"), css);
 writeFileSync(at("dist/styles.css"), `@layer hadi{\n${css}\n}\n`);
+// For new pages beside old ones that carry another Hadi stylesheet: nothing outside class="hd-scope" is touched. The provider stands inside that element.
+writeFileSync(at("dist/styles.scoped.css"), `@layer hadi{@scope (.hd-scope){\n${css}\n}}\n`);
 // For an application that has screens of its own: the tokens and the components, and nothing that touches a plain element.
 // The page itself carries class="hd-root"; its dark theme is data-theme="dark" or a class "dark" on that same element. Paper is always light.
 const plain =

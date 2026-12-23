@@ -14,6 +14,9 @@ import { kitPages } from "./kit-pages";
 import { INK } from "./looks";
 import { modulePages } from "./module-pages";
 
+/** For the checks in a browser, `scripts/use.mjs`. */
+Object.assign(window, { takePicture: H.takePicture });
+
 const query = new URLSearchParams(location.search);
 const pick = <T extends string>(k: string, all: readonly T[], d: T): T => {
   const v = query.get(k) as T;

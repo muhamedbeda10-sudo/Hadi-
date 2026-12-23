@@ -191,6 +191,12 @@ const rows = (l: L, n: number): Row[] =>
     due: H.addDays("2026-12-10", (i * 3) % 60),
     line: "ABC"[i % 3]!,
   }));
+const orderNoun = (l: L): H.Noun => ({
+  one: l("order", "أمر"),
+  few: l("orders", "أوامر"),
+  many: l("orders", "أمرًا"),
+  other: l("orders", "أمر"),
+});
 export const orderColumns = (l: L): H.Column<Row>[] => [
   { id: "id", header: l("Order", "الأمر"), value: (r) => r.id, width: 130, pinned: true },
   { id: "item", header: l("Item", "الصنف"), value: (r) => r.item, width: 180 },
@@ -198,6 +204,46 @@ export const orderColumns = (l: L): H.Column<Row>[] => [
   { id: "due", header: l("Due", "التسليم"), value: (r) => r.due, kind: "date", width: 140 },
   { id: "qty", header: l("Quantity", "الكمية"), value: (r) => r.qty, kind: "number", width: 120, total: "sum" },
 ];
+
+function Grouped({ l }: { l: L }) {
+  const list = rows(l, 240).map((r, i) => ({
+    ...r,
+    product: l(`Product ${Math.floor(i / 8) + 1}`, `المنتج ${Math.floor(i / 8) + 1}`),
+    cut: r.qty - (i % 4),
+    weld: Math.max(0, r.qty - (i % 6) * 2),
+    done: i % 24 < 8,
+  }));
+  type Order = (typeof list)[number];
+  const stage = (part: string, id: "cut" | "weld", header: string): H.Column<Order> => ({
+    id: `${part}-${id}`,
+    header,
+    group: part,
+    value: (r) => r[id],
+    kind: "number",
+    width: 110,
+    total: "sum",
+  });
+  const parts = [l("Body", "الجسم"), l("Cover", "الغطاء"), l("Base", "القاعدة")];
+  return (
+    <div className="g-frame g-tall">
+      <H.DataTable
+        fill
+        label={l("Orders by product", "الأوامر حسب المنتج")}
+        noun={orderNoun(l)}
+        rows={list}
+        rowKey={(r) => r.id}
+        groupBy={{ key: (r) => r.product, closed: (_, of) => of.every((r) => r.done) }}
+        columns={[
+          { id: "id", header: l("Order", "الأمر"), value: (r) => r.id, width: 210, pinned: true },
+          { id: "due", header: l("Due", "التسليم"), value: (r) => r.due, kind: "date", width: 130 },
+          ...parts.flatMap((p) => [stage(p, "cut", l("Cut", "القص")), stage(p, "weld", l("Weld", "اللحام"))]),
+        ]}
+        bulk={(r) => <H.Button>{l(`Move ${r.length} orders`, `نقل ${r.length} أمر`)}</H.Button>}
+        phone="cards"
+      />
+    </div>
+  );
+}
 
 export function corePages(l: L): Leaf[] {
   const opts = [
@@ -935,12 +981,7 @@ export function corePages(l: L): Leaf[] {
               <H.DataTable
                 fill
                 label={l("Orders", "الأوامر")}
-                noun={{
-                  one: l("order", "أمر"),
-                  few: l("orders", "أوامر"),
-                  many: l("orders", "أمرًا"),
-                  other: l("orders", "أمر"),
-                }}
+                noun={orderNoun(l)}
                 name="gallery-5000"
                 rows={rows(l, 5000)}
                 rowKey={(r) => r.id}
@@ -959,18 +1000,22 @@ export function corePages(l: L): Leaf[] {
           ),
         },
         {
+          name: l("Rows in groups, heads in two lines", "صفوف في مجموعات ورؤوس على سطرين"),
+          note: l(
+            "Each order under its product. What is finished starts closed.",
+            "كل أمر تحت منتجه، والمنتهي يبدأ مغلقًا.",
+          ),
+          wide: true,
+          node: <Grouped l={l} />,
+        },
+        {
           name: l("With pages and rows that open", "بصفحات وصفوف تفتح"),
           wide: true,
           node: (
             <H.DataTable
               phone="cards"
               label={l("Orders in pages", "الأوامر بصفحات")}
-              noun={{
-                one: l("order", "أمر"),
-                few: l("orders", "أوامر"),
-                many: l("orders", "أمرًا"),
-                other: l("orders", "أمر"),
-              }}
+              noun={orderNoun(l)}
               rows={rows(l, 23)}
               pageSize={5}
               rowKey={(r) => r.id}

@@ -2,6 +2,23 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.15.0 (2026-12-23)
+
+What an application that rebuilds its pages beside the old ones needed. An application that uses none of it sees no difference but the repairs below.
+
+- **Rows in groups.** `DataTable` takes `groupBy`: `key` names the group of a row, `closed` says which start closed, such as the finished ones, and `head` writes the group's row in your own words. A group shows its count and the total of each column that has one, opens and closes, and its tick takes all of its rows. The tick in the head takes only the rows in view, and the bar says how many chosen rows stand in closed groups. Works with sorting, filters, `fill`, the arrow keys and cards on a phone.
+- **What a person set, on their account.** `HadiProvider` takes a `store` with `read` and `write`: widths, order, filters, saved views, sizes and the menu are kept there in place of the browser. "What a person set, on their account" in `docs/integration.md` has one to copy.
+- **`styles.scoped.css`,** for new pages beside old ones that use `adopt.css` or an older Hadi: it styles only what stands in `class="hd-scope"`. With `styles.css` there, every old page changed after the first visit to a new one.
+
+Repaired:
+
+- **Two lines of heads stay in view.** The upper one, the names over several columns, went away when the table was scrolled.
+- **A page drawn on the server** and a table size kept in the browser no longer disagree while the page is taken over.
+- **A table that gets another `name`** shows what was kept under that one. It took the layout of the one before along, and wrote it there.
+- The picture of a page with a problem keeps a head that is held in view inside another in its place.
+
+**How to move over:** nothing to do. An application that hands `strings` in for another language adds `inClosed` and `selectGroup`.
+
 ## 0.14.1 (2026-12-23)
 
 - **The checklist has a line for the pictures, and it names every page and view of the piece.** A plan passed its readers although some of its views had no picture. The yes to the plan is refused while a page or view that is named has no picture of its own, and the tests while the builder does not show each of them as it became. A piece that changes no page says why it is not needed. A view that nobody named is still for the reader to find.

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactElement, useState } from "react";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
@@ -262,6 +263,153 @@ describe("table", () => {
     unmount();
     table({ name: "x" });
     expect(names()).toEqual(["Cabinet", "Radiator", "Tank"]);
+  });
+  const heads = () => screen.getAllByRole("rowheader").map((c) => c.textContent?.trim());
+  it("puts rows under their groups, each with its count and total, in the order of their first rows", async () => {
+    table({ groupBy: { key: (r) => `Line ${r.line}` } });
+    expect(heads()).toEqual(["Line A 2 things", "Tank", "Radiator", "Line B 1 things", "Cabinet"]);
+    expect(screen.getByText("Line A").closest("tr")).toHaveTextContent("12");
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(heads()).toEqual(["Line B 1 things", "Cabinet", "Line A 2 things", "Radiator", "Tank"]);
+  });
+  it("closes a group, and starts it closed where the application says so", async () => {
+    table({ groupBy: { key: (r) => r.line, closed: (_, of) => of.length === 1 } });
+    expect(heads()).toEqual(["A 2 things", "Tank", "Radiator", "B 1 things"]);
+    await userEvent.click(screen.getByRole("button", { name: /^A:/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^B:/ }));
+    expect(heads()).toEqual(["A 2 things", "B 1 things", "Cabinet"]);
+    await userEvent.click(screen.getByRole("button", { name: "Open all" }));
+    expect(heads()).toHaveLength(5);
+    await userEvent.click(screen.getByRole("button", { name: "Close all" }));
+    expect(heads()).toHaveLength(2);
+  });
+  it("a filter or a change of the rows does not close a group that is open", async () => {
+    const T = () => {
+      const [all, set] = useState(rows);
+      return (
+        <>
+          <button type="button" onClick={() => set(all.map((r) => ({ ...r, n: 1 })))}>
+            finish
+          </button>
+          <H.DataTable
+            label="t"
+            rows={all}
+            columns={columns}
+            rowKey={(r) => r.id}
+            groupBy={{ key: (r) => r.line, closed: (_, of) => of.every((r) => r.n !== null && r.n < 5) }}
+          />
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Count" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /^2/ }));
+    await userEvent.keyboard("{Escape}");
+    expect(heads()).toEqual(["A 1 row", "Radiator"]);
+    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    await userEvent.click(screen.getByText("finish"));
+    expect(heads()).toHaveLength(5);
+  });
+  it("rows without a group stand together under a dash, and pages are left aside", () => {
+    table({ groupBy: { key: (r) => (r.line === "A" ? (undefined as unknown as string) : r.line) }, pageSize: 1 });
+    expect(heads()).toEqual(["— 2 things", "Tank", "Radiator", "B 1 things", "Cabinet"]);
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+  });
+  it("a pinned column with a total keeps it in the group's row", () => {
+    table({ groupBy: { key: (r) => r.line }, columns: columns.map((c) => ({ ...c, pinned: c.id !== "line" })) });
+    expect(screen.getByRole("button", { name: /^A:/ }).closest("tr")).toHaveTextContent("12");
+  });
+  it("the tick in the head leaves closed groups alone, that of a group takes its rows and the bar says so", async () => {
+    const f = vi.fn();
+    table({
+      groupBy: { key: (r) => r.line, closed: (k) => k === "A" },
+      bulk: (r) => (
+        <button type="button" onClick={() => f(r.map((x) => x.id))}>
+          Move
+        </button>
+      ),
+    });
+    await userEvent.click(screen.getByRole("checkbox", { name: "Choose all rows" }));
+    await userEvent.click(screen.getByText("Move"));
+    expect(f).toHaveBeenLastCalledWith(["b"]);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Choose the group: A" }));
+    expect(screen.getByText("2 of them in closed groups")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Move"));
+    expect(f).toHaveBeenLastCalledWith(["a", "b", "c"]);
+  });
+  it("with a server a group shows no count and no total, since it may go on on the next page", () => {
+    table({
+      groupBy: { key: (r) => r.line },
+      server: { total: 500, pageSize: 3 },
+      state: H.emptyState,
+      onState: () => {},
+    });
+    expect(heads()).toEqual(["A", "Tank", "Radiator", "B", "Cabinet"]);
+    expect(screen.queryByText("12")).toBeNull();
+  });
+  it("exports the rows without the heads of their groups, closed ones too", async () => {
+    const f = vi.fn();
+    table({ groupBy: { key: (r) => r.line, closed: () => true }, onExport: f });
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect(f.mock.calls[0]![0].map((r: Row) => r.id)).toEqual(["a", "c", "b"]);
+  });
+  it("keeps layout, views and size in the application's store, and nothing in the browser", async () => {
+    const kept = new Map<string, unknown>([
+      ["table.x", { ...H.emptyState, sort: [{ id: "name", desc: false }] }],
+      ["zoom.table.x", 1.25],
+      ["views.x", [{ name: "Mine", state: H.emptyState }]],
+    ]);
+    const store: H.HadiStore = { read: (k) => kept.get(k), write: (k, v) => void kept.set(k, v) };
+    table({ name: "x" }, { store });
+    expect(names()).toEqual(["Cabinet", "Radiator", "Tank"]);
+    expect(screen.getByText("125%")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(kept.get("table.x")).toMatchObject({ sort: [{ id: "name", desc: true }] });
+    await userEvent.click(screen.getByRole("button", { name: "Larger" }));
+    expect(kept.get("zoom.table.x")).toBeGreaterThan(1.25);
+    await userEvent.click(screen.getByRole("button", { name: "Views" }));
+    expect(screen.getByRole("button", { name: "Mine" })).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("textbox", { name: /view/i }), "Late{Enter}");
+    expect(kept.get("views.x")).toMatchObject([{ name: "Mine" }, { name: "Late" }]);
+    expect(localStorage).toHaveLength(0);
+  });
+  it("reads again when the application gives another store, such as once the account has answered", () => {
+    const store = (sort: H.Sort[]): H.HadiStore => ({
+      read: (k) => (k === "table.x" ? { ...H.emptyState, sort } : undefined),
+      write: () => {},
+    });
+    const T = ({ s }: { s: H.HadiStore }) => (
+      <H.HadiProvider store={s}>
+        <H.HadiProvider>
+          <H.DataTable label="t" name="x" zoom={false} rows={rows} columns={columns} rowKey={(r) => r.id} />
+        </H.HadiProvider>
+      </H.HadiProvider>
+    );
+    const { rerender } = render(<T s={store([])} />);
+    expect(names()).toEqual(["Tank", "Cabinet", "Radiator"]);
+    rerender(<T s={store([{ id: "name", desc: true }])} />);
+    expect(names()).toEqual(["Tank", "Radiator", "Cabinet"]);
+  });
+  it("a page the server drew is taken over without a fault, and then shows what this browser kept", async () => {
+    const page = (
+      <H.HadiProvider theme="light">
+        <H.DataTable label="t" name="x" rows={rows} columns={columns} rowKey={(r) => r.id} />
+      </H.HadiProvider>
+    );
+    const box = document.createElement("div");
+    document.body.append(box);
+    const kept = localStorage;
+    vi.stubGlobal("localStorage", undefined);
+    box.innerHTML = renderToString(page);
+    vi.stubGlobal("localStorage", kept);
+    localStorage.setItem("hadi.zoom.table.x", "1.5");
+    const fault = vi.fn();
+    const root = await act(async () => hydrateRoot(box, page, { onRecoverableError: fault }));
+    expect(fault).not.toHaveBeenCalled();
+    expect(within(box).getByText("150%")).toBeInTheDocument();
+    await act(async () => root.unmount());
+    box.remove();
+    vi.unstubAllGlobals();
   });
   it("lets the server sort", async () => {
     const f = vi.fn();

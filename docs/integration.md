@@ -55,6 +55,22 @@ Your utilities work on the components' `className`.
 
 Both looks can stand in one application while this goes on.
 
+### Old pages with `adopt.css`, or with an older Hadi
+
+`styles.css` styles plain elements inside `hd-root`. Where the old pages carry `hd-root` on `<html>`, it changes all of them from the first visit to a new page on, because a move inside the application leaves a stylesheet in place. For the new pages import `styles.scoped.css` instead, and put them in an element with `class="hd-scope"`, the provider inside it:
+
+```tsx
+import "hadi-ui/styles.scoped.css";
+<div className="hd-scope"><HadiProvider locale="ar-EG">…</HadiProvider></div>
+```
+
+- The old stylesheet stays as it is, in the frame that all pages share. With Tailwind 4 the order of the layers is named as above.
+- Two versions stand beside each other under two names: `"hadi-ui": "file:vendor/hadi-ui-<new>.tgz"` and `"hadi-old": "file:vendor/hadi-ui-<old>.tgz"`. Import `fonts.css` once.
+- `adopt.css` stands in no layer, so where both say something about one component the old one wins. Between 0.5.2 and this version that is the zoom buttons under a table, 4 pixels larger.
+- Give a table of a new page another `name` than an old one had: both versions keep under the same names in the browser.
+- It needs `@scope`: Chrome and Edge 118, Safari 17.4, Firefox 146, or newer (caniuse, December 2026). The web platform's own list counts the feature as complete only from Chrome and Edge 143 and Safari 26.4. Checked here in Chrome alone: try the browsers your people use. A browser without it shows the new pages without their style.
+- When the last old page is gone, take the element and the old package out and import `styles.css`.
+
 ## With a server
 
 `DataTable` with `server` hands sorting, filters and the page to you:
@@ -67,7 +83,34 @@ The table holds one page, so it adds nothing up: `total: "sum"` shows no figure 
 
 Rows chosen with `bulk` stay chosen from page to page, and all of them reach the action. Those of other pages are as they were last seen, so send the server their keys only: it reads the rows again, and refuses what has changed or gone. The table cannot tell a row that was deleted from one that moved to another page, so call `clear()` when the action is done, and give the table another `key` when it gets another list.
 
+A table with `groupBy` makes its groups of the rows of the page: send them sorted by group. It shows no count and no total for a group then, since a group may go on on the next page; say them in `head` from what the server sent.
+
 Permissions belong to the server. `allowed(items, rights)` only keeps a menu short.
+
+## What a person set, on their account
+
+Widths, order, hidden columns, sorting, filters, saved views, sizes and the narrow menu are kept in the browser. To have them follow the person to another computer, give the provider a `store`:
+
+```tsx
+const kept = new Map(Object.entries(settingsOfThisPerson)); // fetched before the page is drawn
+const waiting = new Map();
+let timer;
+const send = () => { if (waiting.size) saveSettings(Object.fromEntries(waiting)); waiting.clear(); };
+export const store = {
+  read: (key) => kept.get(key),
+  write: (key, value) => { kept.set(key, value); waiting.set(key, value); clearTimeout(timer); timer = setTimeout(send, 800); },
+};
+addEventListener("pagehide", send);
+
+<HadiProvider store={store}>
+```
+
+- **It is asked while the page is drawn,** so fetch the settings with the page. When they come later, give a new object then: it is read again.
+- **Make it once,** outside the component that draws the provider, and one for each person: another object is read again, and what the first did not keep is lost.
+- **`write` is called at every step of a drag.** Keep the value for `read` at once and send it a little later. In `saveSettings` use a request that outlives the page (`keepalive`), and say so when it fails.
+- **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>` and `menu.narrow`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
+- What was kept in the browser before is not moved over.
+- One table alone: `state` and `onState` hand over its layout, without its views and its size.
 
 ## An application with screens of its own
 

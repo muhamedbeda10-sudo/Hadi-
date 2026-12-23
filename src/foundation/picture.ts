@@ -79,14 +79,21 @@ export async function takePicture(): Promise<Blob | null> {
       if (was[i] === null) e.removeAttribute("style");
       else e.setAttribute("style", was[i]!);
     });
+    const carried = new Map(
+      sticky.map((e, i) => [e, [now[i]!.left - home[i]!.left, now[i]!.top - home[i]!.top] as const] as const),
+    );
     const body = document.body.cloneNode(true) as HTMLElement,
       copy = [...body.querySelectorAll<HTMLElement>("*")];
-    sticky.forEach((e, i) => {
+    for (const [e, [x, y]] of carried) {
       const c = copy[real.indexOf(e)]!;
+      // One that stands in another is carried along with it.
+      let up = e.parentElement;
+      while (up && !carried.has(up)) up = up.parentElement;
+      const [px, py] = (up && carried.get(up)) ?? [0, 0];
       c.style.setProperty("position", "relative", "important");
       c.style.setProperty("inset", "auto", "important");
-      c.style.translate = `${now[i]!.left - home[i]!.left}px ${now[i]!.top - home[i]!.top}px`;
-    });
+      c.style.translate = `${x - px}px ${y - py}px`;
+    }
     real.forEach((e, i) => {
       const c = copy[i]!;
       if (e.hasAttribute("data-private")) {

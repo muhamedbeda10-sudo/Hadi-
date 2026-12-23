@@ -1,4 +1,5 @@
-import { type RefObject, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type RefObject, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type HadiStore, StoreContext } from "./store";
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
 
@@ -19,30 +20,49 @@ export function useMedia(query: string): boolean {
   );
 }
 
-/** State kept in this browser under a name. Falls back to memory where storage is blocked. */
-export function useStored<T>(key: string | undefined, initial: T): [T, (next: T) => void] {
-  const [value, setValue] = useState<T>(() => {
-    if (!key || typeof window === "undefined") return initial;
+const inBrowser: HadiStore = {
+  read: (key) => {
     try {
-      const raw = localStorage.getItem(`hadi.${key}`);
-      return raw ? (JSON.parse(raw) as T) : initial;
+      return JSON.parse(localStorage.getItem(`hadi.${key}`) ?? "null") ?? undefined;
     } catch {
-      return initial;
+      return undefined;
     }
-  });
+  },
+  write: (key, value) => {
+    try {
+      localStorage.setItem(`hadi.${key}`, JSON.stringify(value));
+    } catch {
+      /* storage is blocked: kept until the page closes */
+    }
+  },
+};
+const never = () => () => {};
+/** State kept under a name: in the application's `store` where `HadiProvider` has one, else in this browser. Falls back to memory where storage is blocked. */
+export function useStored<T>(key: string | undefined, initial: T): [T, (next: T) => void] {
+  const own = useContext(StoreContext),
+    store = own ?? inBrowser;
+  // The server cannot see this browser: a page it drew starts as it drew it, and turns to what is kept right after.
+  const drawnByServer = useSyncExternalStore(
+    never,
+    () => false,
+    () => !!key && !own,
+  );
+  const read = () => (key ? ((store.read(key) as T | undefined) ?? initial) : initial);
+  const [kept, setKept] = useState(() => ({ store, key, value: read() }));
+  let { value } = kept;
+  // Another store is another person, or what the account sent in the meantime. Another name is another table.
+  if (kept.store !== store || kept.key !== key) {
+    value = read();
+    setKept({ store, key, value });
+  }
   const save = useCallback(
     (next: T) => {
-      setValue(next);
-      if (key)
-        try {
-          localStorage.setItem(`hadi.${key}`, JSON.stringify(next));
-        } catch {
-          /* storage is blocked: kept until the page closes */
-        }
+      setKept({ store, key, value: next });
+      if (key) store.write(key, next);
     },
-    [key],
+    [key, store],
   );
-  return [value, save];
+  return [drawnByServer ? initial : value, save];
 }
 
 /** Runs on a key combination such as `ctrl+k` or `ctrl+shift+k`. `ctrl` is Command on a Mac. Works on an Arabic keyboard too. */

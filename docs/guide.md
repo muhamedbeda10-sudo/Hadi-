@@ -280,6 +280,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | One thing over days | `Chart` with a `plan` series, or `kind="line"` | A table of dates |
 | A whole in its parts | `Parts`, `WipFlow`: one divided bar with its words | A pie or a ring |
 | Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
+| Rows that belong under something, such as orders under their product | `DataTable` with `groupBy`; what is finished starts closed | A table for each, the name repeated in every row |
 | The state of a thing | `Status`: a sign and a word | A colour alone |
 | A thing to do about a row | `Badge` that names the action, or a button in the row | A colour on the row |
 | Progress through stages | `StageCell`, `Progress` | A percentage alone |
@@ -342,7 +343,7 @@ Whatever is wider than the window can be made larger and smaller, the same way e
 
 1. `ZoomControl` stands at the end of the foot: smaller, the size now, larger, the whole width in view. A press on the size puts it back to 100%.
 2. Ctrl with the wheel and two fingers do the same, and what is under the pointer stays under it. The browser's own zoom is left alone everywhere else.
-3. `DataTable`, `TreeTable`, `Gantt`, `FloorMap` and `Viewer` have it already. The size is kept in the browser under the table's `name`, so give each one a name.
+3. `DataTable`, `TreeTable`, `Gantt`, `FloorMap` and `Viewer` have it already. The size is kept in the browser, or in the application's `store`, under the table's `name`, so give each one a name.
 4. A plan over days grows in its days only: the names beside it and the height of the rows stay.
 5. A table of the application's own, or a drawing, stands in `Zoomable`, or takes `useZoom` where it scrolls by itself.
 6. Paper is always 100%.

@@ -854,9 +854,9 @@ What happened that this person should know. The bell counts only what is unread.
 The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. Any list with columns.
 
 - **Interaction:** Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell.
-- **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself.
+- **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say.
 - **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row.
-- **Accessibility:** A real table; the sort and the counts are said. A file it writes cannot carry a formula. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight.
+- **Accessibility:** A real table; the sort and the counts are said. A file it writes cannot carry a formula. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight, on another page or in a closed group. The tick in the head takes the rows in view; the tick of a group takes all of its rows, closed or not.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -877,6 +877,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `bulk` | `(rows: T[], clear: () => void) => ReactNode` |  | Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed or gone. Call `clear` when the action is done, and give a table that gets another list another `key`. |
 | `onOpen` | `(row: T) => void` |  | Opens a row, such as in the side panel. |
 | `openKey` | `string \| null` |  |  |
+| `groupBy` | `Grouping<T>` |  | Puts the rows under a row for each group, which opens and closes. Sorting and filters go on working on the rows: groups follow each other by their first row. A column with `total`, but not the first, shows it for each group too. All groups stand on one page: `pageSize` is left aside, so give a long list `fill`. With `server` the groups are made of the page's rows alone, so they come sorted by group, and no count or total is shown. |
 | `expand` | `(row: T) => ReactNode` |  | More about a row, under it. |
 | `rowTone` | `(row: T) => "danger" \| "warning" \| undefined` |  | Colours a row's edge. |
 | `toolbar` | `ReactNode` |  | At the start of the bar over the table: search and filters. |

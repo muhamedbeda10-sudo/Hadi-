@@ -17,6 +17,7 @@ jobs:
       - run: npm run build
       - run: npm run gallery:build
       - run: npm run test:use
+      - run: npm run test:beside
       - run: npm run test:look -- --quick --sizes=laptop,phone
 
   # The package says React 18.2 or newer: the same tests, and the gallery used in a browser, on 18.2. The build, hadi-check and hadi-gate have no React in them, so they stay with the job above.

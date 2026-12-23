@@ -24,7 +24,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Noun } from "../foundation/format";
+import { type Noun, UNKNOWN } from "../foundation/format";
 import { useMedia, useStored } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
@@ -75,6 +75,16 @@ interface View {
   state: TableState;
 }
 
+/** Rows that stand under the group they belong to, such as orders under their product. */
+export interface Grouping<T> {
+  /** The group of a row, in words: it is what the group is called, also for a screen reader. */
+  key: (row: T) => string;
+  /** What the group's row says in place of its name and count. */
+  head?: (key: string, rows: T[]) => ReactNode;
+  /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. */
+  closed?: (key: string, rows: T[]) => boolean;
+}
+
 export interface DataTableProps<T> {
   /** Spoken name of the table. */
   label: string;
@@ -107,6 +117,8 @@ export interface DataTableProps<T> {
   /** Opens a row, such as in the side panel. */
   onOpen?: (row: T) => void;
   openKey?: string | null;
+  /** Puts the rows under a row for each group, which opens and closes. Sorting and filters go on working on the rows: groups follow each other by their first row. A column with `total`, but not the first, shows it for each group too. All groups stand on one page: `pageSize` is left aside, so give a long list `fill`. With `server` the groups are made of the page's rows alone, so they come sorted by group, and no count or total is shown. */
+  groupBy?: Grouping<T>;
   /** More about a row, under it. */
   expand?: (row: T) => ReactNode;
   /** Colours a row's edge. */
@@ -126,6 +138,25 @@ export interface DataTableProps<T> {
 const BLANK = "\u0000",
   VIRTUAL = 80,
   MIN = 56;
+/** A group with its rows: all that pass the filters, or with a server those of the page. */
+interface Group<T> {
+  key: string;
+  rows: T[];
+  closed: boolean;
+}
+const gather = <T,>(rows: T[], key: (row: T) => string) => {
+  const all = new Map<string, T[]>();
+  for (const r of rows) {
+    // What came without a group stands together under a dash.
+    const k = key(r) || UNKNOWN,
+      of = all.get(k);
+    if (of) of.push(r);
+    else all.set(k, [r]);
+  }
+  return all;
+};
+/** What a line of the body holds: a row, or the head of a group. */
+type Line<T> = { r: T; g?: undefined } | { g: Group<T>; r?: undefined };
 const textOf = (v: Plain) => (v === null || v === undefined || v === "" ? BLANK : String(v));
 
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
@@ -140,7 +171,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()),
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),
+    [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(new Map()),
+    [starts] = useState(() => new Map<string, boolean>()),
     [said, say] = useState("");
+  const noun = p.noun ?? t.rows;
   const phone = useMedia("(max-width: 640px)"),
     id = useId(),
     scroller = useRef<HTMLDivElement | null>(null),
@@ -166,7 +200,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const shown = ordered.filter((c) => !(state.hidden[c.id] ?? c.hidden));
   const width = (c: Column<T>) => state.widths[c.id] ?? c.width ?? (c.kind === "number" ? 110 : 160);
 
-  const passed = useMemo(() => {
+  const sorted = useMemo(() => {
     if (p.server) return p.rows;
     const on = Object.entries(state.filters)
       .filter(([, v]) => v.length)
@@ -193,32 +227,51 @@ export function DataTable<T>(p: DataTableProps<T>) {
     }
     return rows;
   }, [p.rows, p.columns, p.server, state.filters, state.sort, collator]);
-  const size = p.server?.pageSize ?? p.pageSize,
+  const groupOf = p.groupBy?.key;
+  const grouped = useMemo(() => (groupOf ? gather(sorted, groupOf) : null), [sorted, groupOf]);
+  const passed = useMemo(() => (grouped ? [...grouped.values()].flat() : sorted), [grouped, sorted]);
+  const fromServer = !!p.server,
+    size = p.server?.pageSize ?? (grouped ? undefined : p.pageSize),
     count = p.server?.total ?? passed.length,
     pages = size ? Math.max(1, Math.ceil(count / size)) : 1,
     page = Math.min(state.page, pages);
-  const rows = size && !p.server ? passed.slice((page - 1) * size, page * size) : passed;
+  const rows = useMemo(
+    () => (size && !fromServer ? passed.slice((page - 1) * size, page * size) : passed),
+    [passed, size, fromServer, page],
+  );
+  const startsClosed = p.groupBy?.closed;
+  const lines = useMemo((): Line<T>[] => {
+    if (!grouped || !groupOf) return rows.map((r) => ({ r }));
+    // Settled once for a group, by all of its rows: a filter, or a row that was just finished, does not close it under the person's hands.
+    if (startsClosed && [...grouped.keys()].some((k) => !starts.has(k)))
+      for (const [k, all] of gather(p.rows, groupOf)) if (!starts.has(k)) starts.set(k, startsClosed(k, all));
+    return [...grouped].flatMap(([key, rows]): Line<T>[] => {
+      const closed = turned.get(key) ?? starts.get(key) ?? false;
+      return [{ g: { key, rows, closed } }, ...(closed ? [] : rows.map((r) => ({ r })))];
+    });
+  }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
 
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
-  const virtual = rows.length > VIRTUAL && !!p.fill;
+  const virtual = lines.length > VIRTUAL && !!p.fill;
   const { rowKey } = p;
+  const lineKey = useCallback((l: Line<T>) => (l.g ? `${BLANK}${l.g.key}` : rowKey(l.r)), [rowKey]);
   // The rows that are open, and the height of what stands under each, as it is at 100%.
   const open = useMemo(
-    () => (virtual && opened.size ? rows.flatMap((r, i) => (opened.has(rowKey(r)) ? [i] : [])) : []),
-    [virtual, rows, opened, rowKey],
+    () => (virtual && opened.size ? lines.flatMap((l, i) => (opened.has(lineKey(l)) ? [i] : [])) : []),
+    [virtual, lines, opened, lineKey],
   );
   const heights = useRef(new Map<string, number>());
   const v = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
-    count: rows.length,
+    count: lines.length,
     getScrollElement: () => scroller.current,
-    getItemKey: useCallback((i: number) => (rows[i] ? rowKey(rows[i]) : i), [rows, rowKey]),
+    getItemKey: useCallback((i: number) => (lines[i] ? lineKey(lines[i]) : i), [lines, lineKey]),
     estimateSize: (i) => {
-      const k = rowKey(rows[i]!);
+      const k = lineKey(lines[i]!);
       return (rowHeight + (opened.has(k) ? (heights.current.get(k) ?? rowHeight * 2) : 0)) * z;
     },
     measureElement: (el) => {
       const more = el.getBoundingClientRect().height;
-      if (more) heights.current.set(rowKey(rows[Number(el.dataset.index)]!), more / z);
+      if (more) heights.current.set(lineKey(lines[Number(el.dataset.index)]!), more / z);
       return rowHeight * z + more;
     },
     // An open row stays drawn wherever the table is scrolled to, so what was typed in it is not lost.
@@ -236,34 +289,56 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useLayoutEffect(() => {
     v.measure();
   }, [v, z, rowHeight, opened]);
-  const drawn = virtual ? v.getVirtualItems().filter((d) => d.index < rows.length) : [];
+  const drawn = virtual ? v.getVirtualItems().filter((d) => d.index < lines.length) : [];
   // `gap` is the height of the rows left out before this one.
   const visible = virtual
-    ? drawn.map((d, n) => ({ r: rows[d.index]!, i: d.index, gap: (d.start - (drawn[n - 1]?.end ?? 0)) / z }))
-    : rows.map((r, i) => ({ r, i, gap: 0 }));
+    ? drawn.map((d, n) => ({ l: lines[d.index]!, i: d.index, gap: (d.start - (drawn[n - 1]?.end ?? 0)) / z }))
+    : lines.map((l, i) => ({ l, i, gap: 0 }));
   const after = virtual ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
   useEffect(() => {
     scroller.current?.scrollTo?.({ top: 0 });
   }, [page]);
 
   // With a server the rows of other pages are not here: each chosen one is kept as it was last seen.
-  const lastSeen = useRef(new Map<string, T>()),
-    fromServer = !!p.server;
+  const lastSeen = useRef(new Map<string, T>());
   useEffect(() => {
     const kept = lastSeen.current;
     for (const k of kept.keys()) if (!chosen.has(k)) kept.delete(k);
     if (fromServer && chosen.size) for (const r of p.rows) if (chosen.has(rowKey(r))) kept.set(rowKey(r), r);
   }, [p.rows, chosen, rowKey, fromServer]);
   // Kept while the table scrolls, which draws it again for every few rows.
-  const here = useMemo(() => rows.map(rowKey), [rows, rowKey]);
-  const { picked, away, allHere } = useMemo(() => {
+  const here = useMemo(() => lines.flatMap((l) => (l.g ? [] : [rowKey(l.r)])), [lines, rowKey]);
+  const { picked, away, folded, someHere, allHere } = useMemo(() => {
     const now = new Map(p.rows.flatMap((r) => (chosen.has(rowKey(r)) ? [[rowKey(r), r] as const] : [])));
     const picked = fromServer
       ? [...chosen].flatMap((k) => now.get(k) ?? lastSeen.current.get(k) ?? [])
       : [...now.values()];
-    const chosenHere = here.filter((k) => chosen.has(k)).length;
-    return { picked, away: picked.length - chosenHere, allHere: here.length > 0 && chosenHere === here.length };
-  }, [p.rows, here, chosen, rowKey, fromServer]);
+    const chosenHere = here.filter((k) => chosen.has(k)).length,
+      onPage = grouped ? rows.filter((r) => chosen.has(rowKey(r))).length : chosenHere;
+    return {
+      picked,
+      away: picked.length - onPage,
+      folded: onPage - chosenHere,
+      someHere: chosenHere > 0,
+      allHere: here.length > 0 && chosenHere === here.length,
+    };
+  }, [p.rows, rows, grouped, here, chosen, rowKey, fromServer]);
+  // Kept while the table scrolls: a closed group may hold thousands of rows.
+  const chosenIn = useMemo(() => {
+    const n = new Map<string, number>();
+    if (grouped && chosen.size) for (const [k, of] of grouped) n.set(k, of.filter((r) => chosen.has(rowKey(r))).length);
+    return n;
+  }, [grouped, chosen, rowKey]);
+  const addUp = useCallback(
+    (c: Column<T>, of: T[]): ReactNode =>
+      c.total === "sum" ? format.number(of.reduce((s, r) => s + (Number(c.value(r)) || 0), 0)) : c.total?.(of),
+    [format],
+  );
+  const groupTotals = useMemo(() => {
+    if (!grouped || fromServer) return null;
+    const cols = p.columns.filter((c) => c.total);
+    return new Map([...grouped].map(([k, of]) => [k, new Map(cols.map((c) => [c.id, addUp(c, of)]))]));
+  }, [grouped, fromServer, p.columns, addUp]);
   const toggle = (set0: ReadonlySet<string>, k: string) => {
     const n = new Set(set0);
     if (!n.delete(k)) n.add(k);
@@ -315,7 +390,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     if (!cell || (e.target as HTMLElement).matches("input,select,textarea")) return;
     const row = cell.parentElement as HTMLTableRowElement,
       f = dir === "rtl" ? -1 : 1,
-      i = [...row.children].indexOf(cell);
+      i = [...row.children].indexOf(cell as HTMLTableCellElement);
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyC" && !String(getSelection?.() ?? "")) {
       void navigator.clipboard?.writeText(cell.dataset.copy ?? cell.innerText ?? "");
       say(t.copy);
@@ -327,14 +402,19 @@ export function DataTable<T>(p: DataTableProps<T>) {
         : e.key === "ArrowLeft"
           ? row.children[i - f]
           : e.key === "ArrowDown"
-            ? sibling(row, 1)?.children[i]
+            ? under(row, i, sibling(row, 1))
             : e.key === "ArrowUp"
-              ? sibling(row, -1)?.children[i]
+              ? under(row, i, sibling(row, -1))
               : null;
     if (next instanceof HTMLElement) {
       e.preventDefault();
       (next.querySelector<HTMLElement>("a,button,input") ?? next).focus();
     }
+  };
+  const turnAll = (closed: boolean) => {
+    const n = new Map(turned);
+    for (const k of grouped?.keys() ?? []) n.set(k, closed);
+    setTurned(n);
   };
   const filtersOn = Object.values(state.filters).some((f) => f.length);
   const span = shown.length + (p.bulk ? 1 : 0) + (p.expand ? 1 : 0),
@@ -347,7 +427,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       edge += width(c);
     }
   const stick = (c: Column<T>) => (pin.has(c.id) && !phone ? { insetInlineStart: pin.get(c.id) } : undefined),
-    grouped = shown.some((c) => c.group);
+    twoHeads = shown.some((c) => c.group);
   const bar = (p.toolbar || p.name || p.onExport || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
@@ -432,16 +512,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const foot = (p.note || count > 0) && (
     <div className="hd-table-foot">
       <span>{p.note}</span>
+      {grouped && rows.length > 0 && (
+        <span className="hd-row">
+          <Button variant="quiet" onClick={() => turnAll(false)}>
+            {t.openAll}
+          </Button>
+          <Button variant="quiet" onClick={() => turnAll(true)}>
+            {t.closeAll}
+          </Button>
+        </span>
+      )}
       <span className="hd-end">
         {size
-          ? t.rowsOf(
-              (page - 1) * size + (count ? 1 : 0),
-              Math.min(count, page * size),
-              format.count(count, p.noun ?? t.rows),
-            )
+          ? t.rowsOf((page - 1) * size + (count ? 1 : 0), Math.min(count, page * size), format.count(count, noun))
           : !p.server && count !== p.rows.length
-            ? `${format.number(count)} ${t.of} ${format.count(p.rows.length, p.noun ?? t.rows)}`
-            : format.count(count, p.noun ?? t.rows)}
+            ? `${format.number(count)} ${t.of} ${format.count(p.rows.length, noun)}`
+            : format.count(count, noun)}
       </span>
       {pages > 1 && (
         <span className="hd-row">
@@ -459,10 +545,79 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const totalOf = (c: Column<T>): ReactNode => {
     const own = p.server?.totals?.[c.id];
     if (own !== undefined) return typeof own === "number" ? format.number(own) : own;
-    if (c.total !== "sum") return c.total?.(passed);
-    return p.server ? null : format.number(passed.reduce((s, r) => s + (Number(c.value(r)) || 0), 0));
+    return c.total === "sum" && p.server ? null : addUp(c, passed);
   };
   const totals = none || asCards ? [] : shown.map(totalOf);
+  // The name of a group takes the columns up to the first that has a total, and of pinned columns no more than those.
+  const nameTo = (!phone && pin.size) || shown.length,
+    nameEnd = shown.findIndex((c, i) => i > 0 && (c.total || i >= nameTo)),
+    nameSpan = nameEnd < 0 ? shown.length : nameEnd;
+  const groupName = (g: Group<T>) => {
+    // With a server the rows of a group may go on on the next page: no count, and no totals.
+    const many = fromServer ? null : format.count(g.rows.length, noun);
+    return (
+      <span className="hd-group-name">
+        <IconButton
+          tip={false}
+          label={many ? `${g.key}: ${many}` : g.key}
+          aria-expanded={!g.closed}
+          icon={g.closed ? dir === "rtl" ? <ChevronLeft /> : <ChevronRight /> : <ChevronDown />}
+          onClick={() => setTurned(new Map(turned).set(g.key, !g.closed))}
+        />
+        <span>
+          {p.groupBy!.head?.(g.key, g.rows) ?? (
+            <>
+              {g.key} {many && <span className="hd-muted">{many}</span>}
+            </>
+          )}
+        </span>
+      </span>
+    );
+  };
+  /** One tick for several rows: on, off, or in between. */
+  const tickBox = (label: string, keys: () => string[], some: boolean, all: boolean) => (
+    <input
+      type="checkbox"
+      className="hd-box"
+      aria-label={label}
+      checked={all}
+      ref={(el) => {
+        if (el) el.indeterminate = some && !all;
+      }}
+      onChange={() => {
+        const n = new Set(chosen);
+        for (const k of keys())
+          if (all) n.delete(k);
+          else n.add(k);
+        setChosen(n);
+      }}
+    />
+  );
+  const groupBox = (g: Group<T>) => {
+    const n = chosenIn.get(g.key) ?? 0;
+    return tickBox(`${t.selectGroup}: ${g.key}`, () => g.rows.map(rowKey), n > 0, n === g.rows.length);
+  };
+  const groupRow = (g: Group<T>, i: number) => (
+    <tr className="hd-group" aria-rowindex={virtual ? i + 2 : undefined} data-row>
+      {p.expand && <td className="hd-lead" tabIndex={-1} />}
+      {p.bulk && <td className="hd-lead">{groupBox(g)}</td>}
+      <th
+        scope="row"
+        colSpan={nameSpan}
+        data-pin={pin.size > 0 || undefined}
+        style={stick(shown[0]!)}
+        tabIndex={-1}
+        data-copy={g.key}
+      >
+        {groupName(g)}
+      </th>
+      {shown.slice(nameSpan).map((c) => (
+        <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)} tabIndex={-1}>
+          {groupTotals?.get(g.key)?.get(c.id)}
+        </td>
+      ))}
+    </tr>
+  );
   return (
     <div className="hd-table-wrap" data-fill={p.fill || undefined}>
       {bar}
@@ -470,6 +625,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         <div className="hd-bulk" role="region" aria-label={t.selected(picked.length)}>
           <strong>{t.selected(picked.length)}</strong>
           {away > 0 && <span>{t.notHere(away)}</span>}
+          {folded > 0 && <span>{t.inClosed(folded)}</span>}
           {p.bulk(picked, () => setChosen(new Set()))}
           <Button variant="quiet" onClick={() => setChosen(new Set())}>
             {t.clear}
@@ -482,35 +638,47 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {none ||
         (asCards ? (
           <ul className="hd-cards" aria-label={p.label}>
-            {rows.map((r) => (
-              <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
-                <div className="hd-card-head">
-                  {p.bulk && (
-                    <input
-                      type="checkbox"
-                      className="hd-box"
-                      aria-label={`${t.selectRow}: ${textOf(shown[0]!.value(r))}`}
-                      checked={chosen.has(p.rowKey(r))}
-                      onChange={() => setChosen(toggle(chosen, p.rowKey(r)))}
-                    />
-                  )}
-                  <div className="hd-grow">{face(shown[0]!, r)}</div>
-                  {p.onOpen && (
-                    <Button variant="quiet" onClick={() => p.onOpen!(r)}>
-                      {t.details}
-                    </Button>
-                  )}
-                </div>
-                <dl>
-                  {shown.slice(1).map((c) => (
-                    <div key={c.id}>
-                      <dt>{c.group ? `${c.group}${t.comma}${c.header}` : c.header}</dt>
-                      <dd>{face(c, r)}</dd>
+            {lines.map((l) => {
+              if (l.g)
+                return (
+                  <li key={lineKey(l)} className="hd-group">
+                    <div className="hd-card-head">
+                      {p.bulk && groupBox(l.g)}
+                      {groupName(l.g)}
                     </div>
-                  ))}
-                </dl>
-              </li>
-            ))}
+                  </li>
+                );
+              const { r } = l;
+              return (
+                <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
+                  <div className="hd-card-head">
+                    {p.bulk && (
+                      <input
+                        type="checkbox"
+                        className="hd-box"
+                        aria-label={`${t.selectRow}: ${textOf(shown[0]!.value(r))}`}
+                        checked={chosen.has(p.rowKey(r))}
+                        onChange={() => setChosen(toggle(chosen, p.rowKey(r)))}
+                      />
+                    )}
+                    <div className="hd-grow">{face(shown[0]!, r)}</div>
+                    {p.onOpen && (
+                      <Button variant="quiet" onClick={() => p.onOpen!(r)}>
+                        {t.details}
+                      </Button>
+                    )}
+                  </div>
+                  <dl>
+                    {shown.slice(1).map((c) => (
+                      <div key={c.id}>
+                        <dt>{c.group ? `${c.group}${t.comma}${c.header}` : c.header}</dt>
+                        <dd>{face(c, r)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <div
@@ -525,7 +693,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
               className="hd-table"
               style={{ inlineSize: shown.reduce((s, c) => s + width(c), leads), zoom: z === 1 ? undefined : z }}
               onKeyDown={key}
-              aria-rowcount={virtual ? rows.length + 1 : undefined}
+              aria-rowcount={virtual ? lines.length + 1 : undefined}
             >
               <caption className="hd-sr">{p.label}</caption>
               <colgroup>
@@ -535,8 +703,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   <col key={c.id} style={{ inlineSize: width(c) }} />
                 ))}
               </colgroup>
-              <thead>
-                {grouped && (
+              <thead className={twoHeads ? "hd-heads" : undefined}>
+                {twoHeads && (
                   <tr className="hd-groups">
                     {p.expand && <td />}
                     {p.bulk && <td />}
@@ -566,22 +734,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   )}
                   {p.bulk && (
                     <th scope="col" className="hd-lead">
-                      <input
-                        type="checkbox"
-                        className="hd-box"
-                        aria-label={t.selectAll}
-                        checked={allHere}
-                        ref={(el) => {
-                          if (el) el.indeterminate = !allHere && here.some((k) => chosen.has(k));
-                        }}
-                        onChange={() => {
-                          const n = new Set(chosen);
-                          for (const k of here)
-                            if (allHere) n.delete(k);
-                            else n.add(k);
-                          setChosen(n);
-                        }}
-                      />
+                      {tickBox(t.selectAll, () => here, someHere, allHere)}
                     </th>
                   )}
                   {shown.map((c) => {
@@ -692,13 +845,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 </tr>
               </thead>
               <tbody>
-                {visible.map(({ r, i, gap }) => {
-                  const k = p.rowKey(r),
+                {visible.map(({ l, i, gap }) => {
+                  const space = gap > 0.5 && <Gap span={span} size={gap} />;
+                  if (l.g)
+                    return (
+                      <Fragment key={lineKey(l)}>
+                        {space}
+                        {groupRow(l.g, i)}
+                      </Fragment>
+                    );
+                  const r = l.r,
+                    k = p.rowKey(r),
                     is = opened.has(k),
                     more = `${id}-${i}`;
                   return (
                     <Fragment key={k}>
-                      {gap > 0.5 && <Gap span={span} size={gap} />}
+                      {space}
                       <tr
                         aria-selected={p.bulk ? chosen.has(k) : undefined}
                         data-open={p.openKey === k || undefined}
@@ -800,6 +962,15 @@ const sibling = (row: Element, by: 1 | -1) => {
   let r = step(row);
   while (r?.classList.contains("hd-expanded")) r = step(r);
   return r?.hasAttribute("data-row") ? r : null;
+};
+
+/** The cell of another row in the same column. The head of a group spans several. */
+const under = (row: Element, i: number, to: Element | null) => {
+  const cells = (r: Element) => [...r.children] as HTMLTableCellElement[];
+  let col = cells(row)
+    .slice(0, i)
+    .reduce((s, c) => s + c.colSpan, 0);
+  return to && cells(to).find((c) => (col -= c.colSpan) < 0);
 };
 
 function HeadMenu<T>({

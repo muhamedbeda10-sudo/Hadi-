@@ -20,6 +20,17 @@ const person = async ([lang, theme, width]) => {
     reducedMotion: "reduce",
   });
   await context.addInitScript(axeSource);
+  // The text of a picture of the page, as it is made.
+  await context.addInitScript(() => {
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      ...src,
+      set(v) {
+        if (v.startsWith("data:image/svg+xml;")) window.shot = decodeURIComponent(v.slice(v.indexOf(",") + 1));
+        src.set.call(this, v);
+      },
+    });
+  });
   const page = await context.newPage(),
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -339,6 +350,63 @@ const person = async ([lang, theme, width]) => {
     } else say(`${who} the table has its zoom`, false);
   });
   await step(async () => {
+    await go("table");
+    const list = page.locator(".hd-table-wrap").nth(1),
+      group = (n) => list.getByRole("button", { name: `${L("Product", "المنتج")} ${n}:` }),
+      row = (n) => list.locator("tbody tr, .hd-cards > li").filter({ hasText: `WO-${n}` });
+    await list.scrollIntoViewIfNeeded();
+    say(
+      `${who} a finished group starts closed`,
+      (await group(1).getAttribute("aria-expanded")) === "false" &&
+        (await row(1000).count()) === 0 &&
+        (await row(1008).count()) === 1,
+    );
+    await group(1).click();
+    say(`${who} a press opens the group`, (await row(1000).count()) === 1);
+    await list
+      .getByRole("checkbox", { name: `${L("Choose the group", "اختيار المجموعة")}: ${L("Product", "المنتج")} 1` })
+      .first()
+      .check();
+    await group(1).click();
+    say(
+      `${who} the bar says how many chosen rows are in a closed group`,
+      (await list.locator(".hd-bulk").textContent()).includes(
+        L("8 of them in closed groups", "منها 8 في مجموعات مغلقة"),
+      ),
+    );
+    await list.scrollIntoViewIfNeeded();
+    await clean("groups");
+    if (!phone) {
+      await list.locator("tbody .hd-group .hd-btn").first().focus();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      const at = await page.evaluate(() => document.activeElement.closest("tr")?.textContent ?? "");
+      say(`${who} the arrows go through the groups`, at.includes("WO-1008"), at);
+      const tops = () =>
+        list.evaluate((w) => {
+          const box = w.querySelector(".hd-scroll"),
+            top = box.getBoundingClientRect().top;
+          return [...w.querySelectorAll("thead tr")].map((r) =>
+            Math.round(r.lastElementChild.getBoundingClientRect().top - top),
+          );
+        });
+      const before = await tops();
+      await list.evaluate((w) => (w.querySelector(".hd-scroll").scrollTop = 900));
+      await page.waitForTimeout(200);
+      const after = await tops();
+      say(`${who} both lines of heads stay in view`, before.join() === after.join(), `${before} ${after}`);
+      await clean("groups scrolled");
+      // The heads stand in their sticky head, so in the picture they are carried once and not twice.
+      const carried = await page.evaluate(async () => {
+        await window.takePicture();
+        const heads = new DOMParser().parseFromString(window.shot, "text/html").querySelector(".hd-heads"),
+          down = (e) => Math.round(Number.parseFloat(e.style.translate.split(" ")[1] ?? "0"));
+        return [down(heads), down(heads.rows[0].lastElementChild), down(heads.rows[1].lastElementChild)];
+      });
+      say(`${who} the heads are in their place in a picture of the page`, carried.join() === "900,0,0", carried.join());
+    }
+  });
+  await step(async () => {
     await go("demo/planning/today");
     const ask = page.getByRole("button", { name: L("Assistant", "المساعد"), exact: true });
     await ask.click();
@@ -366,21 +434,13 @@ const person = async ([lang, theme, width]) => {
   });
   await step(async () => {
     await go("demo/planning/today");
-    // What may not leave the screen, and the text of the picture as it is made.
+    // What may not leave the screen.
     await page.evaluate(() => {
       const main = document.querySelector("main");
       main.insertAdjacentHTML(
         "afterbegin",
         '<input autocomplete="current-password" value="secret-word"><p data-private>secret-price</p><img data-private alt="" width="20" height="20" src="data:image/svg+xml,secret-face"><input data-private value="secret-name">',
       );
-      const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
-      Object.defineProperty(HTMLImageElement.prototype, "src", {
-        ...src,
-        set(v) {
-          if (v.startsWith("data:image/svg+xml;")) window.shot = decodeURIComponent(v);
-          src.set.call(this, v);
-        },
-      });
     });
     if (phone) await page.getByRole("button", { name: L("Menu", "القائمة") }).click();
     await page.getByRole("button", { name: L("Something is wrong here", "توجد مشكلة هنا") }).click();
