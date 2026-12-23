@@ -35,12 +35,12 @@ export interface AppShellProps {
   /** The logo alone, for the narrow menu. */
   mark?: ReactNode;
   items: NavItem[];
-  /** `side` is the rule for every application. `top` stays for one that has it already. */
+  /** Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. */
   nav?: "side" | "top";
   /** How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. */
   menu?: "narrow" | "wide";
   children: ReactNode;
-  /** At the start of the top bar: the day and shift, or the date and age of the data with its Import. */
+  /** At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. */
   start?: ReactNode;
   /** Opens the command palette, from the top bar. */
   onSearch?: () => void;
@@ -63,7 +63,7 @@ export interface AppShellProps {
   /** Up to five entries as a bar at the foot of a phone. */
   bottomBar?: boolean;
 }
-/** The frame of an application: the pages in a menu at the side, and one thin bar on top for what every page shares. The menu is a drawer on a tablet and may be a bar at the foot of a phone. */
+/** The frame of an application: the pages in a menu at the side with one thin bar on top for what every page shares, or the pages on top in that bar. The menu is a drawer on a tablet and may be a bar at the foot of a phone. */
 export function AppShell({
   brand,
   mark,
@@ -187,6 +187,7 @@ export function AppShell({
             ))}
           </nav>
           <div className="hd-end hd-row">
+            {start && <div className="hd-row">{start}</div>}
             {onSearch && <IconButton label={t.search} icon={<Search />} onClick={onSearch} />}
             {report}
             {notifications}

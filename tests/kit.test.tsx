@@ -65,6 +65,23 @@ describe("the frame", () => {
     expect(within(bar).getByRole("button", { name: "Assistant" })).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelector(".hd-side")).toHaveAttribute("data-narrow");
   });
+  it("with the pages on top shows the day and the pages in the one bar", () => {
+    show(
+      <H.AppShell
+        brand="Plant"
+        title="Today"
+        nav="top"
+        items={[{ href: "#a", label: "Orders", icon: <i /> }]}
+        start={<span>Day shift</span>}
+      >
+        x
+      </H.AppShell>,
+    );
+    const bar = document.querySelector<HTMLElement>(".hd-topbar")!;
+    expect(within(bar).getByText("Day shift")).toBeInTheDocument();
+    expect(within(bar).getByRole("link", { name: "Orders" })).toBeInTheDocument();
+    expect(document.querySelector(".hd-side")).toBeNull();
+  });
 });
 
 describe("the assistant", () => {
@@ -387,7 +404,6 @@ describe("hadi-check", () => {
       "colour src/a.css:1",
       "focus src/a.css:3",
       "kit package.json:1",
-      "menu src/a.tsx:3",
       "side src/a.css:2",
       "table src/a.tsx:1",
       "window src/a.tsx:2",

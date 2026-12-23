@@ -24,12 +24,12 @@ Decisions, and why:
 
 ## The whole way
 
-Hadi is a way of building a system, not only a look. Each station has something that comes in, something that goes out, and a gate; nothing goes on with its gate open.
+Hadi is a methodology for building a system and for repairing one. The process is the same for every application, as one line in a factory makes different products to one quality; what each application holds, and its shape, come from its own work. The library, the look and the skills are its tools. Each station has something that comes in, something that goes out, and a gate; nothing goes on with its gate open.
 
 1. **The idea:** the problem, who has it, and the working day of each kind of person.
 2. **The scope:** the product page: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself.
 3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from, the first drawing of the data, and the technology.
-4. **The flow:** the pages, their order, the story of each, and what comes first on it.
+4. **The flow:** the pages, their order, the story of each, what comes first on it, and the shape of the application, chosen together.
 5. **The model:** the main pages in this look, with real data.
 6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
 7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
@@ -85,7 +85,7 @@ Screens come last. Before a page is drawn, the application's logic is written do
 | 5 | What needs a look | The cases a person must see, each with its reason in words and the action that clears it |
 | 6 | The pages | One job of the day each, in the order of the day |
 | 7 | The story of each page | Five lines, see the next part |
-| 8 | The shapes | From "Which shape for what" |
+| 8 | The shapes | First of the whole, chosen with the person from "The shape of an application", then of each part, from "Which shape for what" |
 | 9 | States and words | Empty, loading, failed, one row, too many, old data. One word for one thing |
 | 10 | Build, then review | With real data, and the ten questions |
 
@@ -107,13 +107,36 @@ A part with nothing to say is left out, never drawn empty: a day with no excepti
 
 The test: read only the headings and the figures from the top down. They should make sentences a supervisor would say aloud: "22 of 24 papers are in. 28 rows need a look, 15 of them hard to read. Cutting holds 9 late orders."
 
+## The shape of an application
+
+Where the pages stand, what is always in sight, and how a page is divided. No shape is forced on an application.
+
+1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. It is chosen together: the person sees two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended. The person decides.
+2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
+3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
+4. A part the library does not have is added to the library, for everyone, and not to one application.
+5. What stays the same everywhere, unless it is decided otherwise in the same way: how each part behaves (a table, a search, a save), and what the state colours mean. People go from one application to another, and red that means something else there leads to a wrong step.
+6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`.
+
+| The shape | Suits | Made with |
+|---|---|---|
+| Pages at the side, one thin bar on top | Several jobs through the day at a desk, wide tables. The usual first proposal | `AppShell` |
+| Pages on top | Two to five pages with short names, work that needs the full width | `AppShell` with `nav="top"` |
+| Pages at the foot | A phone, up to five jobs, one hand | `AppShell` with `bottomBar` |
+| A list, and the open one beside it | One kind of thing worked through all day: papers to check, requests to answer | `Beside` |
+| One step at a time, no menu | One job done standing: receive, count, inspect | `Wizard`, `ScanInput`, `NumberPad` |
+| Columns by state | Work that moves from hand to hand | `Board` |
+| One screen that nobody touches | A screen on the wall | `Figures` and `Against` in the board density, with no menu |
+
+One application may have two: the desk at the side, the floor one step at a time. Each kind of person gets one.
+
 ## The head of a page
 
 What stands above the work is the same on every page, so nobody has to look for it.
 
 1. The page's name is not written on the page. The menu marks which page is open, and writing it again spends the best line of the screen on something known. `PageHead` draws its title only with `named`: for a record (an order, a machine), or a page the menu does not show. A screen reader hears it either way.
 2. A view never repeats the page's name. Under "Orders" the views are "By station", "Weekly plan" and "Delays", not "Orders" again.
-3. One bar with three places, always in this order: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
+3. One bar with three places, in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
 4. One kind of control for one kind of choice, on every page: views are `Tabs` or a `Segmented`, a choice of two to five is a `Segmented`, a yes or no is a button that stays pressed and says how many (`CountFilter`), a choice of many is a `Select`. A tick box, a pill and a dropdown side by side are three shapes for one thing.
 5. The bar is one line where it fits. Where it does not, it is two whole lines and never a ragged third: the views and the actions on the first, what narrows the rows on the second. Under it stands the line that says what needs a look, and nothing else above the table. On a narrow screen the filters wait behind one button that says how many are on. `PageBar` does all of this by itself.
 6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
@@ -296,9 +319,9 @@ Every report, chart and file writes these three the same way, so nobody has to l
 
 1. The menu is the order of the day: the page that says what needs doing first, then the work in the order it is done, then reports. Settings stand apart, with the account.
 2. Up to seven entries. More means two pages answer one question, or a record has an entry it does not need: an order or a machine is reached from a list or the search, never from the menu.
-3. Always at the side, in every application, so whoever knows one knows them all. It starts narrow, a sign with its word under it, to leave the width to the tables, and the person may widen it. Give a long name a `short` word. Under 1024px it is a drawer, and on a phone up to five entries may stand at the foot.
+3. Where it stands is part of the shape of the application (see "The shape of an application"). At the side is the usual first proposal: it starts narrow, a sign with its word under it, to leave the width to the tables, and the person may widen it. Give a long name a `short` word. Under 1024px it is a drawer, and on a phone up to five entries may stand at the foot.
 4. A count on an entry is work waiting there. While it is still being counted pass `count: null`: its room is kept, and the menu does not move when the number arrives.
-5. One thin bar on top holds what every page shares, always in this order: at the start the day and shift, or the date and age of the data with its Import (`start`); at the end the search, the way to report a problem, the notifications, and the assistant last. It holds no pages. The account stands at the foot of the menu. A control that changes nothing on a page is not shown there.
+5. One bar on top holds what every page shares, in this order unless the shape that was agreed says otherwise: at the start the day and shift, or the date and age of the data with its Import (`start`); at the end the search, the way to report a problem, the notifications, and the assistant last. With the pages at the side it holds no pages, and the account stands at the foot of the menu; with the pages on top they share the bar. A control that changes nothing on a page is not shown there.
 6. Tabs inside a page are views of one job (the production, attendance and stops of one day), never different jobs. A page's own pages (the kinds of report, the parts of the settings) are `Tabs` with addresses at its head, never a second menu.
 7. Notifications are for what this person can act on. Each opens the thing it speaks of.
 
@@ -345,7 +368,7 @@ Ten questions, after Nielsen's heuristics. Ask them of each page and of each com
 
 ## Theme and density
 
-There is one look: soft corners, light shadows, white cards on a pale page, in the light and in the dark.
+There is one look, whatever shape an application has: soft corners, light shadows, white cards on a pale page, in the light and in the dark.
 
 ```tsx
 <HadiProvider theme="dark" density="compact">
@@ -398,7 +421,7 @@ Your own states map to the five tones in one place in the application: `{ awaiti
 | Width | |
 |---|---|
 | 1280px and more | The assistant stands beside the page. Under it, over the page's edge |
-| 1024px and more | Menu at the side, one thin bar on top |
+| 1024px and more | The menu where the agreed shape puts it: at the side with one thin bar on top, or on top |
 | under 1024px | Menu in a drawer, the bar's signs without their words |
 | under 900px | A side panel takes the page |
 | under 640px | One column, dialogs from the foot, tables scroll or turn into cards |

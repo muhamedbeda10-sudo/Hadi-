@@ -65,12 +65,6 @@ export const RULES = [
     find: (line) =>
       /<select(?=[\s>])|<input[^>]*type=["'](?:date|datetime-local)["']/.test(line) && !/hd-input/.test(line),
   },
-  {
-    id: "menu",
-    say: "the pages stand on top: every application has them at the side",
-    in: (f) => CODE.test(f),
-    find: (line) => /\bnav=["']top["']/.test(line),
-  },
 ];
 const KITS =
   /^(@mui\/|@material-ui\/|antd$|@chakra-ui\/|@mantine\/|bootstrap$|react-bootstrap$|semantic-ui|primereact$|@fluentui\/|react-icons$|@heroicons\/|@fortawesome\/|@tabler\/icons|ag-grid|react-data-grid$)/;

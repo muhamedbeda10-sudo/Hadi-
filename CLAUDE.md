@@ -1,6 +1,6 @@
 # Hadi, for Claude
 
-This repository is the source of the design system Hadi: the library `hadi-ui`, its guide, and six skills. The owner opens it in two ways.
+This repository is the source of Hadi, a methodology for building and repairing systems, and of its tools: six skills, the library `hadi-ui`, and its guide. The owner opens it in two ways.
 
 ## "Use Hadi in my application"
 
@@ -20,7 +20,7 @@ Read the skill that fits and follow it. They are ordinary files, so they work wh
 
 ## "Change Hadi"
 
-- One source for colours and sizes: `src/foundation/tokens.mjs`. There is one look; do not add another. A layer uses only the layers before it: foundation, core, modules, templates.
+- One source for colours and sizes: `src/foundation/tokens.mjs`. There is one look; do not add another. The arrangement of an application is chosen in the process, not fixed here. A layer uses only the layers before it: foundation, core, modules, templates.
 - This repository is public. No company names, item codes, customer names or real figures anywhere, the gallery and the tests included.
 - Every string has English and Arabic. Write start and end, never left and right.
 - Before a version: `npm run format`, `npm run typecheck`, `npm test`, `npm run gallery:build && npm run test:use && npm run test:look`, `npm run build && npm run docs`, then `npm pack --pack-destination packed`, and keep only the newest file there. Write the change in `CHANGELOG.md`; a middle number may change props and says how to move over. Once the version is on `main` and its checks pass, the check workflow makes its tag and a release that holds the packed file, so do not tag by hand.

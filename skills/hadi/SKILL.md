@@ -3,9 +3,17 @@ name: "hadi"
 description: "The whole way of building or repairing a system with Hadi, from the seed of an idea to code review, release and remarks. Use for طبق هادي, ابدأ مشروع, تطبيق جديد, عدّل التطبيق, صلح التطبيق, a new app, or work on an existing one."
 ---
 
-# Hadi: from the idea to the running system
+# Hadi: a methodology, from the idea to the running system
 
-Hadi is a way of working, and the look is one station of it. A system goes through the stations below in order, as a piece goes through a factory: each station has what comes in, the work, what goes out, and a gate. Nothing goes on with its gate open.
+Hadi is a methodology for building systems and for repairing them. It is one line that makes different products to one quality:
+
+| | | |
+|---|---|---|
+| **The process** | The same for every application | The stations, the questions, the person's yes, the tests, the review |
+| **The product** | Different in each | The pages, the flow, the calculations, and the shape, chosen with the person from this application's work |
+| **The tools** | Shared | The library of components, the look, the skills, the check. An application takes what it needs, and what is missing is added for all |
+
+A system goes through the stations below in order, as a piece goes through a factory: each station has what comes in, the work, what goes out, and a gate. Nothing goes on with its gate open.
 
 The heart of it is stations 3 and 4: what the application must work out, the flow of the work, the story each page tells, and what matters most on it. They come from the logic of this application, never from a look. An application that got new colours and kept a confused flow has not had Hadi applied.
 
@@ -68,7 +76,7 @@ Every way ends in the same place: the record, the tests, the review and the vers
 | 1 | The idea | A wish, a pain, a paper | The problem, who has it, the working day, how success is measured | The person says "yes, that is the problem" |
 | 2 | The scope | Station 1 | The product page, `docs/product.md`: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself | **The person agrees** to the page |
 | 3 | The ground | Papers, files, the database | Things and their states, every figure and rule with a worked example, who may do what, where data comes from; the first drawing of the data, and the language, framework and database it will be built with | **Each rule agreed** on real numbers, and the technology agreed |
-| 4 | The flow | Stations 1 to 3 | The pages, their order, the story of each, what comes first, the presses of the common tasks: `docs/design.md` | **The person agrees**, seeing before and after |
+| 4 | The flow | Stations 1 to 3 | The pages, their order, the story of each, what comes first, the presses of the common tasks: `docs/design.md`; the shape of the application | **The person agrees**, seeing before and after, and **chooses the shape** from two or three |
 | 5 | The model | Station 4 | The main pages in Hadi's look with real data, on a desk and a phone | **The person agrees** |
 | 6 | The build | Station 5 | The plan of the system, the list of tasks, then working batches, each whole from entry to result | **The person agrees** to the decisions that are hard to undo or cost money, once. Then for each batch: the application's own checks pass |
 | 7 | The tests | A batch | What was run and what it showed | No failure that the batch made |
@@ -174,6 +182,7 @@ Use `plan-app` or `arrange-screens`, and write `docs/design.md`. Bring to the pe
 - what stands first on each page, and why that is the thing that costs most to miss;
 - the three common tasks: presses before, presses after;
 - at least two proposals nobody asked for, that come from what you saw in the work;
+- **the shape of the application, chosen together:** where the pages stand, what is always in sight, how a page is divided. Two or three that fit this work, each drawn with its own pages, the recommended one first with its reason. The menu at the side is the usual first proposal, not a rule, and two applications need not look arranged the same: they share the library, not the order;
 - **the list of functions:** every button, filter, export, print and shortcut, and where each one went. None is lost without a yes.
 
 ### 5. The model
@@ -241,7 +250,7 @@ The parts to choose from, the first one always "all of it", and what is asked in
 |---|---|
 | The flow and the story of each page | Which pages stay, join or go; their order; what stands first on each |
 | Calculations and rules | A yes or no for each change, on old and new results |
-| The frame: menu at the side, thin top bar | The entries and their order; what the search finds; which notifications are worth a stop |
+| The shape: where the pages stand, what is always in sight | Which of two or three shapes; the entries and their order; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |
 | The look | The one brand colour; the density |

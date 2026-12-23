@@ -694,7 +694,7 @@ Who changed what, when, and the value before and after. For an activity list and
 
 ### AppShell
 
-The frame of an application: the pages in a menu at the side, and one thin bar on top for what every page shares. The menu is a drawer on a tablet and may be a bar at the foot of a phone. The frame of every application: pages at the side, one thin bar on top.
+The frame of an application: the pages in a menu at the side with one thin bar on top for what every page shares, or the pages on top in that bar. The menu is a drawer on a tablet and may be a bar at the foot of a phone. The frame of an application, when the shape that was chosen has a menu: at the side, on top, or at the foot of a phone.
 
 - **Interaction:** The menu starts narrow and can be widened; the choice is kept. Ctrl+K searches.
 - **States:** A count shows only when work waits. `banner` stands over everything, `panel` beside the page.
@@ -706,10 +706,10 @@ The frame of an application: the pages in a menu at the side, and one thin bar o
 | `brand` | `ReactNode` | needed | Logo and name of the application. |
 | `mark` | `ReactNode` |  | The logo alone, for the narrow menu. |
 | `items` | `NavItem[]` | needed |  |
-| `nav` | `"side" \| "top"` |  | `side` is the rule for every application. `top` stays for one that has it already. |
+| `nav` | `"side" \| "top"` |  | Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. |
 | `menu` | `"narrow" \| "wide"` |  | How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. |
 | `children` | `ReactNode` | needed |  |
-| `start` | `ReactNode` |  | At the start of the top bar: the day and shift, or the date and age of the data with its Import. |
+| `start` | `ReactNode` |  | At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. |
 | `onSearch` | `() => void` |  | Opens the command palette, from the top bar. |
 | `searchWords` | `string` |  | What the search finds, in its box: "Order, part or page". |
 | `notifications` | `ReactNode` |  | `Notifications`, in the top bar after the search. |

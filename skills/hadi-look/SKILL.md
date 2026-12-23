@@ -41,7 +41,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 **The head of a page** (version 0.6.0 or newer): the page's name is not written where the menu already shows it, so `PageHead` draws its title only with `named`, for a record. The controls above the work stand in one `PageBar`: views, then what narrows the rows, then the actions. Read "The head of a page" in the guide.
 
-**The frame** (version 0.7.0 or newer): `AppShell` with the pages at the side, narrow at first, and one thin bar on top: `start` (the day, or `DataAge` with Import), `onSearch`, `report`, `notifications`, `assistant`. An application with its pages on top moves them to the side. The account goes to `foot`.
+**The frame** is the shape that was agreed in the flow (`docs/hadi.md`, or part 8 of `docs/design.md`). Not agreed yet: show two or three from "The shape of an application" in the guide and let the person choose; do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top: `start` (the day, or `DataAge` with Import), `onSearch`, `report`, `notifications`, `assistant`. With `nav="top"` (0.9.0 or newer for `start`) the pages share the bar. A job done one step at a time, or a screen on the wall, has no `AppShell`. The account goes to `foot`.
 
 **Larger and smaller** (0.7.0): `DataTable` and `Gantt` have it; give each a `name` so the size is kept. A table of the application's own stands in `Zoomable` or takes `useZoom`.
 

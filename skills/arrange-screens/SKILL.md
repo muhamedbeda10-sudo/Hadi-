@@ -55,7 +55,7 @@ Moving or hiding never loses a function. Keep a list of every function and where
 <!-- guide: The head of a page -->
 1. The page's name is not written on the page. The menu marks which page is open, and writing it again spends the best line of the screen on something known. `PageHead` draws its title only with `named`: for a record (an order, a machine), or a page the menu does not show. A screen reader hears it either way.
 2. A view never repeats the page's name. Under "Orders" the views are "By station", "Weekly plan" and "Delays", not "Orders" again.
-3. One bar with three places, always in this order: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
+3. One bar with three places, in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
 4. One kind of control for one kind of choice, on every page: views are `Tabs` or a `Segmented`, a choice of two to five is a `Segmented`, a yes or no is a button that stays pressed and says how many (`CountFilter`), a choice of many is a `Select`. A tick box, a pill and a dropdown side by side are three shapes for one thing.
 5. The bar is one line where it fits. Where it does not, it is two whole lines and never a ragged third: the views and the actions on the first, what narrows the rows on the second. Under it stands the line that says what needs a look, and nothing else above the table. On a narrow screen the filters wait behind one button that says how many are on. `PageBar` does all of this by itself.
 6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
@@ -85,7 +85,7 @@ Moving or hiding never loses a function. Keep a list of every function and where
 - Going back returns to the same place: same filters, same row, same scroll. The day and the shift go along from page to page.
 - Anything with a number can be found from one search box on every page.
 - The address holds the view, so a link opens what the sender saw.
-- The menu stands at the side in every application and is the order of the day, up to seven entries. One thin bar on top holds the search, the notifications and the assistant, and no pages. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
+- The menu is the order of the day, up to seven entries. Where it stands was chosen with the person for this application ("The shape of an application" in the guide): keep it, or propose another with what it saves. The search, the notifications and the assistant stand together in one bar on top. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
 - An action on many rows at once says how many and what before it runs.
 
 ### States

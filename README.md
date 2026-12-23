@@ -1,12 +1,14 @@
 # Hadi
 
-One design system for any web application: calm by default, dense where work is dense, in English and Arabic.
+A methodology for building and repairing systems, from the seed of an idea to the remarks of who uses them. The skills, the library of components and the check are its tools.
 
 [اقرأه بالعربية](README.ar.md)
 
+- **One line for every product:** ten stations, each with what comes in, what goes out and a gate, for a new application, for one that comes in for repair, and a short way for small changes. The skill `hadi` holds it.
+- **The process is the same, the product is not:** the pages, the flow and the shape of each application come from its own work and are chosen with its owner.
+- **One library** of components that every application takes from: calm by default, dense where work is dense.
 - **One look,** light and dark, in three densities: roomy for forms, tight for long tables, large for a screen on a wall.
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
-- **A way of working:** ten stations from the seed of an idea to code review, release and the remarks of who uses it, with a way for an application that comes in for repair and a short way for small changes. The skill `hadi` holds it.
 - **The assistant, one look for it:** beside the page, with its sources, and nothing changed without a press.
 - **`npx --no hadi-check`** tells when a change to an application leaves these rules.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.

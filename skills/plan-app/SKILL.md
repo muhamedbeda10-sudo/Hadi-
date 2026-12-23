@@ -88,7 +88,20 @@ A line with nothing to say is left out. Read the five lines aloud: they should s
 
 ### 8. The shapes
 
-Choose each part's shape from "Which shape for what" in the guide of `hadi-ui`, and where things open from "Where things open". Never draw a new shape for something that has one. If nothing fits, say what is missing, so it is added to the library and not to one application.
+**First the shape of the whole,** with the person. Show two or three that fit, each drawn with this application's own pages, the one you recommend first, what each makes easier and what it costs:
+
+<!-- guide: The shape of an application -->
+1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. It is chosen together: the person sees two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended. The person decides.
+2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
+3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
+4. A part the library does not have is added to the library, for everyone, and not to one application.
+5. What stays the same everywhere, unless it is decided otherwise in the same way: how each part behaves (a table, a search, a save), and what the state colours mean. People go from one application to another, and red that means something else there leads to a wrong step.
+6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`.
+<!-- /guide -->
+
+The table of shapes stands in the guide under the same heading: at the side with a thin bar (the usual first proposal), on top, at the foot of a phone, a list with the open one beside it, one step at a time, columns by state, a screen on the wall.
+
+**Then the shape of each part.** Choose it from "Which shape for what" in the guide of `hadi-ui`, and where things open from "Where things open". Never draw a new shape for something that has one. If nothing fits, say what is missing, so it is added to the library and not to one application.
 
 ### 9. States and words
 
@@ -135,6 +148,9 @@ Use section 6 of `arrange-screens`: the ten questions on each page, then the thr
 3. The work:
 4. Why:
 5. What to do:
+
+## 8. Shape
+| Shown | Recommended, why | Chosen, date |
 
 ## 9. Words
 | Thing | The word | Not |
