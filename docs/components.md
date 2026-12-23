@@ -235,10 +235,10 @@ Also takes: `TextareaHTMLAttributes`
 
 ### NumberInput
 
-A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. `Form` and `Wizard` do not go on with it; a Save button of your own should not either. Quantities and measures. An empty box is `null`, not 0.
+A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. `Form` and `Wizard` do not go on with it; a Save button of your own should not either. To empty it for another record give it another `key`: null after null changes nothing. Quantities and measures. An empty box is `null`, not 0.
 
 - **Interaction:** Reads Arabic digits and separators. The mouse wheel changes nothing.
-- **States:** What cannot be read (`12,50`, `12kg`) stays in the box, and its reason is told when the box is left or Enter is pressed. The application has `null` meanwhile, never the value from before. A comma counts only between thousands: `1,250`.
+- **States:** What cannot be read (`12,50`, `12kg`) stays in the box, and its reason is told when the box is left or Enter is pressed. The application gets `null` at that moment, never the value from before, and nothing while a person is still typing. A comma counts only between thousands: `1,250`.
 - **Small screens:** Number keyboard.
 - **Accessibility:** The unit is outside the spoken value.
 
@@ -1304,7 +1304,7 @@ Which kind of person may do what: a row for each act, a column for each role. Wh
 A long entry in a few steps, one at a time. Going back never loses what was typed. For up to one screen of fields use one `Form`. An entry too long for one screen, an import.
 
 - **Interaction:** Next, back, or a press on a step that is done. Going back loses nothing.
-- **States:** `stop` says why it cannot go on, only after Next is pressed. A `NumberInput` that cannot be read holds the step too. `busy`.
+- **States:** `stop` says why it cannot go on, only after Next is pressed. A `NumberInput` that cannot be read holds the step too, going back included. `busy`.
 - **Small screens:** The steps wrap.
 - **Accessibility:** The focus goes to the head of the new step.
 

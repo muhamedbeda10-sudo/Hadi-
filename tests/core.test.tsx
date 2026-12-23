@@ -631,6 +631,68 @@ describe("a number that cannot be read", () => {
     await userEvent.click(screen.getByText("Finish"));
     expect(f).toHaveBeenCalled();
   });
+  it("a step that is gone back from does not lose it either", async () => {
+    const f = vi.fn();
+    const steps = [
+      { id: "a", label: "A", body: null },
+      { id: "b", label: "B", body: <Box /> },
+    ];
+    show(<H.Wizard label="w" at={1} onStep={f} onFinish={f} finishLabel="Finish" steps={steps} />);
+    await userEvent.type(box(), "12,50");
+    await userEvent.click(screen.getByText("Back"));
+    await userEvent.click(screen.getByRole("button", { name: "A" }));
+    expect(f).not.toHaveBeenCalled();
+    await userEvent.clear(box());
+    await userEvent.click(screen.getByText("Back"));
+    expect(f).toHaveBeenCalledWith(0);
+  });
+  it("is typed to its end where the application makes 0 of an empty box, and keeps its reason there", async () => {
+    const T = () => {
+      const [n, set] = useState(0);
+      return (
+        <>
+          <H.NumberInput aria-label="Pieces" value={n} onChange={(v) => set(v ?? 0)} />
+          <output>{n}</output>
+        </>
+      );
+    };
+    show(<T />);
+    const pieces = screen.getByLabelText("Pieces"),
+      type = async (text: string) => {
+        await userEvent.tripleClick(pieces);
+        await userEvent.keyboard(text);
+        await userEvent.tab();
+        return document.querySelector("output")!.textContent;
+      };
+    expect(await type("1,250")).toBe("1250");
+    expect(await type("-5")).toBe("-5");
+    expect(await type(".5")).toBe("0.5");
+    expect(await type("12,50")).toBe("0");
+    expect(pieces).toHaveValue("12,50");
+    expect(screen.getByRole("alert")).toHaveTextContent(/thousands/);
+  });
+  it("does not hold a form for a box that is switched off, or for a very small figure nobody typed", async () => {
+    const f = vi.fn();
+    const T = () => {
+      const [n, set] = useState<number | null>(null),
+        [off, turn] = useState(false);
+      return (
+        <H.Form onSubmit={f} actions={<button type="submit">Save</button>}>
+          <H.NumberInput aria-label="Pieces" value={n} onChange={set} disabled={off} />
+          <H.NumberInput aria-label="Left" value={0.1 + 0.2 - 0.3} onChange={() => {}} />
+          <H.Checkbox label="Not known" checked={off} onChange={() => turn(!off)} />
+        </H.Form>
+      );
+    };
+    show(<T />);
+    expect(screen.getByLabelText<HTMLInputElement>("Left").value).toMatch(/^0\.0+\d+$/);
+    await userEvent.type(screen.getByLabelText("Pieces"), "12,50");
+    await userEvent.click(screen.getByText("Save"));
+    expect(f).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByLabelText("Not known"));
+    await userEvent.click(screen.getByText("Save"));
+    expect(f).toHaveBeenCalledTimes(1);
+  });
   it("lets thousands be typed where the application passes over an empty value", async () => {
     const T = () => {
       const [n, set] = useState(1);

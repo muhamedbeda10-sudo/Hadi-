@@ -104,7 +104,7 @@ export const behaviour = {
   NumberInput: [
     "Quantities and measures. An empty box is `null`, not 0.",
     "Reads Arabic digits and separators. The mouse wheel changes nothing.",
-    "What cannot be read (`12,50`, `12kg`) stays in the box, and its reason is told when the box is left or Enter is pressed. The application has `null` meanwhile, never the value from before. A comma counts only between thousands: `1,250`.",
+    "What cannot be read (`12,50`, `12kg`) stays in the box, and its reason is told when the box is left or Enter is pressed. The application gets `null` at that moment, never the value from before, and nothing while a person is still typing. A comma counts only between thousands: `1,250`.",
     "Number keyboard.",
     "The unit is outside the spoken value.",
   ],
@@ -486,7 +486,7 @@ export const behaviour = {
   Wizard: [
     "An entry too long for one screen, an import.",
     "Next, back, or a press on a step that is done. Going back loses nothing.",
-    "`stop` says why it cannot go on, only after Next is pressed. A `NumberInput` that cannot be read holds the step too. `busy`.",
+    "`stop` says why it cannot go on, only after Next is pressed. A `NumberInput` that cannot be read holds the step too, going back included. `busy`.",
     "The steps wrap.",
     "The focus goes to the head of the new step.",
   ],

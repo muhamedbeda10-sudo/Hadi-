@@ -86,32 +86,45 @@ export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
   onChange: (value: number | null) => void;
   /** Shown at the end of the box: kg, pieces. */ unit?: string;
 }
-/** A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. `Form` and `Wizard` do not go on with it; a Save button of your own should not either. */
+/** A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. `Form` and `Wizard` do not go on with it; a Save button of your own should not either. To empty it for another record give it another `key`: null after null changes nothing. */
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(function NumberInput(
   { value, onChange, unit, className, ...own },
   ref,
 ) {
   const { t } = useHadi();
   const { onBlur, onKeyDown, ...p } = useControl(own);
-  const [text, setText] = useState(value === null ? "" : String(value)),
+  const [text, setText] = useState(plain(value)),
     [seen, setSeen] = useState(value),
     [told, tell] = useState(false),
+    [asked, ask] = useState(false),
     note = useId();
   const read = parseNumber(text),
     unread = read === undefined;
   if (seen !== value) {
     setSeen(value);
-    // null is also what this box gave for what it could not read: that text stays.
-    if ((read ?? null) !== value) setText(value === null ? "" : String(value));
+    // What the application makes of our own null, such as 0, does not take the place of what was typed.
+    if (!asked && read !== value) setText(plain(value));
   }
+  useEffect(() => {
+    if (asked) ask(false);
+  }, [asked]);
   const change = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
     tell(false);
     const n = parseNumber(e.target.value);
-    if (n !== undefined) setSeen(n);
-    onChange(n ?? null);
+    if (n !== undefined) {
+      setSeen(n);
+      onChange(n);
+    }
   };
-  // Not while typing: "1," is on its way to "1,250".
+  // Not while typing: "1," is on its way to "1,250", and "-" to "-5".
+  const settle = () => {
+    if (!unread) return;
+    tell(true);
+    if (value === null) return;
+    ask(true);
+    onChange(null);
+  };
   const wrong = unread && told;
   const box = (
     <input
@@ -123,12 +136,12 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
       onChange={change}
       {...p}
       onBlur={(e) => {
-        if (unread) tell(true);
-        else setText(value === null ? "" : String(value));
+        settle();
+        if (!unread) setText(plain(value));
         onBlur?.(e);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Enter" && unread) tell(true);
+        if (e.key === "Enter") settle();
         onKeyDown?.(e);
       }}
       data-unread={unread || undefined}
@@ -154,6 +167,13 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     </>
   );
 });
+/** As a person would type it: 0.0000005, not 5e-7. */
+const plain = (n: number | null) =>
+  n === null
+    ? ""
+    : /e/.test(String(n))
+      ? n.toLocaleString("en", { useGrouping: false, maximumFractionDigits: 20 })
+      : String(n);
 /** "1,250.5", "١٢٥٠٫٥" → 1250.5; "" → null; anything else → undefined. A comma or a space only parts thousands: "12,50" is undefined, never 1250. */
 export function parseNumber(text: string): number | null | undefined {
   const s = text

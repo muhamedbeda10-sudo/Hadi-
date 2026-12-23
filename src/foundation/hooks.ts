@@ -81,7 +81,7 @@ export function useShortcut(keys: string, run: () => void, on = true) {
 
 /** Goes to the first number in here that cannot be read, and says whether there is one. The application has `null` for it, so nothing is sent before it is put right. */
 export const toUnread = (root: Element | null) => {
-  const box = root?.querySelector<HTMLElement>("input[data-unread]");
+  const box = root?.querySelector<HTMLElement>("input[data-unread]:not(:disabled)");
   box?.focus();
   return !!box;
 };

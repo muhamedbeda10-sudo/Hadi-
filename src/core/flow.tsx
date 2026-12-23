@@ -59,6 +59,12 @@ export function Wizard({
     setTold(false);
     head.current?.focus({ preventScroll: false });
   }, [at]);
+  // Leaving a step throws its boxes away: a number that cannot be read is put right or emptied first, going back too.
+  const go = (to: number) => {
+    if (toUnread(body.current)) return;
+    if (to < steps.length) onStep(to);
+    else onFinish();
+  };
   return (
     <section className="hd-wizard" aria-label={label}>
       <ol className="hd-wizard-steps">
@@ -66,7 +72,7 @@ export function Wizard({
           <li key={s.id} aria-current={i === at ? "step" : undefined} data-done={i < at || undefined}>
             <i aria-hidden>{i < at ? <Check /> : i + 1}</i>
             {i < at ? (
-              <button type="button" className="hd-link" disabled={busy} onClick={() => onStep(i)}>
+              <button type="button" className="hd-link" disabled={busy} onClick={() => go(i)}>
                 {s.label}
               </button>
             ) : (
@@ -94,21 +100,11 @@ export function Wizard({
         )}
         <span className="hd-end hd-row">
           {at > 0 && (
-            <Button disabled={busy} onClick={() => onStep(at - 1)}>
+            <Button disabled={busy} onClick={() => go(at - 1)}>
               {t.back}
             </Button>
           )}
-          <Button
-            variant="main"
-            busy={busy}
-            onClick={() => {
-              if (step.stop) setTold(true);
-              else if (!toUnread(body.current)) {
-                if (last) onFinish();
-                else onStep(at + 1);
-              }
-            }}
-          >
+          <Button variant="main" busy={busy} onClick={() => (step.stop ? setTold(true) : go(at + 1))}>
             {last ? finishLabel : t.next}
           </Button>
         </span>
