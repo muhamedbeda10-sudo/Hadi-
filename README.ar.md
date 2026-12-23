@@ -21,7 +21,7 @@
 </div>
 
 ```sh
-npm install ./hadi-ui-0.9.0.tgz
+npm install ./hadi-ui-0.9.1.tgz
 ```
 
 ```tsx

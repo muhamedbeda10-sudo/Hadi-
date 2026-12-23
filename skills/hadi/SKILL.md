@@ -15,7 +15,7 @@ Hadi is a methodology for building systems and for repairing them. It is one lin
 
 A system goes through the stations below in order, as a piece goes through a factory: each station has what comes in, the work, what goes out, and a gate. Nothing goes on with its gate open.
 
-The heart of it is stations 3 and 4: what the application must work out, the flow of the work, the story each page tells, and what matters most on it. They come from the logic of this application, never from a look. An application that got new colours and kept a confused flow has not had Hadi applied.
+The heart of it is stations 3 and 4: what the application must work out, the flow of the work, the story each page tells, and what matters most on it. The system serves a business: whoever opens it, new or old in the place, understands it, sees what they need and can decide. That comes from the logic of this application, never from a look. An application that got new colours and kept a confused flow has not had Hadi applied.
 
 ## The way of thinking
 
@@ -76,7 +76,7 @@ Every way ends in the same place: the record, the tests, the review and the vers
 | 1 | The idea | A wish, a pain, a paper | The problem, who has it, the working day, how success is measured | The person says "yes, that is the problem" |
 | 2 | The scope | Station 1 | The product page, `docs/product.md`: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself | **The person agrees** to the page |
 | 3 | The ground | Papers, files, the database | Things and their states, every figure and rule with a worked example, who may do what, where data comes from; the first drawing of the data, and the language, framework and database it will be built with | **Each rule agreed** on real numbers, and the technology agreed |
-| 4 | The flow | Stations 1 to 3 | The pages, their order, the story of each, what comes first, the presses of the common tasks: `docs/design.md`; the shape of the application | **The person agrees**, seeing before and after, and **chooses the shape** from two or three |
+| 4 | The flow | Stations 1 to 3 | How the work is divided, the pages, their order, the story of each, what comes first and what is left out, the presses of the common tasks: `docs/design.md`; the shape of the application | **The person agrees**, seeing before and after, and **chooses the shape** from two or three |
 | 5 | The model | Station 4 | The main pages in Hadi's look with real data, on a desk and a phone | **The person agrees** |
 | 6 | The build | Station 5 | The plan of the system, the list of tasks, then working batches, each whole from entry to result | **The person agrees** to the decisions that are hard to undo or cost money, once. Then for each batch: the application's own checks pass |
 | 7 | The tests | A batch | What was run and what it showed | No failure that the batch made |
@@ -175,8 +175,12 @@ Write it as the product page, `docs/product.md` (its shape is in part 4). One li
 
 ### 4. The flow
 
-Use `plan-app` or `arrange-screens`, and write `docs/design.md`. Bring to the person:
+Use `plan-app` or `arrange-screens`, and write `docs/design.md`. Start from what the business gains or loses here and from the decision each person takes, and look for the division of the work that does half of the thinking for them ("What to show, and what to leave out" and "Finding the division" in the guide, step 6 of `plan-app`). It is found by talking: show two or three divisions drawn with real rows, what each makes easy and what it hides, and let the answer change the next one. The person tells the work; a way to divide it that they would not have thought of is yours to bring. A page of another application is an example of the thinking, never the layout to repeat.
 
+Bring to the person:
+
+- **how the work is divided on each main page,** the other ways that were tried, and at least one that the person did not think of;
+- **what each page shows and what it leaves out,** with the reason and where it went;
 - the pages in the order of the day, and what was joined, split or taken away;
 - the story of each page in its five lines, beside what the page says today;
 - what stands first on each page, and why that is the thing that costs most to miss;
@@ -248,7 +252,7 @@ The parts to choose from, the first one always "all of it", and what is asked in
 
 | Part | What the person decides there |
 |---|---|
-| The flow and the story of each page | Which pages stay, join or go; their order; what stands first on each |
+| The flow and the story of each page | How the work on each is divided; what is shown and what is left out; which pages stay, join or go; their order; what stands first on each |
 | Calculations and rules | A yes or no for each change, on old and new results |
 | The shape: where the pages stand, what is always in sight | Which of two or three shapes; the entries and their order; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |

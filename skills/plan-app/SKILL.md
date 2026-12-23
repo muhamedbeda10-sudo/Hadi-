@@ -70,6 +70,38 @@ Group the questions into pages.
 - Up to seven pages in the menu. A record (an order, a machine) has its own page, reached from a list or the search.
 - Tabs inside a page are views of one job.
 
+**Then how the work on each page is divided, and what it shows.** This is where a page becomes easy or stays a table with filters, so give it the most thought of all the steps:
+
+<!-- guide: What to show, and what to leave out -->
+1. **Start from the business and the person.** What is gained or lost here, who opens the page, and what do they decide on it? Write the decision as one sentence. It chooses what stands on the page, not the data that happens to exist.
+2. **Look for the division that does half of the thinking.** The same rows can be divided by where they are stuck, by who acts next, by why they need a look, by what is lost if they wait, by what one answer settles together, or by what should be here and is not. Try at least three on real rows, and take the one where the name of the group already says what to do. At least one is a way the person did not ask for and does not have today.
+3. **Give every piece of information one of four places, with its reason.** In sight: it changes the decision. Counted: it is fine or finished, one line with a number that opens it. One press away: it explains or proves. Not here: it changes nothing on this page, and it is said where it went.
+4. **The system concludes, the person judges.** Do not put two figures side by side and leave the comparing to the reader. Say what is off, by how much and why, in words, and say what the system is not sure of.
+5. **Point at the exact place.** Not only that an order is late, but which part of it, at which step, holds it.
+6. **Show what is missing too.** A list of what came never shows what did not come. Where something is expected, the page holds the expected against the arrived.
+7. **The answer stands beside the question.** A row that asks for something carries its one or two likely answers as buttons, named by the answer: "The reading is right", "Fix".
+8. **Simple means that nobody has to work out how to read it,** not that there is little on it. A full page with one question is simple. An empty one that sends the person to three others is not.
+9. **Try it on someone who did not build it.** With real rows and no explaining, they say what is wrong, what they would do first and why. What they have to ask about is what the page does not say yet.
+<!-- /guide -->
+
+To find the division, ask these of the person and of the data:
+
+<!-- guide: Finding the division -->
+1. What does the person do right after reading a row? Rows with the same next step belong together.
+2. Is there one call, one visit or one signature that settles many rows? Forty late items may be four calls.
+3. What holds this, and what would free it?
+4. What is lost if it waits until tomorrow, and what cannot be made good tomorrow?
+5. What should be here by now, and is not?
+6. Which rows does an experienced person pass over without reading, and which make them stop? Ask how they know: that is the rule the page should apply for everyone.
+7. What do they keep outside the application: a second list, a coloured pen, a paper on the wall? That is a division they made already.
+8. What does the end of this work start somewhere else? Carry on what is known, so that it is not typed again.
+9. What would someone on their first day ask the one beside them? The page should say it.
+<!-- /guide -->
+
+How the thinking goes, in three kinds of work: **following orders**, not a list by number with a percent done, but by the step that holds each one, because an order at 90 percent still cannot leave when one part is missing. **Buying**, not a table of materials by code, but by the supplier to call, with the work that waits behind the call. **Approving**, not requests by date, but by what waits behind the answer, with what is needed to judge beside each. The guide has more, for entry, planning, stock, inspection, maintenance and reports. They are not layouts to copy: look for the division of this business, because another thing is lost here.
+
+Find it by talking with the person, not by one question. Say what you saw in the work, show two or three divisions drawn with real rows, what each makes easy and what it hides, and ask what they would do with the first row. Let the answer change the next drawing. What the person asked for is the start: bring at least one division they did not think of, and say why it fits this business.
+
 Write the list: the page, its job, the questions it answers, who uses it, its one main action. Check it both ways: every question of step 3 is answered on one page, and every page has a decision from step 2.
 
 ### 7. The story of each page
@@ -81,6 +113,8 @@ Five lines for each page, in this order, before anything is drawn:
 3. **The work:** the rows, and what they are grouped by (where they are held, or who acts next).
 4. **Why:** what opens beside a row, and which figures explain themselves.
 5. **What to do:** the page's one main action, and each row's answer in that row.
+
+Beside the story write what the page does not show, where it went and why.
 
 Say which one thing on the page costs most to miss: it stands first and nothing competes with it. Bring the stories to the person with your own proposals, at least two they did not ask for, and why each fits the logic of this application.
 
@@ -141,6 +175,8 @@ Use section 6 of `arrange-screens`: the ten questions on each page, then the thr
 ## 6. Pages
 | Page | Job | Questions | Who | Main action |
 
+| Page | Divisions tried | Chosen, why | What it hides |
+
 ## 7. Stories
 ### <page>
 1. Where we stand:
@@ -148,6 +184,8 @@ Use section 6 of `arrange-screens`: the ten questions on each page, then the thr
 3. The work:
 4. Why:
 5. What to do:
+
+| Information | In sight, counted, one press away, not here | Why |
 
 ## 8. Shape
 | Shown | Recommended, why | Chosen, date |
@@ -160,10 +198,11 @@ Use section 6 of `arrange-screens`: the ten questions on each page, then the thr
 
 - A page for each table of the database.
 - A figure because it can be worked out.
+- A table of everything with a search and filters, left to the person to find the work in it.
 - A setting, a filter or a chart nobody asked a question about.
 - A new page for something that is a view of a page that exists.
 - Starting from a look, a template or another product's screens.
 
 ## Report
 
-In short Egyptian Arabic: the pages and the job of each, what each story says, what was left out and why, and what in the sheet is a guess still to be checked with the person.
+In short Egyptian Arabic: the pages and the job of each, how the work is divided and which other ways were tried, what each story says, what was left out and why, and what in the sheet is a guess still to be checked with the person.

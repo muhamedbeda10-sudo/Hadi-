@@ -2,6 +2,17 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.9.1 (2026-12-23)
+
+No component changed. The station of the flow says how to think, not only what to hand over.
+
+- A new part of the guide, "What to show, and what to leave out": start from the business and the decision, look for the division of the work that does half of the thinking, give every piece of information one of four places with its reason, point at the exact thing that holds the work, show what is missing, and put the answer beside the question.
+- "Finding the division" beside it: nine questions that open a better division, and how the thinking goes in ten kinds of work, from entry and planning to approvals, stock and reports. They are examples of the thinking, not layouts to copy.
+- `plan-app` and `arrange-screens` hold both lists. The division is found by talking, on drawings with real rows, and at least one way is brought that the person did not think of. The design sheet keeps the divisions tried and what each page leaves out.
+- `hadi` brings the division and what was left out to the gate of station 4.
+
+**How to move over:** nothing to do.
+
 ## 0.9.0 (2026-12-23)
 
 Every detail is asked about before building, the structure is settled from the start, and an application can come in for repair.

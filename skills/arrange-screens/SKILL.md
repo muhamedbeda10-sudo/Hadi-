@@ -35,6 +35,40 @@ Write the findings as a short table before proposing anything: what is wrong, wh
 8. **Details open beside the list,** which stays usable. A dialog is for one decision or a short form.
 9. **Unknown is a dash, never 0,** and a figure opens the rows behind it.
 
+### What to show, and what to leave out
+
+Moving blocks about does not repair a page whose work is divided in the wrong way. Look at the division first:
+
+<!-- guide: What to show, and what to leave out -->
+1. **Start from the business and the person.** What is gained or lost here, who opens the page, and what do they decide on it? Write the decision as one sentence. It chooses what stands on the page, not the data that happens to exist.
+2. **Look for the division that does half of the thinking.** The same rows can be divided by where they are stuck, by who acts next, by why they need a look, by what is lost if they wait, by what one answer settles together, or by what should be here and is not. Try at least three on real rows, and take the one where the name of the group already says what to do. At least one is a way the person did not ask for and does not have today.
+3. **Give every piece of information one of four places, with its reason.** In sight: it changes the decision. Counted: it is fine or finished, one line with a number that opens it. One press away: it explains or proves. Not here: it changes nothing on this page, and it is said where it went.
+4. **The system concludes, the person judges.** Do not put two figures side by side and leave the comparing to the reader. Say what is off, by how much and why, in words, and say what the system is not sure of.
+5. **Point at the exact place.** Not only that an order is late, but which part of it, at which step, holds it.
+6. **Show what is missing too.** A list of what came never shows what did not come. Where something is expected, the page holds the expected against the arrived.
+7. **The answer stands beside the question.** A row that asks for something carries its one or two likely answers as buttons, named by the answer: "The reading is right", "Fix".
+8. **Simple means that nobody has to work out how to read it,** not that there is little on it. A full page with one question is simple. An empty one that sends the person to three others is not.
+9. **Try it on someone who did not build it.** With real rows and no explaining, they say what is wrong, what they would do first and why. What they have to ask about is what the page does not say yet.
+<!-- /guide -->
+
+To find a better division, ask these of the person and of the data:
+
+<!-- guide: Finding the division -->
+1. What does the person do right after reading a row? Rows with the same next step belong together.
+2. Is there one call, one visit or one signature that settles many rows? Forty late items may be four calls.
+3. What holds this, and what would free it?
+4. What is lost if it waits until tomorrow, and what cannot be made good tomorrow?
+5. What should be here by now, and is not?
+6. Which rows does an experienced person pass over without reading, and which make them stop? Ask how they know: that is the rule the page should apply for everyone.
+7. What do they keep outside the application: a second list, a coloured pen, a paper on the wall? That is a division they made already.
+8. What does the end of this work start somewhere else? Carry on what is known, so that it is not typed again.
+9. What would someone on their first day ask the one beside them? The page should say it.
+<!-- /guide -->
+
+For each page write its decision, the way it is divided today, two other ways tried on real rows, and which place each piece of information gets and why. Talk it through with the person: what each division makes easy, what it hides, what they would do with the first row. A division that worked in another application is a thought to learn from, not a layout to copy.
+
+### The story
+
 Every page tells its story in the same order: where we stand, what needs a look, the work, why, what to do. A part with nothing to say is left out. Read only the headings and the figures from the top down: they should make sentences a supervisor would say aloud.
 
 Moving or hiding never loses a function. Keep a list of every function and where it went, and give it to the person.
@@ -114,7 +148,7 @@ The phone is not the desk page made narrow. On the floor people check one thing 
 
 ## 4. Show it before building it
 
-Rearranging changes how someone works every day, so show the new pages with real data, before beside after, and say what moved and why, how many presses each common task takes now and then, and at least two proposals of your own. Then wait for agreement, unless the person already said to go ahead. Point out what you would not change, and disagree when what they ask for hides something they need.
+Rearranging changes how someone works every day, so show the new pages with real data, before beside after, and say what moved and why, how many presses each common task takes now and then, and at least two proposals of your own, one of them another way to divide the work. Then wait for agreement, unless the person already said to go ahead. Point out what you would not change, and disagree when what they ask for hides something they need.
 
 Once agreed, build all of it without stopping for small decisions. Calculations, data, permissions and exports stay as they are; one that should change is proposed by itself, with the old and new results on real rows, and gets its own yes. Old addresses lead to the new places.
 
@@ -123,7 +157,7 @@ Once agreed, build all of it without stopping for small decisions. Calculations,
 - Look at the four widths of section 3, at the top of each page and at its foot, with the longest real data.
 - Go through the list of functions one by one: each is still there and works.
 - Do the common tasks from section 1 from start to end and count the presses, before and after. If a frequent task got longer, the arrangement is wrong, however clean it looks.
-- Look at each page for five seconds and say what needs doing now. If that is not clear, something else is standing first.
+- Look at each page for five seconds and say what needs doing now. If that is not clear, something else is standing first. Better, let someone who does not know the page say it, and what they would do and why.
 
 ## 6. Review before handing over
 

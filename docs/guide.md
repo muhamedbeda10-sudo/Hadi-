@@ -29,7 +29,7 @@ Hadi is a methodology for building a system and for repairing one. The process i
 1. **The idea:** the problem, who has it, and the working day of each kind of person.
 2. **The scope:** the product page: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself.
 3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from, the first drawing of the data, and the technology.
-4. **The flow:** the pages, their order, the story of each, what comes first on it, and the shape of the application, chosen together.
+4. **The flow:** how the work is divided, the pages, their order, the story of each, what comes first on it and what is left out, and the shape of the application, chosen together.
 5. **The model:** the main pages in this look, with real data.
 6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
 7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
@@ -39,7 +39,7 @@ Hadi is a methodology for building a system and for repairing one. The process i
 
 Before anything is built every detail is asked about, small ones too: who may, how much, what is refused and with which words, what happens afterwards. The questions come in rounds, each with a recommended answer, and what was answered is written and never asked again. Building starts when none is open, and then goes on without stopping.
 
-Stations 3 and 4 decide whether the application is good. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
+The system serves a business: whoever opens it should understand it and be able to decide. Stations 3 and 4 decide whether it does. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
 
 ## Applying Hadi to an application that exists
 
@@ -83,13 +83,60 @@ Screens come last. Before a page is drawn, the application's logic is written do
 | 3 | The questions | What each decision needs answered, in the order of the day |
 | 4 | The figures | For each question its figures: what each counts, how it is worked out, what it is held to, and what to do when it is bad |
 | 5 | What needs a look | The cases a person must see, each with its reason in words and the action that clears it |
-| 6 | The pages | One job of the day each, in the order of the day |
+| 6 | The pages | One job of the day each, in the order of the day, and how the work on each is divided: "What to show, and what to leave out" and "Finding the division" |
 | 7 | The story of each page | Five lines, see the next part |
 | 8 | The shapes | First of the whole, chosen with the person from "The shape of an application", then of each part, from "Which shape for what" |
 | 9 | States and words | Empty, loading, failed, one row, too many, old data. One word for one thing |
 | 10 | Build, then review | With real data, and the ten questions |
 
 The skill `plan-app` holds the steps in full and the sheet they fill, kept in the application as `docs/design.md`. A page that cannot name its decision is not built.
+
+## What to show, and what to leave out
+
+An application serves a business, and a page serves one decision in it. Whoever opens it, new or old in the place, should understand it and be able to decide. That comes from how the work is divided and from what was left out, long before the look.
+
+1. **Start from the business and the person.** What is gained or lost here, who opens the page, and what do they decide on it? Write the decision as one sentence. It chooses what stands on the page, not the data that happens to exist.
+2. **Look for the division that does half of the thinking.** The same rows can be divided by where they are stuck, by who acts next, by why they need a look, by what is lost if they wait, by what one answer settles together, or by what should be here and is not. Try at least three on real rows, and take the one where the name of the group already says what to do. At least one is a way the person did not ask for and does not have today.
+3. **Give every piece of information one of four places, with its reason.** In sight: it changes the decision. Counted: it is fine or finished, one line with a number that opens it. One press away: it explains or proves. Not here: it changes nothing on this page, and it is said where it went.
+4. **The system concludes, the person judges.** Do not put two figures side by side and leave the comparing to the reader. Say what is off, by how much and why, in words, and say what the system is not sure of.
+5. **Point at the exact place.** Not only that an order is late, but which part of it, at which step, holds it.
+6. **Show what is missing too.** A list of what came never shows what did not come. Where something is expected, the page holds the expected against the arrived.
+7. **The answer stands beside the question.** A row that asks for something carries its one or two likely answers as buttons, named by the answer: "The reading is right", "Fix".
+8. **Simple means that nobody has to work out how to read it,** not that there is little on it. A full page with one question is simple. An empty one that sends the person to three others is not.
+9. **Try it on someone who did not build it.** With real rows and no explaining, they say what is wrong, what they would do first and why. What they have to ask about is what the page does not say yet.
+
+## Finding the division
+
+There is no list of right divisions to pick from. These questions open one, asked of the person and of the data:
+
+1. What does the person do right after reading a row? Rows with the same next step belong together.
+2. Is there one call, one visit or one signature that settles many rows? Forty late items may be four calls.
+3. What holds this, and what would free it?
+4. What is lost if it waits until tomorrow, and what cannot be made good tomorrow?
+5. What should be here by now, and is not?
+6. Which rows does an experienced person pass over without reading, and which make them stop? Ask how they know: that is the rule the page should apply for everyone.
+7. What do they keep outside the application: a second list, a coloured pen, a paper on the wall? That is a division they made already.
+8. What does the end of this work start somewhere else? Carry on what is known, so that it is not typed again.
+9. What would someone on their first day ask the one beside them? The page should say it.
+
+It is found by talking, not by one question. Say what you saw in the work, show two or three divisions drawn with real rows, say what each one makes easy and what it hides, and ask what the person would do with the first row. The answer changes the next drawing. The page the person asked for is where this starts, not where it ends.
+
+How the thinking goes in different kinds of work:
+
+| The work | The first thought | The decision behind it | A division that serves it | Left out or counted, and why |
+|---|---|---|---|---|
+| Entering from a paper | A form with every field of the table | Is this paper all in, and right? | In the order of the paper, what is known filled in, the unusual value asked about at once | Fields that nobody reads later |
+| Checking records | A table of all rows, the newest first | Can the day be closed? | By why a row needs a look, and beside it what has not come | The rows that are fine: a count that opens them |
+| Following orders | A list by number, with a percent done | Which one to push, and where? | By the step that holds it, the one part that holds it marked | The percent: at 90 percent an order still cannot leave when one part is missing |
+| Planning | A calendar with every job | What goes on this machine next, and what does moving it break? | By machine, its load against the hours it has, and apart from it what does not fit. A move says which orders become late before it is saved | The days that can no longer be changed |
+| Buying and chasing | A table of materials by code | Whom do I call, and what do I ask? | By supplier, with the work that waits behind the call | Materials that are covered |
+| Stock | Every item with its balance | What will stop the work, and when? | By the days until it runs out, then where the book and the count differ | Items that do not move: a list of their own |
+| Approving | Requests by date | Yes or no? | By what waits behind the answer, and beside each what is needed to judge it: what is usual, what it changes | Requests already answered |
+| Inspecting | A list of all inspections | Release, hold or reject? | The held ones by what they stop and since when, the measured value beside its limit | Accepted pieces: a count |
+| Maintenance | A list of machines with a state | Which one must not run, and which comes down next? | By what a stop would cost and the day it is due | Machines that are well |
+| Reporting | Every figure there is | What changed, and what do we do about it? | The largest difference from the target first, with its cause in a sentence | Figures on their target: one line together |
+
+These show the thinking. They are not layouts to copy, and the list is not closed: the same kind of work in another business may need another division, because another thing is lost there. When an application finds one that serves well, the thought behind it is added here, not the page.
 
 ## The story of a page
 
