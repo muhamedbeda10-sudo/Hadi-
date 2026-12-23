@@ -50,6 +50,18 @@ Moving or hiding never loses a function. Keep a list of every function and where
 6. The same thing stands in the same place on every page: the day and the shift at the top, the search at the end of the top bar, the main action at the end of the page's head, the totals at the foot of the table.
 <!-- /guide -->
 
+### The head of a page
+
+<!-- guide: The head of a page -->
+1. The page's name is not written on the page. The menu marks which page is open, and writing it again spends the best line of the screen on something known. `PageHead` draws its title only with `named`: for a record (an order, a machine), or a page the menu does not show. A screen reader hears it either way.
+2. A view never repeats the page's name. Under "Orders" the views are "By station", "Weekly plan" and "Delays", not "Orders" again.
+3. One bar with three places, always in this order: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
+4. One kind of control for one kind of choice, on every page: views are `Tabs` or a `Segmented`, a choice of two to five is a `Segmented`, a yes or no is a button that stays pressed and says how many (`CountFilter`), a choice of many is a `Select`. A tick box, a pill and a dropdown side by side are three shapes for one thing.
+5. The bar is one line where it fits. Where it does not, it is two whole lines and never a ragged third: the views and the actions on the first, what narrows the rows on the second. Under it stands the line that says what needs a look, and nothing else above the table. On a narrow screen the filters wait behind one button that says how many are on. `PageBar` does all of this by itself.
+6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
+7. On a phone: the views, then what needs a look, then the rows. The filters wait behind their button, and the actions take one row of their own.
+<!-- /guide -->
+
 ### Figures and charts
 
 - A figure stands beside what it is judged against: the target, yesterday, or what is left. Alone it says nothing.

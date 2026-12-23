@@ -567,6 +567,12 @@ function Approve({ l }: { l: L }) {
   return (
     <T.ApprovalPage
       title={l("Approvals", "الموافقات")}
+      noun={{
+        one: l("request", "طلب"),
+        few: l("requests", "طلبات"),
+        many: l("requests", "طلبًا"),
+        other: l("requests", "طلب"),
+      }}
       queue={q}
       words={{
         approve: l("Approve", "موافقة"),

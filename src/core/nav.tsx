@@ -1,4 +1,13 @@
-import { Bell, ChevronLeft, ChevronRight, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import {
+  Bell,
+  ChevronLeft,
+  ChevronRight,
+  Menu as MenuIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import * as RD from "@radix-ui/react-dialog";
 import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cx, useMedia, useShortcut, useStored } from "../foundation/hooks";
@@ -175,29 +184,73 @@ export function AppShell({
   );
 }
 
-/** Name of a page or a record, what it is, and its actions. */
+/** What stands at the top of a page: a line about it and its actions. The page's name is only heard, because the menu already shows which page is open; with `named` it is drawn too. */
 export function PageHead({
   title,
+  named,
   sub,
   actions,
   path,
 }: {
   title: ReactNode;
+  /** Draw the name. For a record (an order, a machine) and for a page the menu does not show. */
+  named?: boolean;
   sub?: ReactNode;
   actions?: ReactNode;
   path?: Crumb[];
 }) {
+  if (!named && !sub && !actions && !path) return <h1 className="hd-sr">{title}</h1>;
   return (
     <header className="hd-pagehead">
       {path && <Breadcrumbs path={path} />}
       <div className="hd-pagehead-row">
         <div className="hd-grow">
-          <h1>{title}</h1>
-          {sub && <p className="hd-muted">{sub}</p>}
+          <h1 className={named ? undefined : "hd-sr"}>{title}</h1>
+          {sub && <p className={named ? "hd-muted" : "hd-soft"}>{sub}</p>}
         </div>
         {actions && <div className="hd-row">{actions}</div>}
       </div>
     </header>
+  );
+}
+
+export interface PageBarProps {
+  /** Names the bar for a screen reader, such as "Orders: views and filters". */
+  label: string;
+  /** The views of this page, first: `Tabs` or a `Segmented`. A view never repeats the page's name. */
+  views?: ReactNode;
+  /** What narrows the rows, in this order: the line or the day, the search, then the filters. On a narrow screen they wait behind one button. */
+  filters?: ReactNode;
+  /** How many filters are on. That button says it. */
+  on?: number;
+  /** At the far end, the main action last. */
+  actions?: ReactNode;
+}
+/** The one bar above a page's work: its views, then what narrows the rows, then its actions, always in that order and from the same edge. */
+export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps) {
+  const { t } = useHadi(),
+    small = useMedia("(max-width: 900px)");
+  return (
+    <div className="hd-pagebar" role="group" aria-label={label}>
+      {views && <div className="hd-pagebar-views">{views}</div>}
+      {filters &&
+        (small ? (
+          <Popover
+            label={t.filters}
+            trigger={
+              <Button icon={<SlidersHorizontal />}>
+                {t.filters}
+                {on > 0 && <b className="hd-pagebar-on">{on}</b>}
+              </Button>
+            }
+          >
+            <div className="hd-pagebar-sheet">{filters}</div>
+          </Popover>
+        ) : (
+          <div className="hd-pagebar-narrow">{filters}</div>
+        ))}
+      {actions && <div className="hd-pagebar-actions">{actions}</div>}
+    </div>
   );
 }
 export interface Crumb {

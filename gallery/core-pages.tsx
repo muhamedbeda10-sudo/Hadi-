@@ -718,6 +718,7 @@ export function corePages(l: L): Leaf[] {
           name: "PageHead, Breadcrumbs",
           node: (
             <H.PageHead
+              named
               title="WO-1042"
               sub={l("Small tank, 60 pieces", "خزان صغير، 60 قطعة")}
               path={[
@@ -727,6 +728,75 @@ export function corePages(l: L): Leaf[] {
               ]}
               actions={<H.Button variant="main">{l("Record a delivery", "تسجيل تسليم")}</H.Button>}
             />
+          ),
+        },
+        {
+          name: "PageBar",
+          wide: true,
+          note: l(
+            "Views first, then what narrows the rows, then the actions. The page's name is not written: the menu shows it.",
+            "العروض أولًا، ثم ما يضيّق الصفوف، ثم الأزرار. اسم الصفحة لا يُكتب لأن القائمة تُظهره.",
+          ),
+          node: (
+            <Hold start={{ view: "station", line: "tr", q: "", on: ["late"] as string[] }}>
+              {(v, set) => (
+                <H.PageBar
+                  label={l("Orders: views and filters", "الأوامر: العروض والفلاتر")}
+                  on={v.on.length}
+                  views={
+                    <H.Segmented
+                      label={l("View", "العرض")}
+                      value={v.view}
+                      onChange={(view) => set({ ...v, view })}
+                      options={[
+                        { value: "station", label: l("By station", "حسب المحطة") },
+                        { value: "week", label: l("Weekly plan", "الخطة الأسبوعية") },
+                        { value: "delays", label: l("Delays", "التأخيرات") },
+                      ]}
+                    />
+                  }
+                  filters={
+                    <>
+                      <H.Segmented
+                        label={l("Line", "الخط")}
+                        value={v.line}
+                        onChange={(line) => set({ ...v, line })}
+                        options={[
+                          { value: "tr", label: l("Tanks", "الخزانات") },
+                          { value: "lv", label: l("Cabinets", "الكبائن") },
+                          { value: "mb", label: l("Boxes", "الصناديق") },
+                        ]}
+                      />
+                      <H.SearchInput
+                        label={l("Search orders", "بحث في الأوامر")}
+                        placeholder={l("Order or item", "أمر أو صنف")}
+                        value={v.q}
+                        onChange={(q) => set({ ...v, q })}
+                      />
+                      <H.CountFilter
+                        label={l("Filters", "الفلاتر")}
+                        value={v.on}
+                        onChange={(on) => set({ ...v, on })}
+                        options={[
+                          { value: "late", label: l("late", "متأخر"), count: 13 },
+                          { value: "noreason", label: l("no reason written", "بلا سبب مكتوب"), count: 9 },
+                        ]}
+                      />
+                    </>
+                  }
+                  actions={
+                    <>
+                      <H.Button variant="quiet" icon={<Download />}>
+                        {l("Export", "تصدير")}
+                      </H.Button>
+                      <H.Button variant="main" icon={<Plus />}>
+                        {l("Add an order", "إضافة أمر")}
+                      </H.Button>
+                    </>
+                  }
+                />
+              )}
+            </Hold>
           ),
         },
         {

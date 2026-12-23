@@ -37,6 +37,8 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 **A figure** (version 0.5.0 or newer): `Figure` with `against` stands beside its plan, and with `how` says what it counts and how it is worked out when the mouse rests on it. In a line of words or a table cell use `Explained`. The words of the card are written once, beside the function that works the figure out. Read "Every figure explains itself" and "Which shape for what" in the guide before drawing a figure, a state, a list or a window by hand.
 
+**The head of a page** (version 0.6.0 or newer): the page's name is not written where the menu already shows it, so `PageHead` draws its title only with `named`, for a record. The controls above the work stand in one `PageBar`: views, then what narrows the rows, then the actions. Read "The head of a page" in the guide.
+
 **A drawing, a mockup or a page without React:** use the "Hadi Universal" design system, or the classes in the package's stylesheet.
 
 ## Settings

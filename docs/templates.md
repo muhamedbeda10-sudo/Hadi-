@@ -131,7 +131,8 @@ Requests waiting for a decision: the queue, the one that is open, and the answer
 
 | Prop | Type | | |
 |---|---|---|---|
-| `title` | `string` | needed |  |
+| `title` | `string` | needed | Heard by a screen reader; the menu already shows it. |
+| `noun` | `Noun` |  | What waits in the queue, for its count: "requests". |
 | `queue` | `T[]` | needed |  |
 | `line` | `(r: T) => ReactNode` | needed |  |
 | `detail` | `(r: T) => ReactNode` | needed |  |

@@ -716,19 +716,37 @@ The frame of an application: a menu that can be narrow, a drawer on a tablet, a 
 
 ### PageHead
 
-Name of a page or a record, what it is, and its actions. The name of the page and its actions.
+What stands at the top of a page: a line about it and its actions. The page's name is only heard, because the menu already shows which page is open; with `named` it is drawn too. A line about the page and its actions. The name is drawn only with `named`: for a record, or a page the menu does not show.
 
 - **Interaction:** None.
 - **States:** None.
 - **Small screens:** Actions wrap under.
-- **Accessibility:** The page's one first-level heading.
+- **Accessibility:** The page's one first-level heading, heard also when it is not drawn.
 
 | Prop | Type | | |
 |---|---|---|---|
 | `title` | `ReactNode` | needed |  |
+| `named` | `boolean` |  | Draw the name. For a record (an order, a machine) and for a page the menu does not show. |
 | `sub` | `ReactNode` |  |  |
 | `actions` | `ReactNode` |  |  |
 | `path` | `Crumb[]` |  |  |
+
+### PageBar
+
+The one bar above a page's work: its views, then what narrows the rows, then its actions, always in that order and from the same edge. The one bar above a page's work: views, then what narrows the rows, then actions.
+
+- **Interaction:** As the controls in it.
+- **States:** None.
+- **Small screens:** Where it does not fit on one line, the filters take the second line whole. Under 900px they wait behind one button that says how many are on. Under 640px the actions take a row of their own.
+- **Accessibility:** A named group.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed | Names the bar for a screen reader, such as "Orders: views and filters". |
+| `views` | `ReactNode` |  | The views of this page, first: `Tabs` or a `Segmented`. A view never repeats the page's name. |
+| `filters` | `ReactNode` |  | What narrows the rows, in this order: the line or the day, the search, then the filters. On a narrow screen they wait behind one button. |
+| `on` | `number` |  | How many filters are on. That button says it. |
+| `actions` | `ReactNode` |  | At the far end, the main action last. |
 
 ### Breadcrumbs
 

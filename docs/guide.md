@@ -57,6 +57,18 @@ A part with nothing to say is left out, never drawn empty: a day with no excepti
 
 The test: read only the headings and the figures from the top down. They should make sentences a supervisor would say aloud: "22 of 24 papers are in. 28 rows need a look, 15 of them hard to read. Cutting holds 9 late orders."
 
+## The head of a page
+
+What stands above the work is the same on every page, so nobody has to look for it.
+
+1. The page's name is not written on the page. The menu marks which page is open, and writing it again spends the best line of the screen on something known. `PageHead` draws its title only with `named`: for a record (an order, a machine), or a page the menu does not show. A screen reader hears it either way.
+2. A view never repeats the page's name. Under "Orders" the views are "By station", "Weekly plan" and "Delays", not "Orders" again.
+3. One bar with three places, always in this order: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
+4. One kind of control for one kind of choice, on every page: views are `Tabs` or a `Segmented`, a choice of two to five is a `Segmented`, a yes or no is a button that stays pressed and says how many (`CountFilter`), a choice of many is a `Select`. A tick box, a pill and a dropdown side by side are three shapes for one thing.
+5. The bar is one line where it fits. Where it does not, it is two whole lines and never a ragged third: the views and the actions on the first, what narrows the rows on the second. Under it stands the line that says what needs a look, and nothing else above the table. On a narrow screen the filters wait behind one button that says how many are on. `PageBar` does all of this by itself.
+6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
+7. On a phone: the views, then what needs a look, then the rows. The filters wait behind their button, and the actions take one row of their own.
+
 ## Arrange a page
 
 The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. When the task is only the look, keep the order of the page and say what you would move.
@@ -130,6 +142,8 @@ One kind of thing has one shape in every application. Before drawing something n
 | A choice of two to five | `Segmented` | A dropdown |
 | A choice of many | `Select`, `Combobox`, `MultiSelect` | A long list of radio buttons |
 | Rows by a few states | `Tabs` or `CountFilter`, with counts | A filter hidden in a menu |
+| The controls above a page's work | `PageBar`: views, then filters, then actions | Two ragged rows of mixed controls |
+| The name of a record | `PageHead` with `named` | The name of a page the menu already shows |
 
 When something has no shape here, it is added to the library with its rule, not drawn in one application.
 

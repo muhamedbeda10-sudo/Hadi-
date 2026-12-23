@@ -464,4 +464,30 @@ describe("figures", () => {
     );
     expect(screen.getByText("3 أوامر")).toBeInTheDocument();
   });
+  it("a page's name is heard and not drawn, unless it is a record's", () => {
+    const { container, unmount } = show(<H.PageHead title="Orders" />);
+    expect(screen.getByRole("heading", { level: 1, name: "Orders" })).toHaveClass("hd-sr");
+    expect(container.querySelector(".hd-pagehead")).toBeNull();
+    unmount();
+    show(<H.PageHead named title="WO-1042" sub="Small tank" />);
+    expect(screen.getByRole("heading", { level: 1, name: "WO-1042" })).not.toHaveClass("hd-sr");
+  });
+  it("the bar above a page keeps one order: views, what narrows, actions", () => {
+    show(
+      <H.PageBar
+        label="Orders: views and filters"
+        actions={<H.Button variant="main">Add an order</H.Button>}
+        filters={<H.SearchInput label="Search orders" value="" onChange={() => {}} />}
+        views={
+          <H.Segmented label="View" value="a" onChange={() => {}} options={[{ value: "a", label: "By station" }]} />
+        }
+      />,
+    );
+    const bar = screen.getByRole("group", { name: "Orders: views and filters" });
+    expect([...bar.children].map((c) => c.className)).toEqual([
+      "hd-pagebar-views",
+      "hd-pagebar-narrow",
+      "hd-pagebar-actions",
+    ]);
+  });
 });

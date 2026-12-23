@@ -2,6 +2,20 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.6.0 (2026-12-23)
+
+The head of a page: no name where the menu already shows it, and one bar in one order.
+
+**Changed, and how to move over**
+
+- `PageHead` no longer draws its title: the menu marks which page is open. A screen reader still hears it. Add `named` where the name is needed: a record's page, or a page the menu does not show. `RecordPage` and `InspectionWorkspace` do so already; the other templates leave the name to the menu.
+- `ApprovalPage` shows how many wait in place of its name. Give it `noun` for the word: "5 requests".
+
+**New**
+
+- `PageBar`: the one bar above a page's work. Its views stand first, then what narrows the rows, then the actions at the far end. Under 900px the filters wait behind one button that says how many are on; under 640px the actions take a row of their own.
+- The guide has "The head of a page", and `arrange-screens` takes its list.
+
 ## 0.5.2 (2026-12-23)
 
 No component changed.

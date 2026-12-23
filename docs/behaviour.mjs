@@ -265,11 +265,18 @@ export const behaviour = {
     "Skip link, landmarks, the open page is marked.",
   ],
   PageHead: [
-    "The name of the page and its actions.",
+    "A line about the page and its actions. The name is drawn only with `named`: for a record, or a page the menu does not show.",
     "None.",
     "None.",
     "Actions wrap under.",
-    "The page's one first-level heading.",
+    "The page's one first-level heading, heard also when it is not drawn.",
+  ],
+  PageBar: [
+    "The one bar above a page's work: views, then what narrows the rows, then actions.",
+    "As the controls in it.",
+    "None.",
+    "Where it does not fit on one line, the filters take the second line whole. Under 900px they wait behind one button that says how many are on. Under 640px the actions take a row of their own.",
+    "A named group.",
   ],
   Breadcrumbs: ["Three levels or more.", "Links.", "None.", "Wraps.", "The last one is the open page."],
   Tabs: [

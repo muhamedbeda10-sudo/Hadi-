@@ -4,7 +4,9 @@ import { Field, Textarea } from "../core/field";
 import { type Crumb, PageHead } from "../core/nav";
 import { Beside, SidePanel } from "../core/overlay";
 import { type Change, Facts, History, Section, type Step, Steps } from "../core/show";
+import type { Noun } from "../foundation/format";
 import { cx, useMedia } from "../foundation/hooks";
+import { useHadi } from "../foundation/provider";
 
 /** The page's ground and margins. Every template stands in it. */
 export function Page({
@@ -161,7 +163,7 @@ export function RecordPage({
 }) {
   return (
     <Page>
-      <PageHead title={title} sub={sub} path={path} actions={actions} />
+      <PageHead named title={title} sub={sub} path={path} actions={actions} />
       {notice}
       <Facts items={facts} />
       {children}
@@ -252,8 +254,12 @@ export function ApprovalPage<T extends { id: string }>({
   words,
   onDecide,
   empty,
+  noun,
 }: {
+  /** Heard by a screen reader; the menu already shows it. */
   title: string;
+  /** What waits in the queue, for its count: "requests". */
+  noun?: Noun;
   queue: T[];
   line: (r: T) => ReactNode;
   detail: (r: T) => ReactNode;
@@ -261,7 +267,8 @@ export function ApprovalPage<T extends { id: string }>({
   onDecide: (r: T, yes: boolean, reason: string) => void;
   empty: ReactNode;
 }) {
-  const small = useMedia("(max-width: 900px)"),
+  const { t, format } = useHadi(),
+    small = useMedia("(max-width: 900px)"),
     [open, setOpen] = useState<string | null>(small ? null : (queue[0]?.id ?? null)),
     [touched, setTouched] = useState(false),
     [reason, setReason] = useState(""),
@@ -282,9 +289,9 @@ export function ApprovalPage<T extends { id: string }>({
   };
   return (
     <Page fill>
+      <h1 className="hd-sr">{title}</h1>
       <div className="hd-approve-head">
-        <h1>{title}</h1>
-        <span className="hd-muted">{queue.length}</span>
+        <b>{format.count(queue.length, noun ?? t.rows)}</b>
       </div>
       {queue.length === 0 ? (
         <div className="hd-approve-empty">{empty}</div>
@@ -348,7 +355,7 @@ export function InspectionWorkspace({
 }) {
   return (
     <Page>
-      <PageHead title={title} sub={sub} />
+      <PageHead named title={title} sub={sub} />
       <Facts items={facts} />
       {checks}
       {evidence}

@@ -31,6 +31,8 @@ export {
   type NavItem,
   type Note,
   Notifications,
+  PageBar,
+  type PageBarProps,
   PageHead,
   Segmented,
   type Tab,
