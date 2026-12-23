@@ -122,7 +122,7 @@ node <hadi>/bin/hadi-gate.mjs init --owner <GitHub name>   # once, in the applic
 node .github/hadi-gate.mjs report                          # from then on, its own copy
 ```
 
-`init` writes three files: the check (`.github/hadi-gate.mjs`), its settings (`.github/hadi-gate.json`) and a workflow. They work from the day they are on the main version. Run `init` again from a newer Hadi to renew them; what was set stays.
+`init` writes three files: the check (`.github/hadi-gate.mjs`), its settings (`.github/hadi-gate.json`) and a workflow. They work from the day they are on the main version. Run `init` again from a newer Hadi to renew them; what was set stays, and the change goes the short way with a `decide permission` that names `hadi-gate`.
 
 | Option of `init` | Says |
 |---|---|
@@ -136,22 +136,25 @@ node .github/hadi-gate.mjs report                          # from then on, its o
 | | |
 |---|---|
 | Code without a piece | Every change to the code belongs to a piece in `docs/line/`. Papers alone (`docs/`, `.md`) pass without one |
-| An open gate | Stations 1 to 5 of the piece or of the plan it comes from, the yes to the plan of the build, the tests, the review. A task of a batch may be merged by itself; the next batch waits until the one before was tested and reviewed as a whole |
-| Code that changed after its review | The review carries a mark of the change. A newer main version leaves the mark as it is |
+| An open gate | Stations 1 to 5 of the piece or of the plan it comes from, as that plan stands on the main version now; the yes to the plan of the build, the tests, the review. A task of a batch may be merged by itself; the next batch waits until the one before was tested and reviewed as a whole |
+| Code that changed after its review | The review carries a mark of the change. A newer main version leaves the mark as it is, unless it changed the lines right beside. Then review again: `start 8 --why "…"` and `pass 8`, or `task` once more |
 | A short record | `docs/hadi.md`; features with "done when"; rules with numbers; the design sheet; the test sheet; a task that is not done, has no "Built" or "Review", or stands on a rule that is only assumed |
 | A log written over | What is in `docs/line/` is only added to |
-| One of the five without the owner's yes | Those written with `decide`, and those it sees itself: `drop`, `truncate` and `delete from` in a `.sql` file, policies, roles and grants there, an agreed rule (`R001`) in `docs/system.md` that was changed or taken away, a change to the check |
+| One of the five without the owner's yes | Those written with `decide`, and those it sees itself: in a `.sql` file what `drop` (an index, a constraint, a view, a trigger or a function apart), `truncate` and `delete from` take away, and policies, roles, owners and grants; an agreed rule (`R001`) in `docs/system.md` that reads differently, was replaced or is gone; a change to the check, or a workflow that could write its result. A file that says how to go back, `down.sql` or `….down.sql`, is not looked at |
 
-**The owner's yes** is a comment on the pull request that holds one line, such as `موافق L002-D1-3fa9c2` or `approve L002-D1-3fa9c2`. `رفض` or `refuse` with the same number takes it back. The letters at the end come from the words of the decision, so other words need a new yes. The comment counts when it is from a name in the settings, was written by hand, and was not edited afterwards. What Claude does on GitHub stands under the owner's name, but GitHub notes beside it the application it came through, and the check goes by that note. Where the note is missing from the answer, the comment does not count.
+**The owner's yes** is a comment on the pull request that holds one line, such as `موافق L002-D1-3fa9c2` or `approve L002-D1-3fa9c2`. `رفض` or `refuse` with the same number takes it back. The letters at the end come from the words of the decision, so other words need a new yes. What the check found itself must be named in the decision, in the words it prints (`drop table parts`): a yes covers what it names and nothing beside it. `withdraw` takes back a decision that was refused or badly worded. The comment counts when it is from a name in the settings, was written by hand, and was not edited afterwards. What Claude does on GitHub stands under the owner's name, but GitHub notes beside it the application it came through, and the check goes by that note. Where the note is missing from the answer, the comment does not count.
 
 **What it cannot see:**
 
 - whether what is written is true, or whether a yes "by owner" at stations 1 to 6 was really given: the words are there for the owner to read;
 - a tool signed in to GitHub as the owner, such as `gh` on the owner's own computer: to GitHub that is the owner's hand;
-- data deleted or permissions changed in code that is not `.sql`, and a cost.
+- data deleted or permissions changed in code that is not `.sql`, and a cost;
+- a workflow added on a branch that writes a green `hadi-gate` itself: GitHub shows both as GitHub Actions. The `merge` command judges once more by itself and is not deceived; a rule of the repository is.
 
-**Refusing for real.** The workflow writes the result `hadi-gate` on the version. That blocks the button only when a rule of the repository asks for it: Settings, Rules, a ruleset on the main version that requires a pull request and the status check `hadi-gate` with GitHub Actions as its source. GitHub gives rules to public repositories on every plan, and to private ones on the paid plans (Pro, Team). Without them merge with `node .github/hadi-gate.mjs merge <number>`: it merges the version it looked at, only when `hadi-gate` and every other check on it are green. Someone can still press the button; then the run on the main version turns red and says what went past.
+**Refusing for real.** The workflow writes the result `hadi-gate` on the version. That blocks the button only when a rule of the repository asks for it: Settings, Rules, a ruleset on the main version that requires a pull request and the status check `hadi-gate` with GitHub Actions as its source. GitHub gives rules to public repositories on every plan, and to private ones on the paid plans (Pro, Team). Without them merge with `node .github/hadi-gate.mjs merge <number>`: it merges the version it looked at, only when `hadi-gate` and every other check on it are green, and judges it once more against the main version of that moment. It joins the change into one commit (squash). Someone can still press the button; then the run on the main version turns red and says what went past.
 
-**A public repository.** The workflow runs on `pull_request_target`, so that a change is judged by the check of the main version and not by its own; it reads the change and runs nothing of it. GitHub blocks that event in public repositories by default since December 2026. Allow it there in an Actions event policy, or use `init --public`: it runs on `pull_request` then, and a change could rewrite its own judge, so look at any change under `.github/`.
+**A public repository.** The workflow runs on `pull_request_target`, so that a change is judged by the check of the main version and not by its own; it reads the change and runs nothing of it. GitHub blocks that event in public repositories by default since December 2026. Allow it there in an Actions event policy, or use `init --public`: it runs on `pull_request` then, and a change could rewrite its own judge, so look at any change under `.github/`. A pull request from someone else's copy of the repository gets no result then.
+
+**Two branches.** Only what goes into the main version is judged. When two branches took the same number for a piece, `renumber L002` on the one that is not merged yet gives it the next.
 
 **The measure.** `report` shows for each piece the time in each station with the wait for the owner apart, the ways back and to where, the release, and the faults of its first 30 days; then the middle time of each station over all pieces. It stands on the page of each run on the main version too. The times are of the clock, nights included. A fault is counted when its repair is opened with `--fault`, by the day it was seen (`--seen`).

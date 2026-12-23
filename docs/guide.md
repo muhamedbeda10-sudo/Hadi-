@@ -41,7 +41,7 @@ Before anything is built every detail is asked about, small ones too: who may, h
 
 Where the owner's general instructions say to go on without waiting, a gate becomes a decision that is shown, with its reason, and the work goes on. Five things still wait for a clear yes: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule.
 
-A program keeps the gates: `hadi-gate` refuses a merge while the record is short or a gate is open, takes a yes to one of the five only from the owner's own hand on GitHub, and keeps the time of each station, the ways back and the faults of the first month. See "The gates, checked" in `docs/integration.md`.
+`hadi-gate` keeps these gates and measures the line: "The gates, checked" in `docs/integration.md`.
 
 The system serves a business: whoever opens it should understand it and be able to decide. Stations 3 and 4 decide whether it does. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
 

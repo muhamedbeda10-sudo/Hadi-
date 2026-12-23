@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
-import { replay, report, token, yeses } from "../bin/hadi-gate.mjs";
+import { replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
 
 const clean: (() => void)[] = [];
 afterAll(() => {
@@ -107,9 +107,30 @@ function app({ init = ["--owner", "the-owner"], plan = true } = {}) {
     cpSync(home, kept, { recursive: true });
     return kept;
   };
-  return { root, hub, git, write, save, run, line, publish, branch, start, env };
+  /** The check refuses, and says each of these. */
+  const refused = async (...says: string[]) => {
+    const { code, out } = await run(["check"]);
+    for (const say of says) expect(out).toContain(say);
+    expect(code).toBe(1);
+  };
+  const passes = async () => expect(await run(["check"])).toMatchObject({ code: 0 });
+  /** Another branch reaches the main version, and this one knows of it. */
+  const land = (name: string) => {
+    git("push", "-q", "origin", `${name}:main`);
+    git("fetch", "-q");
+  };
+  return { root, git, write, save, run, line, publish, branch, start, refused, passes, land };
 }
 type App = ReturnType<typeof app>;
+/** A comment the owner wrote by hand. */
+const comment = (body: string, more = {}) => ({
+  body,
+  user: { login: "the-owner" },
+  performed_via_github_app: null,
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-01T00:00:00Z",
+  ...more,
+});
 const BUILD = [
   ["start", "6"],
   ["yes", "6", "--by", "owner", "--says", "agreed"],
@@ -144,17 +165,13 @@ describe.concurrent("hadi-gate, before a merge", () => {
     await a.start();
     a.branch("b");
     a.save({ "src/a.ts": "export const a = 2;\n" });
-    let r = await a.run(["check"]);
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("no piece");
+    await a.refused("no piece");
     await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
     a.save();
-    r = await a.run(["check"]);
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("the plan of station 6 has no yes");
+    await a.refused("the plan of station 6 has no yes");
     await a.line(["yes", "6", "--by", "owner", "--says", "agreed"]);
     a.save();
-    expect((await a.run(["check"])).out).toContain("station 8 (the review) is open");
+    await a.refused("station 8 (the review) is open");
   }, 60_000);
   it("refuses a batch whose plan is not whole, or was opened again", async () => {
     const a = app({ plan: false });
@@ -171,17 +188,13 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.save({ "src/a.ts": "export const a = 2;\n" });
     await a.line([...REVIEWED, "--piece", "L002"]);
     a.save();
-    let r = await a.run(["check"]);
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("station 3 (the ground) is open");
+    await a.refused("station 3 (the ground) is open");
     for (const n of ["2", "3", "4", "5"]) await a.line(["skip", n, "--why", "not asked for", "--piece", "L001"]);
     a.save();
-    expect((await a.run(["check"])).code).toBe(0);
+    await a.passes();
     await a.line(["start", "3", "--why", "a rule was missed", "--piece", "L001"]);
     a.save();
-    r = await a.run(["check"]);
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("of L001 is open again");
+    await a.refused("of L001 is open");
   }, 60_000);
   it("refuses code that was changed after its review, and not for a newer main version", async () => {
     const a = app();
@@ -193,11 +206,9 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.publish();
     a.git("checkout", "-q", "b");
     a.git("merge", "-q", "--no-edit", "main");
-    expect((await a.run(["check"])).code).toBe(0);
+    await a.passes();
     a.save({ "src/b.ts": "export const b = 1;\n" });
-    const r = await a.run(["check"]);
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("changed after its review");
+    await a.refused("changed after its review");
   }, 60_000);
   it("will not mark a review while code is not committed", async () => {
     const a = app();
@@ -215,14 +226,14 @@ describe.concurrent("hadi-gate, before a merge", () => {
     const f = join(a.root, "docs/line/L001.json"),
       text = readFileSync(f, "utf8");
     a.save({ "docs/line/L001.json": text.replace('"says": "yes"', '"says": "of course"') });
-    expect(await a.run(["check"])).toMatchObject({ code: 1, out: expect.stringContaining("only added to") });
+    await a.refused("only added to");
     a.save({ "docs/line/L001.json": text.replace(/"at": "2/, '"at": "1') });
-    expect((await a.run(["check"])).code).toBe(1);
+    await a.refused();
     rmSync(f);
     a.save();
-    expect(await a.run(["check"])).toMatchObject({ code: 1, out: expect.stringContaining("taken away") });
+    await a.refused("taken away");
     a.save({ "docs/line/L001.json": "{" });
-    expect(await a.run(["check"])).toMatchObject({ code: 1, out: expect.stringContaining("cannot be read") });
+    await a.refused("cannot be read");
   }, 60_000);
   it("says what the record lacks", async () => {
     const a = app();
@@ -231,10 +242,7 @@ describe.concurrent("hadi-gate, before a merge", () => {
     await batch(a, { "src/a.ts": "export const a = 2;\n" });
     rmSync(join(a.root, "docs/tests.md"));
     a.save({ "docs/product.md": PAPERS["docs/product.md"].replace("A fourth open issue is refused", "") });
-    const r = await a.run(["check"]);
-    expect(r.code).toBe(1);
-    expect(r.out).toContain("docs/tests.md is missing");
-    expect(r.out).toContain('P001 has no "done when"');
+    await a.refused("docs/tests.md is missing", 'P001 has no "done when"');
   }, 60_000);
   it("lets the tasks of a batch through one by one, and holds the next batch until the whole was reviewed", async () => {
     const a = app();
@@ -245,19 +253,15 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.save({ "src/a.ts": "export const a = 2;\n", "docs/tasks/T001-issue.md": TASK(", R002") });
     await a.line(["task", "T001"]);
     a.save();
-    expect(await a.run(["check"])).toMatchObject({
-      code: 1,
-      out: expect.stringContaining("R002, which is only assumed"),
-    });
+    await a.refused("R002, which is only assumed");
     a.save({ "docs/tasks/T001-issue.md": TASK().replace("Nothing left.", "") });
-    expect(await a.run(["check"])).toMatchObject({ code: 1, out: expect.stringContaining('"Review" is empty') });
+    await a.refused('"Review" is empty');
     a.save({ "docs/tasks/T001-issue.md": TASK() });
-    expect((await a.run(["check"])).code).toBe(0);
+    await a.passes();
     a.save({ "src/c.ts": "export const c = 1;\n" });
-    expect(await a.run(["check"])).toMatchObject({ code: 1, out: expect.stringContaining("changed after its review") });
+    await a.refused("changed after its review");
     a.git("reset", "-q", "--hard", "HEAD~1");
-    a.publish();
-    a.git("fetch", "-q");
+    a.land("HEAD");
     // The end of the batch brings no code, and its record is looked at all the same.
     rmSync(join(a.root, "docs/tests.md"));
     await a.line(
@@ -268,18 +272,18 @@ describe.concurrent("hadi-gate, before a merge", () => {
       REVIEWED,
     );
     a.save();
-    expect(await a.run(["check"])).toMatchObject({ code: 1, out: expect.stringContaining("docs/tests.md is missing") });
+    await a.refused("docs/tests.md is missing");
     a.git("reset", "-q", "--hard", "origin/main");
     // More code without a task of its own.
     a.save({ "src/a.ts": "export const a = 3;\n" });
-    expect((await a.run(["check"])).code).toBe(1);
+    await a.refused();
     a.git("reset", "-q", "--hard", "origin/main");
     await a.line(["new", "Next batch", "--way", "new", "--from", "L001"]);
     for (const s of BUILD) await a.line([...s, "--piece", "L003"]);
     a.save({ "src/b.ts": "export const b = 1;\n" });
     await a.line([...REVIEWED, "--piece", "L003"]);
     a.save();
-    expect(await a.run(["check"])).toMatchObject({ code: 1, out: expect.stringContaining("L002 has tasks in use") });
+    await a.refused("L002 has tasks in use");
   }, 60_000);
   it("takes the standing rule only where the application says there is one", async () => {
     const a = app();
@@ -298,11 +302,147 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.write({ ".github/hadi-gate.json": '{ "owners": ["the-owner"], "goOn": true }\n' });
     await a.line(yes);
     a.save();
-    expect((await a.run(["check"])).out).toContain("a gate was passed by the standing rule");
+    await a.refused("a gate was passed by the standing rule");
+  }, 60_000);
+});
+
+describe.concurrent("work that did not go in a straight line", () => {
+  it("a task whose code changed again is marked again", async () => {
+    const a = app();
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await a.line(["yes", "6", "--by", "owner", "--says", "agreed"]);
+    a.save({ "src/a.ts": "export const a = 2;\n", "docs/tasks/T001-issue.md": TASK() });
+    await a.line(["task", "T001"]);
+    a.save({ "src/a.ts": "export const a = 3;\n" });
+    await a.refused("say task T001 once more");
+    await a.line(["task", "T001"]);
+    a.save();
+    await a.passes();
+  }, 60_000);
+  it("looks at the pieces of other branches as they are on the main version", async () => {
+    const a = app();
+    await a.start();
+    a.branch("mine");
+    await batch(a, { "src/a.ts": "export const a = 2;\n" });
+    await a.passes();
+    a.git("checkout", "-q", "main");
+    a.branch("plan");
+    await a.line(["start", "3", "--why", "a rule was missed", "--piece", "L001"]);
+    a.save();
+    a.land("plan");
+    a.git("checkout", "-q", "mine");
+    await a.refused("station 3 (the ground) of L001 is open");
+  }, 60_000);
+  it("gives another number to a piece whose number another branch took", async () => {
+    const a = app();
+    await a.start();
+    a.branch("one");
+    await a.line(["new", "One", "--way", "short"]);
+    a.save();
+    a.git("checkout", "-q", "main");
+    a.branch("two");
+    await a.line(["new", "Two", "--way", "short"], ["decide", "cost", "A bigger server"]);
+    a.save();
+    a.land("one");
+    await a.line(["renumber", "L002"]);
+    a.save();
+    a.git("merge", "-q", "--no-edit", "origin/main");
+    const two = JSON.parse(readFileSync(join(a.root, "docs/line/L003.json"), "utf8"));
+    expect([two.piece, two.name, two.log[0].id]).toEqual(["L003", "Two", "L003-D1"]);
+    await a.passes();
+    expect((await a.run(["renumber", "L002"])).out).toContain("on the main version already");
+  }, 60_000);
+  it("the mark is the same whatever git is set to, and tells a line that moved or hides behind a return", async () => {
+    const a = app();
+    await a.start();
+    a.branch("b");
+    const f = (x: string, y: string) =>
+      `function a() {\n  one();\n${x}}\n\n// between\n// the\n// two\n// of them\n\nfunction b() {\n  two();\n${y}}\n`;
+    a.git("config", "core.quotepath", "false");
+    a.git("config", "diff.noprefix", "true");
+    a.git("config", "diff.interHunkContext", "9");
+    await batch(a, { "src/شعار.js": "let index = 0;//\rindex = 1\n", "src/g.js": f("  if (!admin) return;\n", "") });
+    for (const c of ["core.quotepath", "diff.noprefix", "diff.interHunkContext"]) a.git("config", "--unset", c);
+    await a.passes();
+    a.save({ "src/شعار.js": "let index = 0;//\rindex = steal()\n" });
+    await a.refused("changed after its review");
+    a.git("reset", "-q", "--hard", "HEAD~1");
+    a.save({ "src/g.js": f("", "  if (!admin) return;\n") });
+    await a.refused("changed after its review");
+  }, 60_000);
+  it("sets the check up in an application that has no version yet", async () => {
+    const a = app();
+    expect(await a.run(["init"])).toMatchObject({ code: 2, out: expect.stringContaining("--owner is missing") });
+    await a.line(["init", "--owner", "the-owner,co_worker"]);
+    expect((await a.run(["new", "x", "--way", "short", "--from", "L001"])).code).toBe(2);
   }, 60_000);
 });
 
 describe("what waits for the owner's own yes", () => {
+  it.each([
+    ["alter table orders drop price, drop constraint c;", ["drop column orders.price"]],
+    ["ALTER TABLE a DROP COLUMN IF EXISTS b, ALTER c DROP NOT NULL", ["drop column a.b"]],
+    ["insert into n values ('--'); drop table customers, \"Old\" cascade;", ["drop table customers, old"]],
+    ["drop/**/table if exists x; -- drop table y", ["drop table x"]],
+    [
+      "drop materialized view m; drop type t cascade; drop index i; drop function f",
+      ["drop materialized view m", "drop type t"],
+    ],
+    ["with x as (delete from pay returning *) select 1; truncate a, b", ["delete from pay", "truncate a, b"]],
+    ["d\0r\0o\0p\0 \0t\0a\0b\0l\0e\0 \0x\0", ["drop table x"]],
+    [
+      "alter table t force row level security; alter table t owner to me",
+      ["owner to me", "force row level security t"],
+    ],
+    ["grant select on t to staff; drop role r", ["grant select on t to staff", "drop role r"]],
+    ["create table t (id int); comment on table t is 'dropped'; insert into t values (1)", []],
+  ])("reads %s", (text, words) => {
+    expect(
+      sql(text)
+        .map((f: { words: string }) => f.words)
+        .sort(),
+    ).toEqual([...words].sort());
+  });
+  it("one yes covers what it names and nothing beside it", async () => {
+    const a = app();
+    await a.start();
+    a.branch("b");
+    a.save({ "db/001.sql": "drop table part;\n" });
+    await a.line(["new", "Batch", "--way", "short"], ["decide", "delete", "The old list: drop table part"]);
+    a.save();
+    expect((await a.run(["check"])).out).not.toContain("001.sql");
+    a.save({ "db/001.sql": "drop table part;\ndrop table parts;\n" });
+    await a.refused('with the words "drop table parts" in it');
+    await a.line(["withdraw", "L002-D1", "--why", "not that list"]);
+    a.save();
+    const { out } = await a.run(["check"]);
+    expect(out).toContain('with the words "drop table part" in it');
+    expect(out).not.toContain("L002-D1");
+    await a.line(["decide", "delete", "Both: drop table part, drop table parts"]);
+    a.save();
+    expect((await a.run(["check"])).out).toContain("L002-D2");
+    expect((await a.run(["check"])).out).not.toContain("001.sql");
+  }, 60_000);
+  it.each([
+    ["agreed, 2026-01-02 |\n", "replaced by R003 |\n"],
+    ["agreed, 2026-01-02 |\n", "assumed |\n"],
+    ["agreed, 2026-01-02 |\n", "agreed, 2026-01-02 |\n| R001 | Ten open issues | | | agreed |\n"],
+    ["Three open issues", "Ten open issues"],
+  ])(
+    "sees that an agreed rule went from %j to %j",
+    async (was, is) => {
+      const a = app();
+      await a.start();
+      a.branch("b");
+      a.save({ "docs/system.md": PAPERS["docs/system.md"].replace(was, is) });
+      await a.refused("R001 was agreed and reads differently");
+      a.save({ "docs/system.md": PAPERS["docs/system.md"].replace("2026-01-02", "2026-02-02") });
+      await a.passes();
+    },
+    60_000,
+  );
   it("sees data deleted, permissions, a rule and the check itself in the change", async () => {
     const a = app();
     await a.start();
@@ -316,8 +456,8 @@ describe("what waits for the owner's own yes", () => {
     });
     const { code, out } = await a.run(["check"]);
     expect(code).toBe(1);
-    expect(out).toContain("db/001.sql: drop column");
-    expect(out).toContain("db/001.sql: create policy");
+    expect(out).toContain("db/001.sql: drop column parts.old_code");
+    expect(out).toContain("db/001.sql: create policy p");
     expect(out).toContain("R001 was agreed and reads differently");
     expect(out).toContain(".github/hadi-gate.json: the check itself is changed");
     expect(out).toContain("x.yml: it could write the result");
@@ -326,14 +466,7 @@ describe("what waits for the owner's own yes", () => {
   }, 60_000);
 
   const d = { id: "L002-D1", kind: "delete", what: "The column old_code" };
-  const said = (more = {}) => ({
-    body: `موافق ${token(d)}`,
-    user: { login: "the-owner" },
-    performed_via_github_app: null,
-    created_at: "2026-01-01T00:00:00Z",
-    updated_at: "2026-01-01T00:00:00Z",
-    ...more,
-  });
+  const said = (more = {}) => comment(`موافق ${token(d)}`, more);
   const open = (...comments: object[]) => yeses(comments, [d], ["The-Owner"]).waiting.length;
   it("counts only a comment the owner wrote by hand", () => {
     expect(open()).toBe(1);
@@ -393,14 +526,19 @@ async function asked() {
   await a.start();
   a.branch("b");
   await a.line(["new", "Batch", "--way", "new", "--from", "L001"]);
-  const told = await a.line(["decide", "delete", "The column old_code, copied on the 3rd"]);
+  const told = await a.line(["decide", "delete", "drop column parts.old_code, copied on the 3rd"]);
   await a.line(...BUILD);
   a.save({ "db/001.sql": "alter table parts drop column old_code;\n" });
   await a.line(REVIEWED);
   const head = a.save();
   a.git("push", "-q", "origin", "HEAD:refs/pull/7/head");
   a.git("checkout", "-q", "main");
-  const pr = { state: "open", draft: false, head: { sha: head }, base: { ref: "main" } };
+  const pr = {
+    state: "open",
+    draft: false,
+    head: { sha: head },
+    base: { ref: "main", repo: { default_branch: "main" } },
+  };
   const state = { comments: [] as object[], pr, statuses: [] as any[], runs: [] as object[], merged: [] as object[] };
   const url = await hub(state);
   const key = { GITHUB_TOKEN: "t", GITHUB_API_URL: url };
@@ -409,13 +547,7 @@ async function asked() {
     writeFileSync(f, JSON.stringify(event));
     return a.run(["ci"], { ...key, GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: f });
   };
-  const yes = {
-    body: told.split("\n").at(-2)!.trim(),
-    user: { login: "the-owner" },
-    performed_via_github_app: null,
-    created_at: "2026-01-01T00:00:00Z",
-    updated_at: "2026-01-01T00:00:00Z",
-  };
+  const yes = comment(told.trim().split("\n").at(-1)!.trim());
   return { a, head, state, key, ci, yes };
 }
 
@@ -448,6 +580,20 @@ describe.concurrent("on GitHub", () => {
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
   }, 60_000);
+  it("judges only what goes into the main version, and judges once more before it merges", async () => {
+    const { a, state, key, ci, yes } = await asked();
+    state.pr = { ...state.pr, base: { ref: "other", repo: { default_branch: "main" } } };
+    await ci("pull_request_target", { pull_request: { number: 7 } });
+    expect(state.statuses).toEqual([]);
+    expect((await a.run(["merge", "7"], key)).out).toContain("goes into other");
+    // A green result that a workflow of the change wrote, without the owner's yes.
+    state.pr = { ...state.pr, base: { ref: "main", repo: { default_branch: "main" } } };
+    state.statuses = [{ context: "hadi-gate", state: "success", creator: { login: "github-actions[bot]" } }];
+    expect(await a.run(["merge", "7"], key)).toMatchObject({ code: 2, out: expect.stringContaining("L002-D1") });
+    expect(state.merged).toEqual([]);
+    state.comments = [yes];
+    expect((await a.run(["merge", "7"], key)).code).toBe(0);
+  }, 60_000);
   it("does not merge on a result that something else wrote, or on none", async () => {
     const { a, state, key } = await asked();
     expect((await a.run(["merge", "7"], key)).out).toContain("has not judged");
@@ -467,14 +613,17 @@ describe.concurrent("on GitHub", () => {
     expect(past.code).toBe(1);
     expect(past.out).toContain("past the gates");
     state.comments = [yes];
+    const gone = await ci("push", { before: "1".repeat(40), after });
+    expect(gone).toMatchObject({ code: 1, out: expect.stringContaining("written over") });
+    expect((await ci("push", { before: "0".repeat(40), after })).code).toBe(0);
     const right = await ci("push", { before, after });
     expect(right.code).toBe(0);
     expect(right.out).toContain("| L002 Batch |");
   }, 60_000);
   it("the check of a change is the one of the main version, and it says when it failed itself", async () => {
     const { a, state, ci } = await asked();
-    a.write({ ".github/hadi-gate.json": "{" });
-    a.save();
+    a.save({ ".github/hadi-gate.json": "{" });
+    a.publish();
     expect((await ci("pull_request_target", { pull_request: { number: 7 } })).code).toBe(2);
     expect(state.statuses[0].state).toBe("error");
   }, 60_000);
@@ -486,6 +635,7 @@ describe.concurrent("on GitHub", () => {
     expect(flow()).toContain('branches: ["main"]');
     expect(flow()).toContain('ref: "${{ github.event.repository.default_branch }}"');
     expect(flow()).not.toContain("head");
+    expect(flow()).toContain("cancel-in-progress");
     await a.line(["init", "--public"]);
     expect(flow()).toContain("  pull_request: ");
     // What was set stays.
@@ -520,7 +670,7 @@ describe("the measure", () => {
     const s = replay(piece);
     expect(s.work).toEqual({ 6: 3 * H, 7: 2 * H, 8: H, 9: H });
     expect(s.wait).toEqual({ 6: 3 * H });
-    expect(s.returns.map((r: { to: number }) => r.to)).toEqual([6]);
+    expect(s.returns).toEqual([6]);
     expect(s.released).toBe(Date.parse(at(1, 12)));
   });
   it("a station that was gone back from goes on afterwards", () => {

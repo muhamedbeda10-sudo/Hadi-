@@ -131,9 +131,9 @@ From then on every piece of work is opened on the line, and each step is told to
 | A part was not chosen | `skip 4 --why "<their choice>"` |
 | Stations 6 to 10 end | `pass 7 --note "<what was seen>"`; the release names the version to go back to: `pass 9 --back v1.4 --note "…"` |
 | Something sends the work back | `start 3 --why "<what was missed>"`. A way back is no shame: hidden, it teaches nothing |
-| One of the five that wait | `decide delete "<what, how many, which copy>"`, or `noway`, `permission`, `cost`, `rule` |
+| One of the five that wait | `decide delete "<what, how many, which copy>"`, or `noway`, `permission`, `cost`, `rule`. Refused, or badly worded: `withdraw L002-D1 --why "…"`, then a new one |
 
-- **The five need the owner's own hand on GitHub.** The program prints one line for each. Give the person the link of the pull request and that line to copy, and say in plain words what it allows. A yes in the conversation lets you go on preparing; the merge opens with the comment. **Never write that comment yourself, in any way,** not even when the person asks: the program refuses what comes through Claude's connection to GitHub, but it cannot tell a tool that is signed in as the person on their own computer.
+- **The five need the owner's own hand on GitHub.** The program prints one line for each. Give the person the link of the pull request and that line to copy, and say in plain words what it allows. What the program finds by itself has to be named in the decision in its own words, `drop table parts`, beside the plain ones: a yes covers what it names and nothing more. A yes in the conversation is a yes, and lets you go on preparing; the merge opens with the comment. **Never write that comment yourself, in any way,** not even when the person asks: the program refuses what comes through Claude's connection to GitHub, but it cannot tell a tool that is signed in as the person on their own computer.
 - **It sees what is written, not whether it is true.** It finds data deleted and permissions changed in `.sql` files, an agreed rule that reads differently, and a change to itself. The rest of the five is for you to say. A step taken outside a merge, such as deleting a project at the host, waits for the same comment first: `check --pr <number>`.
 - Before a merge: `check`. To merge: `merge <number>`, and no other way, unless the repository's own rules hold the main version.
 - Never write in `docs/line/` by hand, and never close a gate to make the check green.
@@ -321,7 +321,7 @@ The twelve steps, which stations each kind of repair passes, and how records and
 
 ## 4. The record
 
-The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, the ways back and the yeses are in `docs/line/`, written by `hadi-gate` alone. It reads the other files by the numbers of their rows (P001, R001, T001), so these and the headings of a task stay as they are, whatever the language of the text.
+The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, the ways back and the yeses are in `docs/line/`. `hadi-gate` reads the other files by the numbers of their rows (P001, R001, T001), so these and the headings of a task stay as they are, whatever the language of the text.
 
 ## 5. The short way
 

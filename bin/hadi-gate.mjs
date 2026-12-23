@@ -7,15 +7,27 @@
 //   ask <station>                         the findings were shown, the owner is waited for
 //   yes <station> --by owner|rule --says "…"   the yes of stations 1 to 5, and of the plan in 6
 //   skip <station> --why "…"              a part the owner did not choose
-//   task T006                             one task of a batch is built and reviewed, and may be merged
+//   task T006                             one task of a batch is built and reviewed, and may be merged; again when its code changed
 //   pass <station> --note "…" [--back "…"]     stations 6 to 10; 9 names the version to go back to
 //   decide <kind> "<what>"                delete, noway, permission, cost, rule: waits for the owner's own comment
-//   check [--base origin/main] [--pr 12]  what is missing before a merge
+//   withdraw <decision> --why "…"         takes back a decision that was refused or badly worded
+//   renumber L002                         another number for a piece, when two branches took the same one
+//   check [--pr 12] [--base origin/main]  what is missing before a merge
 //   merge <pull request>                  merges only when every check of that very version is green
+// Steps are about the one piece that is open, or the one named with --piece L002.
 //   report                                time in each station, returns, faults in the first month after release
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -36,17 +48,26 @@ const KINDS = {
   cost: "a new cost",
   rule: "a change to a calculation or a rule",
 };
+const PLAN = [1, 2, 3, 4, 5],
+  BUILD = [6, 7, 8];
 /** The stations each way must pass before its change may be merged. */
-const WAYS = { new: [1, 2, 3, 4, 5, 6, 7, 8], existing: [1, 2, 3, 4, 5, 6, 7, 8], repair: [6, 7, 8], short: [6, 7, 8] };
+const WAYS = { new: [...PLAN, ...BUILD], existing: [...PLAN, ...BUILD], repair: BUILD, short: BUILD };
+const planned = (way) => WAYS[way][0] === 1;
 const DAY = 864e5;
 const MONTH = 30 * DAY;
 const PIECE = /^L\d{3,}$/;
+/** The piece a file of the line is about. */
+const idOf = (path) => path.match(/(?:^|\/)(L\d{3,})\.json$/)?.[1];
 
 class Stop extends Error {}
 const stop = (say) => {
   throw new Stop(say);
 };
 const hash = (text, size = 6) => createHash("sha256").update(text).digest("hex").slice(0, size);
+const tidy = (text) =>
+  String(text ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
 const named = (n) => `station ${n} (${STATIONS[n]})`;
 
 // ---------------------------------------------------------------- the clock
@@ -56,11 +77,11 @@ export function replay(piece) {
   const s = {
     stack: [],
     closed: {},
-    agreed: null,
+    agreed: false,
     returns: [],
     tasks: [],
     decisions: [],
-    byRule: [],
+    byRule: 0,
     work: {},
     wait: {},
     waiting: false,
@@ -69,6 +90,7 @@ export function replay(piece) {
   if (!PIECE.test(piece.piece ?? "")) stop("its number is not like L001");
   if (!WAYS[piece.way]) stop(`its way is not one of ${Object.keys(WAYS).join(", ")}`);
   if (!Array.isArray(piece.log)) stop("it has no log");
+  if (typeof piece.name !== "string" || !piece.name.trim()) stop("it has no name");
   const now = () => s.stack.at(-1);
   let last = time(piece.opened, "opened");
   const spend = (t) => {
@@ -98,7 +120,7 @@ export function replay(piece) {
         const back = s.closed[n] || (now() && n < now());
         if (back) {
           why(e, "why");
-          s.returns.push({ to: n, at: t, why: e.why });
+          s.returns.push(n);
           // What was tested and reviewed before the way back is tested and reviewed again.
           for (const m of [7, 8, 9]) if (m > n) delete s.closed[m];
           s.stack = s.stack.filter((m) => m < 7 || m < n);
@@ -118,11 +140,11 @@ export function replay(piece) {
         if (n > 6) stop(`${named(n)} is closed with "pass"`);
         if (e.by !== "owner" && e.by !== "rule") stop('"by" is owner or rule');
         why(e, "says");
-        if (e.by === "rule") s.byRule.push(n);
+        if (e.by === "rule") s.byRule++;
         if (n < 6) close(n, e.by);
         else {
           if (now() !== 6) stop(`${named(6)} is not the open one`);
-          s.agreed = e.by;
+          s.agreed = true;
           s.waiting = false;
         }
       } else if (e.do === "skip") {
@@ -134,8 +156,7 @@ export function replay(piece) {
       } else if (e.do === "task") {
         if (!/^T\d{3,}$/.test(e.task ?? "")) stop("a task is like T006");
         if (now() !== 6 || !s.agreed) stop("a task is done inside station 6, after the yes to its plan");
-        if (s.tasks.some((k) => k.task === e.task)) stop(`${e.task} is done already`);
-        s.tasks.push({ task: e.task, mark: why(e, "mark"), at: t });
+        s.tasks.push({ task: e.task, mark: why(e, "mark") });
       } else if (e.do === "pass") {
         if (n < 6) stop(`${named(n)} is closed with "yes"`);
         why(e, "note");
@@ -150,6 +171,10 @@ export function replay(piece) {
         if (!KINDS[e.kind]) stop(`the kind is one of ${Object.keys(KINDS).join(", ")}`);
         if (e.id !== `${piece.piece}-D${s.decisions.length + 1}`) stop("the numbers of its decisions do not follow");
         s.decisions.push({ id: e.id, kind: e.kind, what: why(e, "what") });
+      } else if (e.do === "withdraw") {
+        const d = s.decisions.find((x) => x.id === e.id && !x.withdrawn) ?? stop(`there is no decision ${e.id}`);
+        why(e, "why");
+        d.withdrawn = true;
       } else stop(`"${e.do}" is no step`);
     } catch (error) {
       if (!(error instanceof Stop)) throw error;
@@ -184,52 +209,79 @@ const quiet = (f, otherwise = null) => {
   }
 };
 const read = (root, ref, path) => quiet(() => git(root, ["show", `${ref}:${path}`]));
-const list = (root, ref, dir) =>
-  git(root, ["ls-tree", "-r", "--name-only", "-z", ref, "--", dir]).split("\0").filter(Boolean);
+/** Many files of git by one process: the text of each name such as `main:docs/a.md`, or null. */
+function texts(root, names) {
+  if (!names.length) return [];
+  const all = git(root, ["cat-file", "--batch"], { input: Buffer.from(`${names.join("\n")}\n`), encoding: "buffer" });
+  let at = 0;
+  return names.map(() => {
+    const end = all.indexOf(10, at),
+      size = all.toString("utf8", at, end).match(/ blob (\d+)$/)?.[1];
+    at = end + 1;
+    if (!size) return null;
+    const text = all.toString("utf8", at, at + Number(size));
+    at += Number(size) + 1;
+    return text;
+  });
+}
+/** The papers of a version, by path. */
+function papers(root, ref) {
+  const found = git(root, ["ls-tree", "-r", "-z", ref, "--", "docs"])
+    .split("\0")
+    .map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t(.+\.(?:md|json))$/s))
+    .filter(Boolean);
+  const text = texts(
+    root,
+    found.map((f) => f[1]),
+  );
+  return new Map(found.map((f, i) => [f[2], text[i]]));
+}
 /** The code is all but the papers: `docs/` and the .md files. */
 const CODE = [".", ":(exclude)docs", ":(exclude,glob)**/*.md"];
-const PLAIN = ["--no-renames", "--no-ext-diff", "--no-textconv", "--no-color"];
-const changed = (root, base, head, paths = ["."]) =>
-  git(root, ["diff", "--name-only", "-z", ...PLAIN, `${base}...${head}`, "--", ...paths])
-    .split("\0")
-    .filter(Boolean);
-/** A mark of the change to the code: the lines taken and the lines put, not where they stand, so that a newer main version leaves it as it is. */
-export const codeMark = (root, base, head) => {
-  const text = git(
+/** A difference that reads the same on every computer, whatever is set there. */
+const diff = (root, base, head, paths, args, more) =>
+  git(
     root,
     [
+      ...["core.quotePath=true", "diff.interHunkContext=0", "diff.suppressBlankEmpty=false"].flatMap((c) => ["-c", c]),
       "diff",
-      "-U0",
-      "-a",
-      "--diff-algorithm=myers",
-      "--src-prefix=a/",
-      "--dst-prefix=b/",
-      ...PLAIN,
+      ...["--no-renames", "--no-ext-diff", "--no-textconv", "--no-color", "--no-relative", "--ignore-submodules=none"],
+      ...["--diff-algorithm=myers", "--indent-heuristic", "--src-prefix=a/", "--dst-prefix=b/", "-O/dev/null", "-a"],
+      ...args,
       `${base}...${head}`,
       "--",
-      ...CODE,
+      ...paths,
     ],
-    { encoding: "latin1" },
+    more,
   );
-  return hash(text.replace(/^(?:@@|index )[^\n]*\n/gm, ""), 12);
-};
+const changed = (root, base, head, paths = ["."]) =>
+  diff(root, base, head, paths, ["--name-only", "-z"]).split("\0").filter(Boolean);
+/** A mark of the change to the code: the lines and those beside them, without their numbers, so that a newer main version leaves it as it is. */
+const codeMark = (root, base, head) =>
+  hash(
+    diff(root, base, head, CODE, ["-U3"], { encoding: "latin1" })
+      .split("\n")
+      .filter((l) => !/^(?:@@|index )/.test(l))
+      .join("\n"),
+    12,
+  );
 /** The lines a change puts into a file. */
 const added = (root, base, head, path) =>
-  git(root, ["diff", "-U0", "-a", ...PLAIN, `${base}...${head}`, "--", `:(literal)${path}`])
+  diff(root, base, head, [`:(literal)${path}`], ["-U0"])
     .split("\n")
     .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
     .map((l) => l.slice(1));
 
 // ---------------------------------------------------------------- the check
 
-const pieces = (root, ref) => {
+const pieces = (docs) => {
   const all = {};
-  for (const path of list(root, ref, LINE)) {
-    const id = path.match(/^docs\/line\/(L\d{3,})\.json$/)?.[1];
+  for (const [path, text] of docs) {
+    const id = path.startsWith(`${LINE}/`) && idOf(path);
     if (!id) continue;
     const p = (all[id] = { id, path });
     try {
-      p.data = JSON.parse(read(root, ref, path));
+      p.data = JSON.parse(text);
       p.state = replay(p.data);
       if (p.data.piece !== id) stop("its number is not the name of its file");
     } catch (e) {
@@ -239,101 +291,131 @@ const pieces = (root, ref) => {
   }
   return all;
 };
-/** The rows of a table that start with a number such as R003, by that number. */
-const rows = (text, letter) =>
-  new Map(
-    (text ?? "")
-      .split("\n")
-      .filter((l) => new RegExp(`^\\s*\\|\\s*${letter}\\d+\\s*\\|`).test(l))
-      .map((l) =>
-        l
-          .trim()
-          .replace(/^\||\|$/g, "")
-          .split(/(?<!\\)\|/)
-          .map((c) => c.trim().replace(/\s+/g, " ")),
-      )
-      .map((cells) => [cells[0], cells]),
-  );
-const ASSUMED = /assumed|مفترض|افتراض/i;
-const rules = (root, ref) =>
-  rows(
-    list(root, ref, "docs")
-      .filter((f) => /^docs\/system(\.md|\/.+\.md)$/.test(f))
-      .map((f) => read(root, ref, f))
-      .join("\n"),
-    "R",
-  );
-/** What of the five kinds a change shows by itself. The rest is told by who makes it. */
-function seen(root, base, head) {
+/** The rows of the tables that start with a number such as R003, by that number. */
+const rows = (text, letter) => {
+  const all = new Map();
+  for (const l of (text ?? "").split("\n")) {
+    if (!new RegExp(`^\\s*\\|\\s*${letter}\\d+\\s*\\|`).test(l)) continue;
+    const cells = l
+      .trim()
+      .replace(/^\||\|$/g, "")
+      .split(/(?<!\\)\|/)
+      .map(tidy);
+    all.set(cells[0], [...(all.get(cells[0]) ?? []), cells]);
+  }
+  return all;
+};
+/** The state stands last in a row and begins with its word: "assumed", "agreed, 2026-01-02". */
+const assumed = (cells) => /^(?:assumed|مفترض|افتراض(?!ي))/i.test(cells.at(-1));
+const rules = (docs) =>
+  rows([...docs].flatMap(([f, text]) => (/^docs\/system(\.md|\/.+\.md)$/.test(f) ? [text] : [])).join("\n"), "R");
+
+/** What an SQL text deletes or allows, each in the words the decision must hold. */
+export function sql(text) {
+  // Notes are taken out; a sign of a note inside quotes is none.
+  const bare = text
+    .replaceAll("\0", "")
+    .replace(/('(?:[^']|'')*'|"[^"]*")|--[^\n]*|\/\*[\s\S]*?\*\//g, (_, kept) => kept ?? " ");
+  const found = [],
+    say = (kind, words) => found.push({ kind, words: plainWords(words) });
+  const NAMES = String.raw`((?:only\s+)?[^\s,(]+(?:\s*,\s*[^\s,(]+)*)`;
+  for (const part of bare.split(";")) {
+    const table = part.match(/\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([^\s(]+)/i)?.[1];
+    if (table) {
+      // The word column may be left out.
+      for (const [, column, name] of part.matchAll(/\bdrop\s+(column\s+)?(?:if\s+exists\s+)?([^\s,(]+)/gi))
+        if (
+          column ||
+          !/^(?:constraint|default|not|identity|expression|index|key|primary|foreign|check|trigger|rule)$/i.test(name)
+        )
+          say("delete", `drop column ${table}.${name}`);
+    } else
+      for (const [, kind, names] of part.matchAll(
+        new RegExp(
+          String.raw`\bdrop\s+(materialized\s+view|foreign\s+table|owned\s+by|\w+)\s+(?:if\s+exists\s+)?${NAMES}`,
+          "gi",
+        ),
+      ))
+        if (/^(?:policy|role|user|group)$/i.test(kind)) say("permission", `drop ${kind} ${names}`);
+        else if (
+          !/^(?:index|constraint|trigger|function|procedure|view|rule)$/i.test(kind) ||
+          /\bcascade\b/i.test(part)
+        )
+          say("delete", `drop ${kind} ${names}`);
+    for (const [, what, names] of part.matchAll(
+      new RegExp(String.raw`\b(truncate(?:\s+table)?|delete\s+from)\s+${NAMES}`, "gi"),
+    ))
+      say("delete", `${what} ${names}`);
+    for (const [words] of part.matchAll(
+      /\b(?:(?:create|alter)\s+(?:policy|role|user|group)\s+(?:"[^"]*"|\S+)|security\s+definer|owner\s+to\s+\S+|grant\s[^;]+?\sto\s+\S+|revoke\s[^;]+?\sfrom\s+\S+)/gi,
+    ))
+      say("permission", words);
+    const level = part.match(/\b(?:enable|disable|(?:no\s+)?force)\s+row\s+level\s+security\b/i)?.[0];
+    if (level) say("permission", `${level} ${table ?? ""}`);
+  }
+  return found;
+}
+const plainWords = (text) => tidy(text.replace(/["`]/g, "")).toLowerCase();
+
+/** What of the five kinds a change shows by itself, each with the words its decision must hold. The rest is told by who makes it. */
+function seen(root, base, head, was, is) {
   const found = [];
-  const say = (kind, where) => found.push({ kind, where });
+  const say = (kind, where, words) => found.push({ kind, where, words: plainWords(words) });
+  const installed = read(root, base, CONFIG) !== null;
   for (const f of changed(root, base, head)) {
-    if (GUARD.includes(f) && read(root, base, CONFIG) !== null) say("permission", `${f}: the check itself is changed`);
+    if (GUARD.includes(f)) installed && say("permission", `${f}: the check itself is changed`, "hadi-gate");
     else if (
       f.startsWith(".github/workflows/") &&
       added(root, base, head, f).some((l) => /write-all|(?:statuses|checks)["']?\s*:\s*["']?write|hadi-gate/.test(l))
     )
-      say("permission", `${f}: it could write the result of a check`);
+      say("permission", `${f}: it could write the result of a check`, f);
     // A file that says how to go back takes things away by nature.
-    if (!/\.sql$/i.test(f) || /(^|[./_-])down\.sql$/i.test(f)) continue;
-    const sql = added(root, base, head, f)
-      .map((l) => l.replace(/--.*/, ""))
-      .join("\n");
-    const gone = sql.match(/\b(?:drop\s+(?:table|column|schema|database)|truncate|delete\s+from)\b/i);
-    if (gone) say("delete", `${f}: ${gone[0].replace(/\s+/g, " ")}`);
-    const right = sql.match(
-      /\b(?:(?:create|alter|drop)\s+(?:policy|role|user)|(?:enable|disable)\s+row\s+level|security\s+definer|grant\s[^;]+\sto|revoke\s[^;]+\sfrom)\b/i,
-    );
-    if (right) say("permission", `${f}: ${right[0].replace(/\s+/g, " ").slice(0, 60)}`);
+    if (/\.sql$/i.test(f) && !/(?:\.|(?:^|\/))down\.sql$/i.test(f))
+      for (const { kind, words } of sql(added(root, base, head, f).join("\n"))) say(kind, `${f}: ${words}`, words);
   }
-  const now = rules(root, head);
-  for (const [no, was] of rules(root, base)) {
-    if (ASSUMED.test(was.at(-1))) continue;
-    const is = now.get(no);
-    if (!is) say("rule", `${no} was agreed and is gone from docs/system.md`);
-    else if (is.slice(0, -1).join("|") !== was.slice(0, -1).join("|"))
-      say("rule", `${no} was agreed and reads differently`);
+  // Of a rule that was agreed the words count and the first word of its state, not its date.
+  const reads = (all) => JSON.stringify((all ?? []).map((c) => [...c.slice(0, -1), c.at(-1).split(/[\s,،]/)[0]]));
+  const now = rules(is);
+  for (const [no, old] of rules(was)) {
+    if (old.every(assumed) || reads(now.get(no)) === reads(old)) continue;
+    say("rule", `${no} was agreed and ${now.has(no) ? "reads differently" : "is gone from docs/system.md"}`, no);
   }
   return found;
 }
 /** What the record of a piece lacks, by the stations it has passed. */
-function record(root, head, p, way) {
+function record(docs, state, closed, way) {
   const faults = [],
-    text = (f) => read(root, head, f)?.trim() ?? "",
-    done = (n) => p.closed[n] && p.closed[n] !== "skipped";
+    text = (f) => docs.get(f)?.trim() ?? "",
+    done = (n) => closed[n] && closed[n] !== "skipped";
   const needs = (f, why) => {
     if (!text(f)) faults.push(`${f} is missing or empty: ${why}`);
   };
   needs("docs/hadi.md", "the record of the application");
-  const features = rows(text("docs/product.md"), "P");
+  const features = rows(text("docs/product.md"), "P"),
+    known = rules(docs);
   if (done(2)) {
     if (!features.size) faults.push("docs/product.md has no feature with a number such as P001");
-    for (const [no, cells] of features) if (!cells[4]) faults.push(`docs/product.md: ${no} has no "done when"`);
+    for (const [no, all] of features)
+      if (all.some((cells) => !cells[4])) faults.push(`docs/product.md: ${no} has no "done when"`);
   }
-  const known = rules(root, head);
   if (done(3) && !known.size) faults.push("docs/system.md has no rule with a number such as R001");
   if (done(4)) needs("docs/design.md", "the pages and their stories");
-  if (p.closed[7] && way !== "short") needs("docs/tests.md", "what was run and what was seen");
-  for (const { task } of p.tasks) {
-    const file = list(root, head, "docs/tasks").find((f) => new RegExp(`^docs/tasks/${task}(-[^/]*)?\\.md$`).test(f));
+  if (done(7) && way !== "short") needs("docs/tests.md", "what was run and what was seen");
+  for (const task of new Set(state.tasks.map((t) => t.task))) {
+    const file = [...docs.keys()].find((f) => new RegExp(`^docs/tasks/${task}(-[^/]*)?\\.md$`).test(f));
     if (!file) {
       faults.push(`docs/tasks/${task}-….md is missing`);
       continue;
     }
-    const t = text(file),
-      part = (name) =>
-        t
-          .split(/^## /m)
-          .find((s) => s.startsWith(name))
-          ?.slice(name.length)
-          .trim();
-    if (!/^State:\s*done\b/im.test(t)) faults.push(`${file}: its state is not "done"`);
-    for (const name of ["Built", "Review"]) if (!part(name)) faults.push(`${file}: "${name}" is empty`);
-    const top = t.split(/^## /m)[0];
+    const [top, ...parts] = text(file).split(/^## /m);
+    if (!/^State:\s*done\b/im.test(top)) faults.push(`${file}: its state is not "done"`);
+    for (const name of ["Built", "Review"])
+      if (!parts.some((p) => p.startsWith(name) && p.slice(name.length).trim()))
+        faults.push(`${file}: "${name}" is empty`);
     for (const [no] of top.matchAll(/\b[RP]\d{3,}\b/g)) {
       const row = (no[0] === "R" ? known : features).get(no);
       if (!row) faults.push(`${file} stands on ${no}, which is written nowhere`);
-      else if (ASSUMED.test(row.at(-1))) faults.push(`${file} stands on ${no}, which is only assumed`);
+      else if (row.some(assumed)) faults.push(`${file} stands on ${no}, which is only assumed`);
     }
   }
   return faults;
@@ -344,23 +426,27 @@ function hold(all, id, was, mark) {
     up = data.from && all[data.from];
   if (data.from && !up?.state) return [`it comes from ${data.from}, which is not there or cannot be read`];
   const faults = [];
-  for (const n of WAYS[data.way].filter((m) => m < 6))
-    if (!s.closed[n] && !up?.state.closed[n]) faults.push(`${named(n)} is open`);
-  if (up) for (const n of up.state.stack) if (n < 6) faults.push(`${named(n)} of ${data.from} is open again`);
-  for (const n of s.stack) if (n < 6) faults.push(`${named(n)} is open again`);
+  for (const n of PLAN) {
+    const again = s.stack.includes(n) || up?.state.stack.includes(n);
+    if (again || (planned(data.way) && !s.closed[n] && !up?.state.closed[n]))
+      faults.push(`${named(n)}${up ? ` of ${data.from}` : ""} is open`);
+  }
   if (data.way !== "short" && !s.agreed) faults.push("the plan of station 6 has no yes");
-  if (faults.length) return [...new Set(faults)];
+  if (faults.length) return faults;
   const task = s.tasks.length > (was?.tasks.length ?? 0) && s.tasks.at(-1);
   if (s.closed[8] ? s.closed[8] === mark : task && task.mark === mark) return [];
-  if (s.closed[8] || task) return ["the code was changed after its review: review it again, then run the step again"];
-  return [6, 7, 8].filter((n) => !s.closed[n]).map((n) => `${named(n)} is open`);
+  if (s.closed[8]) return ['the code was changed after its review: review it again, start 8 --why "…", then pass 8'];
+  if (task) return [`the code was changed after its review: review it again, then say task ${task.task} once more`];
+  return BUILD.filter((n) => !s.closed[n]).map((n) => `${named(n)} is open`);
 }
 /** Every reason why `head` may not go into `base`. `config` is the one of the main version, never the one of the change. */
-export function check(root, base, head, config, clock = Date.now()) {
+function check(root, base, head, config) {
   const from = git(root, ["merge-base", base, head]).trim();
+  const before = papers(root, from),
+    after = papers(root, head);
   const faults = [],
-    was = pieces(root, from),
-    is = pieces(root, head),
+    was = pieces(before),
+    is = pieces(after),
     code = changed(root, base, head, CODE),
     decisions = [],
     moved = [];
@@ -372,23 +458,22 @@ export function check(root, base, head, config, clock = Date.now()) {
       faults.push(`${p.path}: ${p.fault}`);
       continue;
     }
-    const { log, ...head_ } = p.data;
     if (old?.state) {
-      const { log: oldLog, ...oldHead } = old.data;
-      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-      if (!same(head_, oldHead) || !same(log.slice(0, oldLog.length), oldLog)) {
+      const steps = old.data.log.length;
+      if (JSON.stringify({ ...p.data, log: p.data.log.slice(0, steps) }) !== JSON.stringify(old.data)) {
         faults.push(`${p.path}: what was written before is changed. A log is only added to`);
         continue;
       }
-      if (log.length === oldLog.length) continue;
+      if (p.data.log.length === steps) continue;
     }
-    if (p.state.last > clock + 5 * 6e4) faults.push(`${p.path}: a time in it has not come yet`);
+    if (p.state.last > Date.now() + 5 * 6e4) faults.push(`${p.path}: a time in it has not come yet`);
     moved.push(p.id);
-    decisions.push(...p.state.decisions.slice(old?.state?.decisions.length ?? 0));
-    const before = old?.state?.byRule.length ?? 0;
-    if (p.state.byRule.length > before && !config.goOn)
+    decisions.push(...p.state.decisions.slice(old?.state?.decisions.length ?? 0).filter((d) => !d.withdrawn));
+    if (p.state.byRule > (old?.state?.byRule ?? 0) && !config.goOn)
       faults.push(`${p.id}: a gate was passed by the standing rule, and ${CONFIG} does not say that the owner has one`);
   }
+  // Other branches went on meanwhile: a piece this change does not touch is as the main version has it now.
+  for (const p of Object.values(pieces(papers(root, base)))) if (!moved.includes(p.id)) is[p.id] = p;
   let through;
   if (code.length) {
     const mark = codeMark(root, base, head),
@@ -399,26 +484,27 @@ export function check(root, base, head, config, clock = Date.now()) {
         `${code.length} files of code are changed and no piece in ${LINE}/ says so: open one, or go on with the one it belongs to`,
       );
     else if (!through) for (const [id, why] of held) faults.push(...why.map((w) => `${id}: ${w}`));
-    else {
-      const p = is[through];
-      // The tasks of a batch are merged one by one; the batch as a whole is still tested and reviewed before the next one starts.
-      if (p.data.way === "new" || p.data.way === "existing")
-        for (const q of Object.values(is))
-          if (q.id !== through && q.state?.tasks.length && !q.state.closed[8])
-            faults.push(`${q.id} has tasks in use and was not tested and reviewed as a whole: finish it first`);
-    }
+    // The tasks of a batch are merged one by one; the batch as a whole is still tested and reviewed before the next one.
+    else if (planned(is[through].data.way))
+      for (const q of Object.values(is))
+        if (q.id !== through && q.state?.tasks.length && !q.state.closed[8])
+          faults.push(`${q.id} has tasks in use and was not tested and reviewed as a whole: finish it first`);
   }
   for (const id of moved) {
     const { data, state } = is[id];
     if (id !== through && !(state.closed[8] && !was[id]?.state?.closed[8])) continue;
     const closed = { ...is[data.from]?.state?.closed, ...state.closed };
-    faults.push(...record(root, head, { ...state, closed }, data.way).map((f) => `${id}: ${f}`));
+    faults.push(...record(after, state, closed, data.way).map((f) => `${id}: ${f}`));
   }
-  for (const { kind, where } of seen(root, from, head))
-    if (!decisions.some((d) => d.kind === kind))
-      faults.push(`${where}. This is ${KINDS[kind]}: write it with "decide ${kind}" and ask for the owner's yes`);
+  for (const { kind, where, words } of seen(root, from, head, before, after))
+    if (!decisions.some((d) => d.kind === kind && ` ${plainWords(d.what)} `.match(bounded(words))))
+      faults.push(
+        `${where}. This is ${KINDS[kind]}: say decide ${kind} "…" with the words "${words}" in it, and ask for the owner's yes`,
+      );
   return { faults: [...new Set(faults)], decisions, code: code.length, moved };
 }
+/** The words as they are and not as a part of longer ones: "drop table part" is not in "drop table parts". */
+const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\w)`);
 
 // ---------------------------------------------------------------- the owner's yes
 
@@ -518,22 +604,32 @@ const middle = (all) => {
     h = a.length >> 1;
   return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2;
 };
-/** When a piece reached people: station 9, or for an application where each merge goes straight out, the merge that held its review. */
-const release = (root, ref, p, config) => {
-  if (p.state.released || !config.mergeReleases || !p.state.closed[8]) return p.state.released;
-  const merges = quiet(
-    () => git(root, ["log", "--first-parent", "--reverse", "--format=%H %ct", ref, "--", p.path]),
-    "",
-  ).trim();
-  for (const line of merges.split("\n").filter(Boolean)) {
-    const [at, s] = line.split(" ");
-    const then = quiet(() => replay(JSON.parse(read(root, at, p.path))));
-    if (then?.closed[8]) return Number(s) * 1000;
+/** Where each merge goes straight out: when the first merge that brought code of a piece reached the main version. */
+function merges(root, ref) {
+  const at = [];
+  for (const block of git(root, [
+    ...["log", "--first-parent", "-m", "--reverse", "--name-only", "--format=%x01%H %ct", ref, "--", LINE],
+  ]).split("\x01")) {
+    const [head, ...files] = block.split("\n");
+    const [commit, seconds] = head.split(" ");
+    for (const path of files)
+      if (idOf(path)) at.push({ id: idOf(path), name: `${commit}:${path}`, time: Number(seconds) * 1000 });
   }
-  return null;
-};
+  const text = texts(
+      root,
+      at.map((a) => a.name),
+    ),
+    first = {};
+  at.forEach(({ id, time: t }, i) => {
+    if (first[id]) return;
+    const then = quiet(() => replay(JSON.parse(text[i])));
+    if (then?.closed[8] || then?.tasks.length) first[id] = t;
+  });
+  return first;
+}
 export function report(root, ref, config, clock = Date.now()) {
-  const all = Object.values(pieces(root, ref)).filter((p) => p.state);
+  const all = Object.values(pieces(papers(root, ref))).filter((p) => p.state),
+    gone = config.mergeReleases ? merges(root, ref) : {};
   if (!all.length) return "Nothing has gone through the line yet.";
   const faults = all
     .filter((p) => p.data.fault)
@@ -548,14 +644,14 @@ export function report(root, ref, config, clock = Date.now()) {
   ];
   for (const p of all) {
     const { work, wait, returns } = p.state,
-      out = release(root, ref, p, config);
+      out = p.state.released ?? gone[p.id];
     const times = STATIONS.map((_, n) => n)
       .filter((n) => n in work || n in wait)
       .map((n) => `${n}: ${span(work[n] ?? 0)}${wait[n] ? ` (+${span(wait[n])})` : ""}`);
     const n = out && faults.filter((f) => f.of === p.id && f.at >= out && f.at < out + MONTH).length;
     lines.push(
-      `| ${p.id} ${p.data.name.replaceAll("|", "/")} | ${p.data.way} | ${times.join(", ") || "not started"} | ${
-        returns.length ? `${returns.length} (to ${returns.map((r) => r.to).join(", ")})` : 0
+      `| ${p.id} ${tidy(p.data.name).replaceAll("|", "/")} | ${p.data.way} | ${times.join(", ") || "not started"} | ${
+        returns.length ? `${returns.length} (to ${returns.join(", ")})` : 0
       } | ${out ? new Date(out).toISOString().slice(0, 10) : "not yet"} | ${
         !out ? "" : clock < out + MONTH ? `${n} so far, day ${Math.max(1, Math.ceil((clock - out) / DAY))} of 30` : n
       } |`,
@@ -566,7 +662,7 @@ export function report(root, ref, config, clock = Date.now()) {
     const in_ = all.filter((p) => n in p.state.work || n in p.state.wait);
     if (!in_.length) continue;
     const mid = (of) => span(middle(in_.map((p) => p.state[of][n] ?? 0)));
-    const back = all.reduce((sum, p) => sum + p.state.returns.filter((r) => r.to === n).length, 0);
+    const back = all.reduce((sum, p) => sum + p.state.returns.filter((to) => to === n).length, 0);
     lines.push(`| ${n} ${STATIONS[n]} | ${in_.length} | ${mid("work")} | ${mid("wait")} | ${back} |`);
   }
   const loose = faults.filter((f) => f.of === "none").length;
@@ -587,6 +683,7 @@ on:
   ${event}: { types: [opened, reopened, synchronize, edited, ready_for_review] }
   issue_comment: { types: [created, edited, deleted] }
   push: { branches: [${JSON.stringify(branch)}] }
+concurrency: { group: "hadi-gate-\${{ github.event.pull_request.number || github.event.issue.number || github.sha }}", cancel-in-progress: true }
 permissions: { contents: read, issues: read, pull-requests: read, statuses: write }
 jobs:
   gate:
@@ -605,17 +702,15 @@ const main = (root) =>
     (b) => quiet(() => git(root, ["rev-parse", "--verify", "-q", b])) !== null,
   ) ??
   stop("the main version is not known: say it with --base");
+const parsed = (text, name) => quiet(() => JSON.parse(text)) ?? stop(`${name} cannot be read`);
 const settings = (text) => {
-  let c;
-  try {
-    c = JSON.parse(text);
-  } catch {
-    stop(`${CONFIG} cannot be read`);
-  }
+  const c = parsed(text ?? stop(`${CONFIG} is not there: run init`), CONFIG);
   if (!Array.isArray(c.owners) || !c.owners.length || c.owners.some((o) => typeof o !== "string"))
     stop(`${CONFIG} names no owner`);
   return c;
 };
+/** A file of the working folder, or null. */
+const here = (root, path) => quiet(() => readFileSync(join(root, path), "utf8"));
 const write = (root, path, text) => {
   mkdirSync(resolve(root, path, ".."), { recursive: true });
   writeFileSync(join(root, path), text);
@@ -646,23 +741,27 @@ const KNOWN = {
   task: "piece base",
   pass: "note back piece base",
   decide: "piece",
-  check: "base head pr",
-  merge: "method",
+  withdraw: "why piece",
+  renumber: "",
+  check: "base pr",
+  merge: "",
   report: "",
   ci: "",
 };
-const need = (options, name) => {
-  const v = options[name];
-  return typeof v === "string" && v.trim() ? v.trim().replace(/\s+/g, " ") : stop(`--${name} is missing`);
+/** An option as it was given; without `otherwise` it has to be there. */
+const need = (options, name, otherwise) => {
+  const v = typeof options[name] === "string" && tidy(options[name]);
+  if (v) return v;
+  return options[name] === undefined && otherwise !== undefined ? otherwise : stop(`--${name} is missing`);
 };
 
 function init(root, options) {
-  const had = existsSync(join(root, CONFIG)) ? settings(readFileSync(join(root, CONFIG), "utf8")) : null;
-  const owners = options.owner
-    ? need(options, "owner").split(/[\s,]+/)
-    : (had?.owners ?? stop("--owner is missing: the GitHub name whose yes counts"));
-  if (owners.some((o) => !/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(o)))
-    stop("--owner is a GitHub name, or several with commas");
+  const text = here(root, CONFIG),
+    had = text === null ? null : settings(text),
+    branch = (quiet(() => main(root)) ?? git(root, ["branch", "--show-current"]).trim()).replace(/^origin\//, "");
+  const owners = options.owner ? need(options, "owner").split(/[\s,]+/) : had?.owners;
+  if (!owners) stop("--owner is missing: the GitHub name whose yes counts");
+  if (owners.some((o) => !/^[a-z\d][\w-]{0,38}$/i.test(o))) stop("--owner is a GitHub name, or several with commas");
   const on = (name, was) => (options[name] === undefined ? !!was : options[name] !== "no");
   const config = {
     owners,
@@ -673,42 +772,43 @@ function init(root, options) {
   write(root, CONFIG, `${JSON.stringify(config, null, 2)}\n`);
   const self = fileURLToPath(import.meta.url);
   if (resolve(self) !== resolve(root, SELF)) copyFileSync(self, join(root, SELF));
-  const branch = main(root).replace(/^origin\//, "");
   write(root, FLOW, FLOW_TEXT(branch, config.public ? "pull_request" : "pull_request_target"));
-  mkdirSync(join(root, LINE), { recursive: true });
   return [
     `Written: ${GUARD.join(", ")}.`,
-    `It works from the merge of this into ${branch} on. A change to one of the three afterwards is a permission: it waits for the owner's yes.`,
+    `It works from the merge of this into ${branch} on. A change to one of the three afterwards goes the short way and waits for the owner's yes.`,
     `The refusal is a lock only when the repository's rules ask for the check "hadi-gate" from GitHub Actions. Where the plan has no such rule for a private repository, merge with "node ${SELF} merge <number>" and in no other way.`,
   ].join("\n");
 }
 
-const pieceFiles = (root) =>
-  existsSync(join(root, LINE))
-    ? readdirSync(join(root, LINE))
-        .filter((f) => /^L\d{3,}\.json$/.test(f))
-        .sort()
-    : [];
 const load = (root, id) => {
   if (!PIECE.test(id)) stop("a piece is like L001");
-  const text =
-    quiet(() => readFileSync(join(root, LINE, `${id}.json`), "utf8")) ?? stop(`${LINE}/${id}.json is not there`);
-  try {
-    return JSON.parse(text);
-  } catch {
-    return stop(`${LINE}/${id}.json cannot be read`);
-  }
+  const path = `${LINE}/${id}.json`;
+  return parsed(here(root, path) ?? stop(`${path} is not there`), path);
 };
-/** The piece at hand: the one named, else the only one that is not finished. */
-function current(root, options) {
+const ids = (root) =>
+  existsSync(join(root, LINE)) ? readdirSync(join(root, LINE)).map(idOf).filter(Boolean).sort() : [];
+/** The next number, over what is here and what is on the main version. */
+const next = (root) => {
+  const there = quiet(
+    () =>
+      git(root, ["ls-tree", "-r", "--name-only", main(root), "--", LINE])
+        .split("\n")
+        .map(idOf),
+    [],
+  );
+  const last = Math.max(0, ...[...ids(root), ...there.filter(Boolean)].map((id) => Number(id.slice(1))));
+  return `L${String(last + 1).padStart(3, "0")}`;
+};
+/** The piece at hand: the one named, else the only one that is not finished. For stations 9 and 10 the only one that waits for them. */
+function current(root, options, station) {
   if (options.piece) return load(root, need(options, "piece"));
-  const open = pieceFiles(root)
-    .map((f) => load(root, f.slice(0, -5)))
+  const open = ids(root)
+    .map((id) => load(root, id))
     .filter((d) => {
       const s = replay(d);
+      if (station > 8) return s.closed[8] && !s.closed[station];
       // Stations 1 to 5 alone are a piece too: the plan that the batches come from.
-      const plan = WAYS[d.way][0] === 1 && [1, 2, 3, 4, 5].every((n) => s.closed[n]) && !s.work[6];
-      return s.open || !(s.closed[8] || plan);
+      return s.open || !(s.closed[8] || (planned(d.way) && PLAN.every((n) => s.closed[n]) && !(6 in s.work)));
     });
   if (open.length === 1) return open[0];
   return stop(
@@ -723,29 +823,81 @@ const marked = (root, options) => {
     stop(
       `commit the code first, so that the review is of what is merged:\n${dirty.split("\n").slice(0, 8).join("\n")}`,
     );
-  const base = options.base ? need(options, "base") : main(root);
-  return codeMark(root, base, "HEAD");
+  return codeMark(root, need(options, "base", null) ?? main(root), "HEAD");
 };
-const where = (data) => {
-  const s = replay(data);
+const where = (data, s) => {
   const at = s.open ? `${named(s.open)} is open${s.waiting ? ", the owner is waited for" : ""}` : "no station is open";
   return `${data.piece} ${data.name}: ${at}. Passed: ${Object.keys(s.closed).join(", ") || "none"}.`;
 };
-const asking = (d) => `  ${d.id} (${KINDS[d.kind]}): ${d.what}\n    موافق ${token(d)}`;
+const asking = (d) => `  ${d.id} (${KINDS[d.kind]}): ${tidy(d.what)}\n    موافق ${token(d)}`;
 
+/** The step each command writes. */
 const STEPS = {
-  start: (_, n, o) => ({ do: "start", station: n, ...(o.why && { why: need(o, "why") }) }),
-  ask: (_, n) => ({ do: "ask", station: n }),
-  yes: (_, n, o) => ({ do: "yes", station: n, by: need(o, "by"), says: need(o, "says") }),
-  skip: (_, n, o) => ({ do: "skip", station: n, why: need(o, "why") }),
-  pass: (root, n, o) => ({
-    do: "pass",
+  start: ({ n, o }) => ({ station: n, ...(o.why && { why: need(o, "why") }) }),
+  ask: ({ n }) => ({ station: n }),
+  yes: ({ root, n, o }) => {
+    const by = need(o, "by");
+    if (by === "rule" && !settings(here(root, CONFIG)).goOn)
+      stop(`${CONFIG} does not say that the owner has a standing rule to go on`);
+    return { station: n, by, says: need(o, "says") };
+  },
+  skip: ({ n, o }) => ({ station: n, why: need(o, "why") }),
+  task: ({ root, plain, o }) => ({ task: plain[0], mark: marked(root, o) }),
+  pass: ({ root, n, o }) => ({
     station: n,
     note: need(o, "note"),
     ...(n === 8 && { mark: marked(root, o) }),
     ...(n === 9 && { back: need(o, "back") }),
   }),
+  decide: ({ plain, data }) => ({
+    id: `${data.piece}-D${replay(data).decisions.length + 1}`,
+    kind: plain[0],
+    what: tidy(plain[1]) || stop('say what is decided: decide delete "…"'),
+  }),
+  withdraw: ({ plain, o }) => ({ id: plain[0], why: need(o, "why") }),
 };
+
+function open(root, plain, options, at) {
+  const name = tidy(plain[0]) || stop("the piece has no name"),
+    way = need(options, "way"),
+    from = need(options, "from", null),
+    fault = need(options, "fault", null),
+    seen = need(options, "seen", null);
+  if (!Object.hasOwn(WAYS, way)) stop(`--way is one of ${Object.keys(WAYS).join(", ")}`);
+  if (way === "repair" && !fault) stop("--fault is missing: the piece the fault came with, or none");
+  if (from) {
+    const plan = load(root, from);
+    if (plan.from || !planned(plan.way)) stop(`${from} is no plan: name the piece that passed stations 1 to 5`);
+  }
+  if (fault && fault !== "none") load(root, fault);
+  if (seen && !/^\d{4}-\d\d-\d\d$/.test(seen)) stop("--seen is a day such as 2026-01-31");
+  const piece = next(root);
+  save(root, {
+    piece,
+    name,
+    way,
+    ...(from && { from }),
+    ...(fault && { fault }),
+    ...(seen && { seen }),
+    opened: at,
+    log: [],
+  });
+  return `${piece} ${name} is open in ${LINE}/${piece}.json.`;
+}
+function renumber(root, id) {
+  const data = load(root, id ?? ""),
+    there = quiet(() => JSON.parse(read(root, main(root), `${LINE}/${id}.json`)));
+  if (there?.opened === data.opened) stop(`${id} is on the main version already: its number stays`);
+  const piece = next(root);
+  save(
+    root,
+    JSON.parse(
+      JSON.stringify(data).replaceAll(`"${id}-D`, `"${piece}-D`).replace(`"piece":"${id}"`, `"piece":"${piece}"`),
+    ),
+  );
+  rmSync(join(root, `${LINE}/${id}.json`));
+  return `${id} is ${piece} now. A decision the owner said yes to has a new line, and needs that yes again.`;
+}
 
 async function run(root, argv) {
   const [command, ...rest] = argv,
@@ -753,104 +905,82 @@ async function run(root, argv) {
   if (!Object.hasOwn(KNOWN, command ?? "")) stop(`the commands are: ${Object.keys(KNOWN).join(", ")}`);
   for (const o of Object.keys(options)) if (!KNOWN[command].split(" ").includes(o)) stop(`${command} has no --${o}`);
   const at = new Date().toISOString();
-  if (command === "init") return init(root, options);
-  if (command === "new") {
-    const name = (plain[0] ?? "").trim().replace(/\s+/g, " ") || stop("the piece has no name"),
-      way = need(options, "way");
-    if (!WAYS[way]) stop(`--way is one of ${Object.keys(WAYS).join(", ")}`);
-    if (way === "repair" && !options.fault) stop("--fault is missing: the piece the fault came with, or none");
-    const from = options.from && need(options, "from"),
-      fault = options.fault && need(options, "fault");
-    for (const id of [from, fault]) if (id && id !== "none") load(root, id);
-    if (from === "none") stop("--from names a piece");
-    if (options.seen && Number.isNaN(Date.parse(need(options, "seen")))) stop("--seen is a day such as 2026-01-31");
-    const numbers = [
-      ...pieceFiles(root),
-      ...quiet(() => list(root, main(root), LINE), []).map((f) => f.split("/").at(-1)),
-    ].map((f) => Number(f.match(/^L(\d+)\.json$/)?.[1] ?? 0));
-    const piece = `L${String(Math.max(0, ...numbers) + 1).padStart(3, "0")}`;
-    save(root, {
-      piece,
-      name,
-      way,
-      ...(from && { from }),
-      ...(fault && { fault }),
-      ...(options.seen && { seen: new Date(need(options, "seen")).toISOString().slice(0, 10) }),
-      opened: at,
-      log: [],
-    });
-    return `${piece} ${name} is open in ${LINE}/${piece}.json.`;
-  }
-  if (STEPS[command] || command === "task" || command === "decide") {
-    const data = current(root, options);
-    let step;
-    if (command === "task") step = { do: "task", task: plain[0], mark: marked(root, options) };
-    else if (command === "decide") {
-      const what = (plain[1] ?? "").trim().replace(/\s+/g, " ") || stop('say what is decided: decide delete "…"');
-      step = { do: "decide", id: `${data.piece}-D${replay(data).decisions.length + 1}`, kind: plain[0], what };
-    } else step = STEPS[command](root, Number(plain[0]), options);
-    data.log.push({ at, ...step });
+  if (Object.hasOwn(STEPS, command)) {
+    const n = Number(plain[0]),
+      data = current(root, options, n);
+    data.log.push({ at, do: command, ...STEPS[command]({ root, plain, o: options, data, n }) });
     const after = replay(data);
-    if (command === "yes" && step.by === "rule") {
-      const config = settings(
-        quiet(() => readFileSync(join(root, CONFIG), "utf8")) ?? stop(`${CONFIG} is not there: run init`),
-      );
-      if (!config.goOn) stop(`${CONFIG} does not say that the owner has a standing rule to go on`);
-    }
     save(root, data);
-    if (command !== "decide") return where(data);
-    return `It waits for the owner. On the pull request, written by hand in the browser or the app of GitHub, a comment with this line alone:\n${asking(after.decisions.at(-1))}`;
+    if (command !== "decide") return where(data, after);
+    return `It waits for the owner. On the pull request, written by hand on the GitHub site, a comment with the second line alone:\n${asking(after.decisions.at(-1))}`;
   }
-  if (command === "report") {
-    const c = quiet(() => settings(readFileSync(join(root, CONFIG), "utf8")), {});
-    return report(root, "HEAD", c);
-  }
+  if (command === "init") return init(root, options);
+  if (command === "new") return open(root, plain, options, at);
+  if (command === "renumber") return renumber(root, plain[0]);
+  if (command === "report") return report(root, "HEAD", settings(here(root, CONFIG)));
   if (command === "check") {
-    const base = options.base ? need(options, "base") : main(root),
-      head = options.head ? need(options, "head") : "HEAD";
-    const config = settings(
-      read(root, base, CONFIG) ?? read(root, head, CONFIG) ?? stop(`${CONFIG} is not there: run init`),
-    );
-    const found = check(root, base, head, config);
-    let waiting = found.decisions,
-      notes = [];
-    if (options.pr) {
-      const n = Number(need(options, "pr")) || stop("--pr is a number");
-      ({ waiting, notes } = yeses(
-        await pages(root, `/repos/${repo(root)}/issues/${n}/comments`),
-        found.decisions,
-        config.owners,
-      ));
-    }
-    if (git(root, ["status", "--porcelain", "--", "."]).trim()) notes.push("What is not committed was not looked at.");
-    process.exitCode = found.faults.length || (options.pr && waiting.length) ? 1 : 0;
-    return told(found, waiting, notes);
+    const base = need(options, "base", null) ?? main(root),
+      text = read(root, base, CONFIG);
+    if (text === null) return NEW;
+    const pr = need(options, "pr", null);
+    const {
+      faults,
+      waiting,
+      text: said,
+    } = await judge(root, base, "HEAD", settings(text), pr ? [Number(pr) || stop("--pr is a number")] : null);
+    process.exitCode = faults.length || (pr && waiting.length) ? 1 : 0;
+    return git(root, ["status", "--porcelain"]).trim()
+      ? `${said}\nNote: What is not committed was not looked at.`
+      : said;
   }
-  if (command === "merge") return merge(root, Number(plain[0]) || stop("merge which pull request?"), options);
+  if (command === "merge") return merge(root, Number(plain[0]) || stop("merge which pull request?"));
   return ci(root);
 }
-const told = ({ faults, code, moved }, waiting, notes = []) =>
-  [
-    ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${f}`)] : []),
+const NEW = "The gates are new here: they judge from the next change on.";
+
+/** The whole judgement: the change, and the owner's comments on the pull requests it is in. `prs` is null where there is none to ask. */
+async function judge(root, base, head, config, prs) {
+  const { faults, decisions, code, moved } = check(root, base, head, config),
+    comments = [];
+  if (decisions.length)
+    for (const n of prs ?? []) comments.push(...(await pages(root, `/repos/${repo(root)}/issues/${n}/comments`)));
+  const { waiting, notes } = yeses(comments, decisions, config.owners);
+  const text = [
+    ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),
     ...(waiting.length
       ? [
-          "Waits for the owner's own yes. A comment on the pull request, by hand, with the line alone, one for each:",
+          "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line alone, one for each:",
           ...waiting.map(asking),
         ]
       : []),
-    ...notes.map((n) => `Note: ${n}`),
+    ...notes.map((n) => `Note: ${tidy(n)}`),
     ...(!faults.length && !waiting.length
       ? [`Every gate is closed${moved.length ? ` (${moved.join(", ")})` : ""}.${code ? "" : " No code is changed."}`]
       : []),
   ].join("\n");
+  return { faults, waiting, text };
+}
+/** Brings a pull request and what it goes into here, and judges it by the settings of the main version. */
+async function judgePull(root, n, pr) {
+  git(root, [
+    "fetch",
+    "-q",
+    "--no-tags",
+    "origin",
+    `+refs/pull/${n}/head:refs/hadi/head`,
+    `+refs/heads/${pr.base.ref}:refs/hadi/base`,
+  ]);
+  return judge(root, "refs/hadi/base", sha(pr.head.sha), settings(read(root, "refs/hadi/base", CONFIG)), [n]);
+}
+const intoMain = (pr) => pr.base.ref === pr.base.repo.default_branch;
 
 /** Merges a pull request that GitHub's own rules would let through, were they there to ask. */
-async function merge(root, n, options) {
+async function merge(root, n) {
   const at = `/repos/${repo(root)}`,
-    method = options.method ? need(options, "method") : "squash";
-  const pr = await api(root, "GET", `${at}/pulls/${n}`),
+    pr = await api(root, "GET", `${at}/pulls/${n}`),
     head = sha(pr.head.sha);
   if (pr.state !== "open" || pr.draft) stop(`#${n} is ${pr.draft ? "a draft" : pr.state}`);
+  if (!intoMain(pr)) stop(`#${n} goes into ${pr.base.ref}: the gates stand before the main version`);
   const latest = new Map();
   for (const s of await pages(root, `${at}/commits/${head}/statuses`))
     if (!latest.has(s.context)) latest.set(s.context, s);
@@ -861,11 +991,14 @@ async function merge(root, n, options) {
     bad.push("the result of hadi-gate was not written by GitHub Actions");
   for (const [name, s] of latest)
     if (s.state !== "success") bad.push(`${name}: ${s.state}${s.description ? `, ${s.description}` : ""}`);
-  for (const r of await pages(root, `${at}/commits/${head}/check-runs`, (x) => x.check_runs))
-    if (r.status !== "completed" || !["success", "neutral", "skipped"].includes(r.conclusion))
-      bad.push(`${r.name}: ${r.conclusion ?? r.status}`);
+  for (const c of await pages(root, `${at}/commits/${head}/check-runs`, (x) => x.check_runs))
+    if (c.status !== "completed" || !["success", "neutral", "skipped"].includes(c.conclusion))
+      bad.push(`${c.name}: ${c.conclusion ?? c.status}`);
+  // Judged once more: the main version may have moved since, and a result can be written by more than the check.
+  const now = await judgePull(root, n, pr);
+  if (now.faults.length || now.waiting.length) bad.push(now.text);
   if (bad.length) stop(`#${n} is not merged:\n${bad.map((b) => `- ${b}`).join("\n")}`);
-  const done = await api(root, "PUT", `${at}/pulls/${n}/merge`, { sha: head, merge_method: method });
+  const done = await api(root, "PUT", `${at}/pulls/${n}/merge`, { sha: head, merge_method: "squash" });
   return done?.merged ? `#${n} is merged: ${done.sha}` : stop(`#${n} is not merged: ${done?.message ?? "no answer"}`);
 }
 
@@ -878,55 +1011,43 @@ async function ci(root) {
       return text;
     };
   if (process.env.GITHUB_EVENT_NAME === "push") {
-    const base = event.before,
-      head = sha(event.after),
-      old = quiet(() => read(root, sha(base), CONFIG));
-    if (!old) return "The gates are new here: nothing to judge yet.";
+    const { before, after } = event;
+    if (/^0+$/.test(before)) return NEW;
+    if (quiet(() => git(root, ["merge-base", "--is-ancestor", sha(before), sha(after)])) === null) {
+      process.exitCode = 1;
+      return out(
+        "The history of the main version was written over: what went in cannot be judged. Look at it by hand.",
+      );
+    }
+    const old = read(root, before, CONFIG);
+    if (old === null) return NEW;
     const config = settings(old),
-      found = check(root, base, head, config);
-    const comments = [];
-    if (found.decisions.length)
-      for (const pr of await api(root, "GET", `${at}/commits/${head}/pulls`))
-        comments.push(...(await pages(root, `${at}/issues/${pr.number}/comments`)));
-    const { waiting, notes } = yeses(comments, found.decisions, config.owners);
-    const past = found.faults.length || waiting.length;
+      prs = (await api(root, "GET", `${at}/commits/${after}/pulls`)).map((pr) => pr.number);
+    const { faults, waiting, text } = await judge(root, before, after, config, prs);
+    const past = faults.length || waiting.length;
     process.exitCode = past ? 1 : 0;
     return out(
-      `${past ? "This reached the main version past the gates.\n\n" : ""}${told(found, waiting, notes)}\n\n${report(root, head, config)}`,
+      `${past ? "This reached the main version past the gates.\n\n" : ""}${text}\n\n${report(root, after, config)}`,
     );
   }
-  const n = Number(event.pull_request?.number ?? event.issue?.number) || stop("the event names no pull request");
-  const pr = await api(root, "GET", `${at}/pulls/${n}`);
+  const n = Number(event.pull_request?.number ?? event.issue?.number) || stop("the event names no pull request"),
+    pr = await api(root, "GET", `${at}/pulls/${n}`);
   if (pr.state !== "open") return `#${n} is ${pr.state}.`;
-  const head = sha(pr.head.sha);
+  // The result belongs to a version, not to a pull request: one that goes elsewhere must not open the way into the main version.
+  if (!intoMain(pr)) return `#${n} goes into ${pr.base.ref}: it is judged when it goes into the main version.`;
   const mark = (state, description) =>
-    api(root, "POST", `${at}/statuses/${head}`, {
+    api(root, "POST", `${at}/statuses/${sha(pr.head.sha)}`, {
       state,
       context: "hadi-gate",
-      description: description.replace(/\s+/g, " ").slice(0, 140),
+      description: tidy(description).slice(0, 140),
       target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo(root)}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
     });
   try {
-    const config = settings(read(root, "HEAD", CONFIG) ?? stop(`${CONFIG} is not on the main version`));
-    git(root, [
-      "fetch",
-      "-q",
-      "--no-tags",
-      "origin",
-      `+refs/pull/${n}/head:refs/hadi/head`,
-      `+refs/heads/${pr.base.ref}:refs/hadi/base`,
-    ]);
-    const found = check(root, "refs/hadi/base", head, config);
-    const { waiting, notes } = yeses(
-      found.decisions.length ? await pages(root, `${at}/issues/${n}/comments`) : [],
-      found.decisions,
-      config.owners,
-    );
-    const text = out(told(found, waiting, notes));
-    if (found.faults.length) await mark("failure", `${found.faults.length} to put right: ${found.faults[0]}`);
+    const { faults, waiting, text } = await judgePull(root, n, pr);
+    if (faults.length) await mark("failure", `${faults.length} to put right: ${faults[0]}`);
     else if (waiting.length) await mark("pending", `Waits for the owner's yes: ${waiting.map((d) => d.id).join(", ")}`);
     else await mark("success", "Every gate is closed");
-    return text;
+    return out(text);
   } catch (e) {
     await mark("error", "The check itself failed: see its page");
     throw e;

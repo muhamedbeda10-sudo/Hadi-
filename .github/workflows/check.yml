@@ -19,7 +19,7 @@ jobs:
       - run: npm run test:use
       - run: npm run test:look -- --quick --sizes=laptop,phone
 
-  # The package says React 18.2 or newer: the same tests, and the gallery used in a browser, on 18.2. The build and hadi-check have no React in them, so they stay with the job above.
+  # The package says React 18.2 or newer: the same tests, and the gallery used in a browser, on 18.2. The build, hadi-check and hadi-gate have no React in them, so they stay with the job above.
   react-18:
     runs-on: ubuntu-latest
     steps:
@@ -29,7 +29,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm install --no-save --ignore-scripts react@18.2.0 react-dom@18.2.0
       - run: node -e "if (require('react').version !== '18.2.0' || require('react-dom').version !== '18.2.0') process.exit(1)"
-      - run: npm test -- --exclude tests/scripts.test.ts --exclude tests/check.test.ts
+      - run: npm test -- --exclude tests/scripts.test.ts --exclude tests/check.test.ts --exclude tests/gate.test.ts
       - run: npm run gallery:build
       - run: npm run test:use
 
