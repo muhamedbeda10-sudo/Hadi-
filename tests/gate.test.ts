@@ -396,6 +396,51 @@ async function asked() {
   return { a, head, state, key, ci: (name: string, event: object) => ci(a, name, event, key), yes };
 }
 
+describe.concurrent("a yes from the conversation", () => {
+  const rule = PAPERS["docs/system.md"].replace("Three open issues at most", "Four open issues at most");
+  it("opens a cost and a changed calculation, and is called what it is", async () => {
+    const a = app();
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "Limit", "--way", "short"], ["decide", "calculation", "R001 from three to four"]);
+    a.save({ "docs/system.md": rule });
+    expect((await a.run(["check"])).out).toContain("Waits for the owner's own yes");
+    expect((await a.run(["agree", "L002-D1"])).out).toContain("--says is missing");
+    await a.line(["agree", "L002-D1", "--says", "make it four"], ["decide", "cost", "A bigger server"]);
+    await a.line(["agree", "L002-D2", "--says", "take it"]);
+    a.save();
+    const { code, out } = await a.run(["check"]);
+    expect(code).toBe(0);
+    expect(out).toContain('as Claude wrote it down: "make it four". The check cannot know that the owner said it.');
+    expect(out).not.toContain("Waits for");
+  }, 60_000);
+  it("opens nothing else", async () => {
+    const a = app();
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "All", "--way", "short"]);
+    const others = ["delete", "noway", "permission", "rule"];
+    for (const [i, kind] of others.entries()) {
+      await a.line(["decide", kind, "R001 and more"]);
+      expect(await a.run(["agree", `L002-D${i + 1}`, "--says", "yes"])).toMatchObject({
+        code: 2,
+        out: expect.stringContaining("own comment on GitHub"),
+      });
+    }
+    // Naming a calculation does not cover what the check sees as something else.
+    await a.line(["decide", "calculation", "drop table parts"], ["agree", "L002-D5", "--says", "yes"]);
+    a.save({ "db/1.sql": "drop table parts;\n" });
+    await a.line(["withdraw", "L002-D1", "--why", "x"]);
+    a.save();
+    await a.refused("This is deleting data");
+  }, 60_000);
+  it("a no by hand stands above it", () => {
+    const d = { id: "L002-D1", kind: "cost", what: "A bigger server", says: "take it" };
+    expect(yeses([], [d], ["the-owner"]).waiting).toEqual([]);
+    expect(yeses([comment(`refuse ${token(d)}`)], [d], ["the-owner"]).waiting).toEqual([d]);
+  });
+});
+
 describe.concurrent("on GitHub", () => {
   it("waits for the owner's comment, takes no other, then lets through and merges that version", async () => {
     const { a, head, state, key, ci, yes } = await asked();

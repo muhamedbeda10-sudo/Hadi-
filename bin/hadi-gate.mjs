@@ -11,7 +11,8 @@
 //   skip <station> --why "…"              a part the owner did not choose
 //   task T006 [--no-code "…"]             one task of a batch is built and reviewed, and may be merged; again when its code changed
 //   pass <station> --note "…" [--back "…"]     stations 6 to 10; 9 names the version to go back to
-//   decide <kind> "<what>"                delete, noway, permission, cost, rule: waits for the owner's own comment
+//   decide <kind> "<what>"                delete, noway, permission, rule: waits for the owner's own comment; cost, calculation: or for agree
+//   agree <decision> --says "…"           the owner's yes in the conversation, in their words: for cost and calculation only
 //   withdraw <decision> --why "…"         takes back a decision that was refused or badly worded
 //   renumber L002                         another number for a piece, when two branches took the same one
 //   check [--pr 12] [--base origin/main]  what is missing before a merge
@@ -50,8 +51,11 @@ const KINDS = {
   noway: "a step with no way back",
   permission: "permissions",
   cost: "a new cost",
-  rule: "a change to a calculation or a rule",
+  calculation: "a change to a calculation",
+  rule: "a change to a rule",
 };
+/** What a yes from the conversation opens too. It can be taken back, or is paid by the owner's own hand. */
+const CHAT = ["cost", "calculation"];
 const PLAN = [1, 2, 3, 4, 5],
   BUILD = [6, 7, 8];
 /** The stations each way must pass before its change may be merged. */
@@ -192,10 +196,14 @@ export function replay(piece) {
         if (!KINDS[e.kind]) stop(`the kind is one of ${Object.keys(KINDS).join(", ")}`);
         if (e.id !== `${piece.piece}-D${s.decisions.length + 1}`) stop("the numbers of its decisions do not follow");
         s.decisions.push({ id: e.id, kind: e.kind, what: why(e, "what") });
-      } else if (e.do === "withdraw") {
+      } else if (e.do === "withdraw" || e.do === "agree") {
         const d = s.decisions.find((x) => x.id === e.id && !x.withdrawn) ?? stop(`there is no decision ${e.id}`);
-        why(e, "why");
-        d.withdrawn = true;
+        if (e.do === "withdraw") d.withdrawn = !!why(e, "why");
+        else if (CHAT.includes(d.kind)) d.says = why(e, "says");
+        else
+          stop(
+            `${KINDS[d.kind]} needs the owner's own comment on GitHub: a yes from the conversation does not open it`,
+          );
       } else stop(`"${e.do}" is no step`);
     } catch (error) {
       if (!(error instanceof Stop)) throw error;
@@ -662,9 +670,15 @@ function check(root, base, head, config, squashed) {
     );
   }
   for (const { kind, where, words } of seen(root, from, head, before, after))
-    if (!decisions.some((d) => d.kind === kind && ` ${plainWords(d.what)} `.match(bounded(words))))
+    if (
+      !decisions.some(
+        (d) =>
+          (d.kind === kind || (kind === "rule" && d.kind === "calculation")) &&
+          ` ${plainWords(d.what)} `.match(bounded(words)),
+      )
+    )
       faults.push(
-        `${where}. This is ${KINDS[kind]}: say decide ${kind} "…" with the words "${words}" in it, and ask for the owner's yes`,
+        `${where}. This is ${KINDS[kind]}: say decide ${kind} "…"${kind === "rule" ? " (or decide calculation, for a figure, a formula, a limit or a rounding)" : ""} with the words "${words}" in it, and ask for the owner's yes`,
       );
   const loose =
     code.length && !squashed
@@ -718,6 +732,14 @@ export function yeses(comments, decisions, owners) {
       else answers.set(d.id, true);
     }
   }
+  // A no by hand stands above a yes from the conversation.
+  for (const d of decisions)
+    if (d.says && !answers.has(d.id)) {
+      answers.set(d.id, true);
+      notes.push(
+        `${d.id} (${KINDS[d.kind]}: ${d.what}) stands on a yes from the conversation, as Claude wrote it down: "${d.says}". The check cannot know that the owner said it`,
+      );
+    }
   for (const [id, yes] of answers) if (!yes) notes.push(`The owner said no to ${id}`);
   return { waiting: decisions.filter((d) => answers.get(d.id) !== true), notes };
 }
@@ -936,6 +958,7 @@ const KNOWN = {
   task: "piece base no-code",
   pass: "note back piece base",
   decide: "piece",
+  agree: "says piece",
   withdraw: "why piece",
   renumber: "",
   check: "base pr",
@@ -1159,6 +1182,7 @@ const STEPS = {
     kind: plain[0],
     what: tidy(plain[1]) || stop('say what is decided: decide delete "…"'),
   }),
+  agree: ({ plain, o }) => ({ id: plain[0], says: need(o, "says") }),
   withdraw: ({ plain, o }) => ({ id: plain[0], why: need(o, "why") }),
 };
 
@@ -1226,7 +1250,8 @@ async function run(root, argv) {
     if (command === "yes" && after.list && n === 6)
       return `${where(data, after)}\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.`;
     if (command !== "decide") return where(data, after);
-    return `It waits for the owner. On the pull request, written by hand on the GitHub site, a comment with the second line alone:\n${asking(after.decisions.at(-1))}`;
+    const d = after.decisions.at(-1);
+    return `It waits for the owner. ${CHAT.includes(d.kind) ? `Their yes in the conversation is enough: agree ${d.id} --says "<their words>". Or on` : "On"} the pull request, written by hand on the GitHub site, a comment with the second line alone:\n${asking(d)}`;
   }
   if (command === "init") return init(root, options);
   if (command === "new") return open(root, plain, options, at);
@@ -1269,7 +1294,7 @@ async function judge(root, base, head, config, prs, squashed) {
     ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),
     ...(waiting.length
       ? [
-          "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line alone, one for each:",
+          "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line of each. One comment may hold them all:",
           ...waiting.map(asking),
         ]
       : []),
@@ -1288,14 +1313,13 @@ function underway(root, base, head, config) {
   if (quiet(() => git(root, ["merge-base", base, head])) === null)
     return "This branch has nothing in common with the main version: it is not judged.";
   const { wrong, open, notes, decisions } = check(root, base, head, config),
+    asked = decisions.filter((d) => !d.says),
     list = (all) => all.map((f) => `- ${tidy(f)}`);
   process.exitCode = wrong.length ? 1 : 0;
   return [
     ...(wrong.length ? ["Wrong already:", ...list(wrong)] : ["Nothing is wrong so far."]),
     ...(open.length ? ["Still open before the merge:", ...list(open)] : []),
-    ...(decisions.length
-      ? [`Waits for the owner's yes on the pull request: ${decisions.map((d) => d.id).join(", ")}`]
-      : []),
+    ...(asked.length ? [`Waits for the owner's yes: ${asked.map((d) => d.id).join(", ")}`] : []),
     ...notes.map((n) => `Note: ${tidy(n)}.`),
   ].join("\n");
 }
