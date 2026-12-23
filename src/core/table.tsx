@@ -102,7 +102,7 @@ export interface DataTableProps<T> {
   busy?: boolean;
   error?: { title: string; body?: ReactNode; onRetry?: () => void };
   empty?: ReactNode;
-  /** Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed. */
+  /** Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed or gone. Call `clear` when the action is done, and give a table that gets another list another `key`. */
   bulk?: (rows: T[], clear: () => void) => ReactNode;
   /** Opens a row, such as in the side panel. */
   onOpen?: (row: T) => void;
@@ -971,10 +971,10 @@ export function toCsv<T>(rows: T[], columns: Column<T>[]): string {
   const q = (v: Plain) => {
     let s = String(v ?? "");
     // Some programs pass over spaces and signs that cannot be seen, and read the wide signs of an Asian keyboard as the plain ones.
-    const start = s.replace(/^[\s\p{Cc}\p{Cf}]+/u, "");
+    const start = s.replace(/^[\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]+/u, "");
     if (/^[\t\r\n]/.test(s) || /^[=+@＝＋＠]/.test(start) || (/^[-－]/.test(start) && Number.isNaN(Number(start))))
       s = `'${s}`;
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    return /[",;\t\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return `\ufeff${[columns.map((c) => q(c.group ? `${c.group} ${c.header}` : c.header)), ...rows.map((r) => columns.map((c) => q(c.value(r))))].map((l) => l.join(",")).join("\r\n")}`;
 }

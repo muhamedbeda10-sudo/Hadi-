@@ -113,22 +113,32 @@ const code = (line, inside) => {
   }
   return [out, inside];
 };
-/** What tells one finding from another: its line without the spaces, so that it may move or be indented again. */
-const mark = (text) => createHash("sha256").update(text.trim().replace(/\s+/g, " ")).digest("hex").slice(0, 10);
+/** What tells one finding from another: its words, and in a stylesheet the selector over it. Not its number, so that it may move or be indented again. */
+const mark = (text, under = "") =>
+  createHash("sha256").update(`${under.trim()} ${text.trim()}`.replace(/\s+/g, " ")).digest("hex").slice(0, 10);
 /** All that leaves the rules: `{rule, file, line, text, mark, say}`. */
 export function look(root, skip = []) {
   const found = [];
   for (const file of files(root, root, skip)) {
     const lines = readFileSync(join(root, file), "utf8").split("\n");
-    let note = false;
+    let note = false,
+      under = "";
     lines.forEach((line, i) => {
       let bare;
       [bare, note] = code(line, note);
+      if (STYLE.test(file) && bare.includes("{")) under = bare.slice(0, bare.lastIndexOf("{"));
       if (!bare.trim() || /^\s*\/\//.test(bare)) return;
       if (/hadi-ok:\s*\S/.test(line) || /hadi-ok:\s*\S/.test(lines[i - 1] ?? "")) return;
       for (const r of RULES)
         if (r.in(file) && r.find(bare, file))
-          found.push({ rule: r.id, file, line: i + 1, text: line.trim().slice(0, 110), mark: mark(line), say: r.say });
+          found.push({
+            rule: r.id,
+            file,
+            line: i + 1,
+            text: line.trim().slice(0, 110),
+            mark: mark(line, under),
+            say: r.say,
+          });
     });
   }
   const pkg = join(root, "package.json");
@@ -188,17 +198,18 @@ if (
   const found = look(root, kept.skip ?? []),
     now = book(found);
   if (args.includes("--save")) {
-    const accepted = Object.fromEntries(
+    const known = Object.fromEntries(
       Object.entries(now).map(([rule, inFiles]) => [
         rule,
         Object.fromEntries(Object.entries(inFiles).map(([f, own]) => [f, own.map((o) => o.mark).sort()])),
       ]),
     );
-    writeFileSync(file, `${JSON.stringify({ skip: kept.skip ?? [], accepted }, null, 2)}\n`);
+    writeFileSync(file, `${JSON.stringify({ skip: kept.skip ?? [], known }, null, 2)}\n`);
     console.log(`Accepted ${found.length} from before. From now on only new ones are told.`);
     process.exit(0);
   }
-  const accepted = kept.accepted ?? {},
+  // `accepted` holds the numbers of a version before 0.10.2. The marks have a name of their own, so that an older copy tells all of them and passes none by mistake.
+  const accepted = kept.known ?? kept.accepted ?? {},
     tell = (f) => console.log(`  ${f.file}:${f.line}  ${f.text}`);
   if (args.includes("--all")) {
     for (const [rule, inFiles] of Object.entries(now)) {
@@ -231,11 +242,11 @@ if (
       ? `\n${extra} new, ${found.length} in all.`
       : `Nothing new leaves Hadi's rules. ${found.length ? `${found.length} accepted from before.` : ""}`.trim(),
   );
-  if (less)
+  if (less && !extra)
     console.log(`${less} accepted before ${less === 1 ? "is" : "are"} gone: run hadi-check --save to keep it so.`);
-  if (old)
+  if (old && !extra)
     console.log(
-      "What was accepted is kept as numbers, by an older version: a new one in the place of an old one is not seen. Run hadi-check --save once, when nothing new is told.",
+      "What was accepted is kept as numbers, by an older version: a new one in the place of an old one is not seen. Run hadi-check --save once.",
     );
   if (extra && !args.includes("--warn")) process.exitCode = 1;
 }

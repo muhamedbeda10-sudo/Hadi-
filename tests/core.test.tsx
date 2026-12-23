@@ -453,6 +453,9 @@ describe("table", () => {
       "\ufeff=1",
       "\u0000=1",
       "\u200f+1",
+      "\u3164=1",
+      "\u2800=1",
+      "\u034f=1",
       " \t @a",
       "＝1+1",
       "＋1",
@@ -462,6 +465,8 @@ describe("table", () => {
       expect(cell(bad), JSON.stringify(bad)).toMatch(/^'/);
     for (const fine of ["Tank", " Tank", "a=b", "-4", "-4.5", "1-2", "", "قطعة", "\u200fقطعة"])
       expect(cell(fine), JSON.stringify(fine)).toBe(fine);
+    // A program that parts at the semicolon must not find a cell inside this one.
+    expect(H.toCsv([], [{ id: "x", header: "a;=1+1", value: () => "" }])).toContain('"a;=1+1"');
     // The head of a column is a cell too.
     expect(H.toCsv([], [{ id: "x", header: " =1", value: () => "" }])).toContain("' =1");
   });

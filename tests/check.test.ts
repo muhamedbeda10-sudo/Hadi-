@@ -54,7 +54,19 @@ describe("hadi-check, run on an application", () => {
     const r = a.run();
     expect(r.code).toBe(1);
     expect(r.out).toContain("#0000ff");
-    expect(r.out).toContain("1 accepted before is gone");
+    // It does not advise to accept the new one with it.
+    expect(r.out).not.toContain("--save");
+    a.write({ "src/a.css": `${FINE}\n` });
+    expect(a.run()).toMatchObject({ code: 0, out: expect.stringContaining("1 accepted before is gone") });
+  });
+  it("knows a line of a stylesheet by its selector too", () => {
+    const rule = (name: string) => `${name} {\n  outline: none;\n}\n`;
+    const a = app({ "src/a.css": rule(".a") });
+    a.run("--save");
+    a.write({ "src/a.css": `${FINE}\n${rule(".a")}` });
+    expect(a.run().code).toBe(0);
+    a.write({ "src/a.css": rule(".b") });
+    expect(a.run().code).toBe(1);
   });
   it("counts the same line twice as two", () => {
     const a = app({ "src/a.css": `${RED}\n` });
@@ -78,7 +90,7 @@ describe("hadi-check, run on an application", () => {
     a.run("--save");
     expect(a.book()).toEqual({
       skip: ["old"],
-      accepted: { colour: { "src/a.css": [expect.stringMatching(/^\w{10}$/)] } },
+      known: { colour: { "src/a.css": [expect.stringMatching(/^\w{10}$/)] } },
     });
     expect(a.run().out).not.toContain("--save");
   });
