@@ -1,7 +1,8 @@
 // Keeps the skills in step with the guide. A skill repeats some of the guide's rules so that it works alone;
 // those lists are copied from the guide here and never typed twice.
 //   node scripts/rules.mjs           writes the guide's lists into the skills (npm run docs does it)
-//   node scripts/rules.mjs --check   fails when a skill is behind the guide, or when the guide or a skill names something the package does not have
+//   node scripts/rules.mjs --check   fails when a skill is behind the guide, when the guide or a skill names something the package does not have,
+//                                    or when a page of a skill is too long to be read whole
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
@@ -55,7 +56,14 @@ for (const file of ["docs/guide.md", ...skills]) {
     if (!has.has(name)) unknown.push(`${file} names \`${name}\`, which the package does not have`);
 }
 
-const faults = [...behind.map((f) => `${f} is behind the guide: run npm run docs`), ...unknown];
+// 3. A page that is longer is cut when it is opened again, and what was cut is not known to be missing.
+const PAGE = 25_000;
+const long = skills
+  .map((file) => [file, read(file).length])
+  .filter(([, size]) => size > PAGE)
+  .map(([file, size]) => `${file} has ${size} characters, over ${PAGE}: give a part of it a page of its own beside it`);
+
+const faults = [...behind.map((f) => `${f} is behind the guide: run npm run docs`), ...unknown, ...long];
 if (faults.length) {
   console.error(faults.join("\n"));
   process.exit(1);

@@ -1,152 +1,10 @@
-import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
 import { replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
-
-const clean: (() => void)[] = [];
-afterAll(() => {
-  for (const f of clean) f();
-});
-/** An application is brought to its start once; the tests after it take a copy. */
-const started = new Map<string, Promise<string>>();
-afterAll(async () => {
-  for (const kept of started.values()) rmSync(await kept, { recursive: true, force: true });
-});
-const TOOL = join(process.cwd(), "bin/hadi-gate.mjs");
-const PAPERS = {
-  "docs/hadi.md": "# Hadi in Store\n",
-  "docs/product.md":
-    "# Product: Store\n| No. | A person can | For whom | Rules | Done when | State |\n|---|---|---|---|---|---|\n| P001 | Issue a part | Storekeeper | R001 | A fourth open issue is refused | agreed |\n",
-  "docs/system.md":
-    "# System: Store\n| No. | Rule | Worked example | Told | State, date |\n|---|---|---|---|---|\n| R001 | Three open issues at most | 3 pass, 4 refused | Return one first | agreed, 2026-01-02 |\n| R002 | Waste is 5 percent | 100 gives 105 | | assumed |\n",
-  "docs/design.md": "# Design sheet: Store\n",
-  "docs/tests.md": "# Tests\n1. Issue: seen.\n",
-};
-const TASK = (more = "") =>
-  `# T001 · Issue\nState: done. After: none. Feature: P001. Rules: R001${more}. Batch: 1.\n\n## What\nIssue\n\n## Built\nThe page.\n\n## Review\nNothing left.\n`;
-
-/** An application with its main version on a "GitHub" of its own, and the gates in it. */
-function app({ init = ["--owner", "the-owner"], plan = true } = {}) {
-  const home = mkdtempSync(join(tmpdir(), "hadi gate "));
-  clean.push(() => rmSync(home, { recursive: true, force: true }));
-  const root = join(home, "app"),
-    hub = join(home, "hub.git");
-  const env: Record<string, string> = {
-    PATH: process.env.PATH!,
-    HOME: home,
-    GIT_CONFIG_NOSYSTEM: "1",
-    GIT_AUTHOR_NAME: "a",
-    GIT_AUTHOR_EMAIL: "a@example.com",
-    GIT_COMMITTER_NAME: "a",
-    GIT_COMMITTER_EMAIL: "a@example.com",
-    GITHUB_REPOSITORY: "team/store",
-  };
-  const git = (...args: string[]) =>
-    execFileSync("git", args, { cwd: root, encoding: "utf8", env, stdio: "pipe" }).trim();
-  mkdirSync(root);
-  execFileSync("git", ["init", "-q", "--bare", "-b", "main", hub], { env });
-  git("init", "-q", "-b", "main");
-  git("remote", "add", "origin", hub);
-  const write = (files: Record<string, string>) => {
-    for (const [f, text] of Object.entries(files)) {
-      mkdirSync(dirname(join(root, f)), { recursive: true });
-      writeFileSync(join(root, f), text);
-    }
-  };
-  const save = (files: Record<string, string> = {}) => {
-    write(files);
-    git("add", "-A");
-    git("commit", "-qm", "change", "--allow-empty");
-    return git("rev-parse", "HEAD");
-  };
-  const run = (args: string[], more: Record<string, string> = {}) =>
-    new Promise<{ code: number | null; out: string }>((done) => {
-      const p = spawn(process.execPath, [TOOL, ...args], { cwd: root, env: { ...env, ...more } });
-      let out = "";
-      p.stdout.on("data", (d) => (out += d));
-      p.stderr.on("data", (d) => (out += d));
-      p.on("close", (code) => done({ code, out }));
-    });
-  /** Runs steps that must all go well. */
-  const line = async (...steps: string[][]) => {
-    let out = "";
-    for (const s of steps) {
-      const r = await run(s);
-      if (r.code) throw new Error(`${s.join(" ")}: ${r.out}`);
-      out = r.out;
-    }
-    return out;
-  };
-  const publish = () => git("push", "-q", "origin", "HEAD:main");
-  const branch = (name: string) => git("checkout", "-q", "-b", name);
-  const start = async () => {
-    const kind = JSON.stringify([init, plan]);
-    const kept = started.get(kind);
-    if (!kept) return started.set(kind, first()).get(kind);
-    cpSync(await kept, home, { recursive: true });
-    git("remote", "set-url", "origin", hub);
-  };
-  const first = async () => {
-    save({ "src/a.ts": "export const a = 1;\n" });
-    publish();
-    git("fetch", "-q");
-    await line(["init", ...init]);
-    if (plan) {
-      write(PAPERS);
-      await line(["new", "The plan", "--way", "new"]);
-      for (const n of ["1", "2", "3", "4", "5"])
-        await line(["start", n], ["ask", n], ["yes", n, "--by", "owner", "--says", "yes"]);
-    }
-    save();
-    publish();
-    const kept = mkdtempSync(join(tmpdir(), "hadi gate kept "));
-    cpSync(home, kept, { recursive: true });
-    return kept;
-  };
-  /** The check refuses, and says each of these. */
-  const refused = async (...says: string[]) => {
-    const { code, out } = await run(["check"]);
-    for (const say of says) expect(out).toContain(say);
-    expect(code).toBe(1);
-  };
-  const passes = async () => expect(await run(["check"])).toMatchObject({ code: 0 });
-  /** Another branch reaches the main version, and this one knows of it. */
-  const land = (name: string) => {
-    git("push", "-q", "origin", `${name}:main`);
-    git("fetch", "-q");
-  };
-  return { root, git, write, save, run, line, publish, branch, start, refused, passes, land };
-}
-type App = ReturnType<typeof app>;
-/** A comment the owner wrote by hand. */
-const comment = (body: string, more = {}) => ({
-  body,
-  user: { login: "the-owner" },
-  performed_via_github_app: null,
-  created_at: "2026-01-01T00:00:00Z",
-  updated_at: "2026-01-01T00:00:00Z",
-  ...more,
-});
-const BUILD = [
-  ["start", "6"],
-  ["yes", "6", "--by", "owner", "--says", "agreed"],
-  ["pass", "6", "--note", "built"],
-  ["start", "7"],
-  ["pass", "7", "--note", "ran"],
-  ["start", "8"],
-];
-const REVIEWED = ["pass", "8", "--note", "nothing left"];
-/** A batch taken to the end of its review. */
-const batch = async (a: App, code: Record<string, string>) => {
-  await a.line(["new", "First batch", "--way", "new", "--from", "L001"], ...BUILD);
-  a.save(code);
-  await a.line(REVIEWED);
-  return a.save();
-};
+import { PAPERS, REVIEWED, app, batch, clean, comment, closing, planned, task } from "./gate-app";
 
 describe.concurrent("hadi-gate, before a merge", () => {
   it("lets through a batch whose gates are closed, and papers without code", async () => {
@@ -169,6 +27,7 @@ describe.concurrent("hadi-gate, before a merge", () => {
     await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
     a.save();
     await a.refused("the plan of station 6 has no yes");
+    a.save(task("T001", { state: "planned" }));
     await a.line(["yes", "6", "--by", "owner", "--says", "agreed"]);
     a.save();
     await a.refused("station 8 (the review) is open");
@@ -177,17 +36,13 @@ describe.concurrent("hadi-gate, before a merge", () => {
     const a = app({ plan: false });
     await a.start();
     a.branch("b");
-    a.write(PAPERS);
+    a.save(PAPERS);
     await a.line(
       ["new", "The plan", "--way", "existing"],
       ["start", "1"],
       ["yes", "1", "--by", "owner", "--says", "x"],
     );
-    await a.line(["new", "Batch", "--way", "existing", "--from", "L001"]);
-    for (const s of BUILD) await a.line([...s, "--piece", "L002"]);
-    a.save({ "src/a.ts": "export const a = 2;\n" });
-    await a.line([...REVIEWED, "--piece", "L002"]);
-    a.save();
+    await batch(a, { "src/a.ts": "export const a = 2;\n" });
     await a.refused("station 3 (the ground) is open");
     for (const n of ["2", "3", "4", "5"]) await a.line(["skip", n, "--why", "not asked for", "--piece", "L001"]);
     a.save();
@@ -248,15 +103,14 @@ describe.concurrent("hadi-gate, before a merge", () => {
     const a = app();
     await a.start();
     a.branch("t1");
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
-    await a.line(["yes", "6", "--by", "owner", "--says", "agreed"]);
-    a.save({ "src/a.ts": "export const a = 2;\n", "docs/tasks/T001-issue.md": TASK(", R002") });
+    await planned(a, task("T001", { state: "planned" }));
+    a.save({ "src/a.ts": "export const a = 2;\n", ...task("T001", { rules: "R001, R002" }) });
     await a.line(["task", "T001"]);
     a.save();
     await a.refused("R002, which is only assumed");
-    a.save({ "docs/tasks/T001-issue.md": TASK().replace("Nothing left.", "") });
+    a.save(task("T001", { review: "" }));
     await a.refused('"Review" is empty');
-    a.save({ "docs/tasks/T001-issue.md": TASK() });
+    a.save(task("T001"));
     await a.passes();
     a.save({ "src/c.ts": "export const c = 1;\n" });
     await a.refused("changed after its review");
@@ -278,11 +132,7 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.save({ "src/a.ts": "export const a = 3;\n" });
     await a.refused();
     a.git("reset", "-q", "--hard", "origin/main");
-    await a.line(["new", "Next batch", "--way", "new", "--from", "L001"]);
-    for (const s of BUILD) await a.line([...s, "--piece", "L003"]);
-    a.save({ "src/b.ts": "export const b = 1;\n" });
-    await a.line([...REVIEWED, "--piece", "L003"]);
-    a.save();
+    await batch(a, { "src/b.ts": "export const b = 1;\n" }, "T002", "L003");
     await a.refused("L002 has tasks in use");
   }, 60_000);
   it("takes the standing rule only where the application says there is one", async () => {
@@ -290,11 +140,13 @@ describe.concurrent("hadi-gate, before a merge", () => {
     await a.start();
     a.branch("b");
     await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    a.save(task("T001", { state: "planned" }));
     const yes = ["yes", "6", "--by", "rule", "--says", "went on"];
     expect((await a.run(yes)).code).toBe(2);
     const b = app({ init: ["--owner", "the-owner", "--go-on"] });
     await b.start();
     b.branch("b");
+    b.save(task("T001", { state: "planned" }));
     await b.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"], yes);
     b.save();
     expect((await b.run(["check"])).out).not.toContain("standing rule");
@@ -311,9 +163,8 @@ describe.concurrent("work that did not go in a straight line", () => {
     const a = app();
     await a.start();
     a.branch("b");
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
-    await a.line(["yes", "6", "--by", "owner", "--says", "agreed"]);
-    a.save({ "src/a.ts": "export const a = 2;\n", "docs/tasks/T001-issue.md": TASK() });
+    await planned(a, task("T001", { state: "planned" }));
+    a.save({ "src/a.ts": "export const a = 2;\n", ...task("T001") });
     await a.line(["task", "T001"]);
     a.save({ "src/a.ts": "export const a = 3;\n" });
     await a.refused("say task T001 once more");
@@ -525,12 +376,11 @@ async function asked() {
   const a = app();
   await a.start();
   a.branch("b");
-  await a.line(["new", "Batch", "--way", "new", "--from", "L001"]);
+  await planned(a, task("T001", { state: "planned" }));
   const told = await a.line(["decide", "delete", "drop column parts.old_code, copied on the 3rd"]);
-  await a.line(...BUILD);
-  a.save({ "db/001.sql": "alter table parts drop column old_code;\n" });
-  await a.line(REVIEWED);
-  const head = a.save();
+  a.save({ "db/001.sql": "alter table parts drop column old_code;\n", ...task("T001") });
+  await a.line(["task", "T001"]);
+  const head = await closing(a);
   a.git("push", "-q", "origin", "HEAD:refs/pull/7/head");
   a.git("checkout", "-q", "main");
   const pr = {
@@ -643,9 +493,9 @@ describe.concurrent("on GitHub", () => {
     await a.start();
     const flow = () => readFileSync(join(a.root, ".github/workflows/hadi-gate.yml"), "utf8");
     expect(flow()).toContain("pull_request_target:");
-    expect(flow()).toContain('branches: ["main"]');
+    expect(flow()).toContain('branches: ["**"]');
     expect(flow()).toContain('ref: "${{ github.event.repository.default_branch }}"');
-    expect(flow()).not.toContain("head");
+    expect(flow()).not.toMatch(/\bhead\b/);
     expect(flow()).toContain("cancel-in-progress");
     await a.line(["init", "--public"]);
     expect(flow()).toContain("  pull_request: ");

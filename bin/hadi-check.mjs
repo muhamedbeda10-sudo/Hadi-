@@ -4,6 +4,7 @@
 //   npx --no -- hadi-check --warn     the same, without failing
 //   npx --no -- hadi-check --all      lists the accepted ones too
 //   npx --no -- hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
+//   … --skip apps/other               leaves out a folder, such as another application in the same repository; with --save for good
 // A line that has to be so carries its reason: hadi-ok: the colours of the customer's logo
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -178,7 +179,17 @@ if (
   /hadi-check(\.mjs)?$/.test(process.argv[1] ?? "")
 ) {
   const args = process.argv.slice(2),
-    root = args.find((a) => !a.startsWith("--")) ?? process.cwd(),
+    skipped = [];
+  for (let i = args.length - 1; i >= 0; i--) {
+    if (args[i] !== "--skip" && !args[i].startsWith("--skip=")) continue;
+    const [folder] = args[i] === "--skip" ? args.splice(i, 2).slice(1) : [args.splice(i, 1)[0].slice(7)];
+    if (!folder || folder.startsWith("--")) {
+      console.error("--skip names a folder, such as --skip apps/other");
+      process.exit(2);
+    }
+    skipped.push(folder.replaceAll("\\", "/").replace(/^\.\/|\/+$/g, ""));
+  }
+  const root = args.find((a) => !a.startsWith("--")) ?? process.cwd(),
     file = join(root, ".hadi-check.json");
   let kept = {};
   try {
@@ -187,12 +198,13 @@ if (
     console.error(".hadi-check.json cannot be read: put it right or run hadi-check --save");
     process.exit(2);
   }
-  const found = look(root, kept.skip ?? []),
+  const skip = [...new Set([...(kept.skip ?? []), ...skipped])],
+    found = look(root, skip),
     now = book(found);
   if (args.includes("--save")) {
     const known = book(found, (f) => f.mark);
     for (const inFiles of Object.values(known)) for (const marks of Object.values(inFiles)) marks.sort();
-    writeFileSync(file, `${JSON.stringify({ skip: kept.skip ?? [], known }, null, 2)}\n`);
+    writeFileSync(file, `${JSON.stringify({ skip, known }, null, 2)}\n`);
     console.log(`Accepted ${found.length} from before. From now on only new ones are told.`);
     process.exit(0);
   }

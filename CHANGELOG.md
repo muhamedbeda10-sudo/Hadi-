@@ -2,6 +2,21 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.12.0 (2026-12-23)
+
+What an independent review got past the gates of 0.11.0. The rules are the ones Hadi had; now they are kept. No component changed.
+
+- **A batch without its list of tasks does not pass.** The yes to the plan of a batch (`yes 6`) is given to saved tasks. It is refused while there is none, while one has no "Done when" or names no feature, waits for a task that is nowhere, or while an agreed feature is in no task and was not put off (`--later P004`).
+- **Each task is told by itself.** Two tasks with one and the same change are refused, a task before the one it waits for too, and the build does not end while a task of the batch was never told.
+- **What was told afterwards is named:** code committed while no station was open for it, stations with less than a minute of work, tasks told within a minute of each other. It is not refused, since a record cannot be put right honestly later; the measure leaves those times out.
+- **The check speaks on every push,** not only before the merge. Red is what more work does not close, such as code while no piece is open for building; the rest is listed.
+- **A stop before the first file of code** in Claude Code, for who wants it: `init --stop`. Tested by itself, not inside Claude Code yet.
+- When every gate is closed the check says what it cannot know: whether what is written is true, and whether who reviewed is someone else than who built.
+- **No page of a skill is longer than 25,000 characters,** checked with the other rules. `hadi/SKILL.md` had 37,000 and was cut when it was opened again. Its parts are pages beside it now (`short`, `existing`, `questions`, `gates`, `skills`), with the same rules.
+- `hadi-check --skip <folder>` leaves out another application in the same repository. The file `.hadi-check.json` could do that before; nothing said so.
+
+**How to move over:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, which goes the short way with a `decide permission` that names `hadi-gate`. A yes to a plan that is on the main version already stays as it is; one that is still on a branch is said once more, after the tasks are committed.
+
 ## 0.11.0 (2026-12-23)
 
 The gates of the line are kept by a program, and the line is measured. No component changed.

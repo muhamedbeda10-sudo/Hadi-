@@ -111,7 +111,7 @@ npx --no -- hadi-check            # fails for each one that was not accepted
 
 `--no` keeps npx from fetching a package of that name from outside when Hadi is not installed. From a copy of this repository it runs on any folder: `node bin/hadi-check.mjs ../my-app --warn`.
 
-It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by the words of its line, in a stylesheet with the selector it stands under, wherever it moves to in the file. So a new one in the place of an old one is told too, unless it reads exactly the same, such as a second bare `<table>`; and an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told, and move every copy of the check together, since an older one does not know the new file and tells everything as new. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
+It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. Another application in the same repository is left out with `--skip apps/other`; said together with `--save` it stays left out (`skip` in `.hadi-check.json`). A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by the words of its line, in a stylesheet with the selector it stands under, wherever it moves to in the file. So a new one in the place of an old one is told too, unless it reads exactly the same, such as a second bare `<table>`; and an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told, and move every copy of the check together, since an older one does not know the new file and tells everything as new. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
 
 ## The gates, checked
 
@@ -129,6 +129,7 @@ node .github/hadi-gate.mjs report                          # from then on, its o
 | `--owner a,b` | The GitHub names whose yes counts |
 | `--go-on` | The owner has a standing rule to go on without waiting, so a gate may be passed "by rule" |
 | `--merge-releases` | Each merge goes straight to the people who use it: the merge is the release |
+| `--stop` | Claude Code asks the check before it writes a file of code, and does not write it while no piece is open for building. It adds one entry to `.claude/settings.json` beside what stands there |
 | `--public` | For a public repository, see below. `no` after an option takes it back |
 
 **What it refuses:**
@@ -137,16 +138,25 @@ node .github/hadi-gate.mjs report                          # from then on, its o
 |---|---|
 | Code without a piece | Every change to the code belongs to a piece in `docs/line/`. Papers alone (`docs/`, `.md`) pass without one |
 | An open gate | Stations 1 to 5 of the piece or of the plan it comes from, as that plan stands on the main version now; the yes to the plan of the build, the tests, the review. A task of a batch may be merged by itself; the next batch waits until the one before was tested and reviewed as a whole |
+| A batch without its list | The yes to the plan of a batch (`yes 6`) is a yes to saved tasks in `docs/tasks/`. It is refused while there is none, while one has no "Done when" or names no feature, while one waits for a task that is nowhere, or while an agreed feature is in no task and was not put off with `--later P004` |
+| Tasks that were not told, or told together | Every task of the batch is told by itself with `task`, after those it waits for. Two with one and the same change are refused, and the build does not end while one was not told |
 | Code that changed after its review | The review carries a mark of the change. A newer main version leaves the mark as it is, unless it changed the lines right beside. Then review again: `start 8 --why "…"` and `pass 8`, or `task` once more |
-| A short record | `docs/hadi.md`; features with "done when"; rules with numbers; the design sheet; the test sheet; a task that is not done, has no "Built" or "Review", or stands on a rule that is only assumed |
+| A short record | `docs/hadi.md`; features with "done when"; rules with numbers; the design sheet; the test sheet; a task that is not done, has no "Done when", "Built" or "Review", or stands on a rule that is only assumed |
 | A log written over | What is in `docs/line/` is only added to |
 | One of the five without the owner's yes | Those written with `decide`, and those it sees itself: in a `.sql` file what `drop` (an index, a constraint, a view, a trigger or a function apart), `truncate` and `delete from` take away, and policies, roles, owners and grants; an agreed rule (`R001`) in `docs/system.md` that reads differently, was replaced or is gone; a change to the check, or a workflow that could write its result. A file that says how to go back, `down.sql` or `….down.sql`, is not looked at |
 
 **The owner's yes** is a comment on the pull request that holds one line, such as `موافق L002-D1-3fa9c2` or `approve L002-D1-3fa9c2`. `رفض` or `refuse` with the same number takes it back. The letters at the end come from the words of the decision, so other words need a new yes. What the check found itself must be named in the decision, in the words it prints (`drop table parts`): a yes covers what it names and nothing beside it. `withdraw` takes back a decision that was refused or badly worded. The comment counts when it is from a name in the settings, was written by hand, and was not edited afterwards. What Claude does on GitHub stands under the owner's name, but GitHub notes beside it the application it came through, and the check goes by that note. Where the note is missing from the answer, the comment does not count.
 
+**What it says without refusing,** since a record cannot be put right honestly afterwards: code that was committed while no station was open for it (by the time git holds for the commit); stations that show less than a minute of work, and tasks told within a minute of each other; a task that brought no code; a task that is not in the list that got the yes. The measure leaves out the times of such stations.
+
+**On every push,** to any branch, the check looks at the way so far. It is red for what more work does not close: code while no piece is open for building, a log that was written over or cannot be read, a gate passed by a standing rule that is not there. What is only still open is listed. A branch that carries code without a piece, one of a robot that renews packages for example, is red too. Each push uses about a minute of GitHub Actions; private repositories have a monthly amount of them free.
+
+**Before the first file of code.** With `init --stop` Claude Code asks `hadi-gate hook` before it writes or edits a file. Papers, files git ignores and files outside the application pass. It works in a folder that Claude Code was told to trust, sees what is written with the editing tools and not what a command in the shell writes, and is a reminder, not a lock. It was tested by itself and not inside Claude Code yet: try it once in the application, by asking for a file of code with no piece open.
+
 **What it cannot see:**
 
 - whether what is written is true, or whether a yes "by owner" at stations 1 to 6 was really given: the words are there for the owner to read;
+- whether who reviewed a task is someone else than who built it, and whether a commit carries its true time;
 - a tool signed in to GitHub as the owner, such as `gh` on the owner's own computer: to GitHub that is the owner's hand;
 - data deleted or permissions changed in code that is not `.sql`, and a cost;
 - a workflow added on a branch that writes a green `hadi-gate` itself: GitHub shows both as GitHub Actions. The `merge` command judges once more by itself and is not deceived; a rule of the repository is.

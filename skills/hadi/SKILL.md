@@ -21,8 +21,15 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 
 | File | Holds | Read it |
 |---|---|---|
+| `short.md` | The short way | Before a small change |
+| `existing.md` | The way into an application that exists | Before the first step in one |
 | `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
+| `questions.md` | What to ask, how, and when it ends | Before the first question of stations 1 to 4 and 6 |
+| `gates.md` | The standing rule to go on, the five that wait for a yes, `hadi-gate` | Before the first gate, and before the first merge |
+| `skills.md` | Which skill serves which station | At the start of a station |
 | `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
+
+Each is a page of its own, so that it is read whole at the moment it is needed: open it then, and do not go by what is remembered of it.
 
 They stand in the folder of this skill, in the repository `muhamedbeda10-sudo/Hadi-` on GitHub, which is the only copy of Hadi. When it cannot be reached they are in `node_modules/hadi-ui/skills/hadi/` of an application that has the package from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read: when it cannot be reached, say so and ask for it.
 
@@ -58,11 +65,11 @@ The stations are the order. This is how to think inside each one.
 ## Rules at every station
 
 - **Understand, then propose.** At each station bring your own proposals for this application, the best one first, each with its reason and what it saves. "What do you want?" alone is not a question to ask. Where nothing should change, say so and why.
-- **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first, so that no question is about something they tell. Then ask about every detail that is left, small ones too: see "The questions" below.
+- **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first, so that no question is about something they tell. Then ask about every detail that is left, small ones too: see `questions.md`.
 - **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too. It points to the files that hold the rest: `docs/product.md` (what is built, for whom, and when it counts as right), `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work and where it stands). A thing is written in one of them only, and work that changes it changes the file.
 - **What you assumed is marked "assumed".** A rule, a calculation, a permission or a cost that is only assumed is never built on.
 - **Ask before building, not during it.** Once the questions of the plan are closed, go on without stopping. A small choice met on the way that no answer covers, and that can be undone, is yours: make it, mark it "assumed", and say so at the end.
-- **A standing rule to go on without waiting** turns the gates into decisions that are shown, five things excepted: see "When the owner's rule is to go on" below.
+- **A standing rule to go on without waiting** turns the gates into decisions that are shown, five things excepted: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule: see `gates.md`.
 - **Never in silence:** a change to a calculation or a rule, to permissions, to data that exists, to the addresses people use, or the loss of a function. Never at all without a clear yes: deleting data, a step with no way back, a new cost.
 - **Say only what was seen.** What was not run is written as not run.
 
@@ -71,9 +78,9 @@ The stations are the order. This is how to think inside each one.
 | The request | The way |
 |---|---|
 | A new application or a new module | **New:** all stations, 1 to 10. To build an old one again, take the way of repair first: what it does today must be known |
-| "طبق هادي", or work on an application that exists | **Existing:** the check below, then the stations for the parts chosen |
+| "طبق هادي", or work on an application that exists | **Existing:** the check in `existing.md`, then the stations for the parts chosen |
 | An application with faults, wrong records, or code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | **Repair:** `repair.md`, then stations 6 to 9 for each repair |
-| A column, a button, a wording, a fault: one clear thing | **Short:** the last part of this skill |
+| A column, a button, a wording, a fault: one clear thing | **Short:** `short.md` |
 
 When a short change turns out to touch a calculation, a permission, data that exists or the flow of a page, it leaves the short way: say so and take it through stations 3 and 4. When the check of an existing application finds records at risk, or figures that are wrong, say so and propose the repair before anything else: a new look on wrong figures only makes them believed.
 
@@ -96,103 +103,17 @@ Every way ends in the same place: the record, the tests, the review and the vers
 
 Stations 6 to 9 go round once for each batch. At a gate in bold the questions of the station are closed first; then show one page of findings and ask for the yes. Do what does not depend on an answer while you wait.
 
-### When the owner's rule is to go on
+### The gates, and the program that keeps them
 
-Some owners' general instructions say to carry on without waiting for them ("كمّل من غير ما تستنى"). Then a gate does not hold the line. It becomes a decision that is shown, and the work goes on:
-
-1. Show the same page of findings, with what you decided, why, and what another answer would change. Where the person would choose among ways (the shape, the style, how the work is divided), show them all and go on with the one you recommend.
-2. Write it in the record as "decided under the standing rule" with its date, so that it is told apart from what the person agreed.
-3. Go on at once, in a way that can be taken back. An answer that comes later is worked in, and what it changes is said.
-
-**Five things wait for a clear yes whatever the rule says,** a yes for each one, and silence is not a yes:
-
-| Waits | For example |
-|---|---|
-| Deleting data | Rows, a table, files, a copy, the project at the host |
-| A step with no way back | History that is rewritten, a message sent to people, a change to the real database that cannot be undone |
-| Permissions | Who may see or do what, a key, a repository or a page opened to others |
-| A new cost | A paid plan, a service, a larger size |
-| A change to a calculation or a rule | A formula, a limit, a rounding, what is refused |
-
-While one of them waits, everything that does not depend on it goes on. What only the person knows is still asked: a rule or a figure that was only assumed is never built on.
-
-### The gates are kept by a program
-
-What is only written can be forgotten on a busy day. `hadi-gate` stands in the application and refuses a merge while the record is short or a gate is open. Put it in with the first batch, or as the first step of work on an application that exists: `node <the Hadi folder>/bin/hadi-gate.mjs init --owner <the GitHub name whose yes counts>`, with `--go-on` where the owner has the standing rule, and `--merge-releases` where a merge goes straight to people. All of it: "The gates, checked" in `docs/integration.md` of the package.
-
-From then on every piece of work is opened on the line, and each step is told to the program **when it happens**, never afterwards from memory: it takes the time itself.
-
-| When | Say (`node .github/hadi-gate.mjs …`) |
-|---|---|
-| A piece begins: a plan, a batch, a repair, a short change | `new "<name>" --way new`, `existing`, `repair` or `short`. A batch says the plan it comes from: `--from L001`. A fault says what brought it: `--fault L002`, or `none` |
-| A station begins | `start 3` |
-| Its findings were shown, and the person is waited for | `ask 3` |
-| The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided |
-| A part was not chosen | `skip 4 --why "<their choice>"` |
-| Stations 6 to 10 end | `pass 7 --note "<what was seen>"`; the release names the version to go back to: `pass 9 --back v1.4 --note "…"` |
-| Something sends the work back | `start 3 --why "<what was missed>"`. A way back is no shame: hidden, it teaches nothing |
-| One of the five that wait | `decide delete "<what, how many, which copy>"`, or `noway`, `permission`, `cost`, `rule`. Refused, or badly worded: `withdraw L002-D1 --why "…"`, then a new one |
-
-- **The five need the owner's own hand on GitHub.** The program prints one line for each. Give the person the link of the pull request and that line to copy, and say in plain words what it allows. What the program finds by itself has to be named in the decision in its own words, `drop table parts`, beside the plain ones: a yes covers what it names and nothing more. A yes in the conversation is a yes, and lets you go on preparing; the merge opens with the comment. **Never write that comment yourself, in any way,** not even when the person asks: the program refuses what comes through Claude's connection to GitHub, but it cannot tell a tool that is signed in as the person on their own computer.
-- **It sees what is written, not whether it is true.** It finds data deleted and permissions changed in `.sql` files, an agreed rule that reads differently, and a change to itself. The rest of the five is for you to say. A step taken outside a merge, such as deleting a project at the host, waits for the same comment first: `check --pr <number>`.
-- Before a merge: `check`. To merge: `merge <number>`, and no other way, unless the repository's own rules hold the main version.
-- Never write in `docs/line/` by hand, and never close a gate to make the check green.
+`gates.md`: what a gate becomes where the owner's standing rule is to go on without waiting, the five things that wait for a clear yes all the same, and `hadi-gate`, which refuses a merge while the record is short or a gate is open. Where the application has it, each step is told to it when it happens, never afterwards from memory. Never write in `docs/line/` by hand, and never write the owner's comment on GitHub yourself, not even when asked.
 
 ### The questions
 
-Stations 1 to 4, and the plan at the start of station 6, ask about every detail that someone who uses, pays for or keeps the system would notice. Details are where a system goes wrong, and the person knows things about them that no file holds.
-
-**What to ask about.** Take each thing, each action and each figure, and go down the list:
-
-| | For example |
-|---|---|
-| Who | Who does it, who may not, and the odd case: may the storekeeper issue to himself? |
-| How much | The least, the most, the unit, how it is rounded, who may change the limit |
-| When | From when to when, what is late, what a day is when a shift passes midnight |
-| Not as usual | Nothing, zero, missing, part of it, a return, twice, more than was asked |
-| Refused | What stops it, what the person is told, who may allow it anyway |
-| Afterwards | Can it be changed or taken back, by whom, until when, what is kept |
-| Who hears | Who is told, how, and what they do then |
-| The words | The name the floor uses, and the one that is not to be used |
-| Where it ends | What this does not do, and what stays on paper |
-| Seen before | Something like it exists: the same here, or different, and why |
-| From outside | What the law, the auditor or the customer asks for: what is kept, how long, who may demand it |
-| Where it lives | Where it is used, in which hours it must work, how many at once, what happens to the work when it is down |
-
-**How to ask.**
-
-- In rounds of five to ten, the ones that change most first. The answers of a round open the next one. A choice between ways is given as two to four ways.
-- Each question is one plain sentence with a case from this work, the answer you recommend, why, and what would change with another answer. A technical one is asked by what it changes for the person: speed, cost, safety, upkeep.
-- "Yes to all" is an answer. Say back what it settled, the rules, permissions and costs first.
-- "I do not know" is one too: say how to find out, or go on with your recommendation marked "assumed". "Later" leaves it open, and only what needs it waits.
-- Write each answer at once where it belongs. What is written is never asked again, unless something changed; then say what.
-- Bring at least one question the person did not think of.
-
-**When it ends.** No question is open, or each open one says what waits for it. Then say in a few lines what was understood, and get the yes. Names inside the code and other things nobody would notice are not asked about.
+Stations 1 to 4, and the plan at the start of station 6, ask about every detail that someone who uses, pays for or keeps the system would notice. What to ask about, how to ask, and when it ends: `questions.md`.
 
 ### Which skill, where and how
 
-Use a skill for the part of it named here. This process's gates and its record stand in place of a skill's own, so the person is asked once and nothing is kept in two places.
-
-| Station | Skill | For what | Without it |
-|---|---|---|---|
-| 1 to 3, a factory's work | `manufacturing-systems-architect` | Its first stages, and the one module of the domain (planning, stock, quality, maintenance, nesting) | Walk one real order from start to end: who, what they write, where it waits, how it goes wrong |
-| 1 and 2, when the idea is loose | `grill-me` | Rounds of questions, each with its recommended answer | The same by hand: all open decisions at once, the biggest first |
-| 3, in code that exists | `grill-with-docs` | One word for one thing, and a note for a decision that is hard to undo. The words go to `docs/design.md` and the decisions to `docs/system.md`, not to files of its own | The words table of `docs/design.md` |
-| 4, new pages | `plan-app` | From the work to the story of each page | "From the work to the screens" in the guide |
-| 4, pages that exist | `arrange-screens` | What comes first, the space, the ten questions | "Arrange a page" and "What comes first" in the guide |
-| 3 and 6, whenever something is stored, counted or linked to another system | `plan-system` | In station 3 the rules with their numbers, the technology and the first drawing of the data (ERD). In station 6, before the first task, the folders, the parts, the final drawing and the protections | Ask of each record of quantity, money or approval: what if it is sent twice, two people take the last one, the answer never comes, or nobody can say why it changed? Build what stops each |
-| 6 to 9 | `build-line` | Cuts a batch into tasks and takes each one from plan to merge, by itself | One problem at a time, each with "done when" written first |
-| 5 and 6 | `hadi-look` | The library, the frame, the shapes | `docs/guide.md` and `docs/components.md` in the package |
-| 6, long lists or a slow page | `react-performance` | Measure, then repair in its order | Measure before and after; draw only the rows in view |
-| 6, an assistant in the application | `claude-api` | Models, tools and limits as they are today | The maker's own current documents, never memory |
-| 7, screens drawn by hand | `a11y-enforcer` | Names, keys and contrast of what is not from the library | The keyboard alone through each task, and the contrast of your own colours |
-| 8, first | `simplify` | Takes out what repeats or is not needed | Read the change once for that only |
-| 8, then | `code-review` | Faults in the change. Medium for a batch, high where it touches calculations, stock or money | Read the change against the list in station 8 |
-| 8, when it touches sign-in, permissions, files or outside addresses | `security-review` | Holes in the change | The same list: what the server must check, and what of a person or a key could leak |
-| 8, once before a system's first release | `finecomb` | The whole system, not one change | `code-review` part by part |
-
-For ideas of a style in station 4 only: `frontend-design` or `theme-factory`. What is chosen becomes a `look` of the library, never rules of its own. Not used, on purpose: general design and test templates that say less than the stations here, and a second place to keep the spec. A skill that is missing never stops the line: do its part by the last column and say so in the report.
+Stations 3 to 8 each have skills for a part of them, and `skills.md` says which, for what, and what to do without it.
 
 ### 1. The idea
 
@@ -285,39 +206,7 @@ Read the change as someone who did not write it. In order: can it lose or overwr
 
 ## 3. An application that exists
 
-<!-- guide: Applying Hadi to an application that exists -->
-1. **Check first, change nothing.** Run `npx --no -- hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
-2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
-3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
-4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.
-5. **Show before and after:** each page with real data, its story, what stands first, and the presses of the three tasks. Build after a yes.
-6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
-7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own batch.
-8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
-9. **Build in batches,** each with a version to go back to, so the work of the floor does not stop.
-10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
-11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
-<!-- /guide -->
-
-Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
-
-The parts to choose from, the first one always "all of it", and what is asked in each:
-
-| Part | What the person decides there |
-|---|---|
-| The flow and the story of each page | How the work on each is divided; what is shown and what is left out; which pages stay, join or go; their order; what stands first on each |
-| Calculations and rules | A yes or no for each change, on old and new results |
-| The shape: where the pages stand, what is always in sight | Which of two or three shapes; the entries and their order; what the search finds; which notifications are worth a stop |
-| Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
-| Reports and exports | What each is held to; who gets it and when |
-| The style | Which of two or three; what each colour means here; the density |
-| The assistant | What it may see, what it may propose, and what it never does |
-| The phone and the floor | Which tasks are done standing up |
-| After the release | Who reads the remarks; `hadi-check` in the application's checks; `hadi-gate`, and whose yes counts |
-
-### When it comes in for repair
-
-The twelve steps, which stations each kind of repair passes, and how records and figures are examined: `repair.md`.
+The eleven steps, the parts to choose from and what is asked in each: `existing.md`. When it comes in for repair: `repair.md`.
 
 ## 4. The record
 
@@ -325,11 +214,7 @@ The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, th
 
 ## 5. The short way
 
-1. Say in one line what you understood, and read `docs/hadi.md` for anything decided about it. If details of it are open (who, how much, refused, afterwards), ask them together, with your answers, before starting.
-2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history. A fault goes by the part "A fault" of `build-line`: find the cause before touching anything.
-3. If you see something better beside it, propose it in one line. Do not build it.
-4. Run the checks of what was touched, then read the change once by the list of station 8. Where the application has `hadi-gate` the change is a piece of the way `short`, stations 6 to 8, and `--fault` when it repairs something.
-5. Release by the person's standing rule, and add a line to the record if something was decided.
+A small change that is clear: `short.md`.
 
 ## Report
 

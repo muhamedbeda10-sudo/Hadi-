@@ -96,6 +96,16 @@ describe("hadi-check, run on an application", () => {
     });
     expect(a.run().out).not.toContain("--save");
   });
+  it("leaves out another application beside this one, once or for good", () => {
+    const a = app({ "src/a.css": `${FINE}\n`, "apps/other/src/b.css": `${RED}\n` });
+    expect(a.run().code).toBe(1);
+    expect(a.run("--skip", "./apps/other/").code).toBe(0);
+    expect(a.run("--skip=apps/oth").code).toBe(1);
+    expect(a.run("--skip").code).toBe(2);
+    a.run("--save", "--skip", "apps/other");
+    expect(a.book()).toEqual({ skip: ["apps/other"], known: {} });
+    expect(a.run().code).toBe(0);
+  });
   it("stops at a book it cannot read, and changes nothing without --save", () => {
     const a = app({ "src/a.css": `${FINE}\n`, ".hadi-check.json": "{" });
     expect(a.run().code).toBe(2);
