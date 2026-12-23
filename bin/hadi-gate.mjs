@@ -547,8 +547,8 @@ export function yeses(comments, decisions, owners) {
 // ---------------------------------------------------------------- GitHub
 
 async function api(root, method, path, body) {
-  const key = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (!key) {
+  // Outside GitHub Actions `gh` asks: it knows how one is signed in there, and the way out through a proxy.
+  if (!process.env.GITHUB_ACTIONS) {
     const args = ["api", "-X", method, path.slice(1), ...(body ? ["--input", "-"] : [])];
     try {
       return JSON.parse(
@@ -566,7 +566,11 @@ async function api(root, method, path, body) {
   }
   const r = await fetch(`${process.env.GITHUB_API_URL || "https://api.github.com"}${path}`, {
     method,
-    headers: { authorization: `Bearer ${key}`, accept: "application/vnd.github+json", "user-agent": "hadi-gate" },
+    headers: {
+      authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      accept: "application/vnd.github+json",
+      "user-agent": "hadi-gate",
+    },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });

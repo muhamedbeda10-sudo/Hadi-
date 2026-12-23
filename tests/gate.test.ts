@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -541,7 +541,7 @@ async function asked() {
   };
   const state = { comments: [] as object[], pr, statuses: [] as any[], runs: [] as object[], merged: [] as object[] };
   const url = await hub(state);
-  const key = { GITHUB_TOKEN: "t", GITHUB_API_URL: url };
+  const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: url };
   const ci = (name: string, event: object) => {
     const f = join(a.root, "../event.json");
     writeFileSync(f, JSON.stringify(event));
@@ -579,6 +579,17 @@ describe.concurrent("on GitHub", () => {
     state.runs = [{ name: "tests", status: "completed", conclusion: "success" }];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
+  }, 60_000);
+  it("asks through gh outside GitHub Actions, also where a token is set", async () => {
+    const a = app();
+    a.write({
+      "../bin/gh":
+        '#!/bin/sh\necho "$@" > "$(dirname "$0")/asked"\necho \'{"state":"closed","head":{"sha":"1111111111111111111111111111111111111111"}}\'\n',
+    });
+    chmodSync(join(a.root, "../bin/gh"), 0o755);
+    const r = await a.run(["merge", "7"], { PATH: `${join(a.root, "../bin")}:${process.env.PATH}`, GITHUB_TOKEN: "t" });
+    expect(r.out).toContain("#7 is closed");
+    expect(readFileSync(join(a.root, "../bin/asked"), "utf8")).toBe("api -X GET repos/team/store/pulls/7\n");
   }, 60_000);
   it("judges only what goes into the main version, and judges once more before it merges", async () => {
     const { a, state, key, ci, yes } = await asked();

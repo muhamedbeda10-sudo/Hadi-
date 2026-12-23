@@ -115,7 +115,7 @@ It looks for colours of your own, left and right, windows of the browser, a miss
 
 ## The gates, checked
 
-`hadi-gate` keeps the gates of the line ("From the idea to the running system" in the guide) in the application's repository on GitHub. It needs Node and git, nothing else, so it serves an application that does not use the library too.
+`hadi-gate` keeps the gates of the line ("The whole way" in the guide) in the application's repository on GitHub. It needs Node and git, and `gh` signed in to look at comments and to merge, nothing else, so it serves an application that does not use the library too.
 
 ```sh
 node <hadi>/bin/hadi-gate.mjs init --owner <GitHub name>   # once, in the application
