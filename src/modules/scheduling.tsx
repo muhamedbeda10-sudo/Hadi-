@@ -1,6 +1,8 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from "react";
 import { Status } from "../core/show";
+import { useZoom, ZoomControl } from "../core/zoom";
 import { addDays, daysBetween, isoDay } from "../foundation/format";
+import { useMedia } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { useWords } from "./shared";
 
@@ -39,7 +41,10 @@ export interface GanttProps {
   onOpen?: (task: Task) => void;
   /** Days without work, 0 Sunday to 6 Saturday. */
   weekend?: number[];
+  /** The width of a day at 100%. */
   dayWidth?: number;
+  /** Remembers the zoom in this browser under this name. */
+  name?: string;
   /** At the end of a resource's name, such as its load. */
   aside?: (r: Resource) => ReactNode;
 }
@@ -81,11 +86,18 @@ export function Gantt({
   onMove,
   onOpen,
   weekend = [5],
-  dayWidth = 34,
+  dayWidth: fullDay = 34,
+  name,
   aside,
 }: GanttProps) {
   const w = useWords(W),
     { format, dir, t: words } = useHadi();
+  const small = useMedia("(max-width: 640px)"),
+    names = small ? 120 : 180,
+    zoom = useZoom({ name: name && `plan.${name}`, min: 0.25, max: 4, axis: "x", fixed: names, grow: true }),
+    dayWidth = Math.max(4, fullDay * zoom.zoom),
+    // Under this width a day has no room for its number: every second, or the first of each week.
+    every = dayWidth >= 20 ? 1 : dayWidth >= 12 ? 2 : 7;
   const body = useRef<HTMLDivElement>(null),
     [ghost, setGhost] = useState<Move | null>(null),
     [said, say] = useState("");
@@ -173,8 +185,8 @@ export function Gantt({
           {w.help}
         </p>
       )}
-      <div className="hd-scroll" tabIndex={0} role="region" aria-label={label}>
-        <div className="hd-gantt-in" style={{ inlineSize: 180 + days * dayWidth }} ref={body}>
+      <div className="hd-scroll" ref={zoom.box} tabIndex={0} role="region" aria-label={label}>
+        <div className="hd-gantt-in" style={{ inlineSize: names + days * dayWidth }} ref={body}>
           <div className="hd-gantt-head">
             <div className="hd-gantt-name" />
             <div>
@@ -186,9 +198,9 @@ export function Gantt({
                 ))}
               </div>
               <div className="hd-gantt-days">
-                {all.map((d) => (
+                {all.map((d, i) => (
                   <span key={d} style={{ inlineSize: dayWidth }} data-today={d === today || undefined}>
-                    {format.number(Number(d.slice(8)))}
+                    {i % every === 0 && format.number(Number(d.slice(8)))}
                   </span>
                 ))}
               </div>
@@ -276,6 +288,9 @@ export function Gantt({
             );
           })}
         </div>
+      </div>
+      <div className="hd-gantt-foot">
+        <ZoomControl zoom={zoom} label={label} />
       </div>
     </div>
   );

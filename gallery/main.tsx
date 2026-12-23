@@ -10,6 +10,7 @@ import "./gallery.css";
 import * as H from "../src";
 import { corePages, type Leaf } from "./core-pages";
 import { Demo, demos } from "./demos";
+import { kitPages } from "./kit-pages";
 import { modulePages } from "./module-pages";
 
 const query = new URLSearchParams(location.search);
@@ -40,7 +41,7 @@ function App() {
     [density, setDensity] = useState<H.Density | "">(pick("density", ["", "comfortable", "compact", "board"], "")),
     [color, setColor] = useState(/^[0-9a-f]{6}$/i.test(query.get("brand") ?? "") ? `#${query.get("brand")}` : "");
   const l = useMemo(() => (en: string, ar: string) => (lang === "ar" ? ar : en), [lang]);
-  const leaves = useMemo(() => [...corePages(l), ...modulePages(l)], [l]),
+  const leaves = useMemo(() => [...corePages(l), ...kitPages(l), ...modulePages(l)], [l]),
     shows = demos(l),
     demo = kind === "demo" ? shows.find((d) => d.id === id) : undefined;
   const now = demo ? undefined : (leaves.find((x) => x.id === kind) ?? (kind === "templates" ? undefined : leaves[0]));
@@ -101,6 +102,7 @@ function App() {
           </>
         ) : (
           <H.AppShell
+            menu="wide"
             title={now?.title ?? l("Templates and demos", "القوالب والعروض")}
             brand={
               <span className="hd-brand">
@@ -174,8 +176,8 @@ function T({
           <H.PageHead
             title={l("Templates and demos", "القوالب والعروض")}
             sub={l(
-              "Three small applications built only from this system. Together they use all nine templates.",
-              "ثلاثة تطبيقات صغيرة مبنية بالكامل من هذا النظام، وتستخدم القوالب التسعة كلها.",
+              "Three small applications built only from this system. The page that brings a file in stands under Steps, saving and long work.",
+              "ثلاثة تطبيقات صغيرة مبنية بالكامل من هذا النظام، وصفحة إدخال ملف موجودة في الخطوات والحفظ.",
             )}
           />
           {shows.map((d) => (

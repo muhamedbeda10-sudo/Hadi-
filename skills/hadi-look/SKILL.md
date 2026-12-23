@@ -1,13 +1,15 @@
 ---
 name: "hadi-look"
-description: "Apply Hadi (هادي), the shared design system and hadi-ui library, to an app or design. Use for طبق هادي, نفس الشكل, الشكل المودرن, or any new screen, restyle or UI in an app that uses it."
+description: "Draw a screen with the hadi-ui library: the look of Hadi, one station of the hadi skill. Use for نفس الشكل, الشكل المودرن, restyle, a new screen in an app that has Hadi. For طبق هادي use hadi first."
 ---
 
 # Hadi look
 
 All of the owner's applications share one look, Hadi. Its code is the package `hadi-ui`, and its reference in Claude is the design system "Hadi Universal". The point of sharing it is that one change reaches every application, so take things from the library and do not redraw them by hand.
 
-This skill changes how an application looks. For a new application, module or page, use the `plan-app` skill first: it decides what the pages are and what each says. If the request is also about order, flow, clutter or a screen that is hard to read, use the `arrange-screens` skill too. If the request is the look alone, keep the screens' order and say in a line what you would move.
+This is the station of the look. **"طبق هادي" and "apply Hadi" mean the whole way, not only this:** read the `hadi` skill first (in the same place as this one, or `skills/hadi/SKILL.md` in the package). It checks the application, asks which parts to apply, and settles the flow and the story of each page before anything is drawn. New pages are planned with `plan-app`, and pages that exist are put in order with `arrange-screens`.
+
+When the person asked for the look alone, do the look, and still say what you would move on each page and why, and ask whether to go on with it. New colours over a confused page help nobody.
 
 ## Get the library
 
@@ -39,6 +41,14 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 **The head of a page** (version 0.6.0 or newer): the page's name is not written where the menu already shows it, so `PageHead` draws its title only with `named`, for a record. The controls above the work stand in one `PageBar`: views, then what narrows the rows, then the actions. Read "The head of a page" in the guide.
 
+**The frame** (version 0.7.0 or newer): `AppShell` with the pages at the side, narrow at first, and one thin bar on top: `start` (the day, or `DataAge` with Import), `onSearch`, `report`, `notifications`, `assistant`. An application with its pages on top moves them to the side. The account goes to `foot`.
+
+**Larger and smaller** (0.7.0): `DataTable` and `Gantt` have it; give each a `name` so the size is kept. A table of the application's own stands in `Zoomable` or takes `useZoom`.
+
+**An assistant** (0.7.0): `AssistantButton`, `Assistant`, `Proposal`, `Suggested`, `Insight`, `MadeByAi`. Read "The assistant" in the guide first: nothing changes without a press.
+
+**A remark from the floor** (0.7.0): `ReportProblem` gives the words, the page and a picture of the screen; the application keeps them, with who sent it, behind its own permissions.
+
 **A drawing, a mockup or a page without React:** use the "Hadi Universal" design system, or the classes in the package's stylesheet.
 
 ## Settings
@@ -52,7 +62,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 ## What must not change
 
-The look never touches calculations, the database, permissions, addresses or the API. Every filter, sort, saved column, export, print, shortcut and long press still works. These are factory tools in daily use, and a lost feature costs more than an old look.
+The look never touches calculations, the database, permissions, addresses or the API. If a calculation or a rule looks wrong, do not repair it here and do not keep quiet: propose it by itself, as station 3 of the `hadi` skill says. Every filter, sort, saved column, export, print, shortcut and long press still works. These are factory tools in daily use, and a lost feature costs more than an old look.
 
 ## Before handing over
 
@@ -63,6 +73,6 @@ Measured problems from past work, so check for them:
 - A print from the dark theme. Paper is always light.
 - Menus and dialogs, open, in both themes.
 
-Run the application with realistic data and look at every page, not one: laptop and phone, light and dark, the top and the foot. Work the filters, sorting, a save, an export and a print. Run the project's own checks and build.
+Run the application with realistic data and look at every page, not one: laptop and phone, light and dark, the top and the foot. Work the filters, sorting, a save, an export and a print. Run the project's own checks and build, and `npx hadi-check` for what leaves Hadi's rules.
 
 Report in short Egyptian Arabic: what changed, what was tested, what was not tested, and the version to go back to. If the library lacked something, say what, so it is added there and not patched in one application.

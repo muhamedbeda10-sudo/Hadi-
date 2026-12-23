@@ -9,7 +9,7 @@ Screens come last. A factory application is easy to use when its pages follow th
 
 Each step writes one part of a single file, the design sheet, kept in the application as `docs/design.md`. Later work reads the sheet first, and changes it when the logic changes.
 
-The three skills work in this order: `plan-app` decides what the pages are and what each says, `arrange-screens` reviews and repairs pages that exist, `hadi-look` draws them. For anything new start here. For an old application with no sheet, write the sheet from what the application does today, then go on.
+This is the station of the flow in the `hadi` skill, which holds the whole way from the idea to the release: for a new application start there, and come here with the scope and the ground settled. `plan-app` decides what the pages are and what each says, `arrange-screens` reviews and repairs pages that exist, `hadi-look` draws them. For anything new start here. For an old application with no sheet, write the sheet from what the application does today, then go on.
 
 ## The order
 
@@ -25,7 +25,7 @@ Read the application's code, its database, its real files and papers. Ask the pe
 
 ### 2. The decisions
 
-For each kind of person: when they open the application (the start of a shift, after the papers arrive, before the report goes out) and what they decide then. A decision is a sentence that starts with a verb: "choose which order to push first", "send the report or hold it". Three to seven for each person.
+For each kind of person: when they open the application (the start of a shift, after the papers arrive, before the report goes out) and what they decide then. A decision is a sentence that starts with a verb: "choose which order to push first", "send the report or hold it". Three to seven for each person. Ask what the application cannot tell: what they look for first, and the three tasks they do most often.
 
 Something nobody decides anything about is not a page. It may be a line in a report.
 
@@ -81,6 +81,8 @@ Five lines for each page, in this order, before anything is drawn:
 3. **The work:** the rows, and what they are grouped by (where they are held, or who acts next).
 4. **Why:** what opens beside a row, and which figures explain themselves.
 5. **What to do:** the page's one main action, and each row's answer in that row.
+
+Say which one thing on the page costs most to miss: it stands first and nothing competes with it. Bring the stories to the person with your own proposals, at least two they did not ask for, and why each fits the logic of this application.
 
 A line with nothing to say is left out. Read the five lines aloud: they should sound like what a supervisor says at the start of a shift.
 

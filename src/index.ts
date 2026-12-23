@@ -11,13 +11,32 @@ export {
   type Tone,
   useHadi,
 } from "./foundation/provider";
+export { takePicture } from "./foundation/picture";
 export type { Strings } from "./foundation/strings";
 export { DENSITY, LOOK, TONES } from "./foundation/tokens.mjs";
+export {
+  Answer,
+  Assistant,
+  AssistantButton,
+  type AssistantProps,
+  Insight,
+  MadeByAi,
+  Proposal,
+  type ProposedChange,
+  RichText,
+  type Source,
+  Suggested,
+  type Talk,
+  type Turn,
+  type WorkStep,
+} from "./core/assistant";
 export * from "./core/button";
 export * from "./core/chart";
 export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps } from "./core/choose";
 export * from "./core/date";
+export * from "./core/entry";
 export * from "./core/field";
+export * from "./core/flow";
 export {
   allowed,
   AppShell,
@@ -39,6 +58,7 @@ export {
   Tabs,
 } from "./core/nav";
 export * from "./core/overlay";
+export * from "./core/report";
 export * from "./core/show";
 export {
   type Column,
@@ -50,3 +70,6 @@ export {
   toCsv,
 } from "./core/table";
 export * from "./core/toast";
+export * from "./core/trend";
+export * from "./core/work";
+export { useZoom, Zoomable, ZoomControl } from "./core/zoom";

@@ -300,7 +300,7 @@ What fell below its minimum, with the quantity the application suggests.
 Work on a time line, a row per machine, line or order. Overlaps get a second lane and delay is drawn. Work on a time line.
 
 - **Interaction:** Drag a task, or arrows: a day, or a row. The application decides and sends new tasks back.
-- **States:** Overlaps get a second lane; delay is drawn; `locked` does not move.
+- **States:** The days grow and shrink with Ctrl and the wheel; the names stay. Overlaps get a second lane; delay is drawn; `locked` does not move.
 - **Small screens:** Scrolls; the names stay.
 - **Accessibility:** Every move is read out.
 
@@ -315,7 +315,8 @@ Work on a time line, a row per machine, line or order. Overlaps get a second lan
 | `onMove` | `(move: Move) => void` |  | Allows moving a task by mouse, finger or arrow keys. The application decides and sends new tasks back. |
 | `onOpen` | `(task: Task) => void` |  |  |
 | `weekend` | `number[]` |  | Days without work, 0 Sunday to 6 Saturday. |
-| `dayWidth` | `number` |  |  |
+| `dayWidth` | `number` |  | The width of a day at 100%. |
+| `name` | `string` |  | Remembers the zoom in this browser under this name. |
 | `aside` | `(r: Resource) => ReactNode` |  | At the end of a resource's name, such as its load. |
 
 ### ProductionTimeline
@@ -343,7 +344,8 @@ Machines and their work, with the load beside each name. Tasks can be moved betw
 | `onMove` | `(move: Move) => void` |  | Allows moving a task by mouse, finger or arrow keys. The application decides and sends new tasks back. |
 | `onOpen` | `(task: Task) => void` |  |  |
 | `weekend` | `number[]` |  | Days without work, 0 Sunday to 6 Saturday. |
-| `dayWidth` | `number` |  |  |
+| `dayWidth` | `number` |  | The width of a day at 100%. |
+| `name` | `string` |  | Remembers the zoom in this browser under this name. |
 | `aside` | `(r: Resource) => ReactNode` |  | At the end of a resource's name, such as its load. |
 
 ### Capacity

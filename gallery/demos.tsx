@@ -19,6 +19,7 @@ import * as Q from "../src/modules/quality";
 import * as S from "../src/modules/scheduling";
 import * as T from "../src/templates";
 import * as D from "./data";
+import { Door, TryAssistant } from "./kit-pages";
 import type { L } from "./data";
 import { defects, loads, measures, resources, startTasks } from "./module-pages";
 
@@ -38,6 +39,7 @@ export const demos = (l: L): DemoInfo[] => [
     note: l("Tables that fill the window", "جداول تملأ الشاشة"),
     density: "compact",
     pages: [
+      { id: "signin", template: "SignInPage", title: l("The way in", "الدخول") },
       { id: "today", template: "OperationalDashboard", title: l("A day in the plant", "يوم العمل في المصنع") },
       { id: "materials", template: "DataPage", title: l("200 materials in one table", "200 مادة في جدول واحد") },
       { id: "schedule", template: "PlanningWorkspace", title: l("A plan to move by hand", "خطة تتحرك بالسحب") },
@@ -88,7 +90,17 @@ function Planning({ l, page }: { l: L; page: string }) {
       materials: l("Materials", "المواد"),
       schedule: l("Schedule", "الجدول الزمني"),
     },
-    [palette, setPalette] = useState(false);
+    [palette, setPalette] = useState(false),
+    [asking, setAsking] = useState(false);
+  if (page === "signin")
+    return (
+      <Door
+        l={l}
+        onIn={() => {
+          location.hash = to("today");
+        }}
+      />
+    );
   return (
     <H.AppShell
       title={names[page as "today"] ?? names.today}
@@ -96,7 +108,14 @@ function Planning({ l, page }: { l: L; page: string }) {
       mark={<Mark icon={<Factory />} />}
       onSearch={() => setPalette(true)}
       notifications={<Notes l={l} />}
-      foot={<H.DataAge date="2026-12-21" today={D.TODAY} />}
+      searchWords={l("Order, part or page", "أمر أو قطعة أو صفحة")}
+      start={<H.DataAge date="2026-12-21" today={D.TODAY} />}
+      report={<H.ReportProblem title={names[page as "today"] ?? names.today} onSend={async () => {}} />}
+      assistant={<H.AssistantButton open={asking} onOpen={setAsking} />}
+      panel={
+        asking && <TryAssistant l={l} about={names[page as "today"] ?? names.today} onClose={() => setAsking(false)} />
+      }
+      foot={<H.Person small name={l("Mona Adel", "منى عادل")} />}
       items={[
         { href: to("today"), label: names.today, icon: <House />, current: page === "today" },
         { href: to("materials"), label: names.materials, icon: <Boxes />, count: 6, current: page === "materials" },
@@ -324,10 +343,10 @@ function Quality({ l, page }: { l: L; page: string }) {
     };
   return (
     <H.AppShell
-      nav="top"
       bottomBar
       title={names[page as "overview"] ?? names.overview}
       brand={<Mark icon={<ClipboardCheck />} name={l("Check", "فحص")} />}
+      mark={<Mark icon={<ClipboardCheck />} />}
       notifications={<Notes l={l} />}
       items={[
         { href: to("overview"), label: names.overview, icon: <ChartColumn />, current: page === "overview" },

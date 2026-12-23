@@ -9,13 +9,7 @@ const say = (name, ok, more = "") => {
   if (ok) passed++;
   else failed.push(`${name} ${more}`);
 };
-for (const [lang, theme, width] of [
-  ["en", "light", 1366],
-  ["ar", "dark", 390],
-  ["ar", "light", 1366],
-  ["en", "dark", 1366],
-  ["ar", "light", 390],
-]) {
+const person = async ([lang, theme, width]) => {
   const L = (en, ar) => (lang === "ar" ? ar : en),
     who = `[${lang} ${theme} ${width}]`,
     phone = width < 600;
@@ -36,7 +30,7 @@ for (const [lang, theme, width] of [
     await page.evaluate(() => document.fonts.ready);
   };
   const clean = async (name) => {
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(260);
     const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
       (b) => !b.startsWith('axe region: <div class="hd-portal"'),
     );
@@ -252,13 +246,179 @@ for (const [lang, theme, width] of [
       await go("demo/business/summary");
       await page.locator(".hd-hit").nth(2).hover();
       await clean("chart value");
-      await button(L("Make the menu narrow", "تضييق القائمة")).click();
-      await clean("narrow menu");
+      await button(L("Make the menu wide", "توسيع القائمة")).click();
+      await clean("wide menu");
     }
+  });
+  await step(async () => {
+    await go("table");
+    const wide = () => page.evaluate(() => document.querySelector(".hd-table tbody tr").getBoundingClientRect().height),
+      was = await wide();
+    const zoom = page
+      .getByRole("group", { name: new RegExp(`${L("Zoom", "التكبير")}.*${L("Orders", "الأوامر")}`) })
+      .first();
+    if ((await zoom.count()) > 0) {
+      await zoom.scrollIntoViewIfNeeded();
+      await zoom.getByRole("button", { name: L("Larger", "تكبير"), exact: true }).click();
+      await page.waitForTimeout(80);
+      say(`${who} a table is made larger`, (await wide()) > was * 1.05, `${was} ${await wide()}`);
+      await clean("larger table");
+      await zoom.locator(".hd-zoom-now").click();
+      await page.waitForTimeout(80);
+      say(`${who} and back to its size`, Math.abs((await wide()) - was) < 3, `${was} ${await wide()}`);
+      if (!phone) {
+        await page.locator(".hd-table tbody tr").nth(3).hover();
+        await page.keyboard.down("Control");
+        await page.mouse.wheel(0, -240);
+        await page.keyboard.up("Control");
+        await page.waitForTimeout(80);
+        say(`${who} Ctrl and the wheel make it larger`, (await wide()) > was * 1.05, `${was} ${await wide()}`);
+        await page.reload();
+        await page.waitForTimeout(200);
+        say(`${who} the size is remembered`, (await wide()) > was * 1.05, `${was} ${await wide()}`);
+      }
+    } else say(`${who} the table has its zoom`, false);
+  });
+  await step(async () => {
+    await go("demo/planning/today");
+    const ask = page.getByRole("button", { name: L("Assistant", "المساعد"), exact: true });
+    await ask.click();
+    await clean("assistant");
+    await button(L("Which orders could also move?", "ما الأوامر الأخرى التي يمكن نقلها؟")).click();
+    const box = page.getByRole("textbox", { name: L("Write a question", "اكتب سؤالك") });
+    say(
+      `${who} a suggestion is put in the box, not sent`,
+      (await box.inputValue()) !== "" && (await page.locator(".hd-question").count()) === 1,
+    );
+    if (phone) await button(L("Send", "إرسال")).click();
+    else await box.press("Enter");
+    await page.waitForFunction(() => document.querySelectorAll(".hd-answer").length === 2);
+    await page.waitForFunction(() => !document.querySelector(".hd-answer[aria-busy]"), null, { timeout: 8000 });
+    say(`${who} the answer arrives`, (await page.locator(".hd-answer").nth(1).textContent()).length > 60);
+    await button(L("Move the order", "نقل الأمر")).click();
+    await page.waitForTimeout(700);
+    say(
+      `${who} a proposal is done only when pressed`,
+      (await page.locator('.hd-proposal[data-state="done"]').count()) === 1,
+    );
+    await clean("answered");
+    await box.press("Escape");
+    say(`${who} Escape closes the assistant`, (await page.locator(".hd-assistant").count()) === 0);
+  });
+  await step(async () => {
+    await go("demo/planning/today");
+    if (phone) await page.getByRole("button", { name: L("Menu", "القائمة") }).click();
+    await page.getByRole("button", { name: L("Something is wrong here", "توجد مشكلة هنا") }).click();
+    const shot = page.locator(".hd-report-picture");
+    await shot.waitFor({ timeout: 10000 });
+    await clean("problem");
+    say(
+      `${who} the picture shows the screen`,
+      await page.evaluate(async () => {
+        const img = document.querySelector(".hd-report-picture img");
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = 60;
+        c.height = 60;
+        const x = c.getContext("2d");
+        x.drawImage(img, 0, 0, 60, 60);
+        const d = x.getImageData(0, 0, 60, 60).data,
+          seen = new Set();
+        for (let i = 0; i < d.length; i += 4) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+        return seen.size > 6;
+      }),
+    );
+    await shot.click({ position: { x: 60, y: 40 } });
+    await page.getByLabel(L("What is wrong?", "ما المشكلة؟")).fill("x");
+    await button(L("Send", "إرسال")).click();
+    await page.getByText(L("Sent. Thank you.", "تم الإرسال، شكرًا لك.")).waitFor();
+  });
+  await step(async () => {
+    await go("entry");
+    const cell = page.getByRole("button", { name: new RegExp(`${L("Quantity", "الكمية")}, WO-1042`) });
+    await cell.click();
+    await page.keyboard.type("900");
+    await page.keyboard.press("Enter");
+    await page.getByText(L("Only 500 are free", "المتاح 500 فقط")).waitFor();
+    await clean("a cell that was not kept");
+    await page.keyboard.press("Escape");
+    await cell.click();
+    await page.keyboard.type("75");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+    say(
+      `${who} a cell is corrected in its place`,
+      (await cell.textContent())?.includes("75"),
+      await cell.textContent(),
+    );
+    const scan = page.getByLabel(L("Read the label of the piece", "اقرأ ملصق القطعة"));
+    await scan.fill("A-100");
+    await scan.press("Enter");
+    await scan.fill("A-100");
+    await scan.press("Enter");
+    say(
+      `${who} a piece read twice is told`,
+      await page.getByText(L("Already received", "تم استلامها من قبل")).first().isVisible(),
+    );
+    say(`${who} the box is empty for the next piece`, (await scan.inputValue()) === "");
+  });
+  await step(async () => {
+    await go("records");
+    await page.getByRole("button", { name: new RegExp(L("Move to: Repair the crane", "انقل إلى: إصلاح ضوء")) }).click();
+    await page.getByRole("menuitem", { name: L("Move to Done", "انقل إلى تم") }).click();
+    say(
+      `${who} a card moves by its menu`,
+      (await page
+        .getByRole("region", { name: L("Done", "تم"), exact: true })
+        .locator("li[draggable]")
+        .count()) === 2,
+    );
+    await button(L("part drawing.svg", "رسم القطعة.svg")).click();
+    await clean("viewer");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /^\+2/ }).click();
+    await clean("a full day");
+  });
+  await step(async () => {
+    await go("flow");
+    for (const [name, words] of [
+      ["conflict", L("Two people, one record", "شخصان وسجل واحد")],
+      ["keys", L("Keyboard shortcuts", "اختصارات لوحة المفاتيح")],
+      ["news", L("What is new", "ما الجديد")],
+    ]) {
+      await button(words).click();
+      await clean(name);
+      await page.keyboard.press("Escape");
+    }
+    await button(L("Next", "التالي")).click();
+    say(
+      `${who} a step says why it cannot go on`,
+      await page.getByText(L("Choose a file first", "اختر ملفًا أولًا")).isVisible(),
+    );
+    await page
+      .locator('.hd-wizard input[type="file"]')
+      .setInputFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from("a") });
+    await button(L("Next", "التالي")).click();
+    await clean("import columns");
+    await button(L("Next", "التالي")).click();
+    await clean("import check");
   });
   say(`${who} no script errors`, errors.length === 0, errors.join(" | ").slice(0, 300));
   await context.close();
-}
+};
+const people = [
+  ["en", "light", 1366],
+  ["ar", "dark", 390],
+  ["ar", "light", 1366],
+  ["en", "dark", 1366],
+  ["ar", "light", 390],
+];
+/** Three of them work side by side. */
+await Promise.all(
+  [1, 2, 3].map(async () => {
+    for (let next = people.shift(); next; next = people.shift()) await person(next);
+  }),
+);
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
 if (failed.length) {

@@ -1,6 +1,6 @@
 # Hadi, for Claude
 
-This repository is the source of the design system Hadi: the library `hadi-ui`, its guide, and three skills. The owner opens it in two ways.
+This repository is the source of the design system Hadi: the library `hadi-ui`, its guide, and four skills. The owner opens it in two ways.
 
 ## "Use Hadi in my application"
 
@@ -8,12 +8,13 @@ Read the skill that fits and follow it. They are ordinary files, so they work wh
 
 | The request | Read |
 |---|---|
-| A new application, module, feature or page: تطبيق جديد, صمم التطبيق, خطط الشاشات, ميزة جديدة. Also an application that has no `docs/design.md` | `skills/plan-app/SKILL.md` |
-| The look: طبق هادي, same look, modern look, a new screen | `skills/hadi-look/SKILL.md` |
+| "طبق هادي", a new application from its idea, or work on one that exists: the whole way, with its stations and gates | `skills/hadi/SKILL.md`, first |
+| The station of the flow, for a new application, module, feature or page: تطبيق جديد, صمم التطبيق, خطط الشاشات, ميزة جديدة. Also an application that has no `docs/design.md` | `skills/plan-app/SKILL.md` |
+| The look alone: same look, modern look, a new screen | `skills/hadi-look/SKILL.md` |
 | The order: رتب الشاشات, الفلو, زحمة, hard to read, empty space, a slow form, a review | `skills/arrange-screens/SKILL.md` |
 | Reports, figures against a target | "Actual against plan" in `docs/guide.md`, then both skills where they touch the page |
 
-The order is always the same: the plan (what the pages are and what each says), then the order on each page, then the look. Asked for more than one, do them in that order and build them together. The ready file is `packed/hadi-ui-<version>.tgz`: copy the newest into the application's `vendor/` folder and install it from there. The application's own rules (its CLAUDE.md, its review and release steps) stand above these.
+"طبق هادي" is never the look alone: check the application first, ask which parts to apply unless the request names them, propose in each, and settle the flow and the stories before the look. The ready file is `packed/hadi-ui-<version>.tgz`: copy the newest into the application's `vendor/` folder and install it from there. The application's own rules (its CLAUDE.md, its review and release steps) stand above these.
 
 ## "Change Hadi"
 

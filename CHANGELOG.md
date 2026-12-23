@@ -2,6 +2,34 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.7.0 (2026-12-23)
+
+Hadi becomes the whole way of building a system, and has what applications will need before they ask for it.
+
+**Changed, and how to move over**
+
+- The pages stand at the side in every application. The menu starts narrow, a sign with its word under it; `menu="wide"` starts it wide. The person's own choice is kept. An application with `nav="top"` still works; take the prop away to follow the rule. Give a long name a `short` word.
+- The search and the notifications moved from the menu to one thin bar on top. Nothing to do for who passes `onSearch` and `notifications`. `foot` is for the account; the age of the data goes to the new `start`. A sticky thing of your own under the bar starts at `var(--hd-bar-size)`.
+- `DataTable` and `Gantt` can be made larger and smaller. A foot stands under every table for the buttons; `zoom={false}` takes them away. The size is kept under `name`; `Gantt` has a `name` now.
+
+**The way of working**
+
+- A new skill, `hadi`, comes first: ten stations from the seed of an idea to code review, release and remarks, each with a gate and the skill that serves it, a short way for small changes, and one record in the application, `docs/hadi.md`.
+- "Apply Hadi" now means: check the application, ask about the working day, ask which parts, propose in each, show before and after, count the presses, lose no function, build in batches, and end with the list of rules applied and not. Changes to a calculation are proposed by themselves.
+- The guide has "The whole way", "Applying Hadi to an application that exists", "The assistant", "Larger and smaller", 30 more rows in "Which shape for what", and what is left out on purpose.
+- `npx hadi-check` finds what leaves the rules in an application's code, and fails only for what is new.
+
+**New components.** They are experimental: no application uses them yet, and their props may still change.
+
+- The assistant: `AssistantButton`, `Assistant`, `Answer`, `Proposal`, `Suggested`, `Insight`, `MadeByAi`, `RichText`.
+- Entry: `Switch`, `ScanInput`, `NumberPad`, `Signature`, `EditCell`, `Conditions`, `Permissions`.
+- Steps and long work: `Wizard`, `ColumnMatch`, `Conflict`, `SaveState`, `Banner`, `StopPage`, `Job`, `Fold`, `Shortcuts`, `WhatsNew`.
+- People and records: `Person`, `Board`, `TreeTable`, `MonthView`, `Comments`, `Papers`, `Viewer`, `SignOff`, `Elapsed`, `FloorMap`, `PrintSheet`.
+- Small charts: `Spark`, `Heat`, `Bridge`.
+- `ReportProblem`: a remark from the page it is about, with a picture of the screen made in the browser. `takePicture` alone too.
+- `Zoomable`, `ZoomControl`, `useZoom`.
+- Templates: `SignInPage`, `ImportPage`.
+
 ## 0.6.0 (2026-12-23)
 
 The head of a page: no name where the menu already shows it, and one bar in one order.

@@ -940,6 +940,7 @@ export function corePages(l: L): Leaf[] {
                   many: l("orders", "أمرًا"),
                   other: l("orders", "أمر"),
                 }}
+                name="gallery-5000"
                 rows={rows(l, 5000)}
                 rowKey={(r) => r.id}
                 columns={orderColumns(l)}

@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// Looks through an application for what leaves Hadi's rules: colours of its own, left and right, browser windows, a second kit.
+//   npx hadi-check            fails when there is more of it than was accepted, and says where
+//   npx hadi-check --warn     the same, without failing
+//   npx hadi-check --all      lists the accepted ones too
+//   npx hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
+// A line that has to be so carries its reason: hadi-ok: the colours of the customer's logo
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const STYLE = /\.(css|scss|less)$/,
+  CODE = /\.(tsx|jsx|vue|svelte|html)$/,
+  ANY = /\.(css|scss|less|tsx|jsx|ts|js|mjs|vue|svelte|html)$/;
+const HEX = String.raw`#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])`;
+export const RULES = [
+  {
+    id: "colour",
+    say: "a colour of its own: use a --hd-* token, so that the dark theme and a change in Hadi reach it",
+    in: (f) => STYLE.test(f) || CODE.test(f),
+    find: (line, file) =>
+      STYLE.test(file)
+        ? !/--hd-brand/.test(line) && new RegExp(`:[^;{]*(?:${HEX}|\\b(?:rgba?|hsla?|oklch)\\()`).test(line)
+        : new RegExp(
+            `["'\`][^"'\`]*(?:\\[|: ?)${HEX}|(?:color|fill|stroke|background|Color)\\w*[=:]\\s*\\{?["'\`](?:${HEX}|(?:rgba?|hsla?|oklch)\\()`,
+          ).test(line),
+  },
+  {
+    id: "side",
+    say: "left or right: write start and end, so that Arabic and English both stand right",
+    in: (f) => STYLE.test(f) || CODE.test(f),
+    find: (line, file) =>
+      STYLE.test(file)
+        ? !/\[dir=/.test(line) &&
+          /(?:^|[{;\s])(?:(?:margin|padding|border)-(?:left|right)[\w-]*|left|right|text-align\s*:\s*(?:left|right)|float)\s*[:;}]/.test(
+            line,
+          )
+        : /class(?:Name)?=.*["'\s`:](?:-?(?:ml|mr|pl|pr|left|right)-(?:\d|\[|px|auto)|text-(?:left|right)\b|(?:border|rounded)-(?:l|r)\b)/.test(
+            line,
+          ),
+  },
+  {
+    id: "window",
+    say: "a window of the browser: use Dialog, useConfirm or useToast",
+    in: (f) => /\.(tsx|jsx|ts|js|mjs|vue|svelte)$/.test(f),
+    find: (line) =>
+      /(?:\bwindow\.|(?<![\w.$]))(?:alert|confirm|prompt)\((?!\s*\{)/.test(line) && !/function\s/.test(line),
+  },
+  {
+    id: "focus",
+    say: "the focus ring is taken away: people who use the keyboard lose their place",
+    in: (f) => STYLE.test(f) || CODE.test(f),
+    find: (line) => /outline\s*:\s*(?:none|0)\b/.test(line) || /["'\s`]outline-none\b(?!.*(?:focus|ring))/.test(line),
+  },
+  {
+    id: "table",
+    say: "a table drawn by hand: use DataTable, or TreeTable and Zoomable where it does not fit",
+    in: (f) => CODE.test(f) && !/\.html$/.test(f),
+    find: (line) => /<table(?=[\s>])/.test(line) && !/hd-table/.test(line),
+  },
+  {
+    id: "field",
+    say: "a plain field of the browser: use Select, DateField or DateRange",
+    in: (f) => CODE.test(f) && !/\.html$/.test(f),
+    find: (line) =>
+      /<select(?=[\s>])|<input[^>]*type=["'](?:date|datetime-local)["']/.test(line) && !/hd-input/.test(line),
+  },
+  {
+    id: "menu",
+    say: "the pages stand on top: every application has them at the side",
+    in: (f) => CODE.test(f),
+    find: (line) => /\bnav=["']top["']/.test(line),
+  },
+];
+const KITS =
+  /^(@mui\/|@material-ui\/|antd$|@chakra-ui\/|@mantine\/|bootstrap$|react-bootstrap$|semantic-ui|primereact$|@fluentui\/|react-icons$|@heroicons\/|@fortawesome\/|@tabler\/icons|ag-grid|react-data-grid$)/;
+const SKIP = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  "coverage",
+  "vendor",
+  "public",
+  "generated",
+  "__tests__",
+  "tests",
+  "test",
+  "e2e",
+]);
+
+const files = (dir, root, skip) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name),
+      r = relative(root, p).replaceAll("\\", "/");
+    if (e.name.startsWith(".") || SKIP.has(e.name) || skip.some((s) => r === s || r.startsWith(`${s}/`))) return [];
+    if (e.isDirectory()) return files(p, root, skip);
+    return e.isFile() && ANY.test(e.name) && !/\.(test|spec|stories|min|d)\.\w+$/.test(e.name) ? [r] : [];
+  });
+/** All that leaves the rules: `{rule, file, line, text, say}`. */
+export function look(root, skip = []) {
+  const found = [];
+  for (const file of files(root, root, skip)) {
+    const lines = readFileSync(join(root, file), "utf8").split("\n");
+    let note = false;
+    lines.forEach((line, i) => {
+      const inside = note;
+      if (/\/\*/.test(line) && !/\*\/.*$/.test(line.slice(line.lastIndexOf("/*")))) note = true;
+      else if (/\*\//.test(line)) note = false;
+      if (inside || /^\s*(\/\/|\*)/.test(line)) return;
+      if (/hadi-ok:\s*\S/.test(line) || /hadi-ok:\s*\S/.test(lines[i - 1] ?? "")) return;
+      const bare = line.replace(/\/\*.*?\*\//g, "");
+      for (const r of RULES)
+        if (r.in(file) && r.find(bare, file))
+          found.push({ rule: r.id, file, line: i + 1, text: line.trim().slice(0, 110), say: r.say });
+    });
+  }
+  const pkg = join(root, "package.json");
+  if (existsSync(pkg)) {
+    const p = JSON.parse(readFileSync(pkg, "utf8"));
+    for (const d of Object.keys({ ...p.dependencies, ...p.devDependencies }))
+      if (KITS.test(d))
+        found.push({
+          rule: "kit",
+          file: "package.json",
+          line: 1,
+          text: d,
+          say: "a second kit beside Hadi: the look splits in two",
+        });
+  }
+  return found;
+}
+const count = (found) => {
+  const n = {};
+  for (const f of found) (((n[f.rule] ??= {})[f.file] ??= 0), n[f.rule][f.file]++);
+  return n;
+};
+
+if (
+  (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) ||
+  /hadi-check(\.mjs)?$/.test(process.argv[1] ?? "")
+) {
+  const args = process.argv.slice(2),
+    root = args.find((a) => !a.startsWith("--")) ?? process.cwd(),
+    book = join(root, ".hadi-check.json");
+  let kept = {};
+  try {
+    if (existsSync(book)) kept = JSON.parse(readFileSync(book, "utf8"));
+  } catch {
+    console.error(".hadi-check.json cannot be read: put it right or run hadi-check --save");
+    process.exit(2);
+  }
+  const found = look(root, kept.skip ?? []),
+    now = count(found);
+  if (args.includes("--save")) {
+    writeFileSync(book, `${JSON.stringify({ skip: kept.skip ?? [], accepted: now }, null, 2)}\n`);
+    console.log(`Accepted ${found.length} from before. From now on only new ones are told.`);
+    process.exit(0);
+  }
+  const accepted = kept.accepted ?? {};
+  // Lines move, so what was accepted is a number for each file and rule: it may go down, never up.
+  const more = Object.entries(now).flatMap(([rule, inFiles]) =>
+    Object.entries(inFiles)
+      .filter(([file, n]) => n > (accepted[rule]?.[file] ?? 0))
+      .map(([file, n]) => ({ rule, file, n: n - (accepted[rule]?.[file] ?? 0), was: accepted[rule]?.[file] ?? 0 })),
+  );
+  const tell = (f) => console.log(`  ${f.file}:${f.line}  ${f.text}`);
+  if (args.includes("--all")) {
+    for (const rule of Object.keys(now)) {
+      const own = found.filter((f) => f.rule === rule);
+      console.log(`\n${rule} (${own.length}): ${own[0].say}`);
+      own.forEach(tell);
+    }
+    console.log("");
+  }
+  for (const m of more) {
+    const own = found.filter((f) => f.rule === m.rule && f.file === m.file);
+    console.log(`\n${m.rule}: ${m.n} new in ${m.file}${m.was ? ` (${m.was} accepted before)` : ""}. ${own[0].say}`);
+    own.slice(0, 12).forEach(tell);
+    if (own.length > 12) console.log(`  and ${own.length - 12} more`);
+    if (process.env.GITHUB_ACTIONS)
+      console.log(`::warning file=${m.file},line=${own.at(-1).line}::Hadi, ${m.rule}: ${own[0].say}`);
+  }
+  const less = Object.entries(accepted).reduce(
+    (s, [rule, inFiles]) =>
+      s + Object.entries(inFiles).reduce((a, [f, n]) => a + Math.max(0, n - (now[rule]?.[f] ?? 0)), 0),
+    0,
+  );
+  const extra = more.reduce((s, m) => s + m.n, 0);
+  console.log(
+    extra
+      ? `\n${extra} new, ${found.length} in all.`
+      : `Nothing new leaves Hadi's rules. ${found.length ? `${found.length} accepted from before.` : ""}`.trim(),
+  );
+  if (less) console.log(`${less} fewer than was accepted: run hadi-check --save to keep it so.`);
+  if (extra && !args.includes("--warn")) process.exitCode = 1;
+}

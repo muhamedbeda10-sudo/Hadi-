@@ -23,6 +23,7 @@ export interface NavItem {
   /** Work waiting there. Nothing waiting, no count. `null` while it is still being counted: its room is kept, so the menu does not move when it arrives. */ count?:
     number | null;
   current?: boolean;
+  /** One short word for the narrow menu, when the name is long: "Orders" for "Order readiness". */ short?: string;
   /** Entries with the same group stand together, parted by a line. */ group?: string;
 }
 const groups = (items: NavItem[]) =>
@@ -34,34 +35,56 @@ export interface AppShellProps {
   /** The logo alone, for the narrow menu. */
   mark?: ReactNode;
   items: NavItem[];
-  /** `side` for up to ten entries and wide tables, `top` for up to five pages. */
+  /** `side` is the rule for every application. `top` stays for one that has it already. */
   nav?: "side" | "top";
+  /** How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. */
+  menu?: "narrow" | "wide";
   children: ReactNode;
-  /** Opens the command palette. */
+  /** At the start of the top bar: the day and shift, or the date and age of the data with its Import. */
+  start?: ReactNode;
+  /** Opens the command palette, from the top bar. */
   onSearch?: () => void;
+  /** What the search finds, in its box: "Order, part or page". */
+  searchWords?: string;
+  /** `Notifications`, in the top bar after the search. */
   notifications?: ReactNode;
-  /** At the foot of the menu: age of the data, the account. */
+  /** `ReportProblem`: in the top bar, and in the menu on a small screen. */
+  report?: ReactNode;
+  /** `AssistantButton`, last in the top bar. */
+  assistant?: ReactNode;
+  /** `Assistant` while it is open. It stands beside the page, and covers it on a small screen. */
+  panel?: ReactNode;
+  /** `Banner`: one line over everything, such as no connection. */
+  banner?: ReactNode;
+  /** At the foot of the menu: the account. */
   foot?: ReactNode;
   /** Name of the open page, for the bar on a phone. */
   title: string;
   /** Up to five entries as a bar at the foot of a phone. */
   bottomBar?: boolean;
 }
-/** The frame of an application: a menu that can be narrow, a drawer on a tablet, a bar on a phone. */
+/** The frame of an application: the pages in a menu at the side, and one thin bar on top for what every page shares. The menu is a drawer on a tablet and may be a bar at the foot of a phone. */
 export function AppShell({
   brand,
   mark,
   items,
   nav = "side",
+  menu = "narrow",
   children,
+  start,
   onSearch,
+  searchWords,
   notifications,
+  report,
+  assistant,
+  panel,
+  banner,
   foot,
   title,
   bottomBar,
 }: AppShellProps) {
   const { t, portal, dir } = useHadi();
-  const [narrow, setNarrow] = useStored("menu.narrow", false),
+  const [narrow, setNarrow] = useStored("menu.narrow", menu === "narrow"),
     [drawer, setDrawer] = useState(false);
   const small = useMedia("(max-width: 1023px)"),
     phone = useMedia("(max-width: 640px)"),
@@ -74,10 +97,11 @@ export function AppShell({
             <Link
               href={n.href}
               aria-current={n.current ? "page" : undefined}
+              title={slim && n.short ? n.label : undefined}
               onClick={inDrawer ? () => setDrawer(false) : undefined}
             >
               {n.icon}
-              <span>{n.label}</span>
+              <span>{slim ? (n.short ?? n.label) : n.label}</span>
               {n.count === null
                 ? !slim && <b className="hd-count-wait" aria-hidden />
                 : !!n.count && <b className={slim ? "hd-count" : undefined}>{n.count > 999 ? "999+" : n.count}</b>}
@@ -88,11 +112,21 @@ export function AppShell({
     ));
   const Close = dir === "rtl" ? PanelLeftOpen : PanelLeftClose,
     Open = dir === "rtl" ? PanelLeftClose : PanelLeftOpen;
+  const bared = !small && nav === "side" && !!(start || onSearch || notifications || report || assistant);
   return (
-    <div className="hd-shell" data-nav={nav} data-small={small || undefined}>
+    <div
+      className="hd-shell"
+      data-nav={nav}
+      data-small={small || undefined}
+      data-bar={bared || undefined}
+      data-start={(small && !!start) || undefined}
+      data-panel={!!panel || undefined}
+      data-banner={!!banner || undefined}
+    >
       <a className="hd-skip" href="#hd-main">
         {t.main}
       </a>
+      {banner && <div className="hd-shell-banner">{banner}</div>}
       {small ? (
         <header className="hd-smallbar">
           {!bar && (
@@ -102,13 +136,34 @@ export function AppShell({
               </RD.Trigger>
               <RD.Portal container={portal}>
                 <RD.Overlay className="hd-scrim" />
-                <RD.Content className="hd-drawer hd-drawer-menu" aria-describedby={undefined}>
+                <RD.Content
+                  className="hd-drawer hd-drawer-menu"
+                  aria-describedby={undefined}
+                  onOpenAutoFocus={(e) => {
+                    const here = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(
+                      "nav [aria-current], nav a",
+                    );
+                    if (!here) return;
+                    e.preventDefault();
+                    here.focus();
+                  }}
+                >
                   <RD.Title className="hd-sr">{t.menu}</RD.Title>
                   <div className="hd-side-top">{brand}</div>
                   <nav className="hd-side-list" aria-label={t.menu}>
                     {list(true)}
                   </nav>
-                  {foot && <div className="hd-side-foot">{foot}</div>}
+                  {(foot || report) && (
+                    <div className="hd-side-foot">
+                      {foot}
+                      {report && (
+                        <div className="hd-row hd-side-report">
+                          {report}
+                          <span aria-hidden>{t.problemHere}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </RD.Content>
               </RD.Portal>
             </RD.Root>
@@ -116,6 +171,8 @@ export function AppShell({
           <strong className="hd-grow hd-clip">{title}</strong>
           {onSearch && <IconButton label={t.search} icon={<Search />} tip={false} onClick={onSearch} />}
           {notifications}
+          {assistant}
+          {start && <div className="hd-smallbar-start">{start}</div>}
         </header>
       ) : nav === "top" ? (
         <header className="hd-topbar">
@@ -130,7 +187,9 @@ export function AppShell({
           </nav>
           <div className="hd-end hd-row">
             {onSearch && <IconButton label={t.search} icon={<Search />} onClick={onSearch} />}
+            {report}
             {notifications}
+            {assistant}
             {foot}
           </div>
         </header>
@@ -142,21 +201,10 @@ export function AppShell({
             ) : (
               <>
                 <span className="hd-grow">{brand}</span>
-                {notifications}
                 <IconButton label={t.narrow} icon={<Close />} onClick={() => setNarrow(true)} />
               </>
             )}
           </div>
-          {onSearch &&
-            (narrow ? (
-              <IconButton label={`${t.search} (Ctrl+K)`} icon={<Search />} onClick={onSearch} />
-            ) : (
-              <Button className="hd-side-search" icon={<Search />} onClick={onSearch}>
-                <span className="hd-grow">{t.search}</span>
-                <kbd>Ctrl K</kbd>
-              </Button>
-            ))}
-          {narrow && notifications}
           <nav className="hd-side-list" aria-label={t.menu}>
             {list(false, narrow)}
           </nav>
@@ -166,9 +214,33 @@ export function AppShell({
           </div>
         </header>
       )}
-      <main id="hd-main" className="hd-main" tabIndex={-1}>
-        {children}
-      </main>
+      <div className="hd-work">
+        {bared && (
+          <section className="hd-workbar" aria-label={t.topBar}>
+            {start && <div className="hd-workbar-start">{start}</div>}
+            <div className="hd-workbar-end">
+              {onSearch && (
+                <Button
+                  className="hd-workbar-search"
+                  icon={<Search />}
+                  onClick={onSearch}
+                  aria-keyshortcuts="Control+K"
+                >
+                  <span className="hd-grow hd-clip">{searchWords ?? t.search}</span>
+                  <kbd>Ctrl K</kbd>
+                </Button>
+              )}
+              {report}
+              {notifications}
+              {assistant}
+            </div>
+          </section>
+        )}
+        <main id="hd-main" className="hd-main" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
+      {panel}
       {bar && (
         <nav className="hd-bottom" aria-label={t.menu}>
           {items.slice(0, 5).map((n) => (

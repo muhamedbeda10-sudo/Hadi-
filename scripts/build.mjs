@@ -46,6 +46,7 @@ copyFileSync(at("src/foundation/tokens.d.mts"), at("dist/types/foundation/tokens
 const css = [
   "src/styles/tokens.css",
   "src/styles/core.css",
+  "src/styles/more.css",
   "src/modules/modules.css",
   "src/templates/templates.css",
   "src/styles/modern.css",
@@ -58,7 +59,7 @@ writeFileSync(at("dist/styles.css"), `@layer hadi{\n${css}\n}\n`);
 // The page itself carries class="hd-root"; its dark theme is data-theme="dark" or a class "dark" on that same element. Paper is always light.
 const plain =
   /^\.hd-root(:lang\(ar\)| \*|\{--hd-font-arabic| :where\(| :focus-visible| kbd|\[dir="rtl"\]\{line-height)|^span\[data-tone\]|^html:has/;
-const adopt = ["src/styles/tokens.css", "src/styles/core.css", "src/styles/modern.css"]
+const adopt = ["src/styles/tokens.css", "src/styles/core.css", "src/styles/more.css", "src/styles/modern.css"]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n")
   .split("\n")

@@ -2,7 +2,7 @@
 
 # Page templates
 
-`import { DataPage } from "hadi-ui/templates"`. Every one of them is used in the three demos of the gallery.
+`import { DataPage } from "hadi-ui/templates"`. Each can be seen in the gallery.
 
 ### Page
 
@@ -155,4 +155,51 @@ An inspection on a tablet or phone: what is inspected, the checks, the evidence,
 | `evidence` | `ReactNode` |  |  |
 | `summary` | `ReactNode` | needed | How many checks are left or failed. |
 | `actions` | `ReactNode` | needed |  |
+
+### SignInPage
+
+The way into an application: the name of it, one short form, and what is wrong in words that do not tell a stranger which half was right.
+
+- **Behaviour:** Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `brand` | `ReactNode` |  |  |
+| `title` | `string` | needed |  |
+| `sub` | `ReactNode` |  |  |
+| `onSignIn` | `(name: string, password: string) => void` | needed |  |
+| `busy` | `boolean` |  |  |
+| `error` | `ReactNode` |  | Why it did not open: "The name or the password is wrong". |
+| `nameLabel` | `string` |  | Default: "User name". |
+| `forgot` | `ReactNode` |  | A link for a forgotten password. |
+| `other` | `ReactNode` |  | Another way in, such as the company's account. |
+| `foot` | `ReactNode` |  |  |
+
+### ImportPage
+
+Bringing a file in: the file, which column is which, then what will happen before it happens. Rows that cannot be taken are listed with the reason, and the others are not held up by them.
+
+- **Behaviour:** Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `title` | `string` | needed |  |
+| `files` | `File[]` | needed |  |
+| `onFiles` | `(files: File[]) => void` | needed |  |
+| `accept` | `string` |  |  |
+| `hint` | `ReactNode` |  | Under the box: where a ready file to fill in is. |
+| `fields` | `MatchField[]` | needed |  |
+| `columns` | `string[]` | needed | The heads read from the file. |
+| `sample` | `Record<string, string>` |  |  |
+| `match` | `Record<string, string>` | needed |  |
+| `onMatch` | `(match: Record<string, string>) => void` | needed |  |
+| `good` | `number` | needed | Rows that will be taken. |
+| `refused` | `RefusedRow[]` | needed |  |
+| `changes` | `ReactNode` |  | What the rows will do to what is there now: new, changed, the same. |
+| `reading` | `boolean` |  | The file is being read. |
+| `busy` | `boolean` |  |  |
+| `finishLabel` | `string` | needed | Names the result with its count: "Import 212 rows". |
+| `onImport` | `() => void` | needed |  |
+| `onCancel` | `() => void` |  |  |
+| `onExportRefused` | `(rows: RefusedRow[]) => void` |  | Gives the refused rows back as a file, to be put right and brought in again. |
 

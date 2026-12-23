@@ -141,6 +141,13 @@ const groups = {
   nav: "Frame and navigation",
   table: "Table",
   chart: "Charts",
+  trend: "Small charts",
+  zoom: "Larger and smaller",
+  assistant: "The assistant",
+  entry: "Entry on the floor and in a row",
+  flow: "Steps, saving and long work",
+  work: "People, papers and boards",
+  report: "Remarks from who uses it",
 };
 let core = `${head}# Components\n\nAll of them are **${ready.core.toLowerCase()}**. \`import { Button } from "hadi-ui"\`.\n\n`,
   count = { core: 0, modules: 0, templates: 0 };
@@ -161,7 +168,7 @@ for (const f of ["materials", "production", "procurement", "scheduling", "nestin
     count.modules++;
   }
 }
-let tem = `${head}# Page templates\n\n\`import { DataPage } from "hadi-ui/templates"\`. Every one of them is used in the three demos of the gallery.\n\n`;
+let tem = `${head}# Page templates\n\n\`import { DataPage } from "hadi-ui/templates"\`. Each can be seen in the gallery.\n\n`;
 for (const c of parse("templates/index")) {
   tem += entry(c);
   count.templates++;

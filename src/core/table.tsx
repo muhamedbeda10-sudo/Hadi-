@@ -16,6 +16,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -30,6 +31,7 @@ import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
 import { Popover } from "./overlay";
 import { Empty, Failed, Loading } from "./show";
+import { useZoom, ZoomControl } from "./zoom";
 
 type Plain = string | number | null | undefined;
 export interface Column<T> {
@@ -112,6 +114,8 @@ export interface DataTableProps<T> {
   /** Fills the height of its parent and scrolls inside. */
   fill?: boolean;
   onExport?: (rows: T[], columns: Column<T>[]) => void;
+  /** Smaller and larger, at the foot of the table: the buttons, Ctrl and the wheel, or two fingers. Kept under `name`. On by default; set to false for a table of a few rows inside something else. */
+  zoom?: boolean;
 }
 const BLANK = "\u0000",
   VIRTUAL = 80,
@@ -133,8 +137,20 @@ export function DataTable<T>(p: DataTableProps<T>) {
     [said, say] = useState("");
   const phone = useMedia("(max-width: 640px)"),
     id = useId(),
-    scroller = useRef<HTMLDivElement>(null),
+    scroller = useRef<HTMLDivElement | null>(null),
     collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), []);
+
+  const asCards = phone && p.phone === "cards",
+    zoom = useZoom({ name: p.name && `table.${p.name}`, on: p.zoom !== false && !asCards }),
+    z = zoom.zoom,
+    { box } = zoom;
+  const inBox = useCallback(
+    (n: HTMLDivElement | null) => {
+      scroller.current = n;
+      box(n);
+    },
+    [box],
+  );
 
   const place = (c: Column<T>) => {
     const i = state.order.indexOf(c.id);
@@ -182,13 +198,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const v = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scroller.current,
-    estimateSize: () => rowHeight,
+    estimateSize: () => rowHeight * z,
     overscan: 12,
     enabled: virtual,
   });
+  useEffect(() => {
+    v.measure();
+  }, [z, rowHeight]);
   const drawn = virtual ? v.getVirtualItems() : [],
-    before = drawn[0]?.start ?? 0,
-    after = virtual ? v.getTotalSize() - (drawn.at(-1)?.end ?? 0) : 0;
+    before = (drawn[0]?.start ?? 0) / z,
+    after = virtual ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
   const visible = virtual ? drawn.map((d) => [rows[d.index]!, d.index] as const) : rows.map((r, i) => [r, i] as const);
   useEffect(() => {
     scroller.current?.scrollTo?.({ top: 0 });
@@ -226,7 +245,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       f = dir === "rtl" ? -1 : 1,
       el = e.currentTarget;
     el.setPointerCapture?.(e.pointerId);
-    const move = (ev: globalThis.PointerEvent) => resize(c, base + (ev.clientX - from) * f);
+    const move = (ev: globalThis.PointerEvent) => resize(c, base + ((ev.clientX - from) * f) / z);
     const stop = () => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", stop);
@@ -387,6 +406,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           </Button>
         </span>
       )}
+      {p.zoom !== false && !asCards && rows.length > 0 && <ZoomControl zoom={zoom} label={p.label} />}
     </div>
   );
   return (
@@ -405,7 +425,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         {said}
       </span>
       {none ||
-        (phone && p.phone === "cards" ? (
+        (asCards ? (
           <ul className="hd-cards" aria-label={p.label}>
             {rows.map((r) => (
               <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
@@ -440,7 +460,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         ) : (
           <div
             className="hd-scroll"
-            ref={scroller}
+            ref={inBox}
             tabIndex={0}
             role="region"
             aria-label={p.label}
@@ -448,7 +468,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           >
             <table
               className="hd-table"
-              style={{ inlineSize: shown.reduce((s, c) => s + width(c), leads) }}
+              style={{ inlineSize: shown.reduce((s, c) => s + width(c), leads), zoom: z === 1 ? undefined : z }}
               onKeyDown={key}
               aria-rowcount={virtual ? rows.length + 1 : undefined}
             >

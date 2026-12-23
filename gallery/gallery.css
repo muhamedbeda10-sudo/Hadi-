@@ -5,3 +5,5 @@
 .g-area{padding:28px;border:1px dashed var(--hd-edge);text-align:center;color:var(--hd-muted)}
 .g-frame{display:flex;border:1px solid var(--hd-border);min-block-size:300px}.g-frame>*{flex:1;min-inline-size:0}.g-tall{block-size:460px}
 .g-back{position:fixed;inset-block-end:10px;left:50%;translate:-50%;z-index:60;padding:6px 12px;border:1px solid var(--hd-edge);border-radius:var(--hd-radius-control);background:var(--hd-surface)}
+.g-assistant{display:flex;block-size:640px;border:1px solid var(--hd-border);border-radius:var(--hd-radius-block);overflow:hidden}.g-assistant>.hd-assistant{position:relative;inset:auto;z-index:auto;block-size:100%;inline-size:min(100%,440px);border:0;box-shadow:none}
+.g-inset>.hd-page{padding:0}

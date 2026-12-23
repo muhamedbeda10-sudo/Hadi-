@@ -68,3 +68,41 @@ Permissions belong to the server. `allowed(items, rights)` only keeps a menu sho
 ## An application with screens of its own
 
 Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the `hd-*` components and styles no plain element, so the screens you have keep their layout. Put `class="hd-root" data-density="compact"` on `<html>`, set the dark theme with `data-theme="dark"` or a class `dark` there, and point your own colour names at the `--hd-*` tokens.
+
+
+## The frame
+
+```tsx
+<AppShell brand="Plant Desk" mark={<Logo />} title={page.name} items={menu}
+  start={<DataAge date={importedAt} />}
+  onSearch={() => setSearch(true)} searchWords="Order, part or page"
+  report={<ReportProblem title={page.name} onSend={sendProblem} />}
+  notifications={<Notifications notes={notes} />}
+  assistant={<AssistantButton open={asking} onOpen={setAsking} />}
+  panel={asking && <Assistant … />}
+  banner={!online && <Banner kind="offline" />}
+  foot={<Account />}>
+```
+
+Every part is left out where the application does not have it. Your own sticky things under the bar start at `var(--hd-bar-size)`.
+
+## Remarks from who uses it
+
+`ReportProblem` makes the picture in the browser and hands everything to `onSend`; it stores nothing and calls no server. In the application:
+
+- keep the remark and the picture behind your own sign-in, and add who sent it on the server, not from the page;
+- check the size and the type of the picture on the server;
+- say how long they are kept, because a screen may show names and prices. What may not leave the screen stands inside an element with `data-private`: it is covered in the picture.
+
+## The assistant
+
+The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer a piece at a time by changing the last `Turn`. A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+
+## Hadi's rules in your own checks
+
+```sh
+npx hadi-check --save     # once: accepts what is there now, in .hadi-check.json
+npx hadi-check            # fails when there is more of it than was accepted
+```
+
+It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. The accepted numbers only go down: run `--save` again after repairs. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.

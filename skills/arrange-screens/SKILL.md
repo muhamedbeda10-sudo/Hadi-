@@ -5,7 +5,7 @@ description: "Rearrange or review an app's screens so the important thing comes 
 
 # Arrange screens
 
-A new look does not make a screen easy to read. What does is deciding what the person came for, putting it first, and moving the rest out of the way. This skill is about that decision and about the space. For the look itself in an application that uses Hadi, use the `hadi-look` skill. For a new application, module or page, or an application with no design sheet (`docs/design.md`), use the `plan-app` skill first.
+A new look does not make a screen easy to read. What does is deciding what the person came for, putting it first, and moving the rest out of the way. This skill is about that decision and about the space. For the look itself in an application that uses Hadi, use the `hadi-look` skill. For a new application, module or page, or an application with no design sheet (`docs/design.md`), use the `plan-app` skill first. This is the station of the flow in the `hadi` skill, which holds the whole way.
 
 ## 1. Understand the day before drawing
 
@@ -47,7 +47,7 @@ Moving or hiding never loses a function. Keep a list of every function and where
 3. One block on a page may be tinted: the step to do now. Red marks only what stops work or is late, amber what needs a look, green what is done or better than its plan. A page where everything has a colour has no order.
 4. A count in the menu or on a tab is work waiting there, never a total.
 5. What a person cannot act on does not interrupt them. It is a line in a report.
-6. The same thing stands in the same place on every page: the day and the shift at the top, the search at the end of the top bar, the main action at the end of the page's head, the totals at the foot of the table.
+6. The same thing stands in the same place on every page: the day, the shift and the age of the data at the start of the top bar, the search, the notifications and the assistant at its end, the main action at the end of the page's head, the totals at the foot of the table.
 <!-- /guide -->
 
 ### The head of a page
@@ -85,7 +85,7 @@ Moving or hiding never loses a function. Keep a list of every function and where
 - Going back returns to the same place: same filters, same row, same scroll. The day and the shift go along from page to page.
 - Anything with a number can be found from one search box on every page.
 - The address holds the view, so a link opens what the sender saw.
-- The menu is the order of the day, up to seven entries. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
+- The menu stands at the side in every application and is the order of the day, up to seven entries. One thin bar on top holds the search, the notifications and the assistant, and no pages. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
 - An action on many rows at once says how many and what before it runs.
 
 ### States
@@ -114,9 +114,9 @@ The phone is not the desk page made narrow. On the floor people check one thing 
 
 ## 4. Show it before building it
 
-Rearranging changes how someone works every day, so show the new pages with real data, before beside after, and say what moved and why. Then wait for agreement, unless the person already said to go ahead. Point out what you would not change, and disagree when what they ask for hides something they need.
+Rearranging changes how someone works every day, so show the new pages with real data, before beside after, and say what moved and why, how many presses each common task takes now and then, and at least two proposals of your own. Then wait for agreement, unless the person already said to go ahead. Point out what you would not change, and disagree when what they ask for hides something they need.
 
-Once agreed, build all of it without stopping for small decisions. Calculations, data, permissions and exports stay as they are. Old addresses lead to the new places.
+Once agreed, build all of it without stopping for small decisions. Calculations, data, permissions and exports stay as they are; one that should change is proposed by itself, with the old and new results on real rows, and gets its own yes. Old addresses lead to the new places.
 
 ## 5. Check
 

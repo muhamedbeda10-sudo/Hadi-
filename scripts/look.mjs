@@ -20,6 +20,11 @@ const pages = [
   "overlays",
   "table",
   "chart",
+  "assistant",
+  "entry",
+  "flow",
+  "records",
+  "trend",
   "materials",
   "production",
   "scheduling",
@@ -28,6 +33,7 @@ const pages = [
   "maintenance",
   "procurement",
   "templates",
+  "demo/planning/signin",
   "demo/planning/today",
   "demo/planning/materials",
   "demo/planning/schedule",
@@ -61,8 +67,12 @@ const langs = args.lang ? [args.lang] : ["en", "ar"];
 let views = 0;
 const found = new Map();
 const note = (what, where) => found.set(what, [...(found.get(what) ?? []), where]);
-for (const size of use)
-  for (const lang of langs) {
+/** Each size and language is a window of its own, and four of them work side by side. */
+const jobs = use.flatMap((size) => langs.flatMap((lang) => looks.map((look) => [size, lang, look])));
+const work = async () => {
+  for (let job = jobs.shift(); job; job = jobs.shift()) {
+    const [size, lang, [theme, density]] = job;
+    if (density === "board" && size !== "wide") continue;
     const [width, height] = sizes[size],
       touch = size === "phone" || size === "tablet";
     const context = await browser.newContext({
@@ -72,30 +82,31 @@ for (const size of use)
       reducedMotion: "reduce",
     });
     await context.addInitScript(axeSource);
-    for (const [theme, density] of looks.filter((x) => x[1] !== "board" || size === "wide"))
-      for (const p of pages) {
-        const page = await context.newPage(),
-          where = `${p} ${theme} ${density ? `${density} ` : ""}${lang} ${size}`;
-        page.on("pageerror", (e) => note(`error: ${e.message.slice(0, 160)}`, where));
-        page.on("console", (m) => {
-          if (m.type() === "error") note(`console: ${m.text().slice(0, 160)}`, where);
+    for (const p of pages) {
+      const page = await context.newPage(),
+        where = `${p} ${theme} ${density ? `${density} ` : ""}${lang} ${size}`;
+      page.on("pageerror", (e) => note(`error: ${e.message.slice(0, 160)}`, where));
+      page.on("console", (m) => {
+        if (m.type() === "error") note(`console: ${m.text().slice(0, 160)}`, where);
+      });
+      await page.goto(`${base}?bare&theme=${theme}&lang=${lang}${density ? `&density=${density}` : ""}#/${p}`);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(60);
+      for (const f of await page.evaluate(faults)) note(f, where);
+      const broken = await page.evaluate(axe);
+      for (const a of broken) note(a, where);
+      if (args.shots)
+        await page.screenshot({
+          path: join(out, `${where.replace(/[ /]/g, "-")}.png`),
+          fullPage: !p.startsWith("demo/planning/materials") && !p.includes("approvals"),
         });
-        await page.goto(`${base}?bare&theme=${theme}&lang=${lang}${density ? `&density=${density}` : ""}#/${p}`);
-        await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(60);
-        for (const f of await page.evaluate(faults)) note(f, where);
-        const broken = await page.evaluate(axe);
-        for (const a of broken) note(a, where);
-        if (args.shots)
-          await page.screenshot({
-            path: join(out, `${where.replace(/[ /]/g, "-")}.png`),
-            fullPage: !p.startsWith("demo/planning/materials") && !p.includes("approvals"),
-          });
-        views++;
-        await page.close();
-      }
+      views++;
+      await page.close();
+    }
     await context.close();
   }
+};
+await Promise.all([1, 2, 3, 4].map(work));
 await done();
 const report = [...found]
   .sort((a, b) => b[1].length - a[1].length)

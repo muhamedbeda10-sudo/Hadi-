@@ -1,0 +1,210 @@
+---
+name: "hadi"
+description: "The whole way of building a system with Hadi, from the seed of an idea to code review, release and remarks. Use for طبق هادي, ابدأ مشروع, تطبيق جديد, عدّل التطبيق, a new app, or work on an existing one."
+---
+
+# Hadi: from the idea to the running system
+
+Hadi is a way of working, and the look is one station of it. A system goes through the stations below in order, as a piece goes through a factory: each station has what comes in, the work, what goes out, and a gate. Nothing goes on with its gate open.
+
+The heart of it is stations 3 and 4: what the application must work out, the flow of the work, the story each page tells, and what matters most on it. They come from the logic of this application, never from a look. An application that got new colours and kept a confused flow has not had Hadi applied.
+
+## Rules at every station
+
+- **Understand, then propose.** At each station bring your own proposals for this application, the best one first, each with its reason and what it saves. "What do you want?" alone is not a question to ask. Where nothing should change, say so and why.
+- **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first. Ask only what these cannot tell. Put each question with a recommended answer, so that "yes" is enough, and the questions of a station together.
+- **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too.
+- **Between gates go on without stopping.** Small choices that can be undone are yours: make them and say so at the end.
+- **Never in silence:** a change to a calculation or a rule, to permissions, to data that exists, to the addresses people use, or the loss of a function. Never at all without a clear yes: deleting data, a step with no way back, a new cost.
+- **Say only what was seen.** What was not run is written as not run.
+
+## 1. Choose the way
+
+| The request | The way |
+|---|---|
+| A new application, a new module, a rebuild | **New:** all stations, 1 to 10 |
+| "طبق هادي", or work on an application that exists | **Existing:** the check below, then the stations for the parts chosen |
+| A column, a button, a wording, a fault: one clear thing | **Short:** the last part of this skill |
+
+When a short change turns out to touch a calculation, a permission, data that exists or the flow of a page, it leaves the short way: say so and take it through stations 3 and 4.
+
+## 2. The stations
+
+| | Station | Comes in | Goes out | The gate |
+|---|---|---|---|---|
+| 1 | The idea | A wish, a pain, a paper | The problem, who has it, the working day, how success is measured | The person says "yes, that is the problem" |
+| 2 | The scope | Station 1 | In now, later, not at all, and the first piece that is useful by itself | **The person agrees** |
+| 3 | The ground | Papers, files, the database | Things and their states, every figure and rule with a worked example, who may do what, where data comes from | **Each rule agreed** on real numbers |
+| 4 | The flow | Stations 1 to 3 | The pages, their order, the story of each, what comes first, the presses of the common tasks: `docs/design.md` | **The person agrees**, seeing before and after |
+| 5 | The model | Station 4 | The main pages in Hadi's look with real data, on a desk and a phone | **The person agrees** |
+| 6 | The build | Station 5 | Working batches, each whole from entry to result | The application's own checks pass |
+| 7 | The tests | A batch | What was run and what it showed | No failure that the batch made |
+| 8 | The review | A tested batch | Faults found and repaired | Nothing left that stops work or loses data |
+| 9 | The release | A reviewed batch | In use, with a version to go back to | The main tasks work in the real place |
+| 10 | The remarks | People using it | The next list, and what goes back to Hadi | Each remark has an answer |
+
+Stations 6 to 9 go round once for each batch. At a gate in bold show one page of findings and one question; do what does not depend on the answer while you wait.
+
+### Which skill, where and how
+
+Use a skill for the part of it named here. This process's gates and its record stand in place of a skill's own, so the person is asked once and one file is kept.
+
+| Station | Skill | For what | Without it |
+|---|---|---|---|
+| 1 to 3, a factory's work | `manufacturing-systems-architect` | Its first stages, and the one module of the domain (planning, stock, quality, maintenance, nesting) | Walk one real order from start to end: who, what they write, where it waits, how it goes wrong |
+| 1 and 2, when the idea is loose | `grill-me` | Rounds of questions, each with its recommended answer | The same by hand: all open decisions at once, the biggest first |
+| 3, in code that exists | `grill-with-docs` | One word for one thing, and a note for a decision that is hard to undo | The words table of `docs/design.md` |
+| 4, new pages | `plan-app` | From the work to the story of each page | "From the work to the screens" in the guide |
+| 4, pages that exist | `arrange-screens` | What comes first, the space, the ten questions | "Arrange a page" and "What comes first" in the guide |
+| 5 and 6 | `hadi-look` | The library, the frame, the shapes | `docs/guide.md` and `docs/components.md` in the package |
+| 6, long lists or a slow page | `react-performance` | Measure, then repair in its order | Measure before and after; draw only the rows in view |
+| 6, an assistant in the application | `claude-api` | Models, tools and limits as they are today | The maker's own current documents, never memory |
+| 7, screens drawn by hand | `a11y-enforcer` | Names, keys and contrast of what is not from the library | The keyboard alone through each task, and the contrast of your own colours |
+| 8, first | `simplify` | Takes out what repeats or is not needed | Read the change once for that only |
+| 8, then | `code-review` | Faults in the change. Medium for a batch, high where it touches calculations, stock or money | Read the change against the list in station 8 |
+| 8, when it touches sign-in, permissions, files or outside addresses | `security-review` | Holes in the change | The same list, its last two lines |
+| 8, once before a system's first release | `finecomb` | The whole system, not one change | `code-review` part by part |
+
+Not used, on purpose: skills that bring a look of their own (`frontend-design`, `theme-factory`), general design and test templates that say less than the stations here, and a second place to keep the spec. A skill that is missing never stops the line: do its part by the last column and say so in the report.
+
+### 1. The idea
+
+Write in five lines: the problem in the person's words, who has it, what it costs today, what "solved" looks like as a figure, and what is not known yet. Then the working day, for each kind of person:
+
+1. Who opens the application, when, where they stand (a desk, the floor, a phone, gloves on), and what has just happened?
+2. What do they look for first, and what do they do when they have found it?
+3. What do they do outside it today: a paper, a call, an Excel file?
+4. Which three tasks do they do most often? These are counted in station 4.
+
+Ask whether an application is the answer at all. A better paper or a report from what exists may be.
+
+### 2. The scope
+
+Three lists: in now, later, not at all, each line with its reason. Mark the one thing the application must get right. The first piece runs from entry to result for one real case.
+
+### 3. The ground
+
+- **The things** and their states, in the words of the floor, and who moves them from one to the next.
+- **Every figure and rule:** what it counts, how it is worked out, its unit, a worked example from real numbers, the edge cases (zero, missing, a day not over, a return). One function for each, with tests from those examples.
+- **Who may see and do what,** kept on the server.
+- **The data:** where each thing comes from, how late, who is right when two sources differ, what happens when two people change one record, what is kept for ever.
+
+**A calculation or a rule that should change** is proposed, never slipped in with the look. For each one show: what is wrong and how you know; the old and the new result side by side on real rows, and how many rows change; every page, export, message and earlier report that uses it; what happens to what was already recorded. Get a yes for each one. Build it in a batch of its own, so that it can go back without the rest.
+
+### 4. The flow
+
+Use `plan-app` or `arrange-screens`, and write `docs/design.md`. Bring to the person:
+
+- the pages in the order of the day, and what was joined, split or taken away;
+- the story of each page in its five lines, beside what the page says today;
+- what stands first on each page, and why that is the thing that costs most to miss;
+- the three common tasks: presses before, presses after;
+- at least two proposals nobody asked for, that come from what you saw in the work;
+- **the list of functions:** every button, filter, export, print and shortcut, and where each one went. None is lost without a yes.
+
+### 5. The model
+
+Hadi's look, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. Show the main pages, not all, and say what is still a guess.
+
+### 6. The build
+
+- Batches of one to three pages, each useful by itself. The riskiest or most used first. Old and new may live side by side.
+- Each batch has its own branch or version, and a line in the record that says how to go back.
+- Changes to the database only add, until the old way is no longer used.
+- Something the library has no shape for goes to Hadi, not into one application.
+
+### 7. The tests
+
+- The figures against the worked examples of station 3.
+- The common tasks from opening to saving, with the keyboard, on the desk and on the phone, counting the presses.
+- The list of functions, one by one.
+- Both themes, both languages if the application has them, empty, failed, one row, too many, two people on one record, no connection.
+- `npx hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx hadi-check --save` once, so only new faults are told.
+- After a failure run again only what failed, then the whole once at the end.
+
+### 8. The review
+
+Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak. Repair what is found, then run the tests of what was touched.
+
+### 9. The release
+
+- Before: checks pass, the change to the database tried on a copy, the version to go back to named, a time when the floor is least busy.
+- At once after: open it as each kind of person, do the main tasks, look at the errors. Decide beforehand what makes you go back.
+- Follow the person's standing rule on merging and releasing. Where they have none, ask before it reaches people.
+
+### 10. The remarks
+
+`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. What would suit every application is proposed for Hadi itself. Look again at the figure of station 1: did it move?
+
+## 3. An application that exists
+
+<!-- guide: Applying Hadi to an application that exists -->
+1. **Check first, change nothing.** Run `npx hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen.
+2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
+3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
+4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.
+5. **Show before and after:** each page with real data, its story, what stands first, and the presses of the three tasks. Build after a yes.
+6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
+7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own batch.
+8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
+9. **Build in batches,** each with a version to go back to, so the work of the floor does not stop.
+10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
+11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
+<!-- /guide -->
+
+The parts to choose from, the first one always "all of it", and what is asked in each:
+
+| Part | What the person decides there |
+|---|---|
+| The flow and the story of each page | Which pages stay, join or go; their order; what stands first on each |
+| Calculations and rules | A yes or no for each change, on old and new results |
+| The frame: menu at the side, thin top bar | The entries and their order; what the search finds; which notifications are worth a stop |
+| Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
+| Reports and exports | What each is held to; who gets it and when |
+| The look | The one brand colour; the density |
+| The assistant | What it may see, what it may propose, and what it never does |
+| The phone and the floor | Which tasks are done standing up |
+| After the release | Who reads the remarks; `hadi-check` in the application's checks |
+
+## 4. The record
+
+`docs/hadi.md` in the application. Roles, not people's names.
+
+```md
+# Hadi in <application>
+Hadi <version>. Way: new or existing. Station now: . Waiting for: .
+
+## The working day
+| Who | When, where | Looks first for | Then does |
+
+## Parts chosen (date)
+
+## Decisions
+| Date | Decided | Refused | Why |
+
+## Functions
+| Function | Was | Is |
+
+## Presses
+| Task | Before | After |
+
+## Rules of Hadi
+| Rule | Applied, partly, not | Why |
+
+## Batches
+| Batch | Holds | Go back to |
+
+## For Hadi itself
+```
+
+## 5. The short way
+
+1. Say in one line what you understood, and read `docs/hadi.md` for anything decided about it.
+2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history.
+3. If you see something better beside it, propose it in one line. Do not build it.
+4. Run the checks of what was touched, then read the change once by the list of station 8.
+5. Release by the person's standing rule, and add a line to the record if something was decided.
+
+## Report
+
+In short Egyptian Arabic, the result first: the station reached, what was decided, what is proposed next, what was tested and what was not, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why.

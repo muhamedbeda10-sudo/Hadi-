@@ -1,9 +1,11 @@
 import { type ReactNode, useState } from "react";
 import { Button } from "../core/button";
-import { Field, Textarea } from "../core/field";
+import { Field, FileUpload, Textarea, TextInput } from "../core/field";
+import { ColumnMatch, type MatchField, Wizard } from "../core/flow";
 import { type Crumb, PageHead } from "../core/nav";
 import { Beside, SidePanel } from "../core/overlay";
-import { type Change, Facts, History, Section, type Step, Steps } from "../core/show";
+import { type Change, Facts, Figure, Figures, History, Notice, Section, type Step, Steps } from "../core/show";
+import { DataTable } from "../core/table";
 import type { Noun } from "../foundation/format";
 import { cx, useMedia } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
@@ -363,6 +365,220 @@ export function InspectionWorkspace({
         <div className="hd-grow">{summary}</div>
         {actions}
       </div>
+    </Page>
+  );
+}
+/** The way into an application: the name of it, one short form, and what is wrong in words that do not tell a stranger which half was right. */
+export function SignInPage({
+  brand,
+  title,
+  sub,
+  onSignIn,
+  busy,
+  error,
+  nameLabel,
+  forgot,
+  other,
+  foot,
+}: {
+  brand?: ReactNode;
+  title: string;
+  sub?: ReactNode;
+  onSignIn: (name: string, password: string) => void;
+  busy?: boolean;
+  /** Why it did not open: "The name or the password is wrong". */
+  error?: ReactNode;
+  /** Default: "User name". */ nameLabel?: string;
+  /** A link for a forgotten password. */ forgot?: ReactNode;
+  /** Another way in, such as the company's account. */ other?: ReactNode;
+  foot?: ReactNode;
+}) {
+  const { t } = useHadi();
+  const [name, setName] = useState(""),
+    [word, setWord] = useState(""),
+    [shown, setShown] = useState(false),
+    [tried, setTried] = useState(false);
+  return (
+    <main className="hd-signin">
+      <div className="hd-signin-box">
+        {brand}
+        <div>
+          <h1>{title}</h1>
+          {sub && <p className="hd-soft">{sub}</p>}
+        </div>
+        {error && !busy && <Notice tone="danger">{error}</Notice>}
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            setTried(true);
+            if (name.trim() && word && !busy) onSignIn(name.trim(), word);
+          }}
+        >
+          <Field label={nameLabel ?? t.userName} error={tried && !name.trim() ? t.required : undefined}>
+            <TextInput
+              dir="auto"
+              autoComplete="username"
+              autoCapitalize="none"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <div className="hd-signin-word">
+            <Field label={t.password} error={tried && !word ? t.required : undefined}>
+              <TextInput
+                dir="ltr"
+                type={shown ? "text" : "password"}
+                autoComplete="current-password"
+                value={word}
+                onChange={(e) => setWord(e.target.value)}
+              />
+            </Field>
+            <Button variant="quiet" aria-pressed={shown} onClick={() => setShown(!shown)}>
+              {shown ? t.hidePassword : t.showPassword}
+            </Button>
+          </div>
+          <Button type="submit" variant="main" busy={busy}>
+            {t.signIn}
+          </Button>
+          {forgot}
+        </form>
+        {other && (
+          <>
+            <p className="hd-signin-or">{t.or}</p>
+            {other}
+          </>
+        )}
+        {foot && <div className="hd-note">{foot}</div>}
+      </div>
+    </main>
+  );
+}
+
+export interface RefusedRow {
+  /** Its number in the file. */ row: number;
+  what: string;
+  /** What is wrong and how to put it right. */ why: string;
+}
+/** Bringing a file in: the file, which column is which, then what will happen before it happens. Rows that cannot be taken are listed with the reason, and the others are not held up by them. */
+export function ImportPage({
+  title,
+  files,
+  onFiles,
+  accept = ".xlsx,.xls,.csv",
+  hint,
+  fields,
+  columns,
+  sample,
+  match,
+  onMatch,
+  good,
+  refused,
+  changes,
+  reading,
+  busy,
+  finishLabel,
+  onImport,
+  onCancel,
+  onExportRefused,
+}: {
+  title: string;
+  files: File[];
+  onFiles: (files: File[]) => void;
+  accept?: string;
+  /** Under the box: where a ready file to fill in is. */ hint?: ReactNode;
+  fields: MatchField[];
+  /** The heads read from the file. */ columns: string[];
+  sample?: Record<string, string>;
+  match: Record<string, string>;
+  onMatch: (match: Record<string, string>) => void;
+  /** Rows that will be taken. */ good: number;
+  refused: RefusedRow[];
+  /** What the rows will do to what is there now: new, changed, the same. */ changes?: ReactNode;
+  /** The file is being read. */ reading?: boolean;
+  busy?: boolean;
+  /** Names the result with its count: "Import 212 rows". */ finishLabel: string;
+  onImport: () => void;
+  onCancel?: () => void;
+  /** Gives the refused rows back as a file, to be put right and brought in again. */ onExportRefused?: (
+    rows: RefusedRow[],
+  ) => void;
+}) {
+  const { t, format } = useHadi(),
+    [at, setAt] = useState(0);
+  const missing = fields.filter((f) => f.required && !match[f.id]).map((f) => f.label);
+  return (
+    <Page>
+      <PageHead named title={title} />
+      <Wizard
+        label={title}
+        at={at}
+        onStep={setAt}
+        busy={busy}
+        finishLabel={finishLabel}
+        onFinish={onImport}
+        onCancel={onCancel}
+        steps={[
+          {
+            id: "file",
+            label: t.importFile,
+            stop: !files.length ? t.importNoFile : reading ? t.loading : null,
+            body: <FileUpload label={title} files={files} onChange={onFiles} accept={accept} hint={hint} />,
+          },
+          {
+            id: "columns",
+            label: t.importColumns,
+            stop: missing.length ? t.importNoColumn(missing.join(t.comma)) : null,
+            body: (
+              <ColumnMatch
+                label={t.importColumns}
+                fields={fields}
+                columns={columns}
+                sample={sample}
+                value={match}
+                onChange={onMatch}
+              />
+            ),
+          },
+          {
+            id: "check",
+            label: t.importCheck,
+            stop: good === 0 ? t.importNone : null,
+            body: (
+              <div className="hd-stack">
+                <Figures>
+                  <Figure label={t.importWill} value={good} />
+                  <Figure label={t.importWont} value={refused.length} tone={refused.length ? "danger" : undefined} />
+                </Figures>
+                {changes}
+                {refused.length > 0 && (
+                  <Section title={t.importWont}>
+                    <DataTable
+                      name="import.refused"
+                      label={t.importWont}
+                      rows={refused}
+                      rowKey={(r) => String(r.row)}
+                      onExport={onExportRefused}
+                      columns={[
+                        {
+                          id: "row",
+                          header: t.row,
+                          kind: "number",
+                          width: 90,
+                          value: (r) => r.row,
+                          cell: (r) => format.number(r.row),
+                        },
+                        { id: "what", header: t.value, width: 200, value: (r) => r.what },
+                        { id: "why", header: t.reason, width: 360, value: (r) => r.why },
+                      ]}
+                    />
+                  </Section>
+                )}
+              </div>
+            ),
+          },
+        ]}
+      />
     </Page>
   );
 }

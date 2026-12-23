@@ -440,6 +440,7 @@ describe("figures", () => {
       <H.AppShell
         brand="Plant"
         title="Today"
+        menu="wide"
         items={[
           { href: "#a", label: "Orders", icon: <i />, count: null },
           { href: "#b", label: "Records", icon: <i />, count: 3 },
