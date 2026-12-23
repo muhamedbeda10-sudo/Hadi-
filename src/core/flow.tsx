@@ -11,6 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { toUnread } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { type Option, Select } from "./field";
@@ -50,6 +51,7 @@ export function Wizard({
     last = at === steps.length - 1,
     [told, setTold] = useState(false),
     head = useRef<HTMLHeadingElement>(null),
+    body = useRef<HTMLDivElement>(null),
     seen = useRef(at);
   useEffect(() => {
     if (seen.current === at) return;
@@ -76,7 +78,9 @@ export function Wizard({
       <h2 className="hd-title-2" ref={head} tabIndex={-1}>
         {step.label}
       </h2>
-      <div className="hd-wizard-body">{step.body}</div>
+      <div className="hd-wizard-body" ref={body}>
+        {step.body}
+      </div>
       <div className="hd-actions hd-start">
         {told && step.stop && (
           <p className="hd-error" role="alert">
@@ -97,7 +101,13 @@ export function Wizard({
           <Button
             variant="main"
             busy={busy}
-            onClick={() => (step.stop ? setTold(true) : last ? onFinish() : onStep(at + 1))}
+            onClick={() => {
+              if (step.stop) setTold(true);
+              else if (!toUnread(body.current)) {
+                if (last) onFinish();
+                else onStep(at + 1);
+              }
+            }}
           >
             {last ? finishLabel : t.next}
           </Button>

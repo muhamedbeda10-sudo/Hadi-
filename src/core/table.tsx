@@ -1,4 +1,4 @@
-import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, type Range, useVirtualizer } from "@tanstack/react-virtual";
 import {
   ArrowDown,
   ArrowUp,
@@ -70,12 +70,6 @@ export interface TableState {
   page: number;
 }
 export const emptyState: TableState = { sort: [], filters: {}, hidden: {}, order: [], widths: {}, page: 1 };
-/** A row of the page, or what is open under it. */
-interface Line {
-  row: number;
-  key: string;
-  more?: boolean;
-}
 interface View {
   name: string;
   state: TableState;
@@ -207,57 +201,47 @@ export function DataTable<T>(p: DataTableProps<T>) {
 
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
   const virtual = rows.length > VIRTUAL && !!p.fill;
-  // What stands under a row that is open is a line of its own, with a height of its own.
   const { rowKey } = p;
-  const lines = useMemo(() => {
-    const all: Line[] = [];
-    if (virtual)
-      rows.forEach((r, i) => {
-        const k = rowKey(r);
-        all.push({ row: i, key: k });
-        if (opened.has(k)) all.push({ row: i, key: `${k}${BLANK}`, more: true });
-      });
-    return all;
-  }, [virtual, rows, opened, rowKey]);
+  // The rows that are open, and the height of what stands under each, as it is at 100%.
+  const open = useMemo(
+    () => (virtual && opened.size ? rows.flatMap((r, i) => (opened.has(rowKey(r)) ? [i] : [])) : []),
+    [virtual, rows, opened, rowKey],
+  );
   const heights = useRef(new Map<string, number>());
   const v = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
-    count: lines.length,
+    count: rows.length,
     getScrollElement: () => scroller.current,
-    getItemKey: useCallback((i: number) => lines[i]?.key ?? i, [lines]),
-    estimateSize: (i) => (lines[i]?.more ? (heights.current.get(lines[i].key) ?? rowHeight * 3) : rowHeight) * z,
+    getItemKey: useCallback((i: number) => (rows[i] ? rowKey(rows[i]) : i), [rows, rowKey]),
+    estimateSize: (i) => {
+      const k = rowKey(rows[i]!);
+      return (rowHeight + (opened.has(k) ? (heights.current.get(k) ?? rowHeight * 2) : 0)) * z;
+    },
     measureElement: (el) => {
-      const size = el.getBoundingClientRect().height;
-      // Kept as it is at 100%, for the next size of the table.
-      if (size) heights.current.set(lines[Number(el.dataset.index)]?.key ?? "", size / z);
-      return size;
+      const more = el.getBoundingClientRect().height;
+      if (more) heights.current.set(rowKey(rows[Number(el.dataset.index)]!), more / z);
+      return rowHeight * z + more;
     },
     // An open row stays drawn wherever the table is scrolled to, so what was typed in it is not lost.
-    rangeExtractor: (range) => {
-      const at = new Set(defaultRangeExtractor(range));
-      lines.forEach((l, i) => l.more && at.add(i - 1).add(i));
-      return [...at].sort((a, b) => a - b);
-    },
+    rangeExtractor: useCallback(
+      (range: Range) => {
+        const near = defaultRangeExtractor(range);
+        return open.length ? [...new Set([...near, ...open])].sort((a, b) => a - b) : near;
+      },
+      [open],
+    ),
     overscan: 12,
     enabled: virtual,
   });
-  // Before anything is painted, so the place under the pointer can be found in the new height.
+  // Before anything is painted, so the place under the pointer can be found in the new height, and a row that was closed gives its height back.
   useLayoutEffect(() => {
     v.measure();
-  }, [v, z, rowHeight]);
-  // `gap` is the height of the rows left out before this one, `line` the place of what is open under it.
-  const visible: { r: T; i: number; gap: number; line?: number }[] = [];
-  let after = 0;
-  if (virtual) {
-    let end = 0;
-    for (const d of v.getVirtualItems()) {
-      const l = lines[d.index];
-      if (!l) continue;
-      if (l.more) visible.at(-1)!.line = d.index;
-      else visible.push({ r: rows[l.row]!, i: l.row, gap: (d.start - end) / z });
-      end = d.end;
-    }
-    after = (v.getTotalSize() - end) / z;
-  } else rows.forEach((r, i) => visible.push({ r, i, gap: 0 }));
+  }, [v, z, rowHeight, opened]);
+  const drawn = virtual ? v.getVirtualItems().filter((d) => d.index < rows.length) : [];
+  // `gap` is the height of the rows left out before this one.
+  const visible = virtual
+    ? drawn.map((d, n) => ({ r: rows[d.index]!, i: d.index, gap: (d.start - (drawn[n - 1]?.end ?? 0)) / z }))
+    : rows.map((r, i) => ({ r, i, gap: 0 }));
+  const after = virtual ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
   useEffect(() => {
     scroller.current?.scrollTo?.({ top: 0 });
   }, [page]);
@@ -348,15 +332,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       edge += width(c);
     }
   const stick = (c: Column<T>) => (pin.has(c.id) && !phone ? { insetInlineStart: pin.get(c.id) } : undefined),
-    grouped = shown.some((c) => c.group),
-    totalOf = (c: Column<T>): ReactNode => {
-      const own = p.server?.totals?.[c.id];
-      if (own !== undefined) return typeof own === "number" ? format.number(own) : own;
-      if (c.total !== "sum") return c.total?.(passed);
-      return p.server ? null : format.number(passed.reduce((s, r) => s + (Number(c.value(r)) || 0), 0));
-    },
-    feet = shown.map(totalOf),
-    totals = feet.some((f) => f !== null && f !== undefined);
+    grouped = shown.some((c) => c.group);
   const bar = (p.toolbar || p.name || p.onExport || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
@@ -465,6 +441,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {p.zoom !== false && !asCards && rows.length > 0 && <ZoomControl zoom={zoom} label={p.label} />}
     </div>
   );
+  const totalOf = (c: Column<T>): ReactNode => {
+    const own = p.server?.totals?.[c.id];
+    if (own !== undefined) return typeof own === "number" ? format.number(own) : own;
+    if (c.total !== "sum") return c.total?.(passed);
+    return p.server ? null : format.number(passed.reduce((s, r) => s + (Number(c.value(r)) || 0), 0));
+  };
+  const totals = none || asCards ? [] : shown.map(totalOf);
   return (
     <div className="hd-table-wrap" data-fill={p.fill || undefined}>
       {bar}
@@ -693,7 +676,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 </tr>
               </thead>
               <tbody>
-                {visible.map(({ r, i, gap, line }) => {
+                {visible.map(({ r, i, gap }) => {
                   const k = p.rowKey(r),
                     is = opened.has(k),
                     more = `${id}-${i}`;
@@ -758,7 +741,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         <tr
                           className="hd-expanded"
                           id={more}
-                          data-index={line}
+                          data-index={i}
                           ref={virtual ? v.measureElement : undefined}
                         >
                           <td colSpan={span}>{p.expand!(r)}</td>
@@ -769,14 +752,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 })}
                 {after > 0.5 && <Gap span={span} size={after} />}
               </tbody>
-              {totals && (
+              {totals.some((f) => f !== null && f !== undefined) && (
                 <tfoot>
                   <tr>
                     {p.expand && <td />}
                     {p.bulk && <td />}
                     {shown.map((c, i) => (
                       <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)}>
-                        {feet[i]}
+                        {totals[i]}
                       </td>
                     ))}
                   </tr>
@@ -791,16 +774,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
 }
 /** The height of the rows that are not drawn. */
 const Gap = ({ span, size }: { span: number; size: number }) => (
-  <tr aria-hidden data-gap>
+  <tr aria-hidden>
     <td colSpan={span} style={{ blockSize: size, padding: 0, border: 0 }} />
   </tr>
 );
 /** The next row, past what is open under this one. Rows left out in between are not jumped over. */
-const sibling = (row: HTMLTableRowElement, by: 1 | -1) => {
-  let r = (by > 0 ? row.nextElementSibling : row.previousElementSibling) as HTMLElement | null;
-  while (r && !r.hasAttribute("data-row") && !r.hasAttribute("data-gap"))
-    r = (by > 0 ? r.nextElementSibling : r.previousElementSibling) as HTMLElement | null;
-  return r?.hasAttribute("data-gap") ? null : r;
+const sibling = (row: Element, by: 1 | -1) => {
+  const step = (r: Element) => (by > 0 ? r.nextElementSibling : r.previousElementSibling);
+  let r = step(row);
+  while (r?.classList.contains("hd-expanded")) r = step(r);
+  return r?.hasAttribute("data-row") ? r : null;
 };
 
 function HeadMenu<T>({

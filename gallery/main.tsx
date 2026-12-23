@@ -44,12 +44,11 @@ function App() {
   const [ink, setInk] = useState(query.get("look") === "ink");
   const l = useMemo(() => (en: string, ar: string) => (lang === "ar" ? ar : en), [lang]);
   const leaves = useMemo(() => [...corePages(l), ...kitPages(l), ...modulePages(l)], [l]),
-    shows = demos(l),
+    shows = useMemo(() => demos(l), [l]),
     demo = kind === "demo" ? shows.find((d) => d.id === id) : undefined;
   const now = demo ? undefined : (leaves.find((x) => x.id === kind) ?? (kind === "templates" ? undefined : leaves[0]));
-  const own = color || demo?.brand?.color,
-    buttons = color ? true : demo?.brand?.colorButtons;
-  const brand = useMemo(() => (own ? { color: own, colorButtons: buttons } : undefined), [own, buttons]);
+  const own = demo?.brand;
+  const brand = useMemo(() => (color ? { color, colorButtons: true } : own), [color, own]);
   const look = (
     <div className="g-look">
       <H.Segmented

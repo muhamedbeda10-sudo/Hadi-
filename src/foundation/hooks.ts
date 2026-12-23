@@ -79,6 +79,13 @@ export function useShortcut(keys: string, run: () => void, on = true) {
   }, [keys, on]);
 }
 
+/** Goes to the first number in here that cannot be read, and says whether there is one. The application has `null` for it, so nothing is sent before it is put right. */
+export const toUnread = (root: Element | null) => {
+  const box = root?.querySelector<HTMLElement>("input[data-unread]");
+  box?.focus();
+  return !!box;
+};
+
 /** The width of an element in pixels, kept up to date, for drawings whose words must keep their size. */
 export function useWidth(start: number, again?: unknown): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null),

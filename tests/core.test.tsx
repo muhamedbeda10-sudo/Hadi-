@@ -611,6 +611,26 @@ describe("a number that cannot be read", () => {
     await userEvent.type(box(), "1,250{Enter}");
     expect(f).toHaveBeenCalledWith(1250);
   });
+  it("holds a step of a wizard, so it is not taken as left out", async () => {
+    const f = vi.fn();
+    show(
+      <H.Wizard
+        label="w"
+        at={0}
+        onStep={vi.fn()}
+        onFinish={f}
+        finishLabel="Finish"
+        steps={[{ id: "a", label: "A", body: <Box /> }]}
+      />,
+    );
+    await userEvent.type(box(), "12,50");
+    await userEvent.click(screen.getByText("Finish"));
+    expect(f).not.toHaveBeenCalled();
+    expect(box()).toHaveFocus();
+    await userEvent.clear(box());
+    await userEvent.click(screen.getByText("Finish"));
+    expect(f).toHaveBeenCalled();
+  });
   it("lets thousands be typed where the application passes over an empty value", async () => {
     const T = () => {
       const [n, set] = useState(1);

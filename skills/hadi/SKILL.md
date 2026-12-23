@@ -295,11 +295,11 @@ The parts to choose from, the first one always "all of it", and what is asked in
 
 ### When it comes in for repair
 
-`repair.md` holds the twelve steps, which stations each kind of repair passes, and how records and figures are examined. Read it before the first step.
+The twelve steps, which stations each kind of repair passes, and how records and figures are examined: `repair.md`.
 
 ## 4. The record
 
-`record.md` holds the shape of `docs/product.md` and of `docs/hadi.md`. Read it before writing either for the first time. Roles in them, not people's names.
+The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`.
 
 ## 5. The short way
 

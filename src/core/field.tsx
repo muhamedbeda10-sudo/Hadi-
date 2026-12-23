@@ -17,7 +17,7 @@ import {
   useState,
 } from "react";
 import { numberFault } from "../foundation/format";
-import { cx } from "../foundation/hooks";
+import { cx, toUnread } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 
@@ -86,7 +86,7 @@ export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
   onChange: (value: number | null) => void;
   /** Shown at the end of the box: kg, pieces. */ unit?: string;
 }
-/** A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. */
+/** A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. `Form` and `Wizard` do not go on with it; a Save button of your own should not either. */
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(function NumberInput(
   { value, onChange, unit, className, ...own },
   ref,
@@ -97,11 +97,12 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     [seen, setSeen] = useState(value),
     [told, tell] = useState(false),
     note = useId();
-  const unread = parseNumber(text) === undefined;
+  const read = parseNumber(text),
+    unread = read === undefined;
   if (seen !== value) {
     setSeen(value);
-    // null is what this box itself gave for what it could not read: the text stays.
-    if (!(unread && value === null) && parseNumber(text) !== value) setText(value === null ? "" : String(value));
+    // null is also what this box gave for what it could not read: that text stays.
+    if ((read ?? null) !== value) setText(value === null ? "" : String(value));
   }
   const change = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
@@ -153,18 +154,14 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
     </>
   );
 });
-/** Arabic and Persian digits as Latin ones, and their signs. */
-const digits = (text: string) =>
-  text
+/** "1,250.5", "١٢٥٠٫٥" → 1250.5; "" → null; anything else → undefined. A comma or a space only parts thousands: "12,50" is undefined, never 1250. */
+export function parseNumber(text: string): number | null | undefined {
+  const s = text
     .trim()
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
     .replace(/٫/g, ".")
-    .replace(/^−/, "-");
-/** "1,250.5", "١٢٥٠٫٥" → 1250.5; "" → null; anything else → undefined. A comma or a space only parts thousands: "12,50" is undefined, never 1250. */
-export function parseNumber(text: string): number | null | undefined {
-  const s = digits(text)
-    .replace(/^-\s+/, "-")
+    .replace(/^[−-]\s*/, "-")
     .replace(/^(-?[1-9]\d{0,2})([,٬\s])\d{3}(?:\2\d{3})*(?=\.|$)/, (n) => n.replace(/[,٬\s]/g, ""));
   if (s === "") return null;
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : undefined;
@@ -292,10 +289,7 @@ export function Form({
       className="hd-form"
       onSubmit={(e) => {
         e.preventDefault();
-        // A number that cannot be read is empty for the application: it is not sent as if it had been left out.
-        const unread = e.currentTarget.querySelector<HTMLElement>("input[data-unread]");
-        if (unread) return unread.focus();
-        onSubmit?.();
+        if (!toUnread(e.currentTarget)) onSubmit?.();
       }}
     >
       <div className="hd-form-grid">{children}</div>

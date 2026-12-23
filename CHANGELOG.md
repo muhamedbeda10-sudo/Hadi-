@@ -9,7 +9,7 @@ What a review found. No new component.
 Repaired in the library:
 
 - **A figure is never read by guessing.** `parseNumber` took any comma away: "1,5" became 15 and "12,50" became 1250. A comma, the Arabic one too, or a space now counts only between thousands ("1,250", "1,234,567.25"). Anything else is refused.
-- **`NumberInput` says why it refuses.** What cannot be read stays in the box with its reason, when the box is left or Enter is pressed; before, the last value came back without a word. The application gets `null` meanwhile, never the value from before, and a `Form` is not sent until it is put right. `EditCell` tells the same reason.
+- **`NumberInput` says why it refuses.** What cannot be read stays in the box with its reason, when the box is left or Enter is pressed; before, the last value came back without a word. The application gets `null` meanwhile, never the value from before, and a `Form` is not sent, nor does a `Wizard` go on, until it is put right. `EditCell` tells the same reason.
 - **A total is never the total of one page.** `DataTable` with `server` added up the page on screen as if it were all. It adds nothing up now: pass the figures in `server.totals`, by the column's id. `ShiftPerformance` leaves its share of the plan out in the same way.
 - **Opening one row no longer draws all of them.** With `fill`, over 80 rows, only those in view are drawn while rows are open too. An open row stays drawn wherever the list is scrolled to, so what was typed in it is not lost.
 - **A shortcut with Shift waits for Shift.** `useShortcut("ctrl+shift+k")` ran on Ctrl+K too.

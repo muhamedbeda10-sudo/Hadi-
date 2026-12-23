@@ -486,7 +486,7 @@ export const behaviour = {
   Wizard: [
     "An entry too long for one screen, an import.",
     "Next, back, or a press on a step that is done. Going back loses nothing.",
-    "`stop` says why it cannot go on, only after Next is pressed. `busy`.",
+    "`stop` says why it cannot go on, only after Next is pressed. A `NumberInput` that cannot be read holds the step too. `busy`.",
     "The steps wrap.",
     "The focus goes to the head of the new step.",
   ],
