@@ -1,6 +1,6 @@
 # The record
 
-Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`.
+Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/line/` is written by `hadi-gate` and by nobody's hand.
 
 The product page, `docs/product.md`:
 
@@ -26,7 +26,7 @@ A feature that needs more than a line gets its own page, `docs/product/P004-issu
 ```md
 # Hadi in <application>
 Hadi <version>. Way: new or existing. Station now: . Waiting for: .
-Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md.
+Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md. The line: docs/line/.
 
 ## The working day
 | Who | When, where | Looks first for | Then does |

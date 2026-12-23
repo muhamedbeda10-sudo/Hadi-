@@ -112,3 +112,46 @@ npx --no -- hadi-check            # fails for each one that was not accepted
 `--no` keeps npx from fetching a package of that name from outside when Hadi is not installed. From a copy of this repository it runs on any folder: `node bin/hadi-check.mjs ../my-app --warn`.
 
 It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by the words of its line, in a stylesheet with the selector it stands under, wherever it moves to in the file. So a new one in the place of an old one is told too, unless it reads exactly the same, such as a second bare `<table>`; and an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told, and move every copy of the check together, since an older one does not know the new file and tells everything as new. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
+
+## The gates, checked
+
+`hadi-gate` keeps the gates of the line ("From the idea to the running system" in the guide) in the application's repository on GitHub. It needs Node and git, nothing else, so it serves an application that does not use the library too.
+
+```sh
+node <hadi>/bin/hadi-gate.mjs init --owner <GitHub name>   # once, in the application
+node .github/hadi-gate.mjs report                          # from then on, its own copy
+```
+
+`init` writes three files: the check (`.github/hadi-gate.mjs`), its settings (`.github/hadi-gate.json`) and a workflow. They work from the day they are on the main version. Run `init` again from a newer Hadi to renew them; what was set stays.
+
+| Option of `init` | Says |
+|---|---|
+| `--owner a,b` | The GitHub names whose yes counts |
+| `--go-on` | The owner has a standing rule to go on without waiting, so a gate may be passed "by rule" |
+| `--merge-releases` | Each merge goes straight to the people who use it: the merge is the release |
+| `--public` | For a public repository, see below. `no` after an option takes it back |
+
+**What it refuses:**
+
+| | |
+|---|---|
+| Code without a piece | Every change to the code belongs to a piece in `docs/line/`. Papers alone (`docs/`, `.md`) pass without one |
+| An open gate | Stations 1 to 5 of the piece or of the plan it comes from, the yes to the plan of the build, the tests, the review. A task of a batch may be merged by itself; the next batch waits until the one before was tested and reviewed as a whole |
+| Code that changed after its review | The review carries a mark of the change. A newer main version leaves the mark as it is |
+| A short record | `docs/hadi.md`; features with "done when"; rules with numbers; the design sheet; the test sheet; a task that is not done, has no "Built" or "Review", or stands on a rule that is only assumed |
+| A log written over | What is in `docs/line/` is only added to |
+| One of the five without the owner's yes | Those written with `decide`, and those it sees itself: `drop`, `truncate` and `delete from` in a `.sql` file, policies, roles and grants there, an agreed rule (`R001`) in `docs/system.md` that was changed or taken away, a change to the check |
+
+**The owner's yes** is a comment on the pull request that holds one line, such as `موافق L002-D1-3fa9c2` or `approve L002-D1-3fa9c2`. `رفض` or `refuse` with the same number takes it back. The letters at the end come from the words of the decision, so other words need a new yes. The comment counts when it is from a name in the settings, was written by hand, and was not edited afterwards. What Claude does on GitHub stands under the owner's name, but GitHub notes beside it the application it came through, and the check goes by that note. Where the note is missing from the answer, the comment does not count.
+
+**What it cannot see:**
+
+- whether what is written is true, or whether a yes "by owner" at stations 1 to 6 was really given: the words are there for the owner to read;
+- a tool signed in to GitHub as the owner, such as `gh` on the owner's own computer: to GitHub that is the owner's hand;
+- data deleted or permissions changed in code that is not `.sql`, and a cost.
+
+**Refusing for real.** The workflow writes the result `hadi-gate` on the version. That blocks the button only when a rule of the repository asks for it: Settings, Rules, a ruleset on the main version that requires a pull request and the status check `hadi-gate` with GitHub Actions as its source. GitHub gives rules to public repositories on every plan, and to private ones on the paid plans (Pro, Team). Without them merge with `node .github/hadi-gate.mjs merge <number>`: it merges the version it looked at, only when `hadi-gate` and every other check on it are green. Someone can still press the button; then the run on the main version turns red and says what went past.
+
+**A public repository.** The workflow runs on `pull_request_target`, so that a change is judged by the check of the main version and not by its own; it reads the change and runs nothing of it. GitHub blocks that event in public repositories by default since December 2026. Allow it there in an Actions event policy, or use `init --public`: it runs on `pull_request` then, and a change could rewrite its own judge, so look at any change under `.github/`.
+
+**The measure.** `report` shows for each piece the time in each station with the wait for the owner apart, the ways back and to where, the release, and the faults of its first 30 days; then the middle time of each station over all pieces. It stands on the page of each run on the main version too. The times are of the clock, nights included. A fault is counted when its repair is opened with `--fault`, by the day it was seen (`--seen`).

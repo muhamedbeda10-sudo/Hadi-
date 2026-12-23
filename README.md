@@ -11,6 +11,7 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
 - **The assistant, one look for it:** beside the page, with its sources, and nothing changed without a press.
 - **`npx --no -- hadi-check`** tells when a change to an application leaves these rules.
+- **`hadi-gate`** refuses a merge while a gate of the line is open or the record is short, and measures the line: time in each station, ways back, faults after a release.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
 - **Seven industry modules** that draw and do not decide, each imported on its own, so an application without a factory carries none of them.
@@ -23,7 +24,7 @@ React 18.2 or newer: the checks run on 18.2 and on 19. Works in Next.js, Vite, w
 It is not on npm yet. Take the packed file from [`packed/`](packed) (older versions are under Releases), or install from this repository, which builds itself:
 
 ```sh
-npm install ./hadi-ui-0.10.2.tgz                      # from the folder packed/
+npm install ./hadi-ui-0.11.0.tgz                      # from the folder packed/
 npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 
@@ -77,7 +78,7 @@ A module is a set of components for showing one kind of work. None of them is a 
 | [Guide](docs/guide.md) | The whole way from idea to release, applying Hadi to an application that exists, from the work to the screens, what to show and what to leave out, the story of a page, figures that explain themselves, which shape for what, menus and windows, actual against plan, tokens, languages, accessibility |
 | [Putting it into an application](docs/integration.md) | Next.js, Vite, Tailwind 3 and 4, Windows, moving an existing application over |
 | [Components](docs/components.md), [modules](docs/modules.md), [templates](docs/templates.md) | Every prop, with keys, states and small screens |
-| [Skills for Claude](skills) | `hadi` is the whole way and comes first; `plan-app` plans the pages from the application's logic; `arrange-screens` puts screens in order and reviews them; `plan-system` plans the rules, the data and the protections behind them; `build-line` builds the plan task by task; `hadi-look` puts an application into this look. Tell Claude "use Hadi from this repository" and it reads them |
+| [Skills for Claude](skills) | `hadi` is the whole way and comes first; `plan-app` plans the pages from the application's logic; `arrange-screens` puts screens in order and reviews them; `plan-system` plans the rules, the data and the protections behind them; `build-line` builds the plan task by task; `hadi-look` puts an application into this look. They are kept here and nowhere else. Tell Claude "use Hadi from this repository" and it reads them |
 | [Changes](CHANGELOG.md) | |
 
 ## Work on it

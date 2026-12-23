@@ -4,7 +4,7 @@ This repository is the source of Hadi, a methodology for building and repairing 
 
 ## "Use Hadi in my application"
 
-Read the skill that fits and follow it. They are ordinary files, so they work whether or not the account has them as skills.
+Read the skill that fits and follow it, with the files beside it. This repository is the only copy: the owner's account holds one skill, `hadi`, which has no rules of its own and sends here.
 
 | The request | Read |
 |---|---|
@@ -24,4 +24,4 @@ Read the skill that fits and follow it. They are ordinary files, so they work wh
 - This repository is public. No company names, item codes, customer names or real figures anywhere, the gallery and the tests included.
 - Every string has English and Arabic. Write start and end, never left and right.
 - Before a version: `npm run format`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run gallery:build && npm run test:use && npm run test:look`, `npm run build && npm run docs`, then `npm pack --pack-destination packed`, and keep only the newest file there. Write the change in `CHANGELOG.md`; a middle number may change props and says how to move over. Once the version is on `main` and its checks pass, the check workflow makes its tag and a release that holds the packed file, so do not tag by hand.
-- When a rule in `docs/guide.md` changes, change it in the skills too. The lists a skill takes whole from the guide stand between `<!-- guide: Heading -->` and `<!-- /guide -->`: `npm run docs` writes them, and `npm run check:rules` fails when a skill is behind or names a component the package does not have. The owner's account holds its own copies of the skills, `SKILL.md` alone: after a skill changes here, give the owner the new text to save there. A file beside a `SKILL.md` cannot be saved there, so the skill says where to read it. Something that has no shape in "Which shape for what" gets its component and its rule here, not in one application.
+- When a rule in `docs/guide.md` changes, change it in the skills too. The lists a skill takes whole from the guide stand between `<!-- guide: Heading -->` and `<!-- /guide -->`: `npm run docs` writes them, and `npm run check:rules` fails when a skill is behind or names a component the package does not have. The skills are changed here and nowhere else: no text of a skill is given to the owner to save, and no copy is kept in an account. Something that has no shape in "Which shape for what" gets its component and its rule here, not in one application.

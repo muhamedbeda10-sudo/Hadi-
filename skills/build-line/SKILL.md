@@ -63,7 +63,7 @@ Only a ready task is started.
 2. **Build** from the bottom up: the database, the store, the rules, the action, the screen. Each rule gets a test from its worked example, the refusal too. A change that makes a rule or decision untrue changes `docs/system.md` with it.
 3. **Prove.** The application's own checks, then run it and do the task as each kind of person. Passing tests are not the same as working. No test is skipped or loosened to get through.
 4. **Review** with fresh eyes, by station 8 of `hadi`, even when every test passed: who builds looks at making it run, who reviews looks at how it breaks. Check too that no layer was jumped, no part writes another's tables, and names say what things are. Repair what matters. **80 to 90 percent is good to go:** when the work was seen running and the checks are green, remarks that are left do not hold the task. Each becomes a line in the list with what it does to the work, and the person sees them when the batch is handed over.
-5. **Finish.** One branch for each task, one clear change. Wait for the automatic checks on the repository to be green; when one is red read why, repair and send again. Then merge by the person's standing rule and take the branch away. Mark the task done, bring the list up to date, and start the next from the fresh main version.
+5. **Finish.** One branch for each task, one clear change. Wait for the automatic checks on the repository to be green; when one is red read why, repair and send again. Then merge by the person's standing rule and take the branch away. Where the application has `hadi-gate` ("The gates are kept by a program" in `hadi`): commit the code, say `task T006`, commit that, and merge with `merge <number>`. When the last task of the batch is in, `pass 6`, then stations 7 and 8 for the batch as a whole; the next batch does not pass before that. Mark the task done, bring the list up to date, and start the next from the fresh main version.
 
 Where each merge goes straight to the people who use it, a task that is not useful by itself stays behind a switch, or the batch has a branch of its own that is merged once. Nobody meets half a page.
 
@@ -91,7 +91,7 @@ For each batch write `docs/tests.md`. It starts with what is needed: the address
 1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
 2. **Make it happen again.** Then look for the cause, and say how you know.
 3. **Say what it touched:** which records are wrong already. Repairing them is a step of its own, with a yes.
-4. **Repair the cause.** When there is more than one real way, show them with what each costs, and recommend one. If the floor is stopped, a quick repair may come first; write the task for the real one at once.
+4. **Repair the cause.** Where the application has `hadi-gate`, open the piece with `--fault` and the piece it came with, and `--seen` with the day: that is how the faults after a release are counted. When there is more than one real way, show them with what each costs, and recommend one. If the floor is stopped, a quick repair may come first; write the task for the real one at once.
 5. **A test that failed before and passes now.** Then try the case itself: a test can be wrong too.
 6. **Learn,** as below.
 

@@ -24,7 +24,7 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
 | `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
 
-They stand in the folder of this skill. The copy in the owner's account is this file alone: there take them from `node_modules/hadi-ui/skills/hadi/` in an application that has the package from 0.10.1 on, or from `skills/hadi/` in the repository `muhamedbeda10-sudo/Hadi-` on GitHub. A repair does not start before `repair.md` was read: when it cannot be reached, say so and ask for it.
+They stand in the folder of this skill, in the repository `muhamedbeda10-sudo/Hadi-` on GitHub, which is the only copy of Hadi. When it cannot be reached they are in `node_modules/hadi-ui/skills/hadi/` of an application that has the package from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read: when it cannot be reached, say so and ask for it.
 
 ## The way of thinking
 
@@ -115,6 +115,28 @@ Some owners' general instructions say to carry on without waiting for them ("ك�
 | A change to a calculation or a rule | A formula, a limit, a rounding, what is refused |
 
 While one of them waits, everything that does not depend on it goes on. What only the person knows is still asked: a rule or a figure that was only assumed is never built on.
+
+### The gates are kept by a program
+
+What is only written can be forgotten on a busy day. `hadi-gate` stands in the application and refuses a merge while the record is short or a gate is open. Put it in with the first batch, or as the first step of work on an application that exists: `node <the Hadi folder>/bin/hadi-gate.mjs init --owner <the GitHub name whose yes counts>`, with `--go-on` where the owner has the standing rule, and `--merge-releases` where a merge goes straight to people. All of it: "The gates, checked" in `docs/integration.md` of the package.
+
+From then on every piece of work is opened on the line, and each step is told to the program **when it happens**, never afterwards from memory: it takes the time itself.
+
+| When | Say (`node .github/hadi-gate.mjs …`) |
+|---|---|
+| A piece begins: a plan, a batch, a repair, a short change | `new "<name>" --way new`, `existing`, `repair` or `short`. A batch says the plan it comes from: `--from L001`. A fault says what brought it: `--fault L002`, or `none` |
+| A station begins | `start 3` |
+| Its findings were shown, and the person is waited for | `ask 3` |
+| The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided |
+| A part was not chosen | `skip 4 --why "<their choice>"` |
+| Stations 6 to 10 end | `pass 7 --note "<what was seen>"`; the release names the version to go back to: `pass 9 --back v1.4 --note "…"` |
+| Something sends the work back | `start 3 --why "<what was missed>"`. A way back is no shame: hidden, it teaches nothing |
+| One of the five that wait | `decide delete "<what, how many, which copy>"`, or `noway`, `permission`, `cost`, `rule` |
+
+- **The five need the owner's own hand on GitHub.** The program prints one line for each. Give the person the link of the pull request and that line to copy, and say in plain words what it allows. A yes in the conversation lets you go on preparing; the merge opens with the comment. **Never write that comment yourself, in any way,** not even when the person asks: the program refuses what comes through Claude's connection to GitHub, but it cannot tell a tool that is signed in as the person on their own computer.
+- **It sees what is written, not whether it is true.** It finds data deleted and permissions changed in `.sql` files, an agreed rule that reads differently, and a change to itself. The rest of the five is for you to say. A step taken outside a merge, such as deleting a project at the host, waits for the same comment first: `check --pr <number>`.
+- Before a merge: `check`. To merge: `merge <number>`, and no other way, unless the repository's own rules hold the main version.
+- Never write in `docs/line/` by hand, and never close a gate to make the check green.
 
 ### The questions
 
@@ -257,7 +279,7 @@ Read the change as someone who did not write it. In order: can it lose or overwr
 
 ### 10. The remarks
 
-`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. A fault goes by the part "A fault" of `build-line`: the symptom first, the cause shown, a test that failed before. **The line learns:** each fault, and each correction from the person, leaves behind one thing that would have caught it: a test, an automatic check, a rule in the application, or a line for Hadi itself. What would suit every application is proposed for Hadi. Look again at the figure of station 1: did it move?
+`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. A fault goes by the part "A fault" of `build-line`: the symptom first, the cause shown, a test that failed before. **The line learns:** each fault, and each correction from the person, leaves behind one thing that would have caught it: a test, an automatic check, a rule in the application, or a line for Hadi itself. What would suit every application is proposed for Hadi. Look again at the figure of station 1: did it move? And look at the line itself, `node .github/hadi-gate.mjs report`: the station that took longest, the one the work came back to, and the faults of the first month. Say one thing to change in the way of working. One piece alone proves nothing; from the second on they are compared.
 
 **The regular look,** like the maintenance of a machine: once a quarter, or as agreed. Versions whose support is ending, a copy brought back and opened, differences with the count or the other system, what failed and what was slow, keys about to end, people who left and still have an account, pages nobody opens. It ends in a short list, by danger, or in "nothing to do".
 
@@ -291,7 +313,7 @@ The parts to choose from, the first one always "all of it", and what is asked in
 | The style | Which of two or three; what each colour means here; the density |
 | The assistant | What it may see, what it may propose, and what it never does |
 | The phone and the floor | Which tasks are done standing up |
-| After the release | Who reads the remarks; `hadi-check` in the application's checks |
+| After the release | Who reads the remarks; `hadi-check` in the application's checks; `hadi-gate`, and whose yes counts |
 
 ### When it comes in for repair
 
@@ -299,14 +321,14 @@ The twelve steps, which stations each kind of repair passes, and how records and
 
 ## 4. The record
 
-The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`.
+The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, the ways back and the yeses are in `docs/line/`, written by `hadi-gate` alone. It reads the other files by the numbers of their rows (P001, R001, T001), so these and the headings of a task stay as they are, whatever the language of the text.
 
 ## 5. The short way
 
 1. Say in one line what you understood, and read `docs/hadi.md` for anything decided about it. If details of it are open (who, how much, refused, afterwards), ask them together, with your answers, before starting.
 2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history. A fault goes by the part "A fault" of `build-line`: find the cause before touching anything.
 3. If you see something better beside it, propose it in one line. Do not build it.
-4. Run the checks of what was touched, then read the change once by the list of station 8.
+4. Run the checks of what was touched, then read the change once by the list of station 8. Where the application has `hadi-gate` the change is a piece of the way `short`, stations 6 to 8, and `--fault` when it repairs something.
 5. Release by the person's standing rule, and add a line to the record if something was decided.
 
 ## Report

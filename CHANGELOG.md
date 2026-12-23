@@ -2,6 +2,19 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.11.0 (2026-12-23)
+
+The gates of the line are kept by a program, and the line is measured. No component changed.
+
+- **`hadi-gate`,** a new command. In an application's repository it refuses a merge while a gate is open, while the record is short, or when the code was changed after its review. It is judged by the copy on the main version, so a change cannot loosen its own judge.
+- **The five that wait for a clear yes** (deleting data, no way back, permissions, a new cost, a changed calculation or rule) open only with a comment the owner writes by hand on the pull request. What Claude writes there stands under the owner's name too; the check tells the two apart by the application GitHub notes beside it.
+- **Three figures by themselves:** the time in each station with the wait for the owner apart, the ways back, and the faults in the first 30 days after a release. `hadi-gate report`.
+- `merge <number>` merges only the version it looked at, when every check on it is green. For a private repository on a plan without rules this is the only way to merge, and one that holds by habit.
+- `hadi`, `build-line` and `plan-system` say when each step is told to the program. "The gates, checked" in `docs/integration.md` holds all of it, with what it cannot see.
+- **This repository is the only copy of the skills.** The text that asked for copies in the owner's account is gone.
+
+**How to move over:** nothing has to be done. To have the gates: `node <hadi>/bin/hadi-gate.mjs init --owner <GitHub name>` in the application. Work that was done before gets one piece whose stations are left out with "done before the gates, see docs/hadi.md". `hadi-check` stays as it is.
+
 ## 0.10.2 (2026-12-23)
 
 What a second review found. No new component.
