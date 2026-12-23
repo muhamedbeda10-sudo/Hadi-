@@ -172,6 +172,9 @@ export function replay(piece) {
             s.list = e.tasks;
             s.batch = e.batch ?? null;
           }
+          // The pages and views that were shown for this yes.
+          if (e.views !== undefined && !Array.isArray(e.views)) stop('"views" is a list of names');
+          s.views = e.views;
           s.agreed = true;
           s.waiting = false;
         }
@@ -484,8 +487,8 @@ function linesOf({ piece, from }, docs, files, list) {
   for (const [no, line] of Object.entries(PLACES)) lines.set(no, line);
   return lines;
 }
-/** Why a box holds no proof that opens, or null. `open` gives the text of a file of the judged version, or null. */
-export function dead(text, open) {
+/** Why a box holds no proof that opens, or null. `open` gives the text of a file of the judged version, or null. A page that is `drawn` is a picture. */
+export function dead(text, open, drawn) {
   const refs = [...text.matchAll(/`([^`]+)`|\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? m[2]),
     said = [...text.replace(/`[^`]*`/g, " ").matchAll(/["“]([^"“”]*)["”]/g)]
       .map((m) => tidy(m[1]))
@@ -501,7 +504,7 @@ export function dead(text, open) {
     const found = open(file);
     if (found === null) return `${file} is not there`;
     if (line && Number(line) > found.split("\n").length) return `${file} has no line ${line}`;
-    if (line || /\.(?:png|jpe?g|webp|gif|svg|pdf)$/i.test(file)) good++;
+    if (line || /\.(?:png|jpe?g|webp|gif|svg|pdf)$/i.test(file) || (drawn && /\.html$/i.test(file))) good++;
     opened.push([file, said.length ? tidy(found) : ""]);
   }
   for (const words of said) {
@@ -514,33 +517,44 @@ export function dead(text, open) {
     ? `it says which file and not where in it: a line (\`${opened[0][0]}:12\`) or its words in quotes`
     : "it names nothing that opens: a file with its line or its words, or a picture, in backticks";
 }
-/** The pages and views of the row of pictures, each with its picture: "Orders, by station `docs/shots/a.png`; …". */
+/** Signs that turn the direction of the text, which nobody sees. */
+const MARKS = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
+/** The pages and views of the row of pictures, each with its files: "Orders, by station `docs/shots/a.png`; …". */
 export function shots(text) {
+  const REF = /`([^`]+)`|!?\[([^\]]*)\]\(([^)\s]+)\)/g,
+    clean = (t) => tidy(t.replace(MARKS, "").replace(/[*_]+/g, " ")).replace(/^[\s:،,.–—-]+|[\s:،,.–—-]+$/g, "");
   return text
     .split(/[;؛]|<br\s*\/?>/)
-    .map((part) => ({
-      name: tidy(part.replace(/`[^`]*`|!?\[[^\]]*\]\([^)]*\)/g, " ").replace(/[:،,–—-]+\s*$/, "")),
-      file: part
-        .match(/`([^`]+)`|\]\(([^)\s]+)\)/)
-        ?.slice(1)
-        .find(Boolean),
-    }))
-    .filter((s) => s.name || s.file);
+    .map((part) => {
+      const refs = [...part.matchAll(REF)];
+      return {
+        name: clean(part.replace(REF, " ")) || clean(refs.map((m) => m[2] ?? "").join(" ")),
+        files: refs.map((m) => m[1] ?? m[3]),
+      };
+    })
+    .filter((s) => s.name || s.files.length);
 }
-/** Why the row of pictures does not show every page and view it names, or null. `names` are those that must be there. */
-function unshown(text, open, names = []) {
-  const all = shots(text);
-  for (const { name, file } of all) {
-    if (!name) return `${file} does not say which page or view it shows`;
-    if (!file || !/\.(?:png|jpe?g|webp|gif|svg|pdf|html)$/i.test(file))
-      return `"${name}" has no picture: name each page and view with its own, such as Orders, by station \`docs/shots/orders.png\`; Orders, late ones \`docs/shots/late.png\``;
-    const why = dead(`\`${file}${/\.html$/i.test(file) ? ":1" : ""}\``, open);
-    if (why) return why;
+/** Why the row of pictures does not show each page and view, or null. `names` got the yes, `was` are the pictures of the plan. */
+function unshown(text, open, names, was = []) {
+  const all = shots(text),
+    same = (a) => (b) => b.name.toLowerCase() === a.toLowerCase(),
+    lost = names.filter((n) => !all.some(same(n)));
+  if (lost.length) return `the yes was given to ${lost.map((n) => `"${n}"`).join(", ")} and it is not here`;
+  if (!all.length) return "it names no page or view";
+  for (const [i, { name, files }] of all.entries()) {
+    if (!name) return `${files[0]} does not say which page or view it shows`;
+    if (files.length !== 1)
+      return `"${name}" has ${files.length ? "more than one picture" : "no picture"}: each page and view has its own, with ; between them, such as Orders, by station \`docs/shots/orders.png\`; Orders, late ones \`docs/shots/late.png\``;
+    const why = dead(`\`${files[0]}\``, open, true);
+    if (why) return `"${name}": ${why}`;
+    if (all.findIndex(same(name)) < i) return `"${name}" stands there twice: each page and view has a name of its own`;
+    if (all.findIndex((o) => o.files[0] === files[0]) < i)
+      return `${files[0]} stands for more than one page or view: each has its own picture`;
+    const planned = was.find(same(name))?.files[0];
+    if (planned && open(planned) === open(files[0]))
+      return `"${name}" is the picture of the plan: show the page as it became`;
   }
-  const twice = all.find((s, i) => all.findIndex((o) => o.file === s.file) < i);
-  if (twice) return `${twice.file} stands for more than one page or view: each has its own picture`;
-  const lost = names.filter((n) => !all.some((s) => s.name.toLowerCase() === n.toLowerCase()));
-  return lost.length ? `the plan showed ${lost.map((n) => `"${n}"`).join(", ")} and it is not here` : null;
+  return null;
 }
 /** What a version of the repository opens. */
 const opener = (root, ref, docs) => {
@@ -586,19 +600,25 @@ function lacking({ data, state }, { docs, files, others, open }) {
     if (all.length > 1) faults.push(`${path} has ${no} more than once`);
     const lands = plan.match(/\bT\d{3,}\b/g) ?? [],
       off = NOT_NEEDED.test(plan);
-    const pictures = no === SHOTS && !off;
+    const pictures = no === SHOTS && (!off || state.views?.length > 0);
     if (!plan) say(PLAN_BOX, "empty");
     else if (pictures) {
-      const why = unshown(plan, open);
+      const why = unshown(plan, open, state.views ?? []);
       if (why) say(PLAN_BOX, why);
     } else if (!off && lists(way) && !lands.length) say(PLAN_BOX, 'names no task, and is no "not needed: why"');
     else if (lands.some((x) => !files.has(x)))
       say(PLAN_BOX, `${lands.filter((x) => !files.has(x)).join(", ")} is nowhere`);
     if (stage < 7) continue;
-    const spared = off || NOT_NEEDED.test(built),
+    const spared = !pictures && (off || NOT_NEEDED.test(built)),
       proof = (n, text) => {
-        const names = pictures && n === BUILDER ? shots(plan).map((s) => s.name) : null,
-          why = !text ? "empty" : NOT_SEEN.test(text) ? null : names ? unshown(text, open, names) : dead(text, open);
+        const shown = shots(plan),
+          why = !text
+            ? "empty"
+            : NOT_SEEN.test(text)
+              ? null
+              : pictures && n === BUILDER
+                ? unshown(text, open, state.views ?? shown.map((s) => s.name), shown)
+                : dead(text, open, no === SHOTS);
         if (why) say(n, why);
       };
     if (!spared) proof(BUILDER, built);
@@ -1028,7 +1048,6 @@ const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|
 
 const NO =
   /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|مش موافق|غير موافق|refuse|refused|reject|rejected|no|not)(?![\p{L}\d])/iu;
-const MARKS = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
 /**
  * The decisions the owner said yes to. Claude's work on GitHub carries the owner's name too, with the application it came
  * through beside it, so a comment counts only when it was written by hand. One that was edited does not count: others may edit it.
@@ -1462,7 +1481,7 @@ function checklist(root, o) {
   write(root, path, written(data, docs.get(path), fresh));
   return `${path}: added ${fresh.map(([no]) => no).join(", ")}. Fill "${HEAD[PLAN_BOX]}" before the yes to the plan.`;
 }
-/** The checklist as it was saved must be as full as the step asks. */
+/** The checklist as it was saved must be as full as the step asks. It gives the pages and views its plan shows. */
 function sheetHere(root, data, state, o) {
   if (unsaved(root, [SHEETS, ASKS])) stop(`commit ${SHEETS} and ${ASKS} first`);
   const docs = papers(root, "HEAD"),
@@ -1474,6 +1493,8 @@ function sheetHere(root, data, state, o) {
     ...{ before, from, head: "HEAD" },
   });
   if (faults.length) stop(`the checklist is not ready:\n${faults.map((f) => `- ${f}`).join("\n")}`);
+  const plan = box(sheetRows(docs.get(sheetOf(data.piece))).get(SHOTS)?.[0], PLAN_BOX);
+  return NOT_NEEDED.test(plan) ? [] : shots(plan).map((s) => s.name);
 }
 /** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
 function listed(root, data, o) {
@@ -1640,7 +1661,10 @@ async function run(root, argv) {
         faults = command === "task" ? telling(after, files, done, after.tasks.length - 1) : left(after, files, taken);
       if (faults.length) stop(faults.join("\n"));
     }
-    if (["yes 6", "pass 7", "pass 8"].includes(`${command} ${n}`)) sheetHere(root, data, after, options);
+    if (["yes 6", "pass 7", "pass 8"].includes(`${command} ${n}`)) {
+      const views = sheetHere(root, data, after, options);
+      if (command === "yes") Object.assign(data.log.at(-1), { views });
+    }
     save(root, data);
     if (command === "yes" && after.list && n === 6)
       return `${where(data, after)}\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.`;

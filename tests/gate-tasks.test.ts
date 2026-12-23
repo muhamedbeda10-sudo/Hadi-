@@ -501,10 +501,16 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     expect((await a.run(["check"])).out).not.toContain("committed together");
   }, 60_000);
   it("the pictures name every page and view, before the yes and after the build", async () => {
-    expect(shots("Orders, by station: `docs/a.png`; Orders, late ones [x](../b.png)؛ Print")).toEqual([
-      { name: "Orders, by station", file: "docs/a.png" },
-      { name: "Orders, late ones", file: "../b.png" },
-      { name: "Print", file: undefined },
+    expect(
+      shots(
+        "Orders, by station: `docs/a.png`; **أوامر**\u200f [x](../b.png)؛ ![Late ones](../c.png); `d.png`: Print; --; A `e.png`, B `f.png`",
+      ),
+    ).toEqual([
+      { name: "Orders, by station", files: ["docs/a.png"] },
+      { name: "أوامر", files: ["../b.png"] },
+      { name: "Late ones", files: ["../c.png"] },
+      { name: "Print", files: ["d.png"] },
+      { name: "A , B", files: ["e.png", "f.png"] },
     ]);
     const a = await begun();
     await opened(a);
@@ -520,6 +526,9 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     expect(await says(2, "Orders `docs/shots/a.png`; Late ones", YES)).toContain('"Late ones" has no picture');
     expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/c.png`", YES)).toContain("is not there");
     expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/a.png`", YES)).toContain("more than one");
+    expect(await says(2, "Orders `docs/shots/a.png`, Late ones `docs/shots/c.png`", YES)).toContain("more than one");
+    expect(await says(2, "Orders `docs/shots/a.png`; orders `docs/shots/b.png`", YES)).toContain("there twice");
+    expect(await says(2, "--", YES)).toContain("names no page");
     expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/b.png`", YES)).toContain(
       "The yes is to T001",
     );
@@ -527,8 +536,22 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await build(a, 1);
     await a.line(["pass", "6", "--note", "built"], ["start", "7"]);
     fill(a, 3, PROOF, "L002", /^(?!D3)/);
-    expect(await says(3, "Orders `docs/shots/a.png`", PASS7)).toContain('the plan showed "Late ones"');
-    expect(await says(3, "Late ones `docs/shots/b.png`; orders `docs/shots/a.png`", PASS7)).toContain("Passed: 6, 7");
+    const both = "Late ones `docs/shots/b2.html`; orders `docs/shots/a2.png`";
+    a.save({ "docs/shots/a2.png": "a2", "docs/shots/b2.html": "b2" });
+    expect(await says(3, "Orders `docs/shots/a2.png`", PASS7)).toContain('the yes was given to "Late ones"');
+    expect(await says(3, "Orders `docs/shots/a2.png`; Late ones `docs/shots/b.png`", PASS7)).toContain("of the plan");
+    expect(await says(3, "not needed: as it was planned", PASS7)).toContain("the yes was given to");
+    // What got the yes does not leave the plan without a word.
+    row(a, "D3", 3, both);
+    expect(await says(2, "Orders `docs/shots/a.png`", PASS7)).toContain(
+      '"In the plan": the yes was given to "Late ones"',
+    );
+    expect(await says(2, "not needed: no page", PASS7)).toContain('"In the plan": the yes was given to "Orders"');
+    expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/b.png`", PASS7)).toContain("Passed: 6, 7");
+    await a.line(["start", "8"]);
+    fill(a, 4, PROOF, "L002", /^(?!D3)/);
+    fill(a, 5, "told: agreed", "L002", /^A/);
+    expect(await says(4, "Late ones `docs/shots/b2.html`", PASS8)).toContain("Passed: 6, 7, 8");
   }, 60_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();
