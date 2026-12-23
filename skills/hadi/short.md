@@ -6,4 +6,5 @@ Part of the skill `hadi`: read `SKILL.md` first.
 2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history. A fault goes by the part "A fault" of `build-line`: find the cause before touching anything.
 3. If you see something better beside it, propose it in one line. Do not build it.
 4. Run the checks of what was touched, then read the change once by the list of station 8. Where the application has `hadi-gate` the change is a piece of the way `short`, stations 6 to 8, and `--fault` when it repairs something.
-5. Release by the person's standing rule, and add a line to the record if something was decided.
+5. **One number the owner stated outright** ("make the limit four") stays on this way, though it is a rule. Show two things before building: the old and the new result on real rows, and what happens to what was already recorded. Their words are the yes. The rule's line in `docs/system.md` changes with it, and `decide rule` waits for their comment as always. A formula, a rounding, a new condition, or a number you propose yourself goes through station 3.
+6. Release by the person's standing rule, and add a line to the record if something was decided.

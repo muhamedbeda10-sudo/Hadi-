@@ -84,7 +84,7 @@ The stations are the order. This is how to think inside each one.
 | One page or one feature in an application that runs and has its record | **Page:** `page.md` |
 | A column, a button, a wording, a fault: one clear thing | **Short:** `short.md` |
 
-When a short change turns out to touch a calculation, a permission, data that exists or the flow of a page, it leaves the short way: say so and take it through stations 3 and 4. When the check of an existing application finds records at risk, or figures that are wrong, say so and propose the repair before anything else: a new look on wrong figures only makes them believed.
+When a short change turns out to touch a calculation, a permission, data that exists or the flow of a page, it leaves the short way: say so and take it through stations 3 and 4. One number the owner stated outright may stay (`short.md`). When the check of an existing application finds records at risk, or figures that are wrong, say so and propose the repair before anything else: a new look on wrong figures only makes them believed.
 
 Every way ends in the same place: the record, the tests, the review and the version to go back to are the same for a new application, a repaired one and a single button.
 
