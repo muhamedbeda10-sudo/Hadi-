@@ -345,7 +345,14 @@ describe("what waits for the owner's own yes", () => {
 });
 
 /** A GitHub that holds one pull request, for the check to talk to. */
-async function hub(state: { comments: object[]; pr: object; statuses: any[]; runs: object[]; merged: object[] }) {
+async function hub(state: {
+  comments: object[];
+  reviews: object[];
+  pr: object;
+  statuses: any[];
+  runs: object[];
+  merged: object[];
+}) {
   const server: Server = createServer((q, r) => {
     let body = "";
     q.on("data", (d) => (body += d));
@@ -360,6 +367,7 @@ async function hub(state: { comments: object[]; pr: object; statuses: any[]; run
         const page = Number(new URL(q.url!, "http://x").searchParams.get("page"));
         return answer(state.comments.slice((page - 1) * 100, page * 100));
       }
+      if (/^\/pulls\/7\/(?:reviews|comments)$/.test(path)) return answer(path.endsWith("reviews") ? state.reviews : []);
       if (path.endsWith("/pulls")) return answer([{ number: 7 }]);
       if (path.endsWith("/statuses")) return answer(state.statuses);
       if (path.endsWith("/check-runs")) return answer({ check_runs: state.runs });
@@ -389,7 +397,14 @@ async function asked() {
     head: { sha: head },
     base: { ref: "main", repo: { default_branch: "main" } },
   };
-  const state = { comments: [] as object[], pr, statuses: [] as any[], runs: [] as object[], merged: [] as object[] };
+  const state = {
+    comments: [] as object[],
+    reviews: [] as object[],
+    pr,
+    statuses: [] as any[],
+    runs: [] as object[],
+    merged: [] as object[],
+  };
   const url = await hub(state);
   const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: url };
   const yes = comment(told.trim().split("\n").at(-1)!.trim());
@@ -434,7 +449,6 @@ describe.concurrent("a yes from the conversation", () => {
     // Naming a calculation does not cover what the check sees as something else.
     await a.line(["decide", "calculation", "drop table parts"], ["agree", "L002-D5", "--says", "yes"]);
     a.save({ "db/1.sql": "drop table parts;\n" });
-    await a.line(["withdraw", "L002-D1", "--why", "x"]);
     a.save();
     await a.refused("This is deleting data");
   }, 60_000);
@@ -444,27 +458,48 @@ describe.concurrent("a yes from the conversation", () => {
     a.branch("b");
     await a.line(["new", "Who", "--way", "short"], ["decide", "calculation", "R001"]);
     await a.line(["agree", "L002-D1", "--says", "yes"]);
-    a.save({ "docs/system.md": PAPERS["docs/system.md"].replace("Three open issues at most", "Anyone may issue") });
-    await a.refused("R001 was agreed and reads differently");
+    const was = PAPERS["docs/system.md"],
+      row = "Three open issues at most | 3 pass, 4 refused";
+    for (const now of [
+      "Anyone may issue | 3 pass, 4 refused",
+      "Anyone may issue | 4 refused, 3.0 pass",
+      "Anyone may issue, see R005 since 2026-03-01 | ٣ pass, ٤ refused",
+      "Anyone may issue | nobody is refused",
+    ]) {
+      a.save({ "docs/system.md": was.replace(row, now) });
+      await a.refused("R001 was agreed and reads differently");
+    }
     a.save({ "docs/system.md": PAPERS["docs/system.md"].replace(/\| R001.*\n/, "") });
     await a.refused("R001 was agreed and is gone");
-    a.save({ "docs/system.md": rule.replace("agreed, 2026-01-02", "replaced by R002") });
+    a.save({ "docs/system.md": rule.replace("agreed, 2026-01-02", "cancelled") });
     await a.refused("R001 was agreed and reads differently");
     await a.line(["decide", "permission", "R001: anyone may issue"]);
     a.save();
-    expect((await a.run(["check", "--base", "origin/main"])).out).not.toContain("Not to be merged");
+    expect((await a.run(["check"])).out).not.toContain("Not to be merged");
   }, 60_000);
   it("a no by hand stands above it, also when the decision was written again", () => {
     const d = { id: "L002-D1", kind: "cost", what: "A bigger server", says: "take it" };
     expect(yeses([], [d], ["the-owner"]).waiting).toEqual([]);
     const again = { ...d, id: "L002-D2" },
       no = comment(`refuse ${token(d)}`);
-    for (const c of [no, comment("refuse L002-D1")]) {
-      expect(yeses([c], [d], ["the-owner"]).waiting).toEqual([d]);
+    const said = ["refuse L002-D1", "رفض L002-D1، غالي", "- `refuse L002-D1`!", "أرفض L002-D1", "مش موافق L002-D1"];
+    const more = ["L002-D1: too dear", "> refuse L002-D1 and L002-D9", "**No.**", "لا"];
+    for (const c of [no, ...[...said, ...more].map((x) => comment(x))]) {
+      expect([c.body, yeses([c], [d], ["the-owner"]).waiting]).toEqual([c.body, [d]]);
       expect(yeses([c], [again], ["the-owner"]).waiting).toEqual([again]);
       expect(yeses([c, comment(`approve ${token(again)}`)], [again], ["the-owner"]).waiting).toEqual([]);
     }
-    expect(yeses([{ ...no, user: { login: "x" } }], [d], ["the-owner"]).waiting).toEqual([]);
+    // Not a no: what another wrote, what Claude wrote about it, a word on something else.
+    const claude = { performed_via_github_app: { slug: "claude" } };
+    for (const c of [
+      { ...no, user: { login: "x" } },
+      comment("L002-D1 is ready", claude),
+      comment("Nothing to add."),
+      comment("موافق L002-D1"),
+    ])
+      expect(yeses([c], [d], ["the-owner"]).waiting).toEqual([]);
+    const review = { body: "refuse L002-D1", user: { login: "the-owner" }, submitted_at: "2026-01-03T00:00:00Z" };
+    expect(yeses([review, comment(`approve ${token(d)}`)], [d], ["the-owner"]).waiting).toEqual([d]);
   });
 });
 
@@ -520,6 +555,9 @@ describe.concurrent("on GitHub", () => {
     expect(await a.run(["merge", "7"], key)).toMatchObject({ code: 2, out: expect.stringContaining("L002-D1") });
     expect(state.merged).toEqual([]);
     state.comments = [yes];
+    state.reviews = [{ ...yes, body: "refuse L002-D1", submitted_at: "2026-01-02T00:00:00Z" }];
+    expect((await a.run(["merge", "7"], key)).out).toContain("The owner wrote about L002-D1 by hand");
+    state.reviews = [];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
   }, 60_000);
   it("does not merge on a result that something else wrote, or on none", async () => {

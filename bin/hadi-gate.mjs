@@ -352,15 +352,18 @@ const tasks = (docs) => {
     if (!no) continue;
     const [top, ...parts] = (text ?? "").split(/^## /m),
       field = (name) => top.match(new RegExp(`\\b${name}:([^.\\n]*)`, "i"))?.[1] ?? "";
+    // The heading is the name and nothing longer, "Tests" is not "Test"; a word may follow on its line after a sign.
+    const heads = new Map(
+      parts.map((p) => {
+        const [, name, rest] = p.match(/^([^\n:(–—-]*)([\s\S]*)$/);
+        return [name.trim(), rest.replace(/^[:–—-]/, "").trim()];
+      }),
+    );
     all.set(no, {
       file,
       twin: all.get(no)?.file,
       top,
-      // The heading is the name and nothing longer: "Tests" is not "Test". What stands under it is the part.
-      part: (name) => {
-        const own = parts.find((p) => new RegExp(`^${name}(?![\\p{L}\\d])`, "u").test(p)) ?? "";
-        return own.includes("\n") ? own.slice(own.indexOf("\n")).trim() : "";
-      },
+      part: (name) => heads.get(name) ?? "",
       done: /^State:\s*done\b/im.test(top),
       after: field("After").match(/\bT\d{3,}\b/g) ?? [],
       features: field("Feature").match(/\bP\d{3,}\b/g) ?? [],
@@ -472,6 +475,28 @@ export function sql(text) {
 const plainWords = (text) => tidy(text.replace(/["`]/g, "")).toLowerCase();
 
 const rowText = (all) => all.map((c) => c.slice(1, 3).join(", ")).join("; ");
+const stateOf = (all) =>
+  all
+    .map((c) =>
+      c
+        .at(-1)
+        .split(/[\s,،]/)[0]
+        .toLowerCase(),
+    )
+    .join(" ");
+/** The figures of a text in one notation and order: no numbers of rules, no days. */
+const figures = (text) =>
+  text
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/٫/g, ".")
+    .replace(/\b[A-Z]\d{3,}\b|\b\d{4}-\d\d(?:-\d\d)?\b|(?<=\d)[,٬](?=\d{3})/g, "")
+    .match(/\d+(?:\.\d+)?/g)
+    ?.map(Number)
+    .sort((a, b) => a - b)
+    .join(" ") ?? "";
+/** A calculation shows in its figures: a rule that has none, or whose figures stay, is another kind of rule. */
+const figuresChanged = (was, is) => !!figures(was) && !!figures(is) && figures(was) !== figures(is);
 /** The kinds of decision that cover what the check found. */
 const covers = ({ kind, figures }) =>
   kind !== "rule" ? [kind] : ["rule", "permission", ...(figures ? ["calculation"] : [])];
@@ -497,20 +522,9 @@ function seen(root, base, head, was, is) {
   const now = rules(is);
   for (const [no, old] of rules(was)) {
     if (old.every(assumed) || reads(now.get(no)) === reads(old)) continue;
-    const then = now.get(no),
-      figures = (all) =>
-        all
-          .flatMap(
-            (c) =>
-              c
-                .slice(1, -1)
-                .join(" | ")
-                .match(/\p{Nd}+(?:[.,٫]\p{Nd}+)*/gu) ?? [],
-          )
-          .join(" ");
+    const then = now.get(no);
     say("rule", `${no} was agreed and ${then ? "reads differently" : "is gone from docs/system.md"}`, no, {
-      // A calculation shows in its worked example: where no figure changed it is another kind of rule.
-      figures: !!then && !then.some(gone) && figures(old) !== figures(then),
+      figures: !!then && stateOf(then) === stateOf(old) && figuresChanged(rowText(old), rowText(then)),
       change: `${no} said "${rowText(old)}" and says "${then ? rowText(then) : "nothing"}"`,
     });
   }
@@ -542,8 +556,10 @@ function record(docs, files, state, closed, way, fresh) {
       continue;
     }
     if (!t.done) faults.push(`${t.file}: its state is not "done"`);
-    if (fresh.has(no)) faults.push(...unfit(t, features, way));
-    for (const name of ["Built", "Review"]) if (!t.part(name)) faults.push(`${t.file}: "${name}" is empty`);
+    if (fresh.has(no)) {
+      faults.push(...unfit(t, features, way));
+      for (const name of ["Built", "Review"]) if (!t.part(name)) faults.push(`${t.file}: "${name}" is empty`);
+    }
     for (const [no] of t.top.matchAll(/\b[RP]\d{3,}\b/g)) {
       const row = (no[0] === "R" ? known : features).get(no);
       if (!row) faults.push(`${t.file} stands on ${no}, which is written nowhere`);
@@ -719,6 +735,8 @@ const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|
 
 // ---------------------------------------------------------------- the owner's yes
 
+const NO =
+  /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|مش موافق|غير موافق|refuse|refused|reject|rejected|no|not)(?![\p{L}\d])/iu;
 const MARKS = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
 /**
  * The decisions the owner said yes to. Claude's work on GitHub carries the owner's name too, with the application it came
@@ -729,42 +747,44 @@ export function yeses(comments, decisions, owners) {
     answers = new Map(),
     notes = [];
   let refused = false;
-  for (const c of comments) {
+  const time = (c) => c.submitted_at ?? c.created_at ?? "";
+  for (const c of [...comments].sort((a, b) => (time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : 0))) {
+    const owner = mine.includes(c.user?.login?.toLowerCase());
     for (const raw of (c.body ?? "").replace(MARKS, "").split("\n")) {
-      const [, word, code] =
-        raw
-          .trim()
-          .match(
-            /^(موافق|موافقة|approve|approved|yes|رفض|مرفوض|refuse|no)[\s:]+(L\d+-D\d+(?:-[0-9a-f]{6})?)[.\s]*$/i,
-          ) ?? [];
-      if (!code) continue;
-      const same = (x) => x.toLowerCase() === code.toLowerCase();
-      if (/^(رفض|مرفوض|refuse|no)$/i.test(word)) {
-        if (!mine.includes(c.user?.login?.toLowerCase())) continue;
-        // The letters are not asked of a no. One to a decision that was withdrawn or renumbered since stays a no.
-        const d = decisions.find((x) => same(token(x)) || same(x.id));
-        if (d) answers.set(d.id, false);
-        else refused = true;
+      const code = raw
+        .trim()
+        .match(/^(?:موافق|موافقة|approve|approved|yes)[\s:]+(L\d+-D\d+(?:-[0-9a-f]{6})?)[.\s]*$/i)?.[1]
+        .toLowerCase();
+      if (code) {
+        const d = decisions.find((x) => token(x).toLowerCase() === code);
+        if (!d) continue;
+        const bad = !owner
+          ? `it is from ${c.user?.login}, who is not named in ${CONFIG}`
+          : c.performed_via_github_app !== null
+            ? `it came through the application "${c.performed_via_github_app?.slug ?? "unknown"}" and not from the owner's hand`
+            : c.created_at !== c.updated_at
+              ? "it was edited: the yes is written again as a new comment"
+              : null;
+        if (bad) notes.push(`A yes to ${d.id} does not count: ${bad}`);
+        else answers.set(d.id, true);
         continue;
       }
-      const d = decisions.find((x) => same(token(x)));
-      if (!d) continue;
-      const bad = !mine.includes(c.user?.login?.toLowerCase())
-        ? `it is from ${c.user?.login}, who is not named in ${CONFIG}`
-        : c.performed_via_github_app !== null
-          ? `it came through the application "${c.performed_via_github_app?.slug ?? "unknown"}" and not from the owner's hand`
-          : c.created_at !== c.updated_at
-            ? "it was edited: the yes is written again as a new comment"
-            : null;
-      if (bad) notes.push(`A yes to ${d.id} does not count: ${bad}`);
-      else answers.set(d.id, true);
+      // A yes has one form. A no has any: what the owner wrote by hand about a decision holds a yes from the conversation back.
+      const no = NO.test(raw),
+        ids = raw.match(/L\d+-D\d+/gi) ?? [];
+      if (!owner || !(no || (ids.length && !c.performed_via_github_app))) continue;
+      const about = ids.map((id) => decisions.find((x) => x.id.toLowerCase() === id.toLowerCase()));
+      // It names none, or one that was withdrawn or renumbered since.
+      if (!about.length || about.includes(undefined)) refused = true;
+      for (const d of about) if (d && (no || d.says)) answers.set(d.id, false);
     }
   }
-  // A no by hand stands above a yes from the conversation.
   for (const d of decisions) {
     if (!d.says || answers.has(d.id)) continue;
     if (refused) {
-      notes.push(`${d.id} waits for the owner's own comment, since the owner refused a decision here that is gone now`);
+      notes.push(
+        `${d.id} waits for the owner's own comment: the owner wrote a no on the pull request that names no decision of now`,
+      );
       continue;
     }
     answers.set(d.id, true);
@@ -772,7 +792,7 @@ export function yeses(comments, decisions, owners) {
       `${d.id} (${KINDS[d.kind]}: ${d.what}) stands on a yes from the conversation, as Claude wrote it down: "${d.says}". The check cannot know that the owner said it. If it was not said, the owner answers on the pull request: refuse ${token(d)}`,
     );
   }
-  for (const [id, yes] of answers) if (!yes) notes.push(`The owner said no to ${id}`);
+  for (const [id, yes] of answers) if (!yes) notes.push(`The owner wrote about ${id} by hand, and it is no yes`);
   return { waiting: decisions.filter((d) => answers.get(d.id) !== true), notes };
 }
 
@@ -1122,8 +1142,9 @@ function listed(root, data, o) {
     { taken, done } = elsewhereHere(root, docs, data.piece, now),
     mine = [...files].filter(([no]) => !taken.has(no)),
     batches = [...new Set(mine.map(([, t]) => t.batch))],
-    batch = need(o, "batch", null) ?? now.batch ?? (batches.length === 1 ? batches[0] : null);
-  if (batches.length > 1 && !batch)
+    said = need(o, "batch", null) ?? now.batch ?? (batches.length === 1 ? batches[0] : null),
+    batch = said === "none" ? null : said;
+  if (batches.length > 1 && !said)
     stop(
       `the tasks are of more than one batch (${batches.map((b) => b ?? "none").join(", ")}): say which with --batch`,
     );
@@ -1319,7 +1340,9 @@ async function judge(root, base, head, config, prs, squashed) {
     faults = [...wrong, ...open],
     comments = [];
   if (decisions.length)
-    for (const n of prs ?? []) comments.push(...(await pages(root, `/repos/${repo(root)}/issues/${n}/comments`)));
+    for (const n of prs ?? [])
+      for (const where of [`issues/${n}/comments`, `pulls/${n}/reviews`, `pulls/${n}/comments`])
+        comments.push(...(await pages(root, `/repos/${repo(root)}/${where}`)));
   const { waiting, notes } = yeses(comments, decisions, config.owners);
   notes.push(...odds);
   const text = [
@@ -1345,14 +1368,14 @@ function underway(root, base, head, config) {
   if (quiet(() => git(root, ["merge-base", base, head])) === null)
     return "This branch has nothing in common with the main version: it is not judged.";
   const { wrong, open, notes, decisions } = check(root, base, head, config),
-    asked = decisions.filter((d) => !d.says),
+    { waiting, notes: said } = yeses([], decisions, config.owners),
     list = (all) => all.map((f) => `- ${tidy(f)}`);
   process.exitCode = wrong.length ? 1 : 0;
   return [
     ...(wrong.length ? ["Wrong already:", ...list(wrong)] : ["Nothing is wrong so far."]),
     ...(open.length ? ["Still open before the merge:", ...list(open)] : []),
-    ...(asked.length ? [`Waits for the owner's yes: ${asked.map((d) => d.id).join(", ")}`] : []),
-    ...notes.map((n) => `Note: ${tidy(n)}.`),
+    ...(waiting.length ? [`Waits for the owner's yes: ${waiting.map((d) => d.id).join(", ")}`] : []),
+    ...[...notes, ...said].map((n) => `Note: ${tidy(n)}.`),
   ].join("\n");
 }
 /** Brings a pull request and what it goes into here, and judges it by the settings of the main version. */

@@ -7,6 +7,6 @@ It is not for a change to a calculation, a permission or saved data that exists:
 1. **One task file,** in the shape of `build-line`, with the questions of `questions.md` answered in it. The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`.
 2. **One picture** of the page with real rows, beside how it is today, shown with the task.
 3. **One reader** who wrote none of it reads the task and the picture before the yes, and the change after it was built.
-4. **One yes,** to the task and the picture together. Then it is built, tried by its "Test", and released without asking again, except for the five that always wait.
+4. **One yes,** to the task and the picture together. Then it is built, tried by its "Test", and released by the person's standing rule, without a second yes to the same thing. The five that always wait still wait.
 
 Where the application has `hadi-gate`: `new "<name>" --way page`, `start 6`, commit the task, `yes 6`, then `task`, `pass 6`, and stations 7 and 8. More than one task is a batch, and goes the way of one.
