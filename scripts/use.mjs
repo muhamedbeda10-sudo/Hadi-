@@ -516,6 +516,39 @@ await Promise.all(
     for (let next = people.shift(); next; next = people.shift()) await person(next);
   }),
 );
+/** The system turns dark while a table is open and less motion is asked for: in 0.6.0 and before, its words kept the colour of the light for up to a second, dark on dark. */
+const turnsDark = async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1366, height: 768 },
+    reducedMotion: "reduce",
+    colorScheme: "light",
+  });
+  const page = await context.newPage();
+  await page.goto(`${base}?bare&theme=system&lang=en#/table`);
+  await page.locator(".hd-table tbody td").first().waitFor();
+  // The first frame that is dark: no colour is still on its way there, and the words have the colour of the page.
+  const seen = page.evaluate(
+    () =>
+      new Promise((tell) => {
+        const root = document.querySelector(".hd-root"),
+          cell = document.querySelector(".hd-table tbody td"),
+          look = () =>
+            root.dataset.theme === "dark"
+              ? tell({
+                  moving: document.getAnimations().filter((a) => a instanceof CSSTransition).length,
+                  cell: getComputedStyle(cell).color,
+                  page: getComputedStyle(root).color,
+                })
+              : requestAnimationFrame(look);
+        look();
+      }),
+  );
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  const is = await seen;
+  say("a table that turns dark is read at once", is.moving === 0 && is.cell === is.page, JSON.stringify(is));
+  await context.close();
+};
+await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
 if (failed.length) {

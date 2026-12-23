@@ -10,6 +10,7 @@ What a second review found. No new component.
 - **`hadi-check` knows each finding, not how many there are.** One repaired and another made in the same file used to pass. It has tests of its own now, run as a person runs it.
 - **A file for a spreadsheet:** `toCsv` also makes safe a formula that stands behind a space or a sign that cannot be seen, or that starts with a wide sign (＝ ＋ － ＠).
 - **React 18.2** is tested, not only promised: every change runs the tests, and the gallery in a browser, on 18.2 as well as on 19.
+- **A table that turns dark while less motion is asked for** is tested now. In 0.6.0 and before its words kept the colour of the light for up to a second, dark on dark. The fault went away in 0.7.0; an application that set `transition: none` itself for it can take that out.
 - **"Ready" is now "Ready to show".** Both READMEs say what each industry module shows and what it does not do. A module draws; it is no planning, nesting, stock or quality system.
 
 **How to move over:** two things to look at. With `server`, `bulk` now gets rows of other pages, as they were last seen: send the server their keys and let it read them again, call `clear()` when the action is done, and give the table another `key` when it gets another list. And run `npx --no hadi-check --save` once, when nothing new is told: until then the numbers kept by an older version are compared as before. From then on an accepted line whose words change is told again, and an older copy of the check tells everything as new, so move all copies together.
