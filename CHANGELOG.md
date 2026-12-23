@@ -2,13 +2,21 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## 0.8.1 (2026-12-23)
+## 0.9.0 (2026-12-23)
 
-No component changed. Every detail is asked about before building.
+No component changed. Every detail is asked about before building, the structure is settled from the start, and an application can come in for repair.
 
+- The scope is written as one product page, `docs/product.md`: the problem, the features with numbers and "done when", what is left out, and the open questions. Tasks and tests point to its numbers.
+- `plan-system` goes through every technical choice of something new and compares the languages and frameworks that fit. It draws the system in three steps and the tables as an ERD, writes the tree of folders and the names of files before the first file, and lists what is saved all or nothing. The technology and the first drawing of the data come in station 3, before the pages.
 - `hadi` has "The questions": what to ask about each thing, action and figure (who, how much, when, not as usual, refused, afterwards, who hears, the words, where it ends), in rounds, each with a recommended answer and what another answer would change. A station closes when no question is open. What was answered is never asked again.
 - `hadi` has "The way of thinking": from the work to the code, the worst day first, one real case walked through, ways before a repair, seen working.
 - `plan-system` asks about the technical details too, in plain words, and brings gaps between the answers as questions. `build-line` asks the questions of all tasks before the first one, and then runs without stopping.
+- **A way for repair**, "Repairing an application" in the guide: the application is made safe, examined without a change, and gets one list of faults ordered by danger to the work. What works is held by tests before anything is touched, wrong records are corrected by a step of their own, and the look comes last.
+- `hadi` says who does what, what a yes needs, and when to start a new conversation. Station 3 asks where the real thing is and which book is the official one. Station 9 has the first day of a new application, and station 10 a regular look before things break.
+- `plan-system` has where it runs (places compared, the size, the settings as a table), the protection of the main version, four kinds of automatic checks, and the application's own `README.md` as the way in, with accounts and rows to try with.
+- `build-line` has the skills an application writes for itself, remarks taken in while it runs, and a test sheet that anyone can walk.
+
+**How to move over:** nothing to do. An application in the middle of the way gets `docs/product.md` the next time its scope is touched.
 
 ## 0.8.0 (2026-12-23)
 

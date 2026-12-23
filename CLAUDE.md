@@ -8,9 +8,9 @@ Read the skill that fits and follow it. They are ordinary files, so they work wh
 
 | The request | Read |
 |---|---|
-| "طبق هادي", a new application from its idea, or work on one that exists: the whole way, with its stations and gates | `skills/hadi/SKILL.md`, first |
+| "طبق هادي", a new application from its idea, or work on one that exists: the whole way, with its stations and gates. Also an application that comes in for repair: صلح التطبيق | `skills/hadi/SKILL.md`, first |
 | The station of the flow, for a new application, module, feature or page: تطبيق جديد, صمم التطبيق, خطط الشاشات, ميزة جديدة. Also an application that has no `docs/design.md` | `skills/plan-app/SKILL.md` |
-| What stands behind the screens: rules, technical decisions, data, a link to another system, stock or money: صمم السيستم, الداتابيز, ربط بنظام تاني | `skills/plan-system/SKILL.md` |
+| What stands behind the screens: rules, language and framework, folders, data and its drawing (ERD), a link to another system, stock or money: صمم السيستم, الاستراكشر, لغة البرمجة, الداتابيز, ربط بنظام تاني | `skills/plan-system/SKILL.md` |
 | Building an agreed plan task by task, carrying on earlier work, or finding the cause of a fault: ابدأ التنفيذ, قسم الشغل, كمل لوحدك, اعرف سبب العطل | `skills/build-line/SKILL.md` |
 | The look alone: same look, modern look, a new screen | `skills/hadi-look/SKILL.md` |
 | The order: رتب الشاشات, الفلو, زحمة, hard to read, empty space, a slow form, a review | `skills/arrange-screens/SKILL.md` |

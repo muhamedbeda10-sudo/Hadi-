@@ -27,23 +27,23 @@ Decisions, and why:
 Hadi is a way of building a system, not only a look. Each station has something that comes in, something that goes out, and a gate; nothing goes on with its gate open.
 
 1. **The idea:** the problem, who has it, and the working day of each kind of person.
-2. **The scope:** in now, later, not at all, and the first piece that is useful by itself.
-3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from.
+2. **The scope:** the product page: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself.
+3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from, the first drawing of the data, and the technology.
 4. **The flow:** the pages, their order, the story of each, and what comes first on it.
 5. **The model:** the main pages in this look, with real data.
 6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
 7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
 8. **The review:** of the code, for faults, for what repeats, for holes.
-9. **The release:** and a look at the main tasks in the real place.
-10. **The remarks:** of the people who use it, which start the next round. Each fault leaves behind something that would have caught it.
+9. **The release:** and a look at the main tasks in the real place. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree.
+10. **The remarks:** of the people who use it, which start the next round. Each fault leaves behind something that would have caught it, and the whole is looked over at set times before it breaks.
 
 Before anything is built every detail is asked about, small ones too: who may, how much, what is refused and with which words, what happens afterwards. The questions come in rounds, each with a recommended answer, and what was answered is written and never asked again. Building starts when none is open, and then goes on without stopping.
 
-Stations 3 and 4 decide whether the application is good. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
+Stations 3 and 4 decide whether the application is good. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
 
 ## Applying Hadi to an application that exists
 
-1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its parts, its rules, the path of one request, and which records nothing protects from being lost or doubled.
+1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
 3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
 4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.
@@ -54,6 +54,23 @@ Stations 3 and 4 decide whether the application is good. The look cannot repair 
 9. **Build in batches,** each with a version to go back to, so the work of the floor does not stop.
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
 11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
+
+## Repairing an application
+
+An application comes in with faults, wrong records or code nobody dares to touch. It is examined before anything is opened, and what it does today is not lost.
+
+1. **Receive it.** Write what people complain of in their own words, with a picture: since when, how often, what they do meanwhile. Ask what must not stop, and in which hours. Read the application's own rules; where one goes against this way of working, it stands, and the difference is written in the record. Data, permissions and calculations wait for a yes in any case.
+2. **Make it safe.** Before the first repair: the code as it is now can be brought back; a copy of the data was brought back somewhere and opened; there is a place for trying that is not the real one. A copy of the data is guarded like the data itself. What is missing here is the first repair. Only when records are being lost at this moment does the smallest change that stops it come before, and it is called temporary.
+3. **Examine, change nothing.** From the danger outwards: the records (doubled, impossible, tied to nothing, a balance that its lines do not give, different from the paper or the count); the figures (each one worked out by hand on real rows); who can see and do what, tried on the server and not on the screen; what happens when something fails, by the protections of `plan-system`; what keeps it alive (versions that are no longer supported, copies, keys, checks); how it is built; how it is used; the look last. In a large application draw the map of its parts first, and begin with those that hold quantity, money or approvals.
+4. **Say how you know.** Seen happening, measured, or only read in the code. What was only read is a suspicion: it is made to happen before it is repaired.
+5. **Say what is sound,** and leave it alone.
+6. **The repair list, by danger.** First what loses or falsifies records, or lets in who may not. Then what stops the work or shows a wrong figure. Then what will break: age, no copies, no checks. Then what slows people. The look and the order last. Inside each, what meets most people most often. For each fault: what was seen and where, what it does to the work, how it is known, the repair and what it costs. The person agrees to the list and its order.
+7. **Repair, renew or leave.** Repairing in place is the rule. A part is built again only when that costs less than repairing it and what it does today is written down; one part at a time, old and new side by side, never the whole at once.
+8. **Hold what works.** Before touching a part list its functions, and fix what it gives today in tests from real cases, the odd results too: an odd one may be a rule nobody wrote. Ask.
+9. **One repair at a time.** The cause, a test that failed before, a batch of its own, a way back. Nothing new and no new look in the same batch.
+10. **Wrong records are a repair of their own.** Show the rows, how many, before and after, and which reports already went out with them. After a yes, and on a copy first, correct them by a new line and not over the old one. Then put in what stops it from coming back.
+11. **Hand it back.** Try each complaint of the first step with who made it. Compare the figures of the same days, old and new. Go through the list of functions. Say what was left and why.
+12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
 
 ## From the work to the screens
 
