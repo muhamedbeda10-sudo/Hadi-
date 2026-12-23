@@ -1,6 +1,6 @@
 // An application in a folder of its own with hadi-gate in it, for the tests of hadi-gate.
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, expect } from "vitest";
@@ -21,6 +21,8 @@ export const PAPERS = {
     "# Product: Store\n| No. | A person can | For whom | Rules | Done when | State |\n|---|---|---|---|---|---|\n| P001 | Issue a part | Storekeeper | R001 | A fourth open issue is refused | agreed |\n",
   "docs/system.md":
     "# System: Store\n| No. | Rule | Worked example | Told | State, date |\n|---|---|---|---|---|\n| R001 | Three open issues at most | 3 pass, 4 refused | Return one first | agreed, 2026-01-02 |\n| R002 | Waste is 5 percent | 100 gives 105 | | assumed |\n",
+  "docs/asks.md":
+    "# Asks\n| No. | Asked | Date | Lands in |\n|---|---|---|---|\n| A001 | Issue without paper | 2026-01-01 | P001 |\n",
   "docs/design.md": "# Design sheet: Store\n",
   "docs/tests.md": "# Tests\n1. Issue: seen.\n",
 };
@@ -173,13 +175,39 @@ export const opened = (a: App, piece = "L002") =>
 export const planned = async (a: App, files: Record<string, string>, piece = "L002") => {
   await opened(a, piece);
   a.save(files);
+  await sheet(a, Object.keys(files)[0]!.match(/T\d+/)![0], piece);
   await a.line([...YES, "--piece", piece]);
   return a.save();
 };
+/** Fills a column of the checklist where it is empty, in the rows named, in a commit of its own. */
+export const fill = (a: App, column: number, text: string, piece = "L002", only = /./) => {
+  const file = join(a.root, `docs/checks/${piece}.md`);
+  const rows = readFileSync(file, "utf8")
+    .split("\n")
+    .map((l) => {
+      const cells = l.split("|");
+      if (/^\| [A-Z]\d+ /.test(l) && only.test(cells[1]!.trim()) && !cells[column + 1]!.trim())
+        cells[column + 1] = ` ${text} `;
+      return cells.join("|");
+    });
+  writeFileSync(file, rows.join("\n"));
+  return a.save();
+};
+/** The checklist of a piece as the yes to its plan asks for it. */
+export const sheet = async (a: App, plan = "T001", piece = "L002") => {
+  await a.line(["checklist", "--piece", piece]);
+  fill(a, 2, plan, piece);
+};
+export const PROOF = '`docs/tests.md` "Issue: seen"';
 /** The end of a batch whose tasks are all in. */
 export const closing = async (a: App, piece = "L002") => {
-  for (const s of [["pass", "6", "--note", "built"], ...SHORT.slice(2), REVIEWED])
-    await a.line([...s, "--piece", piece]);
+  const say = (...steps: string[][]) => a.line(...steps.map((s) => [...s, "--piece", piece]));
+  await say(["pass", "6", "--note", "built"], ["start", "7"]);
+  fill(a, 3, PROOF, piece);
+  await say(["pass", "7", "--note", "ran"], ["start", "8"]);
+  fill(a, 4, PROOF, piece);
+  fill(a, 5, "told: shown and agreed", piece, /^A/);
+  await say(REVIEWED);
   return a.save();
 };
 /** A batch of one task taken to the end of its review. */

@@ -9,6 +9,7 @@
 //   yes <station> --by owner|rule --says "…"   the yes of stations 1 to 5, and of the plan in 6
 //   yes 6 … [--batch 2] [--later P003,P004]    the yes to the saved tasks of a batch; again when the list changes
 //   skip <station> --why "…"              a part the owner did not choose
+//   checklist [--batch 2]                 writes the checklist of the piece, docs/checks/L002.md, or adds the rows it lacks
 //   task T006 [--no-code "…"]             one task of a batch is built and reviewed, and may be merged; again when its code changed
 //   pass <station> --note "…" [--back "…"]     stations 6 to 10; 9 names the version to go back to
 //   decide <kind> "<what>"                delete, noway, permission, rule: waits for the owner's own comment; cost, calculation: or for agree
@@ -36,6 +37,8 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const LINE = "docs/line",
+  SHEETS = "docs/checks",
+  ASKS = "docs/asks.md",
   CONFIG = ".github/hadi-gate.json",
   SELF = ".github/hadi-gate.mjs",
   FLOW = ".github/workflows/hadi-gate.yml",
@@ -367,6 +370,7 @@ const tasks = (docs) => {
       done: /^State:\s*done\b/im.test(top),
       after: field("After").match(/\bT\d{3,}\b/g) ?? [],
       features: field("Feature").match(/\bP\d{3,}\b/g) ?? [],
+      rules: field("Rules").match(/\bR\d{3,}\b/g) ?? [],
       batch: tidy(field("Batch")) || null,
     });
   }
@@ -383,6 +387,9 @@ const unfit = (t, features, way) => [
     ? [`${t.file} names no feature of docs/product.md, such as P001`]
     : []),
 ];
+const listOf = (state) => [...new Set([...(state.list ?? []), ...told(state)])];
+/** How far the checklist must be filled: with the yes to the plan, after the tests, after the review. */
+const stageOf = (state) => (state.closed[8] ? 8 : state.closed[7] ? 7 : state.agreed ? 6 : 0);
 const told = (state) => new Set(state.tasks.map((t) => t.task));
 /** The tasks that are not this piece's to take, and those of them that are done. `own` are those it told, `old` is the main version. */
 function elsewhere(all, id, own, old) {
@@ -425,6 +432,196 @@ function left(state, files, taken) {
         `of the batch, never told: ${some.join(", ")}. Build and tell each, or take it out of docs/tasks/ and say yes 6 again`,
       ]
     : [];
+}
+
+// ---------------------------------------------------------------- the checklist
+
+const sheetOf = (id) => `${SHEETS}/${id}.md`;
+/** The places every piece is asked about, and the two drawings. */
+const PLACES = {
+  C1: "Pages: every page where the thing appears",
+  C2: "Data: tables, old rows, what fills them",
+  C3: "Work in the background, and links to other systems",
+  C4: "Search and filters",
+  C5: "Reports, print and export",
+  C6: "Permissions, on the server",
+  C7: "History of changes",
+  C8: "Alerts and automatic steps",
+  C9: "Figures and totals",
+  D1: "The drawing of the parts, as they are now",
+  D2: "The drawing of the tables, as they are now",
+};
+const HEAD = ["No.", "Line", "In the plan", "Builder's proof", "Reviewer opened", "Coordinator"];
+const [PLAN_BOX, BUILDER, REVIEWER, COORDINATOR] = [2, 3, 4, 5];
+/** What stands in a box; a dash is none. */
+const box = (cells, n) => (/^[-–—]?$/.test(cells?.[n] ?? "") ? "" : cells[n]);
+const reason = (word) => new RegExp(`^${word}:\\s*\\S.{4,}`, "i");
+const NOT_NEEDED = reason("not needed"),
+  NOT_SEEN = reason("not seen"),
+  TOLD = reason("told"),
+  PUT_OFF = reason("(?:not needed|later|refused)");
+/** The lines the checklist of a piece must have: the asks that land in it, its features and rules, the places. */
+function linesOf(id, docs, files, list) {
+  const mine = list.map((no) => files.get(no)).filter(Boolean),
+    features = new Set(mine.flatMap((t) => t.features)),
+    own = new Set([id, ...list, ...features]),
+    lines = new Map(),
+    take = (all, kept) => {
+      for (const [no, [cells]] of all) if (kept(no, cells)) lines.set(no, cells[1]);
+    };
+  take(rows(docs.get(ASKS), "A"), (_, cells) => (cells[3]?.match(/[LTP]\d{3,}/g) ?? []).some((no) => own.has(no)));
+  take(rows(docs.get("docs/product.md"), "P"), (no) => features.has(no));
+  const used = new Set(mine.flatMap((t) => t.rules));
+  take(rules(docs), (no) => used.has(no));
+  for (const [no, line] of Object.entries(PLACES)) lines.set(no, line);
+  return lines;
+}
+/** Why a box holds no proof that opens, or null. `open` gives the text of a file of the judged version, or null. */
+function dead(text, open) {
+  const refs = [...text.matchAll(/`([^`]+)`|\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? m[2]),
+    said = [...text.replace(/`[^`]*`/g, " ").matchAll(/["“]([^"“”]{3,})["”]/g)].map((m) => tidy(m[1])),
+    opened = [];
+  let good = 0;
+  for (const ref of refs) {
+    if (/^https?:/.test(ref)) continue;
+    if (/^[0-9a-f]{7,40}$/.test(ref)) {
+      if (!open.commit(ref)) return `the version ${ref} is not in this change or before it`;
+      good++;
+      continue;
+    }
+    const [, path, line] = ref.match(/^(.*?)(?::(\d+)(?:-\d+)?)?(?:#.*)?$/),
+      file = path.startsWith(".") && !path.startsWith(".github") ? join(SHEETS, path).replaceAll("\\", "/") : path;
+    if (file.startsWith(SHEETS) || file.startsWith(LINE) || file === ASKS) return `${file} proves nothing about itself`;
+    const found = open(file);
+    if (found === null) return `${file} is not there`;
+    if (line && Number(line) > found.split("\n").length) return `${file} has no line ${line}`;
+    if (line || /\.(?:png|jpe?g|webp|gif|svg|pdf)$/i.test(file)) good++;
+    opened.push([file, tidy(found)]);
+  }
+  for (const words of said) {
+    if (!opened.some(([, t]) => t.includes(words))) {
+      if (opened.length) return `"${words}" does not stand in ${opened.map(([f]) => f).join(", ")}`;
+    } else good++;
+  }
+  if (good) return null;
+  return opened.length
+    ? `it says which file and not where in it: a line (\`${opened[0][0]}:12\`) or its words in quotes`
+    : "it names nothing that opens: a file with its line or its words, a picture, or a version, in backticks";
+}
+/** What a version of the repository opens. */
+const opener = (root, ref) => {
+  const known = new Map(),
+    open = (path) => {
+      if (!known.has(path)) known.set(path, read(root, ref, path));
+      return known.get(path);
+    };
+  open.commit = (name) => quiet(() => git(root, ["merge-base", "--is-ancestor", name, ref])) !== null;
+  return open;
+};
+/** What the checklist of a piece lacks. `stage` is 6 for the plan, 7 for what was built, 8 for what was reviewed. */
+function lacking({ piece: id, way }, docs, files, list, others, stage, open) {
+  const path = sheetOf(id),
+    faults = [],
+    unseen = [];
+  if (!docs.get(ASKS)?.trim()) faults.push(`${ASKS} is missing: each thing the owner asked for is a row in it`);
+  const pointed = (no) =>
+    no[0] === "T" ? files.has(no) : no[0] === "L" ? others.has(no) : rows(docs.get("docs/product.md"), "P").has(no);
+  for (const [no, all] of rows(docs.get(ASKS), "A"))
+    for (const cells of all) {
+      const to = cells[3]?.match(/\b[LTP]\d{3,}\b/g) ?? [],
+        lost = to.filter((x) => !pointed(x));
+      if (lost.length) faults.push(`${ASKS}: ${no} lands in ${lost.join(", ")}, which is nowhere`);
+      else if (!to.length && !PUT_OFF.test(cells[3] ?? ""))
+        faults.push(
+          `${ASKS}: ${no} lands nowhere: name its feature, task or piece, or say "later: why" or "refused: why"`,
+        );
+    }
+  if (!docs.get(path)?.trim()) return { faults: [...faults, `${path} is missing: write it with checklist`], unseen };
+  const sheet = rows(docs.get(path), "[APRCDE]");
+  const without = [...linesOf(id, docs, files, list).keys()].filter((no) => !sheet.has(no));
+  if (without.length) faults.push(`${path} has no row for ${without.join(", ")}: checklist adds them`);
+  for (const [no, all] of sheet) {
+    const [cells] = all,
+      say = (n, why) => faults.push(`${path}, ${no}, "${HEAD[n]}": ${why}`),
+      plan = box(cells, PLAN_BOX),
+      built = box(cells, BUILDER),
+      review = box(cells, REVIEWER),
+      answer = box(cells, COORDINATOR);
+    if (all.length > 1) faults.push(`${path} has ${no} more than once`);
+    const lands = plan.match(/\bT\d{3,}\b/g) ?? [],
+      off = NOT_NEEDED.test(plan);
+    if (!plan) say(PLAN_BOX, "empty");
+    else if (!off && lists(way) && !lands.length) say(PLAN_BOX, 'names no task, and is no "not needed: why"');
+    else if (lands.some((x) => !files.has(x)))
+      say(PLAN_BOX, `${lands.filter((x) => !files.has(x)).join(", ")} is nowhere`);
+    if (stage < 7) continue;
+    const spared = off || NOT_NEEDED.test(built),
+      proof = (n, text) => {
+        const why = !text ? "empty" : NOT_SEEN.test(text) ? null : dead(text, open);
+        if (why) say(n, why);
+      };
+    if (!spared) proof(BUILDER, built);
+    if (stage < 8) continue;
+    if (!(spared && NOT_NEEDED.test(review))) proof(REVIEWER, review);
+    const blind = [built, review].filter((x) => NOT_SEEN.test(x));
+    if (blind.length) unseen.push(`${id}, ${no} (${cells[1]}): ${blind.join("; ")}`);
+    if ((no[0] === "A" || blind.length) && !TOLD.test(answer)) proof(COORDINATOR, NOT_SEEN.test(answer) ? "" : answer);
+  }
+  return { faults, unseen };
+}
+/** Who filled which box shows in the commits: a box of the reviewer or the coordinator comes after what it is about, by itself. */
+function hands(root, from, head, path) {
+  const commits = git(root, ["log", "--reverse", "--topo-order", "--format=%H %at", `${from}..${head}`, "--", path])
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => l.split(" "));
+  if (!commits.length) return { faults: [], notes: [] };
+  const all = texts(root, [`${from}:${path}`, ...commits.map(([name]) => `${name}:${path}`)]).map((t) =>
+      rows(t, "[APRCDE]"),
+    ),
+    faults = new Set(),
+    quick = [];
+  for (const [no, [cells]] of all.at(-1)) {
+    /** The commit a box got what it holds in; -1 is before this change. */
+    const since = (n) => {
+      for (let i = all.length - 1; i > 0; i--)
+        if (box(all[i].get(no)?.[0], n) !== box(all[i - 1].get(no)?.[0], n)) return i - 1;
+      return -1;
+    };
+    const about = since(box(cells, BUILDER) ? BUILDER : PLAN_BOX),
+      filled = [REVIEWER, COORDINATOR].filter((n) => box(cells, n)).map((n) => [n, since(n)]);
+    for (const [n, at] of filled) {
+      if (at < about) faults.add(`${path}, ${no}: what "${HEAD[n]}" is about was changed after it: it is opened again`);
+      else if (at === about && at >= 0)
+        faults.add(
+          `${path}, ${no}: "${HEAD[n]}" was committed together with what it is about: each fills their own column, in a commit of their own`,
+        );
+      else if (at >= 0 && about >= 0 && commits[at][1] - commits[about][1] < 60) quick.push(no);
+    }
+    if (filled.length === 2 && filled[0][1] === filled[1][1] && filled[0][1] >= 0)
+      faults.add(`${path}, ${no}: the reviewer's and the coordinator's boxes were committed together`);
+  }
+  return {
+    faults: [...faults],
+    notes: quick.length
+      ? [`${path}: ${[...new Set(quick)].join(", ")} was opened within a minute of the box it is about`]
+      : [],
+  };
+}
+/** The checklist as it is written: the rows that are there stay as they are, and those that are missing are added in their place. */
+function written(id, name, was, lines) {
+  const sheet = rows(was, "[APRCDE]"),
+    order = (no) => "APRECD".indexOf(no[0]) * 1e6 + Number(no.slice(1)),
+    all = [...new Set([...sheet.keys(), ...lines.keys()])].sort((a, b) => order(a) - order(b)),
+    row = (cells) => `| ${HEAD.map((_, i) => cells[i] ?? "").join(" | ")} |`;
+  return `# Checklist of ${id}: ${name}
+
+Each fills only their own column, in a commit of their own. A proof opens: \`path:line\`, \`path\` with its "words" in quotes, a picture, or a version. Never "done". What is left out says \`not needed: why\`. What could not be looked at says \`not seen: why\`, and the coordinator tells the owner: \`told: what they answered\`. The coordinator fills the asks (A) and what was not seen. Stations, tasks and tests are checked by their own files.
+
+${row(HEAD)}
+${row(HEAD.map(() => "---"))}
+${all.flatMap((no) => (sheet.get(no) ?? [[no, lines.get(no)]]).map(row)).join("\n")}
+`;
 }
 
 /** What an SQL text deletes or allows, each in the words the decision must hold. */
@@ -691,17 +888,28 @@ function check(root, base, head, config, squashed) {
           faults.push(`${q.id} has tasks in use and was not tested and reviewed as a whole: finish it first`);
   }
   const files = tasks(after),
-    old = tasks(before);
+    old = tasks(before),
+    open = opener(root, head);
   for (const id of moved) {
     const { data, state } = is[id],
       { taken, done } = elsewhere(is, id, told(state), old),
-      from = was[id]?.state?.tasks.length ?? 0;
-    faults.push(...telling(state, files, done, from).map((f) => `${id}: ${f}`));
+      first = was[id]?.state?.tasks.length ?? 0;
+    faults.push(...telling(state, files, done, first).map((f) => `${id}: ${f}`));
+    // A plan that got its yes before there were checklists goes on without one.
+    const sheet = sheetOf(id);
+    if (data.way !== "short" && (!was[id]?.state?.agreed || after.has(sheet) || before.has(sheet))) {
+      const { faults: lacks, unseen } = stageOf(state)
+        ? lacking(data, after, files, listOf(state), new Set(Object.keys(is)), stageOf(state), open)
+        : { faults: [], unseen: [] };
+      const by = squashed ? { faults: [], notes: [] } : hands(root, from, head, sheet);
+      faults.push(...lacks, ...by.faults);
+      notes.push(...by.notes, ...unseen.map((u) => `For the owner, not seen. ${u}`));
+    }
     if (id !== through && !(state.closed[8] && !was[id]?.state?.closed[8])) continue;
     const closed = { ...is[data.from]?.state?.closed, ...state.closed };
     if (state.closed[6]) faults.push(...left(state, files, taken).map((f) => `${id}: ${f}`));
     faults.push(
-      ...record(after, files, state, closed, data.way, told({ tasks: state.tasks.slice(from) })).map(
+      ...record(after, files, state, closed, data.way, told({ tasks: state.tasks.slice(first) })).map(
         (f) => `${id}: ${f}`,
       ),
     );
@@ -1007,6 +1215,7 @@ const KNOWN = {
   ask: "piece",
   yes: "by says piece batch later",
   skip: "why piece",
+  checklist: "piece batch",
   task: "piece base no-code",
   pass: "note back piece base",
   decide: "piece",
@@ -1121,24 +1330,20 @@ const asking = (d) => `  ${d.id} (${KINDS[d.kind]}): ${tidy(d.what)}\n    موا
 
 /** The papers of the working folder that the steps of a piece stand on. */
 const desk = (root) => {
-  const names = quiet(() => readdirSync(join(root, "docs/tasks")), []).filter((f) => f.endsWith(".md"));
-  const paths = [
-    "docs/product.md",
-    ...names.map((f) => `docs/tasks/${f}`),
-    ...ids(root).map((id) => `${LINE}/${id}.json`),
-  ];
-  return new Map(paths.map((f) => [f, here(root, f) ?? ""]));
+  const names = quiet(() => readdirSync(join(root, "docs"), { recursive: true }), []);
+  return new Map(
+    names
+      .filter((f) => /\.(?:md|json)$/.test(f))
+      .map((f) => `docs/${f.replaceAll("\\", "/")}`)
+      .map((f) => [f, here(root, f) ?? ""]),
+  );
 };
 const elsewhereHere = (root, docs, id, state) =>
   elsewhere(pieces(docs), id, told(state), tasks(quiet(() => papers(root, main(root)), new Map())));
-/** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
-function listed(root, data, o) {
-  if (git(root, ["status", "--porcelain", "--untracked-files=all", "--", "docs/tasks", "docs/product.md"]).trim())
-    stop("commit docs/tasks/ and docs/product.md first: the yes is to what is saved");
-  const docs = desk(root),
-    now = replay(data),
+/** The tasks of a batch that are this piece's, by the papers of the working folder. */
+function chosen(root, data, o, docs) {
+  const now = replay(data),
     files = tasks(docs),
-    features = rows(docs.get("docs/product.md"), "P"),
     { taken, done } = elsewhereHere(root, docs, data.piece, now),
     mine = [...files].filter(([no]) => !taken.has(no)),
     batches = [...new Set(mine.map(([, t]) => t.batch))],
@@ -1155,6 +1360,57 @@ function listed(root, data, o) {
     );
   if (data.way === "page" && list.length > 1)
     stop(`one page or feature is one task, and here are ${list.length}: a batch is opened with --way existing`);
+  return { files, done, batch, list };
+}
+/** Writes the checklist of a piece, or adds what came to it since. */
+function checklist(root, o) {
+  const data = current(root, o),
+    now = replay(data);
+  if (data.way === "short") stop("a short change has no checklist");
+  if (!(now.open >= 6 || now.closed[6])) stop("the checklist belongs to a batch: start 6 first");
+  const docs = desk(root),
+    list = lists(data.way) ? chosen(root, data, o, docs).list.map(([no]) => no) : [],
+    path = sheetOf(data.piece),
+    lines = linesOf(data.piece, docs, tasks(docs), [...new Set([...list, ...listOf(now)])]),
+    had = rows(docs.get(path), "[APRCDE]"),
+    fresh = [...lines.keys()].filter((no) => !had.has(no));
+  if (!fresh.length) return `${path} has every row.`;
+  write(root, path, written(data.piece, data.name, docs.get(path), lines));
+  return `${path}: added ${fresh.join(", ")}. Fill "${HEAD[PLAN_BOX]}" before the yes to the plan.`;
+}
+/** The checklist of the working folder must be saved and as full as the step asks. */
+function sheetHere(root, data, state) {
+  const saved = [SHEETS, ASKS];
+  if (git(root, ["status", "--porcelain", "--untracked-files=all", "--", ...saved]).trim())
+    stop(`commit ${saved.join(" and ")} first`);
+  const docs = desk(root),
+    path = sheetOf(data.piece),
+    from = quiet(() => git(root, ["merge-base", main(root), "HEAD"]).trim());
+  if (
+    !docs.has(path) &&
+    from &&
+    quiet(() => replay(JSON.parse(read(root, from, `${LINE}/${data.piece}.json`))))?.agreed
+  )
+    return;
+  const { faults } = lacking(
+    data,
+    docs,
+    tasks(docs),
+    listOf(state),
+    new Set(ids(root)),
+    stageOf(state),
+    opener(root, "HEAD"),
+  );
+  if (from) faults.push(...hands(root, from, "HEAD", path).faults);
+  if (faults.length) stop(`the checklist is not ready:\n${faults.map((f) => `- ${f}`).join("\n")}`);
+}
+/** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
+function listed(root, data, o) {
+  if (git(root, ["status", "--porcelain", "--untracked-files=all", "--", "docs/tasks", "docs/product.md"]).trim())
+    stop("commit docs/tasks/ and docs/product.md first: the yes is to what is saved");
+  const docs = desk(root),
+    features = rows(docs.get("docs/product.md"), "P"),
+    { files, done, batch, list } = chosen(root, data, o, docs);
   const names = new Set(list.map(([no]) => no)),
     later = [
       ...new Set(
@@ -1278,6 +1534,11 @@ function renumber(root, id) {
     ),
   );
   rmSync(join(root, `${LINE}/${id}.json`));
+  const sheet = here(root, sheetOf(id));
+  if (sheet !== null) {
+    write(root, sheetOf(piece), sheet.replaceAll(id, piece));
+    rmSync(join(root, sheetOf(id)));
+  }
   return `${id} is ${piece} now. A decision the owner said yes to has a new line, and needs that yes again.`;
 }
 
@@ -1299,6 +1560,8 @@ async function run(root, argv) {
         faults = command === "task" ? telling(after, files, done, after.tasks.length - 1) : left(after, files, taken);
       if (faults.length) stop(faults.join("\n"));
     }
+    if (data.way !== "short" && ((command === "yes" && n === 6) || (command === "pass" && (n === 7 || n === 8))))
+      sheetHere(root, data, after);
     save(root, data);
     if (command === "yes" && after.list && n === 6)
       return `${where(data, after)}\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.`;
@@ -1308,6 +1571,7 @@ async function run(root, argv) {
   }
   if (command === "init") return init(root, options);
   if (command === "new") return open(root, plain, options, at);
+  if (command === "checklist") return checklist(root, options);
   if (command === "renumber") return renumber(root, plain[0]);
   if (command === "report") return report(root, "HEAD", settings(here(root, CONFIG)));
   if (command === "check") {

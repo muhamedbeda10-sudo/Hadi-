@@ -4,7 +4,21 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
 import { replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
-import { PAPERS, REVIEWED, app, batch, clean, comment, closing, planned, task, YES, ci, opened } from "./gate-app";
+import {
+  PAPERS,
+  REVIEWED,
+  app,
+  batch,
+  clean,
+  comment,
+  closing,
+  planned,
+  task,
+  YES,
+  ci,
+  opened,
+  sheet,
+} from "./gate-app";
 
 describe.concurrent("hadi-gate, before a merge", () => {
   it("lets through a batch whose gates are closed, and papers without code", async () => {
@@ -28,6 +42,7 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.save();
     await a.refused("the plan of station 6 has no yes");
     a.save(task("T001", { state: "planned" }));
+    await sheet(a);
     await a.line(YES);
     a.save();
     await a.refused("station 8 (the review) is open");
@@ -117,16 +132,10 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.git("reset", "-q", "--hard", "HEAD~1");
     a.land("HEAD");
     // The end of the batch brings no code, and its record is looked at all the same.
+    await closing(a);
     rmSync(join(a.root, "docs/tests.md"));
-    await a.line(
-      ["pass", "6", "--note", "all in"],
-      ["start", "7"],
-      ["pass", "7", "--note", "x"],
-      ["start", "8"],
-      REVIEWED,
-    );
     a.save();
-    await a.refused("docs/tests.md is missing");
+    await a.refused("docs/tests.md is missing", "docs/tests.md is not there");
     a.git("reset", "-q", "--hard", "origin/main");
     // More code without a task of its own.
     a.save({ "src/a.ts": "export const a = 3;\n" });
@@ -142,12 +151,15 @@ describe.concurrent("hadi-gate, before a merge", () => {
     await opened(a);
     a.save(task("T001", { state: "planned" }));
     const yes = ["yes", "6", "--by", "rule", "--says", "went on"];
+    await sheet(a);
     expect((await a.run(yes)).code).toBe(2);
     const b = app({ init: ["--owner", "the-owner", "--go-on"] });
     await b.start();
     b.branch("b");
     b.save(task("T001", { state: "planned" }));
-    await b.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"], yes);
+    await opened(b);
+    await sheet(b);
+    await b.line(yes);
     b.save();
     expect((await b.run(["check"])).out).not.toContain("standing rule");
     // The change cannot give itself the rule: the settings of the main version count.

@@ -1,7 +1,7 @@
-import { readFileSync, symlinkSync } from "node:fs";
+import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PAPERS, YES, app, ci, opened, closing, planned, task, type App } from "./gate-app";
+import { PROOF, SHORT, fill, sheet, PAPERS, YES, app, ci, opened, closing, planned, task, type App } from "./gate-app";
 
 const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 const PLANNED = { ...task("T001", { state: "planned" }), ...task("T002", { state: "planned", after: "T001" }) };
@@ -48,8 +48,7 @@ describe.concurrent("what an independent review got past the gates", () => {
       data = JSON.parse(readFileSync(f, "utf8"));
     data.log.push({ at: new Date().toISOString(), do: "yes", station: 6, by: "owner", says: "agreed" });
     a.save({ "docs/line/L002.json": JSON.stringify(data), ...code(1) });
-    await closing(a);
-    await a.refused("no task");
+    await a.refused("names no task", "docs/checks/L002.md is missing");
   }, 60_000);
   it("C: a task that does not say when it is done", async () => {
     const a = await begun();
@@ -129,17 +128,21 @@ describe.concurrent("the list of a batch", () => {
     expect(out).toContain("no task names P001, P002 of");
     a.save(task("T001", { state: "planned" }));
     expect((await a.run([...YES, "--later", "P009"])).out).toContain("P009 is not in");
+    await sheet(a);
     expect(await a.line([...YES, "--later", "P002"])).toContain("The yes is to T001. Not in this batch: P002.");
   }, 60_000);
   it("is of one batch, and the next piece takes the next", async () => {
     const a = await open();
     a.save({ ...PLANNED, ...task("T003", { state: "planned", batch: 2 }) });
     expect((await a.run(YES)).out).toContain("more than one batch (1, 2)");
+    await a.line(["checklist", "--batch", "1"]);
+    fill(a, 2, "T001");
     expect(await a.line([...YES, "--batch", "1"])).toContain("The yes is to T001, T002.");
     // The yes is said again when the list changes, and stays with its batch.
     a.save(task("T004", { state: "planned" }));
     expect(await a.line(YES)).toContain("The yes is to T001, T002, T004.");
     await opened(a, "L003");
+    await sheet(a, "T003", "L003");
     expect(await a.line([...YES, "--piece", "L003"])).toContain("The yes is to T003.");
   }, 60_000);
   it("is told in its order, and what is written for the batch afterwards is told too", async () => {
@@ -188,9 +191,15 @@ describe.concurrent("tasks out of the straight line", () => {
   }, 60_000);
   it("a repair names no feature", async () => {
     const a = await begun();
-    await a.line(["new", "Repair", "--way", "repair", "--fault", "none"], ["start", "6"], YES);
+    await a.line(["new", "Repair", "--way", "repair", "--fault", "none"], ["start", "6"]);
+    await sheet(a, "The copy is renewed");
+    await a.line(YES);
     a.save({ ...code(1), ...task("T001", { feature: "" }) });
     await a.line(["task", "T001"]);
+    // The task brought a rule with it.
+    a.save();
+    await a.refused("no row for R001");
+    await sheet(a);
     await closing(a);
     await a.passes();
   }, 60_000);
@@ -217,6 +226,7 @@ describe.concurrent("one page or one feature", () => {
     expect((await a.run(YES)).out).toContain("is one task, and here are 2");
     a.git("rm", "-q", "docs/tasks/T002-issue.md");
     a.save();
+    await sheet(a);
     await a.line(YES);
     await build(a, 1);
     // One page is not merged before its tests and its review, as a task of a batch is.
@@ -269,9 +279,140 @@ describe.concurrent("before the merge", () => {
     symlinkSync(a.root, `${a.root}-link`);
     expect((await ask(`${a.root}-link/src/new/b.ts`)).code).toBe(2);
     a.save(PLANNED);
+    await sheet(a);
     await a.line(YES);
     // The log of another piece that cannot be read stops nothing.
     a.write({ "docs/line/L001.json": "<<<<<<<" });
     expect((await ask("src/new.ts")).code).toBe(0);
+  }, 60_000);
+});
+
+describe.concurrent("the checklist, with holes planted in it", () => {
+  /** A batch of one task up to station 7, with its builder's column still empty. */
+  const until7 = async () => {
+    const a = await begun();
+    await planned(a, task("T001", { state: "planned" }));
+    await build(a, 1);
+    await a.line(["pass", "6", "--note", "built"], ["start", "7"]);
+    a.save();
+    return a;
+  };
+  const row = (a: App, no: string, column: number, text: string) => {
+    const f = join(a.root, "docs/checks/L002.md");
+    const lines = readFileSync(f, "utf8").split("\n");
+    const i = lines.findIndex((l) => l.startsWith(`| ${no} `)),
+      cells = lines[i]!.split("|");
+    cells[column + 1] = ` ${text} `;
+    lines[i] = cells.join("|");
+    writeFileSync(f, lines.join("\n"));
+  };
+  const PASS7 = ["pass", "7", "--note", "ran"],
+    PASS8 = ["pass", "8", "--note", "nothing left"];
+
+  it("the plan gets no yes while an ask has no row, lands nowhere, or a box is empty", async () => {
+    const a = await begun();
+    await opened(a);
+    a.save(task("T001", { state: "planned" }));
+    await sheet(a);
+    const asks = (line: string) => a.save({ "docs/asks.md": `${PAPERS["docs/asks.md"]}${line}\n` });
+    asks("| A002 | See who took it | 2026-01-02 | P001 |");
+    expect((await a.run(YES)).out).toContain("no row for A002: checklist adds them");
+    expect(await a.line(["checklist"])).toContain("added A002");
+    a.save();
+    expect((await a.run(YES)).out).toContain('A002, "In the plan": empty');
+    fill(a, 2, "T009");
+    expect((await a.run(YES)).out).toContain("T009 is nowhere");
+    asks("| A002 | See who took it | 2026-01-02 | |");
+    expect((await a.run(YES)).out).toContain("A002 lands nowhere");
+    asks("| A002 | See who took it | 2026-01-02 | P077 |");
+    expect((await a.run(YES)).out).toContain("A002 lands in P077, which is nowhere");
+    asks("| A002 | See who took it | 2026-01-02 | later: the owner put it off |");
+    row(a, "A002", 2, "not needed: it comes later");
+    a.save();
+    await a.line(YES);
+  }, 60_000);
+  it("a proof is something that opens, and never a word", async () => {
+    const a = await until7();
+    fill(a, 3, PROOF);
+    const says = async (text: string, why: string | null) => {
+      row(a, "C4", 3, text);
+      a.save();
+      const { code, out } = await a.run([...PASS7, "--piece", "L002"]);
+      if (why) expect([text, code, out]).toEqual([text, 2, expect.stringContaining(why)]);
+      else {
+        expect([text, out]).toEqual([text, expect.stringContaining("Passed: 6, 7")]);
+        a.git("checkout", "-q", ".");
+      }
+    };
+    await says("", "empty");
+    await says("done", "names nothing that opens");
+    await says("https://example.com/x", "names nothing that opens");
+    await says("`docs/tests.md`", "not where in it");
+    await says("`src/gone.ts:1`", "src/gone.ts is not there");
+    await says("[search](../../src/gone.ts)", "src/gone.ts is not there");
+    await says("`src/t1.ts:99`", "has no line 99");
+    await says('`docs/tests.md` "It was never seen"', "does not stand in docs/tests.md");
+    await says("`abcdef1`", "the version abcdef1");
+    await says("`docs/checks/L002.md:1`", "proves nothing about itself");
+    await says("`src/t1.ts:1`", null);
+    await says(`\`${a.git("rev-parse", "--short", "HEAD")}\``, null);
+    await says("not needed: nothing is searched here", null);
+    await says("not seen: no phone was at hand", null);
+  }, 90_000);
+  it("the reviewer and the coordinator fill their own column, by themselves and after what it is about", async () => {
+    const a = await until7();
+    fill(a, 3, PROOF);
+    await a.line([...PASS7, "--piece", "L002"], ["start", "8", "--piece", "L002"]);
+    a.save();
+    const last = async (why: string) => expect((await a.run(PASS8)).out).toContain(why);
+    await last('A001, "Reviewer opened": empty');
+    // Both columns in one commit.
+    row(a, "C1", 3, "`src/t1.ts:1`");
+    row(a, "C1", 4, "`src/t1.ts:1`");
+    a.save();
+    fill(a, 4, PROOF);
+    await last('C1: "Reviewer opened" was committed together with what it is about');
+    row(a, "C1", 4, PROOF);
+    a.save();
+    await last('A001, "Coordinator": empty');
+    fill(a, 5, "told: shown and agreed", "L002", /^A/);
+    // The builder's proof changed after it was opened.
+    row(a, "C2", 3, "`src/t1.ts:1`");
+    a.save();
+    await last('C2: what "Reviewer opened" is about was changed after it');
+    row(a, "C2", 4, "`src/t1.ts:1`");
+    a.save();
+    // What was not seen goes to the owner.
+    row(a, "C5", 4, "not seen: no printer here");
+    a.save();
+    await last('C5, "Coordinator": empty');
+    row(a, "C5", 5, "told: they will print it themselves");
+    a.save();
+    await a.line(PASS8);
+    a.save();
+    const { code, out } = await a.run(["check"]);
+    expect([code, out]).toEqual([0, expect.stringContaining("For the owner, not seen. L002, C5")]);
+    // The row of a proof that is taken away afterwards.
+    row(a, "C3", 3, "done");
+    a.save();
+    await a.refused('C3, "Builder\'s proof": it names nothing', "C3: what");
+  }, 90_000);
+  it("a short change has none, and a piece from before goes on without one", async () => {
+    const a = await begun();
+    await a.line(["new", "Small", "--way", "short"], ["start", "6"]);
+    expect((await a.run(["checklist"])).out).toContain("a short change has no checklist");
+    a.save(code(1));
+    await a.line(...SHORT.slice(1), PASS8);
+    a.save();
+    await a.passes();
+    a.git("reset", "-q", "--hard", "origin/main");
+    await planned(a, task("T001", { state: "planned" }));
+    a.git("rm", "-q", "docs/checks/L002.md");
+    a.save();
+    a.land("HEAD");
+    await build(a, 1);
+    await a.line(...SHORT.slice(1), PASS8);
+    a.save();
+    await a.passes();
   }, 60_000);
 });
