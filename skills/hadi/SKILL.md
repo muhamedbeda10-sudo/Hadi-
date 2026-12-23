@@ -113,7 +113,7 @@ Stations 1 to 4, and the plan at the start of station 6, ask about every detail 
 
 ### Which skill, where and how
 
-Stations 3 to 8 each have skills for a part of them, and `skills.md` says which, for what, and what to do without it.
+Stations 1 to 9 have skills for a part of them: `skills.md` says which, for what, and what to do without one.
 
 ### 1. The idea
 

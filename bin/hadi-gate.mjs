@@ -251,12 +251,12 @@ function papers(root, ref) {
     .split("\0")
     .map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t(.+\.(?:md|json))$/s))
     .filter(Boolean);
-  const text = texts(
-    root,
-    found.map((f) => f[1]),
-  );
-  return new Map(found.map((f, i) => [f[2], text[i]]));
+  // Versions that lie close share nearly all of their papers.
+  const fresh = [...new Set(found.map((f) => f[1]))].filter((b) => !blobs.has(b));
+  texts(root, fresh).forEach((text, i) => blobs.set(fresh[i], text));
+  return new Map(found.map((f) => [f[2], blobs.get(f[1])]));
 }
+const blobs = new Map();
 /** The code is all but the papers: `docs/` and the .md files. */
 const CODE = [".", ":(exclude)docs", ":(exclude,glob)**/*.md"];
 /** A difference that reads the same on every computer, whatever is set there. */
@@ -368,8 +368,8 @@ const unfit = (t, features, way) => [
     : []),
 ];
 const told = (state) => new Set(state.tasks.map((t) => t.task));
-/** The tasks that are not this piece's to take, and those of them that are done. `old` is the main version. */
-function elsewhere(all, id, old) {
+/** The tasks that are not this piece's to take, and those of them that are done. `own` are those it told, `old` is the main version. */
+function elsewhere(all, id, own, old) {
   const taken = new Set(),
     done = new Set();
   for (const { id: other, state } of Object.values(all)) {
@@ -377,7 +377,6 @@ function elsewhere(all, id, old) {
     for (const no of told(state)) done.add(no);
     for (const no of state.list ?? []) taken.add(no);
   }
-  const own = told(all[id].state);
   for (const [no, t] of old) if (t.done && !own.has(no) && !taken.has(no)) done.add(no);
   for (const no of done) taken.add(no);
   return { taken, done };
@@ -484,8 +483,8 @@ function seen(root, base, head, was, is) {
   }
   return found;
 }
-/** What the record of a piece lacks, by the stations it has passed. `from` is the first task told in this change. */
-function record(docs, state, closed, way, from) {
+/** What the record of a piece lacks, by the stations it has passed. `fresh` are the tasks told in this change. */
+function record(docs, files, state, closed, way, fresh) {
   const faults = [],
     text = (f) => docs.get(f)?.trim() ?? "",
     done = (n) => closed[n] && closed[n] !== "skipped";
@@ -503,7 +502,6 @@ function record(docs, state, closed, way, from) {
   if (done(3) && !known.size) faults.push("docs/system.md has no rule with a number such as R001");
   if (done(4)) needs("docs/design.md", "the pages and their stories");
   if (done(7) && way !== "short") needs("docs/tests.md", "what was run and what was seen");
-  const files = tasks(docs);
   for (const no of told(state)) {
     const t = files.get(no);
     if (!t) {
@@ -511,7 +509,7 @@ function record(docs, state, closed, way, from) {
       continue;
     }
     if (!t.done) faults.push(`${t.file}: its state is not "done"`);
-    if (state.tasks.some((x, i) => i >= from && x.task === no)) faults.push(...unfit(t, features, way));
+    if (fresh.has(no)) faults.push(...unfit(t, features, way));
     for (const name of ["Built", "Review"]) if (!t.part(name)) faults.push(`${t.file}: "${name}" is empty`);
     for (const [no] of t.top.matchAll(/\b[RP]\d{3,}\b/g)) {
       const row = (no[0] === "R" ? known : features).get(no);
@@ -579,9 +577,10 @@ function early(root, from, head, pieces) {
 }
 /**
  * Every reason why `head` may not go into `base`. `config` is the one of the main version, never the one of the change.
- * `wrong` holds those of them that more work on the piece does not close by itself.
+ * `wrong` holds those that more work on the piece does not close by itself, `open` the others. `squashed` says that the
+ * commits of the change are not there any more.
  */
-function check(root, base, head, config) {
+function check(root, base, head, config, squashed) {
   const from = git(root, ["merge-base", base, head]).trim();
   const before = papers(root, from),
     after = papers(root, head);
@@ -645,34 +644,37 @@ function check(root, base, head, config) {
     old = tasks(before);
   for (const id of moved) {
     const { data, state } = is[id],
-      { taken, done } = elsewhere(is, id, old),
+      { taken, done } = elsewhere(is, id, told(state), old),
       from = was[id]?.state?.tasks.length ?? 0;
     faults.push(...telling(state, files, done, from).map((f) => `${id}: ${f}`));
     if (id !== through && !(state.closed[8] && !was[id]?.state?.closed[8])) continue;
     const closed = { ...is[data.from]?.state?.closed, ...state.closed };
     if (state.closed[6]) faults.push(...left(state, files, taken).map((f) => `${id}: ${f}`));
-    faults.push(...record(after, state, closed, data.way, from).map((f) => `${id}: ${f}`));
+    faults.push(
+      ...record(after, files, state, closed, data.way, told({ tasks: state.tasks.slice(from) })).map(
+        (f) => `${id}: ${f}`,
+      ),
+    );
   }
   for (const { kind, where, words } of seen(root, from, head, before, after))
     if (!decisions.some((d) => d.kind === kind && ` ${plainWords(d.what)} `.match(bounded(words))))
       faults.push(
         `${where}. This is ${KINDS[kind]}: say decide ${kind} "…" with the words "${words}" in it, and ask for the owner's yes`,
       );
-  return {
-    faults: [...new Set([...wrong, ...faults])],
-    wrong,
-    notes,
-    decisions,
-    code: code.length,
-    moved,
-    outside: () =>
-      early(
-        root,
-        from,
-        head,
-        moved.map((id) => is[id]),
-      ),
-  };
+  const loose =
+    code.length && !squashed
+      ? early(
+          root,
+          from,
+          head,
+          moved.map((id) => is[id]),
+        )
+      : [];
+  if (loose.length)
+    notes.push(
+      `${loose.length} commit${loose.length > 1 ? "s" : ""} of code ${loose.length > 1 ? "were" : "was"} made while no station was open for building (${loose.slice(0, 5).join(", ")}${loose.length > 5 ? ", …" : ""}): the code came before the yes to its plan, or after the review`,
+    );
+  return { wrong: [...new Set(wrong)], open: [...new Set(faults)], notes, decisions, code: code.length, moved };
 }
 /** The words as they are and not as a part of longer ones: "drop table part" is not in "drop table parts". */
 const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\w)`);
@@ -832,12 +834,13 @@ export function report(root, ref, config, clock = Date.now()) {
       } |`,
     );
   }
-  const late = all.map((p) => [p, rushed(p.state)]).filter(([, n]) => n.length);
+  const quick = new Map(all.map((p) => [p.id, rushed(p.state)])),
+    late = [...quick].filter(([, n]) => n.length);
   lines.push("", "| Station | Pieces | Middle time | Middle wait | Returns to it |", "|---|---|---|---|---|");
   for (let n = 1; n <= 10; n++) {
     const in_ = all.filter((p) => n in p.state.work || n in p.state.wait);
     if (!in_.length) continue;
-    const kept = in_.filter((p) => !rushed(p.state).includes(n));
+    const kept = in_.filter((p) => !quick.get(p.id).includes(n));
     const mid = (of) => (kept.length ? span(middle(kept.map((p) => p.state[of][n] ?? 0))) : "not known");
     const back = all.reduce((sum, p) => sum + p.state.returns.filter((to) => to === n).length, 0);
     lines.push(`| ${n} ${STATIONS[n]} | ${in_.length} | ${mid("work")} | ${mid("wait")} | ${back} |`);
@@ -847,7 +850,7 @@ export function report(root, ref, config, clock = Date.now()) {
   if (late.length)
     lines.push(
       "",
-      `Told when all was done, so not in the middle times: ${late.map(([p, n]) => `${p.id} (${n.join(", ")})`).join(", ")}.`,
+      `Told when all was done, so not in the middle times: ${late.map(([id, n]) => `${id} (${n.join(", ")})`).join(", ")}.`,
     );
   lines.push("", "The times are of the clock, nights included, from the start of a station to its end.");
   return lines.join("\n");
@@ -855,6 +858,8 @@ export function report(root, ref, config, clock = Date.now()) {
 
 // ---------------------------------------------------------------- the commands
 
+/** The workflow looks for this word: a check from before 0.12.0 takes every push for one to the main version. */
+const PUSHES = "judges-every-push";
 const FLOW_TEXT = (
   event,
 ) => `# Written by hadi-gate init. Hadi's gates, judged by the copy of the check on the main version:
@@ -879,7 +884,7 @@ jobs:
         env: { GITHUB_TOKEN: "\${{ github.token }}" }
       # The branch that brings the check in, or renews it, is looked at once the main version knows how.
       - if: github.event_name == 'push' && github.ref_name != github.event.repository.default_branch
-        run: "! grep -qs underway ${SELF} || node ${SELF} ci"
+        run: "! grep -qs ${PUSHES} ${SELF} || node ${SELF} ci"
 `;
 const main = (root) =>
   quiet(() => git(root, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]).trim()) ??
@@ -1036,25 +1041,28 @@ const asking = (d) => `  ${d.id} (${KINDS[d.kind]}): ${tidy(d.what)}\n    موا
 
 /** The papers of the working folder that the steps of a piece stand on. */
 const desk = (root) => {
-  const names = quiet(() => readdirSync(join(root, "docs/tasks")), []).map((f) => `docs/tasks/${f}`);
-  return new Map([...names.filter((f) => f.endsWith(".md")), "docs/product.md"].map((f) => [f, here(root, f) ?? ""]));
+  const names = quiet(() => readdirSync(join(root, "docs/tasks")), []).filter((f) => f.endsWith(".md"));
+  const paths = [
+    "docs/product.md",
+    ...names.map((f) => `docs/tasks/${f}`),
+    ...ids(root).map((id) => `${LINE}/${id}.json`),
+  ];
+  return new Map(paths.map((f) => [f, here(root, f) ?? ""]));
 };
-const elsewhereHere = (root, data) => {
-  const line = new Map(ids(root).map((id) => [`${LINE}/${id}.json`, here(root, `${LINE}/${id}.json`)]));
-  line.set(`${LINE}/${data.piece}.json`, JSON.stringify(data));
-  return elsewhere(pieces(line), data.piece, tasks(quiet(() => papers(root, main(root)), new Map())));
-};
+const elsewhereHere = (root, docs, id, state) =>
+  elsewhere(pieces(docs), id, told(state), tasks(quiet(() => papers(root, main(root)), new Map())));
 /** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
 function listed(root, data, o) {
   if (git(root, ["status", "--porcelain", "--untracked-files=all", "--", "docs/tasks", "docs/product.md"]).trim())
     stop("commit docs/tasks/ and docs/product.md first: the yes is to what is saved");
   const docs = desk(root),
+    now = replay(data),
     files = tasks(docs),
     features = rows(docs.get("docs/product.md"), "P"),
-    { taken, done } = elsewhereHere(root, data),
+    { taken, done } = elsewhereHere(root, docs, data.piece, now),
     mine = [...files].filter(([no]) => !taken.has(no)),
     batches = [...new Set(mine.map(([, t]) => t.batch))],
-    batch = need(o, "batch", null) ?? replay(data).batch ?? (batches.length === 1 ? batches[0] : null);
+    batch = need(o, "batch", null) ?? now.batch ?? (batches.length === 1 ? batches[0] : null);
   if (batches.length > 1 && !batch)
     stop(
       `the tasks are of more than one batch (${batches.map((b) => b ?? "none").join(", ")}): say which with --batch`,
@@ -1201,8 +1209,9 @@ async function run(root, argv) {
     data.log.push({ at, do: command, ...STEPS[command]({ root, plain, o: options, data, n }) });
     const after = replay(data);
     if (command === "task" || (command === "pass" && n === 6)) {
-      const files = tasks(desk(root)),
-        { taken, done } = elsewhereHere(root, data),
+      const docs = desk(root),
+        files = tasks(docs),
+        { taken, done } = elsewhereHere(root, docs, data.piece, after),
         faults = command === "task" ? telling(after, files, done, after.tasks.length - 1) : left(after, files, taken);
       if (faults.length) stop(faults.join("\n"));
     }
@@ -1239,15 +1248,16 @@ const NEW = "The gates are new here: they judge from the next change on.";
 
 /**
  * The whole judgement: the change, and the owner's comments on the pull requests it is in. `prs` is null where there is none
- * to ask. `squashed` says that the commits of the change are not there any more.
+ * to ask.
  */
 async function judge(root, base, head, config, prs, squashed) {
-  const { faults, decisions, code, moved, ...more } = check(root, base, head, config),
+  const { wrong, open, decisions, code, moved, notes: odds } = check(root, base, head, config, squashed),
+    faults = [...wrong, ...open],
     comments = [];
   if (decisions.length)
     for (const n of prs ?? []) comments.push(...(await pages(root, `/repos/${repo(root)}/issues/${n}/comments`)));
   const { waiting, notes } = yeses(comments, decisions, config.owners);
-  notes.push(...more.notes, ...(squashed || !code ? [] : outside(more.outside())));
+  notes.push(...odds);
   const text = [
     ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),
     ...(waiting.length
@@ -1266,18 +1276,11 @@ async function judge(root, base, head, config, prs, squashed) {
 }
 const BLIND =
   "What this cannot know: whether what is written is true, whether the owner really gave the yeses of stations 1 to 6, and whether who reviewed is someone else than who built.";
-const outside = (commits) =>
-  commits.length
-    ? [
-        `${commits.length} commit${commits.length > 1 ? "s" : ""} of code ${commits.length > 1 ? "were" : "was"} made while no station was open for building (${commits.slice(0, 5).join(", ")}${commits.length > 5 ? ", …" : ""}): the code came before the yes to its plan, or after the review`,
-      ]
-    : [];
 /** A branch on its way: red only for what is wrong already. What is still open is said, and refused before the merge. */
 function underway(root, base, head, config) {
   if (quiet(() => git(root, ["merge-base", base, head])) === null)
     return "This branch has nothing in common with the main version: it is not judged.";
-  const { wrong, faults, notes, decisions, code, ...more } = check(root, base, head, config),
-    open = faults.filter((f) => !wrong.includes(f)),
+  const { wrong, open, notes, decisions } = check(root, base, head, config),
     list = (all) => all.map((f) => `- ${tidy(f)}`);
   process.exitCode = wrong.length ? 1 : 0;
   return [
@@ -1286,7 +1289,7 @@ function underway(root, base, head, config) {
     ...(decisions.length
       ? [`Waits for the owner's yes on the pull request: ${decisions.map((d) => d.id).join(", ")}`]
       : []),
-    ...[...notes, ...(code ? outside(more.outside()) : [])].map((n) => `Note: ${tidy(n)}.`),
+    ...notes.map((n) => `Note: ${tidy(n)}.`),
   ].join("\n");
 }
 /** Brings a pull request and what it goes into here, and judges it by the settings of the main version. */

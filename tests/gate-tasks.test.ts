@@ -1,7 +1,7 @@
-import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PAPERS, app, closing, planned, task, type App } from "./gate-app";
+import { PAPERS, YES, app, ci, opened, closing, planned, task, type App } from "./gate-app";
 
 const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 const PLANNED = { ...task("T001", { state: "planned" }), ...task("T002", { state: "planned", after: "T001" }) };
@@ -17,22 +17,17 @@ const begun = async () => {
   a.branch("b");
   return a;
 };
-const YES = ["yes", "6", "--by", "owner", "--says", "agreed"];
-const pushed = (a: App, branch = "b") => {
-  a.git("push", "-q", "origin", `HEAD:refs/heads/${branch}`);
-  const f = join(a.root, "../event.json"),
-    after = a.git("rev-parse", "HEAD");
-  writeFileSync(
-    f,
-    JSON.stringify({
-      ref: `refs/heads/${branch}`,
-      before: "0".repeat(40),
-      after,
-      repository: { default_branch: "main" },
-    }),
-  );
+/** The branch is pushed, and the check looks at it from the main version. */
+const pushed = (a: App) => {
+  a.git("push", "-q", "origin", "HEAD:refs/heads/b");
+  const after = a.git("rev-parse", "HEAD");
   a.git("checkout", "-q", "main");
-  return a.run(["ci"], { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_EVENT_NAME: "push", GITHUB_EVENT_PATH: f });
+  return ci(a, "push", {
+    ref: "refs/heads/b",
+    before: "0".repeat(40),
+    after,
+    repository: { default_branch: "main" },
+  });
 };
 
 describe.concurrent("what an independent review got past the gates", () => {
@@ -46,7 +41,7 @@ describe.concurrent("what an independent review got past the gates", () => {
   }, 60_000);
   it("B: a piece without tasks", async () => {
     const a = await begun();
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await opened(a);
     expect(await a.run(YES)).toMatchObject({ code: 2, out: expect.stringContaining("no task") });
     // Written into the log by hand it does not pass either.
     const f = join(a.root, "docs/line/L002.json"),
@@ -58,7 +53,7 @@ describe.concurrent("what an independent review got past the gates", () => {
   }, 60_000);
   it("C: a task that does not say when it is done", async () => {
     const a = await begun();
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await opened(a);
     a.save(task("T001", { state: "planned", until: "" }));
     expect(await a.run(YES)).toMatchObject({ code: 2, out: expect.stringContaining('"Done when" is empty') });
   }, 60_000);
@@ -103,7 +98,7 @@ describe.concurrent("what an independent review got past the gates", () => {
 describe.concurrent("the list of a batch", () => {
   const open = async () => {
     const a = await begun();
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await opened(a);
     return a;
   };
   it("gets its yes when it is saved, whole and covers the product page", async () => {
@@ -134,7 +129,7 @@ describe.concurrent("the list of a batch", () => {
     // The yes is said again when the list changes, and stays with its batch.
     a.save(task("T004", { state: "planned" }));
     expect(await a.line(YES)).toContain("The yes is to T001, T002, T004.");
-    await a.line(["new", "Next", "--way", "new", "--from", "L001"], ["start", "6", "--piece", "L003"]);
+    await opened(a, "L003");
     expect(await a.line([...YES, "--piece", "L003"])).toContain("The yes is to T003.");
   }, 60_000);
   it("is told in its order, and what is written for the batch afterwards is told too", async () => {
@@ -161,7 +156,7 @@ describe.concurrent("tasks out of the straight line", () => {
     const a = await begun();
     await planned(a, PLANNED);
     a.save(task("T003", { state: "planned", after: "T002", batch: 2 }));
-    await a.line(["new", "Next", "--way", "new", "--from", "L001"], ["start", "6", "--piece", "L003"]);
+    await opened(a, "L003");
     expect((await a.run([...YES, "--piece", "L003"])).out).toContain("comes after T002, which is neither done nor");
   }, 60_000);
   it("a task without code of its own says what it brought", async () => {
@@ -177,7 +172,7 @@ describe.concurrent("tasks out of the straight line", () => {
   }, 60_000);
   it("two files with one number are told", async () => {
     const a = await begun();
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await opened(a);
     a.save({ ...task("T001", { state: "planned" }), "docs/tasks/T001-return.md": "# T001\nBatch: 1.\n" });
     expect((await a.run(YES)).out).toContain("have one number");
   }, 60_000);
@@ -236,7 +231,7 @@ describe.concurrent("before the merge", () => {
       out: expect.stringContaining("src/new.ts is code"),
     });
     expect((await a.run(["hook"], {}, "what?")).code).toBe(1);
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await opened(a);
     expect((await ask("src/new.ts")).code).toBe(2);
     symlinkSync(a.root, `${a.root}-link`);
     expect((await ask(`${a.root}-link/src/new/b.ts`)).code).toBe(2);

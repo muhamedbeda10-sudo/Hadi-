@@ -1,10 +1,10 @@
-import { chmodSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
 import { replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
-import { PAPERS, REVIEWED, app, batch, clean, comment, closing, planned, task } from "./gate-app";
+import { PAPERS, REVIEWED, app, batch, clean, comment, closing, planned, task, YES, ci, opened } from "./gate-app";
 
 describe.concurrent("hadi-gate, before a merge", () => {
   it("lets through a batch whose gates are closed, and papers without code", async () => {
@@ -24,11 +24,11 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.branch("b");
     a.save({ "src/a.ts": "export const a = 2;\n" });
     await a.refused("no piece");
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await opened(a);
     a.save();
     await a.refused("the plan of station 6 has no yes");
     a.save(task("T001", { state: "planned" }));
-    await a.line(["yes", "6", "--by", "owner", "--says", "agreed"]);
+    await a.line(YES);
     a.save();
     await a.refused("station 8 (the review) is open");
   }, 60_000);
@@ -139,7 +139,7 @@ describe.concurrent("hadi-gate, before a merge", () => {
     const a = app();
     await a.start();
     a.branch("b");
-    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    await opened(a);
     a.save(task("T001", { state: "planned" }));
     const yes = ["yes", "6", "--by", "rule", "--says", "went on"];
     expect((await a.run(yes)).code).toBe(2);
@@ -392,13 +392,8 @@ async function asked() {
   const state = { comments: [] as object[], pr, statuses: [] as any[], runs: [] as object[], merged: [] as object[] };
   const url = await hub(state);
   const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: url };
-  const ci = (name: string, event: object) => {
-    const f = join(a.root, "../event.json");
-    writeFileSync(f, JSON.stringify(event));
-    return a.run(["ci"], { ...key, GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: f });
-  };
   const yes = comment(told.trim().split("\n").at(-1)!.trim());
-  return { a, head, state, key, ci, yes };
+  return { a, head, state, key, ci: (name: string, event: object) => ci(a, name, event, key), yes };
 }
 
 describe.concurrent("on GitHub", () => {
@@ -497,6 +492,8 @@ describe.concurrent("on GitHub", () => {
     expect(flow()).toContain('ref: "${{ github.event.repository.default_branch }}"');
     expect(flow()).not.toMatch(/\bhead\b/);
     expect(flow()).toContain("cancel-in-progress");
+    const word = flow().match(/grep -qs (\S+)/)![1]!;
+    expect(readFileSync(join(a.root, ".github/hadi-gate.mjs"), "utf8")).toContain(word);
     await a.line(["init", "--public"]);
     expect(flow()).toContain("  pull_request: ");
     // What was set stays.

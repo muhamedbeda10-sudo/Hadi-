@@ -161,11 +161,15 @@ export const SHORT = [
   ["start", "8"],
 ];
 export const REVIEWED = ["pass", "8", "--note", "nothing left"];
+export const YES = ["yes", "6", "--by", "owner", "--says", "agreed"];
+/** Opens a batch and its build. */
+export const opened = (a: App, piece = "L002") =>
+  a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6", "--piece", piece]);
 /** Opens a batch with its tasks and gets the yes to them. */
 export const planned = async (a: App, files: Record<string, string>, piece = "L002") => {
-  await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6", "--piece", piece]);
+  await opened(a, piece);
   a.save(files);
-  await a.line(["yes", "6", "--by", "owner", "--says", "agreed", "--piece", piece]);
+  await a.line([...YES, "--piece", piece]);
   return a.save();
 };
 /** The end of a batch whose tasks are all in. */
@@ -180,4 +184,11 @@ export const batch = async (a: App, code: Record<string, string>, no = "T001", p
   a.save({ ...code, ...task(no) });
   await a.line(["task", no, "--piece", piece]);
   return closing(a, piece);
+};
+/** Runs the check as GitHub Actions does on an event. */
+export const ci = (a: App, name: string, event: object, more: Record<string, string> = {}) => {
+  const f = join(a.root, "../event.json");
+  writeFileSync(f, JSON.stringify(event));
+  const env = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: f };
+  return a.run(["ci"], { ...env, ...more });
 };
