@@ -12,7 +12,11 @@ The way of working:
 - **`RELEASING.md`:** remarks go out together, what may go out alone, and every place to update with a version.
 - The line on which model plans and which builds says that it is advice and was not measured.
 
-**How to move over:** with `hadi-gate`, run `init` again from this version. A checklist that was begun before gets its two new rows with `checklist`.
+Repaired:
+
+- **The row of totals covers the rows under it, and each total stays under its own head.** On a phone the first, pinned cell of the totals did not stay in place, so the name or the figure of a row stood in the line of totals. On wider screens, a table scrolled sideways drew the totals of other columns over its pinned column.
+
+**How to move over:** with `hadi-gate`, run `init` again from this version. A checklist that was begun before gets its two new rows with `checklist`. An application that keeps `.hd-table tfoot [data-pin]` sticky in a rule of its own takes that rule out.
 
 ## 0.15.1 (2026-12-23)
 
