@@ -415,14 +415,38 @@ body{margin:0;background:var(--surface)}.c{position:relative;width:960px;height:
         .join("");
     })
     .join("")}</svg>
-<div class="n"><b>Hadi</b><span>One system, four looks, two languages</span></div></div></body></html>
+<div class="n"><b>Hadi</b><span>One system, one look, two languages</span></div></div></body></html>
 `,
 );
+// The rules stand in the guide alone, and the design system takes them from there.
+const { version } = JSON.parse(readFileSync(`${home}package.json`, "utf8"));
+const guide = readFileSync(`${home}docs/guide.md`, "utf8");
+const part = (heading) => {
+  const found = guide.split(/\n(?=## )/).find((p) => p.startsWith(`## ${heading}\n`));
+  if (!found) throw new Error(`The guide has no part "${heading}"`);
+  return found.trim();
+};
+const rules = [
+  "From the work to the screens",
+  "The story of a page",
+  "Arrange a page",
+  "What comes first",
+  "Every figure explains itself",
+  "Which shape for what",
+  "Use the space",
+  "Actual against plan",
+  "Menus",
+  "Where things open",
+  "Review before handing over",
+  "Principles",
+]
+  .map(part)
+  .join("\n\n");
 put(
   "README.md",
-  `Hadi Universal is one design system for any web application. It is calm by default and dense where the work is dense. The same components wear four looks and speak English and Arabic.
+  `Hadi Universal is one design system for any web application. It is calm by default and dense where the work is dense. It has one look, in the light and in the dark, and speaks English and Arabic.
 
-The code is the package \`hadi-ui\`, version 0.5.1. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi, the folder \`packed\`) or from the file \`hadi-ui-0.5.1.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
+The code is the package \`hadi-ui\`, version ${version}. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi, the folder \`packed\`) or from the file \`hadi-ui-${version}.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
 
 ## One look
 
@@ -432,80 +456,7 @@ An application's own identity is one colour: change \`brand\`, \`brand-tint\` an
 
 Every block sits in \`<div class="hd-root" data-theme="light" data-density="comfortable" dir="ltr" lang="en">\`.
 
-## Principles
-
-1. One main action on a page.
-2. Colour never stands alone: a sign and a word stand with it.
-3. A figure opens the rows behind it. A figure people doubt shows its sum.
-4. Unknown is a dash, never 0.
-5. A chart's title says the finding, not the topic.
-6. Undo before asking. Ask only where there is no way back.
-7. The age of the data is always in sight where it is not live.
-
-## Arrange a page
-
-The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. When the task is only the look, keep the order of the page and say what you would move.
-
-1. Write in one sentence the question a person opens the page with. What answers it stands first.
-2. The order down a page: what needs action now, then the work itself, then what explains it. Anything else goes to a side panel, a hover or another page.
-3. Few pages, each one job of the day. Two screens that answer one question are one page. Name a page by the job, not by the table behind it.
-4. Up to four figures or steps at the top. Each says what is missing and opens it, and the first one to do is marked.
-5. Show the exceptions, not everything: "63 of 247 rows need a look", and the rest behind one press that says how many.
-6. A row that needs something says why in words, and its answer is a button in the same row.
-7. Group the work by where it is held up or by who acts next, not by number.
-8. Moving or hiding never loses a function. List where each one went.
-
-## Use the space
-
-1. The page's main table runs to the foot of the window, and its head and total stay in sight.
-2. A column beside it is 240 to 300px wide, stays in the window and scrolls on its own. It never makes the page longer than its table.
-3. No frame inside a frame. A block that holds only a table keeps 14px or less around it.
-4. A code, a date and a figure keep to one line. Only words wrap. A second line stands on the edge of its own column.
-5. An empty or one-line block is a sentence, not a card.
-6. Work tables use the compact density.
-7. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
-
-## Actual against plan
-
-Every report, chart and file writes these three the same way, so nobody has to look up what a colour means. The idea comes from the IBCS standard for business reports; this is its core, not all of it.
-
-| | Drawn as | In a table or a spreadsheet |
-|---|---|---|
-| Actual | a solid dark bar | the figure, bold |
-| Plan, target or limit | an empty outline behind it | the figure, plain, after "of" or in the next column |
-| Difference | not a bar: a figure with its sign, green or red | its own column, with the sign |
-
-1. Green and red are kept for the difference. A line, a product or a department gets no colour of its own beside a plan.
-2. Say which side is good. Less is better for scrap, stops and cost.
-3. The title says what happened: "Line B made half its plan". A title that is worked out from the figures says only what they show.
-4. A day or a month still running is held to the plan **up to now**, not to the whole of it, or everything looks late until the last hour.
-5. Things in different units are each drawn to their own plan, and the page says so. Things in one unit share one scale that starts at 0.
-6. Not known is a dash with no bar. No plan says "no plan", never 100% and never 0.
-7. A bar that runs far past its plan is cut and marked, and its figure still says all of it.
-
-\`Against\` draws one line for each thing. \`Chart\` with a series marked \`plan\` draws the same over days. Without React the classes are \`hd-against\`.
-
-## Review before handing over
-
-Ten questions, after Nielsen's heuristics. Ask them of each page and of each common task. Write down what fails, where, and how bad it is: **stops the work**, **slows it**, or **looks wrong**. The first kind is fixed before handing over.
-
-1. Does the person see what is happening: loading, saved, how old the data is?
-2. Are the words and the order those of the work, not those of the database?
-3. Is there a way back from every step: undo, cancel, close, the back button?
-4. Does one thing have one name, one place and one look on every page?
-5. Is the mistake hard to make in the first place: a list in place of free typing, a warning at an unusual value?
-6. Does the page show what is needed, so nothing has to be remembered from another page?
-7. Is there a short way for who does this fifty times a day: keys, what was typed last, several rows at once?
-8. Is anything on the page that would not be missed? Take it off.
-9. Does an error say what happened and what to do, beside where it happened?
-10. Can a new person do the first task without being told how?
-
-## Where things open
-
-- Details of a row: **beside** the list, which stays usable.
-- A record people share: **its own page**.
-- One decision, or a form of a few fields: **a dialog**. A dialog never opens another.
-- Something small tied to a control: **a popover**.
+${rules}
 
 ## States
 
@@ -547,7 +498,12 @@ put(
       assetGroups: {},
       blobs: {},
       docs: { sections: [] },
-      lastChange: { by: "Beda", at: now, via: "Claude", note: "0.5.1: actual against plan, and the review list" },
+      lastChange: {
+        by: "Beda",
+        at: now,
+        via: "Claude",
+        note: `${version}: one look, figures that explain themselves, the rules of the guide`,
+      },
     },
     null,
     1,
