@@ -179,18 +179,27 @@ export const planned = async (a: App, files: Record<string, string>, piece = "L0
   await a.line([...YES, "--piece", piece]);
   return a.save();
 };
-/** Fills a column of the checklist where it is empty, in the rows named, in a commit of its own. */
-export const fill = (a: App, column: number, text: string, piece = "L002", only = /./) => {
+/** Writes a column of the checklist in the rows chosen by their number and by what stands in the box. */
+export const cells = (
+  a: App,
+  column: number,
+  text: string,
+  piece: string,
+  kept: (no: string, was: string) => boolean,
+) => {
   const file = join(a.root, `docs/checks/${piece}.md`);
   const rows = readFileSync(file, "utf8")
     .split("\n")
     .map((l) => {
-      const cells = l.split("|");
-      if (/^\| [A-Z]\d+ /.test(l) && only.test(cells[1]!.trim()) && !cells[column + 1]!.trim())
-        cells[column + 1] = ` ${text} `;
-      return cells.join("|");
+      const all = l.split("|");
+      if (/^\| [A-Z]\d+ /.test(l) && kept(all[1]!.trim(), all[column + 1]!.trim())) all[column + 1] = ` ${text} `;
+      return all.join("|");
     });
   writeFileSync(file, rows.join("\n"));
+};
+/** Fills a column where it is empty, in a commit of its own. */
+export const fill = (a: App, column: number, text: string, piece = "L002", only = /./) => {
+  cells(a, column, text, piece, (no, was) => only.test(no) && !was);
   return a.save();
 };
 /** The checklist of a piece as the yes to its plan asks for it. */
@@ -202,9 +211,9 @@ export const PROOF = '`docs/tests.md` "Issue: seen"';
 /** The end of a batch whose tasks are all in. */
 export const closing = async (a: App, piece = "L002") => {
   const say = (...steps: string[][]) => a.line(...steps.map((s) => [...s, "--piece", piece]));
-  await say(["pass", "6", "--note", "built"], ["start", "7"]);
+  await say(...SHORT.slice(1, 3));
   fill(a, 3, PROOF, piece);
-  await say(["pass", "7", "--note", "ran"], ["start", "8"]);
+  await say(...SHORT.slice(3));
   fill(a, 4, PROOF, piece);
   fill(a, 5, "told: shown and agreed", piece, /^A/);
   await say(REVIEWED);

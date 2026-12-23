@@ -1,7 +1,25 @@
+// @ts-expect-error a script without types
+import { dead } from "../bin/hadi-gate.mjs";
 import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PROOF, SHORT, fill, sheet, PAPERS, YES, app, ci, opened, closing, planned, task, type App } from "./gate-app";
+import {
+  PROOF,
+  REVIEWED,
+  SHORT,
+  cells,
+  fill,
+  sheet,
+  PAPERS,
+  YES,
+  app,
+  ci,
+  opened,
+  closing,
+  planned,
+  task,
+  type App,
+} from "./gate-app";
 
 const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 const PLANNED = { ...task("T001", { state: "planned" }), ...task("T002", { state: "planned", after: "T001" }) };
@@ -297,17 +315,9 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     return a;
   };
-  const row = (a: App, no: string, column: number, text: string) => {
-    const f = join(a.root, "docs/checks/L002.md");
-    const lines = readFileSync(f, "utf8").split("\n");
-    const i = lines.findIndex((l) => l.startsWith(`| ${no} `)),
-      cells = lines[i]!.split("|");
-    cells[column + 1] = ` ${text} `;
-    lines[i] = cells.join("|");
-    writeFileSync(f, lines.join("\n"));
-  };
+  const row = (a: App, no: string, column: number, text: string) => cells(a, column, text, "L002", (n) => n === no);
   const PASS7 = ["pass", "7", "--note", "ran"],
-    PASS8 = ["pass", "8", "--note", "nothing left"];
+    PASS8 = REVIEWED;
 
   it("the plan gets no yes while an ask has no row, lands nowhere, or a box is empty", async () => {
     const a = await begun();
@@ -334,33 +344,47 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await a.line(YES);
   }, 60_000);
   it("a proof is something that opens, and never a word", async () => {
+    const files: Record<string, string> = {
+      "docs/tests.md": "# Tests\nIssue: seen,\nrefused.",
+      "docs/line-balance.md": "one line",
+      ".github/hadi-gate.json": "{}",
+      "docs/shots/a.png": "",
+    };
+    const open = (path: string) => files[path] ?? null;
+    for (const [text, why] of [
+      ["done", "names nothing that opens"],
+      ["https://example.com/x", "names nothing that opens"],
+      ["`docs/tests.md`", "not where in it"],
+      ["`src/gone.ts:1`", "src/gone.ts is not there"],
+      ["[search](../../src/gone.ts)", "src/gone.ts is not there"],
+      ["`docs/tests.md:99`", "has no line 99"],
+      ['`docs/tests.md` "It was never seen"', "does not stand in docs/tests.md"],
+      ["`abcdef1`", "is not there"],
+      ["`docs/checks/L002.md:1`", "proves nothing about itself"],
+    ])
+      expect([text, dead(text!, open)]).toEqual([text, expect.stringContaining(why!)]);
+    for (const text of [
+      "`docs/tests.md:2`",
+      '`docs/tests.md` "Issue: seen, refused"',
+      "[tests](../tests.md:2)",
+      "`docs/line-balance.md:1`",
+      "`.github/hadi-gate.json:1`",
+      "`docs/shots/a.png`",
+    ])
+      expect([text, dead(text, open)]).toEqual([text, null]);
     const a = await until7();
     fill(a, 3, PROOF);
-    const says = async (text: string, why: string | null) => {
+    const says = async (text: string) => {
       row(a, "C4", 3, text);
       a.save();
-      const { code, out } = await a.run([...PASS7, "--piece", "L002"]);
-      if (why) expect([text, code, out]).toEqual([text, 2, expect.stringContaining(why)]);
-      else {
-        expect([text, out]).toEqual([text, expect.stringContaining("Passed: 6, 7")]);
-        a.git("checkout", "-q", ".");
-      }
+      return a.run([...PASS7, "--piece", "L002"]);
     };
-    await says("", "empty");
-    await says("done", "names nothing that opens");
-    await says("https://example.com/x", "names nothing that opens");
-    await says("`docs/tests.md`", "not where in it");
-    await says("`src/gone.ts:1`", "src/gone.ts is not there");
-    await says("[search](../../src/gone.ts)", "src/gone.ts is not there");
-    await says("`src/t1.ts:99`", "has no line 99");
-    await says('`docs/tests.md` "It was never seen"', "does not stand in docs/tests.md");
-    await says(`\`${a.git("rev-parse", "--short", "HEAD")}\``, " is not there");
-    await says("`docs/checks/L002.md:1`", "proves nothing about itself");
-    await says("`src/t1.ts:1`", null);
-    await says("`.github/hadi-gate.json:1`", null);
-    await says("not needed: nothing is searched here", null);
-    await says("not seen: no phone was at hand", null);
-  }, 90_000);
+    expect((await says("")).out).toContain('C4, "Builder\'s proof": empty');
+    expect((await says("done")).out).toContain('C4, "Builder\'s proof": it names nothing that opens');
+    expect((await says("not needed: nothing is searched here")).code).toBe(0);
+    a.git("checkout", "-q", ".");
+    expect((await says("not seen: no phone was at hand")).code).toBe(0);
+  }, 60_000);
   it("the reviewer and the coordinator fill their own column, by themselves and after what it is about", async () => {
     const a = await until7();
     fill(a, 3, PROOF);
