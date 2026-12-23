@@ -356,11 +356,11 @@ const tasks = (docs) => {
       file,
       twin: all.get(no)?.file,
       top,
-      part: (name) =>
-        parts
-          .find((p) => p.startsWith(name))
-          ?.slice(name.length)
-          .trim() ?? "",
+      // The heading is the name and nothing longer: "Tests" is not "Test". What stands under it is the part.
+      part: (name) => {
+        const own = parts.find((p) => new RegExp(`^${name}(?![\\p{L}\\d])`, "u").test(p)) ?? "";
+        return own.includes("\n") ? own.slice(own.indexOf("\n")).trim() : "";
+      },
       done: /^State:\s*done\b/im.test(top),
       after: field("After").match(/\bT\d{3,}\b/g) ?? [],
       features: field("Feature").match(/\bP\d{3,}\b/g) ?? [],
@@ -471,10 +471,15 @@ export function sql(text) {
 }
 const plainWords = (text) => tidy(text.replace(/["`]/g, "")).toLowerCase();
 
+const rowText = (all) => all.map((c) => c.slice(1, 3).join(", ")).join("; ");
+/** The kinds of decision that cover what the check found. */
+const covers = ({ kind, figures }) =>
+  kind !== "rule" ? [kind] : ["rule", "permission", ...(figures ? ["calculation"] : [])];
+
 /** What of the five kinds a change shows by itself, each with the words its decision must hold. The rest is told by who makes it. */
 function seen(root, base, head, was, is) {
   const found = [];
-  const say = (kind, where, words) => found.push({ kind, where, words: plainWords(words) });
+  const say = (kind, where, words, more) => found.push({ kind, where, words: plainWords(words), ...more });
   const installed = read(root, base, CONFIG) !== null;
   for (const f of changed(root, base, head)) {
     if (GUARD.includes(f)) installed && say("permission", `${f}: the check itself is changed`, "hadi-gate");
@@ -492,7 +497,22 @@ function seen(root, base, head, was, is) {
   const now = rules(is);
   for (const [no, old] of rules(was)) {
     if (old.every(assumed) || reads(now.get(no)) === reads(old)) continue;
-    say("rule", `${no} was agreed and ${now.has(no) ? "reads differently" : "is gone from docs/system.md"}`, no);
+    const then = now.get(no),
+      figures = (all) =>
+        all
+          .flatMap(
+            (c) =>
+              c
+                .slice(1, -1)
+                .join(" | ")
+                .match(/\p{Nd}+(?:[.,٫]\p{Nd}+)*/gu) ?? [],
+          )
+          .join(" ");
+    say("rule", `${no} was agreed and ${then ? "reads differently" : "is gone from docs/system.md"}`, no, {
+      // A calculation shows in its worked example: where no figure changed it is another kind of rule.
+      figures: !!then && !then.some(gone) && figures(old) !== figures(then),
+      change: `${no} said "${rowText(old)}" and says "${then ? rowText(then) : "nothing"}"`,
+    });
   }
   return found;
 }
@@ -547,7 +567,8 @@ function hold(all, id, was, mark) {
   else if (lists(data.way) && !s.list && !was?.agreed)
     faults.push("the plan of station 6 names no task: cut the batch into tasks, then say yes 6 once more");
   if (faults.length) return faults;
-  const task = s.tasks.length > (was?.tasks.length ?? 0) && s.tasks.at(-1);
+  // Only the tasks of a batch go in one by one. A page and a repair are merged when they were tested and reviewed.
+  const task = planned(data.way) && s.tasks.length > (was?.tasks.length ?? 0) && s.tasks.at(-1);
   if (s.closed[8] ? s.closed[8] === mark : task && task.mark === mark) return [];
   if (s.closed[8]) return ['the code was changed after its review: review it again, start 8 --why "…", then pass 8'];
   if (task) return [`the code was changed after its review: review it again, then say task ${task.task} once more`];
@@ -669,17 +690,15 @@ function check(root, base, head, config, squashed) {
       ),
     );
   }
-  for (const { kind, where, words } of seen(root, from, head, before, after))
-    if (
-      !decisions.some(
-        (d) =>
-          (d.kind === kind || (kind === "rule" && d.kind === "calculation")) &&
-          ` ${plainWords(d.what)} `.match(bounded(words)),
-      )
-    )
-      faults.push(
-        `${where}. This is ${KINDS[kind]}: say decide ${kind} "…"${kind === "rule" ? " (or decide calculation, for a figure, a formula, a limit or a rounding)" : ""} with the words "${words}" in it, and ask for the owner's yes`,
-      );
+  for (const f of seen(root, from, head, before, after)) {
+    const by = decisions.find((d) => covers(f).includes(d.kind) && ` ${plainWords(d.what)} `.match(bounded(f.words)));
+    if (by?.kind === "calculation") notes.push(`${f.change}: ${by.id} calls it a calculation`);
+    if (by) continue;
+    const others = covers(f).slice(1);
+    faults.push(
+      `${f.where}. This is ${KINDS[f.kind]}: say decide ${f.kind} "…"${others.length ? ` (or ${others.join(", ")}, whichever it is)` : ""} with the words "${f.words}" in it, and ask for the owner's yes`,
+    );
+  }
   const loose =
     code.length && !squashed
       ? early(
@@ -709,18 +728,27 @@ export function yeses(comments, decisions, owners) {
   const mine = owners.map((o) => o.toLowerCase()),
     answers = new Map(),
     notes = [];
+  let refused = false;
   for (const c of comments) {
     for (const raw of (c.body ?? "").replace(MARKS, "").split("\n")) {
       const [, word, code] =
         raw
           .trim()
-          .match(/^(موافق|موافقة|approve|approved|yes|رفض|مرفوض|refuse|no)[\s:]+(L\d+-D\d+-[0-9a-f]{6})[.\s]*$/i) ?? [];
-      const d = code && decisions.find((x) => token(x).toLowerCase() === code.toLowerCase());
-      if (!d) continue;
+          .match(
+            /^(موافق|موافقة|approve|approved|yes|رفض|مرفوض|refuse|no)[\s:]+(L\d+-D\d+(?:-[0-9a-f]{6})?)[.\s]*$/i,
+          ) ?? [];
+      if (!code) continue;
+      const same = (x) => x.toLowerCase() === code.toLowerCase();
       if (/^(رفض|مرفوض|refuse|no)$/i.test(word)) {
-        if (mine.includes(c.user?.login?.toLowerCase())) answers.set(d.id, false);
+        if (!mine.includes(c.user?.login?.toLowerCase())) continue;
+        // The letters are not asked of a no. One to a decision that was withdrawn or renumbered since stays a no.
+        const d = decisions.find((x) => same(token(x)) || same(x.id));
+        if (d) answers.set(d.id, false);
+        else refused = true;
         continue;
       }
+      const d = decisions.find((x) => same(token(x)));
+      if (!d) continue;
       const bad = !mine.includes(c.user?.login?.toLowerCase())
         ? `it is from ${c.user?.login}, who is not named in ${CONFIG}`
         : c.performed_via_github_app !== null
@@ -733,13 +761,17 @@ export function yeses(comments, decisions, owners) {
     }
   }
   // A no by hand stands above a yes from the conversation.
-  for (const d of decisions)
-    if (d.says && !answers.has(d.id)) {
-      answers.set(d.id, true);
-      notes.push(
-        `${d.id} (${KINDS[d.kind]}: ${d.what}) stands on a yes from the conversation, as Claude wrote it down: "${d.says}". The check cannot know that the owner said it`,
-      );
+  for (const d of decisions) {
+    if (!d.says || answers.has(d.id)) continue;
+    if (refused) {
+      notes.push(`${d.id} waits for the owner's own comment, since the owner refused a decision here that is gone now`);
+      continue;
     }
+    answers.set(d.id, true);
+    notes.push(
+      `${d.id} (${KINDS[d.kind]}: ${d.what}) stands on a yes from the conversation, as Claude wrote it down: "${d.says}". The check cannot know that the owner said it. If it was not said, the owner answers on the pull request: refuse ${token(d)}`,
+    );
+  }
   for (const [id, yes] of answers) if (!yes) notes.push(`The owner said no to ${id}`);
   return { waiting: decisions.filter((d) => answers.get(d.id) !== true), notes };
 }

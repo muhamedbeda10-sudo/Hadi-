@@ -18,9 +18,9 @@ Twelve rules of the way of working, and a yes from the conversation where it is 
 - **One number the owner stated outright** stays on the short way, with the old and new result and what happens to what was recorded.
 - **Where there is no place for trying,** making one is the first task, and it is said until then.
 - **Tests of the database that were skipped** are counted and written, not taken for passed.
-- **A yes in the conversation is enough for a new cost and a changed calculation:** `agree L002-D1 --says "…"`. The check says that it is Claude's record and that it cannot verify it. Deleting data, a step with no way back, permissions, and a rule that is no calculation still need the owner's own comment. `decide calculation` is new beside `decide rule`. One comment may answer several decisions.
+- **A yes in the conversation is enough for a new cost and a changed calculation:** `agree L002-D1 --says "…"`. The check says that it is Claude's record and that it cannot verify it. An agreed rule passes as a calculation only while it stands and a figure in it changed, and the check prints both readings. Deleting data, a step with no way back, permissions, and a rule that is no calculation still need the owner's own comment. `decide calculation` is new beside `decide rule`. One comment may answer several decisions.
 
-**How to move over:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, as for 0.12.0. A batch that is under way gives its tasks that are still to be told a "Test" and a "Checked by". A decision that was written as `rule` stays one and waits for the comment.
+**How to move over:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, as for 0.12.0. A batch that is under way gives its tasks that are still to be told a "Test" and a "Checked by". A decision that was written as `rule` stays one and waits for the comment. A repair with tasks is merged after its tests and its review, no longer task by task.
 
 ## 0.12.0 (2026-12-23)
 

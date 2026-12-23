@@ -397,7 +397,9 @@ async function asked() {
 }
 
 describe.concurrent("a yes from the conversation", () => {
-  const rule = PAPERS["docs/system.md"].replace("Three open issues at most", "Four open issues at most");
+  const rule = PAPERS["docs/system.md"]
+    .replace("Three open issues at most", "Four open issues at most")
+    .replace("3 pass, 4 refused", "4 pass, 5 refused");
   it("opens a cost and a changed calculation, and is called what it is", async () => {
     const a = app();
     await a.start();
@@ -412,6 +414,8 @@ describe.concurrent("a yes from the conversation", () => {
     const { code, out } = await a.run(["check"]);
     expect(code).toBe(0);
     expect(out).toContain('as Claude wrote it down: "make it four". The check cannot know that the owner said it.');
+    expect(out).toContain('R001 said "Three open issues at most, 3 pass, 4 refused" and says "Four open');
+    expect(out).toContain("refuse L002-D1-");
     expect(out).not.toContain("Waits for");
   }, 60_000);
   it("opens nothing else", async () => {
@@ -434,10 +438,33 @@ describe.concurrent("a yes from the conversation", () => {
     a.save();
     await a.refused("This is deleting data");
   }, 60_000);
-  it("a no by hand stands above it", () => {
+  it("a rule without a figure that changed, or one that is gone, is no calculation", async () => {
+    const a = app();
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "Who", "--way", "short"], ["decide", "calculation", "R001"]);
+    await a.line(["agree", "L002-D1", "--says", "yes"]);
+    a.save({ "docs/system.md": PAPERS["docs/system.md"].replace("Three open issues at most", "Anyone may issue") });
+    await a.refused("R001 was agreed and reads differently");
+    a.save({ "docs/system.md": PAPERS["docs/system.md"].replace(/\| R001.*\n/, "") });
+    await a.refused("R001 was agreed and is gone");
+    a.save({ "docs/system.md": rule.replace("agreed, 2026-01-02", "replaced by R002") });
+    await a.refused("R001 was agreed and reads differently");
+    await a.line(["decide", "permission", "R001: anyone may issue"]);
+    a.save();
+    expect((await a.run(["check", "--base", "origin/main"])).out).not.toContain("Not to be merged");
+  }, 60_000);
+  it("a no by hand stands above it, also when the decision was written again", () => {
     const d = { id: "L002-D1", kind: "cost", what: "A bigger server", says: "take it" };
     expect(yeses([], [d], ["the-owner"]).waiting).toEqual([]);
-    expect(yeses([comment(`refuse ${token(d)}`)], [d], ["the-owner"]).waiting).toEqual([d]);
+    const again = { ...d, id: "L002-D2" },
+      no = comment(`refuse ${token(d)}`);
+    for (const c of [no, comment("refuse L002-D1")]) {
+      expect(yeses([c], [d], ["the-owner"]).waiting).toEqual([d]);
+      expect(yeses([c], [again], ["the-owner"]).waiting).toEqual([again]);
+      expect(yeses([c, comment(`approve ${token(again)}`)], [again], ["the-owner"]).waiting).toEqual([]);
+    }
+    expect(yeses([{ ...no, user: { login: "x" } }], [d], ["the-owner"]).waiting).toEqual([]);
   });
 });
 

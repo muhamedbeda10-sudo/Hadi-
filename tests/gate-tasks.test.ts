@@ -63,6 +63,9 @@ describe.concurrent("what an independent review got past the gates", () => {
       expect(out).toContain('"Test" is empty');
       expect(out).toContain('"Checked by" does not say ok');
     }
+    const [[f, text]] = Object.entries(task("T001", { state: "planned", test: "" })) as [[string, string]];
+    a.save({ [f]: text.replace("## Test\n", "## Tests\n") });
+    expect((await a.run(YES)).out).toContain('"Test" is empty');
   }, 60_000);
   it("D: code first, and every step told afterwards", async () => {
     const a = await begun();
@@ -183,19 +186,22 @@ describe.concurrent("tasks out of the straight line", () => {
     a.save({ ...task("T001", { state: "planned" }), "docs/tasks/T001-return.md": "# T001\nBatch: 1.\n" });
     expect((await a.run(YES)).out).toContain("have one number");
   }, 60_000);
-  it("a repair names no feature, and a task merged by an older check is not judged anew", async () => {
+  it("a repair names no feature", async () => {
     const a = await begun();
     await a.line(["new", "Repair", "--way", "repair", "--fault", "none"], ["start", "6"], YES);
     a.save({ ...code(1), ...task("T001", { feature: "" }) });
     await a.line(["task", "T001"]);
-    a.save();
+    await closing(a);
     await a.passes();
+  }, 60_000);
+  it("a task merged by an older check is not judged anew", async () => {
+    const a = await begun();
+    await planned(a, PLANNED);
+    await build(a, 1);
     a.save(task("T001", { until: "" }));
     await a.refused('"Done when" is empty');
     a.land("HEAD");
-    a.save({ ...code(2), ...task("T002", { feature: "" }) });
-    await a.line(["task", "T002"]);
-    a.save();
+    await build(a, 2, { after: "T001" });
     await a.passes();
   }, 60_000);
 });
@@ -213,6 +219,8 @@ describe.concurrent("one page or one feature", () => {
     a.save();
     await a.line(YES);
     await build(a, 1);
+    // One page is not merged before its tests and its review, as a task of a batch is.
+    await a.refused("station 7 (the tests) is open", "station 8 (the review) is open");
     await closing(a);
     await a.passes();
   }, 60_000);
