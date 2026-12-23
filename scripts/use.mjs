@@ -113,7 +113,11 @@ const person = async ([lang, theme, width]) => {
     await button(L("Add a work center", "إضافة مركز عمل")).click();
     await clean("dialog");
     await page.getByRole("button", { name: new RegExp(`^${L("In use from", "يعمل من")}`) }).click();
-    await page.locator(".hd-float table").waitFor();
+    // With React 18 it is drawn a frame before it takes a press, and before Escape means the calendar alone.
+    await page.waitForFunction(() => {
+      const float = document.querySelector(".hd-float:has(table)");
+      return float && getComputedStyle(float).pointerEvents !== "none";
+    });
     say(
       `${who} a menu opened in a dialog lies above it`,
       await page.evaluate(() => {
