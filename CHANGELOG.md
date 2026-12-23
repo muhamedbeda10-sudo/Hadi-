@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.10.0 (2026-12-23)
+
+Four decisions of the owner about the way of working, and what the library needed for the first.
+
+- **A style for each application.** `HadiProvider` takes a `look`: colours in the light and in the dark, corners, the width of lines, shadows, fonts. What it leaves out stays as Hadi has it, and a provider inside another takes its look. `lookCss(look)` gives the same as a stylesheet, and `lookFaults(look)` names the colours that cannot be read on each other. The gallery shows a second style on every component. The style is chosen in station 4, with what each colour means: "The style of an application" in the guide.
+- **80 to 90 percent is good to go.** A task is done when it was seen running and its checks are green. Remarks that are left go into the list with what they do to the work, and are told at the handing over.
+- **The main version is protected** by the repository's own rules, and the repository is made public where the free plan asks for that, after its code and history were searched, and after a yes for that repository.
+- **The key of the host** has full access and ends after 30 days, with a yes for each key.
+- A new colour, `track`: the ground of an empty bar, a neutral badge and an avatar. It was `border` until now and has the same value.
+
+**How to move over:** nothing to do. An application that changed `--hd-border` by hand and wants its empty bars to follow sets `--hd-track` too.
+
 ## 0.9.1 (2026-12-23)
 
 No component changed. The station of the flow says how to think, not only what to hand over.

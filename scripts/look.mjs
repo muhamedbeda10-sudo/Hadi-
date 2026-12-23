@@ -89,7 +89,9 @@ const work = async () => {
       page.on("console", (m) => {
         if (m.type() === "error") note(`console: ${m.text().slice(0, 160)}`, where);
       });
-      await page.goto(`${base}?bare&theme=${theme}&lang=${lang}${density ? `&density=${density}` : ""}#/${p}`);
+      await page.goto(
+        `${base}?bare&theme=${theme}&lang=${lang}${density ? `&density=${density}` : ""}${args.look ? `&look=${args.look}` : ""}#/${p}`,
+      );
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(60);
       for (const f of await page.evaluate(faults)) note(f, where);

@@ -1,5 +1,6 @@
 export { type Brand, brandVars } from "./foundation/brand";
 export { addDays, createFormat, daysBetween, type Format, isoDay, type Noun, UNKNOWN } from "./foundation/format";
+export { type AppLook, type ColourName, lookCss, lookFaults, lookVars } from "./foundation/look";
 export { cx, useMedia, useShortcut, useStored } from "./foundation/hooks";
 export {
   type Density,

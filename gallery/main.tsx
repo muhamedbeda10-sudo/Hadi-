@@ -11,6 +11,7 @@ import * as H from "../src";
 import { corePages, type Leaf } from "./core-pages";
 import { Demo, demos } from "./demos";
 import { kitPages } from "./kit-pages";
+import { INK } from "./looks";
 import { modulePages } from "./module-pages";
 
 const query = new URLSearchParams(location.search);
@@ -40,6 +41,7 @@ function App() {
     [theme, setTheme] = useState<H.Theme>(pick("theme", ["system", "light", "dark"], "light")),
     [density, setDensity] = useState<H.Density | "">(pick("density", ["", "comfortable", "compact", "board"], "")),
     [color, setColor] = useState(/^[0-9a-f]{6}$/i.test(query.get("brand") ?? "") ? `#${query.get("brand")}` : "");
+  const [ink, setInk] = useState(query.get("look") === "ink");
   const l = useMemo(() => (en: string, ar: string) => (lang === "ar" ? ar : en), [lang]);
   const leaves = useMemo(() => [...corePages(l), ...kitPages(l), ...modulePages(l)], [l]),
     shows = demos(l),
@@ -76,6 +78,15 @@ function App() {
           { value: "ar", label: "العربية" },
         ]}
       />
+      <H.Segmented
+        label={l("Style", "الستايل")}
+        value={ink ? "ink" : "hadi"}
+        onChange={(v) => setInk(v === "ink")}
+        options={[
+          { value: "hadi", label: l("Hadi", "هادي") },
+          { value: "ink", label: l("Another", "ستايل تاني") },
+        ]}
+      />
       <label className="g-color">
         {l("Your colour", "لونك")}
         <input type="color" value={color || "#0b6e4f"} onChange={(e) => setColor(e.target.value)} />
@@ -88,6 +99,7 @@ function App() {
       theme={theme}
       density={density || demo?.density || "comfortable"}
       locale={lang === "ar" ? "ar-EG" : "en-GB"}
+      look={ink ? INK : undefined}
       brand={brand}
     >
       <H.ToastProvider>

@@ -167,8 +167,8 @@ A limit the factory may change (days, percentages, largest quantity) is not writ
 - Changes to the database run before the new code, and if they fail the release stops.
 - Two questions the program answers about itself: is it up, and is it ready (the database answers and is at the right version). The release waits for the second. Up and not ready usually means the changes to the database did not run. When a release fails or hangs, read its own log before changing anything.
 - Copies: how often, where, and the day one was last brought back to see that it works.
-- A key given to a tool or to Claude opens the least that does the job, and ends on a date. One connection in one place, used by every tool, is easier to watch than one for each.
-- **The main version is protected:** nothing reaches it except through a branch whose checks are green, and its history is not rewritten. Where the plan of the repository does not offer that, the line keeps to it by itself, and the person is told.
+- **The key of the host:** the command line of the host gets a key with full access that ends after 30 days, so that the work runs to its end without stopping at each step: create, release, start again, read the log. One connection in one place, used by every tool, under a name of its own so that it does not touch another account. The person makes it and puts it into the tool; it is never written in a conversation, a file or the repository. Say before it is made what it can reach, deleting included, and get a yes for that key.
+- **The main version is protected:** nothing reaches it except through a branch whose checks are green, and its history is not rewritten. Where the free plan offers that only to public repositories, the repository is made public. Before that the code and its whole history are searched for keys, names, real rows and figures, and what is found is taken out, and a key that was in it is changed. Then name the repository and get a yes for it: what was public once cannot be called back.
 
 **The automatic checks** run on every branch and again on the main version. Four kinds, each one catching what the one before cannot: how it is written; the rules, each with its worked example; the store against a real database, thrown away afterwards; the whole application started from nothing, asked if it is ready.
 
@@ -223,7 +223,6 @@ Add to the application's `CLAUDE.md` a few lines that say which file to read for
 - A table for each page.
 - "Build me a stock system" answered with code: the technology, the folders and the data would all be guesses.
 - A move or a new name in one place only. What points to it moves in the same change: the checks, the build, the documents, the skills of the application.
-- Making a repository public, or a permission wider, to get round a limit of a plan.
 
 ## Report
 

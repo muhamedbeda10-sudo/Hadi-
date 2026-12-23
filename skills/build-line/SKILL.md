@@ -53,7 +53,7 @@ What was found, what was done about it.
 | Waiting | A question, or a task before it, is open |
 | Ready | No open question, the tasks before it are done, and every rule and decision it uses is agreed |
 | Working | Being built now. One at a time |
-| Done | Every line of "Done when" was seen true, and it is merged |
+| Done | It was seen running by its "Done when", the checks are green, it is good to 80 or 90 percent, what is left stands in the list, and it is merged |
 
 Only a ready task is started.
 
@@ -62,7 +62,7 @@ Only a ready task is started.
 1. **Refresh.** Read the task, the rules it names, and the code as it is now. If the plan is older than the last change near it, or tasks were done out of their order, look for what moved: the code, a rule, a task before it. Correct the task before building. Skip only when it was written just now.
 2. **Build** from the bottom up: the database, the store, the rules, the action, the screen. Each rule gets a test from its worked example, the refusal too. A change that makes a rule or decision untrue changes `docs/system.md` with it.
 3. **Prove.** The application's own checks, then run it and do the task as each kind of person. Passing tests are not the same as working. No test is skipped or loosened to get through.
-4. **Review** with fresh eyes, by station 8 of `hadi`, even when every test passed: who builds looks at making it run, who reviews looks at how it breaks. Check too that no layer was jumped, no part writes another's tables, and names say what things are. Repair what matters, and write down what was left and why.
+4. **Review** with fresh eyes, by station 8 of `hadi`, even when every test passed: who builds looks at making it run, who reviews looks at how it breaks. Check too that no layer was jumped, no part writes another's tables, and names say what things are. Repair what matters. **80 to 90 percent is good to go:** when the work was seen running and the checks are green, remarks that are left do not hold the task. Each becomes a line in the list with what it does to the work, and the person sees them when the batch is handed over.
 5. **Finish.** One branch for each task, one clear change. Wait for the automatic checks on the repository to be green; when one is red read why, repair and send again. Then merge by the person's standing rule and take the branch away. Mark the task done, bring the list up to date, and start the next from the fresh main version.
 
 Where each merge goes straight to the people who use it, a task that is not useful by itself stays behind a switch, or the batch has a branch of its own that is merged once. Nobody meets half a page.
@@ -113,4 +113,4 @@ One line each. A rule that never caught anything for a long time is proposed for
 
 ## Report
 
-In short Egyptian Arabic: tasks done out of all, what was run and what it showed, what was not run, what waits for an answer with your recommendation, and what the line learned.
+In short Egyptian Arabic: tasks done out of all, what was left in them as remarks, what was run and what it showed, what was not run, what waits for an answer with your recommendation, and what the line learned.

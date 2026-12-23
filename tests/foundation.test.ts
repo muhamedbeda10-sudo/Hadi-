@@ -1,35 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { addDays, brandVars, createFormat, daysBetween, fold, LOOK, parseNumber, TONES } from "../src";
-import { contrast, SHARED } from "../src/foundation/tokens.mjs";
+import {
+  addDays,
+  brandVars,
+  createFormat,
+  daysBetween,
+  fold,
+  LOOK,
+  lookCss,
+  lookFaults,
+  lookVars,
+  parseNumber,
+} from "../src";
+import { contrast } from "../src/foundation/tokens.mjs";
+import { INK } from "../gallery/looks";
 
 describe("colours", () => {
-  for (const [name, p] of [["the look", LOOK]] as const)
-    for (const side of ["light", "dark"] as const) {
-      const c = { ...SHARED, ...p[side] } as Record<string, string>;
-      it(`${name} ${side}: words reach 4.5 and shapes reach 3 on every ground`, () => {
-        const low: string[] = [],
-          need = (a: string, b: string, n: number) => {
-            const v = contrast(c[a]!, c[b]!);
-            if (v < n) low.push(`${a} on ${b} ${v.toFixed(2)}`);
-          };
-        for (const ground of ["surface", "bg", "quiet"]) {
-          for (const w of ["text", "soft", "muted", "link"]) need(w, ground, 4.5);
-          for (const t of TONES as readonly string[]) if (c[t]) need(t, ground, 4.5);
-          need("edge", ground, 3);
-          need("brand", ground, 3);
-        }
-        for (const t of TONES as readonly string[])
-          if (c[t]) {
-            need(t, `${t}-tint`, 4.5);
-            need(`${t}-fill`, "surface", 3);
-          }
-        for (let i = 1; i <= 5; i++) need(`hue-${i}`, "surface", 3);
-        need("on-action", "action", 4.5);
-        need("on-brand", "brand", 4.5);
-        need("text", "brand-tint", 4.5);
-        expect(low).toEqual([]);
-      });
-    }
+  it("words reach 4.5 and shapes reach 3 on every ground, in the light and in the dark", () =>
+    expect(lookFaults()).toEqual([]));
+  it("an application's own look lies over Hadi's, and says which of its colours cannot be read", () => {
+    expect(lookFaults(INK)).toEqual([]);
+    expect(lookFaults({ light: { muted: "#cccccc" } })).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^light: muted on surface is 1\.\d+, needs 4\.5$/)]),
+    );
+    expect(lookFaults({ dark: { text: "white" } }).length).toBeGreaterThan(0);
+    expect(lookVars(INK, false)).toMatchObject({ "--hd-surface": "#ffffff", "--hd-frame": "2px", "--m-low": "none" });
+    expect(lookVars(INK, true)).toMatchObject({ "--hd-surface": "#151515", "--hd-radius-block": "0px" });
+    expect(lookCss({ light: { bg: "#fafafa" }, shape: { frame: "2px" } })).toBe(
+      '.hd-root{--hd-bg:#fafafa;--hd-frame:2px}\n.hd-root[data-theme="dark"]{--hd-frame:2px}\n',
+    );
+  });
   it("any brand colour is turned into shades that can be read", () => {
     const low: string[] = [];
     for (const color of [

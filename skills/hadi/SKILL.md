@@ -10,8 +10,8 @@ Hadi is a methodology for building systems and for repairing them. It is one lin
 | | | |
 |---|---|---|
 | **The process** | The same for every application | The stations, the questions, the person's yes, the tests, the review |
-| **The product** | Different in each | The pages, the flow, the calculations, and the shape, chosen with the person from this application's work |
-| **The tools** | Shared | The library of components, the look, the skills, the check. An application takes what it needs, and what is missing is added for all |
+| **The product** | Different in each | The pages, the flow, the calculations, the shape and the style, chosen with the person from this application's work |
+| **The tools** | Shared | The library of components, the skills, the check. An application takes what it needs, and what is missing is added for all |
 
 A system goes through the stations below in order, as a piece goes through a factory: each station has what comes in, the work, what goes out, and a gate. Nothing goes on with its gate open.
 
@@ -76,8 +76,8 @@ Every way ends in the same place: the record, the tests, the review and the vers
 | 1 | The idea | A wish, a pain, a paper | The problem, who has it, the working day, how success is measured | The person says "yes, that is the problem" |
 | 2 | The scope | Station 1 | The product page, `docs/product.md`: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself | **The person agrees** to the page |
 | 3 | The ground | Papers, files, the database | Things and their states, every figure and rule with a worked example, who may do what, where data comes from; the first drawing of the data, and the language, framework and database it will be built with | **Each rule agreed** on real numbers, and the technology agreed |
-| 4 | The flow | Stations 1 to 3 | How the work is divided, the pages, their order, the story of each, what comes first and what is left out, the presses of the common tasks: `docs/design.md`; the shape of the application | **The person agrees**, seeing before and after, and **chooses the shape** from two or three |
-| 5 | The model | Station 4 | The main pages in Hadi's look with real data, on a desk and a phone | **The person agrees** |
+| 4 | The flow | Stations 1 to 3 | How the work is divided, the pages, their order, the story of each, what comes first and what is left out, the presses of the common tasks: `docs/design.md`; the shape and the style of the application | **The person agrees**, seeing before and after, and **chooses the shape and the style** from two or three of each |
+| 5 | The model | Station 4 | The main pages in the chosen style with real data, on a desk and a phone | **The person agrees** |
 | 6 | The build | Station 5 | The plan of the system, the list of tasks, then working batches, each whole from entry to result | **The person agrees** to the decisions that are hard to undo or cost money, once. Then for each batch: the application's own checks pass |
 | 7 | The tests | A batch | What was run and what it showed | No failure that the batch made |
 | 8 | The review | A tested batch | Faults found and repaired | Nothing left that stops work or loses data |
@@ -140,7 +140,7 @@ Use a skill for the part of it named here. This process's gates and its record s
 | 8, when it touches sign-in, permissions, files or outside addresses | `security-review` | Holes in the change | The same list: what the server must check, and what of a person or a key could leak |
 | 8, once before a system's first release | `finecomb` | The whole system, not one change | `code-review` part by part |
 
-Not used, on purpose: skills that bring a look of their own (`frontend-design`, `theme-factory`), general design and test templates that say less than the stations here, and a second place to keep the spec. A skill that is missing never stops the line: do its part by the last column and say so in the report.
+For ideas of a style in station 4 only: `frontend-design` or `theme-factory`. What is chosen becomes a `look` of the library, never rules of its own. Not used, on purpose: general design and test templates that say less than the stations here, and a second place to keep the spec. A skill that is missing never stops the line: do its part by the last column and say so in the report.
 
 ### 1. The idea
 
@@ -187,11 +187,12 @@ Bring to the person:
 - the three common tasks: presses before, presses after;
 - at least two proposals nobody asked for, that come from what you saw in the work;
 - **the shape of the application, chosen together:** where the pages stand, what is always in sight, how a page is divided. Two or three that fit this work, each drawn with its own pages, the recommended one first with its reason. The menu at the side is the usual first proposal, not a rule, and two applications need not look arranged the same: they share the library, not the order;
+- **the style of the application, chosen in the same way:** colours, corners, lines, shadows, letters, and what each colour means here. Two or three on one page of its own, Hadi's style among them. It becomes one `look` of the library ("The style of an application" in the guide);
 - **the list of functions:** every button, filter, export, print and shortcut, and where each one went. None is lost without a yes.
 
 ### 5. The model
 
-Hadi's look, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. Show the main pages, not all, and say what is still a guess. Real rows come from a paper or a file of the person's; before there are any, say that the rows are made up. For something new the model is thrown away or becomes the first pages of the build: say which.
+The shape and the style that were chosen, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. Show the main pages, not all, and say what is still a guess. Real rows come from a paper or a file of the person's; before there are any, say that the rows are made up. For something new the model is thrown away or becomes the first pages of the build: say which.
 
 ### 6. The build
 
@@ -214,7 +215,7 @@ First the plan of the system with `plan-system`: what is left of the technical d
 
 ### 8. The review
 
-Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak; what grows without a limit; what is left behind when the program is stopped in the middle. Then: was a layer jumped, or another part's table written. The tasks were reviewed one by one as they were built; here the batch is read as a whole, for what falls between them. Tests that passed are no reason to skip this station. Repair what is found, write down what was left and why, then run the tests of what was touched.
+Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak; what grows without a limit; what is left behind when the program is stopped in the middle. Then: was a layer jumped, or another part's table written. The tasks were reviewed one by one as they were built; here the batch is read as a whole, for what falls between them. Tests that passed are no reason to skip this station. Repair what matters, and stop at good: 80 to 90 percent is enough to go on once the work was seen running and the checks are green. What is left goes into the list, each line with what it does to the work, then run the tests of what was touched.
 
 ### 9. The release
 
@@ -257,7 +258,7 @@ The parts to choose from, the first one always "all of it", and what is asked in
 | The shape: where the pages stand, what is always in sight | Which of two or three shapes; the entries and their order; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |
-| The look | The one brand colour; the density |
+| The style | Which of two or three; what each colour means here; the density |
 | The assistant | What it may see, what it may propose, and what it never does |
 | The phone and the floor | Which tasks are done standing up |
 | After the release | Who reads the remarks; `hadi-check` in the application's checks |

@@ -12,6 +12,7 @@ import {
   useEffect,
 } from "react";
 import { type Brand, brandVars } from "./brand";
+import { type AppLook, lookVars } from "./look";
 import { createFormat, type Format } from "./format";
 import { STRINGS, type Strings } from "./strings";
 import { LOOK } from "./tokens.mjs";
@@ -29,6 +30,8 @@ export interface HadiConfig {
   locale?: string;
   /** Overrides the direction of the language. */
   dir?: "ltr" | "rtl";
+  /** The style chosen for this application, over Hadi's own. A provider inside another takes its look. */
+  look?: AppLook;
   /** The application's own colour and fonts. */
   brand?: Brand;
   /** The router's link. Default: a plain anchor. */
@@ -46,6 +49,7 @@ interface Ctx extends Required<Pick<HadiConfig, "density" | "locale">> {
   format: Format;
   link: LinkComponent;
   portal: HTMLElement | null;
+  look: AppLook | undefined;
 }
 const Plain: LinkComponent = (p) => <a {...p} />;
 const HadiContext = createContext<Ctx | null>(null);
@@ -57,6 +61,7 @@ export function HadiProvider({
   density = "comfortable",
   locale = "en",
   dir,
+  look: own,
   brand,
   link = Plain,
   strings,
@@ -68,10 +73,16 @@ export function HadiProvider({
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const shown = theme === "system" ? (systemDark ? "dark" : "light") : theme;
   const direction = dir ?? (RTL.test(locale) ? "rtl" : "ltr");
-  const style = useMemo(
-    () => (brand ? (brandVars(brand, LOOK[shown], shown === "dark") as CSSProperties) : undefined),
-    [brand, shown],
-  );
+  const outer = useContext(HadiContext)?.look,
+    look = own ?? outer;
+  const style = useMemo(() => {
+    if (!look && !brand) return undefined;
+    const dark = shown === "dark";
+    return {
+      ...(look && lookVars(look, dark)),
+      ...(brand && brandVars(brand, { ...LOOK[shown], ...look?.[shown] }, dark)),
+    } as CSSProperties;
+  }, [look, brand, shown]);
   const value = useMemo<Ctx>(
     () => ({
       theme: shown,
@@ -80,10 +91,11 @@ export function HadiProvider({
       dir: direction,
       link,
       portal,
+      look,
       t: { ...(locale.toLowerCase().startsWith("ar") ? STRINGS.ar : STRINGS.en), ...strings },
       format: createFormat(locale, digits),
     }),
-    [shown, density, locale, direction, link, portal, strings, digits],
+    [shown, density, locale, direction, link, portal, look, strings, digits],
   );
   // A whole page tells the browser its language and side too, for readers and for the scroll bar.
   useEffect(() => {

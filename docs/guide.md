@@ -29,7 +29,7 @@ Hadi is a methodology for building a system and for repairing one. The process i
 1. **The idea:** the problem, who has it, and the working day of each kind of person.
 2. **The scope:** the product page: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself.
 3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from, the first drawing of the data, and the technology.
-4. **The flow:** how the work is divided, the pages, their order, the story of each, what comes first on it and what is left out, and the shape of the application, chosen together.
+4. **The flow:** how the work is divided, the pages, their order, the story of each, what comes first on it and what is left out, and the shape and the style of the application, chosen together.
 5. **The model:** the main pages in this look, with real data.
 6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
 7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
@@ -162,7 +162,7 @@ Where the pages stand, what is always in sight, and how a page is divided. No sh
 2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
-5. What stays the same everywhere, unless it is decided otherwise in the same way: how each part behaves (a table, a search, a save), and what the state colours mean. People go from one application to another, and red that means something else there leads to a wrong step.
+5. How each part behaves (a table, a search, a save) stays the same everywhere, unless it is decided otherwise in the same way. The style, and what its colours mean, are chosen for each application: "The style of an application".
 6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`.
 
 | The shape | Suits | Made with |
@@ -176,6 +176,31 @@ Where the pages stand, what is always in sight, and how a page is divided. No sh
 | One screen that nobody touches | A screen on the wall | `Figures` and `Against` in the board density, with no menu |
 
 One application may have two: the desk at the side, the floor one step at a time. Each kind of person gets one.
+
+## The style of an application
+
+Colours, corners, lines, shadows and letters. Each application chooses its own, and the components stay those of the library.
+
+1. The style is chosen for each application, together, after its shape. The person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. Hadi's own style is one of them.
+2. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
+3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
+4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
+5. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
+6. It is settled before the first page is built. An application that exists changes its style in a batch of its own, with nothing else in it.
+
+```tsx
+// look.ts, the one place
+export const look: AppLook = {
+  light: { bg: "#f4f4f2", action: "#1f2937", "on-action": "#ffffff" },
+  shape: { "radius-control": "4px", "radius-block": "6px", frame: "2px" },
+  shadow: { card: "none" },
+  font: { latin: '"My Font"' },
+};
+
+<HadiProvider look={look}>
+```
+
+What a look leaves out stays as Hadi has it, and the dark theme keeps Hadi's colours until `dark` is given. An application without the provider puts `lookCss(look)` in a stylesheet after Hadi's.
 
 ## The head of a page
 
@@ -415,7 +440,7 @@ Ten questions, after Nielsen's heuristics. Ask them of each page and of each com
 
 ## Theme and density
 
-There is one look, whatever shape an application has: soft corners, light shadows, white cards on a pale page, in the light and in the dark.
+Hadi's own style, where an application has not chosen another: soft corners, light shadows, white cards on a pale page, in the light and in the dark. Another one is a `look`: see "The style of an application".
 
 ```tsx
 <HadiProvider theme="dark" density="compact">
@@ -429,7 +454,7 @@ A brand is one object:
 brand={{ color: "#7a3e9d", colorButtons: true, font: '"My Font"' }}
 ```
 
-The colour is used as given where it can be read, and moved toward black or white until it can where it cannot. The state colours do not change: red means the same in every application.
+The colour is used as given where it can be read, and moved toward black or white until it can where it cannot. A brand changes no state colour; a `look` can.
 
 ## Tokens
 
@@ -441,7 +466,7 @@ The one source is `src/foundation/tokens.mjs`. It becomes CSS variables (`--hd-â
 
 | | |
 |---|---|
-| Grounds | `bg`, `surface`, `quiet` |
+| Grounds | `bg`, `surface`, `quiet`, `track` (an empty bar, a neutral badge) |
 | Lines | `border` (between rows), `edge` (around a control), `rule` (under a heading) |
 | Words | `text`, `soft`, `muted`, `link` |
 | States | `success`, `info`, `warning`, `danger`, `unknown`, each with `-tint` for a ground and `-fill` for a shape |

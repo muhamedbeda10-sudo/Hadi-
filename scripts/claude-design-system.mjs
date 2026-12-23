@@ -32,6 +32,7 @@ const use = {
   soft: "Words of second rank.",
   muted: "Labels, units, notes.",
   border: "Between rows. Never the only sign of a control.",
+  track: "The ground of an empty bar, a neutral badge and an avatar.",
   edge: "Round a control, and the line under a link.",
   rule: "Under a heading or a table's head.",
   brand: "The application's own colour: the open page, the focus.",

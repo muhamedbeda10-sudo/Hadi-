@@ -52,6 +52,27 @@ describe("provider", () => {
     expect(a!.style.getPropertyValue("--hd-brand")).toBe("");
     expect(b!.style.getPropertyValue("--hd-brand")).not.toBe("");
   });
+  it("a part of the page keeps the application's look, and takes its own when it has one", () => {
+    const { container } = render(
+      <H.HadiProvider look={{ light: { bg: "#fafafa" }, shape: { frame: "2px" } }} theme="light">
+        <H.HadiProvider theme="light" density="compact">
+          <i />
+        </H.HadiProvider>
+        <H.HadiProvider theme="light" look={{ shape: { frame: "3px" } }} brand={{ color: "#c2410c" }}>
+          <i />
+        </H.HadiProvider>
+      </H.HadiProvider>,
+    );
+    const frames = [...container.querySelectorAll<HTMLElement>(".hd-root")].map((r) => [
+      r.style.getPropertyValue("--hd-frame"),
+      r.style.getPropertyValue("--hd-bg"),
+    ]);
+    expect(frames).toEqual([
+      ["2px", "#fafafa"],
+      ["2px", "#fafafa"],
+      ["3px", ""],
+    ]);
+  });
   it("draws on a server", () => {
     expect(
       renderToString(

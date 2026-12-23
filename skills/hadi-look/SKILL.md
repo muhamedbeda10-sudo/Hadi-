@@ -5,7 +5,7 @@ description: "Draw a screen with the hadi-ui library: the look of Hadi, one stat
 
 # Hadi look
 
-All of the owner's applications share one look, Hadi. Its code is the package `hadi-ui`, and its reference in Claude is the design system "Hadi Universal". The point of sharing it is that one change reaches every application, so take things from the library and do not redraw them by hand.
+All of the owner's applications take their components from one library, the package `hadi-ui`, and each has the style that was chosen for it. Hadi's own style is the one it starts with; its reference in Claude is the design system "Hadi Universal". The point of sharing the library is that one change reaches every application, so take things from it and do not redraw them by hand.
 
 This is the station of the look. **"طبق هادي" and "apply Hadi" mean the whole way, not only this:** read the `hadi` skill first (in the same place as this one, or `skills/hadi/SKILL.md` in the package). It checks the application, asks which parts to apply, and settles the flow and the story of each page before anything is drawn. New pages are planned with `plan-app`, and pages that exist are put in order with `arrange-screens`.
 
@@ -53,12 +53,13 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 ## Settings
 
-- There is one look, in the light and in the dark. From version 0.5.0 `profile` and `data-profile` are gone: delete them where the application still writes them.
+- **The style** is what was agreed in the flow (part 8 of `docs/design.md`). Not agreed yet: show two or three by "The style of an application" in the guide, Hadi's own among them, and let the person choose. It is one `look` on `HadiProvider` (0.10.0 or newer), in one file of the application, or `lookCss(look)` in a stylesheet with `adopt.css`. `lookFaults(look)` has to be empty, in the application's tests. Never give a style by rules of CSS on the components.
+- From version 0.5.0 `profile` and `data-profile` are gone: delete them where the application still writes them.
 - Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
 - Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.
 - A count in the menu that is still loading is `count: null`, so the menu does not move when it arrives.
 - The language and direction stay the application's own. Do not add a language or theme switch it did not have; the switches in the gallery are for trying things out.
-- An application's identity is one brand colour. The colours of the states do not change.
+- An identity that is only one colour is `brand`. What the state colours mean here is written in part 8 of `docs/design.md`, one meaning for each in the whole application.
 
 ## What must not change
 
