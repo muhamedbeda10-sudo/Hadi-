@@ -37,9 +37,18 @@ Write the findings as a short table before proposing anything: what is wrong, wh
 
 Every page tells its story in the same order: where we stand, what needs a look, the work, why, what to do. A part with nothing to say is left out. Read only the headings and the figures from the top down: they should make sentences a supervisor would say aloud.
 
-What comes first is what costs most to miss: what stops the work, then what is late, then what is unusual. One block on a page may be tinted, the step to do now. Red marks only what stops work or is late. A count in the menu or on a tab is work waiting there, never a total.
-
 Moving or hiding never loses a function. Keep a list of every function and where it went, and give it to the person.
+
+### What comes first
+
+<!-- guide: What comes first -->
+1. Order by what it costs to miss: what stops the work, then what is late, then what is unusual, then the rest.
+2. Inside a list the row with the most at stake stands first (days late, quantity held), not the newest and not the lowest number.
+3. One block on a page may be tinted: the step to do now. Red marks only what stops work or is late, amber what needs a look, green what is done or better than its plan. A page where everything has a colour has no order.
+4. A count in the menu or on a tab is work waiting there, never a total.
+5. What a person cannot act on does not interrupt them. It is a line in a report.
+6. The same thing stands in the same place on every page: the day and the shift at the top, the search at the end of the top bar, the main action at the end of the page's head, the totals at the foot of the table.
+<!-- /guide -->
 
 ### Figures and charts
 
@@ -81,12 +90,15 @@ The phone is not the desk page made narrow. On the floor people check one thing 
 
 ## 3. Use the space
 
-1. The page's main table runs to the foot of the window; its head and total stay in sight.
+<!-- guide: Use the space -->
+1. The page's main table runs to the foot of the window, and its head and total stay in sight.
 2. A column beside it is 240 to 300px wide, stays in the window and scrolls on its own. It never makes the page longer than its table.
 3. No frame inside a frame. A block that holds only a table keeps 14px or less around it.
 4. A code, a date and a figure keep to one line. Only words wrap. A second line stands on the edge of its own column.
 5. An empty or one-line block is a sentence, not a card.
-6. Tables people work in use a compact density.
+6. Work tables use the compact density.
+7. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
+<!-- /guide -->
 
 ## 4. Show it before building it
 
@@ -96,8 +108,7 @@ Once agreed, build all of it without stopping for small decisions. Calculations,
 
 ## 5. Check
 
-- Look at 390, 1280, 1440 and 1920px, at the top of each page and at its foot, with the longest real data.
-- Nothing changes height by itself, and no blank area stands under a short block beside a long one.
+- Look at the four widths of section 3, at the top of each page and at its foot, with the longest real data.
 - Go through the list of functions one by one: each is still there and works.
 - Do the common tasks from section 1 from start to end and count the presses, before and after. If a frequent task got longer, the arrangement is wrong, however clean it looks.
 - Look at each page for five seconds and say what needs doing now. If that is not clear, something else is standing first.
@@ -106,16 +117,18 @@ Once agreed, build all of it without stopping for small decisions. Calculations,
 
 Ask these ten of each page and each common task (after Nielsen's heuristics). They also work alone, when the person asks only for a review.
 
+<!-- guide: Review before handing over -->
 1. Does the person see what is happening: loading, saved, how old the data is?
 2. Are the words and the order those of the work, not those of the database?
 3. Is there a way back from every step: undo, cancel, close, the back button?
 4. Does one thing have one name, one place and one look on every page?
-5. Is the mistake hard to make in the first place?
-6. Does the page show what is needed, so nothing is remembered from another page?
-7. Is there a short way for who does this fifty times a day?
+5. Is the mistake hard to make in the first place: a list in place of free typing, a warning at an unusual value?
+6. Does the page show what is needed, so nothing has to be remembered from another page?
+7. Is there a short way for who does this fifty times a day: keys, what was typed last, several rows at once?
 8. Is anything on the page that would not be missed? Take it off.
 9. Does an error say what happened and what to do, beside where it happened?
 10. Can a new person do the first task without being told how?
+<!-- /guide -->
 
 Write each failure as a row: the page, what is wrong, the fix, and one of three weights: stops the work, slows it, looks wrong. Fix the first kind before handing over. Report only what was seen on the running application; a guess from the code is marked as one. "Nothing found" is a fine answer.
 

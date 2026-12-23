@@ -86,7 +86,7 @@ body{margin:0;background:var(--surface)}.c{position:relative;width:960px;height:
 `);
 put("README.md", `Hadi Universal is one design system for any web application. It is calm by default and dense where the work is dense. The same components wear four looks and speak English and Arabic.
 
-The code is the package \`hadi-ui\`, version 0.5.0. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi-, the folder \`packed\`) or from the file \`hadi-ui-0.5.0.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
+The code is the package \`hadi-ui\`, version 0.5.1. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi, the folder \`packed\`) or from the file \`hadi-ui-0.5.1.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
 
 ## One look
 
@@ -195,5 +195,5 @@ Plain sentences in sentence case. A button names its result: "Delete order", not
 Core, templates, materials, production and purchasing are ready. Scheduling, nesting, quality and maintenance are experimental: no application uses them yet and their props may change. Modules draw what they are given; planning, nesting and stock rules belong to the application.
 `);
 const now = new Date().toISOString().slice(0, 19) + "Z";
-put("design-system.json", JSON.stringify({ v: 3, layout: "files", createdOnFiles: { v: 1, at: now }, title: "Hadi Universal", namespace: "Hadi", libraries: [], sections: {}, groups: [], assetGroups: {}, blobs: {}, docs: { sections: [] }, lastChange: { by: "Beda", at: now, via: "Claude", note: "0.5.0: actual against plan, and the review list" } }, null, 1));
+put("design-system.json", JSON.stringify({ v: 3, layout: "files", createdOnFiles: { v: 1, at: now }, title: "Hadi Universal", namespace: "Hadi", libraries: [], sections: {}, groups: [], assetGroups: {}, blobs: {}, docs: { sections: [] }, lastChange: { by: "Beda", at: now, via: "Claude", note: "0.5.1: actual against plan, and the review list" } }, null, 1));
 console.log(`${readdirSync(`${out}components`).length - 1} cards`);

@@ -15,7 +15,7 @@ Look in this order and use the newest version you find:
 
 1. `vendor/hadi-ui-*.tgz` in the project, or `hadi-ui` in its `package.json`.
 2. A `hadi-ui-*.tgz` attached to the conversation.
-3. The folder `packed/` of the GitHub repository `muhamedbeda10-sudo/Hadi-`, which holds the newest version ready to install. The source, the change list and these skills are in the same repository.
+3. The folder `packed/` of the GitHub repository `muhamedbeda10-sudo/Hadi`, which holds the newest version ready to install. The source, the change list and these skills are in the same repository.
 
 If none can be reached, ask for the file. Never install another package with a similar name. Keep the file in the project's `vendor/` folder and install it from there, so a build needs nothing of ours from outside.
 

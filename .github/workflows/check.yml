@@ -9,9 +9,42 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm run format:check
+      - run: npm run check:rules
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - run: npm run gallery:build
       - run: npm run test:use
       - run: npm run test:look -- --quick --sizes=laptop,phone
+
+  # A new version on main gets its tag and a release that holds the packed file, so an older version can always be fetched.
+  # It goes to npm too once the repository has a secret named NPM_TOKEN.
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The version and its packed file
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "V=$V" >> "$GITHUB_ENV"
+          test -f "packed/hadi-ui-$V.tgz" || { echo "packed/hadi-ui-$V.tgz is missing: run npm pack --pack-destination packed"; exit 1; }
+      - name: Tag and release
+        run: |
+          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V is released already"; exit 0; fi
+          awk -v v="$V" '/^## /{on = index($0, "## " v) == 1} on' CHANGELOG.md > notes.md
+          gh release create "v$V" "packed/hadi-ui-$V.tgz" --title "hadi-ui $V" --notes-file notes.md --target "$GITHUB_SHA"
+      - name: npm
+        if: env.NPM_TOKEN != ''
+        run: |
+          if npm view "hadi-ui@$V" version > /dev/null 2>&1; then echo "hadi-ui $V is on npm already"; exit 0; fi
+          echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" > "$HOME/.npmrc"
+          npm publish "packed/hadi-ui-$V.tgz" --access public
