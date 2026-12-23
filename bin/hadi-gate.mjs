@@ -3,7 +3,7 @@
 // It keeps the times by itself, so the line can be measured. The whole of it: "The gates, checked" in docs/integration.md.
 //   init --owner <GitHub name>            puts the check into an application (.github/), with whose yes counts
 //        --stop                           and a stop in Claude Code before the first file of code (.claude/settings.json)
-//   new "<name>" --way new|existing|repair|short [--from L001] [--fault L002|none [--seen 2026-01-31]]
+//   new "<name>" --way new|existing|page|repair|short [--from L001] [--fault L002|none [--seen 2026-01-31]]
 //   start <station> [--why "…"]           the clock starts; a station that was passed is a return, and says why
 //   ask <station>                         the findings were shown, the owner is waited for
 //   yes <station> --by owner|rule --says "…"   the yes of stations 1 to 5, and of the plan in 6
@@ -55,8 +55,10 @@ const KINDS = {
 const PLAN = [1, 2, 3, 4, 5],
   BUILD = [6, 7, 8];
 /** The stations each way must pass before its change may be merged. */
-const WAYS = { new: [...PLAN, ...BUILD], existing: [...PLAN, ...BUILD], repair: BUILD, short: BUILD };
+const WAYS = { new: [...PLAN, ...BUILD], existing: [...PLAN, ...BUILD], repair: BUILD, page: BUILD, short: BUILD };
 const planned = (way) => WAYS[way][0] === 1;
+/** The ways whose yes in station 6 is a yes to saved tasks. */
+const lists = (way) => planned(way) || way === "page";
 const MINUTE = 6e4,
   DAY = 864e5;
 const MONTH = 30 * DAY;
@@ -104,7 +106,7 @@ export function replay(piece) {
   const now = () => s.stack.at(-1);
   let last = time(piece.opened, "opened");
   /** Code is written for a page or a model to look at, after the yes to the plan, and while tests and review find something. */
-  const building = () => (now() === 6 ? s.agreed || !planned(piece.way) : now() > 3 && now() < 9);
+  const building = () => (now() === 6 ? s.agreed || !lists(piece.way) : now() > 3 && now() < 9);
   const spend = (t) => {
     if (building()) s.built.push([last, t]);
     if (now()) {
@@ -366,7 +368,7 @@ const unfit = (t, features, way) => [
   ...(/^(?:ok|سليم|تمام)(?![\p{L}\d])/iu.test(t.part("Checked by"))
     ? []
     : [`${t.file}: "Checked by" does not say ok: someone who did not write the task reads it before the yes`]),
-  ...(planned(way) && features.size && !t.features.length
+  ...(lists(way) && features.size && !t.features.length
     ? [`${t.file} names no feature of docs/product.md, such as P001`]
     : []),
 ];
@@ -534,7 +536,7 @@ function hold(all, id, was, mark) {
       faults.push(`${named(n)}${up ? ` of ${data.from}` : ""} is open`);
   }
   if (data.way !== "short" && !s.agreed) faults.push("the plan of station 6 has no yes");
-  else if (planned(data.way) && !s.list && !was?.agreed)
+  else if (lists(data.way) && !s.list && !was?.agreed)
     faults.push("the plan of station 6 names no task: cut the batch into tasks, then say yes 6 once more");
   if (faults.length) return faults;
   const task = s.tasks.length > (was?.tasks.length ?? 0) && s.tasks.at(-1);
@@ -1075,6 +1077,8 @@ function listed(root, data, o) {
     stop(
       `no task in docs/tasks/ is of this piece${batch ? ` (Batch: ${batch})` : ""}: cut the batch into tasks, a file for each, and commit them before the yes ("Cut the batch" in the skill build-line)`,
     );
+  if (data.way === "page" && list.length > 1)
+    stop(`one page or feature is one task, and here are ${list.length}: a batch is opened with --way existing`);
   const names = new Set(list.map(([no]) => no)),
     later = [
       ...new Set(
@@ -1096,7 +1100,7 @@ function listed(root, data, o) {
   if (strange.length) stop(`--later: ${strange.join(", ")} is not in docs/product.md`);
   const built = new Set([...later, ...[...files.values()].flatMap((t) => t.features)]),
     loose = [...features].filter(([no, all]) => !built.has(no) && !all.some(gone)).map(([no]) => no);
-  if (loose.length)
+  if (loose.length && data.way !== "page")
     faults.push(
       `no task names ${loose.join(", ")} of docs/product.md: write one, or say that it is not in this batch with --later ${[...later, ...loose].join(",")}`,
     );
@@ -1134,7 +1138,7 @@ const STEPS = {
     if (by === "rule" && !settings(here(root, CONFIG)).goOn)
       stop(`${CONFIG} does not say that the owner has a standing rule to go on`);
     const yes = { station: n, by, says: need(o, "says") };
-    if (n === 6 && planned(data.way)) return { ...yes, ...listed(root, data, o) };
+    if (n === 6 && lists(data.way)) return { ...yes, ...listed(root, data, o) };
     if (o.batch || o.later) stop("--batch and --later belong to the yes of station 6 in a planned piece");
     return yes;
   },

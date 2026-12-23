@@ -22,6 +22,7 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | File | Holds | Read it |
 |---|---|---|
 | `short.md` | The short way | Before a small change |
+| `page.md` | The way for one page or one feature | Before planning one in an application that runs |
 | `existing.md` | The way into an application that exists | Before the first step in one |
 | `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
 | `questions.md` | What to ask, how, and when it ends | Before the first question of stations 1 to 4 and 6 |
@@ -80,6 +81,7 @@ The stations are the order. This is how to think inside each one.
 | A new application or a new module | **New:** all stations, 1 to 10. To build an old one again, take the way of repair first: what it does today must be known |
 | "طبق هادي", or work on an application that exists | **Existing:** the check in `existing.md`, then the stations for the parts chosen |
 | An application with faults, wrong records, or code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | **Repair:** `repair.md`, then stations 6 to 9 for each repair |
+| One page or one feature in an application that runs and has its record | **Page:** `page.md` |
 | A column, a button, a wording, a fault: one clear thing | **Short:** `short.md` |
 
 When a short change turns out to touch a calculation, a permission, data that exists or the flow of a page, it leaves the short way: say so and take it through stations 3 and 4. When the check of an existing application finds records at risk, or figures that are wrong, say so and propose the repair before anything else: a new look on wrong figures only makes them believed.

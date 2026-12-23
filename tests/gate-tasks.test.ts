@@ -200,6 +200,24 @@ describe.concurrent("tasks out of the straight line", () => {
   }, 60_000);
 });
 
+describe.concurrent("one page or one feature", () => {
+  it("is one checked task with one yes, and leaves the other features alone", async () => {
+    const a = await begun();
+    await a.line(["new", "Print", "--way", "page"], ["start", "6"]);
+    a.save({
+      ...PLANNED,
+      "docs/product.md": PAPERS["docs/product.md"].concat("| P002 | Print | Storekeeper | | It prints | agreed |\n"),
+    });
+    expect((await a.run(YES)).out).toContain("is one task, and here are 2");
+    a.git("rm", "-q", "docs/tasks/T002-issue.md");
+    a.save();
+    await a.line(YES);
+    await build(a, 1);
+    await closing(a);
+    await a.passes();
+  }, 60_000);
+});
+
 describe.concurrent("before the merge", () => {
   it("a branch on its way is not red for what is still open", async () => {
     const a = await begun();

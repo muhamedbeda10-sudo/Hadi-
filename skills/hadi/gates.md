@@ -30,7 +30,7 @@ From then on every piece of work is opened on the line, and each step is told to
 
 | When | Say (`node .github/hadi-gate.mjs …`) |
 |---|---|
-| A piece begins: a plan, a batch, a repair, a short change | `new "<name>" --way new`, `existing`, `repair` or `short`. A batch says the plan it comes from: `--from L001`. A fault says what brought it: `--fault L002`, or `none` |
+| A piece begins: a plan, a batch, a repair, a short change | `new "<name>" --way new`, `existing`, `page`, `repair` or `short`. A batch says the plan it comes from: `--from L001`. A fault says what brought it: `--fault L002`, or `none` |
 | A station begins | `start 3` |
 | Its findings were shown, and the person is waited for | `ask 3` |
 | The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided |

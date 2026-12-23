@@ -43,7 +43,7 @@ Where the owner's general instructions say to go on without waiting, a gate beco
 
 `hadi-gate` keeps these gates and measures the line: "The gates, checked" in `docs/integration.md`.
 
-The system serves a business: whoever opens it should understand it and be able to decide. Stations 3 and 4 decide whether it does. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
+The system serves a business: whoever opens it should understand it and be able to decide. Stations 3 and 4 decide whether it does. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, the way for one page or feature, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
 
 ## Applying Hadi to an application that exists
 
