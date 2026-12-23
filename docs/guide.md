@@ -22,6 +22,29 @@ Decisions, and why:
 | TanStack Virtual inside the table | Draws only rows in view. |
 | Lucide signs | One family, drawn in one weight. |
 
+## Arrange a page
+
+The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. When the task is only the look, keep the order of the page and say what you would move.
+
+1. Write in one sentence the question a person opens the page with. What answers it stands first.
+2. The order down a page: what needs action now, then the work itself, then what explains it. Anything else goes to a side panel, a hover or another page.
+3. Few pages, each one job of the day. Two screens that answer one question are one page. Name a page by the job, not by the table behind it.
+4. Up to four figures or steps at the top. Each says what is missing and opens it, and the first one to do is marked.
+5. Show the exceptions, not everything: "63 of 247 rows need a look", and the rest behind one press that says how many.
+6. A row that needs something says why in words, and its answer is a button in the same row.
+7. Group the work by where it is held up or by who acts next, not by number.
+8. Moving or hiding never loses a function. List where each one went.
+
+## Use the space
+
+1. The page's main table runs to the foot of the window, and its head and total stay in sight.
+2. A column beside it is 240 to 300px wide, stays in the window and scrolls on its own. It never makes the page longer than its table.
+3. No frame inside a frame. A block that holds only a table keeps 14px or less around it.
+4. A code, a date and a figure keep to one line. Only words wrap. A second line stands on the edge of its own column.
+5. An empty or one-line block is a sentence, not a card.
+6. Work tables use the compact density.
+7. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
+
 ## Principles
 
 1. **One main action on a page.** The rest is plain or quiet.
