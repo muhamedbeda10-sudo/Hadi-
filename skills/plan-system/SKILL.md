@@ -177,6 +177,8 @@ A limit the factory may change (days, percentages, largest quantity) is not writ
 
 The application's `README.md`, so that a new person or a new conversation has it running in ten minutes: what it is in two lines, the versions, one command each to start it, to test it and to bring the database up to date, the database on one's own machine, the names of the settings and where each value comes from, the accounts for trying, and which file to read for what. Try it from an empty folder: what is not written there is missing.
 
+**Where there is no place for trying yet,** making one is the first task: a second copy of the application with a database of its own, on the owner's plan if it is free there. Until it stands, the change is tried on a computer against a copy of the data with the names taken out, goes out in the quiet hour with the version to go back to at hand, only adds to the database, and the report says "not tried apart from the real place". A paid one is a new cost, and waits for a yes.
+
 **Something to try with:** an account for each kind of person and made-up rows that look like a real week, made by a script. In the place for trying only, never in the real one.
 
 ## The file
