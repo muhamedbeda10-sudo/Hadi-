@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PAPERS, app, closing, planned, task, type App } from "./gate-app";
@@ -146,13 +146,55 @@ describe.concurrent("the list of a batch", () => {
     await build(a, 1);
     await build(a, 2, { after: "T001" });
     a.save(task("T003", { state: "planned" }));
-    expect((await a.run(["pass", "6", "--note", "built"])).out).toContain("T003 of the batch was never told");
+    expect((await a.run(["pass", "6", "--note", "built"])).out).toContain("never told: T003.");
     await build(a, 3);
     await closing(a);
     const { code: ok, out } = await a.run(["check"]);
     expect(ok).toBe(0);
     expect(out).toContain("T003 came after the yes");
     expect(out).toContain("What this cannot know");
+  }, 60_000);
+});
+
+describe.concurrent("tasks out of the straight line", () => {
+  it("a task on the list of another piece is not done before it was told", async () => {
+    const a = await begun();
+    await planned(a, PLANNED);
+    a.save(task("T003", { state: "planned", after: "T002", batch: 2 }));
+    await a.line(["new", "Next", "--way", "new", "--from", "L001"], ["start", "6", "--piece", "L003"]);
+    expect((await a.run([...YES, "--piece", "L003"])).out).toContain("comes after T002, which is neither done nor");
+  }, 60_000);
+  it("a task without code of its own says what it brought", async () => {
+    const a = await begun();
+    await planned(a, PLANNED);
+    await build(a, 1);
+    a.save(task("T002", { after: "T001" }));
+    expect((await a.run(["task", "T002"])).out).toContain("--no-code");
+    await a.line(["task", "T002", "--no-code", "The opening stock was loaded"]);
+    await closing(a);
+    const { code: ok, out } = await a.run(["check"]);
+    expect([ok, out]).toEqual([0, expect.stringContaining("T002 brought no code: The opening stock was loaded.")]);
+  }, 60_000);
+  it("two files with one number are told", async () => {
+    const a = await begun();
+    await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
+    a.save({ ...task("T001", { state: "planned" }), "docs/tasks/T001-return.md": "# T001\nBatch: 1.\n" });
+    expect((await a.run(YES)).out).toContain("have one number");
+  }, 60_000);
+  it("a repair names no feature, and a task merged by an older check is not judged anew", async () => {
+    const a = await begun();
+    await a.line(["new", "Repair", "--way", "repair", "--fault", "none"], ["start", "6"], YES);
+    a.save({ ...code(1), ...task("T001", { feature: "" }) });
+    await a.line(["task", "T001"]);
+    a.save();
+    await a.passes();
+    a.save(task("T001", { until: "" }));
+    await a.refused('"Done when" is empty');
+    a.land("HEAD");
+    a.save({ ...code(2), ...task("T002", { feature: "" }) });
+    await a.line(["task", "T002"]);
+    a.save();
+    await a.passes();
   }, 60_000);
 });
 
@@ -165,6 +207,13 @@ describe.concurrent("before the merge", () => {
     expect(r).toMatchObject({ code: 0, out: expect.stringContaining("Nothing is wrong so far") });
     expect(r.out).toContain("Still open before the merge");
     expect(r.out).not.toContain("no station was open");
+    // Between two stations too.
+    a.git("checkout", "-q", "b");
+    await build(a, 1);
+    await build(a, 2, { after: "T001" });
+    await a.line(["pass", "6", "--note", "built"]);
+    a.save();
+    expect((await pushed(a)).code).toBe(0);
     a.git("checkout", "-q", "b");
     a.save({ "docs/line/L001.json": "{" });
     expect(await pushed(a)).toMatchObject({ code: 1, out: expect.stringContaining("cannot be read") });
@@ -189,8 +238,12 @@ describe.concurrent("before the merge", () => {
     expect((await a.run(["hook"], {}, "what?")).code).toBe(1);
     await a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6"]);
     expect((await ask("src/new.ts")).code).toBe(2);
+    symlinkSync(a.root, `${a.root}-link`);
+    expect((await ask(`${a.root}-link/src/new/b.ts`)).code).toBe(2);
     a.save(PLANNED);
     await a.line(YES);
+    // The log of another piece that cannot be read stops nothing.
+    a.write({ "docs/line/L001.json": "<<<<<<<" });
     expect((await ask("src/new.ts")).code).toBe(0);
   }, 60_000);
 });

@@ -9,7 +9,7 @@
 //   yes <station> --by owner|rule --says "…"   the yes of stations 1 to 5, and of the plan in 6
 //   yes 6 … [--batch 2] [--later P003,P004]    the yes to the saved tasks of a batch; again when the list changes
 //   skip <station> --why "…"              a part the owner did not choose
-//   task T006                             one task of a batch is built and reviewed, and may be merged; again when its code changed
+//   task T006 [--no-code "…"]             one task of a batch is built and reviewed, and may be merged; again when its code changed
 //   pass <station> --note "…" [--back "…"]     stations 6 to 10; 9 names the version to go back to
 //   decide <kind> "<what>"                delete, noway, permission, cost, rule: waits for the owner's own comment
 //   withdraw <decision> --why "…"         takes back a decision that was refused or badly worded
@@ -27,10 +27,11 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const LINE = "docs/line",
@@ -174,7 +175,7 @@ export function replay(piece) {
       } else if (e.do === "task") {
         if (!TASK.test(e.task ?? "")) stop("a task is like T006");
         if (now() !== 6 || !s.agreed) stop("a task is done inside station 6, after the yes to its plan");
-        s.tasks.push({ task: e.task, mark: why(e, "mark"), at: t });
+        s.tasks.push({ task: e.task, mark: why(e, "mark"), at: t, bare: e.instead });
       } else if (e.do === "pass") {
         if (n < 6) stop(`${named(n)} is closed with "yes"`);
         why(e, "note");
@@ -343,6 +344,7 @@ const tasks = (docs) => {
       field = (name) => top.match(new RegExp(`\\b${name}:([^.\\n]*)`, "i"))?.[1] ?? "";
     all.set(no, {
       file,
+      twin: all.get(no)?.file,
       top,
       part: (name) =>
         parts
@@ -357,45 +359,58 @@ const tasks = (docs) => {
   }
   return all;
 };
-/** Why a task cannot be built and checked as it is written. */
-const unfit = (t, features) => [
+/** Why a task cannot be built and checked as it is written. A repair has a line in the record and no feature. */
+const unfit = (t, features, way) => [
+  ...(t.twin ? [`${t.twin} and ${t.file} have one number: give one of them the next free one`] : []),
   ...(t.part("Done when") ? [] : [`${t.file}: "Done when" is empty`]),
-  ...(features.size && !t.features.length ? [`${t.file} names no feature of docs/product.md, such as P001`] : []),
+  ...(planned(way) && features.size && !t.features.length
+    ? [`${t.file} names no feature of docs/product.md, such as P001`]
+    : []),
 ];
-/** The tasks of other pieces, and those that were done before the piece was: `old` is the main version. */
-const settled = (all, id, old) => {
-  const others = new Set(
-    Object.values(all).flatMap((p) => (p.id === id || !p.state ? [] : [...(p.state.list ?? []), ...told(p.state)])),
-  );
-  for (const [no, t] of old) if (t.done && !told(all[id].state).has(no)) others.add(no);
-  return others;
-};
 const told = (state) => new Set(state.tasks.map((t) => t.task));
+/** The tasks that are not this piece's to take, and those of them that are done. `old` is the main version. */
+function elsewhere(all, id, old) {
+  const taken = new Set(),
+    done = new Set();
+  for (const { id: other, state } of Object.values(all)) {
+    if (other === id || !state) continue;
+    for (const no of told(state)) done.add(no);
+    for (const no of state.list ?? []) taken.add(no);
+  }
+  const own = told(all[id].state);
+  for (const [no, t] of old) if (t.done && !own.has(no) && !taken.has(no)) done.add(no);
+  for (const no of done) taken.add(no);
+  return { taken, done };
+}
 /** What is wrong with the way tasks were told, from the one at `from` on. */
-function telling(state, files, others, from) {
+function telling(state, files, done, from) {
   const faults = [];
   state.tasks.forEach((t, i) => {
     if (i < from) return;
     const above = state.tasks.slice(0, i),
-      twin = t.mark !== NOTHING && above.find((o) => o.task !== t.task && o.mark === t.mark);
+      twin = t.mark !== NOTHING && !t.bare && above.find((o) => o.task !== t.task && o.mark === t.mark);
     if (twin)
       faults.push(
-        `${twin.task} was told with this very change, and ${t.task} has none of its own: tell each task when it is built, or make one of the two and say yes 6 again`,
+        `${twin.task} was told with this very change, and ${t.task} has none of its own: tell each task when it is built. One that brings no code says what it brought: --no-code "…"`,
       );
     for (const no of files.get(t.task)?.after ?? [])
-      if (!others.has(no) && !above.some((o) => o.task === no))
+      if (!done.has(no) && !above.some((o) => o.task === no))
         faults.push(`${t.task} comes after ${no}, which is not done`);
   });
   return faults;
 }
 /** The tasks of the batch that were never told: those that got the yes, and those written for it since. */
-const left = (state, files, others) => {
-  const all = new Set(state.list ?? []);
-  for (const [no, t] of files) if (state.batch && t.batch === state.batch && !others.has(no)) all.add(no);
-  return [...all].filter((no) => !told(state).has(no));
-};
-const LEFT = (all) =>
-  `${all.join(", ")} of the batch ${all.length > 1 ? "were" : "was"} never told: build and tell each, or take it out and say yes 6 again`;
+function left(state, files, taken) {
+  const all = new Set(state.list ?? []),
+    own = told(state);
+  for (const [no, t] of files) if (state.batch && t.batch === state.batch && !taken.has(no)) all.add(no);
+  const some = [...all].filter((no) => !own.has(no));
+  return some.length
+    ? [
+        `of the batch, never told: ${some.join(", ")}. Build and tell each, or take it out of docs/tasks/ and say yes 6 again`,
+      ]
+    : [];
+}
 
 /** What an SQL text deletes or allows, each in the words the decision must hold. */
 export function sql(text) {
@@ -469,8 +484,8 @@ function seen(root, base, head, was, is) {
   }
   return found;
 }
-/** What the record of a piece lacks, by the stations it has passed. */
-function record(docs, state, closed, way) {
+/** What the record of a piece lacks, by the stations it has passed. `from` is the first task told in this change. */
+function record(docs, state, closed, way, from) {
   const faults = [],
     text = (f) => docs.get(f)?.trim() ?? "",
     done = (n) => closed[n] && closed[n] !== "skipped";
@@ -496,7 +511,7 @@ function record(docs, state, closed, way) {
       continue;
     }
     if (!t.done) faults.push(`${t.file}: its state is not "done"`);
-    faults.push(...unfit(t, features));
+    if (state.tasks.some((x, i) => i >= from && x.task === no)) faults.push(...unfit(t, features, way));
     for (const name of ["Built", "Review"]) if (!t.part(name)) faults.push(`${t.file}: "${name}" is empty`);
     for (const [no] of t.top.matchAll(/\b[RP]\d{3,}\b/g)) {
       const row = (no[0] === "R" ? known : features).get(no);
@@ -542,8 +557,8 @@ function odd(p, was) {
     );
   if (burst.length)
     notes.push(`${p.id}: ${[...new Set(burst.map((t) => t.task))].join(", ")} were told within a minute of each other`);
-  const bare = [...new Set(fresh.filter((t) => t.mark === NOTHING).map((t) => t.task))];
-  if (bare.length) notes.push(`${p.id}: ${bare.join(", ")} brought no code`);
+  for (const t of fresh)
+    if (t.bare || t.mark === NOTHING) notes.push(`${p.id}: ${t.task} brought no code${t.bare ? `: ${t.bare}` : ""}`);
   const extra = [...told({ tasks: fresh })].filter((no) => s.list && !s.list.includes(no));
   if (extra.length)
     notes.push(`${p.id}: ${extra.join(", ")} came after the yes and is not in the list it was given to`);
@@ -608,7 +623,10 @@ function check(root, base, head, config) {
     const mark = codeMark(root, base, head),
       held = moved.map((id) => [id, hold(is, id, was[id]?.state, mark)]);
     through = held.find(([, why]) => !why.length)?.[0];
-    if (!moved.some((id) => is[id].state.closed[8]) && !Object.values(is).some((p) => p.state?.building))
+    // Between two stations and on the way back a piece still speaks for its code; one that is reviewed, only for its own.
+    const speaks = ({ id, state: s }) =>
+      s && (s.building || (s.closed[8] ? moved.includes(id) : s.agreed || s.closed[6]));
+    if (!Object.values(is).some(speaks))
       wrong.push(
         `${code.length} files of code are changed and no piece in ${LINE}/ is open for building: open one, or go on with the one it belongs to, up to the yes to its plan`,
       );
@@ -627,13 +645,13 @@ function check(root, base, head, config) {
     old = tasks(before);
   for (const id of moved) {
     const { data, state } = is[id],
-      others = settled(is, id, old);
-    faults.push(...telling(state, files, others, was[id]?.state?.tasks.length ?? 0).map((f) => `${id}: ${f}`));
+      { taken, done } = elsewhere(is, id, old),
+      from = was[id]?.state?.tasks.length ?? 0;
+    faults.push(...telling(state, files, done, from).map((f) => `${id}: ${f}`));
     if (id !== through && !(state.closed[8] && !was[id]?.state?.closed[8])) continue;
-    const closed = { ...is[data.from]?.state?.closed, ...state.closed },
-      behind = state.closed[6] ? left(state, files, others) : [];
-    if (behind.length) faults.push(`${id}: ${LEFT(behind)}`);
-    faults.push(...record(after, state, closed, data.way).map((f) => `${id}: ${f}`));
+    const closed = { ...is[data.from]?.state?.closed, ...state.closed };
+    if (state.closed[6]) faults.push(...left(state, files, taken).map((f) => `${id}: ${f}`));
+    faults.push(...record(after, state, closed, data.way, from).map((f) => `${id}: ${f}`));
   }
   for (const { kind, where, words } of seen(root, from, head, before, after))
     if (!decisions.some((d) => d.kind === kind && ` ${plainWords(d.what)} `.match(bounded(words))))
@@ -856,8 +874,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "\${{ github.event.repository.default_branch }}", fetch-depth: 0 }
-      - run: node ${SELF} ci
+      - if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+        run: node ${SELF} ci
         env: { GITHUB_TOKEN: "\${{ github.token }}" }
+      # The branch that brings the check in, or renews it, is looked at once the main version knows how.
+      - if: github.event_name == 'push' && github.ref_name != github.event.repository.default_branch
+        run: "! grep -qs underway ${SELF} || node ${SELF} ci"
 `;
 const main = (root) =>
   quiet(() => git(root, ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"]).trim()) ??
@@ -901,7 +923,7 @@ const KNOWN = {
   ask: "piece",
   yes: "by says piece batch later",
   skip: "why piece",
-  task: "piece base",
+  task: "piece base no-code",
   pass: "note back piece base",
   decide: "piece",
   withdraw: "why piece",
@@ -1017,10 +1039,10 @@ const desk = (root) => {
   const names = quiet(() => readdirSync(join(root, "docs/tasks")), []).map((f) => `docs/tasks/${f}`);
   return new Map([...names.filter((f) => f.endsWith(".md")), "docs/product.md"].map((f) => [f, here(root, f) ?? ""]));
 };
-const settledHere = (root, data) => {
+const elsewhereHere = (root, data) => {
   const line = new Map(ids(root).map((id) => [`${LINE}/${id}.json`, here(root, `${LINE}/${id}.json`)]));
   line.set(`${LINE}/${data.piece}.json`, JSON.stringify(data));
-  return settled(pieces(line), data.piece, tasks(quiet(() => papers(root, main(root)), new Map())));
+  return elsewhere(pieces(line), data.piece, tasks(quiet(() => papers(root, main(root)), new Map())));
 };
 /** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
 function listed(root, data, o) {
@@ -1029,8 +1051,8 @@ function listed(root, data, o) {
   const docs = desk(root),
     files = tasks(docs),
     features = rows(docs.get("docs/product.md"), "P"),
-    others = settledHere(root, data),
-    mine = [...files].filter(([no]) => !others.has(no)),
+    { taken, done } = elsewhereHere(root, data),
+    mine = [...files].filter(([no]) => !taken.has(no)),
     batches = [...new Set(mine.map(([, t]) => t.batch))],
     batch = need(o, "batch", null) ?? replay(data).batch ?? (batches.length === 1 ? batches[0] : null);
   if (batches.length > 1 && !batch)
@@ -1052,17 +1074,17 @@ function listed(root, data, o) {
     ],
     strange = later.filter((no) => !features.has(no)),
     faults = list.flatMap(([no, t]) => [
-      ...unfit(t, features),
+      ...unfit(t, features, data.way),
       ...(features.size ? t.features.filter((p) => !features.has(p)) : []).map(
         (p) => `${t.file}: ${p} is written nowhere`,
       ),
       ...t.after
-        .filter((a) => a === no || !(names.has(a) || others.has(a)))
+        .filter((a) => a === no || !(names.has(a) || done.has(a)))
         .map((a) => `${t.file} comes after ${a}, which is neither done nor in this batch`),
     ]);
   if (strange.length) stop(`--later: ${strange.join(", ")} is not in docs/product.md`);
-  const taken = new Set([...later, ...[...files.values()].flatMap((t) => t.features)]),
-    loose = [...features].filter(([no, all]) => !taken.has(no) && !all.some(gone)).map(([no]) => no);
+  const built = new Set([...later, ...[...files.values()].flatMap((t) => t.features)]),
+    loose = [...features].filter(([no, all]) => !built.has(no) && !all.some(gone)).map(([no]) => no);
   if (loose.length)
     faults.push(
       `no task names ${loose.join(", ")} of docs/product.md: write one, or say that it is not in this batch with --later ${[...later, ...loose].join(",")}`,
@@ -1073,13 +1095,20 @@ function listed(root, data, o) {
 /** Before the first file of code: Claude Code asks this before it writes a file, and does not write it on a refusal (code 2). */
 function hook(root) {
   const { tool_input: input } = JSON.parse(readFileSync(0, "utf8")),
-    file = input?.file_path ?? input?.notebook_path;
-  if (!file || here(root, CONFIG) === null) return "";
-  const path = relative(root, resolve(root, file)).replaceAll("\\", "/");
+    asked = input?.file_path ?? input?.notebook_path;
+  if (!asked || here(root, CONFIG) === null) return "";
+  // The application may be opened through a link: the folder the file really goes into counts.
+  let folder = resolve(root, asked),
+    rest = "";
+  while (!existsSync(folder) && dirname(folder) !== folder) {
+    rest = join(basename(folder), rest);
+    folder = dirname(folder);
+  }
+  const path = relative(realpathSync(root), join(realpathSync(folder), rest)).replaceAll("\\", "/");
   if (/^(?:\.\.\/|\/|[a-z]:|docs\/)|\.md$/i.test(path)) return "";
   if (quiet(() => git(root, ["check-ignore", "-q", "--", path])) !== null) return "";
-  const all = ids(root).map((id) => replay(load(root, id)));
-  if (all.some((s) => s.building)) return "";
+  // A log that cannot be read is told by the check. Here it must not stop the work of another piece.
+  if (ids(root).some((id) => quiet(() => replay(load(root, id)))?.building)) return "";
   return stop(
     `${path} is code, and no piece in ${LINE}/ is open for building. Open one with new, or go on with the one it belongs to: its plan, the yes to it, then the code. A small change goes the short way: new "…" --way short, then start 6.`,
   );
@@ -1099,7 +1128,11 @@ const STEPS = {
     return yes;
   },
   skip: ({ n, o }) => ({ station: n, why: need(o, "why") }),
-  task: ({ root, plain, o }) => ({ task: plain[0], mark: marked(root, o) }),
+  task: ({ root, plain, o }) => ({
+    task: plain[0],
+    mark: marked(root, o),
+    ...(o["no-code"] && { instead: need(o, "no-code") }),
+  }),
   pass: ({ root, n, o }) => ({
     station: n,
     note: need(o, "note"),
@@ -1169,10 +1202,8 @@ async function run(root, argv) {
     const after = replay(data);
     if (command === "task" || (command === "pass" && n === 6)) {
       const files = tasks(desk(root)),
-        others = settledHere(root, data),
-        behind = command === "pass" ? left(after, files, others) : [],
-        faults = command === "task" ? telling(after, files, others, after.tasks.length - 1) : [];
-      if (behind.length) faults.push(LEFT(behind));
+        { taken, done } = elsewhereHere(root, data),
+        faults = command === "task" ? telling(after, files, done, after.tasks.length - 1) : left(after, files, taken);
       if (faults.length) stop(faults.join("\n"));
     }
     save(root, data);
