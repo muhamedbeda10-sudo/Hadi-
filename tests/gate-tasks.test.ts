@@ -326,7 +326,9 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     expect((await a.run(YES)).out).toContain("A002 lands nowhere");
     asks("| A002 | See who took it | 2026-01-02 | P077 |");
     expect((await a.run(YES)).out).toContain("A002 lands in P077, which is nowhere");
-    asks("| A002 | See who took it | 2026-01-02 | later: the owner put it off |");
+    asks("| A002 | See who took it | 2026-01-02 | P001 |\n| A002 | Another | 2026-01-02 | P001 |");
+    expect((await a.run(YES)).out).toContain("has A002 more than once");
+    asks("| A002 | See who took it | 2026-01-02 | later: after P001, with P077 |");
     row(a, "A002", 2, "not needed: it comes later");
     a.save();
     await a.line(YES);
@@ -352,10 +354,10 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await says("[search](../../src/gone.ts)", "src/gone.ts is not there");
     await says("`src/t1.ts:99`", "has no line 99");
     await says('`docs/tests.md` "It was never seen"', "does not stand in docs/tests.md");
-    await says("`abcdef1`", "the version abcdef1");
+    await says(`\`${a.git("rev-parse", "--short", "HEAD")}\``, " is not there");
     await says("`docs/checks/L002.md:1`", "proves nothing about itself");
     await says("`src/t1.ts:1`", null);
-    await says(`\`${a.git("rev-parse", "--short", "HEAD")}\``, null);
+    await says("`.github/hadi-gate.json:1`", null);
     await says("not needed: nothing is searched here", null);
     await says("not seen: no phone was at hand", null);
   }, 90_000);
@@ -386,7 +388,21 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     row(a, "C5", 4, "not seen: no printer here");
     a.save();
     await last('C5, "Coordinator": empty');
-    row(a, "C5", 5, "told: they will print it themselves");
+    row(a, "C5", 5, "told: ok");
+    a.save();
+    // Told before the reviewer said that it was not seen.
+    row(a, "A001", 4, "not seen: no phone");
+    a.save();
+    await last('A001: what "Coordinator" is about was changed after it');
+    row(a, "A001", 5, "told: ok, tomorrow");
+    a.save();
+    // What the plan left out needs no reviewer.
+    for (const [column, text] of [
+      [2, "not needed: nothing alerts"],
+      [3, ""],
+      [4, ""],
+    ] as const)
+      row(a, "C8", column, text);
     a.save();
     await a.line(PASS8);
     a.save();
@@ -396,7 +412,43 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     row(a, "C3", 3, "done");
     a.save();
     await a.refused('C3, "Builder\'s proof": it names nothing', "C3: what");
+    a.git("reset", "-q", "--hard", "HEAD~1");
+    // Another number keeps the hands that filled it.
+    await a.line(["renumber", "L002"]);
+    a.save();
+    await a.passes();
+    a.git("reset", "-q", "--hard", "HEAD~1");
+    a.land("HEAD");
+    // What was merged is not judged again when its proof has moved, and its checklist stays.
+    a.save({ "docs/tests.md": "# Tests\nAnother batch.\n" });
+    await a.line(["start", "9"], ["pass", "9", "--back", "v1", "--note", "out"]);
+    a.save();
+    await a.passes();
+    a.git("rm", "-q", "docs/checks/L002.md");
+    a.save();
+    await a.refused("the checklist of a piece stays");
   }, 90_000);
+  it("adds what is missing and leaves the rest of the sheet as it is", async () => {
+    const a = await begun();
+    await opened(a);
+    a.save({
+      ...task("T001", { state: "planned" }),
+      "docs/asks.md": `${PAPERS["docs/asks.md"]}| A002 | In the first plan | 2026-01-02 | L001 |\n`,
+    });
+    await sheet(a);
+    const f = join(a.root, "docs/checks/L002.md"),
+      text = readFileSync(f, "utf8");
+    expect(text).toContain("| A002 | In the first plan |");
+    writeFileSync(f, `${text.replace(/\n\| A002.*/, "")}\nA remark of the reviewer.\n`);
+    await a.line(["checklist"]);
+    expect(readFileSync(f, "utf8")).toBe(
+      `${text.replace(/(\| A002 \| In the first plan \|).*/, "$1  |  |  |  |")}\nA remark of the reviewer.\n`,
+    );
+    // Another number takes along what was asked for this piece.
+    a.save({ "docs/asks.md": `${PAPERS["docs/asks.md"]}| A003 | For this piece | 2026-01-02 | L002 |\n` });
+    await a.line(["renumber", "L002"]);
+    expect(readFileSync(join(a.root, "docs/asks.md"), "utf8")).toContain("| For this piece | 2026-01-02 | L003 |");
+  }, 60_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();
     await a.line(["new", "Small", "--way", "short"], ["start", "6"]);
