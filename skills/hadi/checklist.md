@@ -41,7 +41,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 
 **Each fills their own column only, in a commit of their own,** after the one it is about. When a proof changes, the reviewer opens that line again and writes what they opened, with the date. What the reviewer could not see is told after they wrote it, not before. Where one conversation does all, the reviewer is a separate reader that is given the request, the task and the version; what they write is saved as they wrote it.
 
-**A box holds a proof that opens, never "done":** a file with its line (`src/issue.ts:42`), a file with its words in quotes, or a picture in the repository. An address on the web may stand beside it and does not count, since it can change; the name of a version neither, since it is gone when the change is merged as one. Two other things may stand there:
+**A box holds a proof that opens, never "done":** a file with its line (`src/issue.ts:42`), a file with its words in quotes (a `|` in them is written `\|`), or a picture in the repository. An address on the web may stand beside it and does not count, since it can change; the name of a version neither, since it is gone when the change is merged as one. Two other things may stand there:
 
 - `not needed: why`. In the plan it frees the line from the builder and the reviewer. An ask still gets the coordinator's answer.
 - `not seen: why`, when it could not be looked at. That is honest and no fault. It goes to the person: the coordinator tells them and writes `told: what they answered`. The check repeats these lines in its result, so put them in the report.
@@ -51,5 +51,7 @@ The coordinator looks at the asks once more before saying that something is fini
 ## What the program refuses
 
 `yes 6`, `pass 7`, `pass 8` and the check before a merge refuse a missing row, an empty box of that stage, a proof that does not open, an ask that lands nowhere, and a column that was committed together with what it is about or before it. A plan that had its yes before there were checklists goes on without one, and what was reviewed and merged is not judged again.
+
+A row that was merged, of an ask or of a sheet, is not taken away: it stays and says `refused: why` or `not needed: why`.
 
 It cannot see an ask that was never written down, whether a proof shows what the line says, or whether two columns were filled by two different hands: it sees only separate commits. Those three are yours.

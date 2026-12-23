@@ -456,8 +456,8 @@ const PLACES = {
 };
 const HEAD = ["No.", "Line", "In the plan", "Builder's proof", "Reviewer opened", "Coordinator"];
 const [PLAN_BOX, BUILDER, REVIEWER, COORDINATOR] = [2, 3, 4, 5];
-/** What stands in a box; a dash is none. */
-const box = (cells, n) => (/^[-–—]?$/.test(cells?.[n] ?? "") ? "" : cells[n]);
+/** What stands in a box; a dash is none, and the sign of a table is written `\|` in it. */
+const box = (cells, n) => (/^[-–—]?$/.test(cells?.[n] ?? "") ? "" : cells[n].replaceAll("\\|", "|"));
 const reason = (word) => new RegExp(`^${word}:\\s*\\S.{4,}`, "i");
 const NOT_NEEDED = reason("not needed"),
   NOT_SEEN = reason("not seen"),
@@ -484,7 +484,9 @@ function linesOf({ piece, from }, docs, files, list) {
 /** Why a box holds no proof that opens, or null. `open` gives the text of a file of the judged version, or null. */
 export function dead(text, open) {
   const refs = [...text.matchAll(/`([^`]+)`|\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? m[2]),
-    said = [...text.replace(/`[^`]*`/g, " ").matchAll(/["“]([^"“”]{3,})["”]/g)].map((m) => tidy(m[1])),
+    said = [...text.replace(/`[^`]*`/g, " ").matchAll(/["“]([^"“”]*)["”]/g)]
+      .map((m) => tidy(m[1]))
+      .filter((words) => words.length > 2),
     opened = [];
   let good = 0;
   for (const ref of refs) {
@@ -513,7 +515,7 @@ export function dead(text, open) {
 const opener = (root, ref, docs) => {
   const known = new Map(docs);
   return (path) => {
-    if (!known.has(path)) known.set(path, read(root, ref, path));
+    if (!known.has(path)) known.set(path, texts(root, [`${ref}:${path}`])[0]);
     return known.get(path);
   };
 };
@@ -575,38 +577,45 @@ function lacking({ data, state }, { docs, files, others, open }) {
   return { faults, notes };
 }
 /** Who filled which box shows in the commits: a box of the reviewer or the coordinator comes after what it is about, by itself. */
-function hands(root, from, head, { piece, was = [] }) {
+function hands(root, from, head, { piece, was = [] }, stage) {
   // A piece that got another number has the first part of its history under the old one.
   const path = sheetOf(piece),
     paths = [path, ...was.map(sheetOf).reverse()],
-    commits = git(root, ["log", "--reverse", "--topo-order", "--format=%H %at", `${from}..${head}`, "--", ...paths])
+    commits = git(root, ["log", "--reverse", "--topo-order", "--format=%H %at %P", `${from}..${head}`, "--", ...paths])
       .split("\n")
       .filter(Boolean)
-      .map((l) => l.split(" "));
+      .map((l) => l.trim().split(" "));
   if (!commits.length) return { faults: [], notes: [] };
-  const names = [from, ...commits.map(([name]) => name)],
+  const names = [...new Set(commits.flatMap(([name, , ...parents]) => [name, ...parents]))],
     found = texts(
       root,
       names.flatMap((name) => paths.map((p) => `${name}:${p}`)),
     ),
-    all = names.map((_, i) => sheetRows(found.slice(i * paths.length, (i + 1) * paths.length).find((t) => t !== null))),
+    sheets = new Map(
+      names.map((name, i) => [
+        name,
+        sheetRows(found.slice(i * paths.length, (i + 1) * paths.length).find((t) => t !== null)),
+      ]),
+    ),
     faults = new Set(),
     quick = new Set();
-  for (const [no, [cells]] of all.at(-1)) {
-    /** The commit a box got what it holds in; -1 is before this change. */
+  for (const [no, [cells]] of sheets.get(commits.at(-1)[0])) {
+    /** The commit a box got what it holds in, one that differs from all it came from; -1 is before this change. */
     const since = (n) => {
-      for (let i = all.length - 1; i > 0; i--)
-        if (box(all[i].get(no)?.[0], n) !== box(all[i - 1].get(no)?.[0], n)) return i - 1;
-      return -1;
+      const at = (name) => box(sheets.get(name).get(no)?.[0], n);
+      return commits.findLastIndex(([name, , ...parents]) => parents.every((p) => at(p) !== at(name)));
     };
     const when = (n) => (box(cells, n) ? since(n) : null),
-      proved = when(BUILDER) ?? since(PLAN_BOX),
+      proved = Math.max(when(BUILDER) ?? -1, since(PLAN_BOX)),
       reviewed = when(REVIEWER),
       answered = when(COORDINATOR);
     const follows = (n, at, about) => {
       if (at === null) return;
-      if (at < about) faults.add(`${path}, ${no}: what "${HEAD[n]}" is about was changed after it: it is opened again`);
-      else if (at === about && at >= 0)
+      if (at < about) {
+        // Work that was sent back is reviewed again at station 8 and not before.
+        if (stage === 8)
+          faults.add(`${path}, ${no}: what "${HEAD[n]}" is about was changed after it: it is opened again`);
+      } else if (at === about && at >= 0)
         faults.add(
           `${path}, ${no}: "${HEAD[n]}" was committed together with what it is about: each fills their own column, in a commit of their own`,
         );
@@ -639,7 +648,7 @@ function walked(root, { data, state }, was, papers) {
   )
     return { faults: [], notes: [] };
   const all = [lacking({ data, state }, papers)];
-  if (from && !squashed) all.push(hands(root, from, head, data));
+  if (from && !squashed) all.push(hands(root, from, head, data, stageOf(state)));
   return { faults: all.flatMap((r) => r.faults), notes: all.flatMap((r) => r.notes) };
 }
 /** The checklist as it is written: into one that is there only rows go that are not there, each in its place. */
@@ -651,11 +660,12 @@ function written({ piece, name }, was, lines) {
 Each fills only their own column, in a commit of their own. A proof opens: \`path:line\`, \`path\` with its "words" in quotes, or a picture. Never "done". What is left out says \`not needed: why\`. What could not be looked at says \`not seen: why\`, and the coordinator tells the owner: \`told: what they answered\`. The coordinator fills the asks (A) and what was not seen. Stations, tasks and tests are checked by their own files.
 `,
     out = (was ?? head).trimEnd().split("\n"),
+    ruled = (l) => /^\s*\|[\s|:-]+$/.test(l),
     numbered = (l) => sheetRows(l).keys().next().value;
-  if (!out.some((l) => /^\s*\|[\s|:-]+$/.test(l))) out.push("", row(HEAD), row(HEAD.map(() => "---")));
+  if (!out.some(ruled)) out.push("", row(HEAD), row(HEAD.map(() => "---")));
   for (const [no, line] of lines) {
-    const at = out.findLastIndex((l) => (numbered(l) ? order(numbered(l)) < order(no) : /^\s*\|[\s|:-]+$/.test(l)));
-    out.splice(at + 1, 0, row([no, line]));
+    const before = out.findLastIndex((l) => numbered(l) && order(numbered(l)) < order(no));
+    out.splice((before < 0 ? out.findIndex(ruled) : before) + 1, 0, row([no, line]));
   }
   return `${out.join("\n")}\n`;
 }
@@ -877,8 +887,13 @@ function check(root, base, head, config, squashed) {
     moved = [];
   for (const p of Object.values(was))
     if (!is[p.id] && p.state) wrong.push(`${p.path} was taken away: the log of a piece stays`);
-  for (const f of before.keys())
-    if (f.startsWith(`${SHEETS}/`) && !after.has(f)) wrong.push(`${f} was taken away: the checklist of a piece stays`);
+  // What was asked, and what was looked at, is not made to vanish.
+  for (const [f, text] of before) {
+    if (f !== ASKS && !f.startsWith(`${SHEETS}/`)) continue;
+    const kept = sheetRows(after.get(f)),
+      lost = [...sheetRows(text).keys()].filter((no) => !kept.has(no));
+    if (lost.length) wrong.push(`${f}: ${lost.join(", ")} was taken away. A row stays, and says why it is not needed`);
+  }
   for (const p of Object.values(is)) {
     const old = was[p.id];
     if (p.fault) {
@@ -1412,10 +1427,10 @@ function checklist(root, o) {
   return `${path}: added ${fresh.map(([no]) => no).join(", ")}. Fill "${HEAD[PLAN_BOX]}" before the yes to the plan.`;
 }
 /** The checklist as it was saved must be as full as the step asks. */
-function sheetHere(root, data, state) {
+function sheetHere(root, data, state, o) {
   if (unsaved(root, [SHEETS, ASKS])) stop(`commit ${SHEETS} and ${ASKS} first`);
   const docs = papers(root, "HEAD"),
-    from = quiet(() => git(root, ["merge-base", main(root), "HEAD"]).trim()),
+    from = quiet(() => git(root, ["merge-base", need(o, "base", null) ?? main(root), "HEAD"]).trim()),
     before = from ? papers(root, from) : new Map(),
     was = quiet(() => pieces(before)[data.piece]?.state);
   const { faults } = walked(root, { data, state }, was, {
@@ -1559,7 +1574,7 @@ function renumber(root, id) {
     asks = here(root, ASKS),
     own = new RegExp(`\\b${id}\\b`, "g");
   if (sheet !== null) {
-    write(root, sheetOf(piece), sheet.replace(own, piece));
+    write(root, sheetOf(piece), sheet.replace(id, piece));
     rmSync(join(root, sheetOf(id)));
   }
   // The asks this branch wrote for the piece go with it, not those of the piece that has the number on the main version.
@@ -1589,7 +1604,7 @@ async function run(root, argv) {
         faults = command === "task" ? telling(after, files, done, after.tasks.length - 1) : left(after, files, taken);
       if (faults.length) stop(faults.join("\n"));
     }
-    if (["yes 6", "pass 7", "pass 8"].includes(`${command} ${n}`)) sheetHere(root, data, after);
+    if (["yes 6", "pass 7", "pass 8"].includes(`${command} ${n}`)) sheetHere(root, data, after, options);
     save(root, data);
     if (command === "yes" && after.list && n === 6)
       return `${where(data, after)}\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.`;

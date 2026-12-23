@@ -345,7 +345,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
   }, 60_000);
   it("a proof is something that opens, and never a word", async () => {
     const files: Record<string, string> = {
-      "docs/tests.md": "# Tests\nIssue: seen,\nrefused.",
+      "docs/tests.md": "# Tests\nIssue: seen,\nrefused. Given 5 and then a || b",
       "docs/line-balance.md": "one line",
       ".github/hadi-gate.json": "{}",
       "docs/shots/a.png": "",
@@ -359,6 +359,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       ["[search](../../src/gone.ts)", "src/gone.ts is not there"],
       ["`docs/tests.md:99`", "has no line 99"],
       ['`docs/tests.md` "It was never seen"', "does not stand in docs/tests.md"],
+      ['`docs/tests.md` "5" and "never there"', "does not stand in"],
       ["`abcdef1`", "is not there"],
       ["`docs/checks/L002.md:1`", "proves nothing about itself"],
     ])
@@ -381,9 +382,13 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     };
     expect((await says("")).out).toContain('C4, "Builder\'s proof": empty');
     expect((await says("done")).out).toContain('C4, "Builder\'s proof": it names nothing that opens');
+    expect((await says("`src:1`")).out).toContain("src is not there");
     expect((await says("not needed: nothing is searched here")).code).toBe(0);
     a.git("checkout", "-q", ".");
     expect((await says("not seen: no phone was at hand")).code).toBe(0);
+    a.git("checkout", "-q", ".");
+    a.save({ "docs/more.md": "x = 1 || 2;\n" });
+    expect((await says('`docs/more.md` "1 \\|\\| 2"')).code).toBe(0);
   }, 60_000);
   it("the reviewer and the coordinator fill their own column, by themselves and after what it is about", async () => {
     const a = await until7();
@@ -402,8 +407,11 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     await last('A001, "Coordinator": empty');
     fill(a, 5, "told: shown and agreed", "L002", /^A/);
-    // The builder's proof changed after it was opened.
+    // The builder's proof changed after it was opened: the tests close again, and the review does not.
+    await a.line(["start", "7", "--why", "a fault"]);
     row(a, "C2", 3, "`src/t1.ts:1`");
+    a.save();
+    await a.line([...PASS7, "--piece", "L002"], ["start", "8", "--piece", "L002"]);
     a.save();
     await last('C2: what "Reviewer opened" is about was changed after it');
     row(a, "C2", 4, "`src/t1.ts:1`");
@@ -449,8 +457,8 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     await a.passes();
     a.git("rm", "-q", "docs/checks/L002.md");
-    a.save();
-    await a.refused("the checklist of a piece stays");
+    a.save({ "docs/asks.md": "# Asks\n" });
+    await a.refused("A001 was taken away", "D2 was taken away");
   }, 90_000);
   it("adds what is missing and leaves the rest of the sheet as it is", async () => {
     const a = await begun();
@@ -463,15 +471,33 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     const f = join(a.root, "docs/checks/L002.md"),
       text = readFileSync(f, "utf8");
     expect(text).toContain("| A002 | In the first plan |");
-    writeFileSync(f, `${text.replace(/\n\| A002.*/, "")}\nA remark of the reviewer.\n`);
+    writeFileSync(
+      f,
+      `${text.replace(/\n\| A002.*/, "")}\nA remark of the reviewer.\n\n| Seen | Where |\n|---|---|\n| x | y |\n`,
+    );
     await a.line(["checklist"]);
     expect(readFileSync(f, "utf8")).toBe(
-      `${text.replace(/(\| A002 \| In the first plan \|).*/, "$1  |  |  |  |")}\nA remark of the reviewer.\n`,
+      `${text.replace(/(\| A002 \| In the first plan \|).*/, "$1  |  |  |  |")}\nA remark of the reviewer.\n\n| Seen | Where |\n|---|---|\n| x | y |\n`,
     );
     // Another number takes along what was asked for this piece.
     a.save({ "docs/asks.md": `${PAPERS["docs/asks.md"]}| A003 | For this piece | 2026-01-02 | L002 |\n` });
     await a.line(["renumber", "L002"]);
     expect(readFileSync(join(a.root, "docs/asks.md"), "utf8")).toContain("| For this piece | 2026-01-02 | L003 |");
+  }, 60_000);
+  it("a branch that takes the main version in is not taken for the hand that filled its boxes", async () => {
+    const a = await until7();
+    a.git("branch", "old");
+    fill(a, 3, PROOF);
+    fill(a, 4, PROOF);
+    const filled = a.git("rev-parse", "HEAD").trim();
+    a.git("checkout", "-q", "old");
+    row(a, "C2", 2, "T001, the old rows too");
+    a.save();
+    a.git("checkout", "-q", "-b", "both", filled);
+    row(a, "C9", 4, `${PROOF} once more`);
+    a.save();
+    a.git("merge", "-q", "-X", "ours", "old");
+    expect((await a.run(["check"])).out).not.toContain("committed together");
   }, 60_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();
