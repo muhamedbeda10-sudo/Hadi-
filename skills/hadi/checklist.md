@@ -14,11 +14,14 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 | A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
 ```
 
-"Lands in" names what carries it: a feature (P), a task (T) or a piece of work (L). Otherwise `later: why`, `refused: why` or `not needed: why`. An ask that lands in a plan (stations 1 to 5) is a line in each of its batches. One that lands in a short change has no line anywhere: say in its report that it is done. An ask that lands nowhere stops the plan of any piece. **Before a plan is shown, read the conversation once from its beginning for asks that have no row.** No program can do that for you.
+"Lands in" names what carries it: a feature (P), a task (T) or a piece of work (L). Otherwise `later: why`, `refused: why` or `not needed: why`. An ask that lands in a plan (stations 1 to 5) is a line in each of its batches. One that lands in a short change has no line anywhere: say in its report that it is done. An ask that lands nowhere stops the plan of any piece. **Before a plan is shown,** two readings that no program can do for you:
+
+- The conversation once from its beginning: which ask has no row?
+- The application's files: does each rule the person gave stand in them, and does any file still say the opposite? Its instructions (`CLAUDE.md`), `docs/system.md`, `docs/design.md` and the older plans. The newest word of the person counts, and the file that says otherwise is corrected now.
 
 ## The sheet
 
-`docs/checks/L002.md`, written by `node .github/hadi-gate.mjs checklist` after `start 6`, when the tasks are saved. It puts in the rows itself: each ask that lands in this piece, each feature and each rule of its tasks, the nine connected places, the two drawings, and the pictures. When something is added later, say `checklist` again: it adds the rows and leaves the rest as it is. A row for something of your own, such as an old function that has to stay, is E001 and on.
+`docs/checks/L002.md`, written by `node .github/hadi-gate.mjs checklist` after `start 6`, when the tasks are saved. It puts in the rows itself: each ask that lands in this piece, each feature and each rule of its tasks, the nine connected places, what is old or switched off, the two drawings, and the pictures. When something is added later, say `checklist` again: it adds the rows and leaves the rest as it is. A row of your own is E001 and on.
 
 | No. | Line | In the plan | Builder's proof | Reviewer opened | Coordinator |
 |---|---|---|---|---|---|
@@ -27,6 +30,8 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 | C8 | Alerts and automatic steps | T007 | `src/alerts.ts:40` | not seen: no phone was at hand | told: tries it tomorrow |
 
 - **Connected places (C1 to C9):** pages; data; work in the background and links; search and filters; reports, print and export; permissions; history; alerts; figures. Each is looked at, also when the answer is that nothing changes there.
+- **Something old is built again (C10):** each function it had, and each correction the person ever made to it, is a row of its own (E): the task that keeps or changes it, or `not needed: gone, and why`. What goes is told to the person. "In the plan" of C10 names each of those rows, not only the first and the last. Get the functions from the old program itself, and the corrections from the old conversations and files.
+- **Something is switched off (C11):** a job, a page, a service, an account. Each thing that hung on it is a row (E): a report it filled, a message it sent, a check it made. Its "In the plan" is the task that moves it, or `not needed: who or what does it from then on`.
 - **The two drawings (D1, D2):** the parts and the tables, as they are after this piece, in the page the person reads (`docs/system.md` or what it points to).
 - **The pictures (D3):** the plan names every page **and every view** the piece builds or changes, each with a picture of its own, before the yes: `Orders, by station \`docs/shots/orders.png\`; Orders, late ones \`docs/shots/late.png\``. A tab, a dialog and what the phone shows differently are views. "Before and after" names nothing. Names are divided by `;`, and each is used once. The builder puts a new picture of each as it became, under the same names. When a view leaves the plan after the yes, show it and say `yes 6` again. A picture is an image, a PDF or a drawn page (`.html`) in the repository. A piece that changes no page says `not needed: why`. The reader of the plan compares the names with the tasks, one by one: a view that nobody named is what a program cannot see.
 - What the stations, the tasks and the test sheet already hold is not written here again. The sheet points to it.
@@ -46,6 +51,8 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 
 - `not needed: why`. In the plan it frees the line from the builder and the reviewer. An ask still gets the coordinator's answer.
 - `not seen: why`, when it could not be looked at. That is honest and no fault. It goes to the person: the coordinator tells them and writes `told: what they answered`. The check repeats these lines in its result, so put them in the report.
+
+**What the reviewer is given:** the request, the task and the version, and also what the person remarked before on the same thing, and the functions of the old program where there is one. Never the builder's explanation. In a trial with planted faults it was these remarks and functions that made readers find them, not a longer list.
 
 The coordinator looks at the asks once more before saying that something is finished: does each have its row, and does its proof show what was asked, not only something near it.
 
