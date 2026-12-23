@@ -61,6 +61,8 @@ What was found, what was done about it.
 
 Only a ready task is started.
 
+**Who plans does not build.** A batch is built in a new conversation. It opens this page whole before anything else, then the list and the first task, and starts from the files alone. What it cannot find there is missing from the plan, and goes back as a question.
+
 ## 3. One task through the line
 
 1. **Refresh.** Read the task, the rules it names, and the code as it is now. If the plan is older than the last change near it, or tasks were done out of their order, look for what moved: the code, a rule, a task before it. Correct the task before building. Skip only when it was written just now.
