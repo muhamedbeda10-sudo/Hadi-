@@ -63,3 +63,4 @@
 [data-profile="modern"] .hd-savebar{border-block-start-color:var(--hd-border);box-shadow:0 -6px 20px -10px #0f1a1526}
 @media(forced-colors:active){[data-profile="modern"] .hd-segmented>:is([aria-checked="true"],[aria-pressed="true"],[aria-current]){outline:2px solid Highlight}}
 @media(pointer:coarse){[data-profile="modern"] .hd-calendar td button{inline-size:44px;block-size:44px;margin-inline:0}}
+[data-profile="modern"] .hd-against-bar i[data-hue="plan"]{border-radius:0 5px 5px 0}[data-profile="modern"] .hd-against-bar i[data-hue="ink"]{border-radius:0 4px 4px 0}[dir="rtl"][data-profile="modern"] .hd-against-bar i[data-hue="plan"]{border-radius:5px 0 0 5px}[dir="rtl"][data-profile="modern"] .hd-against-bar i[data-hue="ink"]{border-radius:4px 0 0 4px}

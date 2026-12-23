@@ -7,7 +7,7 @@ const en = {
   dropFiles: "Drop files here, or", chooseFiles: "choose files", tooBig: "Too large", wrongType: "This type is not accepted", remove: "Remove", add: "Add",
   menu: "Menu", narrow: "Make the menu narrow", wide: "Make the menu wide", notifications: "Notifications", allRead: "Mark all as read", noNotifications: "Nothing new", commands: "Search or run a command", noResults: "Nothing found", path: "Path", main: "Main",
   dataFrom: "Data from", daysOld: (n: number) => (n === 0 ? "today" : n === 1 ? "1 day old" : `${n} days old`), source: "Source", updated: "Updated", howWorkedOut: "How it is worked out", check: "Check this data",
-  comma: ", ", short: "short", notConfirmed: "not confirmed", late: (n: number) => `${n} ${n === 1 ? "day" : "days"} late`, of: "of", saved: "Saved", unsaved: "Discard what you typed?", discard: "Discard", keep: "Keep editing", before: "Before", after: "After", done: "Done", startHere: "Start here", showTable: "Show as a table", showChart: "Show as a chart",
+  comma: ", ", short: "short", notConfirmed: "not confirmed", late: (n: number) => `${n} ${n === 1 ? "day" : "days"} late`, of: "of", saved: "Saved", unsaved: "Discard what you typed?", discard: "Discard", keep: "Keep editing", before: "Before", after: "After", done: "Done", startHere: "Start here", actual: "Actual", plan: "Plan", noPlan: "no plan", showTable: "Show as a table", showChart: "Show as a chart",
 };
 export type Strings = typeof en;
 const ar: Strings = {
@@ -19,6 +19,6 @@ const ar: Strings = {
   dropFiles: "اسحب الملفات هنا، أو", chooseFiles: "اختر ملفات", tooBig: "الحجم كبير", wrongType: "نوع الملف غير مقبول", remove: "حذف", add: "إضافة",
   menu: "القائمة", narrow: "تضييق القائمة", wide: "توسيع القائمة", notifications: "الإشعارات", allRead: "تعليم الكل كمقروء", noNotifications: "لا جديد", commands: "ابحث أو نفذ أمرًا", noResults: "لا توجد نتائج", path: "المسار", main: "الرئيسية",
   dataFrom: "بيانات", daysOld: (n) => (n === 0 ? "اليوم" : n === 1 ? "منذ يوم" : n === 2 ? "منذ يومين" : n <= 10 ? `منذ ${n} أيام` : `منذ ${n} يومًا`), source: "المصدر", updated: "آخر تحديث", howWorkedOut: "طريقة الحساب", check: "راجع هذه البيانات",
-  comma: "، ", short: "ناقص", notConfirmed: "غير مؤكد", late: (n) => (n === 1 ? "متأخر يوم" : n === 2 ? "متأخر يومين" : n <= 10 ? `متأخر ${n} أيام` : `متأخر ${n} يومًا`), of: "من", saved: "تم الحفظ", unsaved: "هل تريد تجاهل ما كتبته؟", discard: "تجاهل", keep: "متابعة التعديل", before: "قبل", after: "بعد", done: "تم", startHere: "ابدأ من هنا", showTable: "عرض كجدول", showChart: "عرض كرسم",
+  comma: "، ", short: "ناقص", notConfirmed: "غير مؤكد", late: (n) => (n === 1 ? "متأخر يوم" : n === 2 ? "متأخر يومين" : n <= 10 ? `متأخر ${n} أيام` : `متأخر ${n} يومًا`), of: "من", saved: "تم الحفظ", unsaved: "هل تريد تجاهل ما كتبته؟", discard: "تجاهل", keep: "متابعة التعديل", before: "قبل", after: "بعد", done: "تم", startHere: "ابدأ من هنا", actual: "الفعلي", plan: "المخطط", noPlan: "بدون خطة", showTable: "عرض كجدول", showChart: "عرض كرسم",
 };
 export const STRINGS = { en, ar };

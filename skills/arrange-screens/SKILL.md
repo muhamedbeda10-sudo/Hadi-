@@ -1,0 +1,115 @@
+---
+name: "arrange-screens"
+description: "Rearrange or review an app's screens so the important thing comes first and space is used well. Use for رتب الشاشات, راجع الشاشات, الفلو, زحمة, مش مقروء, مساحات فاضية, a hard-to-read page, a slow data-entry form, a report or dashboard, or a usability review."
+---
+
+# Arrange screens
+
+A new look does not make a screen easy to read. What does is deciding what the person came for, putting it first, and moving the rest out of the way. This skill is about that decision and about the space. For the look itself in an application that uses Hadi, use the `hadi-look` skill.
+
+## 1. Understand the day before drawing
+
+The rules below are general; what matters in this application is not. Find it from the application itself: its screens, its data, its documents, and what the person says about their day. Answer these:
+
+- Who opens it, when, and what do they do next?
+- Which question does each screen answer? Write it in one sentence.
+- What does the person decide or do there, and what do they only glance at?
+- Which screens answer the same question?
+- What goes wrong most often, and where do they see it today?
+
+Use real rows and real counts. A layout judged on three tidy rows fails on two hundred. Ask the person only what the application cannot tell you.
+
+Then walk the three to five tasks done most often, from opening the application to the last save. For each, count the presses and note every place the person waits, searches, types something the application already knows, or leaves for another program such as Excel. Those places are what to fix, and they show it better than looking at one page at a time.
+
+Write the findings as a short table before proposing anything: what is wrong, where it was seen, the fix, and how much it saves. Order it by how often the task happens times what each case costs. If the list is long, propose the first five and say what is left for later.
+
+## 2. Arrange
+
+1. **What answers the question stands first.** Down the page: what needs action now, then the work itself, then what explains it. Anything else goes to a side panel, a hover or another page.
+2. **Few pages, each one job of the day.** Merge screens that answer one question. Name a page by the job, not by the table behind it.
+3. **Up to four figures or steps at the top.** Each says what is missing and opens it, and the first one to do is marked.
+4. **Exceptions, not everything.** "63 of 247 rows need a look", and the rest behind one press that says how many.
+5. **A row that needs something says why, in words,** and its answer is a button in the same row.
+6. **Group the work by where it is held up** or by who acts next, not by number.
+7. **One main action on a page.**
+8. **Details open beside the list,** which stays usable. A dialog is for one decision or a short form.
+9. **Unknown is a dash, never 0,** and a figure opens the rows behind it.
+
+Moving or hiding never loses a function. Keep a list of every function and where it went, and give it to the person.
+
+### Figures and charts
+
+- A figure stands beside what it is judged against: the target, yesterday, or what is left. Alone it says nothing.
+- Before adding a figure, ask what the person does when it is bad. If nothing, it belongs in a report, not on a daily page.
+- Actual, plan and difference look the same on every page, chart and file: actual solid and dark, plan an empty outline, the difference a figure with its sign in green or red. Keep green and red for the difference. Know which side is good (less is better for scrap and stops), and hold a day or a month still running to the plan up to now, not to the whole of it.
+- One value is a figure, a change over time is a line, a comparison of a few things is bars, and anything people look up or act on row by row is a table. A chart's title says the finding: "Line B made half its plan", not "Production by line".
+- Bars start at 0. Two charts meant to be compared share one scale, and one chart never has two.
+- Say how old the data is where it is not live, and mark figures that are incomplete or not confirmed.
+
+### Typing data in
+
+- Fields follow the order of the paper or the source the person types from.
+- Fill in what is known (the day, the shift, the last machine) and let it be changed. Pick from a list where the choices are known.
+- The keyboard is enough from the first field to the next record.
+- Say what is wrong beside the field, while typing. Warn about an unusual value and let it through; block only what cannot be true.
+- Undo is better than a question before each step. What was typed is never lost by a mistake, a closed window or a dropped connection.
+
+### Moving around
+
+- Going back returns to the same place: same filters, same row, same scroll. The day and the shift go along from page to page.
+- Anything with a number can be found from one search box on every page.
+- The address holds the view, so a link opens what the sender saw.
+
+### States
+
+Draw each page also empty, loading, with an error, with one row and with too many. Empty says what will stand here and how to start. An error says what happened and what to do.
+
+### Words
+
+Use the words people say on the floor, one word for one thing everywhere. A button names its result. Explanations sit on a hover, not as text on the page.
+
+### Phone
+
+The phone is not the desk page made narrow. On the floor people check one thing or record one thing, standing up, sometimes in gloves: show that first, with controls at least 44px high, and leave wide comparison tables to the desk.
+
+## 3. Use the space
+
+1. The page's main table runs to the foot of the window; its head and total stay in sight.
+2. A column beside it is 240 to 300px wide, stays in the window and scrolls on its own. It never makes the page longer than its table.
+3. No frame inside a frame. A block that holds only a table keeps 14px or less around it.
+4. A code, a date and a figure keep to one line. Only words wrap. A second line stands on the edge of its own column.
+5. An empty or one-line block is a sentence, not a card.
+6. Tables people work in use a compact density.
+
+## 4. Show it before building it
+
+Rearranging changes how someone works every day, so show the new pages with real data, before beside after, and say what moved and why. Then wait for agreement, unless the person already said to go ahead. Point out what you would not change, and disagree when what they ask for hides something they need.
+
+Once agreed, build all of it without stopping for small decisions. Calculations, data, permissions and exports stay as they are. Old addresses lead to the new places.
+
+## 5. Check
+
+- Look at 390, 1280, 1440 and 1920px, at the top of each page and at its foot, with the longest real data.
+- Nothing changes height by itself, and no blank area stands under a short block beside a long one.
+- Go through the list of functions one by one: each is still there and works.
+- Do the common tasks from section 1 from start to end and count the presses, before and after. If a frequent task got longer, the arrangement is wrong, however clean it looks.
+- Look at each page for five seconds and say what needs doing now. If that is not clear, something else is standing first.
+
+## 6. Review before handing over
+
+Ask these ten of each page and each common task (after Nielsen's heuristics). They also work alone, when the person asks only for a review.
+
+1. Does the person see what is happening: loading, saved, how old the data is?
+2. Are the words and the order those of the work, not those of the database?
+3. Is there a way back from every step: undo, cancel, close, the back button?
+4. Does one thing have one name, one place and one look on every page?
+5. Is the mistake hard to make in the first place?
+6. Does the page show what is needed, so nothing is remembered from another page?
+7. Is there a short way for who does this fifty times a day?
+8. Is anything on the page that would not be missed? Take it off.
+9. Does an error say what happened and what to do, beside where it happened?
+10. Can a new person do the first task without being told how?
+
+Write each failure as a row: the page, what is wrong, the fix, and one of three weights: stops the work, slows it, looks wrong. Fix the first kind before handing over. Report only what was seen on the running application; a guess from the code is marked as one. "Nothing found" is a fine answer.
+
+Report in short Egyptian Arabic: what moved and where, what was tested and what was not.

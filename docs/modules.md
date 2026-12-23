@@ -163,7 +163,7 @@ Every work center with its state, its order and its shift so far. Down ones come
 
 ### PlannedVsActual
 
-Planned beside made, by day, shift or line.
+Made against planned, by day, shift or line: solid bars in empty outlines.
 
 - **Behaviour:** Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.
 

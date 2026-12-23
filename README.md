@@ -14,11 +14,11 @@ React 18.2 or newer. Works in Next.js, Vite, with or without Tailwind, and in Wi
 
 ## Start
 
-It is not on npm yet. Install it from this repository, which builds itself, or from the packed file:
+It is not on npm yet. Take the packed file from [`packed/`](packed), or install from this repository, which builds itself:
 
 ```sh
-npm install github:OWNER/hadi-ui#v0.3.1
-npm install ./hadi-ui-0.3.1.tgz
+npm install ./hadi-ui-0.4.0.tgz                      # from the folder packed/
+npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 
 ```tsx
@@ -53,6 +53,7 @@ import { DataTable } from "hadi-ui";
 | [Guide](docs/guide.md) | How it is built, principles, tokens, looks, languages, screens, accessibility |
 | [Putting it into an application](docs/integration.md) | Next.js, Vite, Tailwind 3 and 4, Windows, moving an existing application over |
 | [Components](docs/components.md), [modules](docs/modules.md), [templates](docs/templates.md) | Every prop, with keys, states and small screens |
+| [Skills for Claude](skills) | `hadi-look` puts an application into this look; `arrange-screens` puts its screens in order. Tell Claude "use Hadi from this repository" and it reads them |
 | [Changes](CHANGELOG.md) | |
 
 ## Work on it

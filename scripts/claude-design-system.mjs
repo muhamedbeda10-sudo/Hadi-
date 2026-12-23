@@ -91,7 +91,7 @@ body{margin:0;background:var(--surface)}.c{position:relative;width:960px;height:
 `);
 put("README.md", `Hadi Universal is one design system for any web application. It is calm by default and dense where the work is dense. The same components wear four looks and speak English and Arabic.
 
-The code is the package \`hadi-ui\`, version 0.3.1. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository or from the file \`hadi-ui-0.3.1.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
+The code is the package \`hadi-ui\`, version 0.4.0. When the application uses React, install it and use its components; do not write these classes by hand. It is not on npm yet: install it from its repository (github.com/muhamedbeda10-sudo/Hadi-, the folder \`packed\`) or from the file \`hadi-ui-0.4.0.tgz\`, and ask for one of them if the project has neither. Never install another package of a similar name in its place. For a drawing, a page without React or another language, use the classes in \`components/bundle.css\` as the cards do.
 
 ## Choose a look
 
@@ -136,6 +136,41 @@ The look alone does not make a page easy. When the task is a new screen, or a sc
 5. An empty or one-line block is a sentence, not a card.
 6. Work tables use the compact density.
 7. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
+
+## Actual against plan
+
+Every report, chart and file writes these three the same way, so nobody has to look up what a colour means. The idea comes from the IBCS standard for business reports; this is its core, not all of it.
+
+| | Drawn as | In a table or a spreadsheet |
+|---|---|---|
+| Actual | a solid dark bar | the figure, bold |
+| Plan, target or limit | an empty outline behind it | the figure, plain, after "of" or in the next column |
+| Difference | not a bar: a figure with its sign, green or red | its own column, with the sign |
+
+1. Green and red are kept for the difference. A line, a product or a department gets no colour of its own beside a plan.
+2. Say which side is good. Less is better for scrap, stops and cost.
+3. The title says what happened: "Line B made half its plan". A title that is worked out from the figures says only what they show.
+4. A day or a month still running is held to the plan **up to now**, not to the whole of it, or everything looks late until the last hour.
+5. Things in different units are each drawn to their own plan, and the page says so. Things in one unit share one scale that starts at 0.
+6. Not known is a dash with no bar. No plan says "no plan", never 100% and never 0.
+7. A bar that runs far past its plan is cut and marked, and its figure still says all of it.
+
+\`Against\` draws one line for each thing. \`Chart\` with a series marked \`plan\` draws the same over days. Without React the classes are \`hd-against\`.
+
+## Review before handing over
+
+Ten questions, after Nielsen's heuristics. Ask them of each page and of each common task. Write down what fails, where, and how bad it is: **stops the work**, **slows it**, or **looks wrong**. The first kind is fixed before handing over.
+
+1. Does the person see what is happening: loading, saved, how old the data is?
+2. Are the words and the order those of the work, not those of the database?
+3. Is there a way back from every step: undo, cancel, close, the back button?
+4. Does one thing have one name, one place and one look on every page?
+5. Is the mistake hard to make in the first place: a list in place of free typing, a warning at an unusual value?
+6. Does the page show what is needed, so nothing has to be remembered from another page?
+7. Is there a short way for who does this fifty times a day: keys, what was typed last, several rows at once?
+8. Is anything on the page that would not be missed? Take it off.
+9. Does an error say what happened and what to do, beside where it happened?
+10. Can a new person do the first task without being told how?
 
 ## Where things open
 

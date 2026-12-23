@@ -2,6 +2,13 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.4.0 (2026-12-23)
+
+- `Against`: actual against plan, one line for each thing. Solid is actual, an empty outline is the plan, the difference is green or red with its sign.
+- `Chart`: a series marked `plan` is an outline behind the bars. `PlannedVsActual` draws that way now; its props did not change.
+- The guide has "Actual against plan" and "Review before handing over".
+- The two skills for Claude, `hadi-look` and `arrange-screens`, are in the repository and in the package, under `skills/`.
+
 ## 0.3.1
 
 - The guide says how to arrange a page and how to use its space. No code changed.

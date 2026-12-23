@@ -883,3 +883,19 @@ Bars, stacked bars or lines with an axis, a value on hover and by keyboard, and 
 | `onOpen` | `(label: string, series: string) => void` |  | Opens the rows behind a point. |
 | `note` | `ReactNode` |  |  |
 
+### Against
+
+Actual against plan, one line for each thing: a solid bar in an empty outline, and the difference in words. Every plan is drawn to the same length, so different units can stand together. E
+
+- **Interaction:** a
+- **States:** c
+- **Small screens:** h
+- **Accessibility:**  
+
+| Prop | Type | | |
+|---|---|---|---|
+| `title` | `string` | needed |  |
+| `items` | `AgainstItem[]` | needed |  |
+| `note` | `ReactNode` |  |  |
+| `words` | `{ actual?: string; plan?: string; }` |  | The words of the key, when the application calls them something else. |
+
