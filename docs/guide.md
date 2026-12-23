@@ -45,7 +45,7 @@ The system serves a business: whoever opens it should understand it and be able 
 
 ## Applying Hadi to an application that exists
 
-1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
+1. **Check first, change nothing.** Run `npx --no -- hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
 3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
 4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.

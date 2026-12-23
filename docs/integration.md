@@ -105,8 +105,8 @@ The library draws and asks nothing. `onSend` gives you the words and the files; 
 ## Hadi's rules in your own checks
 
 ```sh
-npx --no hadi-check --save     # once: accepts what is there now, in .hadi-check.json
-npx --no hadi-check            # fails for each one that was not accepted
+npx --no -- hadi-check --save     # once: accepts what is there now, in .hadi-check.json
+npx --no -- hadi-check            # fails for each one that was not accepted
 ```
 
 `--no` keeps npx from fetching a package of that name from outside when Hadi is not installed. From a copy of this repository it runs on any folder: `node bin/hadi-check.mjs ../my-app --warn`.

@@ -240,7 +240,7 @@ First the plan of the system with `plan-system`: what is left of the technical d
 - The list of functions, one by one.
 - The test sheet of the batch, `docs/tests.md`: each step with what must be seen, run on the place for trying, and what was seen written beside it. Pressed twice, refused, and the other system silent are steps in it.
 - Both themes, both languages if the application has them, empty, failed, one row, too many, two people on one record, no connection.
-- `npx --no hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no hadi-check --save` once, so only new faults are told.
+- `npx --no -- hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no -- hadi-check --save` once, so only new faults are told.
 - After a failure run again only what failed, then the whole once at the end.
 
 ### 8. The review
@@ -264,7 +264,7 @@ Read the change as someone who did not write it. In order: can it lose or overwr
 ## 3. An application that exists
 
 <!-- guide: Applying Hadi to an application that exists -->
-1. **Check first, change nothing.** Run `npx --no hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
+1. **Check first, change nothing.** Run `npx --no -- hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
 3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
 4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.

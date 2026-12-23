@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Looks through an application for what leaves Hadi's rules: colours of its own, left and right, browser windows, a second kit.
-//   npx --no hadi-check            fails when there is more of it than was accepted, and says where
-//   npx --no hadi-check --warn     the same, without failing
-//   npx --no hadi-check --all      lists the accepted ones too
-//   npx --no hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
+//   npx --no -- hadi-check            fails when there is more of it than was accepted, and says where
+//   npx --no -- hadi-check --warn     the same, without failing
+//   npx --no -- hadi-check --all      lists the accepted ones too
+//   npx --no -- hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
 // A line that has to be so carries its reason: hadi-ok: the colours of the customer's logo
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
