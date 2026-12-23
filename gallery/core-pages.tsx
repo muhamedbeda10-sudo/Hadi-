@@ -945,6 +945,11 @@ export function corePages(l: L): Leaf[] {
                 rowKey={(r) => r.id}
                 columns={orderColumns(l)}
                 onOpen={noop}
+                expand={(r) => (
+                  <H.Field label={l("Remark", "ملاحظة")}>
+                    <H.TextInput placeholder={r.item} />
+                  </H.Field>
+                )}
                 bulk={(r) => <H.Button>{l(`Move ${r.length} orders`, `نقل ${r.length} أمر`)}</H.Button>}
                 onExport={noop}
                 note={l("In order of number", "بترتيب الرقم")}

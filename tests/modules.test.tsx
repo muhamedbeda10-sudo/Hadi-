@@ -195,3 +195,14 @@ it("a refusal needs a reason, an approval does not", async () => {
   await userEvent.click(screen.getByRole("button", { name: "No" }));
   expect(f).toHaveBeenCalledWith({ id: "R1" }, false, "late");
 });
+describe("shifts", () => {
+  const shifts: Pr.Shift[] = [{ id: "1", name: "Day", planned: 10, made: 5, good: 5, stopMinutes: 0, people: 3 }];
+  const foot = () => document.querySelector("tfoot")?.textContent;
+  it("a page of shifts from a server has no totals of its own, the share of the plan included", () => {
+    const { unmount } = show(<Pr.ShiftPerformance shifts={shifts} />);
+    expect(foot()).toContain("50%");
+    unmount();
+    show(<Pr.ShiftPerformance shifts={shifts} server={{ total: 90, pageSize: 1 }} />);
+    expect(foot()).toBeUndefined();
+  });
+});

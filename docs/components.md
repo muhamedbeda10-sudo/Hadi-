@@ -235,10 +235,10 @@ Also takes: `TextareaHTMLAttributes`
 
 ### NumberInput
 
-A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. Quantities and measures. An empty box is `null`, not 0.
+A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. Quantities and measures. An empty box is `null`, not 0.
 
 - **Interaction:** Reads Arabic digits and separators. The mouse wheel changes nothing.
-- **States:** Text that is no number is kept until the box is left, then the last good value returns.
+- **States:** What cannot be read (`12,50`, `12kg`) stays in the box, and its reason is told when the box is left or Enter is pressed. The application has `null` meanwhile, never the value from before. A comma counts only between thousands: `1,250`.
 - **Small screens:** Number keyboard.
 - **Accessibility:** The unit is outside the spoken value.
 
@@ -307,9 +307,9 @@ A search box with its own clear button. Escape clears it. Search in what is on s
 
 ### Form
 
-A form in columns that fold on a phone. Enter submits. Fields and their buttons.
+A form in columns that fold on a phone. Enter submits, but not while a `NumberInput` in it cannot be read. Fields and their buttons.
 
-- **Interaction:** Enter sends it.
+- **Interaction:** Enter sends it, but not while a `NumberInput` in it cannot be read: the focus goes there.
 - **States:** The application checks and passes `error` to each `Field`.
 - **Small screens:** One column.
 - **Accessibility:** Native `form`.
@@ -854,7 +854,7 @@ What happened that this person should know. The bell counts only what is unread.
 The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. Any list with columns.
 
 - **Interaction:** Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell.
-- **States:** `loading`, `busy`, `empty`, `error`. Over 80 rows only those in view are drawn when it has a height (`fill`).
+- **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself.
 - **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row.
 - **Accessibility:** A real table; the sort and the counts are said. A file it writes cannot carry a formula.
 
@@ -868,8 +868,8 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `name` | `string` |  | Remembers the person's layout and views in this browser under this name. |
 | `state` | `TableState` |  | Controlled state. With `server`, sort, filter and page are the application's work. |
 | `onState` | `(state: TableState) => void` |  |  |
-| `server` | `{ total: number; pageSize: number; choices?: Record<string, string[]>; }` |  | Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters. |
-| `pageSize` | `number` |  | Rows a page when the table pages by itself. Default: all, drawn as they scroll. |
+| `server` | `{ total: number; pageSize: number; choices?: Record<string, string[]>; totals?: Record<string, ReactNode>; }` |  | Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters; `totals` holds the foot by the column's id, worked out over all the rows that pass the filters. A column without one shows no total. |
+| `pageSize` | `number` |  | Rows a page when the table pages by itself. Default: all of them, on one page. |
 | `loading` | `boolean` |  |  |
 | `busy` | `boolean` |  | Newer rows are on their way: the old ones stay. |
 | `error` | `{ title: string; body?: ReactNode; onRetry?: () => void; }` |  |  |
@@ -882,7 +882,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `toolbar` | `ReactNode` |  | At the start of the bar over the table: search and filters. |
 | `note` | `ReactNode` |  | One quiet line at the foot: what the order is, what overlaps. |
 | `phone` | `"scroll" \| "cards"` |  | On a phone: `scroll` keeps the table, `cards` turns each row into a card. |
-| `fill` | `boolean` |  | Fills the height of its parent and scrolls inside. |
+| `fill` | `boolean` |  | Fills the height of its parent, which must have one, and scrolls inside. Over 80 rows it then draws only those in view. Without it every row is drawn: give a long list `fill` or `pageSize`. |
 | `onExport` | `(rows: T[], columns: Column<T>[]) => void` |  |  |
 | `zoom` | `boolean` |  | Smaller and larger, at the foot of the table: the buttons, Ctrl and the wheel, or two fingers. Kept under `name`. On by default; set to false for a table of a few rows inside something else. |
 

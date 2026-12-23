@@ -8,7 +8,13 @@ const at = (p) => new URL(`../${p}`, import.meta.url);
 const read = (p) => readFileSync(at(p), "utf8");
 const check = process.argv.includes("--check");
 const guide = read("docs/guide.md");
-const skills = readdirSync(at("skills")).map((d) => `skills/${d}/SKILL.md`);
+const folders = readdirSync(at("skills"));
+// SKILL.md and the files it sends to.
+const skills = folders.flatMap((d) =>
+  readdirSync(at(`skills/${d}`))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => `skills/${d}/${f}`),
+);
 
 /** The numbered list of one part of the guide. */
 function list(heading) {
@@ -55,5 +61,5 @@ if (faults.length) {
   process.exit(1);
 }
 console.log(
-  check ? `${skills.length} skills are in step with the guide` : `${skills.length} skills written from the guide`,
+  check ? `${folders.length} skills are in step with the guide` : `${folders.length} skills written from the guide`,
 );

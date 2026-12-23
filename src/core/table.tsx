@@ -1,4 +1,4 @@
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import {
   ArrowDown,
   ArrowUp,
@@ -53,7 +53,7 @@ export interface Column<T> {
   filterable?: boolean;
   /** Columns under one heading, such as a month. */
   group?: string;
-  /** `sum` adds the column up at the foot. Only where the units are the same. */
+  /** `sum` adds the column up at the foot. Only where the units are the same. With `server` nothing is added up here, since the table holds one page: the figure comes from `server.totals`, and a function gets the rows of that page only. */
   total?: "sum" | ((rows: T[]) => ReactNode);
 }
 export interface Sort {
@@ -70,6 +70,12 @@ export interface TableState {
   page: number;
 }
 export const emptyState: TableState = { sort: [], filters: {}, hidden: {}, order: [], widths: {}, page: 1 };
+/** A row of the page, or what is open under it. */
+interface Line {
+  row: number;
+  key: string;
+  more?: boolean;
+}
 interface View {
   name: string;
   state: TableState;
@@ -88,9 +94,14 @@ export interface DataTableProps<T> {
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;
   onState?: (state: TableState) => void;
-  /** Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters. */
-  server?: { total: number; pageSize: number; choices?: Record<string, string[]> };
-  /** Rows a page when the table pages by itself. Default: all, drawn as they scroll. */
+  /** Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters; `totals` holds the foot by the column's id, worked out over all the rows that pass the filters. A column without one shows no total. */
+  server?: {
+    total: number;
+    pageSize: number;
+    choices?: Record<string, string[]>;
+    totals?: Record<string, ReactNode>;
+  };
+  /** Rows a page when the table pages by itself. Default: all of them, on one page. */
   pageSize?: number;
   loading?: boolean;
   /** Newer rows are on their way: the old ones stay. */
@@ -112,7 +123,7 @@ export interface DataTableProps<T> {
   note?: ReactNode;
   /** On a phone: `scroll` keeps the table, `cards` turns each row into a card. */
   phone?: "scroll" | "cards";
-  /** Fills the height of its parent and scrolls inside. */
+  /** Fills the height of its parent, which must have one, and scrolls inside. Over 80 rows it then draws only those in view. Without it every row is drawn: give a long list `fill` or `pageSize`. */
   fill?: boolean;
   onExport?: (rows: T[], columns: Column<T>[]) => void;
   /** Smaller and larger, at the foot of the table: the buttons, Ctrl and the wheel, or two fingers. Kept under `name`. On by default; set to false for a table of a few rows inside something else. */
@@ -195,22 +206,58 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const rows = size && !p.server ? passed.slice((page - 1) * size, page * size) : passed;
 
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
-  const virtual = rows.length > VIRTUAL && opened.size === 0 && !!p.fill;
-  const v = useVirtualizer({
-    count: rows.length,
+  const virtual = rows.length > VIRTUAL && !!p.fill;
+  // What stands under a row that is open is a line of its own, with a height of its own.
+  const { rowKey } = p;
+  const lines = useMemo(() => {
+    const all: Line[] = [];
+    if (virtual)
+      rows.forEach((r, i) => {
+        const k = rowKey(r);
+        all.push({ row: i, key: k });
+        if (opened.has(k)) all.push({ row: i, key: `${k}${BLANK}`, more: true });
+      });
+    return all;
+  }, [virtual, rows, opened, rowKey]);
+  const heights = useRef(new Map<string, number>());
+  const v = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
+    count: lines.length,
     getScrollElement: () => scroller.current,
-    estimateSize: () => rowHeight * z,
+    getItemKey: useCallback((i: number) => lines[i]?.key ?? i, [lines]),
+    estimateSize: (i) => (lines[i]?.more ? (heights.current.get(lines[i].key) ?? rowHeight * 3) : rowHeight) * z,
+    measureElement: (el) => {
+      const size = el.getBoundingClientRect().height;
+      // Kept as it is at 100%, for the next size of the table.
+      if (size) heights.current.set(lines[Number(el.dataset.index)]?.key ?? "", size / z);
+      return size;
+    },
+    // An open row stays drawn wherever the table is scrolled to, so what was typed in it is not lost.
+    rangeExtractor: (range) => {
+      const at = new Set(defaultRangeExtractor(range));
+      lines.forEach((l, i) => l.more && at.add(i - 1).add(i));
+      return [...at].sort((a, b) => a - b);
+    },
     overscan: 12,
     enabled: virtual,
   });
   // Before anything is painted, so the place under the pointer can be found in the new height.
   useLayoutEffect(() => {
     v.measure();
-  }, [z, rowHeight]);
-  const drawn = virtual ? v.getVirtualItems() : [],
-    before = (drawn[0]?.start ?? 0) / z,
-    after = virtual ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
-  const visible = virtual ? drawn.map((d) => [rows[d.index]!, d.index] as const) : rows.map((r, i) => [r, i] as const);
+  }, [v, z, rowHeight]);
+  // `gap` is the height of the rows left out before this one, `line` the place of what is open under it.
+  const visible: { r: T; i: number; gap: number; line?: number }[] = [];
+  let after = 0;
+  if (virtual) {
+    let end = 0;
+    for (const d of v.getVirtualItems()) {
+      const l = lines[d.index];
+      if (!l) continue;
+      if (l.more) visible.at(-1)!.line = d.index;
+      else visible.push({ r: rows[l.row]!, i: l.row, gap: (d.start - end) / z });
+      end = d.end;
+    }
+    after = (v.getTotalSize() - end) / z;
+  } else rows.forEach((r, i) => visible.push({ r, i, gap: 0 }));
   useEffect(() => {
     scroller.current?.scrollTo?.({ top: 0 });
   }, [page]);
@@ -302,7 +349,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
     }
   const stick = (c: Column<T>) => (pin.has(c.id) && !phone ? { insetInlineStart: pin.get(c.id) } : undefined),
     grouped = shown.some((c) => c.group),
-    totals = shown.some((c) => c.total);
+    totalOf = (c: Column<T>): ReactNode => {
+      const own = p.server?.totals?.[c.id];
+      if (own !== undefined) return typeof own === "number" ? format.number(own) : own;
+      if (c.total !== "sum") return c.total?.(passed);
+      return p.server ? null : format.number(passed.reduce((s, r) => s + (Number(c.value(r)) || 0), 0));
+    },
+    feet = shown.map(totalOf),
+    totals = feet.some((f) => f !== null && f !== undefined);
   const bar = (p.toolbar || p.name || p.onExport || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
@@ -639,17 +693,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 </tr>
               </thead>
               <tbody>
-                {before > 0 && (
-                  <tr aria-hidden>
-                    <td colSpan={span} style={{ blockSize: before, padding: 0, border: 0 }} />
-                  </tr>
-                )}
-                {visible.map(([r, i]) => {
+                {visible.map(({ r, i, gap, line }) => {
                   const k = p.rowKey(r),
                     is = opened.has(k),
                     more = `${id}-${i}`;
                   return (
                     <Fragment key={k}>
+                      {gap > 0.5 && <Gap span={span} size={gap} />}
                       <tr
                         aria-selected={p.bulk ? chosen.has(k) : undefined}
                         data-open={p.openKey === k || undefined}
@@ -705,29 +755,28 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         })}
                       </tr>
                       {is && (
-                        <tr className="hd-expanded" id={more}>
+                        <tr
+                          className="hd-expanded"
+                          id={more}
+                          data-index={line}
+                          ref={virtual ? v.measureElement : undefined}
+                        >
                           <td colSpan={span}>{p.expand!(r)}</td>
                         </tr>
                       )}
                     </Fragment>
                   );
                 })}
-                {after > 0 && (
-                  <tr aria-hidden>
-                    <td colSpan={span} style={{ blockSize: after, padding: 0, border: 0 }} />
-                  </tr>
-                )}
+                {after > 0.5 && <Gap span={span} size={after} />}
               </tbody>
               {totals && (
                 <tfoot>
                   <tr>
                     {p.expand && <td />}
                     {p.bulk && <td />}
-                    {shown.map((c) => (
+                    {shown.map((c, i) => (
                       <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)}>
-                        {c.total === "sum"
-                          ? format.number(passed.reduce((s, r) => s + (Number(c.value(r)) || 0), 0))
-                          : c.total?.(passed)}
+                        {feet[i]}
                       </td>
                     ))}
                   </tr>
@@ -740,11 +789,18 @@ export function DataTable<T>(p: DataTableProps<T>) {
     </div>
   );
 }
+/** The height of the rows that are not drawn. */
+const Gap = ({ span, size }: { span: number; size: number }) => (
+  <tr aria-hidden data-gap>
+    <td colSpan={span} style={{ blockSize: size, padding: 0, border: 0 }} />
+  </tr>
+);
+/** The next row, past what is open under this one. Rows left out in between are not jumped over. */
 const sibling = (row: HTMLTableRowElement, by: 1 | -1) => {
   let r = (by > 0 ? row.nextElementSibling : row.previousElementSibling) as HTMLElement | null;
-  while (r && !r.hasAttribute("data-row"))
+  while (r && !r.hasAttribute("data-row") && !r.hasAttribute("data-gap"))
     r = (by > 0 ? r.nextElementSibling : r.previousElementSibling) as HTMLElement | null;
-  return r;
+  return r?.hasAttribute("data-gap") ? null : r;
 };
 
 function HeadMenu<T>({

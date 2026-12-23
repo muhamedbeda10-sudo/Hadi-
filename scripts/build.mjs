@@ -1,15 +1,16 @@
 // Builds dist/: one JavaScript file per entry, types, styles in two forms, fonts and tokens.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
 import { DENSITY, LOOK, SHARED } from "../src/foundation/tokens.mjs";
 
-const root = new URL("..", import.meta.url).pathname,
+const root = fileURLToPath(new URL("..", import.meta.url)),
   at = (p) => root + p;
 rmSync(at("dist"), { recursive: true, force: true });
 mkdirSync(at("dist"));
-execFileSync("node", [at("scripts/tokens.mjs")]);
+execFileSync(process.execPath, [at("scripts/tokens.mjs")]);
 const pkg = JSON.parse(readFileSync(at("package.json"), "utf8")),
   outside = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.peerDependencies)];
 const modules = readdirSync(at("src/modules"))
@@ -40,7 +41,11 @@ await build({
     },
   },
 });
-execFileSync("npx", ["tsc", "-p", at("tsconfig.build.json")], { stdio: "inherit", cwd: root });
+// Not through npx: on Windows that is a script the system does not start this way.
+execFileSync(process.execPath, [at("node_modules/typescript/bin/tsc"), "-p", at("tsconfig.build.json")], {
+  stdio: "inherit",
+  cwd: root,
+});
 copyFileSync(at("src/foundation/tokens.d.mts"), at("dist/types/foundation/tokens.d.mts"));
 
 const css = [

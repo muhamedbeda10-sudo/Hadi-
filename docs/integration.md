@@ -60,8 +60,10 @@ Both looks can stand in one application while this goes on.
 `DataTable` with `server` hands sorting, filters and the page to you:
 
 ```tsx
-<DataTable server={{ total, pageSize: 50 }} state={state} onState={setState} busy={isFetching} rows={rows} … />
+<DataTable server={{ total, pageSize: 50, totals: { qty: 48210 } }} state={state} onState={setState} busy={isFetching} rows={rows} … />
 ```
+
+The table holds one page, so it adds nothing up: `total: "sum"` shows no figure here. Work the totals out on the server, over all the rows that pass the filters, and pass them in `totals` by the column's id. A column that is left out shows none.
 
 Permissions belong to the server. `allowed(items, rights)` only keeps a menu short.
 

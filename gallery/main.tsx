@@ -47,7 +47,9 @@ function App() {
     shows = demos(l),
     demo = kind === "demo" ? shows.find((d) => d.id === id) : undefined;
   const now = demo ? undefined : (leaves.find((x) => x.id === kind) ?? (kind === "templates" ? undefined : leaves[0]));
-  const brand = useMemo(() => (color ? { color, colorButtons: true } : demo?.brand), [color, demo?.id]);
+  const own = color || demo?.brand?.color,
+    buttons = color ? true : demo?.brand?.colorButtons;
+  const brand = useMemo(() => (own ? { color: own, colorButtons: buttons } : undefined), [own, buttons]);
   const look = (
     <div className="g-look">
       <H.Segmented

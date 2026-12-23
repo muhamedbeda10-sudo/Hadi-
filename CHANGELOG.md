@@ -2,6 +2,31 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.10.1 (2026-12-23)
+
+What a review found. No new component.
+
+Repaired in the library:
+
+- **A figure is never read by guessing.** `parseNumber` took any comma away: "1,5" became 15 and "12,50" became 1250. A comma, the Arabic one too, or a space now counts only between thousands ("1,250", "1,234,567.25"). Anything else is refused.
+- **`NumberInput` says why it refuses.** What cannot be read stays in the box with its reason, when the box is left or Enter is pressed; before, the last value came back without a word. The application gets `null` meanwhile, never the value from before, and a `Form` is not sent until it is put right. `EditCell` tells the same reason.
+- **A total is never the total of one page.** `DataTable` with `server` added up the page on screen as if it were all. It adds nothing up now: pass the figures in `server.totals`, by the column's id. `ShiftPerformance` leaves its share of the plan out in the same way.
+- **Opening one row no longer draws all of them.** With `fill`, over 80 rows, only those in view are drawn while rows are open too. An open row stays drawn wherever the list is scrolled to, so what was typed in it is not lost.
+- **A shortcut with Shift waits for Shift.** `useShortcut("ctrl+shift+k")` ran on Ctrl+K too.
+- The README and the notes of `DataTable` say when only the rows in view are drawn: with `fill`, in a place that has a height.
+- The package is built from a folder with a space in its name. The scripts no longer stand on what fails on Windows, but they were not run there.
+
+Decided by the owner, and changed in the skills:
+
+- **The repository of an application is never made public** to get its main version protected. The paid plan, or a check before each merge. This takes back what 0.10.0 said.
+- **The key of the host** reaches one project, the place for trying has its own, and deleting is a step by itself with a yes of its own. This takes back the key with full access of 0.10.0.
+- **An owner whose rule is to go on without waiting** is shown each decision and the work goes on, except for deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule.
+- `hadi` is shorter: the way of repair and the shape of the record are in `repair.md` and `record.md` beside it, read when they are needed.
+
+In the repository: `npm run lint` holds the rules of React hooks, and the checks run it.
+
+**How to move over:** two things to look at. A table with `server` and `total: "sum"` shows no total until it gets `server.totals`. And a `NumberInput` calls `onChange(null)` while its text cannot be read, where it called nothing before.
+
 ## 0.10.0 (2026-12-23)
 
 Four decisions of the owner about the way of working, and what the library needed for the first.

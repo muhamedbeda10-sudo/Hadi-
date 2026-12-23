@@ -39,6 +39,8 @@ Hadi is a methodology for building a system and for repairing one. The process i
 
 Before anything is built every detail is asked about, small ones too: who may, how much, what is refused and with which words, what happens afterwards. The questions come in rounds, each with a recommended answer, and what was answered is written and never asked again. Building starts when none is open, and then goes on without stopping.
 
+Where the owner's general instructions say to go on without waiting, a gate becomes a decision that is shown, with its reason, and the work goes on. Five things still wait for a clear yes: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule.
+
 The system serves a business: whoever opens it should understand it and be able to decide. Stations 3 and 4 decide whether it does. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
 
 ## Applying Hadi to an application that exists

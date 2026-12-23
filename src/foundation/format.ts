@@ -61,3 +61,6 @@ export function createFormat(locale: string, digits: "latn" | "arab") {
   };
 }
 export type Format = ReturnType<typeof createFormat>;
+/** Why a number that was typed cannot be read. */
+export const numberFault = (text: string, t: { notNumber: string; notThousands: string }) =>
+  /[\d٠-٩۰-۹].*[,٬،]|[,٬،].*[\d٠-٩۰-۹]/.test(text) ? t.notThousands : t.notNumber;

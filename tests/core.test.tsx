@@ -1,8 +1,8 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactElement, useState } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 
 const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) =>
@@ -302,6 +302,61 @@ describe("table", () => {
     table({ rows: many, fill: true });
     expect(screen.getAllByRole("row").length).toBeLessThan(120);
   });
+  /** jsdom lays nothing out: the box that scrolls gets a height here, and a row that is open one of its own. */
+  const tall = (box = 600, open = 200) => {
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) {
+      return this.classList.contains("hd-scroll") ? box : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return { height: this.classList.contains("hd-expanded") ? open : 0, width: 0, top: 0, left: 0 } as DOMRect;
+    });
+  };
+  afterEach(() => void vi.restoreAllMocks());
+  it("draws only the rows in view while one of them is open, and keeps the open one", async () => {
+    const many = Array.from({ length: 5000 }, (_, i) => ({ id: String(i), name: `n${i}`, n: i, line: "A" }));
+    tall();
+    table({ rows: many, fill: true, expand: (r) => <p>More about {r.name}</p> });
+    const drawn = () => document.querySelectorAll("tbody tr[data-row]").length,
+      height = () =>
+        [...document.querySelectorAll<HTMLElement>("tbody tr")].reduce(
+          (n, r) =>
+            n +
+            (r.hasAttribute("data-row")
+              ? 44
+              : r.className === "hd-expanded"
+                ? 200
+                : Number.parseFloat((r.firstElementChild as HTMLElement).style.blockSize)),
+          0,
+        );
+    expect(drawn()).toBeGreaterThan(10);
+    expect(drawn()).toBeLessThan(60);
+    expect(height()).toBe(5000 * 44);
+    await userEvent.click(screen.getByRole("button", { name: "Details: n3" }));
+    expect(screen.getByText("More about n3")).toBeInTheDocument();
+    expect(drawn()).toBeLessThan(60);
+    expect(height()).toBe(5000 * 44 + 200);
+    // Far down the list the open row is still there, so what was typed in it is not lost, and the height is the same.
+    const box = document.querySelector<HTMLElement>(".hd-scroll")!;
+    box.scrollTop = 100_000;
+    fireEvent.scroll(box);
+    expect(screen.getByRole("button", { name: "Details: n2270" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Details: n100" })).toBeNull();
+    expect(screen.getByText("More about n3")).toBeInTheDocument();
+    expect(drawn()).toBeLessThan(60);
+    expect(height()).toBe(5000 * 44 + 200);
+  });
+  it("never adds up one page as if it were all: with a server the totals come from the application", () => {
+    const foot = () => document.querySelector("tfoot")?.textContent;
+    const server = { total: 500, pageSize: 3 };
+    const { unmount } = table({ server });
+    expect(foot()).toBeUndefined();
+    unmount();
+    const second = table({ server: { ...server, totals: { n: 98765 } } });
+    expect(foot()).toBe("98,765");
+    second.unmount();
+    table();
+    expect(foot()).toBe("12");
+  });
   it("writes a file a spreadsheet can open, and no formula from a cell", () => {
     const csv = H.toCsv([{ id: "1", name: '=HYPERLINK("x")', n: -4, line: 'a "b", c' }], columns);
     expect(csv).toContain("-4");
@@ -511,5 +566,104 @@ describe("figures", () => {
       "hd-pagebar-narrow",
       "hd-pagebar-actions",
     ]);
+  });
+});
+describe("a number that cannot be read", () => {
+  const Box = ({ start = null, onSubmit }: { start?: number | null; onSubmit?: (n: number | null) => void }) => {
+    const [n, set] = useState<number | null>(start);
+    return (
+      <H.Form onSubmit={() => onSubmit?.(n)} actions={<button type="submit">Save</button>}>
+        <H.Field label="Weight" hint="In kg">
+          <H.NumberInput value={n} onChange={set} />
+        </H.Field>
+        <output>{String(n)}</output>
+      </H.Form>
+    );
+  };
+  const box = () => screen.getByLabelText("Weight");
+  it("stays in the box with its reason, and the old value does not come back in silence", async () => {
+    show(<Box start={15} />);
+    await userEvent.clear(box());
+    await userEvent.type(box(), "12,50");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await userEvent.tab();
+    expect(box()).toHaveValue("12,50");
+    expect(screen.getByRole("alert")).toHaveTextContent(/thousands/);
+    expect(box()).toHaveAttribute("aria-invalid", "true");
+    expect(box()).toHaveAccessibleDescription(/thousands.*In kg|In kg.*thousands/);
+    expect(document.querySelector("output")).toHaveTextContent("null");
+    await userEvent.clear(box());
+    await userEvent.type(box(), "12.5");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(box()).not.toHaveAttribute("aria-invalid");
+    expect(document.querySelector("output")).toHaveTextContent("12.5");
+  });
+  it("holds the form, by Enter and by the button", async () => {
+    const f = vi.fn();
+    show(<Box onSubmit={f} />);
+    await userEvent.type(box(), "12,50{Enter}");
+    expect(f).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Save"));
+    expect(f).not.toHaveBeenCalled();
+    expect(box()).toHaveFocus();
+    await userEvent.clear(box());
+    await userEvent.type(box(), "1,250{Enter}");
+    expect(f).toHaveBeenCalledWith(1250);
+  });
+  it("lets thousands be typed where the application passes over an empty value", async () => {
+    const T = () => {
+      const [n, set] = useState(1);
+      return <H.NumberInput aria-label="Pieces" value={n} onChange={(v) => v !== null && set(v)} />;
+    };
+    show(<T />);
+    await userEvent.type(screen.getByLabelText("Pieces"), ",250");
+    await userEvent.tab();
+    expect(screen.getByLabelText("Pieces")).toHaveValue("1250");
+  });
+  it("takes a new value from the application in its place", async () => {
+    const T = () => {
+      const [n, set] = useState<number | null>(3);
+      return (
+        <>
+          <H.NumberInput aria-label="Pieces" value={n} onChange={set} />
+          <button type="button" onClick={() => set(7)}>
+            seven
+          </button>
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.type(screen.getByLabelText("Pieces"), "kg");
+    await userEvent.tab();
+    expect(screen.getByRole("alert")).toHaveTextContent("Write a number");
+    await userEvent.click(screen.getByText("seven"));
+    expect(screen.getByLabelText("Pieces")).toHaveValue("7");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  it("says the same reason in a cell of a table", async () => {
+    const f = vi.fn();
+    show(<H.EditCell label="Quantity" kind="number" value={3} onSave={f} />);
+    await userEvent.click(screen.getByRole("button"));
+    await userEvent.clear(screen.getByLabelText("Quantity"));
+    await userEvent.type(screen.getByLabelText("Quantity"), "1,5{Enter}");
+    expect(f).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(/thousands/);
+  });
+});
+describe("shortcut", () => {
+  it("one with Shift waits for Shift, and one without does not take it", async () => {
+    const plain = vi.fn(),
+      shifted = vi.fn();
+    const T = () => {
+      H.useShortcut("ctrl+k", plain);
+      H.useShortcut("ctrl+shift+k", shifted);
+      return null;
+    };
+    show(<T />);
+    await userEvent.keyboard("{Control>}k{/Control}");
+    expect([plain.mock.calls.length, shifted.mock.calls.length]).toEqual([1, 0]);
+    await userEvent.keyboard("{Control>}{Shift>}k{/Shift}{/Control}");
+    expect([plain.mock.calls.length, shifted.mock.calls.length]).toEqual([1, 1]);
   });
 });

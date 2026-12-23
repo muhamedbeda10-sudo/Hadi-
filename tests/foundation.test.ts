@@ -72,6 +72,32 @@ describe("numbers and dates", () => {
     expect(parseNumber("12kg")).toBeUndefined();
     expect(parseNumber("1.2.3")).toBeUndefined();
   });
+  it("takes a comma only where it parts thousands, and never guesses", () => {
+    for (const [text, n] of [
+      ["1,250", 1250],
+      ["12,500", 12500],
+      ["1,234,567.25", 1234567.25],
+      ["-1,250", -1250],
+      ["١٬٢٥٠", 1250],
+      ["1 250", 1250],
+      ["1250", 1250],
+    ] as const)
+      expect(parseNumber(text), text).toBe(n);
+    for (const text of [
+      "1,5",
+      "12,50",
+      "1,",
+      ",5",
+      "1,2500",
+      "1234,567",
+      "0,500",
+      "1,250,5",
+      "1.5,000",
+      "١٢٬٥٠",
+      "12 50",
+    ])
+      expect(parseNumber(text), text).toBeUndefined();
+  });
   it("counts things in the form the language asks for", () => {
     const en = createFormat("en", "latn"),
       ar = createFormat("ar-EG", "latn"),

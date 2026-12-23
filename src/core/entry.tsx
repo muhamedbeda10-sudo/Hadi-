@@ -1,5 +1,6 @@
 import { Check, Delete, Eraser, Pencil, Plus, ScanLine, TriangleAlert, X } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { numberFault } from "../foundation/format";
 import { cx } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
@@ -81,12 +82,16 @@ export function ScanInput({
     id = useId();
   const [text, setText] = useState(""),
     [waiting, setWaiting] = useState<string[]>([]),
-    box = useRef<HTMLInputElement>(null);
+    box = useRef<HTMLInputElement>(null),
+    scan = useRef(onScan);
+  useEffect(() => {
+    scan.current = onScan;
+  });
   // A reader does not wait: what it reads while the last one is being kept stands in line, and none is lost.
   useEffect(() => {
     if (busy || !waiting.length) return;
     setWaiting(waiting.slice(1));
-    onScan(waiting[0]!);
+    scan.current(waiting[0]!);
   }, [busy, waiting]);
   return (
     <div className="hd-scan" data-tone={last?.tone}>
@@ -335,7 +340,7 @@ export function EditCell({ label, value, children, kind = "text", options, check
   const save = async (typed: string, stay: boolean) => {
     if (done.current || state === "busy") return;
     const next = kind === "number" ? parseNumber(typed) : typed.trim() === "" ? null : typed.trim();
-    const bad = next === undefined ? t.notNumber : (check?.(next) ?? null);
+    const bad = next === undefined ? numberFault(typed, t) : (check?.(next) ?? null);
     if (bad) return setWrong(bad);
     if (next === value || (next === null && value === "")) {
       done.current = true;

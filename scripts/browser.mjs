@@ -3,10 +3,11 @@ import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
-const root = new URL("../gallery-dist", import.meta.url).pathname;
-export const out = new URL("../look", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../gallery-dist", import.meta.url));
+export const out = fileURLToPath(new URL("../look", import.meta.url));
 mkdirSync(out, { recursive: true });
 export const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const type = {

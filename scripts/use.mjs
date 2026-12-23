@@ -137,6 +137,45 @@ const person = async ([lang, theme, width]) => {
       first = async () => (await box.locator("tbody th").first().textContent())?.trim();
     const drawn = await box.locator("tbody tr").count();
     say(`${who} 5,000 rows, only those in view are drawn`, drawn < 80, String(drawn));
+    // The heights are compared with some room: a row whose words wrap is a little higher than the others, and which ones are drawn changes.
+    // An open row: the rest is still drawn in part, its height counts, and what was typed in it is there after a long scroll.
+    const more = (n) => box.getByRole("button", { name: new RegExp(`^${L("Details", "التفاصيل")}: WO-${n}$`) }),
+      heights = () =>
+        box.evaluate((b) => ({
+          rows: b.querySelectorAll("tbody tr").length,
+          full: b.scrollHeight,
+          line: b.querySelector("tr.hd-expanded")?.getBoundingClientRect().height ?? 0,
+        }));
+    const shut = await heights(),
+      name = (await box.locator("tbody tr[data-row] th").nth(2).textContent()).trim().replace("WO-", "");
+    await more(name).click();
+    await box.locator(".hd-expanded input").fill("typed");
+    await clean("open row");
+    const open = await heights();
+    say(
+      `${who} an open row leaves the rest drawn in part and its height counts`,
+      open.rows < 80 && open.line > 20 && Math.abs(open.full - shut.full - open.line) < 20,
+      JSON.stringify([shut, open]),
+    );
+    await box.evaluate((b) => (b.scrollTop = b.scrollHeight));
+    await page.waitForTimeout(150);
+    const far = await heights(),
+      gap = await box.evaluate(
+        (b) =>
+          b.querySelector("tbody").getBoundingClientRect().bottom -
+          [...b.querySelectorAll("tr[data-row]")].at(-1).getBoundingClientRect().bottom,
+      );
+    say(
+      `${who} at the end of the list the last row stands at the end and the open one kept what was typed`,
+      far.rows < 80 &&
+        Math.abs(gap) < 3 &&
+        Math.abs(far.full - open.full) < 20 &&
+        (await box.locator(".hd-expanded input").inputValue()) === "typed",
+      JSON.stringify([open, far, gap]),
+    );
+    await box.evaluate((b) => (b.scrollTop = 0));
+    await page.waitForTimeout(150);
+    await more(name).click();
     await box
       .getByRole("button", { name: L("Order", "الأمر"), exact: true })
       .first()

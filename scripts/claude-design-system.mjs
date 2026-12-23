@@ -1,9 +1,10 @@
 // Writes claude-ds/project: the same system as a Claude design system. Cards are taken from the built gallery, so they are the real components.
 // npm run build && npm run docs && npm run gallery:build && node scripts/claude-design-system.mjs
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { DENSITY, LOOK, SHARED } from "../src/foundation/tokens.mjs";
 import { base, browser, done } from "./browser.mjs";
-const home = new URL("..", import.meta.url).pathname,
+const home = fileURLToPath(new URL("..", import.meta.url)),
   out = `${home}claude-ds/project/`;
 rmSync(`${home}claude-ds`, { recursive: true, force: true });
 mkdirSync(`${out}fonts`, { recursive: true });

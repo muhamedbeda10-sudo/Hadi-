@@ -297,7 +297,9 @@ export function ShiftPerformance({
             const v = s.planned ? s.made / s.planned : null;
             return v !== null && v < target ? <span data-tone="warning">{format.percent(v)}</span> : format.percent(v);
           },
+          // The rows of one page do not give the share of all of them.
           total: (r) => {
+            if (rest.server) return null;
             const p = r.reduce((n, s) => n + s.planned, 0);
             return format.percent(p ? r.reduce((n, s) => n + s.made, 0) / p : null);
           },

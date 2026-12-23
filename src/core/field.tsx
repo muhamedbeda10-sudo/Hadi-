@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { numberFault } from "../foundation/format";
 import { cx } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
@@ -85,26 +86,32 @@ export interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElem
   onChange: (value: number | null) => void;
   /** Shown at the end of the box: kg, pieces. */ unit?: string;
 }
-/** A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. */
+/** A number. Reads Arabic digits, never changes on the mouse wheel, and an empty box is null, not 0. What cannot be read, such as `12,50`, stays in the box with its reason, and the application gets null and never the value from before. */
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(function NumberInput(
   { value, onChange, unit, className, ...own },
   ref,
 ) {
-  const p = useControl(own);
+  const { t } = useHadi();
+  const { onBlur, onKeyDown, ...p } = useControl(own);
   const [text, setText] = useState(value === null ? "" : String(value)),
-    [seen, setSeen] = useState(value);
+    [seen, setSeen] = useState(value),
+    [told, tell] = useState(false),
+    note = useId();
+  const unread = parseNumber(text) === undefined;
   if (seen !== value) {
     setSeen(value);
-    if (parseNumber(text) !== value) setText(value === null ? "" : String(value));
+    // null is what this box itself gave for what it could not read: the text stays.
+    if (!(unread && value === null) && parseNumber(text) !== value) setText(value === null ? "" : String(value));
   }
   const change = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
+    tell(false);
     const n = parseNumber(e.target.value);
-    if (n !== undefined) {
-      setSeen(n);
-      onChange(n);
-    }
+    if (n !== undefined) setSeen(n);
+    onChange(n ?? null);
   };
+  // Not while typing: "1," is on its way to "1,250".
+  const wrong = unread && told;
   const box = (
     <input
       ref={ref}
@@ -113,28 +120,52 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
       className={cx("hd-input hd-input-num", className)}
       value={text}
       onChange={change}
-      onBlur={() => setText(value === null ? "" : String(value))}
       {...p}
+      onBlur={(e) => {
+        if (unread) tell(true);
+        else setText(value === null ? "" : String(value));
+        onBlur?.(e);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && unread) tell(true);
+        onKeyDown?.(e);
+      }}
+      data-unread={unread || undefined}
+      aria-invalid={wrong || p["aria-invalid"]}
+      aria-describedby={cx(p["aria-describedby"], wrong && note) || undefined}
     />
   );
-  return unit ? (
-    <span className="hd-unit">
-      {box}
-      <span aria-hidden>{unit}</span>
-    </span>
-  ) : (
-    box
+  return (
+    <>
+      {unit ? (
+        <span className="hd-unit">
+          {box}
+          <span aria-hidden>{unit}</span>
+        </span>
+      ) : (
+        box
+      )}
+      {wrong && (
+        <span id={note} className="hd-error" role="alert">
+          {numberFault(text, t)}
+        </span>
+      )}
+    </>
   );
 });
-/** "1,250.5", "١٢٥٠٫٥" → 1250.5; "" → null; anything else → undefined. */
-export function parseNumber(text: string): number | null | undefined {
-  const s = text
+/** Arabic and Persian digits as Latin ones, and their signs. */
+const digits = (text: string) =>
+  text
     .trim()
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
     .replace(/٫/g, ".")
-    .replace(/[,٬\s]/g, "")
     .replace(/^−/, "-");
+/** "1,250.5", "١٢٥٠٫٥" → 1250.5; "" → null; anything else → undefined. A comma or a space only parts thousands: "12,50" is undefined, never 1250. */
+export function parseNumber(text: string): number | null | undefined {
+  const s = digits(text)
+    .replace(/^-\s+/, "-")
+    .replace(/^(-?[1-9]\d{0,2})([,٬\s])\d{3}(?:\2\d{3})*(?=\.|$)/, (n) => n.replace(/[,٬\s]/g, ""));
   if (s === "") return null;
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : undefined;
 }
@@ -245,7 +276,7 @@ export function SearchInput({ value, onChange, label, placeholder, className }: 
   );
 }
 
-/** A form in columns that fold on a phone. Enter submits. */
+/** A form in columns that fold on a phone. Enter submits, but not while a `NumberInput` in it cannot be read. */
 export function Form({
   children,
   onSubmit,
@@ -261,6 +292,9 @@ export function Form({
       className="hd-form"
       onSubmit={(e) => {
         e.preventDefault();
+        // A number that cannot be read is empty for the application: it is not sent as if it had been left out.
+        const unread = e.currentTarget.querySelector<HTMLElement>("input[data-unread]");
+        if (unread) return unread.focus();
         onSubmit?.();
       }}
     >

@@ -104,7 +104,7 @@ export const behaviour = {
   NumberInput: [
     "Quantities and measures. An empty box is `null`, not 0.",
     "Reads Arabic digits and separators. The mouse wheel changes nothing.",
-    "Text that is no number is kept until the box is left, then the last good value returns.",
+    "What cannot be read (`12,50`, `12kg`) stays in the box, and its reason is told when the box is left or Enter is pressed. The application has `null` meanwhile, never the value from before. A comma counts only between thousands: `1,250`.",
     "Number keyboard.",
     "The unit is outside the spoken value.",
   ],
@@ -161,7 +161,7 @@ export const behaviour = {
   TimeInput: ["A time of day.", "As in the browser.", "As `TextInput`.", "The phone's own wheel.", "Native."],
   Form: [
     "Fields and their buttons.",
-    "Enter sends it.",
+    "Enter sends it, but not while a `NumberInput` in it cannot be read: the focus goes there.",
     "The application checks and passes `error` to each `Field`.",
     "One column.",
     "Native `form`.",
@@ -317,7 +317,7 @@ export const behaviour = {
   DataTable: [
     "Any list with columns.",
     "Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell.",
-    "`loading`, `busy`, `empty`, `error`. Over 80 rows only those in view are drawn when it has a height (`fill`).",
+    "`loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself.",
     '`phone="scroll"` keeps the first column in place, `cards` makes a card of each row.',
     "A real table; the sort and the counts are said. A file it writes cannot carry a formula.",
   ],

@@ -1,0 +1,58 @@
+# The record
+
+Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`.
+
+The product page, `docs/product.md`:
+
+```md
+# Product: <application>
+The problem: . Who has it: . Solved looks like (a figure): .
+
+## Features
+| No. | A person can | For whom | Rules | Done when | State: assumed, agreed, replaced |
+| P004 | Issue a part to the line | Storekeeper | R003, R007 | A fourth open issue is refused with its reason | agreed, date |
+
+## Not now, and not at all
+| What | Later or never | Why |
+
+## Open questions
+| Question | Recommended | Waits for |
+```
+
+A feature that needs more than a line gets its own page, `docs/product/P004-issue.md`, and the table points to it.
+
+`docs/hadi.md` in the application. Roles, not people's names.
+
+```md
+# Hadi in <application>
+Hadi <version>. Way: new or existing. Station now: . Waiting for: .
+Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md.
+
+## The working day
+| Who | When, where | Looks first for | Then does |
+
+## Parts chosen (date)
+
+## Decisions
+| Date | Decided | Refused | Why |
+
+## Functions
+| Function | Was | Is |
+
+## Presses
+| Task | Before | After |
+
+## Rules of Hadi
+| Rule | Applied, partly, not | Why |
+
+## Repairs
+| No. | Seen, where | What it does to the work | How known | Repair | State |
+| F001 | | | seen, measured, read | | |
+
+## Sound, left alone
+
+## Batches
+| Batch | Holds | Go back to |
+
+## For Hadi itself
+```

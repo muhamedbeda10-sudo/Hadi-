@@ -23,7 +23,7 @@ React 18.2 or newer. Works in Next.js, Vite, with or without Tailwind, and in Wi
 It is not on npm yet. Take the packed file from [`packed/`](packed) (older versions are under Releases), or install from this repository, which builds itself:
 
 ```sh
-npm install ./hadi-ui-0.10.0.tgz                      # from the folder packed/
+npm install ./hadi-ui-0.10.1.tgz                      # from the folder packed/
 npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 
@@ -39,17 +39,19 @@ import { AppShell, HadiProvider, ToastProvider } from "hadi-ui";
 </HadiProvider>
 ```
 
-A list that sorts, filters, remembers its columns and draws 5,000 rows:
+A list that sorts, filters and remembers its columns. With `fill`, in a place that has a height, it draws only the rows in view, so 5,000 of them stay quick. Without `fill` it draws every row: give a long list a `pageSize` then.
 
 ```tsx
 import { DataTable } from "hadi-ui";
 
-<DataTable label="Orders" noun="orders" name="orders" rows={orders} rowKey={(o) => o.id} onOpen={open}
-  columns={[
-    { id: "id", header: "Order", value: (o) => o.id, pinned: true },
-    { id: "due", header: "Due", value: (o) => o.due, kind: "date" },
-    { id: "qty", header: "Quantity", value: (o) => o.qty, kind: "number", total: "sum" },
-  ]} />
+<div style={{ display: "flex", flexDirection: "column", height: "70vh" }}>
+  <DataTable fill label="Orders" noun="orders" name="orders" rows={orders} rowKey={(o) => o.id} onOpen={open}
+    columns={[
+      { id: "id", header: "Order", value: (o) => o.id, pinned: true },
+      { id: "due", header: "Due", value: (o) => o.due, kind: "date" },
+      { id: "qty", header: "Quantity", value: (o) => o.qty, kind: "number", total: "sum" },
+    ]} />
+</div>
 ```
 
 ## Read on
@@ -68,6 +70,7 @@ import { DataTable } from "hadi-ui";
 npm install
 npm run gallery        # every component, module and demo, with switches for look and language
 npm test               # behaviour, keyboard, contrast
+npm run lint           # the rules of React hooks
 npm run gallery:build && npm run test:look && npm run test:use   # in a real browser
 npm run build && npm run docs
 ```

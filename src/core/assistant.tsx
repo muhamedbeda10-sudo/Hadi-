@@ -393,9 +393,11 @@ export function Assistant({
   const ask = useRef<HTMLTextAreaElement>(null),
     list = useRef<HTMLDivElement>(null),
     picker = useRef<HTMLInputElement>(null),
-    close = useRef(onClose);
+    close = useRef(onClose),
+    reading = useRef(away);
   useEffect(() => {
     close.current = onClose;
+    reading.current = away;
   });
   // The focus goes to the box, and back to where it was.
   useEffect(() => {
@@ -412,7 +414,7 @@ export function Assistant({
   const last = turns.at(-1);
   useEffect(() => {
     const el = list.current;
-    if (el && !away) el.scrollTop = el.scrollHeight;
+    if (el && !reading.current) el.scrollTop = el.scrollHeight;
   }, [turns.length, last?.text, last?.steps?.length, last?.state, past]);
   useEffect(() => {
     const el = ask.current;

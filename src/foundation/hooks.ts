@@ -45,7 +45,7 @@ export function useStored<T>(key: string | undefined, initial: T): [T, (next: T)
   return [value, save];
 }
 
-/** Runs on a key combination such as `ctrl+k`. `ctrl` is Command on a Mac. Works on an Arabic keyboard too. */
+/** Runs on a key combination such as `ctrl+k` or `ctrl+shift+k`. `ctrl` is Command on a Mac. Works on an Arabic keyboard too. */
 export function useShortcut(keys: string, run: () => void, on = true) {
   const latest = useRef(run);
   useEffect(() => {
@@ -64,7 +64,12 @@ export function useShortcut(keys: string, run: () => void, on = true) {
         (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
       if (typing && !ctrl && !alt) return;
       const hit = e.key.toLowerCase() === key || (key.length === 1 && e.code === `Key${key.toUpperCase()}`);
-      if (hit && (e.ctrlKey || e.metaKey) === ctrl && e.altKey === alt && (shift || !e.shiftKey || key.length > 1)) {
+      if (
+        hit &&
+        (e.ctrlKey || e.metaKey) === ctrl &&
+        e.altKey === alt &&
+        (shift ? e.shiftKey : !e.shiftKey || key.length > 1)
+      ) {
         e.preventDefault();
         latest.current();
       }

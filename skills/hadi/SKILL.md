@@ -17,6 +17,15 @@ A system goes through the stations below in order, as a piece goes through a fac
 
 The heart of it is stations 3 and 4: what the application must work out, the flow of the work, the story each page tells, and what matters most on it. The system serves a business: whoever opens it, new or old in the place, understands it, sees what they need and can decide. That comes from the logic of this application, never from a look. An application that got new colours and kept a confused flow has not had Hadi applied.
 
+## The files beside this one
+
+| File | Holds | Read it |
+|---|---|---|
+| `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
+| `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
+
+They stand in the folder of this skill. The copy in the owner's account is this file alone: there take them from `node_modules/hadi-ui/skills/hadi/` in an application that has the package from 0.10.1 on, or from `skills/hadi/` in the repository `muhamedbeda10-sudo/Hadi-` on GitHub. A repair does not start before `repair.md` was read: when it cannot be reached, say so and ask for it.
+
 ## The way of thinking
 
 The stations are the order. This is how to think inside each one.
@@ -53,6 +62,7 @@ The stations are the order. This is how to think inside each one.
 - **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too. It points to the files that hold the rest: `docs/product.md` (what is built, for whom, and when it counts as right), `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work and where it stands). A thing is written in one of them only, and work that changes it changes the file.
 - **What you assumed is marked "assumed".** A rule, a calculation, a permission or a cost that is only assumed is never built on.
 - **Ask before building, not during it.** Once the questions of the plan are closed, go on without stopping. A small choice met on the way that no answer covers, and that can be undone, is yours: make it, mark it "assumed", and say so at the end.
+- **A standing rule to go on without waiting** turns the gates into decisions that are shown, five things excepted: see "When the owner's rule is to go on" below.
 - **Never in silence:** a change to a calculation or a rule, to permissions, to data that exists, to the addresses people use, or the loss of a function. Never at all without a clear yes: deleting data, a step with no way back, a new cost.
 - **Say only what was seen.** What was not run is written as not run.
 
@@ -62,7 +72,7 @@ The stations are the order. This is how to think inside each one.
 |---|---|
 | A new application or a new module | **New:** all stations, 1 to 10. To build an old one again, take the way of repair first: what it does today must be known |
 | "طبق هادي", or work on an application that exists | **Existing:** the check below, then the stations for the parts chosen |
-| An application with faults, wrong records, or code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | **Repair:** the second half of part 3, then stations 6 to 9 for each repair |
+| An application with faults, wrong records, or code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | **Repair:** `repair.md`, then stations 6 to 9 for each repair |
 | A column, a button, a wording, a fault: one clear thing | **Short:** the last part of this skill |
 
 When a short change turns out to touch a calculation, a permission, data that exists or the flow of a page, it leaves the short way: say so and take it through stations 3 and 4. When the check of an existing application finds records at risk, or figures that are wrong, say so and propose the repair before anything else: a new look on wrong figures only makes them believed.
@@ -85,6 +95,26 @@ Every way ends in the same place: the record, the tests, the review and the vers
 | 10 | The remarks | People using it | The next list, and what goes back to Hadi | Each remark has an answer |
 
 Stations 6 to 9 go round once for each batch. At a gate in bold the questions of the station are closed first; then show one page of findings and ask for the yes. Do what does not depend on an answer while you wait.
+
+### When the owner's rule is to go on
+
+Some owners' general instructions say to carry on without waiting for them ("كمّل من غير ما تستنى"). Then a gate does not hold the line. It becomes a decision that is shown, and the work goes on:
+
+1. Show the same page of findings, with what you decided, why, and what another answer would change. Where the person would choose among ways (the shape, the style, how the work is divided), show them all and go on with the one you recommend.
+2. Write it in the record as "decided under the standing rule" with its date, so that it is told apart from what the person agreed.
+3. Go on at once, in a way that can be taken back. An answer that comes later is worked in, and what it changes is said.
+
+**Five things wait for a clear yes whatever the rule says,** a yes for each one, and silence is not a yes:
+
+| Waits | For example |
+|---|---|
+| Deleting data | Rows, a table, files, a copy, the project at the host |
+| A step with no way back | History that is rewritten, a message sent to people, a change to the real database that cannot be undone |
+| Permissions | Who may see or do what, a key, a repository or a page opened to others |
+| A new cost | A paid plan, a service, a larger size |
+| A change to a calculation or a rule | A formula, a limit, a rounding, what is refused |
+
+While one of them waits, everything that does not depend on it goes on. What only the person knows is still asked: a rule or a figure that was only assumed is never built on.
 
 ### The questions
 
@@ -159,7 +189,7 @@ Ask whether an application is the answer at all. A better paper or a report from
 
 Three lists: in now, later, not at all, each line with its reason. Mark the one thing the application must get right. The first piece runs from entry to result for one real case, its refusals and a repeated press included: what loses or doubles a record is never "later".
 
-Write it as the product page, `docs/product.md` (its shape is in part 4). One line for each feature, with a number that never changes: what a person can do in one sentence, for whom, the rules it stands on (their numbers are filled in at station 3), and **"done when"**, written so that anyone can see it true or false, the refusals too. It says what and why, never with which technology. The person agrees to this page before anything else is designed, and later the tasks and the test sheet point to its numbers. A wish that comes from someone else (a manager, a customer) goes in the same way: written, with whose it is by role, and agreed.
+Write it as the product page, `docs/product.md` (its shape is in `record.md`). One line for each feature, with a number that never changes: what a person can do in one sentence, for whom, the rules it stands on (their numbers are filled in at station 3), and **"done when"**, written so that anyone can see it true or false, the refusals too. It says what and why, never with which technology. The person agrees to this page before anything else is designed, and later the tasks and the test sheet point to its numbers. A wish that comes from someone else (a manager, a customer) goes in the same way: written, with whose it is by role, and agreed.
 
 ### 3. The ground
 
@@ -265,89 +295,11 @@ The parts to choose from, the first one always "all of it", and what is asked in
 
 ### When it comes in for repair
 
-<!-- guide: Repairing an application -->
-1. **Receive it.** Write what people complain of in their own words, with a picture: since when, how often, what they do meanwhile. Ask what must not stop, and in which hours. Read the application's own rules; where one goes against this way of working, it stands, and the difference is written in the record. Data, permissions and calculations wait for a yes in any case.
-2. **Make it safe.** Before the first repair: the code as it is now can be brought back; a copy of the data was brought back somewhere and opened; there is a place for trying that is not the real one. A copy of the data is guarded like the data itself. What is missing here is the first repair. Only when records are being lost at this moment does the smallest change that stops it come before, and it is called temporary.
-3. **Examine, change nothing.** From the danger outwards: the records (doubled, impossible, tied to nothing, a balance that its lines do not give, different from the paper or the count); the figures (each one worked out by hand on real rows); who can see and do what, tried on the server and not on the screen; what happens when something fails, by the protections of `plan-system`; what keeps it alive (versions that are no longer supported, copies, keys, checks); how it is built; how it is used; the look last. In a large application draw the map of its parts first, and begin with those that hold quantity, money or approvals.
-4. **Say how you know.** Seen happening, measured, or only read in the code. What was only read is a suspicion: it is made to happen before it is repaired.
-5. **Say what is sound,** and leave it alone.
-6. **The repair list, by danger.** First what loses or falsifies records, or lets in who may not. Then what stops the work or shows a wrong figure. Then what will break: age, no copies, no checks. Then what slows people. The look and the order last. Inside each, what meets most people most often. For each fault: what was seen and where, what it does to the work, how it is known, the repair and what it costs. The person agrees to the list and its order.
-7. **Repair, renew or leave.** Repairing in place is the rule. A part is built again only when that costs less than repairing it and what it does today is written down; one part at a time, old and new side by side, never the whole at once.
-8. **Hold what works.** Before touching a part list its functions, and fix what it gives today in tests from real cases, the odd results too: an odd one may be a rule nobody wrote. Ask.
-9. **One repair at a time.** The cause, a test that failed before, a batch of its own, a way back. Nothing new and no new look in the same batch.
-10. **Wrong records are a repair of their own.** Show the rows, how many, before and after, and which reports already went out with them. After a yes, and on a copy first, correct them by a new line and not over the old one. Then put in what stops it from coming back.
-11. **Hand it back.** Try each complaint of the first step with who made it. Compare the figures of the same days, old and new. Go through the list of functions. Say what was left and why.
-12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
-<!-- /guide -->
-
-Which stations a repair passes:
-
-| The repair | Goes through |
-|---|---|
-| One clear fault | The short way, with "A fault" of `build-line` |
-| A calculation, a rule or a permission | Station 3 for its yes, then 6 to 9, in a batch of its own |
-| A page people cannot work with | Stations 4 and 5, then 6 to 9 |
-| Records without protection, a part built again | `plan-system` for that part, then 6 to 9 |
-| Wrong records | Step 10 above, after the cause is repaired |
-
-For the records and the figures write the questions to the database first, run them on the copy, and keep them: they are run again after the repair, and later at the regular look. A system that should be examined whole before anyone trusts it: `finecomb`, part by part.
+`repair.md` holds the twelve steps, which stations each kind of repair passes, and how records and figures are examined. Read it before the first step.
 
 ## 4. The record
 
-The product page, `docs/product.md`:
-
-```md
-# Product: <application>
-The problem: . Who has it: . Solved looks like (a figure): .
-
-## Features
-| No. | A person can | For whom | Rules | Done when | State: assumed, agreed, replaced |
-| P004 | Issue a part to the line | Storekeeper | R003, R007 | A fourth open issue is refused with its reason | agreed, date |
-
-## Not now, and not at all
-| What | Later or never | Why |
-
-## Open questions
-| Question | Recommended | Waits for |
-```
-
-A feature that needs more than a line gets its own page, `docs/product/P004-issue.md`, and the table points to it.
-
-`docs/hadi.md` in the application. Roles, not people's names.
-
-```md
-# Hadi in <application>
-Hadi <version>. Way: new or existing. Station now: . Waiting for: .
-Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md.
-
-## The working day
-| Who | When, where | Looks first for | Then does |
-
-## Parts chosen (date)
-
-## Decisions
-| Date | Decided | Refused | Why |
-
-## Functions
-| Function | Was | Is |
-
-## Presses
-| Task | Before | After |
-
-## Rules of Hadi
-| Rule | Applied, partly, not | Why |
-
-## Repairs
-| No. | Seen, where | What it does to the work | How known | Repair | State |
-| F001 | | | seen, measured, read | | |
-
-## Sound, left alone
-
-## Batches
-| Batch | Holds | Go back to |
-
-## For Hadi itself
-```
+`record.md` holds the shape of `docs/product.md` and of `docs/hadi.md`. Read it before writing either for the first time. Roles in them, not people's names.
 
 ## 5. The short way
 
