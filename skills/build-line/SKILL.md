@@ -90,7 +90,7 @@ When stopping say what was found, what you recommend, and what goes on meanwhile
 
 ## 5. The test sheet
 
-For each batch write `docs/tests.md`. It starts with what is needed: the address, an account for each kind of person, the tools, the rows it uses, made new on every run. Then every main task as steps, each with what must be seen; a step that waits says for how long at most. Put in what goes wrong as well as what goes right: a wrong value, no permission, pressed twice, two people at once, the other system silent, and that the balance after is what the sum says. Run all of it yourself on the place for trying after its release, and write what was seen beside what was expected, with the date and the version. The person may walk the same sheet by hand. In the real place run only what leaves nothing behind.
+For each batch write `docs/tests.md` **together with the list of tasks, before the yes:** what must be seen is written before anything is seen. Every numbered case of a file the owner gave is a row, with its number; a case that is left out says why. It starts with what is needed: the address, an account for each kind of person, the tools, the rows it uses, made new on every run. Then every main task as steps, each with what must be seen; a step that waits says for how long at most. Put in what goes wrong as well as what goes right: a wrong value, no permission, pressed twice, two people at once, the other system silent, and that the balance after is what the sum says. Run all of it yourself on the place for trying after its release, and write what was seen beside what was expected, with the date and the version. The person may walk the same sheet by hand. In the real place run only what leaves nothing behind.
 
 ## 6. A fault
 
