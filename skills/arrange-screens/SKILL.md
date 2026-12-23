@@ -5,7 +5,7 @@ description: "Rearrange or review an app's screens so the important thing comes 
 
 # Arrange screens
 
-A new look does not make a screen easy to read. What does is deciding what the person came for, putting it first, and moving the rest out of the way. This skill is about that decision and about the space. For the look itself in an application that uses Hadi, use the `hadi-look` skill.
+A new look does not make a screen easy to read. What does is deciding what the person came for, putting it first, and moving the rest out of the way. This skill is about that decision and about the space. For the look itself in an application that uses Hadi, use the `hadi-look` skill. For a new application, module or page, or an application with no design sheet (`docs/design.md`), use the `plan-app` skill first.
 
 ## 1. Understand the day before drawing
 
@@ -35,11 +35,16 @@ Write the findings as a short table before proposing anything: what is wrong, wh
 8. **Details open beside the list,** which stays usable. A dialog is for one decision or a short form.
 9. **Unknown is a dash, never 0,** and a figure opens the rows behind it.
 
+Every page tells its story in the same order: where we stand, what needs a look, the work, why, what to do. A part with nothing to say is left out. Read only the headings and the figures from the top down: they should make sentences a supervisor would say aloud.
+
+What comes first is what costs most to miss: what stops the work, then what is late, then what is unusual. One block on a page may be tinted, the step to do now. Red marks only what stops work or is late. A count in the menu or on a tab is work waiting there, never a total.
+
 Moving or hiding never loses a function. Keep a list of every function and where it went, and give it to the person.
 
 ### Figures and charts
 
 - A figure stands beside what it is judged against: the target, yesterday, or what is left. Alone it says nothing.
+- A figure says what it counts and how it is worked out when the mouse rests on it, and a press opens the rows behind it. The same figure is the same number on every page; two counts that differ get two names.
 - Before adding a figure, ask what the person does when it is bad. If nothing, it belongs in a report, not on a daily page.
 - Actual, plan and difference look the same on every page, chart and file: actual solid and dark, plan an empty outline, the difference a figure with its sign in green or red. Keep green and red for the difference. Know which side is good (less is better for scrap and stops), and hold a day or a month still running to the plan up to now, not to the whole of it.
 - One value is a figure, a change over time is a line, a comparison of a few things is bars, and anything people look up or act on row by row is a table. A chart's title says the finding: "Line B made half its plan", not "Production by line".
@@ -59,6 +64,8 @@ Moving or hiding never loses a function. Keep a list of every function and where
 - Going back returns to the same place: same filters, same row, same scroll. The day and the shift go along from page to page.
 - Anything with a number can be found from one search box on every page.
 - The address holds the view, so a link opens what the sender saw.
+- The menu is the order of the day, up to seven entries. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
+- An action on many rows at once says how many and what before it runs.
 
 ### States
 

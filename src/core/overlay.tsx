@@ -4,7 +4,7 @@ import * as Drop from "@radix-ui/react-dropdown-menu";
 import * as Pop from "@radix-ui/react-popover";
 import * as Tip from "@radix-ui/react-tooltip";
 import { X } from "lucide-react";
-import { type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type PointerEvent as Pointer, type ReactElement, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { cx, useMedia } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
@@ -66,12 +66,29 @@ export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNod
   )];
 }
 
-export interface PopoverProps { trigger: ReactElement; children: ReactNode | ((close: () => void) => ReactNode); label: string; align?: "start" | "center" | "end"; side?: "bottom" | "top" | "left" | "right"; className?: string }
+export interface PopoverProps {
+  trigger: ReactElement; children: ReactNode | ((close: () => void) => ReactNode); label: string; align?: "start" | "center" | "end"; side?: "bottom" | "top" | "left" | "right"; className?: string;
+  /** A mouse resting on it shows the panel too, and a press keeps it open. For words that explain, never for controls. */
+  hover?: boolean;
+  /** What the panel hangs under when that is not the trigger. With `hover`, resting on it shows the panel, and a press on it keeps its own action. When the trigger stands inside it, pass a function: it is given the trigger and returns the element. */
+  anchor?: ReactElement | ((trigger: ReactElement) => ReactElement);
+}
 /** A small panel off a button. A press outside or Escape closes it. */
-export function Popover({ trigger, children, label, align = "start", side = "bottom", className }: PopoverProps) {
+export function Popover({ trigger, children, label, align = "start", side = "bottom", className, hover, anchor }: PopoverProps) {
   const { portal } = useHadi();
-  const [open, setOpen] = useState(false);
-  return <Pop.Root open={open} onOpenChange={setOpen}><Pop.Trigger asChild>{trigger}</Pop.Trigger><Pop.Portal container={portal}><Pop.Content className={cx("hd-float", className)} align={align} side={side} sideOffset={6} collisionPadding={8} aria-label={label}>{typeof children === "function" ? children(() => setOpen(false)) : children}</Pop.Content></Pop.Portal></Pop.Root>;
+  const [open, setOpen] = useState(false), kept = useRef(false), back = useRef(false), wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const soon = (to: boolean, ms: number) => { clearTimeout(wait.current); wait.current = setTimeout(() => { if (to) setOpen(true); else if (!kept.current) { back.current = false; setOpen(false); } }, ms); };
+  const change = (o: boolean) => { clearTimeout(wait.current); back.current = kept.current; kept.current = o; setOpen(o); };
+  const rest = hover ? { onPointerEnter: (e: Pointer) => { if (e.pointerType !== "touch") soon(true, 250); }, onPointerLeave: (e: Pointer) => { if (e.pointerType !== "touch") soon(false, 200); } } : {};
+  const stay = hover ? { ...rest, onPointerEnter: () => clearTimeout(wait.current), onOpenAutoFocus: (e: Event) => { if (!kept.current) e.preventDefault(); }, onCloseAutoFocus: (e: Event) => { if (!back.current) e.preventDefault(); } } : {};
+  const press = (over: object = {}) => <Pop.Trigger asChild {...over} onClick={hover ? (e) => { if (open && !kept.current) { e.preventDefault(); kept.current = true; } } : undefined}>{trigger}</Pop.Trigger>;
+  return (
+    <Pop.Root open={open} onOpenChange={change}>
+      {typeof anchor === "function" ? <Pop.Anchor asChild {...rest}>{anchor(press())}</Pop.Anchor> : <>{anchor && <Pop.Anchor asChild {...rest}>{anchor}</Pop.Anchor>}{press(rest)}</>}
+      <Pop.Portal container={portal}><Pop.Content className={cx("hd-float", className)} align={align} side={side} sideOffset={6} collisionPadding={8} aria-label={label} {...stay}>{typeof children === "function" ? children(() => change(false)) : children}</Pop.Content></Pop.Portal>
+    </Pop.Root>
+  );
 }
 
 export type MenuEntry = { label: string; onSelect: () => void; icon?: ReactNode; danger?: boolean; disabled?: boolean; /** Shown at the end, such as "Ctrl+C". */ keys?: string } | "line";

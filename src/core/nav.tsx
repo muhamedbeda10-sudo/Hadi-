@@ -7,7 +7,7 @@ import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Popover } from "./overlay";
 
-export interface NavItem { href: string; label: string; icon: ReactNode; /** Work waiting there. Nothing waiting, no count. */ count?: number; current?: boolean; /** Entries with the same group stand together, parted by a line. */ group?: string }
+export interface NavItem { href: string; label: string; icon: ReactNode; /** Work waiting there. Nothing waiting, no count. `null` while it is still being counted: its room is kept, so the menu does not move when it arrives. */ count?: number | null; current?: boolean; /** Entries with the same group stand together, parted by a line. */ group?: string }
 const groups = (items: NavItem[]) => [...new Set(items.map((i) => i.group ?? ""))].map((g) => items.filter((i) => (i.group ?? "") === g));
 
 export interface AppShellProps {
@@ -34,7 +34,7 @@ export function AppShell({ brand, mark, items, nav = "side", children, onSearch,
   const { t, portal, dir } = useHadi();
   const [narrow, setNarrow] = useStored("menu.narrow", false), [drawer, setDrawer] = useState(false);
   const small = useMedia("(max-width: 1023px)"), phone = useMedia("(max-width: 640px)"), bar = phone && bottomBar;
-  const list = (inDrawer = false, slim = false) => groups(items).map((g, i) => <ul key={i}>{g.map((n) => <li key={n.href}><Link href={n.href} aria-current={n.current ? "page" : undefined} onClick={inDrawer ? () => setDrawer(false) : undefined}>{n.icon}<span>{n.label}</span>{!!n.count && <b className={slim ? "hd-count" : undefined}>{n.count > 999 ? "999+" : n.count}</b>}</Link></li>)}</ul>);
+  const list = (inDrawer = false, slim = false) => groups(items).map((g, i) => <ul key={i}>{g.map((n) => <li key={n.href}><Link href={n.href} aria-current={n.current ? "page" : undefined} onClick={inDrawer ? () => setDrawer(false) : undefined}>{n.icon}<span>{n.label}</span>{n.count === null ? !slim && <b className="hd-count-wait" aria-hidden /> : !!n.count && <b className={slim ? "hd-count" : undefined}>{n.count > 999 ? "999+" : n.count}</b>}</Link></li>)}</ul>);
   const Close = dir === "rtl" ? PanelLeftOpen : PanelLeftClose, Open = dir === "rtl" ? PanelLeftClose : PanelLeftOpen;
   return (
     <div className="hd-shell" data-nav={nav} data-small={small || undefined}>
@@ -45,7 +45,7 @@ export function AppShell({ brand, mark, items, nav = "side", children, onSearch,
           <strong className="hd-grow hd-clip">{title}</strong>{onSearch && <IconButton label={t.search} icon={<Search />} tip={false} onClick={onSearch} />}{notifications}
         </header>
       ) : nav === "top" ? (
-        <header className="hd-topbar"><div className="hd-topbar-brand">{brand}</div><nav aria-label={t.menu}>{items.map((n) => <Link key={n.href} href={n.href} aria-current={n.current ? "page" : undefined}>{n.label}{!!n.count && <b>{n.count}</b>}</Link>)}</nav><div className="hd-end hd-row">{onSearch && <IconButton label={t.search} icon={<Search />} onClick={onSearch} />}{notifications}{foot}</div></header>
+        <header className="hd-topbar"><div className="hd-topbar-brand">{brand}</div><nav aria-label={t.menu}>{items.map((n) => <Link key={n.href} href={n.href} aria-current={n.current ? "page" : undefined}>{n.label}{n.count === null ? <b className="hd-count-wait" aria-hidden /> : !!n.count && <b>{n.count}</b>}</Link>)}</nav><div className="hd-end hd-row">{onSearch && <IconButton label={t.search} icon={<Search />} onClick={onSearch} />}{notifications}{foot}</div></header>
       ) : (
         <header className="hd-side" data-narrow={narrow || undefined}>
           <div className="hd-side-top">{narrow ? mark ?? brand : <><span className="hd-grow">{brand}</span>{notifications}<IconButton label={t.narrow} icon={<Close />} onClick={() => setNarrow(true)} /></>}</div>

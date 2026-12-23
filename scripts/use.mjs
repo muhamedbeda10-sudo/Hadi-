@@ -5,13 +5,13 @@ import { axe, axeSource, base, browser, done, faults, out } from "./browser.mjs"
 
 const failed = []; let passed = 0;
 const say = (name, ok, more = "") => { if (ok) passed++; else failed.push(`${name} ${more}`); };
-for (const [lang, profile, theme, width] of [["en", "modern", "light", 1366], ["ar", "modern", "dark", 390], ["en", "hadi", "light", 1366], ["ar", "industrial", "dark", 1366], ["ar", "hadi", "light", 390], ["en", "control", "dark", 1366]]) {
-  const L = (en, ar) => (lang === "ar" ? ar : en), who = `[${lang} ${profile} ${width}]`, phone = width < 600;
+for (const [lang, theme, width] of [["en", "light", 1366], ["ar", "dark", 390], ["ar", "light", 1366], ["en", "dark", 1366], ["ar", "light", 390]]) {
+  const L = (en, ar) => (lang === "ar" ? ar : en), who = `[${lang} ${theme} ${width}]`, phone = width < 600;
   const context = await browser.newContext({ viewport: { width, height: phone ? 844 : 768 }, hasTouch: phone, isMobile: phone, reducedMotion: "reduce" });
   await context.addInitScript(axeSource);
   const page = await context.newPage(), errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  const go = async (p) => { await page.goto("about:blank"); await page.goto(`${base}?bare&profile=${profile}&theme=${theme}&lang=${lang}#/${p}`); await page.evaluate(() => document.fonts.ready); };
-  const clean = async (name) => { await page.waitForTimeout(120); const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter((b) => !b.startsWith("axe region: <div class=\"hd-portal\"")); /* a menu stands outside the landmarks on purpose */ say(`${who} ${name}: no faults while open`, bad.length === 0, bad.join(" | ").slice(0, 500)); await page.screenshot({ path: join(out, `use-${name.replace(/ /g, "-")}-${lang}-${profile}-${width}.png`) }); };
+  const go = async (p) => { await page.goto("about:blank"); await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/${p}`); await page.evaluate(() => document.fonts.ready); };
+  const clean = async (name) => { await page.waitForTimeout(120); const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter((b) => !b.startsWith("axe region: <div class=\"hd-portal\"")); /* a menu stands outside the landmarks on purpose */ say(`${who} ${name}: no faults while open`, bad.length === 0, bad.join(" | ").slice(0, 500)); await page.screenshot({ path: join(out, `use-${name.replace(/ /g, "-")}-${lang}-${theme}-${width}.png`) }); };
   page.setDefaultTimeout(4000);
   const step = async (f) => { try { await f(); } catch (e) { say(`${who} could not go on`, false, `${e.message.slice(0, 260)} ${e.stack.match(/use\.mjs:\d+/)?.[0]}`); } };
   const filled = async () => { await page.waitForTimeout(150); const [n, over, foot] = await page.evaluate(() => [document.querySelectorAll(".hd-table tbody tr").length, document.documentElement.scrollHeight - innerHeight, document.querySelector(".hd-table-foot").getBoundingClientRect().bottom <= innerHeight + 1]); say(`${who} the list fills the window, scrolls inside, draws only what is seen`, n < 80 && over <= 1 && foot, `${n} rows, ${over}px over, foot in sight: ${foot}`); };

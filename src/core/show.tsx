@@ -2,7 +2,7 @@ import { AlertTriangle, CircleCheck, CircleDashed, CircleHelp, CircleX, Info } f
 import { type ReactNode, useState } from "react";
 import { cx } from "../foundation/hooks";
 import type { Value } from "../foundation/format";
-import { daysBetween, isoDay } from "../foundation/format";
+import { daysBetween, difference, isoDay, met } from "../foundation/format";
 import { Link, type Tone, useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { Popover } from "./overlay";
@@ -13,11 +13,34 @@ export function Status({ tone, children }: { tone: Tone; children: ReactNode }) 
 /** A thing to do, or a short label, filled. Name an action with a verb. */
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) { return <span className="hd-badge" data-tone={tone}>{children}</span>; }
 
-export interface FigureProps { value: ReactNode; label: ReactNode; unit?: string; tone?: Tone; /** Opens the rows behind it. */ href?: string; onOpen?: () => void; size?: "large" | "normal"; note?: ReactNode }
-/** A number to read from a step away. Give it `href` or `onOpen` whenever rows stand behind it. */
-export function Figure({ value, label, unit, tone, href, onOpen, size = "normal", note }: FigureProps) {
+/** What a figure is made of, for the card that explains it. */
+export interface How { /** What it counts, in one sentence: which rows are in and which are left out. */ counts?: ReactNode; /** The lines of its sum. The last one is the figure. */ lines?: SumLine[]; /** The rule in words, such as "late = today is after the due date". */ rule?: ReactNode; source?: ReactNode; updated?: string }
+function HowCard({ label, counts, lines, rule, source, updated }: How & { label: string }) {
+  const { t, format } = useHadi();
+  return <div className="hd-explain"><strong>{label}</strong>{counts && <p>{counts}</p>}{lines && lines.length > 0 && <Sum lines={lines} />}{rule && <p className="hd-soft">{rule}</p>}{(source || updated) && <p className="hd-note">{source && <>{t.source}: {source}</>}{source && updated && <br />}{updated && <>{t.updated}: {format.time(updated)}</>}</p>}</div>;
+}
+export interface FigureProps {
+  value: ReactNode; label: ReactNode; unit?: string; tone?: Tone; /** Opens the rows behind it. */ href?: string; onOpen?: () => void; size?: "large" | "normal"; note?: ReactNode;
+  /** How it is worked out. A mouse resting on the figure shows it, and so does the small button beside it, for touch and keys. */
+  how?: How & { /** The figure's name in the card, when `label` is not plain words. */ label?: string };
+  /** What it is judged against. The difference stands under it with its sign, green or red; the figure itself takes no colour from it. */
+  against?: { actual: number | null; /** Null when there is no plan. */ plan: number | null; /** After the plan's figure: "planned", "target", "limit", "yesterday". */ word?: string; /** `less` for scrap, stops or cost. */ better?: "more" | "less" };
+}
+/** A number to read from a step away. Give it `href` or `onOpen` whenever rows stand behind it, `how` when people may ask where it comes from, and `against` when it is held to a plan. */
+export function Figure({ value, label, unit, tone, href, onOpen, size = "normal", note, how, against }: FigureProps) {
+  const { t, format } = useHadi();
   const face = <span className={cx("hd-figure", size === "large" && "hd-figure-lg")} data-tone={tone}><bdi>{value}</bdi></span>;
-  return <div className="hd-fig"><div className="hd-fig-value">{href ? <Link href={href} className="hd-open">{face}</Link> : onOpen ? <button type="button" className="hd-open" onClick={onOpen}>{face}</button> : face}{unit && <small>{unit}</small>}</div><div className="hd-muted">{label}</div>{note && <div className="hd-note">{note}</div>}</div>;
+  const opens = <span className="hd-fig-at">{href ? <Link href={href} className="hd-open">{face}</Link> : onOpen ? <button type="button" className="hd-open" onClick={onOpen}>{face}</button> : face}{unit && <small>{unit}</small>}</span>;
+  const name = how?.label ?? (typeof label === "string" ? label : ""), gap = against ? difference(against.actual, against.plan) : null;
+  const body = (button?: ReactNode) => (
+    <div className="hd-fig">
+      <div className="hd-fig-value">{opens}{button}</div>
+      <div className="hd-muted">{label}</div>
+      {against && <div className="hd-fig-against"><span className="hd-muted">{against.plan === null ? t.noPlan : <>{t.of} {format.number(against.plan)}{against.word ? ` ${against.word}` : ""}</>}</span>{gap !== null && gap !== 0 && <b data-tone={met(against) ? "success" : "danger"}><bdi dir="ltr">{gap > 0 ? "+" : "−"}{format.number(Math.abs(gap))}</bdi></b>}</div>}
+      {note && <div className="hd-note">{note}</div>}
+    </div>
+  );
+  return how ? <Popover hover label={`${t.howWorkedOut}: ${name}`} anchor={body} trigger={<button type="button" className="hd-how" aria-label={`${t.howWorkedOut}: ${name}`}><CircleHelp aria-hidden /></button>}><HowCard {...how} label={name} /></Popover> : body();
 }
 /** Figures side by side, parted by a line. */
 export function Figures({ children, label }: { children: ReactNode; label?: string }) { return <div className="hd-figures hd-block" role="group" aria-label={label}>{children}</div>; }
@@ -25,11 +48,11 @@ export function Figures({ children, label }: { children: ReactNode; label?: stri
 export interface SumLine { label: ReactNode; value: ReactNode }
 /** The lines a figure is made of. The last one is the figure. */
 export function Sum({ lines }: { lines: SumLine[] }) { return <dl className="hd-sum">{lines.map((l, i) => <div key={i}><dt>{l.label}</dt><dd><bdi dir="ltr">{l.value}</bdi></dd></div>)}</dl>; }
-export interface ExplainedProps { /** Name of the figure, for a screen reader. */ label: string; children: ReactNode; lines: SumLine[]; rule?: ReactNode; source?: ReactNode; updated?: string }
-/** A worked-out figure that shows its sum when pressed: the lines, the rule, the source and when. */
-export function Explained({ label, children, lines, rule, source, updated }: ExplainedProps) {
-  const { t, format } = useHadi();
-  return <Popover label={`${t.howWorkedOut}: ${label}`} trigger={<button type="button" className="hd-open"><bdi>{children}</bdi></button>}><div className="hd-explain"><strong>{label}</strong><Sum lines={lines} />{rule && <p>{rule}</p>}{(source || updated) && <p className="hd-note">{source && <>{t.source}: {source}</>}{source && updated && <br />}{updated && <>{t.updated}: {format.time(updated)}</>}</p>}</div></Popover>;
+export interface ExplainedProps extends How { /** Name of the figure, in the card and for a screen reader. */ label: string; children: ReactNode }
+/** A worked-out figure in a line of words or a table cell. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. */
+export function Explained({ label, children, ...how }: ExplainedProps) {
+  const { t } = useHadi();
+  return <Popover hover label={`${t.howWorkedOut}: ${label}`} trigger={<button type="button" className="hd-open"><bdi>{children}</bdi></button>}><HowCard {...how} label={label} /></Popover>;
 }
 /** How old the data on screen is. Stands in one place, always in view. */
 export function DataAge({ date, staleAfter = 3, today, action }: { date: string; /** Days after which people should stop trusting it. */ staleAfter?: number; today?: string; action?: ReactNode }) {

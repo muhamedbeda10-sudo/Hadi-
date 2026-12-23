@@ -2,6 +2,27 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.5.0 (2026-12-23)
+
+One look, rules for pages and figures, and the order of steps from an application's logic to its screens.
+
+**Changed, and how to move over**
+
+- There is one look. `profile` on `HadiProvider`, the type `Profile`, `PROFILES` and the attribute `data-profile` are gone, with the looks `hadi`, `industrial` and `control`. Delete `profile="…"`, and `data-profile` where an application writes it on `<html>` (left there it does nothing). For a wall screen use `theme="dark" density="board"`. `tokens.json` has `look` in place of `profiles`. Inter is no longer in `fonts.css`.
+- The look is a little softer and deeper: rounder corners (10, 16 and 20px), softer shadows under cards and windows, a blurred ground behind a dialog, a menu that sits on the page's ground with the open page raised, and short movement when a window opens (none when the system asks for less motion).
+- The word `rowsOf` takes the counted phrase: `rowsOf(a, b, "23 orders")`. Only an application that passes its own `strings.rowsOf` or `strings.rows` changes anything.
+
+**New**
+
+- `Figure` explains itself. `how` says what it counts, the lines of its sum, the rule, the source and when: a card when the mouse rests on the figure, and a small button for touch and keys. `against` puts the plan under it with the difference and its sign, green or red.
+- `Explained` opens when the mouse rests on it too, and a press keeps it open. It takes `counts`, and `lines` may be left out.
+- `Popover` has `hover` and `anchor` for cards of words.
+- Counts take the form the language asks for: `noun={{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }}` on a table, `format.count(5, noun)` anywhere. The modules' tables use it, so Arabic reads "5 أوامر" and not "5 أمر".
+- A menu entry with `count: null` keeps the room of its count while it is being counted.
+- `Chart` draws its first series in ink when a plan or a target stands beside it, so green and red stay for the difference.
+- The guide has "From the work to the screens", "The story of a page", "What comes first", "Every figure explains itself", "Which shape for what", "Menus" and "Where things open".
+- A third skill for Claude, `plan-app`: the steps from an application's logic to its pages, and the design sheet they fill.
+
 ## 0.4.0 (2026-12-23)
 
 - `Against`: actual against plan, one line for each thing. Solid is actual, an empty outline is the plan, the difference is green or red with its sign.

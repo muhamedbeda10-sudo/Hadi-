@@ -8,19 +8,19 @@ import { axe, axeSource, base, browser, done, faults, out } from "./browser.mjs"
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")).map(([k, v]) => [k, v ?? true]));
 const pages = ["foundation", "buttons", "form", "show", "navigation", "overlays", "table", "chart", "materials", "production", "scheduling", "nesting", "quality", "maintenance", "procurement", "templates", "demo/planning/today", "demo/planning/materials", "demo/planning/schedule", "demo/quality/overview", "demo/quality/inspection", "demo/quality/report", "demo/business/summary", "demo/business/approvals", "demo/business/settings"].filter((p) => !args.only || String(args.only).split(",").some((o) => p.includes(o)));
 const sizes = { phone: [390, 844], tablet: [820, 1180], laptop: [1366, 768], wide: [1920, 1080] };
-const looks = args.quick ? [["modern", "light"], ["modern", "dark"], ["hadi", "light"], ["industrial", "dark"]] : [["modern", "light"], ["modern", "dark"], ["hadi", "light"], ["hadi", "dark"], ["industrial", "light"], ["industrial", "dark"], ["control", "dark"]];
+const looks = [["light"], ["dark"], ...(args.quick ? [] : [["light", "compact"], ["dark", "compact"]])];
 const use = args.sizes ? String(args.sizes).split(",") : Object.keys(sizes);
-if (!args.quick) looks.push(["control", "dark", "board"]);
+if (!args.quick) looks.push(["dark", "board"]);
 const langs = args.lang ? [args.lang] : ["en", "ar"];
 let views = 0; const found = new Map(); const note = (what, where) => found.set(what, [...(found.get(what) ?? []), where]);
 for (const size of use) for (const lang of langs) {
   const [width, height] = sizes[size], touch = size === "phone" || size === "tablet";
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: "reduce" });
   await context.addInitScript(axeSource);
-  for (const [profile, theme, density] of looks.filter((x) => !x[2] || size === "wide")) for (const p of pages) {
-    const page = await context.newPage(), where = `${p} ${profile} ${theme} ${density ? `${density} ` : ""}${lang} ${size}`;
+  for (const [theme, density] of looks.filter((x) => x[1] !== "board" || size === "wide")) for (const p of pages) {
+    const page = await context.newPage(), where = `${p} ${theme} ${density ? `${density} ` : ""}${lang} ${size}`;
     page.on("pageerror", (e) => note(`error: ${e.message.slice(0, 160)}`, where)); page.on("console", (m) => { if (m.type() === "error") note(`console: ${m.text().slice(0, 160)}`, where); });
-    await page.goto(`${base}?bare&profile=${profile}&theme=${theme}&lang=${lang}${density ? `&density=${density}` : ""}#/${p}`); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(60);
+    await page.goto(`${base}?bare&theme=${theme}&lang=${lang}${density ? `&density=${density}` : ""}#/${p}`); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(60);
     for (const f of await page.evaluate(faults)) note(f, where);
     const broken = await page.evaluate(axe);
     for (const a of broken) note(a, where);

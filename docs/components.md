@@ -102,6 +102,8 @@ A small panel off a button. A press outside or Escape closes it. Something small
 | `align` | `"start" \| "center" \| "end"` |  |  |
 | `side` | `"bottom" \| "top" \| "left" \| "right"` |  |  |
 | `className` | `string` |  |  |
+| `hover` | `boolean` |  | A mouse resting on it shows the panel too, and a press keeps it open. For words that explain, never for controls. |
+| `anchor` | `ReactElement \| ((trigger: ReactElement) => ReactElement)` |  | What the panel hangs under when that is not the trigger. With `hover`, resting on it shows the panel, and a press on it keeps its own action. When the trigger stands inside it, pass a function: it is given the trigger and returns the element. |
 
 ### Menu
 
@@ -462,7 +464,7 @@ A thing to do, or a short label, filled. Name an action with a verb. A short lab
 
 ### Figure
 
-A number to read from a step away. Give it `href` or `onOpen` whenever rows stand behind it. A number read from a step away.
+A number to read from a step away. Give it `href` or `onOpen` whenever rows stand behind it, `how` when people may ask where it comes from, and `against` when it is held to a plan. A number read from a step away.
 
 - **Interaction:** With `href` or `onOpen` it opens the rows behind it.
 - **States:** Unknown is a dash, not 0.
@@ -479,6 +481,8 @@ A number to read from a step away. Give it `href` or `onOpen` whenever rows stan
 | `onOpen` | `() => void` |  |  |
 | `size` | `"large" \| "normal"` |  |  |
 | `note` | `ReactNode` |  |  |
+| `how` | `How & { label?: string; }` |  | How it is worked out. A mouse resting on the figure shows it, and so does the small button beside it, for touch and keys. |
+| `against` | `{ actual: number \| null; /** Null when there is no plan. */ plan: number \| null; /** After the plan's figure: "planned", "target", "limit", "yesterday". */ word?: string; /** `less` for scrap, stops or cost. */ better?` |  | What it is judged against. The difference stands under it with its sign, green or red; the figure itself takes no colour from it. |
 
 ### Figures
 
@@ -509,7 +513,7 @@ The lines a figure is made of. The last one is the figure. How a figure is worke
 
 ### Explained
 
-A worked-out figure that shows its sum when pressed: the lines, the rule, the source and when. A figure people doubt.
+A worked-out figure in a line of words or a table cell. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. A figure people doubt.
 
 - **Interaction:** Press it for the sum, the rule, the source and the time.
 - **States:** None.
@@ -520,10 +524,6 @@ A worked-out figure that shows its sum when pressed: the lines, the rule, the so
 |---|---|---|---|
 | `label` | `string` | needed |  |
 | `children` | `ReactNode` | needed |  |
-| `lines` | `SumLine[]` | needed |  |
-| `rule` | `ReactNode` |  |  |
-| `source` | `ReactNode` |  |  |
-| `updated` | `string` |  |  |
 
 ### DataAge
 
@@ -839,7 +839,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `columns` | `Column<T>[]` | needed |  |
 | `rows` | `T[]` | needed |  |
 | `rowKey` | `(row: T) => string` | needed |  |
-| `noun` | `string` |  | Noun after the count: orders, materials. |
+| `noun` | `Noun` |  | Noun after the count: orders, materials. |
 | `name` | `string` |  | Remembers the person's layout and views in this browser under this name. |
 | `state` | `TableState` |  | Controlled state. With `server`, sort, filter and page are the application's work. |
 | `onState` | `(state: TableState) => void` |  |  |

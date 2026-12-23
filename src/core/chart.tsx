@@ -1,4 +1,5 @@
 import { type ReactNode, useId, useState } from "react";
+import { difference, met } from "../foundation/format";
 import { cx, useWidth } from "../foundation/hooks";
 import { Link, type Tone, useHadi } from "../foundation/provider";
 import { Button } from "./button";
@@ -28,7 +29,7 @@ export function Chart({ title, labels, series, kind = "bars", unit, target, heig
   const H = height, L = 44, B = 26, T = 8, w = W - L, y = (v: number) => T + (1 - (v - floor) / (top - floor)) * (H - B - T);
   const step = w / Math.max(1, labels.length), side = (n: number) => (dir === "rtl" ? W - n : n), mid = (i: number) => side(L + step * (i + 0.5)), every = Math.ceil(labels.length / Math.max(1, Math.floor(w / 52)));
   const ticks = Array.from({ length: Math.round((top - floor) / every5) + 1 }, (_, i) => floor + every5 * i), planned = kind === "bars" ? series.filter((s) => s.plan) : [], made = series.filter((s) => !planned.includes(s)), count = Math.max(1, made.length), group = Math.min(step * 0.72, 64 * (kind === "bars" ? count : 1)), inner = planned.length ? group * 0.62 : group, bar = kind === "bars" ? inner / count : group;
-  const hue = (s: Series) => s.tone ?? (planned.length && made.length === 1 ? "ink" : String(made.indexOf(s) % 6)), words = (i: number) => `${labels[i]}: ${series.map((s) => `${s.name} ${format.number(s.values[i])}${unit ? ` ${unit}` : ""}`).join(t.comma)}`;
+  const held = planned.length > 0 || !!target, hue = (s: Series) => s.tone ?? (held && made.indexOf(s) === 0 ? "ink" : String(made.indexOf(s) % 6)), words = (i: number) => `${labels[i]}: ${series.map((s) => `${s.name} ${format.number(s.values[i])}${unit ? ` ${unit}` : ""}`).join(t.comma)}`;
   return (
     <figure className="hd-chart hd-block" aria-labelledby={id}>
       <figcaption><strong id={id}>{title}</strong><Button variant="quiet" onClick={() => setTable(!table)}>{table ? t.showChart : t.showTable}</Button></figcaption>
@@ -66,10 +67,7 @@ export interface AgainstItem {
   href?: string;
 }
 export interface AgainstProps { /** Says the finding, not the topic. */ title: string; items: AgainstItem[]; note?: ReactNode; /** The words of the key, when the application calls them something else. */ words?: { actual?: string; plan?: string } }
-/** Actual less plan. Null when one of them is not known. */
-export const difference = (actual: number | null, plan: number | null) => (actual === null || plan === null ? null : Math.round((actual - plan) * 1e6) / 1e6);
-/** Whether the plan was met; null when it cannot be said. */
-export const met = (i: Pick<AgainstItem, "actual" | "plan" | "better">) => { const d = difference(i.actual, i.plan); return d === null ? null : i.better === "less" ? d <= 0 : d >= 0; };
+export { difference, met };
 /** Actual against plan, one line for each thing: a solid bar in an empty outline, and the difference in words. Every plan is drawn to the same length, so different units can stand together. */
 export function Against({ title, items, note, words }: AgainstProps) {
   const { format, t } = useHadi(), id = useId();

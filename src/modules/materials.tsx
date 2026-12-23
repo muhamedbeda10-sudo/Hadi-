@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Badge, Empty, type Part, Parts, Status } from "../core/show";
 import { type Column, DataTable } from "../core/table";
 import { type Tone, useHadi } from "../foundation/provider";
-import { daysBetween, isoDay } from "../foundation/format";
+import { daysBetween, isoDay, type Noun } from "../foundation/format";
 import { type TableRest, Two, useWords } from "./shared";
 
 export interface Action { label: string; tone: Tone }
@@ -14,7 +14,7 @@ export const balanceState = (b: Balance | undefined): BalanceState => (!b || b.v
 /** Lower is more urgent: short rows by their first short period, then unconfirmed, unknown and fine ones. */
 export function urgency(m: PlannedMaterial): number { const n = m.balances.length, i = (s: BalanceState) => m.balances.findIndex((b) => balanceState(b) === s); const short = i("short"), un = i("unconfirmed"), no = i("unknown"); return short >= 0 ? short : un >= 0 ? n + un : no >= 0 ? 2 * n + no : 3 * n; }
 
-const W = { en: { material: "Material", available: "Available", firstShort: "First short", action: "Action", materials: "materials", note: "Short first, then not confirmed." }, ar: { material: "المادة", available: "المتاح", firstShort: "أول عجز", action: "المطلوب", materials: "مادة", note: "الناقص أولًا، ثم غير المؤكد." } };
+const W = { en: { material: "Material", available: "Available", firstShort: "First short", action: "Action", materials: "materials", count: { one: "material", other: "materials" } as Noun, note: "Short first, then not confirmed." }, ar: { material: "المادة", available: "المتاح", firstShort: "أول عجز", action: "المطلوب", materials: "مادة", count: { one: "مادة", few: "مواد", many: "مادة", other: "مادة" }, note: "الناقص أولًا، ثم غير المؤكد." } };
 /** One row per material and one balance per period. The words stand once, in the first period of a run. */
 export function AvailabilityMatrix({ materials, periods, onExplain, words, ...rest }: { materials: PlannedMaterial[]; /** Names of the periods, in order. */ periods: string[]; /** Opens the sum behind a balance. */ onExplain?: (material: PlannedMaterial, period: number) => void; words?: Partial<(typeof W)["en"]> } & TableRest<PlannedMaterial>) {
   const w = useWords(W, words), { t, format } = useHadi();
@@ -25,7 +25,7 @@ export function AvailabilityMatrix({ materials, periods, onExplain, words, ...re
     { id: "action", header: w.action, value: (m) => m.action?.label, width: 140, cell: (m) => (m.action ? <Badge tone={m.action.tone}>{m.action.label}</Badge> : "") },
     ...periods.map((p, i): Column<PlannedMaterial> => ({ id: `p${i}`, header: p, kind: "number", width: 108, filterable: false, value: (m) => m.balances[i]?.value, cell: (m) => <BalanceCell balance={m.balances[i]} before={m.balances[i - 1]} onOpen={onExplain && (() => onExplain(m, i))} label={`${m.code}${t.comma}${p}: ${format.number(m.balances[i]?.value)}`} /> })),
   ];
-  return <DataTable label={w.material} noun={w.materials} note={w.note} {...rest} columns={columns} rows={[...materials].sort((a, b) => urgency(a) - urgency(b) || (b.orders ?? 0) - (a.orders ?? 0))} rowKey={(m) => `${m.code}|${m.unit}`} loading={rest.loading} empty={rest.empty ?? <Empty title={t.nothing} />} />;
+  return <DataTable label={w.material} noun={w.count} note={w.note} {...rest} columns={columns} rows={[...materials].sort((a, b) => urgency(a) - urgency(b) || (b.orders ?? 0) - (a.orders ?? 0))} rowKey={(m) => `${m.code}|${m.unit}`} loading={rest.loading} empty={rest.empty ?? <Empty title={t.nothing} />} />;
 }
 /** A balance with its state in words. Never shows an unconfirmed balance as a plain number. */
 export function BalanceCell({ balance, before, onOpen, label }: { balance?: Balance; before?: Balance; onOpen?: () => void; label?: string }) {
@@ -35,11 +35,11 @@ export function BalanceCell({ balance, before, onOpen, label }: { balance?: Bala
 }
 
 export interface Shortage { code: string; name: string; unit: string; short: number; needBy: string; orders: number; action: Action; supplier?: string }
-const S = { en: { material: "Material", short: "Short", needBy: "Needed by", orders: "Orders held", action: "Action", supplier: "Supplier", noun: "shortages" }, ar: { material: "المادة", short: "العجز", needBy: "مطلوب قبل", orders: "أوامر متوقفة", action: "المطلوب", supplier: "المورد", noun: "عجز" } };
+const S = { en: { material: "Material", short: "Short", needBy: "Needed by", orders: "Orders held", action: "Action", supplier: "Supplier", noun: "shortages", count: { one: "shortage", other: "shortages" } as Noun }, ar: { material: "المادة", short: "العجز", needBy: "مطلوب قبل", orders: "أوامر متوقفة", action: "المطلوب", supplier: "المورد", noun: "عجز", count: { one: "حالة عجز", few: "حالات عجز", many: "حالة عجز", other: "حالة عجز" } } };
 /** What is short, when it is needed, how many orders wait, and what to do. */
 export function ShortageTable({ shortages, words, ...rest }: { shortages: Shortage[]; words?: Partial<(typeof S)["en"]> } & TableRest<Shortage>) {
   const w = useWords(S, words), { format } = useHadi();
-  return <DataTable label={w.noun} noun={w.noun} {...rest} rows={shortages} rowKey={(s) => `${s.code}|${s.unit}`} columns={[
+  return <DataTable label={w.noun} noun={w.count} {...rest} rows={shortages} rowKey={(s) => `${s.code}|${s.unit}`} columns={[
     { id: "code", header: w.material, value: (s) => s.code, width: 220, pinned: true, cell: (s) => <Two top={s.code} sub={s.name} /> },
     { id: "short", header: w.short, value: (s) => s.short, kind: "number", width: 130, cell: (s) => <span className="hd-balance" data-state="short">{format.number(s.short)} <small className="hd-inline">{s.unit}</small></span> },
     { id: "need", header: w.needBy, value: (s) => s.needBy, kind: "date", width: 130 }, { id: "orders", header: w.orders, value: (s) => s.orders, kind: "number", width: 120 },

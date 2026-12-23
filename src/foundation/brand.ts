@@ -4,7 +4,7 @@ import { contrast } from "./tokens.mjs";
 export interface Brand {
   /** Main colour as #rrggbb. Shades that pass contrast are worked out from it. */
   color: string;
-  /** Use the colour for the main button too. Default: only where the profile does. */
+  /** Use the colour for the main button too. Default: yes, as the look's own colour is. */
   colorButtons?: boolean;
   /** CSS font list for Latin text. The Arabic face stays. */
   font?: string;
@@ -23,7 +23,7 @@ function readable(color: string, grounds: string[], ratio: number, toward: strin
   return toward;
 }
 
-/** CSS variables of a brand on one profile's colours. */
+/** CSS variables of a brand on the look's colours, light or dark. */
 export function brandVars(brand: Brand, base: Record<string, string>, dark: boolean): Record<string, string> {
   if (!/^#[0-9a-f]{6}$/i.test(brand.color)) throw new Error(`Brand colour must be #rrggbb, got "${brand.color}"`);
   const surface = base.surface!, toward = dark ? "#ffffff" : "#000000";

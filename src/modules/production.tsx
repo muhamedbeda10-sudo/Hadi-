@@ -3,14 +3,14 @@ import { Chart } from "../core/chart";
 import { Notice, Progress, Status } from "../core/show";
 import { DataTable } from "../core/table";
 import { type Tone, useHadi } from "../foundation/provider";
-import { daysBetween, isoDay } from "../foundation/format";
+import { daysBetween, isoDay, type Noun } from "../foundation/format";
 import { type TableRest, Two, useWords } from "./shared";
 
 export type OrderState = "planned" | "running" | "held" | "done" | "late";
 export interface Stage { name: string; done: number }
 export interface ProductionOrder { id: string; item: string; quantity: number; due: string; state: OrderState; stages: Stage[]; /** Name of the stage that holds it back. */ heldAt?: string; line?: string }
 const TONE: Record<OrderState, Tone> = { planned: "neutral", running: "info", held: "warning", done: "success", late: "danger" };
-const W = { en: { planned: "Planned", running: "Running", held: "Held", done: "Finished", late: "Late", order: "Order", quantity: "Ordered", progress: "Progress", due: "Due", state: "State", line: "Line", noun: "orders" }, ar: { planned: "مخطط", running: "شغال", held: "متوقف", done: "انتهى", late: "متأخر", order: "الأمر", quantity: "المطلوب", progress: "التقدم", due: "التسليم", state: "الحالة", line: "الخط", noun: "أمر" } };
+const W = { en: { planned: "Planned", running: "Running", held: "Held", done: "Finished", late: "Late", order: "Order", quantity: "Ordered", progress: "Progress", due: "Due", state: "State", line: "Line", noun: "orders", count: { one: "order", other: "orders" } as Noun }, ar: { planned: "مخطط", running: "شغال", held: "متوقف", done: "انتهى", late: "متأخر", order: "الأمر", quantity: "المطلوب", progress: "التقدم", due: "التسليم", state: "الحالة", line: "الخط", noun: "أمر", count: { one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" } } };
 export function ProductionStatus({ state, words }: { state: OrderState; words?: Partial<(typeof W)["en"]> }) { const w = useWords(W, words); return <Status tone={TONE[state]}>{w[state]}</Status>; }
 
 /** Finished of ordered, over one segment per stage. The stage that holds the order is named. */
@@ -21,7 +21,7 @@ export function StageCell({ quantity, stages, heldAt }: { quantity: number; stag
 /** Production orders with their stages, the late ones marked in words. */
 export function ProductionOrders({ orders, today = isoDay(new Date()), words, ...rest }: { orders: ProductionOrder[]; today?: string; words?: Partial<(typeof W)["en"]> } & TableRest<ProductionOrder>) {
   const w = useWords(W, words), { format, t } = useHadi();
-  return <DataTable label={w.noun} noun={w.noun} {...rest} rows={orders} rowKey={(o) => o.id} columns={[
+  return <DataTable label={w.noun} noun={w.count} {...rest} rows={orders} rowKey={(o) => o.id} columns={[
     { id: "id", header: w.order, value: (o) => o.id, width: 150, pinned: true, cell: (o) => <Two top={o.id} sub={o.item} /> }, { id: "state", header: w.state, value: (o) => w[o.state], width: 115, cell: (o) => <ProductionStatus state={o.state} words={words} /> },
     { id: "stages", header: w.progress, value: (o) => (o.quantity ? (o.stages.at(-1)?.done ?? 0) / o.quantity : 0), width: 180, filterable: false, cell: (o) => <StageCell quantity={o.quantity} stages={o.stages} heldAt={o.heldAt} /> }, { id: "quantity", header: w.quantity, value: (o) => o.quantity, kind: "number", width: 90 },
     { id: "due", header: w.due, value: (o) => o.due, kind: "date", width: 135, cell: (o) => { const n = daysBetween(o.due, today); return o.state !== "done" && n > 0 ? <span data-tone="danger">{t.late(n)}</span> : format.date(o.due); } }, { id: "line", header: w.line, value: (o) => o.line, width: 90, hidden: true }]} />;
@@ -41,11 +41,11 @@ const PW = { en: { planned: "Planned", actual: "Made" }, ar: { planned: "الم�
 export function PlannedVsActual({ title, points, unit, onOpen }: { title: string; points: { label: string; planned: number; actual: number | null }[]; unit?: string; onOpen?: (label: string) => void }) { const w = useWords(PW); return <Chart title={title} unit={unit} labels={points.map((p) => p.label)} onOpen={onOpen} series={[{ name: w.planned, values: points.map((p) => p.planned), plan: true }, { name: w.actual, values: points.map((p) => p.actual) }]} />; }
 
 export interface Shift { id: string; name: string; planned: number; made: number; good: number; stopMinutes: number; people?: number }
-const SW = { en: { shift: "Shift", planned: "Planned", made: "Made", share: "Of plan", good: "Good", stop: "Stopped, min", people: "People", noun: "shifts" }, ar: { shift: "الوردية", planned: "المخطط", made: "المنفذ", share: "من الخطة", good: "السليم", stop: "التوقف بالدقيقة", people: "الأفراد", noun: "وردية" } };
+const SW = { en: { shift: "Shift", planned: "Planned", made: "Made", share: "Of plan", good: "Good", stop: "Stopped, min", people: "People", noun: "shifts", count: { one: "shift", other: "shifts" } as Noun }, ar: { shift: "الوردية", planned: "المخطط", made: "المنفذ", share: "من الخطة", good: "السليم", stop: "التوقف بالدقيقة", people: "الأفراد", noun: "وردية", count: { one: "وردية", few: "ورديات", many: "وردية", other: "وردية" } } };
 /** Shifts side by side: plan, made, good and minutes stopped. */
 export function ShiftPerformance({ shifts, target = 0.9, ...rest }: { shifts: Shift[]; /** Share of the plan below which the figure is marked. */ target?: number } & TableRest<Shift>) {
   const w = useWords(SW), { format } = useHadi();
-  return <DataTable label={w.noun} noun={w.noun} {...rest} rows={shifts} rowKey={(s) => s.id} columns={[{ id: "name", header: w.shift, value: (s) => s.name, width: 150, pinned: true }, { id: "planned", header: w.planned, value: (s) => s.planned, kind: "number", total: "sum" }, { id: "made", header: w.made, value: (s) => s.made, kind: "number", total: "sum" },
+  return <DataTable label={w.noun} noun={w.count} {...rest} rows={shifts} rowKey={(s) => s.id} columns={[{ id: "name", header: w.shift, value: (s) => s.name, width: 150, pinned: true }, { id: "planned", header: w.planned, value: (s) => s.planned, kind: "number", total: "sum" }, { id: "made", header: w.made, value: (s) => s.made, kind: "number", total: "sum" },
     { id: "share", header: w.share, value: (s) => (s.planned ? s.made / s.planned : null), kind: "number", filterable: false, cell: (s) => { const v = s.planned ? s.made / s.planned : null; return v !== null && v < target ? <span data-tone="warning">{format.percent(v)}</span> : format.percent(v); }, total: (r) => { const p = r.reduce((n, s) => n + s.planned, 0); return format.percent(p ? r.reduce((n, s) => n + s.made, 0) / p : null); } },
     { id: "good", header: w.good, value: (s) => s.good, kind: "number", total: "sum" }, { id: "stop", header: w.stop, value: (s) => s.stopMinutes, kind: "number", width: 130, total: "sum" }, { id: "people", header: w.people, value: (s) => s.people, kind: "number", hidden: true }]} />;
 }

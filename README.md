@@ -4,7 +4,8 @@ One design system for any web application: calm by default, dense where work is 
 
 [اقرأه بالعربية](README.ar.md)
 
-- **Four looks** from the same components: `modern` for any business tool, `hadi` the same in square corners and lines, `industrial` for planning tables, `control` for wall screens. Light and dark, three densities.
+- **One look,** light and dark, in three densities: roomy for forms, tight for long tables, large for a screen on a wall.
+- **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
 - **Seven industry modules**, each imported on its own, so an application without a factory carries none of them.
@@ -17,7 +18,7 @@ React 18.2 or newer. Works in Next.js, Vite, with or without Tailwind, and in Wi
 It is not on npm yet. Take the packed file from [`packed/`](packed), or install from this repository, which builds itself:
 
 ```sh
-npm install ./hadi-ui-0.4.0.tgz                      # from the folder packed/
+npm install ./hadi-ui-0.5.0.tgz                      # from the folder packed/
 npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 
@@ -26,7 +27,7 @@ import "hadi-ui/fonts.css";   // carries its fonts, no internet needed
 import "hadi-ui/styles.css";  // with Tailwind 3 use "hadi-ui/styles.unlayered.css"
 import { AppShell, HadiProvider, ToastProvider } from "hadi-ui";
 
-<HadiProvider fullPage profile="modern" theme="system" locale="ar-EG" brand={{ color: "#0f6f8a" }}>
+<HadiProvider fullPage theme="system" locale="ar-EG" brand={{ color: "#0f6f8a" }}>
   <ToastProvider>
     <AppShell brand="My app" title="Orders" items={menu}>…</AppShell>
   </ToastProvider>
@@ -50,10 +51,10 @@ import { DataTable } from "hadi-ui";
 
 | | |
 |---|---|
-| [Guide](docs/guide.md) | How it is built, principles, tokens, looks, languages, screens, accessibility |
+| [Guide](docs/guide.md) | From the work to the screens, the story of a page, figures that explain themselves, which shape for what, menus and windows, actual against plan, tokens, languages, accessibility |
 | [Putting it into an application](docs/integration.md) | Next.js, Vite, Tailwind 3 and 4, Windows, moving an existing application over |
 | [Components](docs/components.md), [modules](docs/modules.md), [templates](docs/templates.md) | Every prop, with keys, states and small screens |
-| [Skills for Claude](skills) | `hadi-look` puts an application into this look; `arrange-screens` puts its screens in order. Tell Claude "use Hadi from this repository" and it reads them |
+| [Skills for Claude](skills) | `plan-app` plans the pages from the application's logic; `arrange-screens` puts screens in order and reviews them; `hadi-look` puts an application into this look. Tell Claude "use Hadi from this repository" and it reads them |
 | [Changes](CHANGELOG.md) | |
 
 ## Work on it

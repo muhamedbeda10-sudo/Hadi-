@@ -3,7 +3,7 @@
 ## How it is built
 
 ```
-foundation   tokens, looks, densities, brand, languages, formats
+foundation   tokens, theme, densities, brand, languages, formats
 core         components any application needs
 modules      production, materials, procurement, scheduling, nesting, quality, maintenance
 templates    nine pages made of the two above
@@ -22,6 +22,41 @@ Decisions, and why:
 | TanStack Virtual inside the table | Draws only rows in view. |
 | Lucide signs | One family, drawn in one weight. |
 
+## From the work to the screens
+
+Screens come last. Before a page is drawn, the application's logic is written down in this order. A step uses only the steps before it.
+
+| | Step | It writes |
+|---|---|---|
+| 1 | The work | The things the factory moves and counts, the states of each, and the path from stage to stage |
+| 2 | The decisions | For each kind of person: when they open the application, and what they decide then |
+| 3 | The questions | What each decision needs answered, in the order of the day |
+| 4 | The figures | For each question its figures: what each counts, how it is worked out, what it is held to, and what to do when it is bad |
+| 5 | What needs a look | The cases a person must see, each with its reason in words and the action that clears it |
+| 6 | The pages | One job of the day each, in the order of the day |
+| 7 | The story of each page | Five lines, see the next part |
+| 8 | The shapes | From "Which shape for what" |
+| 9 | States and words | Empty, loading, failed, one row, too many, old data. One word for one thing |
+| 10 | Build, then review | With real data, and the ten questions |
+
+The skill `plan-app` holds the steps in full and the sheet they fill, kept in the application as `docs/design.md`. A page that cannot name its decision is not built.
+
+## The story of a page
+
+A page is read from the top like a short report. Every page tells it in the same order, so the eye learns where to go.
+
+| | Part | Says | Drawn with |
+|---|---|---|---|
+| 1 | Where we stand | The state of the job in up to four figures or steps, each against its plan | `Steps`, `Figures`, `Against` |
+| 2 | What needs a look | The exceptions, counted by reason, the worst first | `Notice`, `CountFilter`, the table filtered to them |
+| 3 | The work | The rows themselves, grouped by where they are held | `DataTable`, a module's list |
+| 4 | Why | What explains a row or a figure, beside the list | `SidePanel`, `Explained`, `Facts`, `History` |
+| 5 | What to do | The one main action of the page, and each row's answer in that row | `Button variant="main"`, a button in the row |
+
+A part with nothing to say is left out, never drawn empty: a day with no exceptions says so in one line and goes on to the work.
+
+The test: read only the headings and the figures from the top down. They should make sentences a supervisor would say aloud: "22 of 24 papers are in. 28 rows need a look, 15 of them hard to read. Cutting holds 9 late orders."
+
 ## Arrange a page
 
 The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. When the task is only the look, keep the order of the page and say what you would move.
@@ -34,6 +69,69 @@ The look alone does not make a page easy. When the task is a new screen, or a sc
 6. A row that needs something says why in words, and its answer is a button in the same row.
 7. Group the work by where it is held up or by who acts next, not by number.
 8. Moving or hiding never loses a function. List where each one went.
+
+## What comes first
+
+1. Order by what it costs to miss: what stops the work, then what is late, then what is unusual, then the rest.
+2. Inside a list the row with the most at stake stands first (days late, quantity held), not the newest and not the lowest number.
+3. One block on a page may be tinted: the step to do now. Red marks only what stops work or is late, amber what needs a look, green what is done or better than its plan. A page where everything has a colour has no order.
+4. A count in the menu or on a tab is work waiting there, never a total.
+5. What a person cannot act on does not interrupt them. It is a line in a report.
+6. The same thing stands in the same place on every page: the day and the shift at the top, the search at the end of the top bar, the main action at the end of the page's head, the totals at the foot of the table.
+
+## Every figure explains itself
+
+A figure nobody can check is not believed, and two figures that disagree stop the work until someone finds out why. So a figure carries five things, always in the same places:
+
+| | | Where |
+|---|---|---|
+| Its name and unit | In the floor's words: "units made", not the column's name | Under the figure |
+| What it is held to | A plan, target, limit or yesterday, and which side is good | `against`: "of 120 planned", then the difference with its sign |
+| How it is worked out | What it counts (which rows are in and which are left out), the lines of its sum, the rule in words | `how`: a card when the mouse rests on the figure, and a small button for touch and keys |
+| Where it comes from, and how old | The paper, file or system, and the time | In the same card. `DataAge` stands once on the page |
+| The rows behind it | | A press on the figure opens them, already filtered |
+
+```tsx
+<Figure value="112" label="units made today" onOpen={openRows}
+  against={{ actual: 112, plan: 120, word: "planned" }}
+  how={{ counts: "Whole units that passed painting today, both shifts.",
+    lines: [{ label: "Day shift", value: "64" }, { label: "Night shift", value: "48" }, { label: "Made", value: "112" }],
+    source: "Shift papers", updated: "2026-12-22T08:10:00" }} />
+```
+
+1. One function works out a figure, and every page, export and message calls it. The words of its card are written beside that function, not on a page.
+2. The same figure is the same number everywhere. Where two pages count differently (all rows, and the rows that count towards the plan), they are two figures with two names.
+3. A share shows its base: "33% of 30", or the two numbers.
+4. A day or a month still running is held to the plan up to now.
+5. Not known is a dash. No plan says "no plan".
+6. A figure with nothing to do when it is bad belongs in a report, not on a daily page.
+7. In a line of words or a table cell a worked-out figure is `Explained`. A column's head says the unit once; its cells do not repeat it.
+
+## Which shape for what
+
+One kind of thing has one shape in every application. Before drawing something new, find it here.
+
+| You have | Use | Not |
+|---|---|---|
+| One value now | `Figure`, with `against` and `how` | A chart of one bar, a gauge |
+| Work that has an order | `Steps` | Four figures with no order |
+| Several things against their plans | `Against` | A bar chart in colours |
+| One thing over days | `Chart` with a `plan` series, or `kind="line"` | A table of dates |
+| A whole in its parts | `Parts`, `WipFlow`: one divided bar with its words | A pie or a ring |
+| Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
+| The state of a thing | `Status`: a sign and a word | A colour alone |
+| A thing to do about a row | `Badge` that names the action, or a button in the row | A colour on the row |
+| Progress through stages | `StageCell`, `Progress` | A percentage alone |
+| A worked-out figure in words or in a cell | `Explained` | A footnote |
+| One sentence to read before going on | `Notice` | A dialog |
+| Nothing yet, loading, failed | `Empty`, `Loading`, `Failed` | A blank block, a spinner over the page |
+| How old the data is | `DataAge` | Nothing |
+| Who changed what | `History` | A note in free words |
+| A choice of two to five | `Segmented` | A dropdown |
+| A choice of many | `Select`, `Combobox`, `MultiSelect` | A long list of radio buttons |
+| Rows by a few states | `Tabs` or `CountFilter`, with counts | A filter hidden in a menu |
+
+When something has no shape here, it is added to the library with its rule, not drawn in one application.
 
 ## Use the space
 
@@ -55,7 +153,7 @@ Every report, chart and file writes these three the same way, so nobody has to l
 | Plan, target or limit | an empty outline behind it | the figure, plain, after "of" or in the next column |
 | Difference | not a bar: a figure with its sign, green or red | its own column, with the sign |
 
-1. Green and red are kept for the difference. A line, a product or a department gets no colour of its own beside a plan.
+1. Green and red are kept for the difference. A line, a product or a department gets no colour of its own beside a plan: `Chart` draws its first series in ink when a plan or a target stands beside it.
 2. Say which side is good. Less is better for scrap, stops and cost.
 3. The title says what happened: "Line B made half its plan". A title that is worked out from the figures says only what they show.
 4. A day or a month still running is held to the plan **up to now**, not to the whole of it, or everything looks late until the last hour.
@@ -64,6 +162,27 @@ Every report, chart and file writes these three the same way, so nobody has to l
 7. A bar that runs far past its plan is cut and marked, and its figure still says all of it.
 
 `Against` draws one line for each thing. `Chart` with a series marked `plan` draws the same over days. Without React the classes are `hd-against`.
+
+## Menus
+
+1. The menu is the order of the day: the page that says what needs doing first, then the work in the order it is done, then reports. Settings stand apart, with the account.
+2. Up to seven entries. More means two pages answer one question, or a record has an entry it does not need: an order or a machine is reached from a list or the search, never from the menu.
+3. At the side when there are more than five entries or their names are long. On top for five or fewer over wide tables. On a phone, up to five at the foot.
+4. A count on an entry is work waiting there. While it is still being counted pass `count: null`: its room is kept, and the menu does not move when the number arrives.
+5. The day and shift, the search and the account stand in the same place on every page. A control that changes nothing on a page is not shown there.
+6. Tabs inside a page are views of one job (the production, attendance and stops of one day), never different jobs.
+
+## Where things open
+
+| What | Opens as | Holds | Closes by |
+|---|---|---|---|
+| How a figure is worked out, a hint | A card on hover or a press: `how`, `Explained`, `Tooltip` | Words only, no controls, up to 300px wide | Moving away, Escape |
+| Something small tied to a control: a filter, a date, a short menu | `Popover`, `Menu` | A few controls | A press outside, Escape |
+| The details of a row, and fixing it | `SidePanel` beside the list, which stays in use | Facts, the source, a short form, the row's actions | Its close button, Escape, opening another row |
+| One decision that cannot be undone, or a short form with no list behind it | `Dialog` | One question, the safe answer first, the result named on its button | An answer |
+| A record people share by its address | Its own page | Everything about it | Going back |
+
+A dialog never opens another. What can be undone is done at once and offers undo, with no question. An action on many rows at once says how many and what before it runs.
 
 ## Review before handing over
 
@@ -84,27 +203,22 @@ Ten questions, after Nielsen's heuristics. Ask them of each page and of each com
 
 1. **One main action on a page.** The rest is plain or quiet.
 2. **Colour never stands alone.** Every state has a sign and a word.
-3. **A figure opens the rows behind it,** and a figure people doubt shows its sum.
+3. **A figure opens the rows behind it,** and shows how it is worked out. See "Every figure explains itself".
 4. **Unknown is a dash, never 0.**
 5. **Say the finding, not the topic,** above a chart.
-6. **Where things open:** details of a row beside the list; a record people share, on its own page; one decision, in a dialog; something small, in a popover. A dialog never opens another.
+6. **Where things open** is the same in every application. See "Where things open".
 7. **Undo before asking.** Ask only where there is no way back.
 8. **The age of the data is always in sight** where the data is not live.
 
-## Looks, themes, densities
+## Theme and density
+
+There is one look: soft corners, light shadows, white cards on a pale page, in the light and in the dark.
 
 ```tsx
-<HadiProvider profile="industrial" theme="dark" density="compact">
+<HadiProvider theme="dark" density="compact">
 ```
 
-| `profile` | For | Look |
-|---|---|---|
-| `modern` (default) | Any business tool | Soft corners, light shadows, white cards on a pale page |
-| `hadi` | The same, classic | White, square corners, lines instead of cards |
-| `industrial` | Planning and other tables full of figures | Soft grey ground, framed blocks |
-| `control` | Screens on a wall | Always dark, strong states. Use with `density="board"` |
-
-`comfortable` is for forms and reading, `compact` for long tables, `board` for reading from across a room. A provider can stand inside a page, so one part of it can be denser than the rest.
+`theme` is `light`, `dark` or `system`. `comfortable` is for forms and reading, `compact` for long tables, `board` for reading from across a room, with the dark theme. A provider can stand inside a page, so one part of it can be denser than the rest.
 
 A brand is one object:
 
@@ -140,6 +254,7 @@ Your own states map to the five tones in one place in the application: `{ awaiti
 - `locale="ar-EG"` turns the side, the font, the words, the commas, the week (Saturday first) and the arrow keys. `dir` overrides only the side.
 - Digits are Latin by default, as factories print them; `digits="arab"` changes them. Number boxes read both.
 - Dates stay in the Gregorian calendar.
+- A count takes the form the language asks for. Pass the forms once, `noun={{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }}`, and a table writes "5 أوامر" and "23 أمرًا". `format.count(5, noun)` does the same anywhere.
 - Codes and measures keep their own direction inside Arabic words. For your own, use `<bdi>`.
 - In your CSS write `margin-inline-start`, not `margin-left`.
 - Sheet drawings are never mirrored: the sheet on the machine is not.
@@ -158,7 +273,7 @@ On a touch screen controls are at least 44px high; links inside lists and tables
 
 ## Accessibility
 
-Aimed at WCAG 2.2 AA. Checked by `npm run test:look` (axe in every look, language and size), `npm run test:use` (axe with menus, dialogs and panels open) and the contrast tests. **Not** checked: a full pass with a person who uses a screen reader. Tools find only part of what can be wrong.
+Aimed at WCAG 2.2 AA. Checked by `npm run test:look` (axe in both themes, both languages and every size), `npm run test:use` (axe with menus, dialogs and panels open) and the contrast tests. **Not** checked: a full pass with a person who uses a screen reader. Tools find only part of what can be wrong.
 
 What stays with you: a real `label` for each field, table and icon button, headings in order, and words for your own states.
 

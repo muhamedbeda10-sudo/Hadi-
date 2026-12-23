@@ -1,6 +1,7 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Columns3, EllipsisVertical, Filter, Save, Trash2 } from "lucide-react";
 import { Fragment, type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { Noun } from "../foundation/format";
 import { useMedia, useStored } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
@@ -44,7 +45,7 @@ export interface DataTableProps<T> {
   rows: T[];
   rowKey: (row: T) => string;
   /** Noun after the count: orders, materials. */
-  noun?: string;
+  noun?: Noun;
   /** Remembers the person's layout and views in this browser under this name. */
   name?: string;
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
@@ -144,7 +145,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   if (p.error) return <div className="hd-table-wrap">{bar}<Failed title={p.error.title} onRetry={p.error.onRetry}>{p.error.body}</Failed></div>;
   if (p.loading) return <div className="hd-table-wrap">{bar}<Loading rows={8} label={`${t.loading}: ${p.label}`} /></div>;
   const none = rows.length === 0 && (p.empty && !filtersOn ? p.empty : <Empty title={t.noMatch} action={filtersOn ? <Button onClick={() => set({ filters: {} })}>{t.clearFilters}</Button> : undefined} />);
-  const foot = (p.note || count > 0) && <div className="hd-table-foot"><span>{p.note}</span><span className="hd-end">{size ? t.rowsOf((page - 1) * size + (count ? 1 : 0), Math.min(count, page * size), count, p.noun ?? t.rows) : `${format.number(count)}${!p.server && count !== p.rows.length ? ` ${t.of} ${format.number(p.rows.length)}` : ""} ${p.noun ?? t.rows}`}</span>{pages > 1 && <span className="hd-row"><Button disabled={page <= 1} onClick={() => set({ page: page - 1 })}>{t.previous}</Button><Button disabled={page >= pages} onClick={() => set({ page: page + 1 })}>{t.next}</Button></span>}</div>;
+  const foot = (p.note || count > 0) && <div className="hd-table-foot"><span>{p.note}</span><span className="hd-end">{size ? t.rowsOf((page - 1) * size + (count ? 1 : 0), Math.min(count, page * size), format.count(count, p.noun ?? t.rows)) : !p.server && count !== p.rows.length ? `${format.number(count)} ${t.of} ${format.count(p.rows.length, p.noun ?? t.rows)}` : format.count(count, p.noun ?? t.rows)}</span>{pages > 1 && <span className="hd-row"><Button disabled={page <= 1} onClick={() => set({ page: page - 1 })}>{t.previous}</Button><Button disabled={page >= pages} onClick={() => set({ page: page + 1 })}>{t.next}</Button></span>}</div>;
   return (
     <div className="hd-table-wrap" data-fill={p.fill || undefined}>
       {bar}

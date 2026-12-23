@@ -7,7 +7,7 @@ description: "Apply Hadi (هادي), the shared design system and hadi-ui librar
 
 All of the owner's applications share one look, Hadi. Its code is the package `hadi-ui`, and its reference in Claude is the design system "Hadi Universal". The point of sharing it is that one change reaches every application, so take things from the library and do not redraw them by hand.
 
-This skill changes how an application looks. If the request is also about order, flow, clutter or a screen that is hard to read, use the `arrange-screens` skill too. If the request is the look alone, keep the screens' order and say in a line what you would move.
+This skill changes how an application looks. For a new application, module or page, use the `plan-app` skill first: it decides what the pages are and what each says. If the request is also about order, flow, clutter or a screen that is hard to read, use the `arrange-screens` skill too. If the request is the look alone, keep the screens' order and say in a line what you would move.
 
 ## Get the library
 
@@ -27,7 +27,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 **An application that already has its own screens:** import `hadi-ui/adopt.css` (version 0.3.0 or newer). It carries the tokens and the `hd-*` components and touches no plain element, so existing screens keep their layout. Then:
 
-1. Put `class="hd-root" data-profile="modern" data-density="compact"` on `<html>`, on the error page too. The dark theme is `data-theme="dark"` or a class `dark` on that same element, so keep the application's own switch.
+1. Put `class="hd-root" data-density="compact"` on `<html>`, on the error page too. The dark theme is `data-theme="dark"` or a class `dark` on that same element, so keep the application's own switch.
 2. Point the application's own colour, corner and shadow names at the `--hd-*` tokens. Every screen reads them already, so this changes most of the application in one place. Delete the old dark values of those names.
 3. Change the shared components next: buttons, badges, switches, tabs, tooltips, fields, menus, dialogs, tables. Then the navigation. Then what is left on each page.
 4. Where the application's own component does more than the library's (Excel-like rows, stacked dialogs), keep its behaviour and draw it with the tokens.
@@ -35,12 +35,16 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 **Actual against plan,** on a screen, in a chart or in an exported file: `Against`, or `Chart` with a series marked `plan` (version 0.4.0 or newer). Actual is solid and dark, plan is an empty outline, the difference is green or red with its sign. Charts written into Excel use the same three. Read "Actual against plan" in the guide first.
 
+**A figure** (version 0.5.0 or newer): `Figure` with `against` stands beside its plan, and with `how` says what it counts and how it is worked out when the mouse rests on it. In a line of words or a table cell use `Explained`. The words of the card are written once, beside the function that works the figure out. Read "Every figure explains itself" and "Which shape for what" in the guide before drawing a figure, a state, a list or a window by hand.
+
 **A drawing, a mockup or a page without React:** use the "Hadi Universal" design system, or the classes in the package's stylesheet.
 
 ## Settings
 
-- Look: `modern`, unless the application already has another. One application keeps one look.
-- Work applications full of tables: compact density. A wall screen: the `control` look and the board density.
+- There is one look, in the light and in the dark. From version 0.5.0 `profile` and `data-profile` are gone: delete them where the application still writes them.
+- Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
+- Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.
+- A count in the menu that is still loading is `count: null`, so the menu does not move when it arrives.
 - The language and direction stay the application's own. Do not add a language or theme switch it did not have; the switches in the gallery are for trying things out.
 - An application's identity is one brand colour. The colours of the states do not change.
 
