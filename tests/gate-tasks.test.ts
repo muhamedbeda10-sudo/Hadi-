@@ -154,7 +154,7 @@ describe.concurrent("the list of a batch", () => {
     a.save({ ...PLANNED, ...task("T003", { state: "planned", batch: 2 }) });
     expect((await a.run(YES)).out).toContain("more than one batch (1, 2)");
     await a.line(["checklist", "--batch", "1"]);
-    cells(a, 2, "not needed: no page is built", "L002", (no) => no === "D3");
+    cells(a, 2, "not needed: no page is built", "L002", (no) => /^(?:D3|C1[01])$/.test(no));
     fill(a, 2, "T001");
     expect(await a.line([...YES, "--batch", "1"])).toContain("The yes is to T001, T002.");
     // The yes is said again when the list changes, and stays with its batch.
@@ -552,6 +552,47 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     fill(a, 4, PROOF, "L002", /^(?!D3)/);
     fill(a, 5, "told: agreed", "L002", /^A/);
     expect(await says(4, "Late ones `docs/shots/b2.html`", PASS8)).toContain("Passed: 6, 7, 8");
+  }, 60_000);
+  it("what is old or switched off has a row for each part, and what goes is told", async () => {
+    const a = await begun();
+    await opened(a);
+    a.save(task("T001", { state: "planned" }));
+    await sheet(a);
+    const says = async (text: string) => {
+      row(a, "C10", 2, text);
+      a.save();
+      return (await a.run(YES)).out;
+    };
+    expect(await says("T001")).toContain('C10, "In the plan": names no row such as E001');
+    expect(await says("E001, E002")).toContain("E001, E002 has no row in the sheet");
+    const f = join(a.root, "docs/checks/L002.md");
+    writeFileSync(
+      f,
+      readFileSync(f, "utf8").replace(
+        "| C1 |",
+        "| E001 | Search by name | T001 | | | |\n| E002 | Print in colour | not needed: nobody used it | | | |\n| C1 |",
+      ),
+    );
+    expect(await says("E001 to E002")).toContain("name each");
+    expect(await says("E001, E002")).toContain("The yes is to T001");
+    a.save();
+    await build(a, 1);
+    await a.line(...SHORT.slice(1, 3));
+    fill(a, 3, PROOF);
+    await a.line(...SHORT.slice(3));
+    fill(a, 4, PROOF);
+    fill(a, 5, "told: agreed", "L002", /^A/);
+    expect((await a.run(PASS8)).out).toContain('E002, "Coordinator": empty');
+    fill(a, 5, "told: they agreed that it goes", "L002", /^E002/);
+    // Left out while it was built: told too.
+    row(a, "E001", 3, "not needed: dropped");
+    a.save();
+    row(a, "E001", 4, "not needed: gone too");
+    a.save();
+    expect((await a.run(PASS8)).out).toContain('E001, "Coordinator": empty');
+    row(a, "E001", 5, "told: agreed as well");
+    a.save();
+    await a.line(PASS8);
   }, 60_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();

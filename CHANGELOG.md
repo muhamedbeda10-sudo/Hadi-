@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Next
+
+The way of working:
+
+- **What is old and what is switched off is taken apart.** The checklist has two more lines. When something old is built again, each function it had and each correction made to it is a row: kept, changed, or gone, and what goes is told to the person. When something is switched off, each thing that hung on it is a row, with who does it from then on. `hadi-gate` refuses the plan while these lines name no rows and do not say why they are not needed.
+- **Before a plan is shown** the files are read against the rules the person gave: does each stand there, and does any file say the opposite.
+- **The reviewer gets the person's earlier remarks and the functions of the old program** beside the request, the task and the version. Still not the builder's explanation.
+- **`RELEASING.md`:** remarks go out together, what may go out alone, and every place to update with a version.
+- The line on which model plans and which builds says that it is advice and was not measured.
+
+**How to move over:** with `hadi-gate`, run `init` again from this version. A checklist that was begun before gets its two new rows with `checklist`.
+
 ## 0.15.1 (2026-12-23)
 
 Repaired:

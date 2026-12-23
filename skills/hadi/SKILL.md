@@ -60,7 +60,7 @@ The stations are the order. This is how to think inside each one.
 - **The person speaks as they like:** a voice note, a mixed language, a picture with an arrow. Take all of it, and write it in the files clean and in one language.
 - **Explain a word before asking about it,** by something the person already knows. A yes to what was not understood is no yes.
 - **A yes is given with open eyes.** At a gate point first at what you added or assumed, then at the rest. Go through what the person said, line by line, and see that each point stands in the files.
-- **The strongest model plans and reviews;** a lighter one is enough to build a task that is written well. More thinking effort for calculations, stock and money, the middle for the rest. When a result is weak, better facts help more than a bigger model.
+- **The strongest model plans and reviews;** a lighter one builds a task that is written well. More effort for calculations, stock and money. This is advice, nobody measured it. When a result is weak, better facts help more than a bigger model.
 - **A new conversation for each batch,** and one for planning. It starts from the files. What stands only in a conversation is lost with it. When the limit of use is near, finish the task at hand and write where the work stands, rather than stop in the middle of one.
 - **Nothing is changed outside version control.** Before the first change in an application see that its present state is saved and can be brought back.
 

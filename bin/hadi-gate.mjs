@@ -443,6 +443,8 @@ const sheetOf = (id) => `${SHEETS}/${id}.md`;
 /** The kinds of rows in their order: asks, features, rules, what someone added, places, drawings. */
 const LINES = "APRECD";
 const sheetRows = (text) => rows(text, `[${LINES}]`);
+/** The rows whose plan names other rows, one for each old function or thing that hung on what is gone. */
+const LISTED = ["C10", "C11"];
 /** The row whose plan holds the pictures themselves: what is built is seen before the yes. */
 const SHOTS = "D3";
 /** The places every piece is asked about, the two drawings, and the pictures. */
@@ -456,6 +458,8 @@ const PLACES = {
   C7: "History of changes",
   C8: "Alerts and automatic steps",
   C9: "Figures and totals",
+  C10: "Something old is built again: each of its functions and each correction the person made to it, a row (E) for each",
+  C11: "Something is switched off: each thing that hung on it, a row (E) for each, and who does it from then on",
   D1: "The drawing of the parts, as they are now",
   D2: "The drawing of the tables, as they are now",
   [SHOTS]: "Pictures: every page and every view this piece builds or changes, each by its name",
@@ -605,6 +609,14 @@ function lacking({ data, state }, { docs, files, others, open }) {
     else if (pictures) {
       const why = unshown(plan, open, state.views ?? []);
       if (why) say(PLAN_BOX, why);
+    } else if (LISTED.includes(no) && !off) {
+      const own = plan.match(/\bE\d{3,}\b/g) ?? [],
+        lost = own.filter((x) => !sheet.has(x));
+      // "E001 to E012" would hide those between them.
+      if (/\bE\d{3,}\s*(?:to|-|–|—|\.\.\.?|…|إلى|الى|لـ?)\s*E\d{3,}\b/i.test(plan))
+        say(PLAN_BOX, "names the first row and the last: name each");
+      else if (!own.length) say(PLAN_BOX, 'names no row such as E001, and is no "not needed: why"');
+      else if (lost.length) say(PLAN_BOX, `${lost.join(", ")} has no row in the sheet`);
     } else if (!off && lists(way) && !lands.length) say(PLAN_BOX, 'names no task, and is no "not needed: why"');
     else if (lands.some((x) => !files.has(x)))
       say(PLAN_BOX, `${lands.filter((x) => !files.has(x)).join(", ")} is nowhere`);
@@ -626,7 +638,12 @@ function lacking({ data, state }, { docs, files, others, open }) {
     if (!off && !(spared && NOT_NEEDED.test(review))) proof(REVIEWER, review);
     const blind = [built, review].filter((x) => NOT_SEEN.test(x));
     if (blind.length) notes.push(`For the owner, not seen. ${id}, ${no} (${cells[1]}): ${blind.join("; ")}`);
-    if ((no[0] === "A" || blind.length) && !TOLD.test(answer)) proof(COORDINATOR, NOT_SEEN.test(answer) ? "" : answer);
+    // An ask, what nobody saw, and an old thing that goes: the owner is told.
+    if (
+      (no[0] === "A" || blind.length || (no[0] === "E" && [plan, built, review].some((x) => NOT_NEEDED.test(x)))) &&
+      !TOLD.test(answer)
+    )
+      proof(COORDINATOR, NOT_SEEN.test(answer) ? "" : answer);
   }
   if (![...sheet.keys()].some((no) => no[0] === "A"))
     notes.push(`${id}: no ask of the owner in ${ASKS} lands in it, so nothing shows who wanted it`);
