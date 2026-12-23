@@ -5,6 +5,7 @@
 //   npx --no hadi-check --all      lists the accepted ones too
 //   npx --no hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
 // A line that has to be so carries its reason: hadi-ok: the colours of the customer's logo
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -112,7 +113,9 @@ const code = (line, inside) => {
   }
   return [out, inside];
 };
-/** All that leaves the rules: `{rule, file, line, text, say}`. */
+/** What tells one finding from another: its line without the spaces, so that it may move or be indented again. */
+const mark = (text) => createHash("sha256").update(text.trim().replace(/\s+/g, " ")).digest("hex").slice(0, 10);
+/** All that leaves the rules: `{rule, file, line, text, mark, say}`. */
 export function look(root, skip = []) {
   const found = [];
   for (const file of files(root, root, skip)) {
@@ -125,7 +128,7 @@ export function look(root, skip = []) {
       if (/hadi-ok:\s*\S/.test(line) || /hadi-ok:\s*\S/.test(lines[i - 1] ?? "")) return;
       for (const r of RULES)
         if (r.in(file) && r.find(bare, file))
-          found.push({ rule: r.id, file, line: i + 1, text: line.trim().slice(0, 110), say: r.say });
+          found.push({ rule: r.id, file, line: i + 1, text: line.trim().slice(0, 110), mark: mark(line), say: r.say });
     });
   }
   const pkg = join(root, "package.json");
@@ -138,15 +141,34 @@ export function look(root, skip = []) {
           file: "package.json",
           line: 1,
           text: d,
+          mark: mark(d),
           say: "a second kit beside Hadi: the look splits in two",
         });
   }
   return found;
 }
-const count = (found) => {
+/** The findings by rule and file. */
+const book = (found) => {
   const n = {};
-  for (const f of found) (((n[f.rule] ??= {})[f.file] ??= 0), n[f.rule][f.file]++);
+  for (const f of found) ((n[f.rule] ??= {})[f.file] ??= []).push(f);
   return n;
+};
+/** What is new in one file, and how many of the accepted ones are gone. */
+const compare = (own, accepted = []) => {
+  // Before 0.10.2 a number was kept, which cannot tell a new one in the place of an old one.
+  if (typeof accepted === "number")
+    return {
+      fresh: own.length > accepted ? own : [],
+      more: Math.max(0, own.length - accepted),
+      gone: Math.max(0, accepted - own.length),
+    };
+  const left = [...accepted];
+  const fresh = own.filter((f) => {
+    const i = left.indexOf(f.mark);
+    if (i >= 0) left.splice(i, 1);
+    return i < 0;
+  });
+  return { fresh, more: fresh.length, gone: left.length };
 };
 
 if (
@@ -155,56 +177,65 @@ if (
 ) {
   const args = process.argv.slice(2),
     root = args.find((a) => !a.startsWith("--")) ?? process.cwd(),
-    book = join(root, ".hadi-check.json");
+    file = join(root, ".hadi-check.json");
   let kept = {};
   try {
-    if (existsSync(book)) kept = JSON.parse(readFileSync(book, "utf8"));
+    if (existsSync(file)) kept = JSON.parse(readFileSync(file, "utf8"));
   } catch {
     console.error(".hadi-check.json cannot be read: put it right or run hadi-check --save");
     process.exit(2);
   }
   const found = look(root, kept.skip ?? []),
-    now = count(found);
+    now = book(found);
   if (args.includes("--save")) {
-    writeFileSync(book, `${JSON.stringify({ skip: kept.skip ?? [], accepted: now }, null, 2)}\n`);
+    const accepted = Object.fromEntries(
+      Object.entries(now).map(([rule, inFiles]) => [
+        rule,
+        Object.fromEntries(Object.entries(inFiles).map(([f, own]) => [f, own.map((o) => o.mark).sort()])),
+      ]),
+    );
+    writeFileSync(file, `${JSON.stringify({ skip: kept.skip ?? [], accepted }, null, 2)}\n`);
     console.log(`Accepted ${found.length} from before. From now on only new ones are told.`);
     process.exit(0);
   }
-  const accepted = kept.accepted ?? {};
-  // Lines move, so what was accepted is a number for each file and rule: it may go down, never up.
-  const more = Object.entries(now).flatMap(([rule, inFiles]) =>
-    Object.entries(inFiles)
-      .filter(([file, n]) => n > (accepted[rule]?.[file] ?? 0))
-      .map(([file, n]) => ({ rule, file, n: n - (accepted[rule]?.[file] ?? 0), was: accepted[rule]?.[file] ?? 0 })),
-  );
-  const tell = (f) => console.log(`  ${f.file}:${f.line}  ${f.text}`);
+  const accepted = kept.accepted ?? {},
+    tell = (f) => console.log(`  ${f.file}:${f.line}  ${f.text}`);
   if (args.includes("--all")) {
-    for (const rule of Object.keys(now)) {
-      const own = found.filter((f) => f.rule === rule);
+    for (const [rule, inFiles] of Object.entries(now)) {
+      const own = Object.values(inFiles).flat();
       console.log(`\n${rule} (${own.length}): ${own[0].say}`);
       own.forEach(tell);
     }
     console.log("");
   }
-  for (const m of more) {
-    const own = found.filter((f) => f.rule === m.rule && f.file === m.file);
-    console.log(`\n${m.rule}: ${m.n} new in ${m.file}${m.was ? ` (${m.was} accepted before)` : ""}. ${own[0].say}`);
-    own.slice(0, 12).forEach(tell);
-    if (own.length > 12) console.log(`  and ${own.length - 12} more`);
-    if (process.env.GITHUB_ACTIONS)
-      console.log(`::warning file=${m.file},line=${own.at(-1).line}::Hadi, ${m.rule}: ${own[0].say}`);
-  }
-  const less = Object.entries(accepted).reduce(
-    (s, [rule, inFiles]) =>
-      s + Object.entries(inFiles).reduce((a, [f, n]) => a + Math.max(0, n - (now[rule]?.[f] ?? 0)), 0),
-    0,
-  );
-  const extra = more.reduce((s, m) => s + m.n, 0);
+  let extra = 0,
+    less = 0,
+    old = false;
+  for (const rule of new Set([...Object.keys(now), ...Object.keys(accepted)]))
+    for (const f of new Set([...Object.keys(now[rule] ?? {}), ...Object.keys(accepted[rule] ?? {})])) {
+      const was = accepted[rule]?.[f],
+        { fresh, more, gone } = compare(now[rule]?.[f] ?? [], was);
+      old ||= typeof was === "number";
+      extra += more;
+      less += gone;
+      if (!more) continue;
+      const before = typeof was === "number" ? was : (was?.length ?? 0);
+      console.log(`\n${rule}: ${more} new in ${f}${before ? ` (${before} accepted before)` : ""}. ${fresh[0].say}`);
+      fresh.slice(0, 12).forEach(tell);
+      if (fresh.length > 12) console.log(`  and ${fresh.length - 12} more`);
+      if (process.env.GITHUB_ACTIONS)
+        console.log(`::warning file=${f},line=${fresh.at(-1).line}::Hadi, ${rule}: ${fresh[0].say}`);
+    }
   console.log(
     extra
       ? `\n${extra} new, ${found.length} in all.`
       : `Nothing new leaves Hadi's rules. ${found.length ? `${found.length} accepted from before.` : ""}`.trim(),
   );
-  if (less) console.log(`${less} fewer than was accepted: run hadi-check --save to keep it so.`);
+  if (less)
+    console.log(`${less} accepted before ${less === 1 ? "is" : "are"} gone: run hadi-check --save to keep it so.`);
+  if (old)
+    console.log(
+      "What was accepted is kept as numbers, by an older version: a new one in the place of an old one is not seen. Run hadi-check --save once, when nothing new is told.",
+    );
   if (extra && !args.includes("--warn")) process.exitCode = 1;
 }

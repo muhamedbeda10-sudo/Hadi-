@@ -65,6 +65,8 @@ Both looks can stand in one application while this goes on.
 
 The table holds one page, so it adds nothing up: `total: "sum"` shows no figure here. Work the totals out on the server, over all the rows that pass the filters, and pass them in `totals` by the column's id. A column that is left out shows none.
 
+Rows chosen with `bulk` stay chosen from page to page, and all of them reach the action. Those of other pages are as they were last seen, so send the server their keys only: it reads the rows again, and refuses what has changed or gone.
+
 Permissions belong to the server. `allowed(items, rights)` only keeps a menu short.
 
 ## An application with screens of its own
@@ -104,9 +106,9 @@ The library draws and asks nothing. `onSend` gives you the words and the files; 
 
 ```sh
 npx --no hadi-check --save     # once: accepts what is there now, in .hadi-check.json
-npx --no hadi-check            # fails when there is more of it than was accepted
+npx --no hadi-check            # fails for each one that was not accepted
 ```
 
 `--no` keeps npx from fetching a package of that name from outside when Hadi is not installed. From a copy of this repository it runs on any folder: `node bin/hadi-check.mjs ../my-app --warn`.
 
-It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. The accepted numbers only go down: run `--save` again after repairs. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
+It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by its line, wherever the line moves to, so a new one in the place of an old one is told too; an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.

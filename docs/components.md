@@ -856,7 +856,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 - **Interaction:** Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell.
 - **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself.
 - **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row.
-- **Accessibility:** A real table; the sort and the counts are said. A file it writes cannot carry a formula.
+- **Accessibility:** A real table; the sort and the counts are said. A file it writes cannot carry a formula. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -874,7 +874,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `busy` | `boolean` |  | Newer rows are on their way: the old ones stay. |
 | `error` | `{ title: string; body?: ReactNode; onRetry?: () => void; }` |  |  |
 | `empty` | `ReactNode` |  |  |
-| `bulk` | `(rows: T[], clear: () => void) => ReactNode` |  | Adds a tick to each row. `bulk` gets the chosen rows. |
+| `bulk` | `(rows: T[], clear: () => void) => ReactNode` |  | Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed. |
 | `onOpen` | `(row: T) => void` |  | Opens a row, such as in the side panel. |
 | `openKey` | `string \| null` |  |  |
 | `expand` | `(row: T) => ReactNode` |  | More about a row, under it. |

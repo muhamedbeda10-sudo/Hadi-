@@ -4,9 +4,9 @@
 
 Each is imported on its own, so an application without a factory carries none of them. They draw what they are given: no server calls, no planning, no nesting, no stock rules. Words come in English and Arabic; `words` or your own labels win.
 
-**Ready** means it follows a screen that people already work with. **Experimental** means no application uses it yet: its props may still change.
+**Ready to show** means its look and its props follow a screen that people already work with. **Experimental** means no application uses it yet: its props may still change. Both are about the drawing only. No module is a working system: the rules, the figures and the data are the application's, whatever the word beside its name.
 
-## materials (Ready)
+## materials (Ready to show)
 
 `import { … } from "hadi-ui/materials"`
 
@@ -108,7 +108,7 @@ The few shortages that hold the most orders, each with its next step.
 | `onOpen` | `(s: Shortage) => void` |  |  |
 | `label` | `string` | needed |  |
 
-## production (Ready)
+## production (Ready to show)
 
 `import { … } from "hadi-ui/production"`
 
@@ -213,7 +213,7 @@ The station that holds the line, why, and what to do about it.
 | `reason` | `ReactNode` |  |  |
 | `action` | `ReactNode` |  |  |
 
-## procurement (Ready)
+## procurement (Ready to show)
 
 `import { … } from "hadi-ui/procurement"`
 

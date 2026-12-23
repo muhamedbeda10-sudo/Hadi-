@@ -174,7 +174,7 @@ function T({
             sub={leaf.group}
             actions={
               <H.Badge tone={leaf.ready === "ready" ? "success" : "warning"}>
-                {leaf.ready === "ready" ? l("Ready", "جاهز") : l("Experimental", "تجريبي")}
+                {leaf.ready === "ready" ? l("Ready to show", "جاهز للعرض") : l("Experimental", "تجريبي")}
               </H.Badge>
             }
           />

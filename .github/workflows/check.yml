@@ -19,10 +19,24 @@ jobs:
       - run: npm run test:use
       - run: npm run test:look -- --quick --sizes=laptop,phone
 
+  # The package says React 18.2 or newer: the same tests, and the gallery used in a browser, on 18.2.
+  react-18:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save --ignore-scripts react@18.2.0 react-dom@18.2.0
+      - run: node -e "if (require('react').version !== '18.2.0' || require('react-dom').version !== '18.2.0') process.exit(1)"
+      - run: npm test
+      - run: npm run gallery:build
+      - run: npm run test:use
+
   # A new version on main gets its tag and a release that holds the packed file, so an older version can always be fetched.
   # It goes to npm too once the repository has a secret named NPM_TOKEN.
   release:
-    needs: check
+    needs: [check, react-18]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions: { contents: write }

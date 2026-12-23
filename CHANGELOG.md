@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.10.2 (2026-12-23)
+
+What a second review found. No new component.
+
+- **An action on chosen rows gets all of them.** `DataTable` with `server` gave `bulk` only the rows of the page on screen: five chosen on one page and three on the next, and the action ran on three. All reach it now, and where some are not in sight the bar says how many: "8 chosen, 5 of them not on this page". It says so for a table that pages by itself too.
+- **`hadi-check` knows each finding, not how many there are.** One repaired and another made in the same file used to pass. It has tests of its own now, run as a person runs it.
+- **A file for a spreadsheet:** `toCsv` also makes safe a formula that stands behind a space or a sign that cannot be seen, or that starts with a wide sign (＝ ＋ － ＠).
+- **React 18.2** is tested, not only promised: every change runs the tests, and the gallery in a browser, on 18.2 as well as on 19.
+- **"Ready" is now "Ready to show".** Both READMEs say what each industry module shows and what it does not do. A module draws; it is no planning, nesting, stock or quality system.
+
+**How to move over:** two things to look at. With `server`, `bulk` now gets rows of other pages, as they were last seen: send the server their keys and let it read them again. And run `npx --no hadi-check --save` once, when nothing new is told: until then the numbers kept by an older version are compared as before. From then on an accepted line whose words change is told again.
+
 ## 0.10.1 (2026-12-23)
 
 What a review found. No new component.

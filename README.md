@@ -13,17 +13,17 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **`npx --no hadi-check`** tells when a change to an application leaves these rules.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
-- **Seven industry modules**, each imported on its own, so an application without a factory carries none of them.
+- **Seven industry modules** that draw and do not decide, each imported on its own, so an application without a factory carries none of them.
 - **Eleven page templates.**
 
-React 18.2 or newer. Works in Next.js, Vite, with or without Tailwind, and in Windows applications that show web pages (Tauri, Electron, an installed web app).
+React 18.2 or newer: the checks run on 18.2 and on 19. Works in Next.js, Vite, with or without Tailwind, and in Windows applications that show web pages (Tauri, Electron, an installed web app).
 
 ## Start
 
 It is not on npm yet. Take the packed file from [`packed/`](packed) (older versions are under Releases), or install from this repository, which builds itself:
 
 ```sh
-npm install ./hadi-ui-0.10.1.tgz                      # from the folder packed/
+npm install ./hadi-ui-0.10.2.tgz                      # from the folder packed/
 npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 
@@ -53,6 +53,22 @@ import { DataTable } from "hadi-ui";
     ]} />
 </div>
 ```
+
+## The industry modules draw, they do not decide
+
+A module is a set of components for showing one kind of work. None of them is a working system: they call no server, keep no data and hold no rule of a factory. That is the application's part, planned with `plan-system`.
+
+| Module | State | Shows | Does not |
+|---|---|---|---|
+| `materials` | Ready to show | Balances over time, what is short, what is held for which order | Work out needs (MRP), or vouch for a balance |
+| `production` | Ready to show | Orders, their stages, shifts, where work piles up | Move an order on, or allow it to close |
+| `procurement` | Ready to show | Purchase orders, suppliers, stock | Order, approve or receive |
+| `scheduling` | Experimental | A plan over days that can be dragged | Schedule, or check capacity |
+| `nesting` | Experimental | Parts on a sheet, the result of a nesting | Nest |
+| `quality` | Experimental | Measurements against limits, defects, checks | Accept or refuse a piece, or run a nonconformance (NCR) to its end |
+| `maintenance` | Experimental | Machines, their work orders and what is due | Plan the maintenance |
+
+**Ready to show:** the look and the props follow a screen that people already work with. **Experimental:** no application uses it yet, and its props may change.
 
 ## Read on
 

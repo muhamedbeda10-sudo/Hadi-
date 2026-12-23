@@ -160,7 +160,7 @@ for (const [f, title] of Object.entries(groups)) {
     if (!behaviour[c.name]) missing.push(c.name);
   }
 }
-let mod = `${head}# Industry modules\n\nEach is imported on its own, so an application without a factory carries none of them. They draw what they are given: no server calls, no planning, no nesting, no stock rules. Words come in English and Arabic; \`words\` or your own labels win.\n\n**Ready** means it follows a screen that people already work with. **Experimental** means no application uses it yet: its props may still change.\n\n`;
+let mod = `${head}# Industry modules\n\nEach is imported on its own, so an application without a factory carries none of them. They draw what they are given: no server calls, no planning, no nesting, no stock rules. Words come in English and Arabic; \`words\` or your own labels win.\n\n**Ready to show** means its look and its props follow a screen that people already work with. **Experimental** means no application uses it yet: its props may still change. Both are about the drawing only. No module is a working system: the rules, the figures and the data are the application's, whatever the word beside its name.\n\n`;
 for (const f of ["materials", "production", "procurement", "scheduling", "nesting", "quality", "maintenance"]) {
   mod += `## ${f} (${ready[f]})\n\n\`import { … } from "hadi-ui/${f}"\`\n\n`;
   for (const c of parse(`modules/${f}`)) {

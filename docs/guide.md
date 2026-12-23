@@ -512,4 +512,4 @@ What stays with you: a real `label` for each field, table and icon button, headi
 
 `0.1.1` fixes, `0.2.0` adds and may change props until 1.0, and says how in the change list. An application changes only when its own `package.json` does.
 
-A module goes from **experimental** to **ready** when an application has used it in real work and its props held.
+A module goes from **experimental** to **ready to show** when an application has used it in real work and its props held.

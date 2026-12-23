@@ -319,7 +319,7 @@ export const behaviour = {
     "Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell.",
     "`loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself.",
     '`phone="scroll"` keeps the first column in place, `cards` makes a card of each row.',
-    "A real table; the sort and the counts are said. A file it writes cannot carry a formula.",
+    "A real table; the sort and the counts are said. A file it writes cannot carry a formula. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight.",
   ],
   Against: [
     "Draws what it is given, in the order given. The title says the finding.",
@@ -671,13 +671,13 @@ export const usual = {
   table: T,
   plain: "Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.",
 };
-/** Used by a real application, or waiting for one. */
+/** How far the look and the props are settled. It says nothing of an engine behind them: a module only draws. */
 export const ready = {
   core: "Ready",
   templates: "Ready",
-  materials: "Ready",
-  production: "Ready",
-  procurement: "Ready",
+  materials: "Ready to show",
+  production: "Ready to show",
+  procurement: "Ready to show",
   scheduling: "Experimental",
   nesting: "Experimental",
   quality: "Experimental",

@@ -102,7 +102,7 @@ export interface DataTableProps<T> {
   busy?: boolean;
   error?: { title: string; body?: ReactNode; onRetry?: () => void };
   empty?: ReactNode;
-  /** Adds a tick to each row. `bulk` gets the chosen rows. */
+  /** Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed. */
   bulk?: (rows: T[], clear: () => void) => ReactNode;
   /** Opens a row, such as in the side panel. */
   onOpen?: (row: T) => void;
@@ -246,8 +246,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
     scroller.current?.scrollTo?.({ top: 0 });
   }, [page]);
 
-  const picked = p.rows.filter((r) => chosen.has(p.rowKey(r))),
-    here = rows.map(p.rowKey),
+  // With a server the rows of other pages are not here: each chosen one is kept as it was last seen.
+  const lastSeen = useRef(new Map<string, T>()),
+    fromServer = !!p.server;
+  useEffect(() => {
+    const kept = lastSeen.current;
+    for (const k of kept.keys()) if (!chosen.has(k)) kept.delete(k);
+    if (fromServer && chosen.size) for (const r of p.rows) if (chosen.has(rowKey(r))) kept.set(rowKey(r), r);
+  }, [p.rows, chosen, rowKey, fromServer]);
+  const found = p.rows.filter((r) => chosen.has(rowKey(r))),
+    there = new Set(found.map(rowKey)),
+    picked = fromServer
+      ? [...[...lastSeen.current].flatMap(([k, r]) => (chosen.has(k) && !there.has(k) ? [r] : [])), ...found]
+      : found;
+  const here = rows.map(rowKey),
+    inSight = new Set(here),
+    away = picked.filter((r) => !inSight.has(rowKey(r))).length,
     allHere = here.length > 0 && here.every((k) => chosen.has(k));
   const toggle = (set0: ReadonlySet<string>, k: string) => {
     const n = new Set(set0);
@@ -454,6 +468,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {picked.length > 0 && p.bulk && (
         <div className="hd-bulk" role="region" aria-label={t.selected(picked.length)}>
           <strong>{t.selected(picked.length)}</strong>
+          {away > 0 && <span>{t.notHere(away)}</span>}
           {p.bulk(picked, () => setChosen(new Set()))}
           <Button variant="quiet" onClick={() => setChosen(new Set())}>
             {t.clear}
@@ -955,7 +970,10 @@ function Views({ name, state, onPick }: { name?: string; state: TableState; onPi
 export function toCsv<T>(rows: T[], columns: Column<T>[]): string {
   const q = (v: Plain) => {
     let s = String(v ?? "");
-    if (/^[=+@\t\r]/.test(s) || (/^-/.test(s) && Number.isNaN(Number(s)))) s = `'${s}`;
+    // Some programs pass over spaces and signs that cannot be seen, and read the wide signs of an Asian keyboard as the plain ones.
+    const start = s.replace(/^[\s\p{Cc}\p{Cf}]+/u, "");
+    if (/^[\t\r\n]/.test(s) || /^[=+@＝＋＠]/.test(start) || (/^[-－]/.test(start) && Number.isNaN(Number(start))))
+      s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return `\ufeff${[columns.map((c) => q(c.group ? `${c.group} ${c.header}` : c.header)), ...rows.map((r) => columns.map((c) => q(c.value(r))))].map((l) => l.join(",")).join("\r\n")}`;

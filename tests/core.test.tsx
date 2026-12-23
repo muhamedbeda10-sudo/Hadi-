@@ -283,6 +283,80 @@ describe("table", () => {
     await userEvent.click(screen.getByText("Move 1"));
     expect(f).toHaveBeenCalledWith(["a"]);
   });
+  it("gives the action every chosen row, those of other pages of a server too, as they were last seen", async () => {
+    const f = vi.fn();
+    const pages: Record<number, Row[]> = {
+      1: [
+        { id: "1", name: "One", n: 1, line: "A" },
+        { id: "2", name: "Two", n: 2, line: "A" },
+      ],
+      2: [
+        { id: "3", name: "Three", n: 3, line: "A" },
+        { id: "4", name: "Four", n: 4, line: "A" },
+      ],
+    };
+    const T = () => {
+      const [state, set] = useState(H.emptyState),
+        [fresh, turn] = useState(false);
+      const at = pages[state.page]!;
+      return (
+        <>
+          <button type="button" onClick={() => turn(true)}>
+            newer
+          </button>
+          <H.DataTable
+            label="Things"
+            rows={fresh ? at.map((r) => ({ ...r, name: `${r.name} again` })) : at}
+            columns={columns}
+            rowKey={(r) => r.id}
+            server={{ total: 4, pageSize: 2 }}
+            state={state}
+            onState={set}
+            bulk={(r, clear) => (
+              <button
+                type="button"
+                onClick={() => {
+                  f(r.map((x) => `${x.id} ${x.name}`));
+                  clear();
+                }}
+              >
+                Move {r.length}
+              </button>
+            )}
+          />
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByRole("checkbox", { name: /all/ }));
+    expect(screen.queryByText(/not on this page/)).toBeNull();
+    await userEvent.click(screen.getByText("newer"));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("2 of them not on this page")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: /Three/ }));
+    expect(screen.getByRole("region", { name: /3 chosen/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Move 3"));
+    expect(f).toHaveBeenCalledWith(["1 One again", "2 Two again", "3 Three again"]);
+    expect(screen.queryByText(/chosen/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Previous" }));
+    for (const box of screen.getAllByRole("checkbox")) expect(box).not.toBeChecked();
+  });
+  it("a chosen row that is gone is not given to the action, where the table holds all of them", async () => {
+    const bulk = (r: Row[]) => <b>Move {r.length}</b>;
+    const { rerender } = table({ bulk, pageSize: 2 });
+    for (const box of screen.getAllByRole("checkbox").slice(1)) await userEvent.click(box);
+    expect(screen.getByText("Move 2")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("2 of them not on this page")).toBeInTheDocument();
+    rerender(
+      <H.HadiProvider theme="light">
+        <H.ToastProvider>
+          <H.DataTable label="Things" rows={rows.slice(1)} columns={columns} rowKey={(r) => r.id} bulk={bulk} />
+        </H.ToastProvider>
+      </H.HadiProvider>,
+    );
+    expect(screen.getByText("Move 1")).toBeInTheDocument();
+  });
   it("shows loading, failure and nothing apart", () => {
     const { rerender } = table({ rows: [], loading: true });
     expect(screen.getByText("Loading: Things")).toBeInTheDocument();
@@ -356,6 +430,40 @@ describe("table", () => {
     second.unmount();
     table();
     expect(foot()).toBe("12");
+  });
+  it("no formula hides behind a space, a sign that cannot be seen, or a wide sign", () => {
+    const cell = (name: string) => {
+      const line = H.toCsv([{ id: "1", name, n: null, line: "" }], [columns[0]!])
+        .split("\r\n")
+        .slice(1)
+        .join("\r\n");
+      return line.replace(/^"|"$/g, "");
+    };
+    for (const bad of [
+      "=1+1",
+      "+1+1",
+      "-1+1",
+      "@SUM(1)",
+      " =1+1",
+      "\u00a0=1+1",
+      "\t=1",
+      "\r=1",
+      "\n=1",
+      "\u200b=1",
+      "\ufeff=1",
+      "\u0000=1",
+      "\u200f+1",
+      " \t @a",
+      "＝1+1",
+      "＋1",
+      "－1",
+      "＠a",
+    ])
+      expect(cell(bad), JSON.stringify(bad)).toMatch(/^'/);
+    for (const fine of ["Tank", " Tank", "a=b", "-4", "-4.5", "1-2", "", "قطعة", "\u200fقطعة"])
+      expect(cell(fine), JSON.stringify(fine)).toBe(fine);
+    // The head of a column is a cell too.
+    expect(H.toCsv([], [{ id: "x", header: " =1", value: () => "" }])).toContain("' =1");
   });
   it("writes a file a spreadsheet can open, and no formula from a cell", () => {
     const csv = H.toCsv([{ id: "1", name: '=HYPERLINK("x")', n: -4, line: 'a "b", c' }], columns);
