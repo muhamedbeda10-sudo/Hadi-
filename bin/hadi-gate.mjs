@@ -1992,8 +1992,10 @@ export function yeses(comments, decisions, owners) {
     answers = new Map(),
     notes = [];
   let refused = false;
-  const time = (c) => c.submitted_at ?? c.created_at ?? "";
-  for (const c of [...comments].sort((a, b) => (time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : 0))) {
+  const time = (c) => c.submitted_at ?? c.created_at ?? "",
+    no = (c) => NO.test(c.body ?? "");
+  // In the same second the no is the later one.
+  for (const c of [...comments].sort((a, b) => (time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : no(a) - no(b)))) {
     const owner = mine.includes(c.user?.login?.toLowerCase());
     for (const raw of (c.body ?? "").replace(MARKS, "").split("\n")) {
       const code = raw
@@ -2074,12 +2076,12 @@ async function api(root, method, path, body) {
   if (!r.ok) stop(`GitHub answered ${r.status} to ${method} ${path}`);
   return r.status === 204 ? null : r.json();
 }
-async function pages(root, path, pick = (x) => x) {
+async function pages(root, path, pick = (x) => x, enough = () => false) {
   const all = [];
   for (let page = 1; ; page++) {
     const some = pick(await api(root, "GET", `${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`));
     all.push(...some);
-    if (some.length < 100) return all;
+    if (some.length < 100 || enough(some.at(-1))) return all;
   }
 }
 const repo = (root) => {
@@ -2195,13 +2197,13 @@ on:
   ${event}: { types: [opened, reopened, synchronize, edited, ready_for_review] }
   issue_comment: { types: [created, edited, deleted] }
   # The owner's yes by the ready link: a new issue that says it in its title.
-  issues: { types: [opened] }
+  issues: { types: [opened, edited, deleted, transferred] }
   push: { branches: ["**"] }
-concurrency: { group: "hadi-gate-\${{ github.event.pull_request.number || github.event.issue.number || (github.ref_name == ${is} && github.sha) || github.ref }}", cancel-in-progress: true }
+concurrency: { group: "hadi-gate-\${{ github.event.pull_request.number || github.event.issue.number || (github.ref_name == ${is} && github.sha) || github.ref }}\${{ github.event_name == 'issues' && '-press' || '' }}", cancel-in-progress: true }
 permissions: { contents: read, issues: read, pull-requests: read, statuses: write }
 jobs:
   gate:
-    if: (github.event_name != 'issue_comment' || github.event.issue.pull_request) && (github.event_name != 'issues' || contains(github.event.issue.title, ' for #'))
+    if: "(github.event_name != 'issue_comment' || github.event.issue.pull_request) && (github.event_name != 'issues' || contains(github.event.issue.title, '#') || contains(github.event.changes.title.from, '#'))"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -2816,34 +2818,54 @@ function unready(text) {
  * to ask.
  */
 /** A yes in the title of an issue: `approve L002-D1-3fa9c2 for #7`. */
-const PRESSED = /^(approve|موافق|refuse|رفض)((?: L\d+-D\d+-[0-9a-f]{6})+) for #(\d+)$/i;
+const PRESSED = /^(?:approve|موافق)((?: L\d+-D\d+-[0-9a-f]{6})+) for #\d+$/i;
+/** The pull requests a title names beside a decision. Without a decision it is an issue like any other. */
+const aboutPulls = (title) =>
+  /L\d+-D\d+/i.test(title ?? "") ? [...title.matchAll(/#(\d{1,9})(?!\d)/g)].map(([, n]) => Number(n)) : [];
+const refused = (e, status) => e.message.includes(`answered ${status} to`) || e.message.includes(`HTTP ${status}`);
 /**
  * The answers the owner gave through the ready link: it opens a new issue that is filled in, and one press makes it. It says
- * all in its title, since GitHub writes down that a title was changed and not that a text was. Each becomes what a comment is.
+ * all in its title, since GitHub writes down that a title was changed and not that a text was. Each becomes what a comment is:
+ * a yes has the one form of the link, and any other title about a decision is read as a comment with those words.
  */
-async function pressed(root, prs, owners, seen) {
-  const all = new Map();
+async function pressed(root, prs, decisions, owners, seen) {
+  const all = new Map(),
+    oldest = Math.min(...prs);
   for (const owner of owners)
     try {
-      for (const i of await pages(root, `/repos/${repo(root)}/issues?creator=${owner}&state=all`)) all.set(i.number, i);
+      // The newest first: what is older than the pull request cannot be about it.
+      const of = `/repos/${repo(root)}/issues?creator=${encodeURIComponent(owner)}&state=all&sort=created&direction=desc`;
+      for (const i of await pages(root, of, undefined, (i) => i.number < oldest)) all.set(i.number, i);
     } catch (e) {
       // A repository without issues holds none. Anything else is no answer, and a refusal may stand there.
-      if (!/\b410\b/.test(e.message)) throw e;
+      if (!refused(e, 410)) throw e;
     }
   // GitHub's list is some seconds behind.
-  if (seen) all.set(seen.number, seen);
-  const answers = [];
+  if (seen?.gone) all.delete(seen.number);
+  else if (seen) all.set(seen.number, seen);
+  const answers = [],
+    notes = [];
   for (const i of all.values()) {
-    const [, word, codes, n] = (!i.pull_request && tidy(i.title).match(PRESSED)) || [];
-    if (!prs?.includes(Number(n))) continue;
-    const events = await pages(root, `/repos/${repo(root)}/issues/${i.number}/events`),
-      changed = events.some((e) => ["renamed", "transferred"].includes(e.event));
+    const title = tidy((i.title ?? "").replace(MARKS, ""));
+    if (i.pull_request || !aboutPulls(title).some((n) => prs.includes(n))) continue;
+    const { user, performed_via_github_app, created_at } = i,
+      changes = (await pages(root, `/repos/${repo(root)}/issues/${i.number}/events`)).filter((e) =>
+        ["renamed", "transferred"].includes(e.event),
+      );
+    if (!/^(?:approve|موافق)/i.test(title)) {
+      const last = changes.map((e) => e.created_at).sort();
+      answers.push({ user, performed_via_github_app, created_at: last.at(-1) ?? created_at, body: title });
+      continue;
+    }
+    const codes = title.match(PRESSED)?.[1].trim().split(" ") ?? [];
+    if (!codes.some((c) => decisions.some((d) => token(d).toLowerCase() === c.toLowerCase())))
+      notes.push(`Issue #${i.number} is no yes to a decision of now: open the link again, as it is printed here`);
     answers.push({
-      ...{ user: i.user, performed_via_github_app: i.performed_via_github_app, created_at: i.created_at },
-      ...{ updated_at: changed ? null : i.created_at, body: codes.trim().replace(/ |^/g, `\n${word} `) },
+      ...{ user, performed_via_github_app, created_at, updated_at: changes.length ? null : created_at },
+      body: codes.map((c) => `approve ${c}`).join("\n"),
     });
   }
-  return answers;
+  return { answers, notes };
 }
 /** The links that ask for it, so many decisions in one that its title and its address stay short enough. */
 function links(root, n, waiting) {
@@ -2861,7 +2883,7 @@ function links(root, n, waiting) {
     return say(words).length < 6000 ? say(words) : say("What it opens is written on the pull request.");
   });
 }
-async function judge(root, base, head, config, prs, squashed, seen) {
+async function judge(root, base, head, config, prs, squashed, { seen, link = true } = {}) {
   const {
       wrong,
       open,
@@ -2873,21 +2895,26 @@ async function judge(root, base, head, config, prs, squashed, seen) {
       notes: odds,
     } = check(root, base, head, config, { squashed }),
     faults = [...wrong, ...open],
-    comments = [];
+    comments = [],
+    unread = [];
   if (decisions.length)
     for (const n of prs ?? [])
       for (const where of [`issues/${n}/comments`, `pulls/${n}/reviews`, `pulls/${n}/comments`])
         comments.push(...(await pages(root, `/repos/${repo(root)}/${where}`)));
-  if (decisions.length && prs?.length) comments.push(...(await pressed(root, prs, config.owners, seen)));
+  if (decisions.length && prs?.length) {
+    const { answers, notes } = await pressed(root, prs, decisions, config.owners, seen);
+    comments.push(...answers);
+    unread.push(...notes);
+  }
   const { waiting, notes } = yeses(comments, decisions, config.owners);
-  notes.push(...odds);
+  notes.push(...unread, ...odds);
   const text = [
     ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),
     ...(waiting.length
       ? [
           "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line of each. One comment may hold them all:",
           ...waiting.map(asking),
-          ...(prs?.length === 1
+          ...(prs?.length === 1 && !squashed && link
             ? ["Or one press of the owner's on this page, which is filled in already:", ...links(root, prs[0], waiting)]
             : []),
         ]
@@ -2906,7 +2933,7 @@ async function judge(root, base, head, config, prs, squashed, seen) {
     ...notes.map((n) => `Note: ${tidy(n)}.`),
     ...(!faults.length && !waiting.length && code ? [BLIND] : []),
   ].join("\n");
-  return { faults, waiting, back, opened, text };
+  return { faults, waiting, back, opened, text, asked: decisions.length > 0 };
 }
 const BLIND =
   "What this cannot know: whether what is written is true, whether the owner really gave the yeses of stations 1 to 6, and whether who reviewed is someone else than who built.";
@@ -2935,15 +2962,10 @@ async function judgePull(root, n, pr, seen) {
     `+refs/pull/${n}/head:refs/hadi/head`,
     `+refs/heads/${pr.base.ref}:refs/hadi/base`,
   ]);
-  return judge(
-    root,
-    "refs/hadi/base",
-    sha(pr.head.sha),
-    settings(read(root, "refs/hadi/base", CONFIG)),
-    [n],
-    false,
+  return judge(root, "refs/hadi/base", sha(pr.head.sha), settings(read(root, "refs/hadi/base", CONFIG)), [n], false, {
     seen,
-  );
+    link: pr.base.repo.has_issues !== false,
+  });
 }
 /** The main version by the settings of the main version itself, `text`: a change that names another one is judged by the old. */
 const liveOf = (text, otherwise) => saved(text).main ?? otherwise;
@@ -3116,11 +3138,27 @@ async function ci(root) {
       `${past ? "This reached the main version past the gates.\n\n" : ""}${text}\n\n${report(root, after, config)}`,
     );
   }
-  const seen = process.env.GITHUB_EVENT_NAME === "issues" ? event.issue : undefined,
-    about = seen ? tidy(seen.title).match(PRESSED)?.[3] : (event.pull_request?.number ?? event.issue?.number);
-  if (seen && !about) return "This issue holds no yes.";
-  const n = Number(about) || stop("the event names no pull request"),
+  const issue = process.env.GITHUB_EVENT_NAME === "issues" ? event.issue : undefined;
+  if (issue) {
+    // Anybody may open an issue in a public repository: only the owner's is looked at, and a wrong one is no failure.
+    const owners = quiet(() => own(root).owners);
+    if (owners && !owners.some((o) => o.toLowerCase() === issue.user?.login?.toLowerCase()))
+      return "This issue is not the owner's.";
+    if (event.action === "edited" && !event.changes?.title) return "The title of this issue is as it was.";
+  }
+  const seen = issue && { ...issue, gone: ["deleted", "transferred"].includes(event.action) },
+    n = issue
+      ? [...aboutPulls(event.changes?.title?.from), ...aboutPulls(issue.title)].at(-1)
+      : Number(event.pull_request?.number ?? event.issue?.number);
+  if (issue && !n) return "This issue is about no decision.";
+  if (!n) stop("the event names no pull request");
+  let pr;
+  try {
     pr = await api(root, "GET", `${at}/pulls/${n}`);
+  } catch (e) {
+    if (!issue || !refused(e, 404)) throw e;
+    return `This issue names #${n}, and that is no pull request.`;
+  }
   if (pr.state !== "open") return `#${n} is ${pr.state}.`;
   // The result belongs to a version, not to a pull request: one that goes elsewhere must not open the way into the main version.
   // Settings that cannot be read are told by the judgement.
@@ -3134,10 +3172,23 @@ async function ci(root) {
       target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo(root)}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
     });
   try {
-    const { faults, waiting, text } = await judgePull(root, n, pr, seen);
-    if (faults.length) await mark("failure", `${faults.length} to put right: ${faults[0]}`);
-    else if (waiting.length) await mark("pending", `Waits for the owner's yes: ${waiting.map((d) => d.id).join(", ")}`);
-    else await mark("success", "Every gate is closed");
+    // Two answers may be judged at the same time, and the older run may write last. So each looks again after it wrote.
+    let was,
+      text = "";
+    for (let i = 0; i < 4; i++) {
+      const now = await judgePull(root, n, pr, seen),
+        { faults, waiting } = now,
+        is = faults.length
+          ? ["failure", `${faults.length} to put right: ${faults[0]}`]
+          : waiting.length
+            ? ["pending", `Waits for the owner's yes: ${waiting.map((d) => d.id).join(", ")}`]
+            : ["success", "Every gate is closed"];
+      text = now.text;
+      if (was === String(is)) break;
+      await mark(...is);
+      was = String(is);
+      if (!now.asked) break;
+    }
     return out(text);
   } catch (e) {
     await mark("error", "The check itself failed: see its page");
