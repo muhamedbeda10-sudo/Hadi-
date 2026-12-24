@@ -1024,6 +1024,36 @@ const pressesTwice = async ([lang, theme, width]) => {
     const other = await twiceOn();
     say(`${who} another ${kind} in the same place takes nothing`, `${other}` === "1", `${other}`);
   }
+  // A row with a press and a double press of its own: the first opens a panel over the spot, the second opens something else.
+  for (const kind of ["hd-panel", "hd-dialog"]) {
+    await go("overlays");
+    await page.evaluate((kind) => {
+      window.pressed = [];
+      const root = document.querySelector(".hd-root"),
+        row = document.createElement("div");
+      row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
+      row.addEventListener("dblclick", () => window.pressed.push("twice"));
+      row.addEventListener("click", () => {
+        window.pressed.push("once");
+        const over = document.createElement("div");
+        over.className = kind;
+        over.style.cssText =
+          "position:fixed;inset:auto;margin:0;translate:none;transform:none;animation:none;left:100px;top:300px;width:120px;height:60px;z-index:900;pointer-events:auto";
+        over.innerHTML = '<button type="button" style="width:100%;height:100%">delete</button>';
+        over.addEventListener("click", () => window.pressed.push("delete"));
+        over.addEventListener("dblclick", () => window.pressed.push("delete twice"));
+        root.append(over);
+      });
+      root.append(row);
+    }, kind);
+    const both = `${await twiceOn()}`,
+      want = kind === "hd-panel" ? "once,twice" : "once";
+    say(
+      `${who} a row keeps its own double press when the first opens a ${kind.slice(3)}, and the ${kind.slice(3)} gets nothing: ${want}`,
+      both === want,
+      both,
+    );
+  }
   await spot("hd-dialog", "button", 'role="alertdialog"');
   const second = await twiceOn(420);
   say(`${who} a second question in the window of the first is not answered`, `${second}` === "1", `${second}`);
@@ -1218,36 +1248,128 @@ const tables = async ([lang, theme, width]) => {
       }
       return out;
     });
+    // The ring of what has the focus, in a list whose edge cuts what goes over it.
+    await go("demo/business/approvals");
+    await page.locator(".hd-queue button").first().focus();
+    await page.keyboard.press("Tab");
+    const ring = await page.evaluate(() => {
+      const s = getComputedStyle(document.activeElement);
+      return document.activeElement.closest(".hd-queue")
+        ? parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth)
+        : 99;
+    });
+    say(`${who} the ring in a list of requests is whole`, ring <= 0, `${ring} px over the edge`);
+    // Who presses beside a menu is done with it: its button does not take the focus.
+    await go("buttons");
+    await page
+      .getByRole("button", { name: L("Actions", "إجراءات"), exact: true })
+      .first()
+      .click();
+    await page.getByRole("menuitem").first().waitFor();
+    await page.mouse.click(width - 8, 760);
+    await page.waitForTimeout(200);
+    const on = await page.evaluate(() => document.activeElement.tagName);
+    say(`${who} a press beside a menu leaves the focus alone`, on !== "BUTTON", on);
     say(`${who} nothing shows through before a pinned column`, !through.length, through.slice(0, 5).join(" | "));
     await shot("pinned");
-    // On paper.
-    await go("table");
-    const count = () =>
-        page.evaluate(() => document.querySelectorAll(".hd-table-wrap")[1].querySelectorAll("tr[data-row]").length),
-      before = await count();
-    await page.emulateMedia({ media: "print" });
-    await page.evaluate(() => void window.dispatchEvent(new Event("beforeprint")));
-    const paper = await page.evaluate(() => {
-      const t = document.querySelectorAll(".hd-table-wrap")[1],
-        is = (q) => getComputedStyle(t.querySelector(q)).display;
-      return { rows: t.querySelectorAll("tr[data-row]").length, foot: is("tfoot"), head: is("thead .hd-th-sort") };
-    });
-    await page.evaluate(() => void window.dispatchEvent(new Event("afterprint")));
-    await page.emulateMedia({ media: "screen" });
-    await page.waitForTimeout(100);
-    say(
-      `${who} paper gets every row`,
-      before < 150 && paper.rows === 190,
-      `${before} on the screen, ${paper.rows} on paper`,
-    );
-    // Chrome repeats a foot on each page, as if the total were that page's, and leaves a button in a repeated head out.
-    say(
-      `${who} on paper the total stands once and the heads are words`,
-      paper.foot === "table-row-group" && paper.head === "contents",
-      JSON.stringify(paper),
-    );
-    say(`${who} after the print the list is as it was`, (await count()) === before, `${await count()} for ${before}`);
   }
+  await context.close();
+};
+/** A long list on paper: only the rows in view were there, with the total of all of them under the last. */
+const onPaper = async ([lang, theme, width]) => {
+  const context = await browser.newContext({ viewport: { width, height: 768 }, reducedMotion: "reduce" }),
+    page = await context.newPage(),
+    who = `[${lang} ${theme} ${width}] on paper,`;
+  page.setDefaultTimeout(8000);
+  await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/table`);
+  await page.evaluate(() => document.fonts.ready);
+  // The second table of the page: 240 orders under 30 products, ten of them closed. 160 rows and 30 heads of groups.
+  const look = () =>
+      page.evaluate(() => {
+        const at = (e) => e.getBoundingClientRect(),
+          t = document.querySelectorAll(".hd-table-wrap")[1],
+          is = (q) => getComputedStyle(t.querySelector(q)).display,
+          all = [...document.querySelectorAll(".hd-table-wrap")];
+        return {
+          rows: t.querySelectorAll("tr[data-row]").length,
+          foot: is("tfoot"),
+          head: is("thead .hd-th-sort"),
+          // One list must not lie over the next.
+          over: all.some((w, i) => i && at(all[i - 1].querySelector(".hd-table") ?? all[i - 1]).bottom > at(w).top + 1),
+        };
+      }),
+    tell = (name) => page.evaluate((n) => void window.dispatchEvent(new Event(n)), name),
+    print = async (seen) => {
+      await page.emulateMedia({ media: "print" });
+      await tell("beforeprint");
+      const is = await seen();
+      // As a browser does it: the page is laid out for the screen again before it says that the print is over.
+      await page.emulateMedia({ media: "screen" });
+      await tell("afterprint");
+      await page.waitForTimeout(300);
+      return is;
+    };
+  // The first table: an open row, and words typed in it that are saved nowhere yet.
+  await page.locator(".hd-table tbody .hd-lead button").first().click();
+  const words = page.locator(".hd-expanded input").first();
+  await words.fill("not saved yet");
+  const all = await print(() => page.locator(".hd-table-wrap").first().locator("tr[data-row]").count());
+  say(
+    `${who} what was typed in an open row is still there`,
+    all === 5000 && (await words.inputValue()) === "not saved yet",
+    `${all} rows, "${await words.inputValue()}"`,
+  );
+  // What the application keeps out of sight stays out of sight.
+  await page.evaluate(
+    () =>
+      (document.querySelector(".g-frame").style.cssText =
+        "display:block;block-size:0;min-block-size:0;overflow:hidden"),
+  );
+  const shut = await print(() => page.evaluate(() => document.querySelector(".g-frame").offsetHeight));
+  say(`${who} a list in a closed section stays closed`, shut < 5, `${shut} high`);
+  await page.evaluate(() => (document.querySelector(".g-frame").style.display = "none"));
+  const before = await look(),
+    hidden = () =>
+      page.evaluate(() => [
+        document.querySelector(".g-frame").offsetHeight,
+        document.querySelector(".hd-table-wrap").querySelectorAll("tr[data-row]").length,
+      ]);
+  // The list in a second box of a fixed height, and a page of the application's own that fills the window with a drawing.
+  await page.evaluate(() => {
+    const box = document.querySelectorAll(".g-frame")[1].parentElement;
+    box.id = "box";
+    box.style.cssText = "block-size:800px;overflow:auto";
+    const own = document.createElement("div");
+    own.className = "hd-fillpage";
+    own.innerHTML = '<div id="own" style="flex:1;position:relative"></div>';
+    document.querySelector(".hd-root").append(own);
+    // And a drawing over the list, in what is left of the window.
+    const over = document.createElement("div");
+    over.id = "over";
+    over.style.cssText = "flex:1;position:relative";
+    for (const el of box.children) el.style.flex = "none";
+    box.style.cssText += ";display:flex;flex-direction:column";
+    box.prepend(over);
+  });
+  const boxes = () => page.evaluate(() => ["box", "own", "over"].map((n) => document.getElementById(n).offsetHeight)),
+    [paper, away, [box, own, above]] = await print(async () => [await look(), await hidden(), await boxes()]),
+    after = await look(),
+    left = await page.evaluate(() => document.querySelectorAll('[style*="print-size"]').length);
+  say(`${who} nothing is left on what stands beside the list`, !left, `${left}`);
+  say(`${who} a hidden list stays hidden`, away[0] === 0 && away[1] < 100, `${away}`);
+  say(`${who} a box of a fixed height lets the list out`, box > 5000, `${box}`);
+  say(`${who} a drawing over the list is still there`, above > 100, `${above} high`);
+  say(`${who} a page without a list keeps its height`, own > 200, `${own}`);
+  say(
+    `${who} every row is there`,
+    before.rows < 100 && paper.rows === 190,
+    `${before.rows} seen, ${paper.rows} on paper`,
+  );
+  // Chrome repeats a foot on each page, as if the total were that page's, and leaves a button in a repeated head out.
+  say(`${who} the total stands once, at the end`, paper.foot === "table-row-group", paper.foot);
+  say(`${who} the heads are there on each page`, paper.head === "contents", paper.head);
+  say(`${who} one list does not lie over the next`, !paper.over);
+  say(`${who} the screen is as before after it`, after.rows === before.rows, `${after.rows} for ${before.rows}`);
   await context.close();
 };
 await Promise.all(
@@ -1264,6 +1386,12 @@ await Promise.all(
     ["en", "dark", 1000],
     ["ar", "light", 1000],
   ].map(tables),
+);
+await Promise.all(
+  [
+    ["en", "light", 1366],
+    ["ar", "dark", 1000],
+  ].map(onPaper),
 );
 await turnsDark();
 await done();

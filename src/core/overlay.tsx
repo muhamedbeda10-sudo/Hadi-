@@ -319,8 +319,9 @@ export function Menu({
   align?: "start" | "end";
 }) {
   const { portal } = useHadi();
+  const beside = useRef(false);
   return (
-    <Drop.Root modal={false}>
+    <Drop.Root modal={false} onOpenChange={(on) => void (on && (beside.current = false))}>
       <Drop.Trigger asChild>{trigger}</Drop.Trigger>
       <Drop.Portal container={portal}>
         <Drop.Content
@@ -328,10 +329,12 @@ export function Menu({
           align={align}
           sideOffset={4}
           collisionPadding={8}
+          onInteractOutside={() => void (beside.current = true)}
           onCloseAutoFocus={(e) => {
             const button = document.getElementById((e.target as Element).getAttribute("aria-labelledby") ?? "");
-            // Something opened by a line of the menu, or pressed beside it, has the focus by now.
-            if (!button || (document.activeElement && document.activeElement !== document.body)) return;
+            // Who pressed beside the menu is done with it. Something opened by one of its lines has the focus by now.
+            if (beside.current || !button || (document.activeElement && document.activeElement !== document.body))
+              return;
             e.preventDefault();
             giveBack(button);
           }}
@@ -349,7 +352,12 @@ export function ContextMenu({ items, children }: { items: MenuEntry[]; children:
   const from = useRef<HTMLElement[]>([]);
   return (
     <Ctx.Root modal={false}>
-      <Ctx.Trigger asChild onContextMenu={(e) => void (from.current = focusPath(e.target as Element))}>
+      <Ctx.Trigger
+        asChild
+        // A long press on glass opens it without the second of these, the menu key without the first.
+        onPointerDown={(e) => void (from.current = focusPath(e.target as Element))}
+        onContextMenu={(e) => void (from.current = focusPath(e.target as Element))}
+      >
         {children}
       </Ctx.Trigger>
       <Ctx.Portal container={portal}>
@@ -377,7 +385,7 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     head = useRef<HTMLHeadingElement>(null),
     panel = useRef<HTMLElement>(null),
     close = useRef(onClose),
-    before = useRef<HTMLElement>(null),
+    before = useRef<HTMLElement[]>([]),
     small = useMedia("(max-width: 900px)");
   useEffect(() => {
     close.current = onClose;
@@ -385,18 +393,23 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   useEffect(() => {
     return () => {
       requestAnimationFrame(() => {
-        const to = before.current;
+        const to = before.current[0];
         if (to?.isConnected && (document.activeElement === document.body || !document.activeElement)) giveBack(to);
       });
     };
   }, []);
   useEffect(() => {
-    const now = document.activeElement as HTMLElement | null;
-    // The row that was opened, now or in an open panel: the focus goes back to it. A question asked in here goes back to the title while the panel stands, and to the row when its answer closed the panel.
-    if (now && now !== document.body && !panel.current?.contains(now)) {
-      before.current = now;
-      keepPath(panel.current, [head.current!, ...focusPath()]);
-    }
+    const now = document.activeElement;
+    // The row that was opened, now or in an open panel: the focus goes back to it. A window or a menu over the panel, that brought another row, is no place to go back to.
+    if (
+      now &&
+      now !== document.body &&
+      !panel.current?.contains(now) &&
+      !now.closest(".hd-dialog,.hd-drawer,.hd-float")
+    )
+      before.current = focusPath();
+    // A question asked in here goes back to the title while the panel stands, and to the row when its answer closed the panel.
+    keepPath(panel.current, [head.current!, ...before.current]);
     if (!quiet) head.current?.focus({ preventScroll: !small });
   }, [panelKey, small, quiet]);
   useEffect(() => {

@@ -435,6 +435,59 @@ describe("windows", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "B" })).toHaveFocus());
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
+  it("a panel moved on from a question in it goes back to the row, not to nothing", async () => {
+    const T = () => {
+      const [ask, node] = H.useConfirm(),
+        [on, setOn] = useState<string | null>(null);
+      return (
+        <>
+          {node}
+          <button type="button" onClick={() => setOn("A")}>
+            row
+          </button>
+          {on && (
+            <H.SidePanel title={`Order ${on}`} panelKey={on} onClose={() => setOn(null)}>
+              <button type="button" onClick={async () => (await ask({ title: "Sure?", confirm: "Yes" })) && setOn("B")}>
+                finish
+              </button>
+            </H.SidePanel>
+          )}
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("row"));
+    await userEvent.click(screen.getByText("finish"));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    expect(await screen.findByRole("heading", { name: "Order B" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByText("row")).toHaveFocus());
+  });
+  it("a question in a panel that was open from the start goes back to its title", async () => {
+    const T = () => {
+      const [ask, node] = H.useConfirm(),
+        [has, setHas] = useState(true);
+      return (
+        <>
+          {node}
+          <H.SidePanel title="Order" onClose={() => {}}>
+            {has && (
+              <button
+                type="button"
+                onClick={async () => (await ask({ title: "Sure?", confirm: "Yes" })) && setHas(false)}
+              >
+                remove
+              </button>
+            )}
+          </H.SidePanel>
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("remove"));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Order" })).toHaveFocus());
+  });
   it("a menu closed gives the focus back to its icon and opens no words", async () => {
     show(<H.Menu trigger={<H.IconButton label="More" icon="x" />} items={[{ label: "Copy", onSelect: () => {} }]} />);
     await userEvent.click(screen.getByRole("button", { name: "More" }));
@@ -878,6 +931,21 @@ describe("table", () => {
   });
 });
 describe("a table on a phone and on paper", () => {
+  it("the name of a group stays with its pinned column, apart from the rest of the group", () => {
+    const of = (id: string, pinned?: boolean): H.Column<Row> => ({
+      id,
+      header: id,
+      group: "G",
+      value: (r) => r.name,
+      pinned,
+    });
+    show(<H.DataTable label="Orders" rows={rows} rowKey={(r) => r.id} columns={[of("a", true), of("b"), of("c")]} />);
+    const heads = screen.getAllByRole("columnheader", { name: "G" });
+    expect(heads.map((h) => [h.getAttribute("colspan"), h.hasAttribute("data-pin")])).toEqual([
+      ["1", true],
+      ["2", false],
+    ]);
+  });
   const narrow = (f: () => void) => {
     const was = window.matchMedia;
     window.matchMedia = ((q: string) => ({ ...was(q), matches: q.includes("max-width") })) as typeof was;
@@ -899,7 +967,7 @@ describe("a table on a phone and on paper", () => {
           phone="cards"
         />,
       );
-      expect(within(screen.getByRole("region", { name: "Total" })).getByText("12")).toBeInTheDocument();
+      expect(within(screen.getByRole("region", { name: "Total, Orders" })).getByText("12")).toBeInTheDocument();
       const [first] = within(screen.getByRole("list", { name: "Orders" })).getAllByRole("listitem");
       expect(first).toHaveTextContent(/A.*Count12/);
     }));
@@ -917,20 +985,26 @@ describe("a table on a phone and on paper", () => {
         />
       );
       const first = show(<T totals={{ n: 4321 }} />);
-      expect(screen.getByRole("region", { name: "Total" })).toHaveTextContent("4,321");
+      expect(screen.getByRole("region", { name: "Total, Orders" })).toHaveTextContent("4,321");
       first.unmount();
       show(<T />);
-      expect(screen.queryByRole("region", { name: "Total" })).toBeNull();
+      expect(screen.queryByRole("region", { name: /Total/ })).toBeNull();
     }));
   it("paper gets every row of a long list, and the screen only those in view", () => {
     const many = Array.from({ length: 300 }, (_, i) => ({ id: `r${i}`, name: `Tank ${i}`, n: i, line: "A" }));
     show(<H.DataTable fill label="Orders" rows={many} rowKey={(r) => r.id} columns={columns} />);
     const drawn = () => document.querySelectorAll("tr[data-row]").length;
+    // Nothing has a height here, and what has none is not in sight.
+    const high = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(0);
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(drawn()).toBeLessThan(300);
+    high.mockReturnValue(400);
     expect(drawn()).toBeLessThan(300);
     window.dispatchEvent(new Event("beforeprint"));
     expect(drawn()).toBe(300);
     act(() => void window.dispatchEvent(new Event("afterprint")));
     expect(drawn()).toBeLessThan(300);
+    high.mockRestore();
   });
 });
 describe("chart and navigation", () => {

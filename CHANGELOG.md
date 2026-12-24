@@ -4,11 +4,47 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## Not in a version yet
 
-The way of working, in force since it stands on the main version:
+For the library, waiting on its branch for the weekly release:
 
+- **Cards on a phone show the totals** of the list under them, and of each group in its card: the figures the table shows on a wide screen. They were missing without a word. Long words break inside their card, and with `fill` the cards scroll in their frame with the foot in view.
+- **A row with a double press of its own has it again** when the first press opens a side panel over that spot. Since 0.17.4 the second press was lost there. The panel still gets nothing of it. Where the first press opens a dialog or a question, the second stays lost, as it should.
+- **Nothing shows through before a pinned column.** The ticks and the arrows stay with it when the table is scrolled sideways, and so does its part of the upper line of heads.
+- **The menu at the foot of a phone may have long names.** The bar for saving, messages and pages that fill the window stand above it at whatever height it has, and a field reached with Tab does not stand behind the bar.
+- **A question asked while another is open answers the first with no.** Whoever waited for it waited for ever.
+- **The focus goes back to the right place:** to the row a panel shows now, not to the first one; to what was pressed, after a right-click menu. It opens no words of an icon by itself.
+- **On paper** the bar for saving shows its words without its buttons, and stands where it belongs.
+- **The ring of the focus is whole** on the rows of a list of requests.
+
+**How to move over:** an application that heard the double press of a row before Hadi did, with a listener of its own on the window, takes that out: both would act. Try every row or card that has both a single and a double press, by mouse and by touch. One that added up totals under its cards by itself, or moved the ticks beside a pinned column in its css, takes that out. One that passes a whole set of `strings` of its own adds `total` ("Total"). A test that looks for a figure on a phone may find it twice now, in a card and in the total.
+
+## 0.17.6 (2026-12-24)
+
+**Urgent:** in every version up to 0.17.5 a `DataTable` with `fill` and more than 80 lines (the heads of its groups count) prints only the rows that were on the screen, some twenty or thirty, with the total of all of them right under the last one, as if the list ended there. The rest is empty pages with that total at the foot. Whoever works from the paper misses the other rows. A real application had it on two of its lists. No line of css can bring the rows back: an application that cannot take this version at once has such a list printed from its exported file until it does.
+
+Repaired, all on paper alone:
+
+- **Every row of a long list is printed,** also where the list stands in boxes of a fixed height. Not in a dialog, nor where the list is hidden on the screen and shown only on the wider paper, as beside an open panel on a tablet: there it is as before. What was typed in an open row, the place it was scrolled to and all else on the screen stay as they were, and a list that the application keeps hidden or in a closed section is not printed.
+- **The total stands once, at the end.** The browser repeated the total of the whole list at the foot of each page, where it reads as the total of that page.
+- **The names of the columns are on each page.** From the second page on their place was empty.
+- **A long list does not print over what follows it** on the same page. In two flex boxes of the application, one in the other, what follows may still stand a page too early.
+
+`hadi-gate` is unchanged.
+
+**How to move over:** print one long list of each kind and look at the last page: the last row, then the total. An application that wrote its own css for printing Hadi's tables, or draws a list without `fill` for the sake of the print, can take that out. `window.print()` is called from the press itself, not from an effect: there it comes too early, only the rows in view are on the paper, and React says so in the console. A few hundred rows print at once; 5,000 took up to ten seconds on a page of their own and a minute and a half inside a flex box. Besides, since 0.17.4: try every row or card that has both a single and a double press, see there.
+
+The way of working, in force since it stood on the main version:
+
+- **One way for every change, in five steps:** asked, understood, built and tried, read by another, released. By the owner's word it stands once, at the head of `skills/hadi/SKILL.md`, in place of every second wording of the road: `short.md` and `page.md` are gone, `trial.md` and `back.md` are new and read only where they apply. A small change that touches a page opens about 7,900 words instead of 12,300, another one 6,400. The numbers of the stations stay, as `hadi-gate` knows them.
+- **One limit between small and large.** The look, the words and the repair of a fault go to their end without a question. A new page, a calculation, a rule or a permission, in a repair too, begins with a drawing and a card for the owner.
+- **The owner is asked nothing else** but the five that always wait. Which parts to apply, the shape, the style, the rules of a new application and the questions of the first stations come on that one card, or are decided and said.
+- **Hadi goes out once a week, on Thursday,** its texts too. Only a serious fault goes out at once: `RELEASING.md`.
+- **The yes to a deletion, a step with no way back, permissions and a changed rule is the owner's own press on GitHub,** by the owner's word. No session writes it, the main chat neither, and none makes it in a browser that is signed in as the owner: the check could not tell. `gates.md`, "Who gives the owner's yes on GitHub". A link that opens it filled in, so that one press is enough, comes with a later version of `hadi-gate`. Until then it is a comment, made ready to copy.
+- **A fault that shows in one application is looked for in the others at once** by the conversation that coordinates them, which also carries what is urgent. The rows of `faults.md` stay for the rest.
 - **A program measures what can be measured of S01 to S24:** `bin/hadi-measure.mjs`, run from a copy of this repository against an application that runs. It gives what it finds of S02, S03, S04, S06, S07, S08, S15, S23 and S24 with its numbers, says which pages it saw and what it did not measure, and holds back whatever a page sends once it is open. Tried by four agents each on a small invented application: measuring again after a repair took 78 seconds against 239 by hand, with 13% less use. A whole walk of the list was 11% shorter and cost 6% more, so the walk stays as it is. On Hadi's own gallery it found the bar for saving behind the bottom menu of a phone. Chrome only.
 - **`bin/hadi-tested.mjs` was tried inside GitHub,** in a public repository: a merge and a squash were not tested again; all ran where the main version had moved, where the pull request was first made against another branch, after a failed test and by hand. Not tried in a private one.
 - **A phone is tried with touch switched on,** not only in a narrow window, and **before a build that is to go out** one looks whether the trial's database and the server that deploys answer. Both come from the first three lines an application wrote after a piece.
+- **A run of the tests started by hand counts after the merge,** when it runs all that the pull request runs, and `hadi-tested` no longer runs everything again because the same check was left out on a draft or broken off before it passed on the same commit (tried on GitHub). An application that has copied it takes the file anew. A named check's name belongs only to jobs that run everything.
+- **The deployment is a job of its own, tried for about ten minutes, and ends when the new version answers:** `release.md`. In one release a server that was silent for five minutes cost a second build and a second start by hand.
 
 ## 0.17.5 (2026-12-24)
 
@@ -50,7 +86,7 @@ Repaired:
 
 `hadi-gate` is unchanged.
 
-**How to move over:** nothing to do. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
+**How to move over:** try every row or card that has both a single and a double press. Where the first press opens a side panel or a window over that spot, the second is lost without a word, `dblclick` too, so what the double press opened does not open any more. This was missing here until 0.17.6; one application had it. Until the library tells such a press by itself, that second thing gets a button of its own, in the panel or on the row. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
 
 The way of working, in force since it stood on the main version:
 

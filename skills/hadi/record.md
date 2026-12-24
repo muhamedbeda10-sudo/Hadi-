@@ -1,6 +1,6 @@
 # The record
 
-Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` in `checklist.md`, `docs/checks/` in `sheet.md`. `docs/line/` is written by `hadi-gate`.
+Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` in `SKILL.md`, `docs/checks/` in `sheet.md`. `docs/line/` is written by `hadi-gate`.
 
 The product page, `docs/product.md`:
 
@@ -19,7 +19,7 @@ The problem: . Who has it: . Solved looks like (a figure): .
 | Question | Recommended | Waits for |
 ```
 
-**What the person asks for is a row in `docs/asks.md`** the moment it is said (`checklist.md`), and lands in a feature here.
+**What the owner asks for is a row in `docs/asks.md`** the moment it is said, and lands in a feature here.
 
 **What a plan, a picture or an answer promises the person is a line here too,** with its "done when": what stands only in a conversation is not built and not checked.
 

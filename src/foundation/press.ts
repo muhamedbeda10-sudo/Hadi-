@@ -30,7 +30,10 @@ interface Press {
 }
 let users = 0,
   last: Press | null = null,
-  held = false;
+  held = false,
+  /** What the first press fell on, while a panel took its place, and the press made for it here. */
+  row: Element | null = null,
+  own: Event | null = null;
 
 /** What lay under the first press is not what lies there now. */
 const changed = (was: Press, now: Element | null) => {
@@ -41,6 +44,7 @@ const changed = (was: Press, now: Element | null) => {
 
 /** The second press of a double one belongs to the window the first was made in. When that window is gone, or another came over it, the second press does nothing: it would fall on what lies there now, unread. */
 const hear = (e: Event) => {
+  if (e === own) return;
   if (e.type === "contextmenu") {
     // A right press, or a long one: the menu opens at the pointer, and its first line is wanted at once.
     last = null;
@@ -59,6 +63,8 @@ const hear = (e: Event) => {
       // Without a place it is a press made by a program, a test for one.
       (x > 0 || y > 0) &&
       changed(last, here);
+    // A panel is a part of the page and leaves the row it was opened from to be used. A window that asks something first does not.
+    row = held && !last!.over && last!.at === last!.first && here?.matches(".hd-panel") ? last!.on : null;
     // A third press goes on from the one before.
     last = held
       ? { ...last!, at }
@@ -79,6 +85,27 @@ const hear = (e: Event) => {
     if (e.cancelable) e.preventDefault();
     e.stopImmediatePropagation();
   }
+  // A row can have a double press of its own. The panel that the first press opened has nothing of the second, and the row still has it. On glass the click does not come: what was held back is the touch before it.
+  if ((e.type === "click" || e.type === "touchend") && row) {
+    const { clientX = 0, clientY = 0 } =
+        e.type === "click" ? (e as MouseEvent) : ((e as TouchEvent).changedTouches[0] ?? {}),
+      to = row;
+    row = null;
+    // A finger that moved on was scrolling.
+    if (to.isConnected && last && Math.hypot(clientX - last.x, clientY - last.y) < NEAR) {
+      own = new MouseEvent("dblclick", {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        detail: 2,
+        clientX,
+        clientY,
+        view: window,
+      });
+      to.dispatchEvent(own);
+      own = null;
+    }
+  }
   // The time counts from the end of a press: one may be held for long.
   if (e.type === "click" && last) {
     last.at = e.timeStamp;
@@ -93,7 +120,7 @@ export const guardPresses = () => {
   return () => {
     if (--users) return;
     for (const name of EVENTS) window.removeEventListener(name, hear, how);
-    last = null;
+    last = row = null;
     held = false;
   };
 };

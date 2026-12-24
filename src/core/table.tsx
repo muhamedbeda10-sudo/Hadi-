@@ -253,10 +253,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
   }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
 
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
-  const long = lines.length > VIRTUAL && !!p.fill,
-    printing = usePrinting(long),
-    // Paper shows every row, not only those in view.
-    virtual = long && !printing;
+  const virtual = lines.length > VIRTUAL && !!p.fill,
+    wrap = useRef<HTMLDivElement>(null),
+    printing = usePrinting(!!p.fill, wrap);
   const { rowKey } = p;
   const lineKey = useCallback((l: Line<T>) => (l.g ? `${BLANK}${l.g.key}` : rowKey(l.r)), [rowKey]);
   // The rows that are open, and the height of what stands under each, as it is at 100%.
@@ -295,10 +294,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
   }, [v, z, rowHeight, opened]);
   const drawn = virtual ? v.getVirtualItems().filter((d) => d.index < lines.length) : [];
   // `gap` is the height of the rows left out before this one.
-  const visible = virtual
-    ? drawn.map((d, n) => ({ l: lines[d.index]!, i: d.index, gap: (d.start - (drawn[n - 1]?.end ?? 0)) / z }))
-    : lines.map((l, i) => ({ l, i, gap: 0 }));
-  const after = virtual ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
+  // Paper shows every row, not only those in view. The rest of it stands as it was, so that an open row keeps what was typed in it.
+  const visible =
+    virtual && !printing
+      ? drawn.map((d, n) => ({ l: lines[d.index]!, i: d.index, gap: (d.start - (drawn[n - 1]?.end ?? 0)) / z }))
+      : lines.map((l, i) => ({ l, i, gap: 0 }));
+  const after = virtual && !printing ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
   useEffect(() => {
     (cards.current ?? scroller.current)?.scrollTo?.({ top: 0 });
   }, [page]);
@@ -649,7 +650,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     </tr>
   );
   return (
-    <div className="hd-table-wrap" data-fill={p.fill || undefined}>
+    <div className="hd-table-wrap" data-fill={p.fill || undefined} data-print={printing || undefined} ref={wrap}>
       {bar}
       {picked.length > 0 && p.bulk && (
         <div className="hd-bulk" role="region" aria-label={t.selected(picked.length)}>
@@ -742,13 +743,21 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     {shown
                       .reduce<{ g: string; n: number; first: Column<T> }[]>((a, c) => {
                         const last = a.at(-1);
-                        if (last && last.g === (c.group ?? "") && last.g) last.n++;
+                        // A group with a pinned column in it goes in two: that part stays with the column.
+                        if (last && last.g === (c.group ?? "") && last.g && pin.has(last.first.id) === pin.has(c.id))
+                          last.n++;
                         else a.push({ g: c.group ?? "", n: 1, first: c });
                         return a;
                       }, [])
                       .map((g) =>
                         g.g ? (
-                          <th key={g.first.id} colSpan={g.n} scope="colgroup">
+                          <th
+                            key={g.first.id}
+                            colSpan={g.n}
+                            scope="colgroup"
+                            data-pin={pin.has(g.first.id) || undefined}
+                            style={stick(g.first)}
+                          >
                             {g.g}
                           </th>
                         ) : (
@@ -978,7 +987,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           </div>
         ))}
       {asCards && totals.some((n) => n !== null && n !== undefined) && (
-        <section className="hd-cards-total" aria-label={t.total}>
+        <section className="hd-cards-total" aria-label={`${t.total}${t.comma}${p.label}`}>
           <strong>{t.total}</strong>
           {totalLines((_, i) => totals[i])}
         </section>
