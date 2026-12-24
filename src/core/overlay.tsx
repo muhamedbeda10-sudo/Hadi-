@@ -5,6 +5,7 @@ import * as Pop from "@radix-ui/react-popover";
 import * as Tip from "@radix-ui/react-tooltip";
 import { X } from "lucide-react";
 import {
+  Fragment,
   type PointerEvent as Pointer,
   type ReactElement,
   type ReactNode,
@@ -14,7 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, useMedia } from "../foundation/hooks";
+import { cx, focusPath, givingBack, keepPath, useMedia, useOverPage } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 
@@ -23,7 +24,9 @@ export function Tooltip({ words, children }: { words: ReactNode; children: React
   const { portal } = useHadi();
   return (
     <Tip.Root>
-      <Tip.Trigger asChild>{children}</Tip.Trigger>
+      <Tip.Trigger asChild onFocus={(e) => givingBack.now && e.preventDefault()}>
+        {children}
+      </Tip.Trigger>
       <Tip.Portal container={portal}>
         <Tip.Content className="hd-tip" sideOffset={6} collisionPadding={8}>
           {words}
@@ -51,7 +54,8 @@ export interface DialogProps {
 
 /** Stops the person for one decision or a short form. Focus goes in, stays in and comes back. */
 export function Dialog({ open, onClose, title, children, actions, dirty, wide, kind = "dialog" }: DialogProps) {
-  const { portal, t } = useHadi();
+  const { portal, t } = useHadi(),
+    overPage = useOverPage(open);
   const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (!open) setAsking(false);
@@ -65,6 +69,7 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
           role={kind === "alert" ? "alertdialog" : "dialog"}
           className={cx(kind === "drawer" ? "hd-drawer" : "hd-dialog", wide && "hd-wide")}
           aria-describedby={undefined}
+          {...overPage}
           onOpenAutoFocus={(e) => {
             const safe = (e.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-autofocus]");
             if (safe) {
@@ -109,29 +114,38 @@ export interface ConfirmOptions {
 /** Asks before something that cannot be undone. `const [confirm, dialog] = useConfirm()`; put `dialog` in the page. */
 export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNode] {
   const { t } = useHadi();
-  const [ask, setAsk] = useState<(ConfirmOptions & { done: (yes: boolean) => void }) | null>(null);
-  const confirm = useCallback((o: ConfirmOptions) => new Promise<boolean>((done) => setAsk({ ...o, done })), []);
+  const [ask, setAsk] = useState<(ConfirmOptions & { n: number; done: (yes: boolean) => void }) | null>(null),
+    [open, setOpen] = useState(false);
+  const confirm = useCallback(
+    (o: ConfirmOptions) =>
+      new Promise<boolean>((done) => {
+        setAsk((last) => ({ ...o, done, n: (last?.n ?? 0) + 1 }));
+        setOpen(true);
+      }),
+    [],
+  );
   const answer = (yes: boolean) => {
     ask?.done(yes);
-    setAsk(null);
+    setOpen(false);
   };
   return [
     confirm,
     ask && (
       <Dialog
-        open
+        open={open}
         kind="alert"
         title={ask.title}
         onClose={() => answer(false)}
         actions={
-          <>
-            <Button data-autofocus onClick={() => answer(false)}>
+          // Each question has buttons of its own and starts on the safe one, a second one right after the first too. What is left of a double press on the first does not answer it.
+          <Fragment key={ask.n}>
+            <Button data-autofocus autoFocus onClick={() => answer(false)}>
               {ask.cancel ?? t.cancel}
             </Button>
-            <Button variant={ask.danger ? "danger" : "main"} onClick={() => answer(true)}>
+            <Button variant={ask.danger ? "danger" : "main"} onClick={(e) => e.detail < 2 && answer(true)}>
               {ask.confirm}
             </Button>
-          </>
+          </Fragment>
         }
       >
         {ask.body}
@@ -342,6 +356,7 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   const { t } = useHadi();
   const id = useId(),
     head = useRef<HTMLHeadingElement>(null),
+    panel = useRef<HTMLElement>(null),
     close = useRef(onClose),
     small = useMedia("(max-width: 900px)");
   useEffect(() => {
@@ -349,6 +364,8 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   });
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
+    // A question asked here goes back to the title while the panel stands, and to the row when its answer closed the panel.
+    keepPath(panel.current, [head.current!, ...focusPath()]);
     return () => {
       requestAnimationFrame(() => {
         if (before?.isConnected && (document.activeElement === document.body || !document.activeElement))
@@ -368,7 +385,7 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     return () => window.removeEventListener("keydown", key);
   }, []);
   return (
-    <aside className="hd-panel" aria-labelledby={id}>
+    <aside className="hd-panel" aria-labelledby={id} ref={panel}>
       <header className="hd-panel-head">
         <div className="hd-grow">
           <h2 className="hd-title-2" id={id} ref={head} tabIndex={-1}>

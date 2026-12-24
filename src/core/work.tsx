@@ -13,7 +13,7 @@ import {
 import * as RD from "@radix-ui/react-dialog";
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
 import { addDays, isoDay } from "../foundation/format";
-import { cx } from "../foundation/hooks";
+import { cx, useOverPage } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { Textarea } from "./field";
@@ -614,6 +614,7 @@ export function Viewer({
     setTurn(0);
     setSize([1, 1]);
   }, [at]);
+  const overPage = useOverPage(!!now);
   if (!now) return null;
   const go = (by: number) => {
     const next = papers[i + by];
@@ -628,6 +629,7 @@ export function Viewer({
         <RD.Content
           className="hd-dialog hd-viewer"
           aria-describedby={undefined}
+          {...overPage}
           onOpenAutoFocus={(e) => {
             // The window itself: on a button its words would open too, and take the first Escape.
             e.preventDefault();

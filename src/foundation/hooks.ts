@@ -106,6 +106,60 @@ export const toUnread = (root: Element | null) => {
   return !!box;
 };
 
+/** Windows and side panels, each with where the focus goes when it closes. */
+const pathOf = new WeakMap<Element, HTMLElement[]>();
+/** Names where the focus goes when `el` closes, for what is opened from inside it and outlives it. */
+export const keepPath = (el: Element | null, path: HTMLElement[]) => void (el && pathOf.set(el, path));
+/** True while the focus is given back, so that the words of an icon do not open over the page by themselves and take the next Escape. */
+export const givingBack = { now: false };
+/** What has the focus now, and what stands round it, the nearest first. A menu or a small panel goes on with the button that opened it, a window or a side panel with what it would go back to itself. */
+export const focusPath = () => {
+  const path: HTMLElement[] = [];
+  let at: Element | null = typeof document === "undefined" ? null : document.activeElement;
+  while (at && at !== document.body) {
+    if (at instanceof HTMLElement && (at.tabIndex >= 0 || at.hasAttribute("tabindex"))) path.push(at);
+    path.push(...(pathOf.get(at) ?? []));
+    const opener: Element | null = at.classList.contains("hd-float")
+      ? (document.getElementById(at.getAttribute("aria-labelledby") ?? "") ??
+        document.querySelector(`[aria-controls="${at.id}"]`))
+      : null;
+    // Never back into the panel itself: that would go round for ever.
+    at = opener && !at.contains(opener) ? opener : at.parentElement;
+  }
+  return path;
+};
+/** For a window over the page, on Radix's `Content`. When it closes the focus goes back to what had it, or, when that went with the answer (the row that was deleted), to the nearest thing round it that still stands. A press on a message leaves the window open. */
+export function useOverPage(open: boolean) {
+  const [was, setWas] = useState(false),
+    [back] = useState(() => ({ to: [] as HTMLElement[] }));
+  // Read while drawing: once the window stands, a field in it may have taken the focus.
+  if (open !== was) {
+    setWas(open);
+    if (open) {
+      const path = focusPath();
+      // Nothing has it when a second question follows the first at once: it goes back to where the first one came from.
+      if (path.length) back.to = path;
+    }
+  }
+  return {
+    ref: (el: HTMLDivElement | null) => keepPath(el, back.to),
+    onCloseAutoFocus: (e: Event) => {
+      e.preventDefault();
+      const free = () => !document.activeElement || document.activeElement === document.body;
+      // The application, or a window that opened next, may have given it a place already. The way back is kept then: a second question needs it.
+      if (!free()) return;
+      givingBack.now = true;
+      for (const el of back.to) if (free()) el.focus({ preventScroll: true });
+      givingBack.now = false;
+      back.to = [];
+    },
+    onInteractOutside: (e: Event) => {
+      // The message itself, not its place on the page: pressed, it has left that already.
+      if ((e.target as Element | null)?.closest?.(".hd-toast")) e.preventDefault();
+    },
+  };
+}
+
 /** The width of an element in pixels, kept up to date, for drawings whose words must keep their size. */
 export function useWidth(start: number, again?: unknown): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null),

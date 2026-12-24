@@ -28,7 +28,7 @@ export const behaviour = {
     "Escape and the close button leave; with `dirty` they ask first.",
     "Put `busy` on its main button while it saves.",
     "Comes up from the foot, buttons full width.",
-    "Focus goes in, stays in and comes back.",
+    "Focus goes in, stays in and comes back, to the nearest place when what opened it is gone.",
   ],
   useConfirm: [
     "Before something that cannot be undone. If it can be undone, do it and offer `undo` in a message.",
@@ -76,7 +76,7 @@ export const behaviour = {
     "Wrap the application once.",
     "None.",
     "None.",
-    "At the foot, above the bottom bar.",
+    "At the foot, above the bottom bar. At the top while a window is open, or on a small screen a panel with buttons.",
     "One polite live region.",
   ],
   useToast: [

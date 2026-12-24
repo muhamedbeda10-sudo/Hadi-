@@ -2,9 +2,23 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## Waiting for the next version
 
-Rules that hold from now on, since the skills are read from here. No application has to renew anything for them.
+Kept until the applications renew once, by the owner's word. `hadi-gate`:
+
+- **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. A row leaves the piece only by a new yes to the plan. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
+
+## 0.17.3 (2026-12-24)
+
+Repaired. The faults of the message, the focus and the empty scroll are in 0.17.2 and before it, back to the first applications:
+
+- **A press on the message at the foot no longer goes through to what lies under it.** While a question or another window was open, the message on the page took no presses: on a phone it lay on the button that answers, and a press on its cross pressed "Delete". A file was lost that way. The message now takes its own presses, its cross and its undo work while a window is open, and neither closes the window. It stands at the top as long as a window is open, or on a small screen a panel with buttons or a bar for saving, and leaves the cross at the edge of the screen free. A very long message can still reach the cross of a window in the middle of a low screen. In the viewer of papers it stands over the paper.
+- **A double press answers one question, not two.** Where a second question follows the first at once ("this file?", then "all files?"), a double press or a held Enter on the first said yes to the second too, unread. Each question starts on its safe answer now, and the second press of a double one does not say yes; a second Enter falls on the safe answer.
+- **The focus comes back when a window closes.** After a question, a dialog, the search or the viewer it was lost, and a person on the keyboard began at the top of the page again. It goes to what had it before, to the button of the menu or the small panel it was opened from, or, when that went with the answer, to the nearest thing round it. A row that the application takes away later, after its server answered, takes the focus with it as before: that is for the application. After a window opened from a right-click menu the focus is still lost.
+- **The page no longer scrolls into empty space beside an open panel.** Words for a screen reader inside what scrolls, such as a hidden label or the name of a table, were placed from the page and made it as long as all that was scrolled away.
+- **A long file name in a message** breaks into lines. It pushed the cross off a phone's screen.
+
+The way of working, in force since it stood on the main version:
 
 - **Every check comes before the release, and none after it,** by the owner's word. Claude no longer opens the running version to look at it, and nothing that served only for that look (an account there, an address, a sign-in tried before each release) holds a release back. After a release only the deployment's own result counts: it ended well, and the site answers. The way back stays as it was.
 - **The trial carries more for it:** it is built from the very version that goes out, its settings are compared with the real ones by name, a change to the database is tried on a copy with the real structure and rows like the real ones, and what shows only in the real place is named before and waits for the owner's word when the change touches it.
@@ -17,11 +31,9 @@ Rules that hold from now on, since the skills are read from here. No application
 - **The same tests are not run twice on the same version:** "When tests run" in `build-line`.
 - `docs/release.md` of an application: take out the lines under "بعد النشر" about opening the running version, or answer them "not needed". The check only notes a line without an answer; it never asked for the look itself.
 
-## Waiting for the next version
+`hadi-gate` is unchanged.
 
-Kept until the applications renew once, by the owner's word. `hadi-gate`:
-
-- **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. A row leaves the piece only by a new yes to the plan. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
+**How to move over:** nothing to do, and no application renews the check for it. An application that hid the message while a window is open, set `position: relative` on `.hd-panel-body` or `.hd-scroll`, or put the focus back by hand after a question can take that out. One that places `.hd-toasts` itself looks once at a question on a phone.
 
 ## 0.17.2 (2026-12-24)
 
