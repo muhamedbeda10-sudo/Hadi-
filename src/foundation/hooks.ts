@@ -123,7 +123,8 @@ export const focusPath = () => {
       ? (document.getElementById(at.getAttribute("aria-labelledby") ?? "") ??
         document.querySelector(`[aria-controls="${at.id}"]`))
       : null;
-    at = opener ?? at.parentElement;
+    // Never back into the panel itself: that would go round for ever.
+    at = opener && !at.contains(opener) ? opener : at.parentElement;
   }
   return path;
 };

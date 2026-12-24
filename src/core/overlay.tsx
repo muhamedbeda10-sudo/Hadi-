@@ -114,15 +114,13 @@ export interface ConfirmOptions {
 /** Asks before something that cannot be undone. `const [confirm, dialog] = useConfirm()`; put `dialog` in the page. */
 export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNode] {
   const { t } = useHadi();
-  const [ask, setAsk] = useState<(ConfirmOptions & { done: (yes: boolean) => void }) | null>(null),
-    [open, setOpen] = useState(false),
-    [asked, count] = useState(0);
+  const [ask, setAsk] = useState<(ConfirmOptions & { n: number; done: (yes: boolean) => void }) | null>(null),
+    [open, setOpen] = useState(false);
   const confirm = useCallback(
     (o: ConfirmOptions) =>
       new Promise<boolean>((done) => {
-        setAsk({ ...o, done });
+        setAsk((last) => ({ ...o, done, n: (last?.n ?? 0) + 1 }));
         setOpen(true);
-        count((n) => n + 1);
       }),
     [],
   );
@@ -140,7 +138,7 @@ export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNod
         onClose={() => answer(false)}
         actions={
           // Each question has buttons of its own and starts on the safe one, a second one right after the first too. What is left of a double press on the first does not answer it.
-          <Fragment key={asked}>
+          <Fragment key={ask.n}>
             <Button data-autofocus autoFocus onClick={() => answer(false)}>
               {ask.cancel ?? t.cancel}
             </Button>
