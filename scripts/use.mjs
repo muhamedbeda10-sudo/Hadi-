@@ -1054,6 +1054,38 @@ const pressesTwice = async ([lang, theme, width]) => {
       both,
     );
   }
+  // The panel came late, after the browser told the double press by itself: a third press makes no second one of it. And a row that the first press draws anew still has its double press.
+  for (const [name, late] of [
+    ["a panel that comes late", 180],
+    ["a row drawn anew", 0],
+  ]) {
+    await go("overlays");
+    await page.evaluate((late) => {
+      window.pressed = [];
+      const root = document.querySelector(".hd-root"),
+        row = document.createElement("div");
+      row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
+      row.innerHTML = '<span style="display:block;height:100%">row</span>';
+      row.addEventListener("dblclick", () => window.pressed.push("twice"));
+      row.addEventListener("click", () => {
+        if (!late) row.innerHTML = '<b style="display:block;height:100%">row</b>';
+        if (root.querySelector("#late")) return;
+        const over = document.createElement("div");
+        over.id = "late";
+        over.className = "hd-panel";
+        over.style.cssText = "position:fixed;inset:auto;left:100px;top:300px;width:120px;height:60px;z-index:900";
+        setTimeout(() => root.append(over), late);
+        if (!late) root.append(over);
+      });
+      root.append(row);
+    }, late);
+    for (let i = 0; i < 3; i++) {
+      await press(160, 330, i + 1);
+      await page.waitForTimeout(90);
+    }
+    const times = await page.evaluate(() => window.pressed.length);
+    say(`${who} ${name}: one double press, not two`, times === 1, `${times}`);
+  }
   await spot("hd-dialog", "button", 'role="alertdialog"');
   const second = await twiceOn(420);
   say(`${who} a second question in the window of the first is not answered`, `${second}` === "1", `${second}`);
@@ -1168,6 +1200,13 @@ const tables = async ([lang, theme, width]) => {
         groups: [...ul.children].filter((li) => li.querySelector("[aria-expanded]") && figures(li).length === 6).length,
       };
     });
+    const over = await cards.evaluate((ul) => {
+      // Words that do not break by themselves, beside a figure.
+      const [one, two] = ul.querySelector("li:not(:first-child) dl").querySelectorAll("dd");
+      one.innerHTML = '<span class="hd-status">Waiting for the supplier of the material</span>';
+      return one.firstChild.getBoundingClientRect().width - one.clientWidth + (two ? 0 : 999);
+    });
+    say(`${who} a long state does not lie over the figure beside it`, over <= 1, `${over} px`);
     say(`${who} a long word stays in its card`, seen.wide <= 0, `${seen.wide} px too wide`);
     say(
       `${who} the cards scroll in their frame, with the foot in view`,
@@ -1200,6 +1239,18 @@ const tables = async ([lang, theme, width]) => {
       JSON.stringify(bar),
     );
     await shot("long-menu");
+    await page.emulateMedia({ media: "print" });
+    const paper = await page.evaluate(() => {
+      const bar = document.querySelector(".hd-savebar"),
+        at = (e) => e.getBoundingClientRect().height;
+      return { words: at(bar.querySelector(".hd-grow")), buttons: [...bar.querySelectorAll("button")].map(at) };
+    });
+    await page.emulateMedia({ media: null });
+    say(
+      `${who} on paper the bar for saving is its words alone`,
+      paper.words > 0 && !paper.buttons.some((h) => h),
+      JSON.stringify(paper),
+    );
     // With Tab, a field does not come to stand behind the bar.
     const hidden = [];
     await page.evaluate(() => {

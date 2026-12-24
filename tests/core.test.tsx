@@ -463,6 +463,30 @@ describe("windows", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.getByText("row")).toHaveFocus());
   });
+  it("a panel opened from a line of a menu goes back to the button of that menu", async () => {
+    const T = () => {
+      const [on, setOn] = useState(false);
+      return (
+        <>
+          <H.Menu
+            trigger={<H.IconButton label="More" icon="x" />}
+            items={[{ label: "Open", onSelect: () => setOn(true) }]}
+          />
+          {on && (
+            <H.SidePanel title="Order" onClose={() => setOn(false)}>
+              x
+            </H.SidePanel>
+          )}
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(await screen.findByRole("menuitem"));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Order" })).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "More" })).toHaveFocus());
+  });
   it("a question in a panel that was open from the start goes back to its title", async () => {
     const T = () => {
       const [ask, node] = H.useConfirm(),

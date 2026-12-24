@@ -6,7 +6,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 For the library, waiting on its branch for the weekly release:
 
-- **Cards on a phone show the totals** of the list under them, and of each group in its card: the figures the table shows on a wide screen. They were missing without a word. Long words break inside their card, and with `fill` the cards scroll in their frame with the foot in view.
+- **Cards on a phone show the totals** of the list under them, and of each group in its card: the figures the table shows on a wide screen. They were missing without a word. Long words break inside their card, and with `fill` the cards scroll in their frame with the foot in view. On a low screen at least 200 pixels of them stay, and the page scrolls.
 - **A row with a double press of its own has it again** when the first press opens a side panel over that spot. Since 0.17.4 the second press was lost there. The panel still gets nothing of it. Where the first press opens a dialog or a question, the second stays lost, as it should.
 - **Nothing shows through before a pinned column.** The ticks and the arrows stay with it when the table is scrolled sideways, and so does its part of the upper line of heads.
 - **The menu at the foot of a phone may have long names.** The bar for saving, messages and pages that fill the window stand above it at whatever height it has, and a field reached with Tab does not stand behind the bar.

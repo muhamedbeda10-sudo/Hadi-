@@ -399,15 +399,11 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     };
   }, []);
   useEffect(() => {
-    const now = document.activeElement;
-    // The row that was opened, now or in an open panel: the focus goes back to it. A window or a menu over the panel, that brought another row, is no place to go back to.
-    if (
-      now &&
-      now !== document.body &&
-      !panel.current?.contains(now) &&
-      !now.closest(".hd-dialog,.hd-drawer,.hd-float")
-    )
-      before.current = focusPath();
+    // The row that was opened, now or in an open panel: the focus goes back to it. From a menu that is the button of the menu, and from a question asked in here the row as it was.
+    const path = focusPath().filter(
+      (el) => !panel.current?.contains(el) && !el.closest(".hd-dialog,.hd-drawer,.hd-float"),
+    );
+    if (path.length) before.current = path;
     // A question asked in here goes back to the title while the panel stands, and to the row when its answer closed the panel.
     keepPath(panel.current, [head.current!, ...before.current]);
     if (!quiet) head.current?.focus({ preventScroll: !small });

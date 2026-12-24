@@ -27,12 +27,14 @@ interface Press {
   y: number;
   over: Element | null;
   on: Element | null;
+  /** What it fell on and all round it: the first press may draw the row anew. */ path: Element[];
+  /** The browser told a double press already. */ told?: boolean;
 }
 let users = 0,
   last: Press | null = null,
   held = false,
-  /** What the first press fell on, while a panel took its place, and the press made for it here. */
-  row: Element | null = null,
+  /** What the first press fell on, while a panel took its place, where the second began, and the press made for the row here. */
+  row: { path: Element[]; x: number; y: number } | null = null,
   own: Event | null = null;
 
 /** What lay under the first press is not what lies there now. */
@@ -64,7 +66,10 @@ const hear = (e: Event) => {
       (x > 0 || y > 0) &&
       changed(last, here);
     // A panel is a part of the page and leaves the row it was opened from to be used. A window that asks something first does not.
-    row = held && !last!.over && last!.at === last!.first && here?.matches(".hd-panel") ? last!.on : null;
+    row =
+      held && !last!.over && !last!.told && last!.at === last!.first && here?.matches(".hd-panel")
+        ? { path: last!.path, x, y }
+        : null;
     // A third press goes on from the one before.
     last = held
       ? { ...last!, at }
@@ -75,6 +80,7 @@ const hear = (e: Event) => {
           y,
           over: here,
           on: target instanceof Element ? (target.closest("button") ?? target) : null,
+          path: e.composedPath().filter((el): el is Element => el instanceof Element),
         };
   }
   // Enter, a reader for the blind and `click()` have no press behind them.
@@ -89,10 +95,11 @@ const hear = (e: Event) => {
   if ((e.type === "click" || e.type === "touchend") && row) {
     const { clientX = 0, clientY = 0 } =
         e.type === "click" ? (e as MouseEvent) : ((e as TouchEvent).changedTouches[0] ?? {}),
-      to = row;
+      to = row.path.find((el) => el.isConnected),
+      // A finger that moved on was scrolling.
+      stayed = Math.hypot(clientX - row.x, clientY - row.y) < 10;
     row = null;
-    // A finger that moved on was scrolling.
-    if (to.isConnected && last && Math.hypot(clientX - last.x, clientY - last.y) < NEAR) {
+    if (to && stayed) {
       own = new MouseEvent("dblclick", {
         bubbles: true,
         cancelable: true,
@@ -106,6 +113,7 @@ const hear = (e: Event) => {
       own = null;
     }
   }
+  if (e.type === "dblclick" && !held && last) last.told = true;
   // The time counts from the end of a press: one may be held for long.
   if (e.type === "click" && last) {
     last.at = e.timeStamp;
