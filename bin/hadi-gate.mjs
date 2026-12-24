@@ -2425,6 +2425,13 @@ function init(root, options) {
     `Written: ${GUARD.join(", ")}${on("stop") ? `, and the stop before code in ${CLAUDE}` : ""}.`,
     `It works from the merge of this into ${branch} on. A change to one of the three afterwards goes the short way and waits for the owner's yes.`,
     `The refusal is a lock only when the repository's rules ask for the check "hadi-gate" from GitHub Actions. Where the plan has no such rule for a private repository, merge with "node ${SELF} merge <number>" and in no other way.`,
+    ...(shared &&
+    !had?.shared &&
+    !quiet(() => git(dirname(self), ["merge-base", "--is-ancestor", shared.from, "origin/main"]) + "yes")
+      ? [
+          `This copy of Hadi stands at ${shared.from.slice(0, 7)}, which is not on its main version: fetch it and run init again.`,
+        ]
+      : []),
     ...(releases(config) && !checks ? [`Still to be said, or "merge" refuses: ${CHECKS}.`] : []),
   ].join("\n");
 }

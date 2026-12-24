@@ -13,7 +13,7 @@
 // is judged. A session of Claude's often reaches the application's repository and not Hadi's issues: there the version is the
 // one that GitHub's run wrote beside its last result. What a session finds opens nothing by itself.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -36,12 +36,20 @@ const refuse = (why, Kind = Refusal) => {
 };
 const onGitHub = () => process.env.GITHUB_ACTIONS === "true";
 
-async function get(url, headers) {
+const pause = (seconds) =>
+  new Promise((done) => setTimeout(done, Number(process.env.HADI_GATE_PAUSE ?? 1000) * seconds));
+/** One failed answer is not silence: a question is asked three times before it counts as none. */
+async function get(url, options, tries = 3) {
+  let answer, why;
   try {
-    return await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
+    answer = await fetch(url, { ...options, signal: AbortSignal.timeout(20_000) });
+    if (answer.status !== 429 && answer.status < 500) return answer;
   } catch (e) {
-    return refuse(`${new URL(url).host} cannot be reached (${e.cause?.code ?? e.name})`);
+    why = `${new URL(url).host} cannot be reached (${e.cause?.code ?? e.name})`;
   }
+  if (tries === 1) return answer ?? refuse(why);
+  await pause(8 / tries);
+  return get(url, options, tries - 1);
 }
 /** What a program of this computer writes, or a refusal in its own words. */
 function told(program, args) {
@@ -51,20 +59,24 @@ function told(program, args) {
     return refuse(`${program} gave no answer: ${(e.stderr || e.message).trim().split("\n")[0].slice(0, 200)}`);
   }
 }
-async function ask(path) {
+/** Hadi's repository, or the application's own. `form` is "raw" for a file as it is, `body` is what is written there. */
+async function ask(path, { form = "json", body } = {}) {
   // Outside GitHub Actions `gh` asks: it knows how one is signed in there, and the way out through a proxy.
   if (!onGitHub()) return JSON.parse(told("gh", ["api", `repos/${path}`]));
   const token = process.env.GITHUB_TOKEN,
     of = (key) =>
       get(`${process.env.GITHUB_API_URL || "https://api.github.com"}/repos/${path}`, {
-        accept: "application/vnd.github+json",
-        "user-agent": "hadi-gate",
-        ...(key && { authorization: `Bearer ${key}` }),
+        headers: {
+          accept: `application/vnd.github.${form === "raw" ? "raw+json" : "v3+json"}`,
+          "user-agent": "hadi-gate",
+          ...(key && { authorization: `Bearer ${key}` }),
+        },
+        ...(body && { method: "POST", body: JSON.stringify(body) }),
       });
   let answer = await of(token);
   // Hadi is public: where the key of the application is not taken for it, it is asked without one.
   if (token && [401, 403, 404].includes(answer.status) && path.startsWith(HADI)) answer = await of();
-  if (answer.ok) return answer.json();
+  if (answer.ok) return form === "raw" ? answer.text() : answer.json();
   const again = Number(answer.headers.get("x-ratelimit-reset"));
   return refuse(
     `GitHub answered ${answer.status} for ${path}${
@@ -80,53 +92,76 @@ async function pages(path) {
     all.push(...(some = await ask(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`)));
   return all;
 }
-/** What an issue of Hadi's repository says about a version, or null. */
-const said = (issue) => {
-  const [, yes, commit] = issue.title?.trim().match(/^(?:(approve|موافق)|refuse|رفض) hadi-gate ([0-9a-f]{40})$/i) ?? [];
-  return commit ? { yes: Boolean(yes), commit: commit.toLowerCase() } : null;
+/** What an issue of Hadi's repository says about a version, or null. A no may name the first letters alone. */
+const said = (title) => {
+  const [, yes, commit] = title?.trim().match(/^(?:(approve|موافق)|refuse|رفض) hadi-gate ([0-9a-f]{7,40})$/i) ?? [];
+  return commit && (!yes || commit.length === 40) ? { yes: Boolean(yes), commit: commit.toLowerCase() } : null;
 };
 /**
- * The version that runs here: the newest the owner said yes to and did not take back, two days old where this is not the first
- * application. An issue counts that the owner made, through no application, and whose title is the one it was made with. The
- * same for a refusal: it brings an older check back.
+ * The version that runs here: the newest press of the owner's that was not taken back, two days old where this is not the
+ * first application. `issues` come newest first. One counts that the owner made, through no application, and by the title it
+ * was made with, which `madeWith` tells: whoever changes a title later neither gives a yes nor takes a no away.
  */
-export function chosen(issues, owners, first, now) {
-  const mine = owners.map((o) => o.toLowerCase());
-  let given = [];
-  for (const i of [...issues].sort((a, b) => a.number - b.number)) {
-    const it = said(i);
-    if (!it || i.pull_request || !mine.includes(i.user?.login?.toLowerCase())) continue;
-    if (i.performed_via_github_app !== null || i.changed !== false || !i.created_at) continue;
-    const had = given.find((g) => g.commit === it.commit);
-    if (!it.yes) given = given.filter((g) => g !== had);
-    // Said twice it is one yes, from the first time on.
-    else if (!had) given.push({ commit: it.commit, at: Date.parse(i.created_at) });
+export async function chosen(issues, owners, first, now, madeWith) {
+  const mine = owners.map((o) => o.toLowerCase()),
+    refused = [];
+  let soon;
+  for (const i of issues) {
+    if (i.pull_request || !mine.includes(i.user?.login?.toLowerCase())) continue;
+    if (i.performed_via_github_app !== null || !i.created_at) continue;
+    const it = said(await madeWith(i));
+    if (!it) continue;
+    if (!it.yes) refused.push(it.commit);
+    else if (!refused.some((r) => it.commit.startsWith(r))) {
+      const from = Date.parse(i.created_at) + (first ? 0 : WAIT);
+      if (now >= from) return { commit: it.commit, issue: i.number };
+      soon = `${it.commit.slice(0, 7)} has the owner's yes and runs here from ${new Date(from).toISOString().slice(0, 16).replace("T", " ")} UTC on`;
+    }
   }
-  return given.filter((g) => first || now - g.at >= WAIT).at(-1)?.commit;
+  return { soon };
 }
 async function approved({ owners, shared }) {
   const issues = [];
   for (const owner of owners)
-    for (const i of await pages(`${HADI}/issues?creator=${encodeURIComponent(owner)}&state=all`))
-      if (said(i)) {
-        const events = await pages(`${HADI}/issues/${i.number}/events`);
-        issues.push({ ...i, changed: events.some((e) => ["renamed", "transferred"].includes(e.event)) });
-      }
-  const commit =
-    chosen(issues, owners, shared.first === true, Date.now()) ??
-    refuse("the owner said yes to no version of the check for this application yet", None);
+    try {
+      issues.push(...(await pages(`${HADI}/issues?creator=${encodeURIComponent(owner)}&state=all`)));
+    } catch (e) {
+      // GitHub knows nobody of this name: nothing is theirs. Any other fault is no answer, and a no may stand there.
+      if (!(e instanceof Refusal) || !/ 422\b/.test(e.message)) throw e;
+      console.error(`Note: GitHub knows no "${owner}", named in ${CONFIG}.`);
+    }
+  issues.sort((a, b) => b.number - a.number);
+  const { commit, issue, soon } = await chosen(issues, owners, shared.first === true, Date.now(), async (i) => {
+    const events = await pages(`${HADI}/issues/${i.number}/events`);
+    return events.some((e) => e.event === "transferred")
+      ? null
+      : (events.find((e) => e.event === "renamed")?.rename?.from ?? i.title);
+  });
+  if (!commit) refuse(soon ?? "the owner said yes to no version of the check yet", None);
   // Anyone's own copy of the repository answers under the same address: the commit has to be on Hadi's main version.
   const { status } = await ask(`${HADI}/compare/${commit}...main?per_page=1`);
-  if (!["ahead", "identical"].includes(status)) refuse(`${commit} is not on the main version of Hadi`, None);
+  if (!["ahead", "identical"].includes(status))
+    refuse(
+      `the yes in issue #${issue} of Hadi names ${commit}, which is not on the main version of Hadi. The version before it runs again after an issue there with the title "refuse hadi-gate ${commit}"`,
+      None,
+    );
   return commit;
 }
+const repository = (root) => {
+  let from = "";
+  try {
+    from = execFileSync("git", ["remote", "get-url", "origin"], { cwd: root, encoding: "utf8", stdio: "pipe" });
+  } catch {
+    // It is told below.
+  }
+  return (
+    from.trim().match(/([^/:]+\/[^/:]+?)(?:\.git)?\/?$/)?.[1] ??
+    refuse("the repository of the application is not known: set GITHUB_REPOSITORY")
+  );
+};
 /** The version GitHub's run judged by the last time in this application, or the one it was set up with. */
 async function reported(root, { shared }) {
-  const repo =
-    process.env.GITHUB_REPOSITORY ??
-    execFileSync("git", ["remote", "get-url", "origin"], { cwd: root, encoding: "utf8" })
-      .trim()
-      .match(/([^/:]+\/[^/:]+?)(?:\.git)?$/)?.[1];
+  const repo = process.env.GITHUB_REPOSITORY || repository(root);
   const found = [];
   for (const pr of await ask(`${repo}/pulls?state=all&sort=updated&direction=desc&per_page=5`))
     for (const s of await ask(`${repo}/commits/${pr.head.sha}/statuses?per_page=100`)) {
@@ -143,15 +178,25 @@ async function fetched(store, commit) {
   if (existsSync(file)) return file;
   const from = `${process.env.HADI_GATE_FILES || "https://raw.githubusercontent.com"}/${HADI}/${commit}/${FILE}`;
   let text;
-  if (onGitHub()) {
-    const answer = await get(from, { "user-agent": "hadi-gate" });
-    text = answer.ok ? await answer.text() : refuse(`the check of ${commit} did not come (${answer.status})`);
-  } else text = told("curl", ["-fsSL", "--max-time", "30", from]);
+  if (onGitHub())
+    try {
+      text = await ask(`${HADI}/contents/${FILE}?ref=${commit}`, { form: "raw" });
+    } catch (e) {
+      if (!(e instanceof Refusal)) throw e;
+      const answer = await get(from, { headers: { "user-agent": "hadi-gate" } });
+      text = answer.ok ? await answer.text() : refuse(`the check of ${commit} did not come (${answer.status})`);
+    }
+  else text = told("curl", ["-fsSL", "--retry", "2", "--max-time", "30", from]);
   if (!text.startsWith("#!/usr/bin/env node")) refuse(`what came for ${commit} is not the check`);
   mkdirSync(folder, { recursive: true });
   // Two steps at the same time: neither reads half a file.
   writeFileSync(`${file}.${process.pid}`, text);
-  renameSync(`${file}.${process.pid}`, file);
+  try {
+    renameSync(`${file}.${process.pid}`, file);
+  } catch (e) {
+    // On Windows the step that came first may hold it open. It is the same commit.
+    if (!existsSync(file)) throw e;
+  }
   return file;
 }
 async function find(root, command) {
@@ -193,9 +238,39 @@ async function find(root, command) {
       `Note: which version runs here is not known from Hadi (${e.message}). This runs on ${commit.slice(0, 7)}.`,
     );
   }
-  const found = await run(commit);
+  let found;
+  try {
+    found = await run(commit);
+  } catch (e) {
+    if (!(e instanceof Refusal) || !writes || !known) throw e;
+    console.error(`Note: ${e.message}. This runs on the version used last, ${known.commit.slice(0, 7)}.`);
+    return run(known.commit);
+  }
   writeFileSync(last, JSON.stringify({ commit, at: Date.now() }));
   return found;
+}
+
+/** Nothing could be judged: a green result from before must not stand for it. */
+async function closed(why) {
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${why}\n`);
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")),
+    repo = process.env.GITHUB_REPOSITORY,
+    about =
+      process.env.GITHUB_EVENT_NAME === "issues"
+        ? [...`${event.changes?.title?.from ?? ""} ${event.issue.title}`.matchAll(/#(\d{1,9})(?!\d)/g)].map(
+            ([, n]) => n,
+          )
+        : [event.pull_request?.number ?? event.issue?.number].filter(Boolean);
+  for (const n of new Set(about)) {
+    const pr = await ask(`${repo}/pulls/${n}`);
+    if (pr.state !== "open") continue;
+    await ask(`${repo}/statuses/${pr.head.sha}`, {
+      body: {
+        ...{ state: "error", context: RESULT, description: why.slice(0, 140) },
+        target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
+      },
+    });
+  }
 }
 
 if (
@@ -210,11 +285,13 @@ if (
       spawnSync(process.execPath, [file, ...args], {
         stdio: "inherit",
         env: { ...process.env, HADI_GATE_VERSION: commit },
-      }).status ?? 2;
+      }).status ?? (args[0] === "hook" ? 1 : 2);
   } catch (e) {
-    console.error(
-      e instanceof Refusal ? `hadi-gate refuses: ${e.message}. Nothing is judged, and nothing is merged.` : e,
-    );
+    const why =
+      e instanceof Refusal ? `hadi-gate refuses: ${e.message}. Nothing is judged, and nothing is merged.` : String(e);
+    console.error(e instanceof Refusal ? why : e);
+    if (onGitHub() && args[0] === "ci")
+      await closed(why).catch((silent) => console.error(`The result could not be written: ${silent.message}`));
     // The reminder before the first file of code never stands in the way because nobody answers.
     process.exitCode = args[0] === "hook" ? 1 : 2;
   }

@@ -15,50 +15,64 @@ let number = 0;
 /** What the owner opened by hand in Hadi's repository, so many hours ago. */
 const said = (title: string, hours = 100, more = {}) => ({
   ...{ user: { login: "the-owner" }, performed_via_github_app: null, number: ++number, title },
-  ...{ created_at: ago(hours), changed: false, events: [] as object[], ...more },
+  ...{ created_at: ago(hours), events: [] as object[], ...more },
 });
 const yes = (commit: string, hours = 100, more = {}) => said(`approve hadi-gate ${commit}`, hours, more),
   no = (commit: string, hours = 100, more = {}) => said(`refuse hadi-gate ${commit}`, hours, more);
 
+const renamed = (from: string) => ({ events: [{ event: "renamed", rename: { from, to: "x" } }] });
+
 describe("which version of the shared check runs", () => {
-  const runs = (comments: object[], first = false) => chosen(comments, ["The-Owner"], first, Date.now());
-  it("is the newest one with the owner's yes, two days later everywhere but in the first application", () => {
-    expect(runs([])).toBeUndefined();
-    expect(runs([yes(A)])).toBe(A);
-    expect(runs([yes(A), yes(B, 1)])).toBe(A);
-    expect(runs([yes(A), yes(B, 1)], true)).toBe(B);
-    expect(runs([yes(A), yes(B, 49)])).toBe(B);
+  /** The issues as the owner made them, one after the other. */
+  const runs = async (issues: ReturnType<typeof said>[], first = false) => {
+    const list = [...issues].sort((a, b) => b.number - a.number),
+      madeWith = (i: any) => i.events[0]?.rename.from ?? i.title;
+    const { commit, soon } = await chosen(list, ["The-Owner"], first, Date.now(), madeWith);
+    return commit ?? soon;
+  };
+  it("is the newest one with the owner's yes, two days later everywhere but in the first application", async () => {
+    expect(await runs([])).toBeUndefined();
+    expect(await runs([yes(A)])).toBe(A);
+    expect(await runs([yes(A), yes(B, 1)])).toBe(A);
+    expect(await runs([yes(A), yes(B, 1)], true)).toBe(B);
+    expect(await runs([yes(A), yes(B, 49)])).toBe(B);
+    // Not one that is old enough: it is said when it comes.
+    expect(await runs([yes(B, 47)])).toMatch(/^bbbbbbb has the owner's yes and runs here from 20\d\d-.* UTC on$/);
     // No word shortens the two days, and a yes that is said again does not begin them anew.
-    expect(runs([yes(A), yes(`${B} now`, 1)], true)).toBe(A);
-    expect(runs([yes(A), yes(B, 49), yes(B, 1)])).toBe(B);
+    expect(await runs([yes(A), yes(`${B} now`, 1)], true)).toBe(A);
+    expect(await runs([yes(A), yes(B, 49), yes(B, 1)])).toBe(B);
   });
-  it("goes back with one press, and forward again only after a new yes and its two days", () => {
+  it("goes back with one press, and forward again only after a new yes and its two days", async () => {
     const given = [yes(A), yes(B), no(B, 5)];
-    expect(runs(given)).toBe(A);
-    expect(runs(given, true)).toBe(A);
+    expect(await runs(given)).toBe(A);
+    expect(await runs(given, true)).toBe(A);
     const again = [...given, yes(B, 1)];
-    expect(runs(again)).toBe(A);
-    expect(runs(again, true)).toBe(B);
-    expect(runs([yes(A), said(`رفض hadi-gate ${A}`)])).toBeUndefined();
+    expect(await runs(again)).toBe(A);
+    expect(await runs(again, true)).toBe(B);
+    expect(await runs([yes(A), said(`رفض hadi-gate ${A}`)])).toBeUndefined();
+    // A no is understood by the first letters, a yes is not.
+    expect(await runs([yes(A), yes(B), no(B.slice(0, 7), 5)])).toBe(A);
   });
-  it("counts nothing that came through Claude, from another, renamed, in a sentence or with a part of the number", () => {
+  it("counts nothing that came through Claude, from another, in a sentence or with a part of the number", async () => {
     const claude = { performed_via_github_app: { slug: "claude" } };
     for (const i of [
       yes(B, 100, claude),
       yes(B, 100, { performed_via_github_app: undefined }),
       yes(B, 100, { user: { login: "someone" } }),
-      yes(B, 100, { changed: true }),
-      // Not asked whether it was changed: it does not count.
-      yes(B, 100, { changed: undefined }),
       yes(B, 100, { pull_request: {} }),
       said(`I approve hadi-gate ${B}`),
       said(`approve hadi-gate ${B} when it is ready`),
       yes(B.slice(0, 12)),
       // Nor does another bring an older check back.
       no(A, 1, claude),
-      no(A, 1, { changed: true }),
     ])
-      expect([i.title, runs([yes(A, 200), i], true)]).toEqual([i.title, A]);
+      expect([i.title, await runs([{ ...yes(A), number: 0 }, i], true)]).toEqual([i.title, A]);
+  });
+  it("goes by the title an issue was made with: who changes it gives no yes and takes no answer away", async () => {
+    expect(await runs([yes(A), yes(B, 100, renamed("Hello"))])).toBe(A);
+    expect(await runs([yes(A), said("Hello", 100, renamed(`approve hadi-gate ${B}`))])).toBe(B);
+    expect(await runs([yes(A), yes(B), said("Hello", 5, renamed(`refuse hadi-gate ${B}`))])).toBe(A);
+    expect(await runs([yes(A), no(A, 5, renamed("Hello"))])).toBe(A);
   });
 });
 
@@ -71,6 +85,9 @@ const hadi = {
   // Only Hadi's repository is closed, as in a session that has the application's alone.
   closed: false,
   keyRefused: false,
+  // So many answers fail before one comes.
+  fails: 0,
+  written: [] as { state: string; description: string; at: string }[],
   asked: 0,
   url: "",
   files: {
@@ -86,9 +103,19 @@ const server = createServer((q, r) => {
     answer = (x: unknown) => r.end(JSON.stringify(x)),
     commit = u.href.match(/[0-9a-f]{40}/)?.[0] ?? "";
   hadi.asked++;
+  if (hadi.fails) return (hadi.fails--, r.writeHead(502).end());
   if (hadi.down)
     return r.writeHead(hadi.down, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1700000000" }).end();
   if (u.pathname.startsWith("/repos/team/store/")) {
+    if (u.pathname.endsWith("/pulls/7")) return answer({ state: "open", head: { sha: "c7" } });
+    if (q.method === "POST") {
+      let body = "";
+      q.on("data", (d) => (body += d));
+      return q.on("end", () => {
+        hadi.written.push({ ...JSON.parse(body), at: u.pathname.split("/").at(-1) });
+        answer({});
+      });
+    }
     if (u.pathname.endsWith("/pulls")) return answer([{ head: { sha: "c0" } }, { head: { sha: "c1" } }]);
     if (u.pathname.endsWith("/commits/c1/statuses")) return answer(hadi.statuses);
     if (u.pathname.endsWith("/statuses")) return answer([]);
@@ -100,8 +127,9 @@ const server = createServer((q, r) => {
   if (u.pathname.endsWith("/issues")) {
     const page = Number(u.searchParams.get("page")),
       by = hadi.issues.filter((i) => i.user.login === u.searchParams.get("creator"));
-    return answer(by.slice((page - 1) * 100, page * 100).map(({ changed: _, events: __, ...i }) => i));
+    return answer(by.slice((page - 1) * 100, page * 100).map(({ events: _, ...i }) => i));
   }
+  if (u.pathname.endsWith("/contents/bin/hadi-gate.mjs") && file) return r.end(file);
   const events = u.pathname.match(/\/issues\/(\d+)\/events$/)?.[1];
   if (events) return answer(hadi.issues.find((i) => i.number === Number(events))!.events);
   if (u.pathname.includes("/compare/")) return answer({ status: commit === FORK ? "diverged" : "ahead" });
@@ -124,7 +152,7 @@ const own = (a: App, args: string[], more: Record<string, string> = {}) =>
       cwd: a.root,
       env: {
         ...{ PATH: `${bin}:${process.env.PATH}`, HOME: a.root, GITHUB_REPOSITORY: "team/store" },
-        ...{ GITHUB_API_URL: hadi.url, HADI_GATE_FILES: hadi.url, ...more },
+        ...{ GITHUB_API_URL: hadi.url, HADI_GATE_FILES: hadi.url, HADI_GATE_PAUSE: "0", ...more },
       },
     });
     p.stdin.end("{}");
@@ -156,7 +184,7 @@ describe("the file an application keeps in the place of the check", () => {
     a.save({ "src/a.ts": "export const a = 2;\n" });
     expect(await own(a, ["check"], RUN)).toMatchObject({ code: 1, out: expect.stringContaining("no piece") });
     // One that was renamed into a yes is none.
-    hadi.issues.push(yes(B, 1, { events: [{ event: "renamed" }] }));
+    hadi.issues.push(yes(B, 1, renamed("Hello")));
     expect((await own(a, ["check"], RUN)).out).toContain("no piece");
     hadi.issues.push(yes(B, 1));
     expect(await own(a, ["check", "--pr", "7"], RUN)).toEqual({ code: 3, out: "version B check --pr 7\n" });
@@ -171,8 +199,19 @@ describe("the file an application keeps in the place of the check", () => {
     });
     expect(existsSync(join(store, FORK))).toBe(false);
     hadi.issues.pop();
+    // One answer that fails is not silence.
+    hadi.fails = 2;
+    expect((await own(a, ["check"], RUN)).out).toContain("no piece");
+    expect(hadi.fails).toBe(0);
     hadi.closed = true;
     hadi.statuses = [report(B)];
+    // A green result from before does not stand for what was not judged.
+    const event = join(a.root, "../event.json");
+    writeFileSync(event, JSON.stringify({ pull_request: { number: 7 } }));
+    expect((await own(a, ["ci"], { ...RUN, GITHUB_EVENT_PATH: event })).code).toBe(2);
+    expect(hadi.written).toMatchObject([
+      { state: "error", context: "hadi-gate", at: "c7", description: expect.stringContaining("answered 403") },
+    ]);
     for (const step of ["check", "merge", "ci"])
       expect(await own(a, [step], RUN)).toMatchObject({ code: 2, out: expect.stringContaining("answered 403") });
     hadi.closed = false;
@@ -220,6 +259,16 @@ describe("the file an application keeps in the place of the check", () => {
       expect(await own(a, [step])).toMatchObject({ code: 2, out: expect.stringContaining("nothing is merged") });
     expect(await own(a, ["report"])).toMatchObject({ code: 0, out: expect.stringContaining("is not known from Hadi") });
     hadi.down = 0;
+    // The file does not come: the record goes on with the one that is here.
+    rmSync(join(a.root, ".git/hadi-gate", B), { recursive: true });
+    writeFileSync(last, JSON.stringify({ commit: HEAD, at: 0 }));
+    expect(await own(a, ["report"], { HADI_GATE_FILES: "http://127.0.0.1:9" })).toMatchObject({
+      code: 0,
+      out: expect.stringContaining("on the version used last"),
+    });
+    a.git("remote", "remove", "origin");
+    expect((await own(a, ["check"], { GITHUB_REPOSITORY: "" })).out).toContain("set GITHUB_REPOSITORY");
+    a.git("remote", "add", "origin", "https://github.com/team/store.git");
     // The reminder before a file of code asks nobody, and stands in nobody's way.
     before = hadi.asked;
     expect([0, 2]).toContain((await own(a, ["hook"])).code);
