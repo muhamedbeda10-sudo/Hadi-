@@ -309,12 +309,21 @@ describe("what waits for the owner's own yes", () => {
   describe("opens a new table for reading to the one role the owner named", () => {
     const NEW = "create table rates (id int, price numeric(8, 2) default 1);\n",
       GRANT = "grant select on rates to reader;\n";
-    const see = (text: string, { known = [] as string[], edited = "" } = {}) => {
-      const { rest, opened, why } = opens(new Map([["1.sql", text]]), new Map([["old.sql", edited]]), known, "reader");
+    const see = (text: string, { known = [] as string[], edited = "", second = "" } = {}) => {
+      const { found, opened } = opens(
+        new Map([
+          ["1.sql", text],
+          ["2.sql", second],
+        ]),
+        new Map([["old.sql", edited]]),
+        new Set(known),
+        "reader",
+      );
+      const finds = [...found.values()].flat() as { words: string; why?: string }[];
       return {
         opened: opened.map((o: { table: string }) => o.table),
-        waits: sql(rest.get("1.sql")).map((f: { words: string }) => f.words),
-        why: [...why.values()].join(),
+        waits: finds.map((f) => f.words),
+        why: finds.map((f) => f.why ?? "").join(),
       };
     };
     it.each([
@@ -322,11 +331,21 @@ describe("what waits for the owner's own yes", () => {
       [`-- CreateTable\r\n${NEW}\r\n/* read */ GRANT SELECT\n ON TABLE rates\n TO reader`, ["rates"]],
       [`create table public.a (id int);create table "B c" (id int);grant select on public.a to "reader"`, ["public.a"]],
       [`create table a (id int); create table b (id int); grant select on a, b to reader;`, ["a", "b"]],
-      [
-        `create table a (id int, t text default 'it''s; (') partition by list (id); grant select on a to reader`,
-        ["a"],
-      ],
+      [`create table a (id int, t text default 'it''s; (') partition by list (id); grant select on a to reader`, ["a"]],
       [`${NEW}insert into rates values (1, 2);${GRANT}`, ["rates"]],
+      [`begin;${NEW}--> statement-breakpoint\n${GRANT}commit;`, ["rates"]],
+      [`-- exchange rates\n${NEW}create index i on rates (id);comment on table rates is 'it''s';${GRANT}`, ["rates"]],
+      [
+        `create table "rates" ("id" uuid not null default gen_random_uuid(), "at" timestamp(3) not null default current_timestamp, "exchange" text check ("exchange" ~ '^\\d+$'), constraint "k" primary key ("id"));alter table "rates" add constraint "f" foreign key ("id") references "staff"("id") on delete cascade on update cascade;${GRANT}`,
+        ["rates"],
+      ],
+      // What is done to others does not make this one another table.
+      [`${NEW}alter table staff rename column a to b;create view v as select * from staff;${GRANT}`, ["rates"]],
+      [`${NEW}create trigger t before update on rates for each row execute function touch();${GRANT}`, ["rates"]],
+      [
+        `do $$ begin alter table staff add x int; exception when duplicate_column then null; end $$;${NEW}${GRANT}`,
+        ["rates"],
+      ],
     ])("opens %s", (text, tables) => {
       expect(see(text)).toEqual({ opened: tables, waits: [], why: "" });
     });
@@ -360,6 +379,34 @@ describe("what waits for the owner's own yes", () => {
       `create table rates (id int) inherits (staff);${GRANT}`,
       `create table rates partition of staff default;${GRANT}`,
       `create table "Rates" (id int);${GRANT}`,
+      `create table rates (select * from staff);${GRANT}`,
+      `create table rates (id int) engine=merge union=(staff);${GRANT}`,
+      `create table rates (id int) exec sp_rename 'staff', 'rates';${GRANT}`,
+      `create table rates (id int default pay_of(1));${GRANT}`,
+      `create table rates (id int, a text generated always as (pay_of(1)) stored);${GRANT}`,
+      `create table rates (id int, a int[] default array[1, pay_of(1)]);${GRANT}`,
+      `${NEW}alter table rates rename/**/to x;alter table staff rename/**/to rates;${GRANT}`,
+      `${NEW}alter table rates rename x;alter table staff rename rates;${GRANT}`,
+      `${NEW}rename table staff to rates;${GRANT}`,
+      `${NEW}alter schema other rename to public;${GRANT}`,
+      `${NEW}drop table rates;create view rates as select * from staff;${GRANT}`,
+      `begin;${NEW}rollback;create view rates as select * from staff;${GRANT}`,
+      `${NEW}create schema app create view rates as select * from staff;${GRANT}`,
+      `${NEW}replace into rates select * from staff;${GRANT}`,
+      `${NEW}if 1=1 insert into rates select id from staff;${GRANT}`,
+      `${NEW}create index i on staff (id) insert rates select * from staff;${GRANT}`,
+      `${NEW}grant insert on rates to app insert rates select id from staff;${GRANT}`,
+      `${NEW}bulk insert rates from 'x';${GRANT}`,
+      `${NEW}insert into rates exec p;${GRANT}`,
+      `${NEW}insert into rates values (pay_of(1));${GRANT}`,
+      `${NEW}insert into rates values ((table staff));${GRANT}`,
+      `${NEW}update rates set id = (select max(pay) from staff);${GRANT}`,
+      `${NEW}create function f() returns trigger language plpgsql as $$ begin insert into rates select pay from staff; end $$;${GRANT}`,
+      `${NEW}create function f() returns void language plpgsql as $$ begin execute 'x' || 'y'; end $$;${GRANT}`,
+      `${NEW}do $$ begin perform f(); end $$;${GRANT}`,
+      `create table é$$ (id int);${NEW}insert into rates select pay from staff;comment on table é$$ is 'x';${GRANT}`,
+      `${NEW}alter table staff rename to U&"r!0061tes" uescape '!';${GRANT}`,
+      `${NEW}grant select on rates to reader\u00a0;`,
       `${NEW}drop table rates;alter table staff rename to rates;${GRANT}`,
       `${NEW}alter table rates attach partition staff default;${GRANT}`,
       `${NEW}alter table staff inherit rates;${GRANT}`,
@@ -388,9 +435,34 @@ describe("what waits for the owner's own yes", () => {
       expect(opened).toEqual([]);
       expect(waits.join()).toMatch(/grant/);
     });
+    it.each([
+      `${NEW}insert into rates values ($$--$$); grant select\non rates to reader; drop table staff;`,
+      `insert into n values ($$/*$$);${NEW}grant /* x */ select on rates to reader; drop table staff; /* y */`,
+      `insert into n values ($$'$$);${NEW}grant /* ' */ select on rates to reader; insert into rates values ('--'); drop table staff;`,
+      `${NEW}${GRANT}drop table staff;`,
+    ])("hides nothing that is found without it: %s", (text) => {
+      const all = sql(text).map((f: { words: string }) => f.words);
+      const { opened, waits } = see(text);
+      expect([...waits, ...opened.map(() => "grant select on rates to reader")].sort()).toEqual(all.sort());
+      expect(waits).toContain("drop table staff");
+    });
+    it("looks at the other files of the change", () => {
+      for (const more of [
+        "create table rates as select * from staff;",
+        "insert into rates select id from staff;",
+        "do $$ begin execute 'x'; end $$;",
+        "select `a`;",
+      ]) {
+        expect(see(NEW + GRANT, { second: more }).opened).toEqual([]);
+        expect(see(NEW + GRANT, { edited: more }).opened).toEqual([]);
+        expect(see(NEW + GRANT, { edited: more }).why).not.toBe("");
+      }
+      expect(see(NEW + GRANT, { second: "create view v as select * from staff;" }).opened).toEqual(["rates"]);
+      expect(see("", { edited: GRANT }).why).toContain("a file that was there before");
+    });
     it("knows the tables that were there, and what an older file adds", () => {
-      expect(see(NEW + GRANT, { known: ["public.Rates"] }).why).toContain("was there before");
-      expect(see(NEW + GRANT, { edited: "alter table staff rename to rates;" }).why).toContain("old.sql may put");
+      expect(see(NEW + GRANT, { known: ["rates"] }).why).toContain("was there before");
+      expect(see(NEW + GRANT, { edited: "alter table staff rename to rates;" }).why).toContain("in old.sql may put");
       expect(see(NEW + GRANT, { edited: "alter table staff add column x int;" }).opened).toEqual(["rates"]);
     });
     it("in a change: names each, and holds to the role of the main version", async () => {
@@ -409,9 +481,27 @@ describe("what waits for the owner's own yes", () => {
       });
       const more = (await a.run(["check"])).out;
       expect(more).toContain(
-        "db/3.sql: grant select on staff to reader (not opened to reader by itself: a table staff",
+        "db/3.sql: grant select on staff to reader (not opened to reader by itself: the name staff",
       );
       expect(more).toContain("db/1.sql: grant select on rates to reader");
+      // Names that were there under other words, and a file whose name would shift the texts.
+      a.git("checkout", "-q", "main");
+      a.save({
+        "db/0.sql":
+          "alter table people rename to crew;create view `pay` as select 1;create table [dbo].[wage] (id int);",
+      });
+      a.publish();
+      a.git("checkout", "-q", "b");
+      const make = (t: string) => `create table ${t} (id int);grant select on ${t} to reader;\n`;
+      a.save({
+        "db/4.sql": make("crew") + make("pay") + make("wage"),
+        "db/5\n.sql": "",
+        "db/6.sql": "drop table old;",
+      });
+      const odd = (await a.run(["check", "--base", "main"])).out;
+      for (const t of ["crew", "pay", "wage"]) expect(odd).toContain(`itself: the name ${t} was there before`);
+      expect(odd).toContain("db/6.sql: drop table old");
+      expect(odd).toContain("the new table rates is opened");
       // The change names another role: that waits, and opens nothing.
       expect((await a.run(["init", "--reader", "other"])).code).toBe(0);
       a.save({ "db/2.sql": NEW + GRANT.replace("reader", "other") });
@@ -604,14 +694,14 @@ const run = (id: number, name: string, conclusion: string | null) => ({
   status: conclusion ? "completed" : "in_progress",
 });
 /** An application with an open pull request that drops a column and says so. */
-async function asked(more: string[] = []) {
+async function asked(more: string[] = [], files: Record<string, string> = {}) {
   const a = app({ init: ["--owner", "the-owner", ...more] });
   await a.start();
   a.git("push", "-q", "origin", "main:live");
   a.branch("b");
   await planned(a, task("T001", { state: "planned" }));
   const told = await a.line(["decide", "delete", "drop column parts.old_code, copied on the 3rd"]);
-  a.save({ "db/001.sql": "alter table parts drop column old_code;\n", ...task("T001") });
+  a.save({ "db/001.sql": "alter table parts drop column old_code;\n", ...files, ...task("T001") });
   await a.line(["task", "T001"]);
   const head = await closing(a);
   a.git("push", "-q", "origin", "HEAD:refs/pull/7/head");
@@ -926,13 +1016,17 @@ describe.concurrent("on GitHub", () => {
     expect(JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")).checks).toEqual([]);
   }, 60_000);
   it("misses a check that never ran on the version, or looked at nothing", async () => {
-    const { a, state, key, ci, yes } = await asked(["--checks", "tests (20, linux), build, host"]);
+    const { a, state, key, ci, yes } = await asked([
+      "--checks",
+      'tests (20, linux), build, host, "Lint, types and tests"',
+    ]);
     state.comments = [yes];
     await ci("pull_request_target", { pull_request: { number: 7 } });
     const gate = state.statuses[0],
       merge = async (...runs: object[]) => ((state.runs = runs), a.run(["merge", "7"], key));
     const none = await merge(run(1, "gate", "success"));
-    for (const name of ["tests (20, linux)", "build", "host"]) expect(none.out).toContain(`${name}: it never ran`);
+    for (const name of ["tests (20, linux)", "build", "host", "Lint, types and tests"])
+      expect(none.out).toContain(`${name}: it never ran`);
     const some = await merge(run(1, "tests (20, linux)", "skipped"), run(2, "build", "success"));
     expect(some.out).toContain("tests (20, linux): it was skipped");
     expect(some.out).not.toContain("build:");
@@ -940,7 +1034,26 @@ describe.concurrent("on GitHub", () => {
     expect(some.out).toContain("Of the application's own ran: tests (20, linux), build");
     // A host writes a status and no run.
     state.statuses = [gate, { context: "host", state: "success" }];
-    expect((await merge(run(1, "tests (20, linux)", "success"), run(2, "build", "success"))).code).toBe(0);
+    expect(
+      (
+        await merge(
+          run(1, "tests (20, linux)", "success"),
+          run(2, "build", "success"),
+          run(3, "Lint, types and tests", "success"),
+        )
+      ).code,
+    ).toBe(0);
+  }, 60_000);
+  it("names the tables it opened when they are merged", async () => {
+    const { a, state, key, ci, yes } = await asked(["--reader", "reader"], {
+      "db/002.sql": "create table rates (id int);\ngrant select on rates to reader;\n",
+    });
+    state.comments = [yes];
+    expect((await ci("pull_request_target", { pull_request: { number: 7 } })).out).toContain("the new table rates");
+    state.runs = [run(1, "tests", "success")];
+    const { code, out } = await a.run(["merge", "7"], key);
+    expect(out).toContain("reader may read them now: rates");
+    expect(code).toBe(0);
   }, 60_000);
   it("does not ask for the checks where words for people changed alone", async () => {
     const { a, state, key, ci } = await asked(["--checks", "tests", "--papers", "lists/*.csv"]);

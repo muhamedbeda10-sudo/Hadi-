@@ -907,12 +907,12 @@ Each fills only their own column, in a commit of their own. A proof opens: \`pat
   return `${out.join("\n")}\n`;
 }
 
+/** SQL without its notes; a sign of a note inside quotes is none. */
+const unnoted = (text) =>
+  text.replaceAll("\0", "").replace(/('(?:[^']|'')*'|"[^"]*")|--[^\n\r]*|\/\*[\s\S]*?\*\//g, (_, kept) => kept ?? " ");
 /** What an SQL text deletes or allows, each in the words the decision must hold. */
 export function sql(text) {
-  // Notes are taken out; a sign of a note inside quotes is none.
-  const bare = text
-    .replaceAll("\0", "")
-    .replace(/('(?:[^']|'')*'|"[^"]*")|--[^\n\r]*|\/\*[\s\S]*?\*\//g, (_, kept) => kept ?? " ");
+  const bare = unnoted(text);
   const found = [],
     say = (kind, words) => found.push({ kind, words: plainWords(words) });
   const NAMES = String.raw`((?:only\s+)?[^\s,(]+(?:\s*,\s*[^\s,(]+)*)`;
@@ -953,37 +953,50 @@ export function sql(text) {
   return found;
 }
 /**
- * The statements of an SQL text, each with its place in it and its words: a string is '' there, a body between $$ is $$.
- * Null where databases may read the text in more than one way.
+ * The statements of an SQL text without their notes: `raw` as written, `words` with '' for a string and $$ for a body between
+ * dollars. Null where databases may read the text in more than one way.
  */
 function statements(text) {
   if (/\0|\r(?!\n)|\/\*!|^\s*\\|^\s*delimiter\b/im.test(text)) return null;
   const all = [];
-  let start = 0,
+  let raw = "",
     words = "";
-  const end = (at) => {
-    if (words.trim()) all.push({ start, end: at, words: words.replace(/\s+/g, " ").trim() });
-    [start, words] = [at, ""];
+  const end = () => {
+    if (words.trim()) all.push({ raw: tidy(raw), words: tidy(words) });
+    raw = words = "";
   };
-  for (const { 0: t, index } of text.matchAll(
-    /'(?:[^']|'')*'|"[^"]*"|--[^\n]*|\/\*[\s\S]*?\*\/|\$(\w*)\$[\s\S]*?\$\1\$|\/\*|[^;'"#`\\$/-]+|[\s\S]/g,
-  )) {
+  for (const [t] of text
+    .replace(/^\uFEFF/, "")
+    .matchAll(/'(?:[^']|'')*'|"[^"]*"|--[^\n]*|\/\*[\s\S]*?\*\/|\$(\w*)\$[\s\S]*?\$\1\$|\/\*|[^;'"#`\\$/-]+|[\s\S]/g)) {
     // Left open, a note in a note, or a sign that means one thing here and another there.
     if (/^(?:['"#`\\$]|\/\*)$/.test(t) || (t.startsWith("/*") && t.slice(2).includes("/*"))) return null;
-    if (t[0] === "'" && t.includes("\\")) return null;
-    // Not a note everywhere without a space behind it.
-    if (/^--[^\s-]/.test(t)) return null;
-    if (t[0] === "$" && /[\w$]$/.test(words)) return null;
-    if (t === ";") end(index + 1);
-    else words += t[0] === "'" ? "''" : t[0] === "$" ? "$$" : /^(?:--|\/\*)/.test(t) ? " " : t;
+    if (t[0] === "'" && /(?<!\\)(?:\\\\)*\\'/.test(t)) return null;
+    if (t[0] === '"' && (t.includes("\\") || /u&$/i.test(words))) return null;
+    if (t[0] === "$" && /[\w$\u0080-\uffff]$/.test(words)) return null;
+    // Not a note everywhere without a space behind it, but for the line one tool writes between statements.
+    if (/^--[^\s-]/.test(t) && !/^--> statement-breakpoint\r?$/.test(t)) return null;
+    // A space that is none to a database.
+    if (!/^['"$/-]/.test(t) && /[^\S \t\r\n\f\v]/.test(t)) return null;
+    const note = /^(?:--|\/\*)/.test(t);
+    if (t === ";") end();
+    else {
+      raw += note ? " " : t;
+      words += note ? " " : t[0] === "'" ? "''" : t[0] === "$" ? "$$" : t;
+    }
   }
-  end(text.length);
+  end();
   return all;
 }
 const NAME = String.raw`(?:"[a-z_][\w$]*"|[a-z_][\w$]*)`,
-  TABLE = `${NAME}(?:\\.${NAME})?`,
-  MAKES = new RegExp(`^create table (${TABLE}) ?(\\(.*)$`, "i"),
-  READS = new RegExp(`^grant select on (?:table )?(${TABLE}(?: ?, ?${TABLE})*) to (${NAME})$`, "i"),
+  TABLE = String.raw`${NAME}(?:\.${NAME})?`,
+  /** A pattern for a whole statement: T is the name of a table, N any name. */
+  whole = (...lines) => new RegExp(`^(?:${lines.join("|").replaceAll("<T>", TABLE).replaceAll("<N>", NAME)})$`, "i"),
+  MAKES = whole(String.raw`create table (<T>) ?(\(.*)`),
+  /** What may stand behind the columns. */
+  ENDS = whole(
+    String.raw`(?: ?(?:partition by (?:range|list|hash) ?\([^()]*\)|with ?\([^()]*\)|tablespace <N>|engine ?= ?innodb|(?:default )?(?:charset|character set) ?=? ?\w+|collate ?=? ?\w+))*`,
+  ),
+  READS = whole("grant select on (?:table )?(<T>(?: ?, ?<T>)*) to (<N>)"),
   /** A name as the database takes it: without quotes in small letters. */
   taken = (name) =>
     name
@@ -991,75 +1004,129 @@ const NAME = String.raw`(?:"[a-z_][\w$]*"|[a-z_][\w$]*)`,
       .map((n) => (n[0] === '"' ? n.slice(1, -1) : n.toLowerCase()))
       .join("."),
   last = (name) => name.split(".").at(-1).toLowerCase();
+/** The parts between the commas that stand in no bracket, and what comes after a bracket that was open before. */
+function columns(text) {
+  const all = [""];
+  let depth = 0,
+    at = 0;
+  for (; at < text.length; at++) {
+    const c = text[at];
+    depth += { "(": 1, "[": 1, ")": -1, "]": -1 }[c] ?? 0;
+    if (depth < 0) break;
+    if (c === "," && !depth) all.push("");
+    else all[all.length - 1] += c;
+  }
+  return { all, open: depth > 0, after: text.slice(at + 1), closed: depth < 0 };
+}
+/** What fills a column by itself calls nothing but these, which look into no table. */
+const plainFill = (column) => {
+  const fill = column.match(/\b(?:default|as)\b(.*)$/i)?.[1].split(/\b(?:check|references)\b/i)[0] ?? "";
+  return [...fill.matchAll(/([\w$."]+) ?\(/g)].every(([, name]) =>
+    /^(?:now|gen_random_uuid|uuid_generate_v4|uuid|nextval|current_timestamp|identity|numeric|decimal|varchar|char|timestamp|timestamptz)$/i.test(
+      name,
+    ),
+  );
+};
 /** The table a statement makes and that is empty then: columns in brackets, and nothing taken from another table. */
 function made(words) {
   const [, name, rest] = words.match(MAKES) ?? [];
   if (!name) return null;
-  const plain = rest.replace(/"[^"]*"/g, "x");
-  let depth = 0,
-    at = 0;
-  do depth += { "(": 1, ")": -1 }[plain[at]] ?? 0;
-  while (depth && ++at < plain.length);
-  return depth || /\b(?:as|select|inherits|values|table|like)\b/i.test(plain.slice(at + 1)) ? null : taken(name);
+  const { all, after, closed } = columns(rest.slice(1).replace(/"[^"]*"/g, "x"));
+  return closed && ENDS.test(after) && !/\bselect\b|^\( ?(?:table|values|with)\b/i.test(rest) && all.every(plainFill)
+    ? taken(name)
+    : null;
 }
-/** What can give a name to another table, or put the rows of an old one behind it, wherever in the change it stands. */
-const MOVES =
-    /\brename\s+(?:to|table)\b|\bset\s+schema\b|search_path|\binherits?\b|\battach\b|\bexchange\b|\bcreate\s+(?:or\s+replace\s+)?rule\b/i,
-  /** Its words do not say what it does. */
-  RUNS = /^(?:do|call|execute|exec|prepare|select|explain|set|reset|use)\b/i,
-  FILLS = /^(?:insert|with|merge|copy|update)\b.*(?:\bselect\b|\bfrom\b|\btable\b|\busing\b)/i;
+/** What may be done with a new table, or beside it, and leaves it the same table with no rows of another one in it. */
+const HARMLESS = whole(
+    // Some databases take a second statement without a sign between the two.
+    String.raw`(?:create (?:unique )?index|(?:create|alter) sequence) (?!.*\b(?:insert|into|select|merge)\b).*`,
+    "(?:grant|revoke) (?:(?! to | from ).)+ (?:to|from) (?:group )?<N>(?: ?, ?<N>)*(?: with grant option| cascade)?",
+    "comment on .*",
+    "(?:create|alter|drop) policy .*",
+    String.raw`create (?:or replace )?trigger <N> before update (?:of [^()]+ )?on <T> for each row execute (?:function|procedure) <T> ?\( ?\)`,
+    // Values that are written there, and none that is looked up.
+    String.raw`insert into <T> ?(?:\([^()]*\) ?)?values(?:[\s\d.,()+-]|''|\b(?:null|true|false|default)\b|\bnow\(\))+(?:on conflict do nothing)?`,
+  ),
+  CHANGES = whole(
+    "alter table (?:if exists )?(?:only )?<T> (?:add|alter|drop|validate|owner|enable|disable|force|no force) (.*)",
+  ),
+  MOVES = /\b(?:rename|inherit|attach|exchange|switch|union|import|select|insert|merge|into|using|like)\b/i;
+const harmless = (words) => {
+  const change = words.match(CHANGES)?.[1],
+    parts = columns(change ?? "");
+  return change === undefined
+    ? HARMLESS.test(words) || made(words) !== null
+    : !MOVES.test(change) && !parts.open && !parts.closed && parts.all.every(plainFill);
+};
+/** What says by its first words what it does. Of all else it is not known which tables it touches. */
+const CLEAR = whole(
+    "(?:create|drop|comment|grant|revoke|insert|update|delete|truncate|analyze|alter(?! (?:role|user|database|schema|system)\\b)) .*",
+    "(?:begin|start|commit|end)(?: transaction| work)?",
+    "set (?:local |session )?(?:lock_timeout|statement_timeout|idle_in_transaction_session_timeout) .*",
+  ),
+  /** Words that are put together while it runs, or that take back what was done. */
+  BUILT = /\bexec(?:ute)?\b(?! (?:function|procedure|on)\b)|\bsp_\w+|\b(?:rollback|abort)\b/i,
+  /** In a block without a name: nothing that looks up, calls or moves. */
+  CALLS = /\b(?:select|perform|call|into|rename|schema|search_path|set_config)\b/i,
+  clear = ({ raw, words }) =>
+    !BUILT.test(raw) && (CLEAR.test(words) || (/^do (?:language plpgsql )?\$\$$/i.test(words) && !CALLS.test(raw)));
+/** Every name that stood for a table or a view in SQL that was there, however it was quoted. */
+const names = (text) =>
+  [
+    ...unnoted(text).matchAll(
+      /\b(?:table|view|exists|only|to|rename|as|into|from|join|update|on|references)(?=\s+([\w$."`[\]\u0080-\uffff]+))/gi,
+    ),
+  ].map((m) => last(m[1].replace(/["`[\]]/g, "")));
 /**
- * The new tables a change opens for reading to the one role the owner named, and nothing beside it. `fresh` holds the files
- * the change brings, `edited` what it adds to others, `known` the tables that stood in the SQL before. It gives what is
- * left of each file to be judged, the tables that were opened, and why any other was not. What cannot be read for certain waits.
+ * What the SQL of a change deletes and allows, by file, but for the new tables it opens for reading to the one role the owner
+ * named. `fresh` holds the files the change brings, `edited` what it adds to others, `known` the names that were there.
+ * A grant passes only when every statement of the change is known to leave its tables as they were made: whatever else
+ * there is waits for the owner, and `why` says for what.
  */
 export function opens(fresh, edited, known, role) {
-  const parts = new Map([...fresh].map(([f, text]) => [f, statements(text)])),
-    all = [...parts.values()].flatMap((p) => p ?? []).map((p) => p.words),
-    unread = [...parts].find(([, p]) => !p)?.[0],
-    moves = [...fresh, ...edited].find(([, text]) => MOVES.test(text))?.[0],
-    runs = all.find((w) => RUNS.test(w)),
-    filled = all.filter((w) => FILLS.test(w)),
-    before = new Set([...known].map((n) => last(taken(n)))),
-    rest = new Map(),
-    opened = [],
-    why = new Map();
-  const doubt = (name, tables) =>
-    unread
-      ? `${unread} can be read in more than one way`
-      : moves
-        ? `${moves} may put an older table under a new name`
-        : runs
-          ? `it is not certain what "${runs.slice(0, 40)}" does`
-          : before.has(last(name))
-            ? `a table ${name} was there before`
-            : !tables.has(name)
-              ? `the file does not make the table ${name} above it with a plain "create table ${name} (…)"`
-              : filled.some((w) => new RegExp(`(?<![\\w$])${last(name).replaceAll("$", "\\$")}(?![\\w$])`, "i").test(w))
-                ? `${name} is filled from another table`
-                : "";
-  for (const [f, text] of fresh) {
-    const tables = new Set();
-    let left = "",
-      at = 0;
-    for (const { start, end, words } of parts.get(f) ?? []) {
-      const table = made(words);
-      if (table) tables.add(table);
-      const [, names, to] = words.match(READS) ?? [];
-      if (!names || taken(to) !== role) continue;
-      const wanted = names.split(",").map((n) => taken(n.trim())),
-        no = wanted.map((n) => doubt(n, tables)).find(Boolean);
-      if (no) {
-        why.set(plainWords(words), no);
-        continue;
-      }
-      opened.push(...wanted.map((table) => ({ file: f, table })));
-      left += text.slice(at, start);
-      at = end;
+  const read = [...fresh, ...edited].map(([file, text]) => ({ file, all: statements(text) })),
+    unread = read.find((r) => !r.all)?.file,
+    all = read.flatMap(({ file, all }) => (all ?? []).map((s) => ({ ...s, file }))),
+    dark = all.find((s) => !clear(s)),
+    say = ({ file, words }) => `"${words.slice(0, 60)}" in ${file}`,
+    found = new Map(),
+    opened = [];
+  const doubt = (table, tables) => {
+    if (unread) return `${unread} can be read in more than one way`;
+    if (dark) return `it is not certain what ${say(dark)} does`;
+    if (known.has(last(table))) return `the name ${table} was there before`;
+    if (!tables.has(table)) return `no plain "create table ${table} (…)" stands above it in the file`;
+    const name = new RegExp(`(?<![\\w$])${last(table).replaceAll("$", "\\$")}(?![\\w$])`, "i"),
+      other = all.find((s) => name.test(s.raw) && !harmless(s.words));
+    return other ? `${say(other)} may put something else behind the name ${table}` : "";
+  };
+  for (const [file, text] of fresh) {
+    const finds = sql(text),
+      tables = new Set();
+    for (const { words } of read.find((r) => r.file === file).all ?? []) {
+      tables.add(made(words));
+      const [, list, to] = words.match(READS) ?? [];
+      if (!list || taken(to) !== role) continue;
+      const wanted = list.split(",").map((n) => taken(n.trim())),
+        find = finds.find((f) => f.words === plainWords(words) && !f.why);
+      if (!find) continue;
+      find.why = wanted.map((t) => doubt(t, tables)).find(Boolean);
+      if (find.why) continue;
+      finds.splice(finds.indexOf(find), 1);
+      opened.push(...wanted.map((table) => ({ file, table })));
     }
-    rest.set(f, left + text.slice(at));
+    found.set(file, finds);
   }
-  return { rest, opened, why };
+  for (const [file, text] of edited)
+    found.set(
+      file,
+      sql(text).map((f) => ({ ...f, why: "it stands in a file that was there before" })),
+    );
+  const asked = new RegExp(`^grant select on .* to ${role.replaceAll("$", "\\$")}$`);
+  for (const f of [...found.values()].flat())
+    if (!asked.test(f.words)) delete f.why;
+    else if (unread) f.why ??= doubt();
+  return { found, opened };
 }
 const plainWords = (text) => tidy(text.replace(/["`]/g, "")).toLowerCase();
 
@@ -1092,38 +1159,40 @@ const covers = ({ kind, figures }) =>
 
 /** An SQL file, but for one that says how to go back: that takes things away by nature. */
 const forward = (f) => /\.sql$/i.test(f) && !/(?:\.|(?:^|\/))down\.sql$/i.test(f);
-/** The new tables of a change that its role may read, by the files as they are and all SQL that stood there before. */
-function readable(root, base, head, files, role) {
+/** What the SQL of a change does, with the new tables the role may read: by the files as they are and all SQL that was there. */
+function readable(root, from, base, head, files, role) {
+  // By the number of the text and not by path: a path may hold a line break.
   const there = (ref) =>
-      git(root, ["ls-tree", "-r", "-z", "--name-only", ref])
-        .split("\0")
-        .filter((f) => /\.sql$/i.test(f)),
-    old = there(base),
-    had = new Set(old),
-    now = texts(
-      root,
-      files.map((f) => `${head}:${f}`),
-    ),
-    known = texts(
-      root,
-      old.map((f) => `${base}:${f}`),
-    ).flatMap((t) =>
-      [...(t ?? "").matchAll(new RegExp(`\\btable\\s+(?:(?:if\\s+(?:not\\s+)?exists|only)\\s+)*(${TABLE})`, "gi"))].map(
-        (m) => m[1],
+      new Map(
+        git(root, ["ls-tree", "-r", "-z", ref])
+          .split("\0")
+          .map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t(.+\.sql)$/is))
+          .filter(Boolean)
+          .map((f) => [f[2], f[1]]),
       ),
-    ),
-    fresh = new Map(files.flatMap((f, i) => (had.has(f) || now[i] === null ? [] : [[f, now[i]]]))),
-    edited = new Map(files.filter((f) => had.has(f)).map((f) => [f, added(root, base, head, f).join("\n")]));
-  return opens(fresh, edited, known, role);
+    [old, main, now] = [from, base, head].map(there),
+    known = new Set(texts(root, [...new Set([...old.values(), ...main.values()])]).flatMap(names)),
+    here = files.filter((f) => now.has(f)),
+    fresh = here.filter((f) => !old.has(f)),
+    text = texts(
+      root,
+      fresh.map((f) => now.get(f)),
+    );
+  return opens(
+    new Map(fresh.map((f, i) => [f, text[i]])),
+    new Map(here.filter((f) => old.has(f)).map((f) => [f, added(root, from, head, f).join("\n")])),
+    known,
+    role,
+  );
 }
 
 /** What of the five kinds a change shows by itself, each with the words its decision must hold. The rest is told by who makes it. */
-function seen(root, base, head, was, is, reader) {
+function seen(root, base, head, was, is, { reader, main = base } = {}) {
   const found = [];
   const say = (kind, where, words, more) => found.push({ kind, where, words: plainWords(words), ...more });
   const installed = read(root, base, CONFIG) !== null,
     files = changed(root, base, head),
-    reading = reader ? readable(root, base, head, files.filter(forward), reader) : null;
+    reading = reader ? readable(root, base, main, head, files.filter(forward), reader) : null;
   for (const { file, table } of reading?.opened ?? [])
     found.push({ opened: table, where: `${file}: the new table ${table}` });
   for (const f of files) {
@@ -1134,10 +1203,8 @@ function seen(root, base, head, was, is, reader) {
     )
       say("permission", `${f}: it could write the result of a check`, f);
     if (forward(f))
-      for (const { kind, words } of sql(reading?.rest.get(f) ?? added(root, base, head, f).join("\n"))) {
-        const why = reading?.why.get(words);
+      for (const { kind, words, why } of reading?.found.get(f) ?? sql(added(root, base, head, f).join("\n")))
         say(kind, `${f}: ${words}${why ? ` (not opened to ${reader} by itself: ${why})` : ""}`, words, { file: f });
-      }
   }
   // Of a rule that was agreed the words count and the first word of its state, not its date.
   const reads = (all) =>
@@ -1508,7 +1575,7 @@ function check(root, base, head, config, { squashed, joins } = {}) {
     there = then && rules(then),
     stands = rules(after);
   const opened = [];
-  for (const f of seen(root, from, head, before, after, config.reader)) {
+  for (const f of seen(root, from, head, before, after, { reader: config.reader, main: base })) {
     if (f.opened) {
       opened.push(f.opened);
       notes.push(
@@ -1916,8 +1983,10 @@ function init(root, options) {
     options[name] === undefined ? was : options[name] === "no" ? none : split(need(options, name));
   const live = kept("main", had?.main),
     named = kept("papers", had?.papers, undefined, (v) => v.split(/\s*,\s*/)),
-    // "no" says that there are none: that is an answer too. A comma in the brackets of a name does not divide.
-    checks = kept("checks", had?.checks, [], (v) => v.split(/,(?![^(]*\))/).map((c) => c.trim())),
+    // "no" says that there are none: that is an answer too. A comma in the brackets of a name does not divide, nor in quotes.
+    checks = kept("checks", had?.checks, [], (v) =>
+      (v.match(/(?:"[^"]*"|\([^)]*\)|[^,])+/g) ?? []).map((c) => c.trim().replace(/^"(.*)"$/, "$1")),
+    ),
     branch =
       live ?? (quiet(() => joined(root)) ?? git(root, ["branch", "--show-current"]).trim()).replace(/^origin\//, "");
   const reader = kept("reader", had?.reader);
@@ -2525,7 +2594,9 @@ async function merge(root, n, unchecked) {
   return [
     `#${n} is merged: ${done.sha}`,
     ...(now.opened.length
-      ? [`Name these to the owner with the release, ${config.reader} may read them now: ${now.opened.join(", ")}`]
+      ? [
+          `Name these to the owner with the release, ${settings(read(root, "refs/hadi/base", CONFIG)).reader} may read them now: ${now.opened.join(", ")}`,
+        ]
       : []),
     ...without.map((u) => `Note: merged without this: ${u}.`),
   ].join("\n");
