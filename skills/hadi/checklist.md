@@ -34,6 +34,10 @@ Part of the skill `hadi`: read `SKILL.md` first. What the person asked for, and 
 
 The owner's remarks that hold for every application, in one list. Claude walks it with the application open, line by line, on the temporary version and before the release (`release.md`): every page the change touched and those that use the same thing. The first time an application takes this list, all of its pages. Real rows show what a tidy few hide, so S03, S04, S06, S13 and S20 are looked at there with rows like the real ones in number and shape. Nobody walks it again on the running version.
 
+**What can be measured, a program measures:** `node <the Hadi folder>/bin/hadi-measure.mjs <the address> / /orders`, or with a file that signs in and names the views, the looks and the languages (its first lines say how). It opens each page in five windows, two of them phones with touch, and at every width between, and gives the faults of S02, S03, S04, S06, S07, S08, S15, S23 and S24 with their numbers, and the errors of the page. It is run by who builds before the review, and again after every repair: there it took a third of the time of measuring by hand. It sees no story, no word that is wrong and no task, so the walk stays: the lines it does not name, and in these what is only seen by eye. In a trial the whole walk was hardly shorter for it. A line of it that is no fault here is answered with its reason.
+
+**A phone is tried with touch switched on,** not only in a narrow window: controls take other sizes, and a fault is seen that is none, or missed.
+
 | No. | What must be seen | How |
 |---|---|---|
 | | **The space** | |
