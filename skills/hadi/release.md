@@ -23,7 +23,7 @@ One of these is enough, and no standing rule opens it:
 - a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
 - a change that is itself about something that shows only in the real place and could not be tried (a label printer, a link to another system): it is named, and waits for the owner's word;
 - no review by someone who did not build it, or a serious remark still open;
-- in large work, the line of the conversation that coordinates on the sheet, for an hour at most (`owner.md`);
+- in large work with a conversation that coordinates, its line on the sheet that did not come yet, for an hour at most (`owner.md`);
 - no version to go back to, a way back that was never tried, or a change to the database that the version before cannot live with;
 - no way to see whether the deployment ended well, or for Claude to go back by itself;
 - a temporary version that was not proved to stand apart from the real data;

@@ -84,6 +84,8 @@ describe("hadi-news, the first step of a job", () => {
     expect(out).toContain("Urgent, 0.3.1: a saved row was lost.");
     expect(out).toContain(".until-then");
     expect(out).toContain("before the job");
+    expect(out).toContain("a piece of its own with a plan");
+    expect(out).toContain('"Newest seen: 0.4.0.');
     expect(out.indexOf("`Old` is `New`")).toBeGreaterThan(0);
     expect(out.indexOf("`Old` is `New`")).toBeLessThan(out.indexOf("`tone` is `kind`"));
     expect(out).toContain("In tables too");
@@ -124,24 +126,84 @@ describe("hadi-news, the first step of a job", () => {
     const none = run(folder({ "package.json": takes("0.4.0"), "docs/hadi.md": "Faults looked at: H002.\n" }), from).out;
     expect(none.trim().split("\n")).toHaveLength(1);
   });
-  it("goes by the oldest of two parts of an application, and leaves out what was installed", () => {
+  it("tells only what is newer than what was written down, and keeps an open urgent one in sight", () => {
+    const app = folder({
+      "package.json": takes("0.2.0"),
+      "docs/hadi.md": "# Hadi\r\n- **Newest seen**: hadi-ui `0.3.1`. Later.\r\n",
+    });
+    const later = run(app, hadi("0.4.0", CHANGES)).out;
+    expect(later).not.toContain("URGENT");
+    expect(later).toContain("Urgent among what it was told: 0.3.1");
+    expect(later).not.toContain("`Old` is `New`");
+    expect(later).toContain("`tone` is `kind`");
+    expect(later).toContain('"Newest seen: 0.4.0.');
+    const quiet = run(app, hadi("0.3.1", CHANGES.slice(CHANGES.indexOf("## 0.3.1")))).out;
+    expect(quiet).toContain("Urgent among what it was told: 0.3.1");
+  });
+  it("reads a copy with the line ends of Windows, and stops when the list of changes is not whole", () => {
+    const from = hadi("0.4.0", CHANGES.replace(/\n/g, "\r\n"));
+    const { out } = run(folder({ "package.json": "\uFEFF" + takes("0.2.0") }), from);
+    expect(out).toMatch(/^URGENT/);
+    expect(out).toContain(".until-then");
+    expect(out).toContain("`Old` is `New`");
+    const cut = run(folder({ "package.json": takes("0.2.0") }), hadi("0.5.0", CHANGES));
+    expect(cut.code).toBe(2);
+    expect(cut.out).toContain("does not begin with 0.5.0");
+  });
+  it("finds an older one beside it under another name, and one that is only for building", () => {
+    const from = hadi("0.4.0", CHANGES);
+    const both = { "hadi-ui": "file:vendor/hadi-ui-0.4.0.tgz", "hadi-old": "file:vendor/hadi-ui-0.2.0.tgz" };
+    expect(run(folder({ "package.json": JSON.stringify({ dependencies: both }) }), from).out).toMatch(/^URGENT/);
+    const dev = JSON.stringify({ devDependencies: { "hadi-ui": "0.3.1" } });
+    expect(run(folder({ "a/b/c/package.json": dev }), from).out).toContain("0.3.1 in a");
+  });
+  it("passes over what is no part of the application, and a broken file of a test", () => {
+    const { code, out } = run(
+      folder({
+        "package.json": takes("0.4.0"),
+        "node_modules/x/package.json": takes("0.1.0"),
+        "vendor/x/package.json": takes("0.1.0"),
+        ".next/package.json": takes("0.1.0"),
+        "tests/broken/package.json": "{",
+      }),
+      hadi("0.4.0", CHANGES),
+    );
+    expect(code).toBe(0);
+    expect(out).toContain("it is here");
+    expect(out).toMatch(/Cannot be read: tests.broken.package\.json/);
+    expect(out).not.toContain("Go on with the job");
+  });
+  it("compares what has a version, and names what has none", () => {
+    const { out } = run(
+      folder({ "package.json": takes("0.2.0"), "a/package.json": '{"peerDependencies":{"hadi-ui":"workspace:*"}}' }),
+      hadi("0.4.0", CHANGES),
+    );
+    expect(out).toMatch(/^URGENT/);
+    expect(out).toContain('"workspace:*"');
+  });
+  it("is not run from the copy the application has", () => {
+    const app = folder({ "package.json": takes("0.2.0"), "node_modules/hadi-ui/package.json": '{"version":"0.2.0"}' });
+    cpSync(join(root, "bin/hadi-news.mjs"), join(app, "node_modules/hadi-ui/bin/hadi-news.mjs"));
+    const r = run(app, join(app, "node_modules/hadi-ui"));
+    expect(r.code).toBe(2);
+    expect(r.out).toContain("fetched now");
+  });
+  it("goes by the oldest of two parts of an application, each part named", () => {
     const { out } = run(
       folder({
         "a/package.json": takes("0.4.0"),
         "b/package.json": takes("0.3.1"),
-        "node_modules/x/package.json": takes("0.1.0"),
       }),
       hadi("0.4.0", CHANGES),
     );
     expect(out).toContain("0.3.1 in b");
-    expect(out).not.toContain("0.1.0");
     expect(out).toContain("`tone` is `kind`");
   });
   it("says so when it cannot tell", () => {
     expect(run(folder({ "package.json": takes("0.9.0") }), hadi("0.4.0", CHANGES)).out).toContain("fetch it again");
     const branch = folder({ "package.json": '{"dependencies":{"hadi-ui":"github:x/y#main"}}' });
     expect(run(branch).out).toContain("by hand");
-    expect(run(folder({ "package.json": "{" })).code).toBe(2);
+    expect(run(folder({ "package.json": "{" })).out).toContain("Cannot be read: package.json");
     expect(run(join(tmpdir(), "is not there")).code).toBe(2);
   });
   it("reads the real list of changes: every version, its heading, and no renewal of the check among the moves", () => {

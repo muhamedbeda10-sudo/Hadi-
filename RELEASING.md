@@ -20,11 +20,11 @@ The commands and their order stand in `CLAUDE.md`, "Change Hadi". The change is 
 
 ## What an application needs stands in the change itself
 
-An application takes what is new by itself, at its next job, and reads nothing but what `bin/hadi-news.mjs` prints for it. So each version says in `CHANGELOG.md`, each in one paragraph with its lists and code:
+An application takes what is new by itself, at its next job, and reads nothing but what `bin/hadi-news.mjs` prints for it. So each version says in `CHANGELOG.md`, each in one paragraph with its lists and code (no empty line inside the code, the text after the bold words):
 
 - **`**How to move over:**`** what the application changes for the library: props, its own css that can go, temporary lines that can go. It is complete: nothing about it stands only in a conversation. "Nothing to do." is an answer.
 - **`**How to renew the check:**`** what is for `hadi-gate`, apart, since the first step does not tell it: the check is renewed when the owner says so.
-- **`**Urgent:**`** only for a release that ends a loss of data or lets out who may not be in: what happens, in which versions, and what an application does today that cannot take it at once. It is in the result for the owner too, in those words. What is only better is never urgent: an application would stop reading the word.
+- **`**Urgent:**`** only for a release that ends a loss of data or a wrong figure, or closes a permission that stood open: what happens, in which versions, and what an application does today that cannot take it at once. It is in the result for the owner too, in those words. What is only better is never urgent: an application would stop reading the word.
 
 ## The places to update, each time
 

@@ -220,4 +220,6 @@ Use section 6 of `arrange-screens`: the ten questions on each page, then the thr
 
 ## Report
 
+When a build follows, the drawing and the questions go to the person in the form of `owner.md` of `hadi`.
+
 In short Egyptian Arabic: the pages and the job of each, how the work is divided and which other ways were tried, what each story says, what was left out and why, and what in the sheet is a guess still to be checked with the person.
