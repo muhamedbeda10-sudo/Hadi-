@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# A stand-in: answers which pull request was merged, from the environment.
+[ -n "${PULLS:-}" ] || exit 1
+echo "$PULLS"
