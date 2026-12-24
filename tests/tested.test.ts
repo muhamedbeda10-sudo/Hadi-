@@ -13,7 +13,15 @@ afterEach(() => {
 /** A real repository with a change on a branch, and a GitHub that answers from it. */
 async function merged(
   how: "merge" | "squash",
-  { moved = false, takenIn = false, extra = false, checks = ["tests:success"], env = {}, broken = false } = {},
+  {
+    moved = false,
+    takenIn = false,
+    extra = false,
+    checks = ["tests (a, 22):success"],
+    events = [] as string[],
+    env = {},
+    broken = false,
+  } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), "hadi tested "));
   clean.push(() => rmSync(root, { recursive: true, force: true }));
@@ -63,16 +71,18 @@ async function merged(
       : pair
         ? { behind_by: Number(git("rev-list", "--count", `${pair[2]}..${pair[1]}`)) }
         : path === `commits/${sha}/pulls`
-          ? [{ merge_commit_sha: sha, head: { sha: head } }]
-          : path === `commits/${head}/check-runs`
-            ? {
-                total_count: checks.length,
-                check_runs: checks.map((c) => {
-                  const [name, conclusion, slug = "github-actions"] = c.split(":");
-                  return { name, conclusion, app: { slug } };
-                }),
-              }
-            : null;
+          ? [{ number: 7, merge_commit_sha: sha, head: { sha: head } }]
+          : path === "issues/7/events"
+            ? events.map((event) => ({ event }))
+            : path === `commits/${head}/check-runs`
+              ? {
+                  total_count: checks.length,
+                  check_runs: checks.map((c) => {
+                    const [name, conclusion, slug = "github-actions"] = c.split(":");
+                    return { name, conclusion, app: { slug } };
+                  }),
+                }
+              : null;
     r.statusCode = broken ? 500 : body ? 200 : 404;
     r.end(JSON.stringify(body));
   });
@@ -84,7 +94,7 @@ async function merged(
   const said = await new Promise<string>((done, fail) =>
     execFile(
       process.execPath,
-      [join(process.cwd(), "bin/hadi-tested.mjs"), "tests"],
+      [join(process.cwd(), "bin/hadi-tested.mjs"), "tests (a, 22)"],
       {
         env: {
           ...process.env,
@@ -114,18 +124,25 @@ describe("the same files are not tested twice after a merge", () => {
     expect(await merged(how, { extra: true })).toMatch(/^passed=no .*changed files/);
   });
   it.each([
-    [["tests:failure"], "did not pass"],
-    [["tests:skipped"], "did not pass"],
-    [["tests:null"], "did not pass"],
-    [["tests:success", "tests:failure"], "did not pass"],
+    [["tests (a, 22):failure"], "did not pass"],
+    [["tests (a, 22):skipped"], "did not pass"],
+    [["tests (a, 22):null"], "did not pass"],
+    [["tests (a, 22):success", "tests (a, 22):failure"], "did not pass"],
     [["lint:success"], "never ran"],
-    [["tests:success:another-app"], "never ran"],
+    [["tests (a, 22):success:another-app"], "never ran"],
     [[], "never ran"],
   ])("runs everything when the checks were %j", async (checks, why) => {
     const said = await merged("merge", { checks });
     expect(said).toMatch(/^passed=no/);
     expect(said).toContain(why);
   });
+  it.each(["base_ref_changed", "automatic_base_change_succeeded"])(
+    "runs everything when the pull request was made against another branch: %s",
+    async (event) => {
+      expect(await merged("merge", { events: ["labeled", event] })).toMatch(/^passed=no .*another branch/);
+      expect(await merged("squash", { events: ["labeled"] })).toMatch(/^passed=yes/);
+    },
+  );
   it("runs everything by hand, for another event, and when GitHub does not answer", async () => {
     expect(await merged("merge", { env: { GITHUB_RUN_ATTEMPT: "2" } })).toMatch(/^passed=no/);
     expect(await merged("merge", { env: { GITHUB_EVENT_NAME: "workflow_dispatch" } })).toMatch(/^passed=no/);

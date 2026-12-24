@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// The first step of the tests on the main version after a merge: did the same files pass on the pull request already?
+// The first step after the checkout in a job that tests the main version after a merge: did the same files pass on the pull request already?
 // Copy it into the application, beside its workflows ("When tests run" in the skill build-line).
-//   node .github/hadi-tested.mjs "<check>, <check>"
+//   node .github/hadi-tested.mjs "<check>" "<another check>"
 // writes passed=yes to $GITHUB_OUTPUT when each of these checks passed on the pull request and the merge changed no file of it.
 // It only reads: contents, checks and pull-requests, with GH_TOKEN. Whatever is not certain is passed=no, and everything runs.
 import { appendFileSync, realpathSync } from "node:fs";
@@ -15,12 +15,15 @@ export async function passed(get, sha, names) {
   const { tree, parents } = await get(`git/commits/${sha}`);
   if (!parents.length || parents.length > 2) no("this is no merge of one pull request");
   const before = parents[0].sha;
-  let head = parents[1]?.sha;
-  if (!head) {
-    const pulls = (await get(`commits/${sha}/pulls`)).filter((p) => p.merge_commit_sha === sha);
-    if (pulls.length !== 1) no("no pull request was merged as this commit");
-    head = pulls[0].head.sha;
-  }
+  const pulls = (await get(`commits/${sha}/pulls`)).filter((p) => p.merge_commit_sha === sha);
+  if (pulls.length !== 1) no("no pull request was merged as this commit");
+  const [{ number, head: last }] = pulls;
+  const head = last.sha;
+  if (parents[1] && parents[1].sha !== head) no("the pull request had moved on");
+  // One that was pointed at the main version later was tested joined to another branch, and is not tested again for that.
+  const events = await get(`issues/${number}/events?per_page=100`);
+  if (events.length > 99) no("there are too many events to read");
+  if (events.some((e) => /base/.test(e.event))) no("the pull request was made against another branch");
   // A pull request is tested joined to the main version of that moment. When it held all of the main version,
   // that joining changed nothing, so its own files are the ones that were tested.
   if ((await get(`compare/${before}...${head}`)).behind_by !== 0) no("the main version had moved on");
@@ -37,12 +40,9 @@ export async function passed(get, sha, names) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const env = process.env;
-  const names = (process.argv[2] ?? "")
-    .split(",")
-    .map((n) => n.trim())
-    .filter(Boolean);
+  const names = process.argv.slice(2).filter((n) => n.trim());
   if (!names.length) {
-    console.error('Name the checks that must have passed: node .github/hadi-tested.mjs "tests, build"');
+    console.error('Name the checks that must have passed: node .github/hadi-tested.mjs "tests" "build"');
     process.exit(2);
   }
   const get = async (path) => {
