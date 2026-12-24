@@ -17,6 +17,7 @@ import { createFormat, type Format } from "./format";
 import { STRINGS, type Strings } from "./strings";
 import { LOOK } from "./tokens.mjs";
 import { useMedia } from "./hooks";
+import { guardPresses } from "./press";
 import { type HadiStore, StoreContext } from "./store";
 
 export type Theme = "light" | "dark" | "system";
@@ -103,6 +104,7 @@ export function HadiProvider({
     }),
     [shown, density, locale, direction, link, portal, look, strings, digits],
   );
+  useEffect(guardPresses, []);
   // A whole page tells the browser its language and side too, for readers and for the scroll bar.
   useEffect(() => {
     if (!fullPage) return;

@@ -12,10 +12,35 @@ Kept until the applications renew once, by the owner's word. `hadi-gate`:
 
 The way of working, in force since it stands on the main version:
 
+- **A small change opens only what a small change needs.** What large work needs stands on pages of its own, word for word: `stations.md`, `sheet.md`, `release-page.md` and `three-lines.md` of `hadi`, `fault.md` and `tests-run.md` of `build-line`. `short.md` names all that is read for one. It was 16,600 words with the reader's page and is 11,600; a fault read all of `build-line` besides. Held against the text before by a reader, line by line: ten rules a small change would no longer have met stand on its pages again. Tried on two small changes to a made-up application, two builders for each text: all eight passed the same hidden checks, and with the final text they found the same older faults beside the change. The use was about 5% less and the time was not shorter: most of both is the work itself. The first draft, before the ten rules came back, missed a wrong figure on the page and built an agreed number before its yes.
+- **Whoever builds a small change walks the list of `reader.md` themselves** before they give it to the reviewer.
+
+## 0.17.4 (2026-12-24)
+
+**Urgent:** in every version up to 0.17.3 the second press of a double one, on what closes a window, falls on what lies under that window. Where that is a button that acts at once (delete, approve, save), it is pressed unread. Seen in a real application as a page that changed after a double tap on the answer of a question; no loss was reported. An application that cannot take this version at once puts these lines in its css as a small change, and takes them out when it has it. They stop it for questions, dialogs and drawers alone; where a button that acts at once lies under the viewer, a side panel, a menu, a chooser or a message, it asks first until then.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hd-wait { from { opacity: 1 } to { opacity: 0.99 } }
+  .hd-scrim[data-state="closed"] { animation: hd-wait 0.5s }
+}
+```
+
+Repaired:
+
+- **The second press of a double one stays with the window the first was made in.** It fell on what lay under a question, a dialog, a side panel, the assistant, a menu, a chooser, a calendar, the search, the viewer, the menu on a phone, a message, or the bars for saving and for picked rows, when the first press had taken it away, with a finger and with a mouse. It does nothing now, and neither does the second press on a window that the first one opened under the finger. This holds for half a second after a press, for a row of them one second, and within 30 pixels of it; anywhere else and any later a press counts as before. The keyboard, a right press and `click()` are not touched, nor is what lies outside Hadi's windows.
+- **The same rule keeps a second question from being answered** when the browser does not tell the second press of a double one, or counts a slower one as new: two taps 400 milliseconds apart still answered both in 0.17.3.
+
+`hadi-gate` is unchanged.
+
+**How to move over:** nothing to do. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
+
+The way of working, in force since it stood on the main version:
+
 - **An application takes what is new by itself.** The first step of every job is one command from a fresh copy of this repository, `bin/hadi-news.mjs`: one line when nothing is new, otherwise what is urgent, how to move over from the version it has, and faults that other applications had. Nothing is sent to the applications any more, except what is urgent. `CLAUDE.md`, "Use Hadi in my application".
 - **A release that ends a loss of data or a wrong figure, or closes an opened permission is marked "Urgent"** here, with what to do until it is taken. 0.17.3 is one. What is for `hadi-gate` stands apart under "How to renew the check": the first step does not tell it, since the check is renewed when the owner says so.
-- **What the owner sees has one form,** `skills/hadi/owner.md`: for large work one drawing and all the questions before the code, as the way its one yes is asked for; before a release a sheet of what was asked beside its picture, made of lines the check asks for anyway; after each piece three lines that can be added up. A small change gets the sheet from its reviewer and waits for nobody.
-- **The same files are not tested again after a merge.** `bin/hadi-tested.mjs`, copied into an application, is the first step after the checkout of its tests on the main version, and only reads. Of the last 49 merges with a merge commit in three applications 35 had changed no file of their pull request and could have used it. An application whose workflow runs the same tests before and after a merge puts it in with its next piece: "When tests run" in `build-line`. Not tried yet in a workflow on GitHub, only against a stand-in with real repositories.
+- **What the owner sees has one form,** `skills/hadi/owner.md`: for large work one drawing and all the questions before the code, as the way its one yes is asked for; before a release a sheet of what was asked beside its picture, made of lines the check asks for anyway; after each piece three lines that can be added up (`three-lines.md`). A small change gets the sheet from its reviewer and waits for nobody.
+- **The same files are not tested again after a merge.** `bin/hadi-tested.mjs`, copied into an application, is the first step after the checkout of its tests on the main version, and only reads. Of the last 49 merges with a merge commit in three applications 35 had changed no file of their pull request and could have used it. An application whose workflow runs the same tests before and after a merge puts it in with its next piece: `tests-run.md` of `build-line`. Not tried yet in a workflow on GitHub, only against a stand-in with real repositories.
 - **A fault repaired in one application is looked for once in the others:** `skills/hadi/faults.md`, four rows to begin with. The first step of a job shows the rows that are new to the application.
 - **A batch has two readers at the same time, each reading all of it, and one repair of both lists.** Tried on one batch with 19 planted faults: all 19 found and repaired. One reader found 17 or 19, three with a subject each 18, slower and with a third more use. The second reading of the repair stays: it found two small faults that the repair had brought in. The first piece of a large application keeps its several subjects.
 - **What needs a yes of its own is asked with the plan,** on the pull request the step will go out with, opened as a draft, and not at the merge: `gates.md`. `hadi-gate` is unchanged: a yes counts on the pull request it was written on.
@@ -23,7 +48,7 @@ The way of working, in force since it stands on the main version:
 
 ## 0.17.3 (2026-12-24)
 
-**Urgent:** in every version from 0.5.1 to 0.17.2 a press on the message at the foot could go through to the button of an open question under it, and a file was deleted that way. An application that cannot take this version at once puts these two lines in its css as a small change, and takes them out when it has it. They hide the message while a window is open; they do not stop a double press from answering two questions.
+**Urgent:** in every version from 0.5.1 to 0.17.2 a press on the message at the foot could go through to the button of an open question under it, and a file was deleted that way. An application that cannot take this version at once puts these two lines in its css as a small change, and takes them out when it has it. They hide the message while a window is open; they do not stop a double press from answering two questions. Tried in Chrome with 0.5.2 itself at 360, 390 and 1280: without them the press on the cross deleted on a phone and the page beside a panel was 7,250 px long, with them neither.
 
 ```css
 .hd-root:has(.hd-dialog,.hd-drawer) .hd-toasts{display:none}
