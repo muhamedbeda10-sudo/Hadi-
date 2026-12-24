@@ -14,7 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, useMedia } from "../foundation/hooks";
+import { cx, useMedia, useOverPage } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 
@@ -51,7 +51,8 @@ export interface DialogProps {
 
 /** Stops the person for one decision or a short form. Focus goes in, stays in and comes back. */
 export function Dialog({ open, onClose, title, children, actions, dirty, wide, kind = "dialog" }: DialogProps) {
-  const { portal, t } = useHadi();
+  const { portal, t } = useHadi(),
+    overPage = useOverPage(open);
   const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (!open) setAsking(false);
@@ -65,6 +66,7 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
           role={kind === "alert" ? "alertdialog" : "dialog"}
           className={cx(kind === "drawer" ? "hd-drawer" : "hd-dialog", wide && "hd-wide")}
           aria-describedby={undefined}
+          {...overPage}
           onOpenAutoFocus={(e) => {
             const safe = (e.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-autofocus]");
             if (safe) {
@@ -109,17 +111,25 @@ export interface ConfirmOptions {
 /** Asks before something that cannot be undone. `const [confirm, dialog] = useConfirm()`; put `dialog` in the page. */
 export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNode] {
   const { t } = useHadi();
-  const [ask, setAsk] = useState<(ConfirmOptions & { done: (yes: boolean) => void }) | null>(null);
-  const confirm = useCallback((o: ConfirmOptions) => new Promise<boolean>((done) => setAsk({ ...o, done })), []);
+  const [ask, setAsk] = useState<(ConfirmOptions & { done: (yes: boolean) => void }) | null>(null),
+    [open, setOpen] = useState(false);
+  const confirm = useCallback(
+    (o: ConfirmOptions) =>
+      new Promise<boolean>((done) => {
+        setAsk({ ...o, done });
+        setOpen(true);
+      }),
+    [],
+  );
   const answer = (yes: boolean) => {
     ask?.done(yes);
-    setAsk(null);
+    setOpen(false);
   };
   return [
     confirm,
     ask && (
       <Dialog
-        open
+        open={open}
         kind="alert"
         title={ask.title}
         onClose={() => answer(false)}

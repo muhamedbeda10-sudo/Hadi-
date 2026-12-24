@@ -214,6 +214,72 @@ describe("windows", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(said).toBe(false));
   });
+  describe("closed, a question gives the focus back", () => {
+    const Rows = ({ twice }: { twice?: boolean }) => {
+      const [ask, node] = H.useConfirm(),
+        [left, setLeft] = useState(["A", "B"]);
+      const remove = async (r: string) => {
+        if (!(await ask({ title: `Delete ${r}?`, confirm: "Delete" }))) return;
+        if (twice && !(await ask({ title: "Really?", confirm: "Yes" }))) return;
+        setLeft((x) => x.filter((y) => y !== r));
+      };
+      return (
+        <>
+          {node}
+          <section tabIndex={-1} aria-label="Files">
+            {left.map((r) => (
+              <button key={r} type="button" onClick={() => void remove(r)}>
+                Delete {r}
+              </button>
+            ))}
+          </section>
+          <H.Menu
+            trigger={<H.Button>More</H.Button>}
+            items={[{ label: "Delete the first", onSelect: () => void remove("A") }]}
+          />
+          <H.Popover label="Panel" trigger={<H.Button>Tools</H.Button>}>
+            <button type="button" onClick={() => void remove("B")}>
+              Delete the last
+            </button>
+          </H.Popover>
+        </>
+      );
+    };
+    it("to the button that asked", async () => {
+      show(<Rows />);
+      await userEvent.click(screen.getByText("Delete B"));
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.getByText("Delete B")).toHaveFocus());
+    });
+    it("to what stands round it when the row went with the answer", async () => {
+      show(<Rows />);
+      await userEvent.click(screen.getByText("Delete B"));
+      await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+      await waitFor(() => expect(screen.getByRole("region", { name: "Files" })).toHaveFocus());
+      expect(screen.queryByText("Delete B")).toBeNull();
+    });
+    it("after a second question too", async () => {
+      show(<Rows twice />);
+      await userEvent.click(screen.getByText("Delete B"));
+      await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+      await screen.findByText("Really?");
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.getByText("Delete B")).toHaveFocus());
+    });
+    it("to the button of the menu or the panel it was asked from", async () => {
+      show(<Rows />);
+      await userEvent.click(screen.getByRole("button", { name: "More" }));
+      await userEvent.click(await screen.findByRole("menuitem"));
+      await screen.findByRole("alertdialog");
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.getByRole("button", { name: "More" })).toHaveFocus());
+      await userEvent.click(screen.getByRole("button", { name: "Tools" }));
+      await userEvent.click(await screen.findByText("Delete the last"));
+      await screen.findByRole("alertdialog");
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Tools" })).toHaveFocus());
+    });
+  });
   it("a side panel takes the focus to its title and Escape closes it", async () => {
     const f = vi.fn();
     show(

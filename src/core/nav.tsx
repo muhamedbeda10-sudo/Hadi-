@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import * as RD from "@radix-ui/react-dialog";
 import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { cx, useMedia, useShortcut, useStored } from "../foundation/hooks";
+import { cx, useMedia, useOverPage, useShortcut, useStored } from "../foundation/hooks";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -507,7 +507,8 @@ export interface CommandPaletteProps {
 }
 /** Search for pages, records and actions from anywhere. */
 export function CommandPalette({ open, onOpen, commands, find, shortcut = "ctrl+k" }: CommandPaletteProps) {
-  const { t, portal } = useHadi();
+  const { t, portal } = useHadi(),
+    overPage = useOverPage(open);
   const [text, setText] = useState(""),
     [at, setAt] = useState(0),
     [found, setFound] = useState<Command[]>([]),
@@ -579,7 +580,7 @@ export function CommandPalette({ open, onOpen, commands, find, shortcut = "ctrl+
     <RD.Root open={open} onOpenChange={onOpen}>
       <RD.Portal container={portal}>
         <RD.Overlay className="hd-scrim" />
-        <RD.Content className="hd-dialog hd-palette" aria-describedby={undefined}>
+        <RD.Content className="hd-dialog hd-palette" aria-describedby={undefined} {...overPage}>
           <RD.Title className="hd-sr">{t.commands}</RD.Title>
           <div className="hd-palette-top">
             <Search aria-hidden />

@@ -106,6 +106,49 @@ export const toUnread = (root: Element | null) => {
   return !!box;
 };
 
+/** What has the focus now, and what stands round it, the nearest first. A menu or a small panel goes on with the button that opened it. */
+const focusPath = () => {
+  const path: HTMLElement[] = [];
+  let at: Element | null = typeof document === "undefined" ? null : document.activeElement;
+  while (at && at !== document.body) {
+    if (at instanceof HTMLElement && (at.tabIndex >= 0 || at.hasAttribute("tabindex"))) path.push(at);
+    const opener: Element | null = at.classList.contains("hd-float")
+      ? (document.getElementById(at.getAttribute("aria-labelledby") ?? "") ??
+        document.querySelector(`[aria-controls="${at.id}"]`))
+      : null;
+    at = opener ?? at.parentElement;
+  }
+  return path;
+};
+/** For a window over the page, on Radix's `Content`. When it closes the focus goes back to what had it, or, when that went with the answer (the row that was deleted), to the nearest thing round it that still stands. A press on a message leaves the window open. */
+export function useOverPage(open: boolean) {
+  const [was, setWas] = useState(false),
+    [back] = useState(() => ({ to: [] as HTMLElement[] }));
+  // Read while drawing: once the window stands, a field in it may have taken the focus.
+  if (open !== was) {
+    setWas(open);
+    if (open) {
+      const path = focusPath();
+      // Nothing has it when a second question follows the first at once: it goes back to where the first one came from.
+      if (path.length) back.to = path;
+    }
+  }
+  return {
+    onCloseAutoFocus: (e: Event) => {
+      e.preventDefault();
+      const free = () => !document.activeElement || document.activeElement === document.body;
+      // The application, or a window that opened next, may have given it a place already.
+      if (!free()) return;
+      for (const el of back.to) if (free()) el.focus({ preventScroll: true });
+      back.to = [];
+    },
+    onInteractOutside: (e: Event) => {
+      // The message itself, not its place on the page: pressed, it has left that already.
+      if ((e.target as Element | null)?.closest?.(".hd-toast")) e.preventDefault();
+    },
+  };
+}
+
 /** The width of an element in pixels, kept up to date, for drawings whose words must keep their size. */
 export function useWidth(start: number, again?: unknown): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null),

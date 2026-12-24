@@ -2,9 +2,15 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.17.3 (2026-12-24)
 
-Rules that hold from now on, since the skills are read from here. No application has to renew anything for them.
+Repaired, all three in every version before this one:
+
+- **A press on the message at the foot no longer goes through to what lies under it.** While a question or another window was open, the message on the page took no presses: on a phone it lay on the button that answers, and a press on its cross pressed "Delete". A file was lost that way. The message now takes its own presses, its cross and its undo work while a window is open, and neither closes the window. It stands at the top as long as a window is open, or on a small screen a panel with buttons or a bar for saving, so it covers no answer.
+- **The focus comes back when a window closes.** After a question, a dialog, the search or the viewer of papers it was lost, and a person on the keyboard began at the top of the page again. It goes to what had it before, to the button of the menu or the small panel it was opened from, or, when the row went with the answer, to the nearest thing round it. A row that the application takes away later, after its server answered, takes the focus with it as before: that is for the application.
+- **The page no longer scrolls into empty space beside an open panel.** Words for a screen reader inside what scrolls, such as a hidden label or the name of a table, were placed from the page and made it as long as all that was scrolled away.
+
+The way of working, in force since it stood on the main version:
 
 - **Every check comes before the release, and none after it,** by the owner's word. Claude no longer opens the running version to look at it, and nothing that served only for that look (an account there, an address, a sign-in tried before each release) holds a release back. After a release only the deployment's own result counts: it ended well, and the site answers. The way back stays as it was.
 - **The trial carries more for it:** it is built from the very version that goes out, its settings are compared with the real ones by name, a change to the database is tried on a copy with the real structure and rows like the real ones, and what shows only in the real place is named before and waits for the owner's word when the change touches it.
@@ -13,6 +19,10 @@ Rules that hold from now on, since the skills are read from here. No application
 - **A piece finishes on the rules of Hadi it began with,** and the next one takes the new ones: `gates.md`. Only a hole that loses data, shows a wrong figure or lets in who may not, or the owner's word, reaches a piece under way.
 - **What is left to the owner is an answer,** gathered into one list. Claude does the steps, and what it cannot do goes first to the conversation that coordinates.
 - `docs/release.md` of an application: take out the lines under "بعد النشر" about opening the running version, or answer them "not needed". The check only notes a line without an answer; it never asked for the look itself.
+
+`hadi-gate` is unchanged.
+
+**How to move over:** nothing to do, and no application renews the check for it. An application that hid the message while a window is open, set `position: relative` on `.hd-panel-body` or `.hd-scroll`, or put the focus back by hand after a question can take that out. One that places `.hd-toasts` itself looks once at a question on a phone.
 
 ## 0.17.2 (2026-12-24)
 

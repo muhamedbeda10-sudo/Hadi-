@@ -148,6 +148,97 @@ const person = async ([lang, theme, width]) => {
       .click();
     await clean("toast");
   });
+  /* A message on the page when a question opens. It lay on "Delete" on a phone, and a press on its cross went through and deleted. */
+  await step(async () => {
+    await go("overlays");
+    const ask = button(L("Delete order", "حذف الأمر")),
+      question = page.getByRole("alertdialog"),
+      toast = page.locator(".hd-toast"),
+      tell = () => button(L("Save and show a message", "حفظ وإظهار رسالة")).click();
+    const lies = () =>
+      page.evaluate(() => {
+        const at = (e) => e.getBoundingClientRect(),
+          toast = at(document.querySelector(".hd-toast")),
+          on = [...document.querySelectorAll(".hd-dialog .hd-actions .hd-btn")]
+            .filter((b) => {
+              const r = at(b);
+              return r.left < toast.right && r.right > toast.left && r.top < toast.bottom && r.bottom > toast.top;
+            })
+            .map((b) => b.textContent),
+          through = [...document.querySelectorAll(".hd-toast button")].filter((b) => {
+            const r = at(b);
+            return !b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+          }).length;
+        return { on, through, hidden: !!document.querySelector(".hd-toast").closest("[aria-hidden=true]") };
+      });
+    await tell();
+    await ask.click();
+    await clean("message over a question");
+    const is = await lies();
+    say(
+      `${who} a message leaves the answers of a question free, takes its own presses and is read out`,
+      !is.on.length && !is.through && !is.hidden,
+      JSON.stringify(is),
+    );
+    // Pressed as a finger does, wherever it lands: Playwright's own click would refuse to go through.
+    const press = async (b) => {
+      const r = await b.boundingBox();
+      await (phone ? page.touchscreen : page.mouse)[phone ? "tap" : "click"](r.x + r.width / 2, r.y + r.height / 2);
+      await page.waitForTimeout(400);
+    };
+    await press(toast.getByRole("button", { name: L("Close", "إغلاق") }));
+    say(
+      `${who} a press on the cross of a message closes the message alone`,
+      (await toast.count()) === 0 && (await question.count()) === 1,
+      `${await toast.count()} messages, ${await question.count()} questions`,
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+    say(
+      `${who} after a question the focus is on what asked`,
+      await ask.evaluate((b) => b === document.activeElement),
+      await page.evaluate(() => document.activeElement.outerHTML.slice(0, 80)),
+    );
+    await tell();
+    await ask.click();
+    await press(toast.getByRole("button", { name: L("Undo", "تراجع") }));
+    say(
+      `${who} undo in a message works while a question is open`,
+      (await toast.count()) === 0 && (await question.count()) === 1,
+    );
+  });
+  await step(async () => {
+    await go("demo/planning/materials");
+    await page.locator(".hd-table tbody .hd-open").first().click();
+    await page.locator(".hd-panel").waitFor();
+    // What stands deep in a list that scrolls: a hidden label, the hidden name of a table.
+    const longer = await page.evaluate(() =>
+      [".hd-panel-body", ".hd-scroll"].flatMap((name) => {
+        const box = document.querySelector(name),
+          deep = document.createElement("div");
+        if (!box?.offsetWidth) return [];
+        deep.style.paddingBlockStart = "3000px";
+        deep.innerHTML = '<span class="hd-sr">x</span>';
+        box.append(deep);
+        const over = document.documentElement.scrollHeight - innerHeight;
+        deep.remove();
+        return over > 1 ? [`${name}: ${over}px`] : [];
+      }),
+    );
+    say(`${who} what scrolls inside does not make the page longer`, !longer.length, longer.join(" "));
+    if (!phone) return;
+    await page.evaluate(() => scrollTo(0, 0));
+    const free = await page.evaluate(() => {
+      // A message as the provider draws it, with buttons at the foot of a panel that takes the page.
+      const t = document.querySelector(".hd-toasts");
+      t.innerHTML = '<div class="hd-toast"><span>x</span></div>';
+      const a = t.getBoundingClientRect(),
+        b = document.querySelector(".hd-panel > .hd-actions").getBoundingClientRect();
+      t.replaceChildren();
+      return a.bottom <= b.top;
+    });
+    say(`${who} a message leaves the buttons of a panel free`, free);
+  });
   await step(async () => {
     await go("navigation");
     await button(L("Open the search", "فتح البحث") + " Ctrl K").click();

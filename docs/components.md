@@ -63,7 +63,7 @@ Stops the person for one decision or a short form. Focus goes in, stays in and c
 - **Interaction:** Escape and the close button leave; with `dirty` they ask first.
 - **States:** Put `busy` on its main button while it saves.
 - **Small screens:** Comes up from the foot, buttons full width.
-- **Accessibility:** Focus goes in, stays in and comes back.
+- **Accessibility:** Focus goes in, stays in and comes back, to the nearest place when what opened it is gone.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -175,7 +175,7 @@ Holds the one message at the foot of the page. Put it inside the provider, round
 
 - **Interaction:** None.
 - **States:** None.
-- **Small screens:** At the foot, above the bottom bar.
+- **Small screens:** At the foot, above the bottom bar. At the top while a window is open, or on a small screen a panel with buttons.
 - **Accessibility:** One polite live region.
 
 | Prop | Type | | |
