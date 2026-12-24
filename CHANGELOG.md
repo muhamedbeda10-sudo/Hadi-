@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Next
+
+The way of working:
+
+- **One road to the release, for every application and every change:** Claude opens and tries a temporary version of the application, someone who did not build it reviews, it is released by itself where the owner said that releases go out by themselves, Claude looks at the real place at once and goes back when it is broken, and the owner is told what to look at. What is tried, what stops a release, what the temporary version may stand on and what happens when it finds a fault: `skills/hadi/release.md`, with one page for each application to fill in, `docs/release.md`. An application that cannot be tried apart from its real data releases nothing by itself.
+- **The owner's remarks for every application are one list,** S01 to S24 in `skills/hadi/checklist.md`: the space, what matters, one form for one thing, the work itself, the phone. It is walked with the application open, on the temporary version before a release and by looking only on the running one after it, each line with a picture or a measure.
+- **The plan of large work waits for the owner's own yes,** also under a standing rule to go on. A small change does not wait.
+
 ## 0.16.0 (2026-12-24)
 
 The way of working:

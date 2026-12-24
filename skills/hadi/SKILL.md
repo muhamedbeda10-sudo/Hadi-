@@ -27,7 +27,8 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
 | `questions.md` | What to ask, how, and when it ends | Before the first question of stations 1 to 4 and 6 |
 | `gates.md` | The standing rule to go on, the five that wait for a yes, `hadi-gate` | Before the first gate, and before the first merge |
-| `checklist.md` | The asks of the person, and the sheet everyone walks | At the first ask, and before the plan of station 6 |
+| `release.md` | The road to the release | Before the plan of station 6, and before any merge |
+| `checklist.md` | The asks, the sheet, the remarks for every application | At the first ask, and before the plan of station 6 |
 | `skills.md` | Which skill serves which station | At the start of a station |
 | `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
 
@@ -71,7 +72,7 @@ The stations are the order. This is how to think inside each one.
 - **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too. It points to the files that hold the rest: `docs/product.md` (what is built, for whom, and when it counts as right), `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work and where it stands). A thing is written in one of them only, and work that changes it changes the file.
 - **What you assumed is marked "assumed".** A rule, a calculation, a permission or a cost that is only assumed is never built on.
 - **Ask before building, not during it.** Once the questions of the plan are closed, go on without stopping. A small choice met on the way that no answer covers, and that can be undone, is yours: make it, mark it "assumed", and say so at the end.
-- **A standing rule to go on without waiting** turns the gates into decisions that are shown, five things excepted: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule: see `gates.md`.
+- **A standing rule to go on without waiting** turns the gates into decisions that are shown, the plan of large work and five things excepted: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule: see `gates.md`.
 - **Never in silence:** a change to a calculation or a rule, to permissions, to data that exists, to the addresses people use, or the loss of a function. Never at all without a clear yes: deleting data, a step with no way back, a new cost.
 - **Say only what was seen.** What was not run is written as not run.
 
@@ -185,7 +186,7 @@ First the plan of the system with `plan-system`: what is left of the technical d
 - The common tasks from opening to saving, with the keyboard, on the desk and on the phone, counting the presses.
 - The list of functions, one by one.
 - The test sheet of the batch, `docs/tests.md`: each step with what must be seen, run on the place for trying, and what was seen written beside it. Pressed twice, refused, and the other system silent are steps in it.
-- Both themes, both languages if the application has them, empty, failed, one row, too many, two people on one record, no connection.
+- The list of remarks with the pages open, `checklist.md`. Empty, failed, one row, too many, two people on one record, no connection.
 - `npx --no -- hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no -- hadi-check --save` once, so only new faults are told.
 - After a failure run again only what failed, then the whole once at the end.
 
@@ -195,9 +196,9 @@ Read the change as someone who did not write it. In order: can it lose or overwr
 
 ### 9. The release
 
-- A place for trying stands apart from the real one from the first batch, not from the last, and gets every change first.
+- **The road, `release.md`:** Claude tries a temporary version, apart from the real data from the first batch; a reviewer who did not build it; the real place.
 - Before: checks pass, the change to the database tried on a copy and run before the new code, the new settings of the server in place, the version to go back to named, a time when the floor is least busy.
-- At once after: open it as each kind of person, do the main tasks, look at the errors. Give the person a link and the few steps to try it with their own hands. Decide beforehand what makes you go back.
+- At once after: open the changed pages by looking only, write nothing there, look at the errors. Decide beforehand what makes you go back.
 - **The first day of a new application,** or of a part that takes the place of a paper: the opening figures are counted and agreed, the lists (items, people, machines) are brought in and checked, one person on each shift can use it, and the old way runs beside it for a number of days that was set. The two are compared each day. The old way stops on a day that was named, when they agree.
 - Follow the person's standing rule on merging and releasing. Where they have none, ask before it reaches people.
 

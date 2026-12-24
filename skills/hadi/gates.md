@@ -20,6 +20,10 @@ Some owners' general instructions say to carry on without waiting for them ("ك�
 | A new cost | A paid plan, a service, a larger size |
 | A change to a calculation or a rule | A figure, a formula, a limit, a rounding; what is refused, who comes first, any other rule |
 
+**The plan of large work waits too:** a new application, a new feature, a batch, a list of repairs. One yes of the owner to the plan (`yes 6 --by owner`), and then it goes on to the end. A small change does not wait.
+
+**The release does not wait** where the owner said that releases go out by themselves: after the trial and the review it goes. What stops it all the same is in `release.md`.
+
 While one of them waits, everything that does not depend on it goes on. What only the person knows is still asked: a rule or a figure that was only assumed is never built on.
 
 ## The gates are kept by a program
@@ -33,7 +37,7 @@ From then on every piece of work is opened on the line, and each step is told to
 | A piece begins: a plan, a batch, a repair, a short change | `new "<name>" --way new`, `existing`, `page`, `repair` or `short`. A batch says the plan it comes from: `--from L001`. A fault says what brought it: `--fault L002`, or `none` |
 | A station begins | `start 3` |
 | Its findings were shown, and the person is waited for | `ask 3` |
-| The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided |
+| The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided, for 1 to 5. The plan in 6 takes `--by owner` only |
 | The tasks are saved, and whenever something is added | `checklist`: it writes the sheet that everyone walks, `docs/checks/L002.md` (`checklist.md`). Each column is committed by itself: the plan before `yes 6`, the builder before `pass 7`, the reviewer and the coordinator before `pass 8` |
 | The list of tasks of a batch has its yes | `yes 6 …`, after the tasks are committed. It names what is missing: a task without "Done when", "Test", feature, or a "Checked by" that says ok, a feature that no task builds (`--later P004` when it is not in this batch), more than one batch (`--batch 2`). When the list changes, ask and say it again |
 | A task is built and reviewed | `task T006`, one at a time, each with its own change, after those it waits for |
