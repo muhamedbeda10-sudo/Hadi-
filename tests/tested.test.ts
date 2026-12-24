@@ -128,7 +128,7 @@ describe("the same files are not tested twice after a merge", () => {
             : path === "commits/merged/pulls"
               ? [{ number: 7, merge_commit_sha: "merged", head: { sha: "head" } }]
               : path.startsWith("issues/7/events")
-                ? []
+                ? events.map((event) => ({ event }))
                 : path.startsWith("compare/before...head")
                   ? { behind_by: 0 }
                   : { total_count: checks.length + more, check_runs: runs(checks) },
