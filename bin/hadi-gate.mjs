@@ -586,6 +586,14 @@ function linesOf({ piece, from }, docs, files, list) {
 }
 /** What a box names: in backticks, or as a link. */
 const refsOf = (text) => [...text.matchAll(/`([^`]+)`|\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? m[2]);
+/** A link as it works from the folder it stands in; a path from the root stays as it is. */
+const beside = (folder, path) => (/^\.\.?\//.test(path) ? join(folder, path).replaceAll("\\", "/") : path);
+/** Many boxes quote the same file. */
+const tidyOnes = new Map();
+const tidied = (text) => {
+  if (!tidyOnes.has(text)) tidyOnes.set(text, tidy(text));
+  return tidyOnes.get(text);
+};
 /** Why a box holds no proof that opens, or null. `open` gives the text of a file of the judged version, or null. A page that is `drawn` is a picture. */
 export function dead(text, open, drawn) {
   const refs = refsOf(text),
@@ -597,14 +605,14 @@ export function dead(text, open, drawn) {
   for (const ref of refs) {
     if (/^https?:/.test(ref)) continue;
     const [, path, line] = ref.match(/^(.*?)(?::(\d+)(?:-\d+)?)?(?:#.*)?$/),
-      file = /^\.\.?\//.test(path) ? join(SHEETS, path).replaceAll("\\", "/") : path;
+      file = beside(SHEETS, path);
     if (file.startsWith(`${SHEETS}/`) || file.startsWith(`${LINE}/`) || file === ASKS)
       return `${file} proves nothing about itself`;
     const found = open(file);
     if (found === null) return `${file} is not there`;
     if (line && Number(line) > found.split("\n").length) return `${file} has no line ${line}`;
     if (line || new RegExp(`\\.(?:${PICTURE})$`, "i").test(file) || (drawn && /\.html$/i.test(file))) good++;
-    opened.push([file, said.length ? tidy(found) : ""]);
+    opened.push([file, said.length ? tidied(found) : ""]);
   }
   for (const words of said) {
     if (!opened.some(([, t]) => t.includes(words))) {
@@ -683,14 +691,25 @@ function untried(text, open) {
     ? null
     : 'nobody opened it: a picture, or the row of docs/tests.md "in quotes" that says what was done and seen';
 }
-/** What a version of the repository opens. */
+/** What a version of the repository opens. `load` fetches many files at once. */
 const opener = (root, ref, docs) => {
-  const known = new Map(docs);
-  return (path) => {
-    if (!known.has(path)) known.set(path, texts(root, [`${ref}:${path}`])[0]);
+  const known = new Map(docs),
+    load = (paths) => {
+      const fresh = [...new Set(paths)].filter((path) => !known.has(path));
+      texts(
+        root,
+        fresh.map((path) => `${ref}:${path}`),
+      ).forEach((text, i) => known.set(fresh[i], text));
+    };
+  const open = (path) => {
+    load([path]);
     return known.get(path);
   };
+  return Object.assign(open, { load });
 };
+/** Every number an ask or a row of the reference may land in. */
+const numbers = (docs, files, others) =>
+  new Set([...files.keys(), ...others, ...rules(docs).keys(), ...rows(docs.get("docs/product.md"), "P").keys()]);
 /** Whether the yes to a plan was given to this line. A row that someone wrote under its number is their own, and counts. */
 const askedOf = (state, no, cells) => (SINCE[no] ?? 1) <= state.sheet || (!!cells && cells[1] !== PLACES[no]);
 /** What the checklist of a piece lacks, as far as the piece has come, and what is said of it. */
@@ -699,7 +718,7 @@ function lacking({ data, state }, { docs, files, others, open, out }) {
     list = listOf(state),
     stage = stageOf(state),
     path = sheetOf(id),
-    known = new Set([...files.keys(), ...others, ...rows(docs.get("docs/product.md"), "P").keys()]),
+    known = numbers(docs, files, others),
     faults = [],
     notes = [];
   if (!docs.get(ASKS)?.trim()) faults.push(`${ASKS} is missing: each thing the owner asked for is a row in it`);
@@ -807,14 +826,12 @@ function referred(docs) {
   return all;
 }
 /** The rows a piece must close. Where a piece is named the row is that piece's; the same rule may be built by more than one. */
-function followed({ piece: id, from }, state, docs, files) {
+function followed({ piece: id, from }, state, all, files) {
   const list = listOf(state),
-    own = new Set([
-      ...list,
-      ...list.flatMap((no) => [...(files.get(no)?.features ?? []), ...(files.get(no)?.rules ?? [])]),
-    ]);
+    mine = list.map((no) => files.get(no)).filter(Boolean),
+    own = new Set([...list, ...mine.flatMap((t) => [...t.features, ...t.rules])]);
   return new Map(
-    [...referred(docs)].filter(([, [{ cells }]]) => {
+    [...all].filter(([, [{ cells }]]) => {
       const to = landing(cells, LANDS_IN),
         // The plan a batch comes from builds nothing itself.
         named = to.filter((x) => PIECE.test(x) && x !== from);
@@ -833,36 +850,38 @@ function empty(text) {
     ? null
     : "it does not say what came out: a figure, or the words that were seen in quotes, beside the name of the test";
 }
-/** Why a box names no place in the application that opens, or null. A paper is none. */
-function placeless(text, open, path) {
-  if (!text) return "empty";
-  const refs = refsOf(text)
-      .filter((ref) => /^[^:#]*[\p{L}\p{N}_-]\.[a-z]\w*(?::\d+(?:-\d+)?)?(?:#.*)?$/iu.test(ref))
-      .map((ref) => (/^\.\.?\//.test(ref) ? join(dirname(path), ref).replaceAll("\\", "/") : ref)),
+/** The files a row names, by their path from the root and with their line. */
+const placesOf = ({ path, cells }) =>
+  refsOf(box(cells, PLACE))
+    .filter((ref) => /^[^:#]*[\p{L}\p{N}_-]\.[a-z]\w*(?::\d+(?:-\d+)?)?(?:#.*)?$/iu.test(ref))
+    .map((ref) => beside(dirname(path), ref));
+/** Why a row names no place in the application that opens, or null. A paper is none. */
+function placeless(row, open) {
+  const text = box(row.cells, PLACE),
+    refs = placesOf(row),
     code = refs.filter((ref) => !/^docs\/|\.md(?:[:#]|$)/i.test(ref));
-  if (!refs.length) return dead(text, open);
+  if (!refs.length) return text ? dead(text, open) : "empty";
   return code.length ? proven(text, code, open) : "a paper is no place in the application";
 }
 /** What the rows of the reference lack: each lands somewhere, and those of this piece are filled as far as it has come. */
 function unfollowed({ data, state }, { docs, files, others, open }) {
   const faults = [],
-    notes = [],
-    all = referred(docs);
+    notes = [];
   // Asked of a plan that got its yes since the check reads them, and of no older one.
-  if (!(state.sheet >= 4)) return { faults, notes };
-  const stage = stageOf(state),
-    mine = followed(data, state, docs, files),
-    known = new Set([
-      ...[...files.keys(), ...others, ...rules(docs).keys()],
-      ...rows(docs.get("docs/product.md"), "P").keys(),
-    ]);
+  if (state.sheet < 4) return { faults, notes };
+  const all = referred(docs),
+    stage = stageOf(state),
+    mine = followed(data, state, all, files),
+    known = numbers(docs, files, others);
   for (const [path, text] of docs) {
     if (!ofReference(path)) continue;
     const tables = tablesOf(text),
       seen = rows(tables.join(""), "B");
     // A table of codes may stand beside the chapters: it has fewer boxes, and none of its rows is one of ours.
     const hidden = [...rows(text, "B")]
-      .filter(([no, all]) => !seen.has(no) && (path === `${REFERENCE}.md` || tables.length || all[0].length > WORKED))
+      .filter(
+        ([no, [cells]]) => !seen.has(no) && (path === `${REFERENCE}.md` || tables.length || cells.length > WORKED),
+      )
       .map(([no]) => no);
     if (hidden.length)
       faults.push(
@@ -877,34 +896,38 @@ function unfollowed({ data, state }, { docs, files, others, open }) {
         `${path}: ${odd.map((no) => `"${no}"`).join(", ")} is no number of a row: write B014, and no sign beside it`,
       );
   }
+  if (stage >= 7)
+    open.load([...mine.values()].flatMap(([row]) => placesOf(row).map((ref) => ref.replace(/[:#].*/, ""))));
   const waiting = [];
   for (const [no, found] of all) {
-    const [{ path, cells }] = found,
+    const [row] = found,
+      { path, cells } = row,
       say = (why) => faults.push(`${path}, ${no}: ${why}`),
       lands = box(cells, 3),
       to = landing(cells, LANDS_IN),
       lost = to.filter((x) => !known.has(x)),
-      asks = !PUT_OFF.test(lands) && QUESTION.test(lands);
+      off = PUT_OFF.test(lands),
+      asks = !off && QUESTION.test(lands);
     if (found.length > 1) say("it stands there more than once: each row has a number of its own");
     if (lost.length) say(`it lands in ${lost.join(", ")}, which is nowhere`);
     else if (asks && !/[\d٠-٩]/.test(lands.replace(LANDS_IN, "")))
       say('it is a question without its number in docs/system.md: "question 3". Once it is answered the word goes');
-    else if (to.every((x) => x === data.from) && !asks && !PUT_OFF.test(lands))
+    else if (to.every((x) => x === data.from) && !asks && !off)
       say('it lands nowhere: name its rule, feature or piece, or say "question 3", "later: why" or "not needed: why"');
     if (asks && !mine.has(no)) waiting.push(no);
     if (stage < 7 || !mine.has(no)) continue;
     if (asks)
       say('it is still a question: it gets its answer before the piece is finished, and then the word "question" goes');
     const gap = (name, why) => why && say(`"${name}": ${why}`);
-    gap("In the application", placeless(box(cells, PLACE), open, path));
+    gap("In the application", placeless(row, open));
     gap("Test and its result", empty(box(cells, TEST)));
     if (stage === 8) gap("Reviewer worked out", empty(box(cells, WORKED)));
   }
   // Only the person puts a line off: what was in the plan leaves it by a new yes.
-  const left = (stage >= 7 ? (state.rows ?? []) : []).filter((no) => !mine.has(no));
-  if (left.length)
+  const missing = (stage >= 7 ? (state.rows ?? []) : []).filter((no) => !mine.has(no));
+  if (missing.length)
     faults.push(
-      `${left.join(", ")} of the reference stood in the plan that got the yes and is not in it now: bring it back, or show the owner why it goes and get a new yes, start 6 --why "…" and yes 6`,
+      `${missing.join(", ")} of the reference stood in the plan that got the yes and is not in it now: bring it back, or show the owner why it goes and get a new yes, start 6 --why "…" and yes 6`,
     );
   if (waiting.length) notes.push(`Rows of the reference that are still a question: ${waiting.join(", ")}`);
   return { faults, notes };
@@ -2308,8 +2331,9 @@ function checklist(root, o) {
 /** The checklist as it was saved must be as full as the step asks. It gives what its plan shows: the pages and views, and the rows of the reference. */
 function sheetHere(root, data, state, o) {
   const docs = papers(root, "HEAD"),
-    lines = [...desk(root), ...docs].filter(([f, text]) => ofReference(f) && tablesOf(text).length).map(([f]) => f);
-  if (unsaved(root, [SHEETS, ASKS, ...lines])) stop(`commit ${[SHEETS, ASKS, ...new Set(lines)].join(", ")} first`);
+    lines = [...desk(root), ...docs].filter(([f, text]) => ofReference(f) && tablesOf(text).length).map(([f]) => f),
+    needed = [SHEETS, ASKS, ...new Set(lines)];
+  if (unsaved(root, needed)) stop(`commit ${needed.join(", ")} first`);
   const files = tasks(docs),
     from = quiet(() => git(root, ["merge-base", need(o, "base", null) ?? main(root), "HEAD"]).trim()),
     before = from ? papers(root, from) : new Map(),
@@ -2323,7 +2347,7 @@ function sheetHere(root, data, state, o) {
       `${data.way === "short" ? "the asks are not answered" : "the checklist is not ready"}:\n${faults.map((f) => `- ${f}`).join("\n")}`,
     );
   const plan = box(sheetRows(docs.get(sheetOf(data.piece))).get(SHOTS)?.[0], PLAN_BOX),
-    held = [...followed(data, state, docs, files).keys()];
+    held = [...followed(data, state, referred(docs), files).keys()];
   return { views: NOT_NEEDED.test(plan) ? [] : shots(plan).map((s) => s.name), ...(held.length && { rows: held }) };
 }
 /** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
