@@ -2,6 +2,8 @@
 
 Part of the skill `hadi`: read `SKILL.md` first. One road for every application and every change, small ones too, from the first line that is built until it runs in the real place. No step is jumped, and **every check comes before the release**: nothing is left to be found out on the running version.
 
+**Opened on the first day too,** and not only at the release, for the first release from a place and for every piece that brings a new setting. What the release uses is looked at then: each setting, key and address by what it opens and may do, not by its name in a list, and the version to go back to by fetching it. What is missing goes out as one list while the building goes on, since it often waits for somebody else, and is asked again just before the release.
+
 | | Step | It ends when |
 |---|---|---|
 | 1 | **Claude opens it and tries it** on a temporary version of the whole application, apart from the real one, built from the very version that goes out | Each thing the person asked for was seen working, then every other line of "What is tried", or it says why a line is not needed |
@@ -50,7 +52,7 @@ One of these is enough, and no standing rule opens it:
 | What was there before | Old rows open; the other functions of the page, the search, the filters, the export and the print still work |
 | In every state | Empty, loading, failed, one row, too many, a long name |
 | The database | The change runs on a filled copy, and the version before still works after it |
-| The automatic checks | The tests, the reading of the code, the build. How many ran and how many were skipped |
+| The automatic checks | The tests, the reading of the code, the build, once on the version that goes out ("When tests run" in `build-line`). How many ran and how many were skipped |
 
 **What shows only in the real place is named before the release,** since nobody looks for it afterwards: a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it does not go out by itself: it waits for their word. What is tried is what goes out: when other work was joined to it since, the checks run again and the pages both of them touch are opened again.
 
