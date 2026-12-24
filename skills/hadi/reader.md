@@ -50,5 +50,7 @@ First the verdict: `may be released`, or `must change`. Then one table, the dear
 
 ## Who reads
 
-- **One reader for a small change,** and for one page (`page.md`). For a whole piece several at once, each with a subject: code, safety, use, look, and one for all of it. On the first piece of a large application nearly every one of them found something that no other did, so none is left out there; that they read at the same time is what saves the time.
+- **One reader for a small change,** and for one page (`page.md`). For a batch two at once, each reading all of it, and neither knows what the other found. In a trial with 19 planted faults one reader found 17 or 19 of them, and three with a subject each found 18 between them. Two whole ones found all 19, in two thirds of the time of the three.
+- **The first piece of a large application** has several at once, each with a subject: code, safety, use, look, and one for all of it. There nearly every one of them found something that no other did, so none is left out.
+- **One repair of all the lists together,** then the second reading by one of them. In that trial the repair put all 19 right and brought two small faults in, which the second reading found.
 - **Which model** (tried once, on one small change with 14 faults in it): the strongest and the middle one found all of them. The lightest missed a file with two columns exchanged, and took longer. So a middle one is enough for a small change, the strongest reads calculations, stock, money, permissions and whole pieces, and the lightest does not review.
