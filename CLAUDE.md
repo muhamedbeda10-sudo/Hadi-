@@ -10,7 +10,7 @@ This repository is the source of Hadi, a methodology for building and repairing 
 node <this folder>/bin/hadi-news.mjs <the application's folder>
 ```
 
-One line means that nothing is new: go on. Otherwise it says which version is the newest, whether something in it is urgent, how to move over, and, when there are any, faults of other applications to look for once. That is all an application needs. Nobody sends it a message, and it asks nobody whether to take it.
+One line means that nothing is new: go on. Otherwise it says which version is the newest, whether something in it is urgent, how to move over, and, when there are any, faults of other applications to look for once. That is all an application needs. Nobody sends it a message, except for what is urgent, and it asks nobody whether to take it.
 
 - **The rules** are today's text, from the next piece on. **The library** is a small change of its own, tested and released in the application like any other: after the job that was asked, or beside it.
 - **A piece under way is finished first.** What is marked urgent (it lost data, showed a wrong figure, or let in who may not) does not wait for that, nor for the job.

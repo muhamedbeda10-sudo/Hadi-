@@ -1,6 +1,6 @@
 # What the owner sees, before and after
 
-Part of the skill `hadi`: read `SKILL.md` first. Three short things in the application's own conversation. None is a new document and none is a new yes: each is made from what the record holds already. The owner may be reached through a conversation that coordinates; where there is none, it goes to the owner directly.
+Part of the skill `hadi`: read `SKILL.md` first. Three short things in the application's own conversation. None is a new document and none is a new yes: each is made from what the record holds already. The owner may be reached through a conversation that coordinates. Where there is none, the drawing goes to the owner directly, and the sheet is the reviewer's and waits for nobody.
 
 | | A small change | Large work: a new application or feature, a batch, a page, a large repair |
 |---|---|---|
@@ -32,7 +32,7 @@ One table in the conversation, written while the reviewer reads, on the temporar
 
 - **It is the rows A of `docs/checks/L….md` with their pictures** (`checklist.md`), beside the original words, which stand only here and never in a public repository. A small change has no such file: there the reviewer's one line for each ask is the sheet (`reader.md`), with the picture where a page changed.
 - **A missing point stops the release,** whoever finds it.
-- **Large work waits for one line from the conversation that coordinates:** "all there", or the points that are not. It holds the sheet against the owner's words as it knows them, some said elsewhere. That line is a comparison. It opens nothing that waits for the owner, and nobody else's line takes the place of the reviewer.
+- **Large work waits for one line from the conversation that coordinates:** "all there", or the points that are not. It holds the sheet against the owner's words as it knows them, some said elsewhere. That line is a comparison. It opens nothing that waits for the owner, and it never takes the place of the reviewer. In the sheet's Coordinator column it is written as what it is: `told: compared by the coordinating conversation 16:10`.
 - **The wait is short and never idle.** The review, its repairs, the settings, the way back and the next piece go on. When the review is done, an hour has gone by since the sheet and no line came, the reviewer's comparison counts, the release goes out, and the report says that no line came. In the Coordinator's boxes for the asks the application's own conversation then writes what is true, `told: shown in the conversation 16:10, no line came`. Never so when a point is missing, or when something waits for the owner.
 - **The sheet is about the version that goes out.** After a repair the reviewer looks again at each point it touched, on the new version, and its picture and answer are replaced. A line that came before still holds for the other points; for these it is asked again only when what the owner sees became different.
 - **A picture with real rows or names never goes on GitHub,** not into a pull request either, at any station. The trial has made-up rows, and pictures come from there. One with real rows is shown in the conversation only.
