@@ -43,6 +43,9 @@ Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: 
 ## Functions
 | Function | Was | Is |
 
+## Its own remarks
+| Remark | Date | Pages |
+
 ## Presses
 | Task | Before | After |
 

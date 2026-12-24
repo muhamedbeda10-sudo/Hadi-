@@ -34,12 +34,12 @@ Hadi is a methodology for building a system and for repairing one. The process i
 6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
 7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
 8. **The review:** of the code, for faults, for what repeats, for holes.
-9. **The release:** and a look at the main tasks in the real place. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree.
+9. **The release:** after Claude opened and tried a temporary version that stands apart from the real data, and a reviewer who did not build it read it. At once after, a look at the main tasks in the real place, and back to the version before when they fail. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree.
 10. **The remarks:** of the people who use it, which start the next round. Each fault leaves behind something that would have caught it, and the whole is looked over at set times before it breaks.
 
 Before anything is built every detail is asked about, small ones too: who may, how much, what is refused and with which words, what happens afterwards. The questions come in rounds, each with a recommended answer, and what was answered is written and never asked again. Building starts when none is open, and then goes on without stopping.
 
-Where the owner's general instructions say to go on without waiting, a gate becomes a decision that is shown, with its reason, and the work goes on. Five things still wait for a clear yes: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule.
+Where the owner's general instructions say to go on without waiting, a gate becomes a decision that is shown, with its reason, and the work goes on. The plan of large work still waits for one yes, and five things for a yes each: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule.
 
 `hadi-gate` keeps these gates and measures the line: "The gates, checked" in `docs/integration.md`.
 

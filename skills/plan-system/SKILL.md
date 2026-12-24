@@ -159,7 +159,7 @@ A limit the factory may change (days, percentages, largest quantity) is not writ
 
 ### 8. Where it runs
 
-- A place to try, apart from the real one, from the first day, with its own data. It gets every change first.
+- A place to try, apart from the real one, from the first day, with its own data. It gets every change first. What it may stand on, and how that is proved: `release.md` of `hadi`.
 - Compare the places that fit in one small table: price a month, what it does for us, what we must look after ourselves. Near the people who use it. A cheap shared place is not for the real one. Say for each piece what kind it is: always up and answering, always up in the background, at a set time, or files only.
 - Start with the smallest size that runs, and grow by a measure (how long an answer takes), not by a feeling. When one is not enough, more copies of the same application come before any splitting into services; then one for each site.
 - What it is built from (the container file, or the host's own setting written down) stands in the repository, at the root, with nothing in it that the application does not use. The host guesses otherwise.
@@ -175,9 +175,9 @@ A limit the factory may change (days, percentages, largest quantity) is not writ
 
 ### 9. The way in
 
-The application's `README.md`, so that a new person or a new conversation has it running in ten minutes: what it is in two lines, the versions, one command each to start it, to test it and to bring the database up to date, the database on one's own machine, the names of the settings and where each value comes from, the accounts for trying, and which file to read for what. Try it from an empty folder: what is not written there is missing.
+The application's `README.md`, so that a new person or a new conversation has it running in ten minutes: what it is in two lines, the versions, one command each to start it, to test it and to bring the database up to date, the database on one's own machine, the names of the settings and where each value comes from, the accounts for trying (in a public repository only where they are kept), and which file to read for what. Try it from an empty folder: what is not written there is missing.
 
-**Where there is no place for trying yet,** making one is the first task: a second copy of the application with a database of its own, on the owner's plan if it is free there. Until it stands, the change is tried on a computer against a copy of the data with the names taken out, goes out in the quiet hour with the version to go back to at hand, only adds to the database, and the report says "not tried apart from the real place". A paid one is a new cost, and waits for a yes.
+**Where there is no place for trying yet,** making one is the first task: a second copy of the application with a database of its own, on the owner's plan if it is free there. Until it stands, the change is tried on a computer with a database of its own there, on made-up rows, or on a copy of the data with the names, prices and codes taken out and after a yes for it. Where even that cannot be done it goes out only on the person's word, in the quiet hour with the version to go back to at hand, only adds to the database, and the report says "not tried apart from the real place". A paid one is a new cost, and waits for a yes.
 
 **Something to try with:** an account for each kind of person and made-up rows that look like a real week, made by a script. In the place for trying only, never in the real one.
 
