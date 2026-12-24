@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+The way of working, in force since it stands on the main version:
+
+- **A program measures what can be measured of S01 to S24:** `bin/hadi-measure.mjs`, run from a copy of this repository against an application that runs. It gives what it finds of S02, S03, S04, S06, S07, S08, S15, S23 and S24 with its numbers, says which pages it saw and what it did not measure, and holds back whatever a page sends once it is open. Tried by four agents each on a small invented application: measuring again after a repair took 78 seconds against 239 by hand, with 13% less use. A whole walk of the list was 11% shorter and cost 6% more, so the walk stays as it is. On Hadi's own gallery it found the bar for saving behind the bottom menu of a phone. Chrome only.
+- **`bin/hadi-tested.mjs` was tried inside GitHub,** in a public repository: a merge and a squash were not tested again; all ran where the main version had moved, where the pull request was first made against another branch, after a failed test and by hand. Not tried in a private one.
+- **A phone is tried with touch switched on,** not only in a narrow window, and **before a build that is to go out** one looks whether the trial's database and the server that deploys answer. Both come from the first three lines an application wrote after a piece.
+
 ## 0.17.4 (2026-12-24)
 
 **Urgent:** in every version up to 0.17.3 the second press of a double one, on what closes a window, falls on what lies under that window. Where that is a button that acts at once (delete, approve, save), it is pressed unread. Seen in a real application as a page that changed after a double tap on the answer of a question; no loss was reported. An application that cannot take this version at once puts these lines in its css as a small change, and takes them out when it has it. They stop it for questions, dialogs and drawers alone; where a button that acts at once lies under the viewer, a side panel, a menu, a chooser or a message, it asks first until then.
