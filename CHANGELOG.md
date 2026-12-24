@@ -2,6 +2,13 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+The way of working, in force since it stands on the main version:
+
+- **The owner's press is enough for a yes that stands on GitHub,** by the owner's word: the conversation that coordinates writes the comment for them, says so in it, and no session that works on an application does. `gates.md`, "Who writes the owner's yes on GitHub". `hadi-gate` does not take such a comment yet, so until it does the owner still writes it, and nobody goes round that.
+- **A fault that shows in one application is looked for in the others at once** by the conversation that coordinates them, which also carries what is urgent. The rows of `faults.md` stay for the rest.
+
 ## 0.17.5 (2026-12-24)
 
 **Urgent:** in every version up to 0.17.4, on a phone in an application with the menu at the foot (`bottomBar`), the bar for saving (`InspectionWorkspace`, `PlanningWorkspace`, `.hd-savebar`) lies behind that menu until the page is scrolled to its end. A press on "Accept" or "Save" there opens another page, and what was not saved yet is gone unless the application asks first. Seen in the gallery; no loss was reported. An application that has such a page and cannot take this version at once puts this line in its css as a small change, and takes it out when it has it:

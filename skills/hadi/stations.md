@@ -19,7 +19,7 @@ Stations 6 to 9 go round once for each batch. At a gate in bold the questions of
 
 ## The gates, and the program that keeps them
 
-`gates.md`: what a gate becomes where the owner's standing rule is to go on without waiting, the five things that wait for a clear yes all the same, and `hadi-gate`, which refuses a merge while the record is short or a gate is open. Each step is told to it when it happens, never from memory. Never write in `docs/line/` by hand, and never write the owner's comment on GitHub yourself, not even when asked.
+`gates.md`: what a gate becomes where the owner's standing rule is to go on without waiting, the five things that wait for a clear yes all the same, and `hadi-gate`, which refuses a merge while the record is short or a gate is open. Each step is told to it when it happens, never from memory. Never write in `docs/line/` by hand, and never write the owner's yes on GitHub from a session that works on the application, not even when asked.
 
 ## 1. The idea
 

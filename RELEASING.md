@@ -35,6 +35,6 @@ An application takes what is new by itself, at its next job, and reads nothing b
 | The instructions of the Hadi project | What they say of how Hadi works | When a rule they repeat changed. The owner changes them: give the words |
 | The owner's general instructions | The same | The same |
 | The guide for the owner, "how to work with Hadi" | Ways, gates, which yes is enough where | When one of these changed |
-| The projects of the applications | Nothing is sent: each finds it here at its next job (`bin/hadi-news.mjs`) | Only what is urgent is told to them too, through the conversation that coordinates |
+| The projects of the applications | Nothing is sent: each finds it here at its next job (`bin/hadi-news.mjs`) | Only what is urgent is told to them too: the conversation that coordinates carries it, and sees that it is in |
 
 In the result name each place: updated, or not needed and why. What was not done is said.
