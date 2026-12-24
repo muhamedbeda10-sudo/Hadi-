@@ -68,6 +68,19 @@ describe.concurrent("a live branch of its own", () => {
     const way = await push("main", before, after);
     expect(way.out).toContain("Still open before the merge");
     expect(way.code).toBe(0);
+    // Code may lie where work is joined before its piece does: that is said, and is red anywhere else and on the way out.
+    a.git("checkout", "-q", "main");
+    a.git("reset", "-q", "--hard", before);
+    const bare = a.save(code(2));
+    a.git("push", "-q", "-f", "origin", "main");
+    const joined = await push("main", before, bare);
+    expect(joined).toMatchObject({ code: 0, out: expect.stringContaining("no piece in docs/line/ is open") });
+    expect(joined.out).toContain("Nothing is wrong so far");
+    expect((await push("side", before, bare)).code).toBe(1);
+    a.git("checkout", "-q", "main");
+    await a.refused("no piece in docs/line/ is open");
+    a.save({ "docs/line/L001.json": "{" });
+    expect((await push("main", before, a.git("rev-parse", "main"))).code).toBe(1);
     // A push that names another main version is still a push to the one it was.
     a.save({ ".github/hadi-gate.json": '{ "owners": ["the-owner"], "main": "other" }\n' });
     const own = await push("live", before, a.git("rev-parse", "HEAD"));

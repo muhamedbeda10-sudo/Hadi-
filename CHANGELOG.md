@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.17.1 (2026-12-24)
+
+`hadi-gate`, from the first application that has a live branch of its own:
+
+- **A check that never ran no longer passes for a green one.** `merge` looked only at those that were there. `init --checks "tests, build"` names the application's own that must have run and ended well on the very version that is merged; one that is missing or was skipped is refused. `--checks no` says that there are none. Where a merge is the release, `merge` refuses until one of the two is said; elsewhere it notes that none ran.
+- **A rule that is "proposed" or "not agreed yet" is not taken for an agreed one.** It can be written anew without the owner's yes, and nothing may be built on it. A state in words the check does not know counts as agreed, as before, and it says so.
+- **Code on the branch where work is joined, before its piece, is no longer red** with `--main`. It is listed, and refused on the way to the live branch as before.
+- **`new` sees the numbers on the branch of GitHub this one follows,** for two sessions that work on one branch.
+- Written down: what two sessions do that took one number, and what to leave out of a deploy that starts on every push.
+
+**How to move over:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`, and `--checks` in the same `init`. Where the change that brings the check in is not merged yet, `init` on that same branch is enough. A task that stands on a rule marked "proposed" is refused now: ask for the yes first.
+
 ## 0.17.0 (2026-12-24)
 
 The way of working:

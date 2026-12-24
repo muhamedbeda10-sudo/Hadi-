@@ -28,13 +28,13 @@ While one of them waits, everything that does not depend on it goes on. What onl
 
 ## The gates are kept by a program
 
-What is only written can be forgotten on a busy day. `hadi-gate` stands in the application and refuses a merge while the record is short or a gate is open. Put it in with the first batch, or as the first step of work on an application that exists: `node <the Hadi folder>/bin/hadi-gate.mjs init --owner <the GitHub name whose yes counts>`, with `--go-on` where the owner has the standing rule, `--merge-releases` where a merge goes straight to people, and `--main <branch>` where they use another branch than the default one. All of it: "The gates, checked" in `docs/integration.md` of the package.
+What is only written can be forgotten on a busy day. `hadi-gate` stands in the application and refuses a merge while the record is short or a gate is open. Put it in with the first batch, or as the first step of work on an application that exists: `node <the Hadi folder>/bin/hadi-gate.mjs init --owner <the GitHub name whose yes counts>`, with `--go-on` where the owner has the standing rule, `--merge-releases` where a merge goes straight to people, `--main <branch>` where they use another branch than the default one, and `--checks "<names>"` for the application's own checks that must have run on what is merged (`no` where it has none): one that never ran is not green. All of it: "The gates, checked" in `docs/integration.md` of the package.
 
 From then on every piece of work is opened on the line, and each step is told to the program **when it happens**, never afterwards from memory: it takes the time itself.
 
 | When | Say (`node .github/hadi-gate.mjs …`) |
 |---|---|
-| A piece begins: a plan, a batch, a repair, a short change | `new "<name>" --way new`, `existing`, `page`, `repair` or `short`. A batch says the plan it comes from: `--from L001`. A fault says what brought it: `--fault L002`, or `none` |
+| A piece begins: a plan, a batch, a repair, a short change. `git fetch` before, commit and push its file at once after: another session may take the same number | `new "<name>" --way new`, `existing`, `page`, `repair` or `short`. A batch says the plan it comes from: `--from L001`. A fault says what brought it: `--fault L002`, or `none` |
 | A station begins | `start 3` |
 | Its findings were shown, and the person is waited for | `ask 3` |
 | The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided, for 1 to 5. The plan in 6 takes `--by owner` only |

@@ -15,7 +15,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One road for every application 
 One of these is enough, and no standing rule opens it:
 
 - something the person asked for in this piece that is missing, was misunderstood, or has no proof;
-- a test or a check that failed or was skipped;
+- a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, with a picture from there;
 - a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
 - a change that is itself about something that could not be tried (a label printer, a link to another system): it waits for the owner's word;
