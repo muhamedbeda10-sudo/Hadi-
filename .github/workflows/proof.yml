@@ -1,0 +1,22 @@
+# A trial of bin/hadi-tested.mjs on GitHub. It lives on the proof branches alone and is never merged into main.
+name: proof
+on:
+  push: { branches: ["proof/**"] }
+  pull_request:
+permissions: { contents: read, checks: read, pull-requests: read }
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy: { matrix: { os: [ubuntu-latest], node: [22] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tested already?
+        id: seen
+        if: github.event_name == 'push'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: node bin/hadi-tested.mjs "tests (ubuntu-latest, 22)"
+      - name: The tests
+        if: steps.seen.outputs.passed != 'yes'
+        run: test ! -e FAILS
+      - name: The build
+        run: echo built
