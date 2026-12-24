@@ -207,7 +207,7 @@ node .github/hadi-gate.mjs report                          # from then on, its o
 **What it cannot see:**
 
 - whether what is written is true, or whether a yes "by owner" at stations 1 to 6 was really given: the words are there for the owner to read;
-- a line of the reference that never became a row, or that stands in a table of another shape (`yes 6` says how many rows it took in: hold that against the reference), whether the column of the reviewer was filled by another hand or in a commit of its own, whether the result in a row is right, and whether the reviewer worked it out from the reference or copied it;
+- a line of the reference that never became a row, or that stands in a table of another shape (`yes 6` says how many rows it took in: hold that against the reference), whether the column of the reviewer was filled by another hand or in a commit of its own, whether the result in a row is right, and whether the reviewer worked it out from the reference or copied it, nor a row whose named piece is open and never ends;
 - an ask that was never written in `docs/asks.md`, a page or view that nobody named among the pictures, whether a proof shows what its line says, and whether two columns of the checklist were filled by two hands: it sees two commits;
 - whether the owner really gave a yes that was written down from the conversation, and whether a rule called a calculation is one;
 - whether who reviewed a task is someone else than who built it, and whether a commit carries its true time;
