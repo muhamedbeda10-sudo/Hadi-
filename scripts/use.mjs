@@ -1221,6 +1221,34 @@ const tables = async ([lang, theme, width]) => {
     say(`${who} the cards show the totals`, `${seen.total}` === `${due}`, `${seen.total} for ${due}`);
     say(`${who} each group of cards shows its totals`, seen.groups === 30, `${seen.groups} of 30`);
     await shot("cards");
+    // What stands under a row opens in its card, with its own look and in its own width.
+    const card = page
+      .getByRole("list", { name: L("Orders in pages", "الأوامر بصفحات"), exact: true })
+      .getByRole("listitem")
+      .first();
+    await card.locator(".hd-card-head button").tap();
+    const more = await card.evaluate((li) => {
+      const m = li.querySelector(".hd-card-more"),
+        b = li.querySelector(".hd-card-head button").getBoundingClientRect(),
+        facts = m?.querySelector("dl"),
+        like = document.createElement("div");
+      if (!m) return { there: false };
+      // The same facts outside of a card.
+      like.append(facts.cloneNode(true));
+      document.querySelector(".hd-root").append(like);
+      const look = (e) =>
+        ["fontSize", "display", "gridTemplateColumns", "gap", "marginTop"].map((k) => getComputedStyle(e)[k]);
+      like.style.cssText = `inline-size:${facts.offsetWidth}px;font-size:${getComputedStyle(m).fontSize}`;
+      const same = `${look(facts)}` === `${look(like.firstChild)}`;
+      like.remove();
+      return { there: true, same, wide: li.scrollWidth - li.clientWidth, press: Math.min(b.width, b.height) };
+    });
+    say(
+      `${who} a card opens what stands under its row`,
+      more.there && more.same && more.wide <= 0 && more.press >= 44,
+      JSON.stringify(more),
+    );
+    await shot("card-open");
     // Long names in the menu at the foot take two lines or more.
     await go("demo/quality/inspection");
     await page.evaluate(() => {
@@ -1323,7 +1351,76 @@ const tables = async ([lang, theme, width]) => {
     say(`${who} a press beside a menu leaves the focus alone`, on !== "BUTTON", on);
     say(`${who} nothing shows through before a pinned column`, !through.length, through.slice(0, 5).join(" | "));
     await shot("pinned");
+    // A long head: whole on two lines, and past that dots that can be seen. The lines of the figures end where the figures do.
+    await go("table");
+    const long = page.getByRole("region", { name: L("Orders with long heads", "أوامر برؤوس طويلة") });
+    const heads = await long.evaluate((box) => {
+      const all = [...box.querySelectorAll(".hd-th .hd-clip")],
+        at = (e) => {
+          const r = document.createRange();
+          r.selectNodeContents(e);
+          return r.getBoundingClientRect();
+        },
+        rtl = getComputedStyle(box).direction === "rtl",
+        end = (r) => (rtl ? r.left : r.right),
+        one = parseFloat(getComputedStyle(all[0]).lineHeight),
+        // A number's head of two words, in a column too narrow for both.
+        figures = all[2],
+        cell = box.querySelectorAll("tbody tr td")[1];
+      box.querySelectorAll("col")[2].style.width = "76px";
+      const two = {
+        lines: Math.round(figures.clientHeight / one),
+        cut: figures.scrollHeight > figures.clientHeight + 1 || figures.scrollWidth > figures.clientWidth + 1,
+        off: Math.abs(end(at(figures)) - end(at(cell))),
+      };
+      figures.textContent = "one two three four five six seven eight nine ten eleven twelve";
+      return { ...two, most: Math.round(figures.clientHeight / one), title: figures.closest("[title]")?.title ?? "" };
+    });
+    say(
+      `${who} a long head is whole on two lines, over its figures, and never takes three`,
+      heads.lines === 2 && !heads.cut && heads.off < 2 && heads.most === 2 && heads.title.length > 5,
+      JSON.stringify(heads),
+    );
+    await shot("heads");
   }
+  await context.close();
+};
+/** A saved view of a page with filters of its own: the tab and the search come back with it. */
+const savedView = async ([lang, theme, width]) => {
+  const L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width}] a saved view,`,
+    phone = width < 600,
+    context = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: phone, isMobile: phone }),
+    page = await context.newPage();
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/demo/planning/materials`);
+  const search = page.getByRole("searchbox", { name: L("Search materials", "بحث في المواد") }),
+    tab = (en, ar) => page.getByRole("tab", { name: new RegExp(L(en, ar)) }),
+    rows = () => page.locator("tr[data-row]").count(),
+    views = page.getByRole("button", { name: L("Views", "العروض المحفوظة"), exact: true });
+  await tab("Short", "ناقص").click();
+  await search.fill("MAT-0");
+  await page.waitForTimeout(100);
+  const was = await rows();
+  await views.click();
+  await page.getByRole("dialog").getByRole("textbox").fill("Mine");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await tab("All materials", "كل المواد").click();
+  await search.fill("");
+  await page.waitForTimeout(100);
+  const all = await rows();
+  // As it is after the page was opened anew, too.
+  await page.reload();
+  await views.click();
+  await page.getByRole("button", { name: "Mine", exact: true }).click();
+  await page.waitForTimeout(150);
+  const now = [await rows(), await search.inputValue(), await tab("Short", "ناقص").getAttribute("aria-selected")];
+  say(
+    `${who} brings the page's tab and search back`,
+    was > 0 && was < all && `${now}` === `${[was, "MAT-0", "true"]}`,
+    `${was} of ${all}, then ${now}`,
+  );
   await context.close();
 };
 /** A long list on paper: only the rows in view were there, with the total of all of them under the last. */
@@ -1437,6 +1534,12 @@ await Promise.all(
     ["en", "dark", 1000],
     ["ar", "light", 1000],
   ].map(tables),
+);
+await Promise.all(
+  [
+    ["en", "light", 390],
+    ["ar", "dark", 1280],
+  ].map(savedView),
 );
 await Promise.all(
   [

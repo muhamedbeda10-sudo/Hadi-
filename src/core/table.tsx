@@ -70,9 +70,13 @@ export interface TableState {
   page: number;
 }
 export const emptyState: TableState = { sort: [], filters: {}, hidden: {}, order: [], widths: {}, page: 1 };
+/** What the page itself narrows its rows by, such as its search, its line and its day. Plain values only: a view is kept as JSON. */
+export type PageFilters = Record<string, string | number | boolean | null | readonly string[]>;
 interface View {
   name: string;
   state: TableState;
+  /** Not there in a view saved before the page handed over its filters. */
+  page?: PageFilters;
 }
 
 /** Rows that stand under the group they belong to, such as orders under their product. */
@@ -98,6 +102,8 @@ export interface DataTableProps<T> {
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;
   onState?: (state: TableState) => void;
+  /** The page's own filters, so that a saved view holds them beside the table's. `onPick` gets what was kept when a person picks a view: set all of them from it at once, and hold each to what the page knows today, since a view may be older than the page. A view that was saved without them leaves the page as it stands. */
+  pageFilters?: { value: PageFilters; onPick: (kept: PageFilters) => void };
   /** Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters; `totals` holds the foot by the column's id, worked out over all the rows that pass the filters. A column without one shows no total. */
   server?: {
     total: number;
@@ -119,7 +125,7 @@ export interface DataTableProps<T> {
   openKey?: string | null;
   /** Puts the rows under a row for each group, which opens and closes. Sorting and filters go on working on the rows: groups follow each other by their first row. A column with `total`, but not the first, shows it for each group too. All groups stand on one page: `pageSize` is left aside, so give a long list `fill`. With `server` the groups are made of the page's rows alone, so they come sorted by group, and no count or total is shown. */
   groupBy?: Grouping<T>;
-  /** More about a row, under it. */
+  /** More about a row, under it, on a phone's card too. */
   expand?: (row: T) => ReactNode;
   /** Colours a row's edge. */
   rowTone?: (row: T) => "danger" | "warning" | undefined;
@@ -440,6 +446,21 @@ export function DataTable<T>(p: DataTableProps<T>) {
     }
   const stick = (c: Column<T>) => (pin.has(c.id) && !phone ? { insetInlineStart: pin.get(c.id) } : undefined),
     twoHeads = shown.some((c) => c.group);
+  /** Opens what `expand` says about a row: `more` is the id it stands under. */
+  const opener = (r: T, more: string) => {
+    const k = p.rowKey(r),
+      is = opened.has(k);
+    return (
+      <IconButton
+        tip={false}
+        label={`${t.details}: ${textOf(shown[0]!.value(r))}`}
+        aria-expanded={is}
+        aria-controls={is ? more : undefined}
+        icon={is ? <ChevronDown /> : dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
+        onClick={() => setOpened(toggle(opened, k))}
+      />
+    );
+  };
   const bar = (p.toolbar || p.name || p.onExport || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
@@ -449,7 +470,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         </Button>
       )}
       <div className="hd-end hd-row">
-        <Views name={p.name} state={state} onPick={(s) => set(s)} />
+        <Views name={p.name} state={state} page={p.pageFilters} onPick={(s) => set(s)} />
         <Popover
           label={t.columns}
           align="end"
@@ -669,7 +690,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {none ||
         (asCards ? (
           <ul className="hd-cards" aria-label={p.label} ref={cards} tabIndex={p.fill ? 0 : undefined}>
-            {lines.map((l) => {
+            {lines.map((l, i) => {
               if (l.g)
                 return (
                   <li key={lineKey(l)} className="hd-group">
@@ -680,10 +701,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     {totalLines((c) => groupTotals?.get(l.g!.key)?.get(c.id))}
                   </li>
                 );
-              const { r } = l;
+              const { r } = l,
+                is = !!p.expand && opened.has(p.rowKey(r)),
+                more = `${id}-${i}`;
               return (
                 <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
                   <div className="hd-card-head">
+                    {p.expand && opener(r, more)}
                     {p.bulk && (
                       <input
                         type="checkbox"
@@ -708,6 +732,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       </div>
                     ))}
                   </dl>
+                  {is && (
+                    <div className="hd-card-more" id={more}>
+                      {p.expand!(r)}
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -793,7 +822,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       >
                         <div className="hd-th">
                           {c.sortable === false ? (
-                            <span className="hd-clip">{c.header}</span>
+                            <span className="hd-clip" title={c.header}>
+                              {c.header}
+                            </span>
                           ) : (
                             <button
                               type="button"
@@ -910,14 +941,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       >
                         {p.expand && (
                           <td className="hd-lead" {...openPin}>
-                            <IconButton
-                              tip={false}
-                              label={`${t.details}: ${textOf(shown[0]!.value(r))}`}
-                              aria-expanded={is}
-                              aria-controls={is ? more : undefined}
-                              icon={is ? <ChevronDown /> : dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
-                              onClick={() => setOpened(toggle(opened, k))}
-                            />
+                            {opener(r, more)}
                           </td>
                         )}
                         {p.bulk && (
@@ -1127,7 +1151,17 @@ function HeadMenu<T>({
     </div>
   );
 }
-function Views({ name, state, onPick }: { name?: string; state: TableState; onPick: (state: TableState) => void }) {
+function Views({
+  name,
+  state,
+  page,
+  onPick,
+}: {
+  name?: string;
+  state: TableState;
+  page: DataTableProps<unknown>["pageFilters"];
+  onPick: (state: TableState) => void;
+}) {
   const { t } = useHadi();
   const [views, setViews] = useStored<View[]>(name && `views.${name}`, []),
     [text, setText] = useState("");
@@ -1135,7 +1169,8 @@ function Views({ name, state, onPick }: { name?: string; state: TableState; onPi
   const save = () => {
     const n = text.trim();
     if (n) {
-      setViews([...views.filter((v) => v.name !== n), { name: n, state: { ...state, page: 1 } }]);
+      const view: View = { name: n, state: { ...state, page: 1 }, ...(page && { page: page.value }) };
+      setViews([...views.filter((v) => v.name !== n), view]);
       setText("");
     }
   };
@@ -1157,6 +1192,7 @@ function Views({ name, state, onPick }: { name?: string; state: TableState; onPi
                 variant="quiet"
                 className="hd-grow"
                 onClick={() => {
+                  if (v.page) page?.onPick(v.page);
                   onPick(v.state);
                   close();
                 }}

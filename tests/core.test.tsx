@@ -1014,6 +1014,90 @@ describe("a table on a phone and on paper", () => {
       show(<T />);
       expect(screen.queryByRole("region", { name: /Total/ })).toBeNull();
     }));
+  it("cards open what stands under a row, and keep what is typed in it while others open", async () => {
+    const was = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...was(q), matches: q.includes("max-width") })) as typeof was;
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={rows}
+        rowKey={(r) => r.id}
+        columns={columns}
+        phone="cards"
+        expand={(r) => <input aria-label={`Remark ${r.id}`} />}
+      />,
+    );
+    const press = (name: string) => screen.getByRole("button", { name: `Details: ${name}` });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(press("Tank")).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(press("Tank"));
+    expect(document.getElementById(press("Tank").getAttribute("aria-controls")!)).toContainElement(
+      screen.getByRole("textbox", { name: "Remark a" }),
+    );
+    await userEvent.type(screen.getByRole("textbox"), "late");
+    await userEvent.click(press("Cabinet"));
+    expect(screen.getByRole("textbox", { name: "Remark a" })).toHaveValue("late");
+    await userEvent.click(press("Tank"));
+    expect(screen.queryByRole("textbox", { name: "Remark a" })).toBeNull();
+    window.matchMedia = was;
+  });
+  it("a saved view holds the page's own filters, and one saved before them leaves the page alone", async () => {
+    const old = { name: "Old", state: { ...H.emptyState, sort: [{ id: "name", desc: false }] } },
+      kept = new Map<string, unknown>([["views.x", [old]]]),
+      store: H.HadiStore = {
+        read: (k) => kept.get(k),
+        write: (k, v) => void kept.set(k, JSON.parse(JSON.stringify(v))),
+      };
+    const Page = ({ on = true }: { on?: boolean }) => {
+      const [line, setLine] = useState("A");
+      return (
+        <>
+          <button type="button" onClick={() => setLine("B")}>
+            Line B
+          </button>
+          <p>Shows {line}</p>
+          <H.DataTable
+            label="Orders"
+            name="x"
+            rows={rows}
+            rowKey={(r) => r.id}
+            columns={columns}
+            pageFilters={on ? { value: { line }, onPick: (v) => setLine(String(v.line)) } : undefined}
+          />
+        </>
+      );
+    };
+    const { rerender } = render(
+      <H.HadiProvider store={store}>
+        <Page />
+      </H.HadiProvider>,
+    );
+    const pick = async (name: string) => {
+      await userEvent.click(screen.getByRole("button", { name: "Views" }));
+      await userEvent.click(screen.getByRole("button", { name }));
+    };
+    await userEvent.click(screen.getByRole("button", { name: "Views" }));
+    await userEvent.type(screen.getByRole("textbox", { name: /view/i }), "Mine{Enter}");
+    await userEvent.keyboard("{Escape}");
+    // The old view is kept word for word, the new one has one thing more.
+    expect(kept.get("views.x")).toEqual([old, { name: "Mine", state: H.emptyState, page: { line: "A" } }]);
+    await userEvent.click(screen.getByRole("button", { name: "Line B" }));
+    await pick("Old");
+    expect(screen.getByText("Shows B")).toBeInTheDocument();
+    expect(kept.get("table.x")).toMatchObject({ sort: [{ id: "name", desc: false }] });
+    await pick("Mine");
+    expect(screen.getByText("Shows A")).toBeInTheDocument();
+    expect(kept.get("table.x")).toMatchObject({ sort: [] });
+    // A page that hands nothing over takes a view with filters as it takes any other.
+    rerender(
+      <H.HadiProvider store={store}>
+        <Page on={false} />
+      </H.HadiProvider>,
+    );
+    await pick("Old");
+    await pick("Mine");
+    expect(kept.get("table.x")).toMatchObject({ sort: [] });
+  });
   it("paper gets every row of a long list, and the screen only those in view", () => {
     const many = Array.from({ length: 300 }, (_, i) => ({ id: `r${i}`, name: `Tank ${i}`, n: i, line: "A" }));
     show(<H.DataTable fill label="Orders" rows={many} rowKey={(r) => r.id} columns={columns} />);

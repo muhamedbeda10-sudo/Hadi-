@@ -12,10 +12,13 @@ For the library, waiting on its branch for the weekly release:
 - **The menu at the foot of a phone may have long names.** The bar for saving, messages and pages that fill the window stand above it at whatever height it has, and a field reached with Tab does not stand behind the bar.
 - **A question asked while another is open answers the first with no.** Whoever waited for it waited for ever.
 - **The focus goes back to the right place:** to the row a panel shows now, not to the first one; to what was pressed, after a right-click menu. It opens no words of an icon by itself.
+- **A column's head takes a second line** where one is not enough, as at 1280 pixels. Past two it ends in dots as before and says all of it on hover. On paper it is whole.
+- **A saved view can hold the page's own filters,** such as its search, its line and its day: a new prop, `pageFilters`, of `DataTable`. Without it nothing changes. Views already saved work as they did and leave the page's filters as they stand; to have them in it, a person saves the view again under the same name.
+- **What stands under a row (`expand`) opens on a phone's card too.** With `phone="cards"` there was no way to it.
 - **On paper** the bar for saving shows its words without its buttons, and stands where it belongs.
 - **The ring of the focus is whole** on the rows of a list of requests.
 
-**How to move over:** an application that heard the double press of a row before Hadi did, with a listener of its own on the window, takes that out: both would act. Try every row or card that has both a single and a double press, by mouse and by touch. One that added up totals under its cards by itself, or moved the ticks beside a pinned column in its css, takes that out. One that passes a whole set of `strings` of its own adds `total` ("Total"). A test that looks for a figure on a phone may find it twice now, in a card and in the total.
+**How to move over:** an application that heard the double press of a row before Hadi did, with a listener of its own on the window, takes that out: both would act. Try every row or card that has both a single and a double press, by mouse and by touch. One that added up totals under its cards by itself, or moved the ticks beside a pinned column in its css, takes that out. One that passes a whole set of `strings` of its own adds `total` ("Total"). A test that looks for a figure on a phone may find it twice now, in a card and in the total. A page with filters of its own beside a table with `name` hands them over with `pageFilters` (`docs/integration.md`, "What a person set, on their account"), and holds each value it gets back to what it knows today. One that has both `expand` and `phone="cards"`, and shows the same details on a phone in another way, takes one of the two out. One that cut its heads or wrapped them in its own css takes that out; look at tables with narrow columns once.
 
 ## 0.17.6 (2026-12-24)
 
