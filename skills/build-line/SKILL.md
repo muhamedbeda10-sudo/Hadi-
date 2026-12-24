@@ -5,7 +5,7 @@ description: "Build an agreed plan as small tasks on a line: plan, refresh, buil
 
 # The line
 
-Give a whole plan to be built at once and the details are guessed. Cut into small tasks, each with its own end, it can run from the first to the last without anyone standing over it. This skill is stations 6 to 9 of the `hadi` skill for one batch. It needs what came before: the features agreed in `docs/product.md`, the pages in `docs/design.md`, the rules and decisions in `docs/system.md`.
+Give a whole plan to be built at once and the details are guessed. Cut into small tasks, each with its own end, it can run from the first to the last without anyone standing over it. This skill is stations 6 to 9 of the `hadi` skill (`stations.md`) for one batch. It needs what came before: the features agreed in `docs/product.md`, the pages in `docs/design.md`, the rules and decisions in `docs/system.md`.
 
 A **batch** is what people receive: one to three pages that are useful together. A **task** is one problem inside it.
 

@@ -4,10 +4,12 @@ Part of the skill `hadi`: read `SKILL.md` first. One road for every application 
 
 **Opened on the first day too,** and not only at the release, for the first release from a place and for every piece that brings a new setting. What the release uses is looked at then: each setting, key and address by what it opens and may do, not by its name in a list, and the version to go back to by fetching it. What is missing goes out as one list while the building goes on, since it often waits for somebody else, and is asked again just before the release.
 
+**The application has its own page of this road,** `docs/release.md`: how it is tried, how to go back, how the end of a deployment is seen. Read it first and keep to it, and correct it when something in it changed. Missing: it is written by `release-page.md`.
+
 | | Step | It ends when |
 |---|---|---|
 | 1 | **Claude opens it and tries it** on a temporary version of the whole application, apart from the real one, built from the very version that goes out | Each thing the person asked for was seen working, then every other line of "What is tried", or it says why a line is not needed |
-| 2 | **A reviewer who did not build it** reads the person's own words, then the change, and opens that version too | Each ask is there as it was meant, and nothing is left that stops work, loses data or shows a wrong figure. Meanwhile the sheet is written: `owner.md` |
+| 2 | **A reviewer who did not build it** reads the person's own words, then the change, and opens that version too | Each ask is there as it was meant, and nothing is left that stops work, loses data or shows a wrong figure. For large work the sheet is written meanwhile (`owner.md`); for a small change the reader's line for each ask is the sheet |
 | 3 | **It is released,** by itself where the owner said that releases go out by themselves. Where they did not, ask first | The version that was tried is the one that runs |
 | 4 | **The deployment ends well** | It says that it is finished, and the site answers. If not, Claude goes back to the version before |
 | 5 | **The owner is told** what was released and what to look at, and may look at it on the running version | A remark is the next round of this road |
@@ -70,6 +72,7 @@ The owner is not disturbed for this; one line in the report says it. They are as
 ## The release
 
 - **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back.
+- **A change to the database is run before the new code,** and changes to it only add, until the old way is no longer used.
 - The way back is ready before: the version by its name, the steps, who can do them, and what will count as broken.
 - A change that stops the application for a moment, or changes the database, waits for a quiet hour. The rest goes out at once.
 - **After it only the deployment itself is looked at:** did it end well, is the new version the one that runs, does the site answer, and say that it is ready where it can (`plan-system`). Claude does not open the pages of the running version to check them, and needs no account there for it: all of that was done before. When the deployment failed or the site does not answer, go back. A line in the application's own instructions, or in an older page, that asks Claude to open the running version or to read its log after a release is taken out, and holds nothing back.

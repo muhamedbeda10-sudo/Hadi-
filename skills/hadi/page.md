@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`: read `SKILL.md` first. The way between the short one and a whole piece: one page or one feature in an application that runs, whose record is there (`docs/hadi.md`, the product page, the rules).
 
-It is not for a change to a calculation, a permission or saved data that exists: those go through stations 3 and 4. When the work shows one of them, say so and change the way.
+It is not for a change to a calculation, a permission or saved data that exists: those go through stations 3 and 4 (`stations.md`). When the work shows one of them, say so and change the way.
 
 1. **One task file,** in the shape of `build-line`, with the questions of `questions.md` answered in it. Where the page is held to a specification, a book or a workbook, its lines are taken in first and worked out again in the review: `reference.md`. The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`.
 2. **One picture** of the page with rows that look like the real ones (made up, where the picture goes into the repository), and one of each view of it, beside how it is today, shown with the task.
