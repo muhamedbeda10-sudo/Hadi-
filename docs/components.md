@@ -868,6 +868,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `name` | `string` |  | Remembers the person's layout and views in this browser under this name. |
 | `state` | `TableState` |  | Controlled state. With `server`, sort, filter and page are the application's work. |
 | `onState` | `(state: TableState) => void` |  |  |
+| `pageFilters` | `{ value: PageFilters; onPick: (kept: PageFilters) => void; }` |  | The page's own filters, so that a saved view holds them beside the table's. `onPick` gets what was kept when a person picks a view: set all of them from it at once, and hold each to what the page knows today, since a view may be older than the page. A view that was saved without them leaves the page as it stands. |
 | `server` | `{ total: number; pageSize: number; choices?: Record<string, string[]>; totals?: Record<string, ReactNode>; }` |  | Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters; `totals` holds the foot by the column's id, worked out over all the rows that pass the filters. A column without one shows no total. |
 | `pageSize` | `number` |  | Rows a page when the table pages by itself. Default: all of them, on one page. |
 | `loading` | `boolean` |  |  |
@@ -878,7 +879,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `onOpen` | `(row: T) => void` |  | Opens a row, such as in the side panel. |
 | `openKey` | `string \| null` |  |  |
 | `groupBy` | `Grouping<T>` |  | Puts the rows under a row for each group, which opens and closes. Sorting and filters go on working on the rows: groups follow each other by their first row. A column with `total`, but not the first, shows it for each group too. All groups stand on one page: `pageSize` is left aside, so give a long list `fill`. With `server` the groups are made of the page's rows alone, so they come sorted by group, and no count or total is shown. |
-| `expand` | `(row: T) => ReactNode` |  | More about a row, under it. |
+| `expand` | `(row: T) => ReactNode` |  | More about a row, under it, on a phone's card too. |
 | `rowTone` | `(row: T) => "danger" \| "warning" \| undefined` |  | Colours a row's edge. |
 | `toolbar` | `ReactNode` |  | At the start of the bar over the table: search and filters. |
 | `note` | `ReactNode` |  | One quiet line at the foot: what the order is, what overlaps. |

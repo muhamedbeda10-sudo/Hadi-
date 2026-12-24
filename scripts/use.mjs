@@ -1241,11 +1241,18 @@ const tables = async ([lang, theme, width]) => {
       like.style.cssText = `inline-size:${facts.offsetWidth}px;font-size:${getComputedStyle(m).fontSize}`;
       const same = `${look(facts)}` === `${look(like.firstChild)}`;
       like.remove();
-      return { there: true, same, wide: li.scrollWidth - li.clientWidth, press: Math.min(b.width, b.height) };
+      // Something wide scrolls inside of the details, and widens neither the card nor the page.
+      const box = document.createElement("div");
+      box.style.cssText = "inline-size:700px;block-size:10px";
+      m.append(box);
+      const wide = Math.max(li.offsetWidth, document.documentElement.scrollWidth) - innerWidth,
+        inside = m.scrollWidth > m.clientWidth + 100;
+      box.remove();
+      return { there: true, same, wide, inside, press: Math.min(b.width, b.height) };
     });
     say(
       `${who} a card opens what stands under its row`,
-      more.there && more.same && more.wide <= 0 && more.press >= 44,
+      more.there && more.same && more.wide <= 0 && more.inside && more.press >= 44,
       JSON.stringify(more),
     );
     await shot("card-open");
