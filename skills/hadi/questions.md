@@ -25,7 +25,7 @@ Stations 1 to 4, and the plan at the start of station 6, ask about every detail 
 
 - In rounds of five to ten, the ones that change most first. The answers of a round open the next one. A choice between ways is given as two to four ways.
 - Each question is one plain sentence with a case from this work, the answer you recommend, why, and what would change with another answer. A technical one is asked by what it changes for the person: speed, cost, safety, upkeep.
-- "Yes to all" is an answer. Say back what it settled, the rules, permissions and costs first.
+- "Yes to all" is an answer, though not for the five that always wait (`gates.md`): each of those gets its own. Say back what it settled, the rules first.
 - "I do not know" is one too: say how to find out, or go on with your recommendation marked "assumed". "Later" leaves it open, and only what needs it waits.
 - **One list.** What several parts of the work have to ask goes to the person together, not one message for each.
 - Write each answer at once where it belongs. What is written is never asked again, unless something changed; then say what.

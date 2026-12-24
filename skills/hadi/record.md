@@ -29,7 +29,8 @@ A feature that needs more than a line gets its own page, `docs/product/P004-issu
 
 ```md
 # Hadi in <application>
-Hadi <version or commit>. Way: new or existing. Station now: . Waiting for: .
+Hadi <version>. Way: new or existing. Station now: . Waiting for: .
+Open pieces, each with the commit of Hadi it began with: L003, <commit>.
 Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md. Asks: docs/asks.md. Reference, where there is one: docs/reference.md. The line: docs/line/.
 
 ## The working day
