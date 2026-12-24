@@ -146,7 +146,7 @@ export function useOverPage(open: boolean) {
     onCloseAutoFocus: (e: Event) => {
       e.preventDefault();
       const free = () => !document.activeElement || document.activeElement === document.body;
-      // The application, or a window that opened next, may have given it a place already.
+      // The application, or a window that opened next, may have given it a place already. The way back is kept then: a second question needs it.
       if (!free()) return;
       givingBack.now = true;
       for (const el of back.to) if (free()) el.focus({ preventScroll: true });

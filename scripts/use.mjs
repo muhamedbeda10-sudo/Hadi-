@@ -665,6 +665,37 @@ const person = async ([lang, theme, width]) => {
     );
     await button(L("part drawing.svg", "رسم القطعة.svg")).click();
     await clean("viewer");
+    // A panel with buttons or a bar for saving under the viewer moved the message to the top, on the buttons of the viewer.
+    const covers = (over) =>
+      page.evaluate((over) => {
+        const root = document.querySelector(".hd-root"),
+          add = (html) => {
+            const el = document.createElement("div");
+            el.innerHTML = html;
+            return root.appendChild(el.firstElementChild);
+          },
+          own = root.querySelector(".hd-toasts"),
+          was = own?.innerHTML;
+        const list = own ?? add('<div class="hd-toasts"></div>');
+        list.innerHTML = '<div class="hd-toast"><span>The file was saved</span></div>';
+        const made = [
+          add('<div class="hd-savebar" style="position:static"></div>'),
+          ...(over ? [add('<div class="hd-dialog" data-try></div>')] : []),
+        ];
+        const t = list.getBoundingClientRect(),
+          found = over
+            ? t.top < 100
+            : [...document.querySelectorAll(".hd-viewer button,.hd-viewer a")].every((b) => {
+                const r = b.getBoundingClientRect();
+                return r.right <= t.left || r.left >= t.right || r.bottom <= t.top || r.top >= t.bottom;
+              });
+        made.forEach((el) => el.remove());
+        if (own) own.innerHTML = was;
+        else list.remove();
+        return found;
+      }, over);
+    say(`${who} a message leaves the buttons of the viewer free, a bar for saving under it`, await covers(false));
+    say(`${who} a question over the viewer sends the message to the top`, await covers(true));
     await button(L("Turn", "تدوير")).click();
     say(
       `${who} a turned picture stays inside its window`,
