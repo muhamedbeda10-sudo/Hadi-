@@ -712,7 +712,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       book = (...rows: string[]) => a.save({ "docs/reference.md": `# The reference\n${HEAD}${rows.join("\n")}\n` }),
       B1 = (rest: string) => `| B001 | p. 12 | Three at most | R001 ${rest}`,
       off = "| B002 | ch. 5 | The paper form | not needed: the form goes away | | | |",
-      other = "| B003 | p. 14 | Counted by night | R001, L001 | | | |",
+      other = "| B003 | p. 14 | Counted by night | R002 | | | |",
       question = "| B004 | p. 15 | Four, or three | question 3 | | | |",
       last = async (step: string[], ...says: string[]) => {
         const { code, out } = await a.run([...step, "--piece", "L002"]);
@@ -731,6 +731,14 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       "docs/reference/02-stock.md, B005: it lands in R099, which is nowhere",
       "docs/reference.md, B006: it lands nowhere",
       "B001: it stands there more than once",
+    );
+    a.save({ "docs/reference/02-stock.md": `${HEAD}\n${off}\n` });
+    book(B1("| | | |").replace("R001", "L001"), "| B007 | p. 9 | Signed | R001, open question | | | |");
+    await last(
+      YES,
+      "02-stock.md: B002 stands in a table without the head",
+      "B001: it lands nowhere",
+      "B007: it is a question without its number",
     );
     // Another table in that folder is none of it; a number with a sign, or under other heads, would be followed by nobody.
     a.save({ "docs/reference/02-stock.md": "| Code | Part |\n|---|---|\n| B100 | Bolt |\n" });
@@ -758,12 +766,20 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await last(PASS7, "has no line 900", 'says so under "Lands in"');
     book(B1("| `docs/system.md:3` | not run yet, waits for data | |"), off, other, question);
     await last(PASS7, "a paper is no place in the application", "it does not say what came out");
-    for (const open of ["question 3, R001", "R001, question no. 3", "R001، سؤال رقم ٣"]) {
+    // Neither a line of a paper beside the code, nor the name of the test or of a task, nor the number of a rule.
+    for (const [place, result] of [
+      ["`src/t1.ts`, `docs/system.md:3`", "`three at most, example 2`"],
+      ['`docs/system.md#rules` "Three open issues"', "not run yet, waits for T004"],
+    ] as const) {
+      book(B1(`| ${place} | ${result} | |`).replace("R001", "R001, L001"), off, other, question);
+      await last(PASS7, 'B001: "In the application"', 'B001: "Test and its result": it does not say');
+    }
+    for (const open of ["question 3, R001", "R001, question (3)", "R001, L001, question Q3", "R001، سؤال رقم ٣"]) {
       book(B1("| `src/t1.ts:1` | `three at most`: 3 | |").replace("R001", open), off, other, question);
       await last(PASS7, "B001: it is still a question");
     }
     // What was in the plan leaves it by a new yes, in whatever way it goes.
-    for (const gone of ["later: no time left", "R001, L001"]) {
+    for (const gone of ["later: no time left", "R002"]) {
       book(B1("| | | |").replace("R001", gone), off, other, question);
       await last(PASS7, "B001 of the reference stood in the plan that got the yes");
     }

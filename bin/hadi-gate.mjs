@@ -671,14 +671,15 @@ function unseen(text, open) {
     ? null
     : "it says neither what was measured, such as 8 rows at 1280×720, nor which picture shows it";
 }
+/** `none` for these files alone, with the quotes that stand beside them. */
+const proven = (text, refs, open) =>
+  none([...refs.map((ref) => `\`${ref}\``), ...(text.match(/["“][^"“”]*["”]/g) ?? [])].join(" "), refs, open);
 /** Why a box does not show that somebody tried an ask, or null: a picture, or its row in the sheet of tests. */
 function untried(text, open) {
   const refs = refsOf(text).filter((ref) =>
-      new RegExp(`\\.(?:${PICTURE})$|(?:^|/)docs/tests\\.md(?::|$)`, "i").test(ref),
-    ),
-    quoted = text.match(/["“][^"“”]*["”]/g) ?? [],
-    named = refs.map((ref) => `\`${ref}\``);
-  return refs.length && !none([...named, ...quoted].join(" "), refs, open)
+    new RegExp(`\\.(?:${PICTURE})$|(?:^|/)docs/tests\\.md(?::|$)`, "i").test(ref),
+  );
+  return refs.length && !proven(text, refs, open)
     ? null
     : 'nobody opened it: a picture, or the row of docs/tests.md "in quotes" that says what was done and seen';
 }
@@ -787,7 +788,9 @@ function lacking({ data, state }, { docs, files, others, open, out }) {
 }
 /** The boxes of a row of the reference: its place in the code, its test, what the reviewer worked out. It lands where an ask does. */
 const [PLACE, TEST, WORKED] = [4, 5, 6];
-const QUESTION = /(?<!\p{L})(?:question|(?:ال)?سؤال)(?:\s*(?:no\.?|number|رقم))?[\s:#]*[\d٠-٩]/iu;
+const LANDS_IN = /\b[LTPR]\d{3,}\b/g;
+/** The word alone keeps a row open, with its number or without: it is taken out when the answer is there. */
+const QUESTION = /(?<!\p{L})(?:questions?|(?:ال)?(?:سؤال|[أا]سئلة))(?!\p{L})/iu;
 /** The files of the reference the work is held to: one, or one for each chapter beside it. */
 const ofReference = (path) => path === `${REFERENCE}.md` || (path.startsWith(`${REFERENCE}/`) && path.endsWith(".md"));
 /** Its tables, known by their head "Lands in": other tables may stand in the same folder. */
@@ -804,7 +807,7 @@ function referred(docs) {
   return all;
 }
 /** The rows a piece must close. Where a piece is named the row is that piece's; the same rule may be built by more than one. */
-function followed({ piece: id }, state, docs, files) {
+function followed({ piece: id, from }, state, docs, files) {
   const list = listOf(state),
     own = new Set([
       ...list,
@@ -812,8 +815,9 @@ function followed({ piece: id }, state, docs, files) {
     ]);
   return new Map(
     [...referred(docs)].filter(([, [{ cells }]]) => {
-      const to = landing(cells, /\b[LTPR]\d{3,}\b/g),
-        named = to.filter((x) => PIECE.test(x));
+      const to = landing(cells, LANDS_IN),
+        // The plan a batch comes from builds nothing itself.
+        named = to.filter((x) => PIECE.test(x) && x !== from);
       return named.length ? named.includes(id) : to.some((x) => own.has(x));
     }),
   );
@@ -823,19 +827,21 @@ function empty(text) {
   if (!text) return "empty";
   if (NOT_NEEDED.test(text) || NOT_SEEN.test(text) || UNSEEN.test(bare(text)))
     return 'a row that needs none, or waits, says so under "Lands in"';
-  return /[\d٠-٩]|["“«`][^"“”«»`]{2,}["”»`]/.test(text)
+  // The name of the test, a link, the number of a row and a day are no result.
+  const rest = text.replace(/`[^`]*`|\]\([^)]*\)|\b[A-Z]\d+\b|\b\d{4}-\d\d-\d\d\b/g, " ");
+  return /[\d٠-٩]|["“«][^"“”«»]{2,}["”»]/.test(rest)
     ? null
-    : "it does not say what came out: a figure, or the words that were seen in quotes";
+    : "it does not say what came out: a figure, or the words that were seen in quotes, beside the name of the test";
 }
 /** Why a box names no place in the application that opens, or null. A paper is none. */
 function placeless(text, open, path) {
   if (!text) return "empty";
   const refs = refsOf(text)
-    .filter((ref) => /^[^:]*[\p{L}\p{N}_-]\.[a-z]\w*(?::\d+(?:-\d+)?)?$/iu.test(ref))
-    .map((ref) => (/^\.\.?\//.test(ref) ? join(dirname(path), ref).replaceAll("\\", "/") : ref));
-  if (refs.length && refs.every((ref) => /^docs\/|\.md(?::|$)/i.test(ref)))
-    return "a paper is no place in the application";
-  return refs.length ? none(text, refs, open) : dead(text, open);
+      .filter((ref) => /^[^:#]*[\p{L}\p{N}_-]\.[a-z]\w*(?::\d+(?:-\d+)?)?(?:#.*)?$/iu.test(ref))
+      .map((ref) => (/^\.\.?\//.test(ref) ? join(dirname(path), ref).replaceAll("\\", "/") : ref)),
+    code = refs.filter((ref) => !/^docs\/|\.md(?:[:#]|$)/i.test(ref));
+  if (!refs.length) return dead(text, open);
+  return code.length ? proven(text, code, open) : "a paper is no place in the application";
 }
 /** What the rows of the reference lack: each lands somewhere, and those of this piece are filled as far as it has come. */
 function unfollowed({ data, state }, { docs, files, others, open }) {
@@ -852,7 +858,17 @@ function unfollowed({ data, state }, { docs, files, others, open }) {
     ]);
   for (const [path, text] of docs) {
     if (!ofReference(path)) continue;
-    const odd = tablesOf(text)
+    const tables = tablesOf(text),
+      seen = rows(tables.join(""), "B");
+    // A table of codes may stand beside the chapters: it has fewer boxes, and none of its rows is one of ours.
+    const hidden = [...rows(text, "B")]
+      .filter(([no, all]) => !seen.has(no) && (path === `${REFERENCE}.md` || tables.length || all[0].length > WORKED))
+      .map(([no]) => no);
+    if (hidden.length)
+      faults.push(
+        `${path}: ${hidden.join(", ")} stands in a table without the head "Lands in", so nothing follows it. A blank line ends a table`,
+      );
+    const odd = tables
       .flatMap((t) => t.trim().split("\n").slice(1))
       .map((l) => tidy(l.trim().split("|")[1]))
       .filter((no) => !/^(?:B\d+|:?-+:?)$/.test(no));
@@ -861,26 +877,24 @@ function unfollowed({ data, state }, { docs, files, others, open }) {
         `${path}: ${odd.map((no) => `"${no}"`).join(", ")} is no number of a row: write B014, and no sign beside it`,
       );
   }
-  const hidden = [...rows(docs.get(`${REFERENCE}.md`), "B").keys()].filter((no) => !all.has(no));
-  if (hidden.length)
-    faults.push(
-      `${REFERENCE}.md: ${hidden.join(", ")} stands in a table without the head "Lands in", so nothing follows it`,
-    );
   const waiting = [];
   for (const [no, found] of all) {
     const [{ path, cells }] = found,
       say = (why) => faults.push(`${path}, ${no}: ${why}`),
       lands = box(cells, 3),
-      to = landing(cells, /\b[LTPR]\d{3,}\b/g),
+      to = landing(cells, LANDS_IN),
       lost = to.filter((x) => !known.has(x)),
       asks = !PUT_OFF.test(lands) && QUESTION.test(lands);
     if (found.length > 1) say("it stands there more than once: each row has a number of its own");
     if (lost.length) say(`it lands in ${lost.join(", ")}, which is nowhere`);
-    else if (!to.length && !asks && !PUT_OFF.test(lands))
+    else if (asks && !/[\d٠-٩]/.test(lands.replace(LANDS_IN, "")))
+      say('it is a question without its number in docs/system.md: "question 3". Once it is answered the word goes');
+    else if (to.every((x) => x === data.from) && !asks && !PUT_OFF.test(lands))
       say('it lands nowhere: name its rule, feature or piece, or say "question 3", "later: why" or "not needed: why"');
     if (asks && !mine.has(no)) waiting.push(no);
     if (stage < 7 || !mine.has(no)) continue;
-    if (asks) say("it is still a question: it gets its answer before the piece is finished");
+    if (asks)
+      say('it is still a question: it gets its answer before the piece is finished, and then the word "question" goes');
     const gap = (name, why) => why && say(`"${name}": ${why}`);
     gap("In the application", placeless(box(cells, PLACE), open, path));
     gap("Test and its result", empty(box(cells, TEST)));
