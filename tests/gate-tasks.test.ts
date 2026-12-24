@@ -551,7 +551,21 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     }
     expect((await a.run(PASS7)).out).toContain('S24, "Builder\'s proof": empty');
     expect((await a.run(PASS7)).out).not.toContain("S10");
-    row(a, "S03", 3, "8 rows at 1280×720, `docs/shots/a2.png`");
+    // Quotes beside a picture stand in no file; beside a paper they do. A link is a picture too.
+    for (const good of [
+      '`docs/tests.md` "Issue: seen"',
+      "![x](docs/shots/a.png)",
+      '"8 rows at 1280×720", `docs/shots/b.png`',
+    ]) {
+      row(a, "S03", 3, good);
+      a.save();
+      expect((await a.run(PASS7)).out).not.toContain("S03");
+    }
+    // An ask that nobody opened.
+    row(a, "A001", 3, "`src/t1.ts:1`");
+    a.save();
+    expect((await a.run(PASS7)).out).toContain('A001, "Builder\'s proof": nobody opened it');
+    row(a, "A001", 3, PROOF);
     row(a, "S05", 3, "not needed: it has no table");
     fill(a, 3, SEEN, "L002", /^S(?!10)/);
     const both = "Late ones `docs/shots/b2.html`; orders `docs/shots/a2.png`";

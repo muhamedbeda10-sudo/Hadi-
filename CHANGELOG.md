@@ -17,12 +17,15 @@ The way of working:
 - **Data files that are no code:** `init --papers "decisions/*.csv"`. The settings of the main version count, not those of the change.
 - **It holds S01 to S24** as rows of the checklist where a page changes, filled by the builder and by the reviewer: a picture, a place that opens, or a measure in words.
 - **`yes 6 --by rule` is refused.**
-- **Where a merge is the release** (`--merge-releases`, or a live branch): a page, a picture or a remark that was "not seen" is refused, the version to go back to is named, and a missing or unanswered `docs/release.md` is said.
-- **Going back is never held up:** a change that brings back exactly the code of an earlier main version passes without a piece, and the check says which version it is.
+- **What the owner asked for is held to by its number in a short change too:** the notes of `pass 7` and `pass 8` say of each ask that lands in it what was done and seen. In a batch, a page or a repair a line of code alone no longer proves an ask.
+- **Where a merge is the release** (`--merge-releases`, or a live branch): an ask, a page, a picture or a remark that was "not seen" is refused, the version to go back to is named, and a missing or unanswered `docs/release.md` is said.
+- **Going back is never held up:** a change that brings back exactly the code of an earlier main version passes without a piece, and the check says which version it is. One that main went back from takes the whole road again.
 
 Repaired:
 
 - **`merge` no longer stops on a run that was cancelled** because a newer one of the same name took its place. One that nothing replaced still stops it.
+- **The step that passes over the pull request which brings the check in** looks through the whole history, merges too, and fails when it cannot look.
+- **`check --base` with a version that is not there** says so. It answered that the gates are new.
 
 **How to move over:** without `hadi-gate`, nothing to do. With it:
 

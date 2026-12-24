@@ -601,6 +601,10 @@ describe.concurrent("on GitHub", () => {
     expect((await merge(run(2, "gate", "cancelled"), run(1, "gate", "success"))).code).toBe(2);
     expect((await merge(run(1, "tests", "failure"), run(2, "tests", "success"))).out).toContain("tests: failure");
     expect((await merge(run(1, "gate", "cancelled"), run(2, "gate", null))).out).toContain("gate: in_progress");
+    // One that was skipped ran no test, and one of another application is not the same.
+    expect((await merge(run(1, "tests", "cancelled"), run(2, "tests", "skipped"))).out).toContain("tests: cancelled");
+    const other = { ...run(2, "tests", "success"), app: { id: 9 } };
+    expect((await merge(run(1, "tests", "cancelled"), other)).out).toContain("tests: cancelled");
     expect((await merge(run(1, "gate", "cancelled"), run(2, "gate", "success"))).code).toBe(0);
   }, 60_000);
   it("merges into the live branch of the settings, with the commits as they are", async () => {
@@ -681,18 +685,21 @@ describe.concurrent("on GitHub", () => {
     const git = (...args: string[]) =>
       spawnSync("git", ["-c", "user.name=a", "-c", "user.email=a@b.c", ...args], { cwd: main });
     /** What the step says to an event while the main version holds these files. */
-    const ran = (event: string, ...there: string[]) => {
-      rmSync(join(main, ".github"), { recursive: true, force: true });
-      mkdirSync(join(main, ".github"));
-      for (const f of there) writeFileSync(join(main, f), 'console.log("judged")');
-      git("add", "-A");
-      git("commit", "-qm", "change", "--allow-empty");
+    const says = (event: string) => {
       const { status, stdout } = spawnSync("bash", ["-e", "-c", step], {
         cwd: main,
         env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: event },
         encoding: "utf8",
       });
       return status ? "failed" : stdout;
+    };
+    const ran = (event: string, ...there: string[]) => {
+      rmSync(join(main, ".github"), { recursive: true, force: true });
+      mkdirSync(join(main, ".github"));
+      for (const f of there) writeFileSync(join(main, f), 'console.log("judged")');
+      git("add", "-A");
+      git("commit", "-qm", "change", "--allow-empty");
+      return says(event);
     };
     git("init", "-q");
     expect(ran("push")).toBe("failed");
@@ -702,6 +709,21 @@ describe.concurrent("on GitHub", () => {
     // Once it was there, the main version without it is a fault.
     expect(ran("pull_request", CONFIG)).toBe("failed");
     expect(ran("pull_request")).toBe("failed");
+    // A merge that took the older side hides the file from a short look at the history.
+    git("checkout", "-q", "--orphan", "bare");
+    git("rm", "-rqf", ".");
+    git("commit", "-qm", "bare", "--allow-empty");
+    git("checkout", "-qb", "held");
+    expect(ran("pull_request", SELF)).toBe("judged\n");
+    git("merge", "-q", "-s", "ours", "-m", "x", "bare");
+    git("checkout", "-q", "bare");
+    git("commit", "-qm", "on", "--allow-empty");
+    git("merge", "-q", "--no-ff", "-s", "ours", "-m", "older side", "held");
+    expect(git("log", "-1", "--format=%h", "--", SELF).stdout.toString()).toBe("");
+    expect(says("pull_request")).toBe("failed");
+    // A history that cannot be read is no empty one.
+    rmSync(join(main, ".git"), { recursive: true });
+    expect(says("pull_request")).toBe("failed");
     // What was set stays.
     expect(JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")).owners).toEqual(["the-owner"]);
   }, 60_000);

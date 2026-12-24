@@ -92,6 +92,7 @@ const named = (n) => `station ${n} (${STATIONS[n]})`;
 export function replay(piece) {
   const s = {
     stack: [],
+    said: {},
     closed: {},
     agreed: false,
     sheet: null,
@@ -203,6 +204,8 @@ export function replay(piece) {
           why(e, "back");
           s.released ??= t;
         }
+        // A note from before the third edition was not asked about the asks.
+        s.said[n] = e.sheet >= 3 ? e.note : null;
         close(n, e.mark ?? "passed");
       } else if (e.do === "decide") {
         if (!KINDS[e.kind]) stop(`the kind is one of ${Object.keys(KINDS).join(", ")}`);
@@ -540,9 +543,11 @@ function linesOf({ piece, from }, docs, files, list) {
   for (const [no, line] of Object.entries(PLACES)) lines.set(no, line);
   return lines;
 }
+/** What a box names: in backticks, or as a link. */
+const refsOf = (text) => [...text.matchAll(/`([^`]+)`|\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? m[2]);
 /** Why a box holds no proof that opens, or null. `open` gives the text of a file of the judged version, or null. A page that is `drawn` is a picture. */
 export function dead(text, open, drawn) {
-  const refs = [...text.matchAll(/`([^`]+)`|\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? m[2]),
+  const refs = refsOf(text),
     said = [...text.replace(/`[^`]*`/g, " ").matchAll(/["“]([^"“”]*)["”]/g)]
       .map((m) => tidy(m[1]))
       .filter((words) => words.length > 2),
@@ -611,14 +616,15 @@ function unshown(text, open, names, was = []) {
 }
 /** Why a box does not say what was seen, or null: a picture or a place that opens, or a measure in words. */
 function unseen(text, open) {
-  const refs = [...text.matchAll(/`([^`]+)`/g)]
-    .map((m) => m[1])
-    .filter((ref) => /^[^\s:]*[\w-]\.\w+(?::\d+(?:-\d+)?)?$/.test(ref));
-  if (refs.length) return dead(refs.map((ref) => `\`${ref}\``).join(" "), open, true);
+  const refs = refsOf(text).filter((ref) => /^[^\s:]*[\w-]\.\w+(?::\d+(?:-\d+)?)?$/.test(ref));
+  // Quotes beside a picture say what is seen on it, and stand in no file.
+  if (refs.length) return dead(text, open, true) && dead(refs.map((ref) => `\`${ref}\``).join(" "), open, true);
   return /[\d٠-٩]/.test(text) && text.split(/\s+/).length > 2
     ? null
     : "it says neither what was measured, such as 8 rows at 1280×720, nor which picture shows it";
 }
+/** An ask is answered with what somebody did and saw: a picture, or its row in a sheet of tests. */
+const TRIED = /\.(?:png|jpe?g|webp|gif|svg|pdf|md)(?::[\d-]+)?$/i;
 /** What a version of the repository opens. */
 const opener = (root, ref, docs) => {
   const known = new Map(docs);
@@ -701,14 +707,17 @@ function lacking({ data, state }, { docs, files, others, open, out }) {
           why = !text
             ? "empty"
             : NOT_SEEN.test(text)
-              ? out && (OPENED.includes(no) || LOOKS[no]) && state.sheet >= 3
-                ? "a page that goes out by itself is opened and tried first"
+              ? out && (OPENED.includes(no) || LOOKS[no] || no[0] === "A") && state.sheet >= 3
+                ? "what goes out by itself is opened and tried first"
                 : null
               : LOOKS[no]
                 ? unseen(text, open)
                 : pictures && n === BUILDER
                   ? unshown(text, open, state.views ?? shown.map((s) => s.name), shown)
-                  : dead(text, open, no === SHOTS);
+                  : (dead(text, open, no === SHOTS) ??
+                    (no[0] === "A" && state.sheet >= 3 && !refsOf(text).some((ref) => TRIED.test(ref))
+                      ? 'nobody opened it: a picture, or the row of docs/tests.md "in quotes" that says what was done and seen'
+                      : null));
         if (why) say(n, why);
       };
     if (!spared && !(no === FRESH_EYES && !built)) proof(BUILDER, built);
@@ -800,6 +809,22 @@ function walked(root, { data, state }, was, papers) {
   if (from && !squashed) all.push(hands(root, from, head, data, state));
   return { faults: all.flatMap((r) => r.faults), notes: all.flatMap((r) => r.notes) };
 }
+/** What the note of a station says about an ask: the words after its number, up to the next one. */
+const answers = (note, no) =>
+  note.match(new RegExp(`\\b${no}\\b([\\s\\S]*?)(?=\\bA\\d{3,}\\b|$)`))?.[1].replace(/^[\s:،,.–—-]+/, "") ?? "";
+/** The asks that land in a piece. */
+const asked = (docs, id) =>
+  [...rows(docs.get(ASKS), "A")].filter(([, all]) => all.some((c) => landing(c).includes(id))).map(([no]) => no);
+/** A short change has no sheet: the asks that land in it are answered by their number, by who built it and by who reviewed it. */
+const untold = (docs, id, station, note, out) =>
+  asked(docs, id).flatMap((no) => {
+    const said = answers(note, no),
+      say = (why) => [`${no} of ${ASKS} lands in ${id}, and the note of pass ${station} ${why}`];
+    if (NOT_SEEN.test(said)) return out ? say("says that it was not seen: what goes out by itself is tried first") : [];
+    return (said.match(/[\p{L}\p{N}]+/gu) ?? []).length < 3
+      ? say(`does not say what was done and seen, such as "${no}: pressed Save twice, one row was written"`)
+      : [];
+  });
 /** The checklist as it is written: into one that is there only rows go that are not there, each in its place. */
 function written({ piece, name }, was, lines) {
   const row = (cells) => `| ${HEAD.map((_, i) => cells[i] ?? "").join(" | ")} |`,
@@ -907,7 +932,8 @@ function seen(root, base, head, was, is) {
       say("permission", `${f}: it could write the result of a check`, f);
     // A file that says how to go back takes things away by nature.
     if (/\.sql$/i.test(f) && !/(?:\.|(?:^|\/))down\.sql$/i.test(f))
-      for (const { kind, words } of sql(added(root, base, head, f).join("\n"))) say(kind, `${f}: ${words}`, words);
+      for (const { kind, words } of sql(added(root, base, head, f).join("\n")))
+        say(kind, `${f}: ${words}`, words, { file: f });
   }
   // Of a rule that was agreed the words count and the first word of its state, not its date.
   const reads = (all) => JSON.stringify((all ?? []).map((c) => [...c.slice(0, -1), c.at(-1).split(/[\s,،]/)[0]]));
@@ -1017,19 +1043,52 @@ function early(root, from, head, pieces, paths) {
     .filter(([, at]) => !spans.some(([a, b]) => at * 1000 + 999 >= a && at * 1000 <= b))
     .map(([name]) => name);
 }
-/** The earlier main version whose code `head` brings back unchanged, or null. The gates themselves stay as they are now. */
+/**
+ * The earlier main version whose files `head` brings back unchanged, or null. A version that main went back from does not
+ * count: it was broken, and takes the whole road again.
+ */
+function earlier(root, base, head, paths) {
+  const raw = (...args) =>
+    git(root, ["-c", "log.showRoot=true", ...args, "--raw", "--no-abbrev", "--no-renames", "--", ...paths]);
+  /** What each file is on both sides of a change. */
+  const files = (text) =>
+    [...text.matchAll(/^:(\d+) (\d+) (\w+) (\w+) \w+\t(.*)$/gm)].map(([, m, n, was, is, f]) => [
+      f,
+      `${m} ${was}`,
+      `${n} ${is}`,
+    ]);
+  const now = new Map(),
+    then = new Map(),
+    key = (all) => JSON.stringify([...all].filter(([f, x]) => x !== now.get(f)).sort(([a], [b]) => (a < b ? -1 : 1)));
+  // From the newest back, each version by what differs in it from the one of now.
+  const past = [];
+  const log = raw("log", "--first-parent", "-m", "-n", "500", "--format=%x01%h", base);
+  for (const block of log.split("\x01").slice(1)) {
+    past.push([block.split("\n", 1)[0], key(then)]);
+    for (const [f, was, is] of files(block)) {
+      if (!now.has(f)) now.set(f, is);
+      then.set(f, was);
+    }
+  }
+  const change = files(raw("diff", "--no-ext-diff", base, head));
+  // A file that no version of the past touched cannot be as it was.
+  if (!change.length || change.some(([f]) => !now.has(f))) return null;
+  const wanted = key(change.map(([f, , is]) => [f, is]));
+  for (let at = 0; at < past.length; at++) {
+    if (past[at][1] === wanted) return past[at][0];
+    // The same once more further back: what lies between was left.
+    at = past.findLastIndex(([, k]) => k === past[at][1]);
+  }
+  return null;
+}
+/** Whether a change goes back, to where, and whether with all its papers. The gates themselves stay as they are now. */
 function goesBack(root, base, head, paths) {
-  const same = (a, b, where) =>
-      quiet(() => git(root, ["diff", "--quiet", "--no-ext-diff", a, b, "--", ...where])) !== null,
-    rest = GUARD.map((f) => `:(exclude)${f}`);
-  if (same(base, head, paths) || !same(base, head, GUARD)) return null;
-  // Each version of the code stands at the change that brought it; the newest is the one of now.
-  const past = (skip, ...where) =>
-    git(root, ["log", "--first-parent", "-m", `--skip=${skip}`, "-n", "100", "--format=%h", base, "--", ...where])
-      .split("\n")
-      .filter(Boolean);
-  const at = [...new Set(past(1, ...paths))].find((c) => same(c, head, [...paths, ...rest]));
-  return at ? { at, whole: past(0, ".").some((c) => same(c, head, [".", ...rest])) } : null;
+  const rest = GUARD.map((f) => `:(exclude)${f}`);
+  // A branch that is only behind goes nowhere: what its merge gives is neither the one version nor the other.
+  if (quiet(() => git(root, ["merge-base", "--is-ancestor", base, head])) === null) return null;
+  if (changed(root, base, head).some((f) => GUARD.includes(f))) return null;
+  const at = earlier(root, base, head, [...paths, ...rest]);
+  return at && { at, whole: !!earlier(root, base, head, [".", ...rest]) };
 }
 const wentBack = ({ at }) =>
   `the code goes back to ${at}, which was the main version before. The data does not go back with it`;
@@ -1113,6 +1172,12 @@ function check(root, base, head, config, squashed) {
     old = tasks(before),
     walk = { docs: after, files, others: new Set(Object.keys(is)), open: opener(root, head, after) },
     sheets = { ...walk, before, from, head, squashed, out: releases(config) };
+  // What was repaired or taken back on the live branch alone would be mixed in here with nobody having tried it so.
+  const ahead = config.main ? changed(root, head, base, paths) : [];
+  if (ahead.length)
+    faults.push(
+      `${config.main} holds changes to the code that are not here (${ahead.slice(0, 3).join(", ")}${ahead.length > 3 ? ", …" : ""}): merge it in first, and try what comes of it`,
+    );
   // A live branch of its own gets whole pieces only. A plan without its yes to the build brings no code and waits for nothing.
   if (config.main)
     for (const id of moved) {
@@ -1126,6 +1191,12 @@ function check(root, base, head, config, squashed) {
       first = was[id]?.state?.tasks.length ?? 0;
     faults.push(...telling(state, files, done, first).map((f) => `${id}: ${f}`));
     const sheet = walked(root, is[id], was[id]?.state, sheets);
+    if (data.way === "short" && state.closed[8] !== was[id]?.state?.closed[8]) {
+      for (const n of [7, 8])
+        if (state.closed[n] && state.said[n]) faults.push(...untold(after, id, n, state.said[n], releases(config)));
+      if (state.closed[8] && !asked(after, id).length)
+        notes.push(`${id}: no ask of the owner in ${ASKS} lands in it, so nothing shows who wanted it`);
+    }
     faults.push(...sheet.faults);
     notes.push(...sheet.notes);
     if (id !== through && !(state.closed[8] && !was[id]?.state?.closed[8])) continue;
@@ -1137,8 +1208,10 @@ function check(root, base, head, config, squashed) {
       ),
     );
   }
+  // What stood there before was agreed then. A file that is no code was not compared.
+  const undone = new Set(back ? changed(root, base, head, paths) : []);
   for (const f of seen(root, from, head, before, after)) {
-    if (back && f.where.includes(".sql")) continue;
+    if (undone.has(f.file)) continue;
     const by = decisions.find((d) => covers(f).includes(d.kind) && ` ${plainWords(d.what)} `.match(bounded(f.words)));
     if (by?.kind === "calculation") notes.push(`${f.change}: ${by.id} calls it a calculation`);
     if (by) continue;
@@ -1315,9 +1388,10 @@ function merges(root, ref) {
   });
   return first;
 }
-export function report(root, ref, config, clock = Date.now()) {
+/** `ref` is the version told about, `live` where the merges are that went out. */
+export function report(root, ref, config, clock = Date.now(), live = ref) {
   const all = Object.values(pieces(papers(root, ref))).filter((p) => p.state),
-    gone = config.mergeReleases ? merges(root, ref) : {};
+    gone = releases(config) ? merges(root, live) : {};
   if (!all.length) return "Nothing has gone through the line yet.";
   const faults = all
     .filter((p) => p.data.fault)
@@ -1395,7 +1469,8 @@ jobs:
       - if: github.event_name != 'push' || github.ref_name == ${is}
         # The request that brings the check in runs this too, with --public or --main, before the main version ever held it.
         run: |
-          if [ "$GITHUB_EVENT_NAME" != push ] && [ -z "$(git log -1 --format=%h -- ${SELF})" ]; then
+          had="$(git log -1 --full-history --format=%h -- ${SELF})" || exit 1
+          if [ "$GITHUB_EVENT_NAME" != push ] && [ -z "$had" ]; then
             echo "The main version has no gates yet: they work from the merge of the change that brings them in."
           else
             node ${SELF} ci
@@ -1412,8 +1487,9 @@ const joined = (root) =>
     (b) => quiet(() => git(root, ["rev-parse", "--verify", "-q", b])) !== null,
   ) ??
   stop("the main version is not known: say it with --base");
+/** What is judged against, by the settings in use: a change that names another main version is reviewed as it is judged. */
 const main = (root) => {
-  const text = here(root, CONFIG),
+  const text = read(root, joined(root), CONFIG) ?? here(root, CONFIG),
     live = text === null ? undefined : settings(text).main;
   if (!live) return joined(root);
   return (
@@ -1543,14 +1619,12 @@ const load = (root, id) => {
 };
 const ids = (root) =>
   existsSync(join(root, LINE)) ? readdirSync(join(root, LINE)).map(idOf).filter(Boolean).sort() : [];
+/** Where a number may be taken already: the branch where work is joined, and the live one. */
+const shared = (root) => [...new Set([joined, main].map((of) => quiet(() => of(root))).filter(Boolean))];
 /** The next number, over what is here and what is on the main version. */
 const next = (root) => {
-  const there = quiet(
-    () =>
-      git(root, ["ls-tree", "-r", "--name-only", joined(root), "--", LINE])
-        .split("\n")
-        .map(idOf),
-    [],
+  const there = shared(root).flatMap((b) =>
+    git(root, ["ls-tree", "-r", "--name-only", b, "--", LINE]).split("\n").map(idOf),
   );
   const last = Math.max(0, ...[...ids(root), ...there.filter(Boolean)].map((id) => Number(id.slice(1))));
   return `L${String(last + 1).padStart(3, "0")}`;
@@ -1711,7 +1785,8 @@ function hook(root) {
   }
   const path = relative(realpathSync(root), join(realpathSync(folder), rest)).replaceAll("\\", "/");
   if (/^(?:\.\.\/|\/|[a-z]:|docs\/)|\.md$/i.test(path)) return "";
-  if (settings(here(root, CONFIG)).papers?.some((p) => like(p).test(path))) return "";
+  // Settings that cannot be read are told by the check, and can be repaired here.
+  if (quiet(() => settings(here(root, CONFIG)).papers)?.some((p) => like(p).test(path))) return "";
   if (quiet(() => git(root, ["check-ignore", "-q", "--", path])) !== null) return "";
   // A log that cannot be read is told by the check. Here it must not stop the work of another piece.
   if (ids(root).some((id) => quiet(() => replay(load(root, id)))?.building)) return "";
@@ -1739,9 +1814,10 @@ const STEPS = {
     mark: marked(root, o),
     ...(o["no-code"] && { instead: need(o, "no-code") }),
   }),
-  pass: ({ root, n, o }) => ({
+  pass: ({ root, n, o, data }) => ({
     station: n,
     note: need(o, "note"),
+    ...(data.way === "short" && (n === 7 || n === 8) && { sheet: SHEET }),
     ...(n === 8 && { mark: marked(root, o) }),
     ...(n === 9 && { back: need(o, "back") }),
   }),
@@ -1783,8 +1859,8 @@ function open(root, plain, options, at) {
 }
 function renumber(root, id) {
   const data = load(root, id ?? ""),
-    there = quiet(() => JSON.parse(read(root, joined(root), `${LINE}/${id}.json`)));
-  if (there?.opened === data.opened) stop(`${id} is on the main version already: its number stays`);
+    there = shared(root).map((b) => quiet(() => JSON.parse(read(root, b, `${LINE}/${id}.json`))));
+  if (there.some((t) => t?.opened === data.opened)) stop(`${id} is on the main version already: its number stays`);
   const piece = next(root);
   data.was = [...(data.was ?? []), id];
   save(
@@ -1803,7 +1879,7 @@ function renumber(root, id) {
   }
   // The asks this branch wrote for the piece go with it, not those of the piece that has the number on the main version.
   if (asks !== null) {
-    const theirs = new Set((quiet(() => read(root, joined(root), ASKS)) ?? "").split("\n"));
+    const theirs = new Set(shared(root).flatMap((b) => (read(root, b, ASKS) ?? "").split("\n")));
     const mine = asks.split("\n").map((l) => (theirs.has(l) ? l : l.replace(own, piece)));
     write(root, ASKS, mine.join("\n"));
   }
@@ -1830,6 +1906,10 @@ async function run(root, argv) {
     }
     if (["yes 6", "pass 7", "pass 8"].includes(`${command} ${n}`)) {
       const views = sheetHere(root, data, after, options);
+      if (data.way === "short") {
+        const lost = untold(desk(root), data.piece, n, after.said[n], releases(settings(here(root, CONFIG))));
+        if (lost.length) stop(lost.join("\n"));
+      }
       if (command === "yes") Object.assign(data.log.at(-1), { views });
     }
     save(root, data);
@@ -1843,10 +1923,15 @@ async function run(root, argv) {
   if (command === "new") return open(root, plain, options, at);
   if (command === "checklist") return checklist(root, options);
   if (command === "renumber") return renumber(root, plain[0]);
-  if (command === "report") return report(root, "HEAD", settings(here(root, CONFIG)));
+  if (command === "report") {
+    const config = settings(here(root, CONFIG));
+    return report(root, "HEAD", config, Date.now(), config.main ? main(root) : "HEAD");
+  }
   if (command === "check") {
-    const base = need(options, "base", null) ?? main(root),
-      text = read(root, base, CONFIG);
+    const base = need(options, "base", null) ?? main(root);
+    if (quiet(() => git(root, ["rev-parse", "--verify", "-q", `${base}^{commit}`])) === null)
+      stop(`${base} is not here: fetch it, or say another with --base`);
+    const text = read(root, base, CONFIG);
     if (text === null) return NEW;
     const pr = need(options, "pr", null);
     const {
@@ -1870,9 +1955,13 @@ const NEW = "The gates are new here: they judge from the next change on.";
 /** What the page of the release leaves open. An application that cannot be tried apart from its real data releases nothing by itself. */
 function unready(text) {
   if (!text?.trim()) return [`${ROAD} is missing: until it is written nothing here is released by itself`];
-  const open = text
-    .split("\n")
-    .filter((l) => /<[^>\s][^>]*>/.test(l) || /\|\s*\|\s*$/.test(l) || /^\s*-[^:]+:\s*$/.test(l));
+  const open = text.split("\n").filter(
+    (l, i, all) =>
+      /<[^>\s][^>]*>/.test(l) ||
+      /\|\s*\|\s*$/.test(l) ||
+      // A question whose answer does not follow under it.
+      (/^\s*-.*[:؟?]\s*$/.test(l) && !/^\s{2,}\S/.test(all[i + 1] ?? "")),
+  );
   return open.length
     ? [
         `${ROAD} has ${open.length} line${open.length > 1 ? "s" : ""} with no answer: until each has one nothing here is released by itself`,
@@ -1969,8 +2058,10 @@ async function merge(root, n) {
   for (const [name, s] of latest)
     if (s.state !== "success") bad.push(`${name}: ${s.state}${s.description ? `, ${s.description}` : ""}`);
   const runs = await pages(root, `${at}/commits/${head}/check-runs`, (x) => x.check_runs);
-  // One that a newer run of the same name took the place of was not finished, and says nothing.
-  const replaced = (c) => c.conclusion === "cancelled" && runs.some((o) => o.name === c.name && o.id > c.id);
+  // One that was cancelled says nothing when a newer one of the same name ended well.
+  const replaced = (c) =>
+    c.conclusion === "cancelled" &&
+    runs.some((o) => o.name === c.name && o.app?.id === c.app?.id && o.id > c.id && o.conclusion === "success");
   for (const c of runs)
     if (replaced(c)) continue;
     else if (c.status !== "completed" || !["success", "neutral", "skipped"].includes(c.conclusion))

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REVIEWED, SHORT, app, batch, cells, ci, fill, planned, task, type App } from "./gate-app";
@@ -109,7 +109,7 @@ describe.concurrent("a live branch of its own", () => {
     await a.line(["task", "T001"], ...SHORT.slice(1, 3));
     cells(a, 3, "not seen: no phone at hand", "L002", (no) => no === "C1");
     fill(a, 3, '`docs/tests.md` "Issue: seen"');
-    expect((await a.run(SHORT[3]!)).out).toContain('C1, "Builder\'s proof": a page that goes out by itself is opened');
+    expect((await a.run(SHORT[3]!)).out).toContain('C1, "Builder\'s proof": what goes out by itself is opened');
     cells(a, 3, '`docs/tests.md` "Issue: seen"', "L002", (no) => no === "C1");
     cells(a, 3, "not seen: nobody was there at night", "L002", (no) => no === "C3");
     a.save();
@@ -121,13 +121,145 @@ describe.concurrent("a live branch of its own", () => {
     await a.line(SHORT[3]!);
     a.save();
     expect(await road()).toContain("docs/release.md is missing");
-    expect(await road("# Release\n- Where: <the host>\n- Who:\n| A | |\n|---|---|\n| B | yes |\n")).toContain(
-      "docs/release.md has 3 lines with no answer",
-    );
+    expect(
+      await road("# Release\n- Where: <the host>\n- Who:\n- الخطوات، وكلود يقدر؟\n| A | |\n|---|---|\n| B | yes |\n"),
+    ).toContain("docs/release.md has 4 lines with no answer");
     expect(await road("# Release\n- Where: here\n| A | B |\n|---|---|\n| B | yes |\n")).not.toContain(
       "docs/release.md",
     );
   }, 90_000);
+});
+
+describe.concurrent("what goes back", () => {
+  /** Three versions on main, each with a file more. */
+  const three = async () => {
+    const a = app({ plan: false });
+    await a.start();
+    const at = [1, 2, 3].map((n) => a.save(code(n)));
+    a.publish();
+    a.git("fetch", "-q");
+    return { a, at };
+  };
+  it("is a version that main had, from main as it is now, and not one it went back from", async () => {
+    const { a, at } = await three();
+    // Two versions at once.
+    a.branch("two");
+    a.git("rm", "-q", "src/t2.ts", "src/t3.ts");
+    a.save();
+    const { code: ok, out } = await a.run(["check"]);
+    expect([ok, out]).toEqual([0, expect.stringContaining(`goes back to ${at[0]!.slice(0, 7)}`)]);
+    // From a branch that is behind, the merge would give something that never ran.
+    a.git("checkout", "-q", "-b", "behind", at[1]!);
+    a.git("rm", "-q", "src/t2.ts");
+    a.save();
+    await a.refused("no piece");
+    a.git("checkout", "-q", "-B", "behind", at[1]!);
+    a.save({ "README.md": "x\n" });
+    expect((await a.run(["check"])).out).not.toContain("goes back");
+    // Main went back to the first: the second and third were broken, and do not come again by themselves.
+    a.land("two");
+    for (const n of [1, 2]) {
+      a.git("checkout", "-q", "-B", "again", "origin/main");
+      a.git("checkout", "-q", at[n]!, "--", "src");
+      a.save();
+      await a.refused("no piece");
+    }
+  }, 60_000);
+  it("brings nothing along that was not there: what is no code is judged all the same", async () => {
+    const { a } = await three();
+    a.branch("b");
+    a.git("rm", "-q", "src/t3.ts");
+    a.save({ "docs/1.sql": "drop table parts;\n" });
+    await a.refused('"drop table parts"');
+  }, 60_000);
+});
+
+describe.concurrent("the live branch and the way to it", () => {
+  it("holds a release that lacks what was done on the live branch alone", async () => {
+    const a = await twoBranches();
+    await batch(a, code(1));
+    release(a);
+    a.git("checkout", "-q", "-B", "back", "origin/live");
+    a.git("revert", "-m", "1", "--no-edit", "HEAD");
+    a.git("push", "-q", "origin", "back:live");
+    a.git("checkout", "-q", "main");
+    a.git("fetch", "-q");
+    await batch(a, code(2), "T002", "L003");
+    await a.refused("live holds changes to the code that are not here (src/t1.ts): merge it in first");
+  }, 90_000);
+  it("takes numbers that neither of them has, and counts what went live as released", async () => {
+    const a = await twoBranches();
+    await batch(a, code(1));
+    a.publish();
+    expect((await a.run(["report"])).out).toMatch(/L002 Batch \|.*not yet/);
+    release(a);
+    expect((await a.run(["report"])).out).toMatch(/L002 Batch \|.*\| \d{4}-\d\d-\d\d \| 0 so far/);
+    // A repair that went straight to the live branch.
+    a.git("checkout", "-q", "-b", "urgent", "origin/live");
+    await a.line(["new", "Urgent", "--way", "short"]);
+    a.save();
+    a.git("push", "-q", "origin", "urgent:live");
+    a.git("fetch", "-q");
+    a.git("checkout", "-q", "main");
+    expect((await a.run(["new", "Next", "--way", "short"])).out).toContain("L004");
+    // The number was taken on both sides before anyone knew.
+    a.git("mv", "-f", "docs/line/L004.json", "docs/line/L003.json", "-k");
+    writeFileSync(
+      join(a.root, "docs/line/L003.json"),
+      readFileSync(join(a.root, "docs/line/L004.json"), "utf8").replaceAll("L004", "L003"),
+    );
+    rmSync(join(a.root, "docs/line/L004.json"));
+    expect((await a.run(["renumber", "L003"])).out).toContain("L003 is L004 now");
+  }, 90_000);
+  it("is reviewed against the main version in use when a change names another", async () => {
+    const a = app({ plan: false });
+    await a.start();
+    a.git("push", "-q", "origin", "main:live");
+    a.save(code(1));
+    a.publish();
+    a.git("fetch", "-q");
+    a.branch("b");
+    await a.line(["init", "--main", "live"], ["new", "Live", "--way", "short"], ["start", "6"]);
+    a.save();
+    await a.line(...SHORT.slice(1), REVIEWED);
+    a.save();
+    const { out } = await a.run(["check", "--base", "origin/main"]);
+    expect(out).toContain("the check itself is changed");
+    expect(out).not.toContain("changed after its review");
+    expect((await a.run(["check", "--base", "origin/nowhere"])).code).toBe(2);
+  }, 60_000);
+});
+
+describe.concurrent("the asks of a short change", () => {
+  it("are answered by their number, by who built it and by who reviewed it", async () => {
+    const a = app({ plan: false, init: ["--owner", "the-owner", "--merge-releases"] });
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "Twice", "--way", "short"], ["start", "6"]);
+    a.save({
+      ...code(1),
+      "docs/hadi.md": "# Hadi in Store\n",
+      "docs/asks.md":
+        "# Asks\n| No. | Asked | Date | Lands in |\n|---|---|---|---|\n| A011 | Save once | 2026-01-01 | L001 |\n| A012 | Print | 2026-01-01 | L001 |\n| A013 | Other | 2026-01-01 | later: next week |\n",
+    });
+    await a.line(...SHORT.slice(1, 3));
+    const pass = async (n: string, note: string) => (await a.run(["pass", n, "--note", note])).out;
+    expect(await pass("7", "ran")).toContain("A011 of docs/asks.md lands in L001");
+    expect(await pass("7", "A011, A012: pressed Save twice")).not.toContain("A012 of");
+    expect(await pass("7", "A011: done. A012: ok")).toMatch(/A011 of[\s\S]*A012 of/);
+    expect(await pass("7", "A011: not seen: no phone here; A012: one page was printed")).toContain("was not seen");
+    const seen = "A011: pressed Save twice, one row; A012: one page was printed";
+    await a.line(["pass", "7", "--note", seen], ["start", "8"]);
+    expect(await pass("8", "nothing left")).toContain("the note of pass 8 does not say");
+    await a.line(["pass", "8", "--note", seen]);
+    a.save();
+    await a.passes();
+    // An ask that was written into it afterwards has no answer.
+    a.save({
+      "docs/asks.md": readFileSync(join(a.root, "docs/asks.md"), "utf8").replace("later: next week", "L001"),
+    });
+    await a.refused("A013 of docs/asks.md lands in L001, and the note of pass 7");
+  }, 60_000);
 });
 
 describe.concurrent("the settings", () => {

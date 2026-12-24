@@ -126,6 +126,6 @@ A row that was merged, of an ask or of a sheet, is not taken away: it stays and 
 
 A page or view in D3 without a picture of its own, or that the plan showed and the builder does not, is refused too. So are C10 and C11 while they name no row (E) and do not say why they are not needed, or name one that is not in the sheet. A row of your own that is not needed waits for `told: …` in the last column.
 
-A remark (S01 to S24) without its answer from the builder and from the reviewer is refused, and so is one that says neither what was measured nor which picture shows it. Work whose plan got its yes from an older check is not held to them; the check says so, and you walk the list all the same.
+A remark (S01 to S24) without its answer from the builder and from the reviewer is refused, and so is one that says neither what was measured nor which picture shows it. An ask that only a line of code answers is refused, and in a short change one that the notes of `pass 7` and `pass 8` do not answer under its number. Work whose plan got its yes from an older check is not held to these; the check says so, and you walk the list all the same.
 
 It cannot see an ask that was never written down, a view that was never named, whether a proof shows what the line says, or whether two columns were filled by two different hands: it sees only separate commits. Those are yours.
