@@ -277,6 +277,16 @@ describe("windows", () => {
       await userEvent.click(yes);
       await waitFor(() => expect(screen.queryByText("Delete B")).toBeNull());
     });
+    it("and quick presses without a place, as programs and tests make them, all count", async () => {
+      show(<Rows />);
+      for (const row of ["A", "B"]) {
+        fireEvent.pointerDown(screen.getByText(`Delete ${row}`));
+        fireEvent.click(screen.getByText(`Delete ${row}`), { detail: 1 });
+        fireEvent.pointerDown(await screen.findByRole("button", { name: "Cancel" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }), { detail: 1 });
+        await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      }
+    });
     it("to the row, when the answer closed the panel it was asked in, and to the title while the panel stands", async () => {
       const Record = ({ stays }: { stays?: boolean }) => {
         const [ask, node] = H.useConfirm(),

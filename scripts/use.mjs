@@ -787,6 +787,167 @@ const turnsDark = async () => {
   say("a table that turns dark is read at once", is.moving === 0 && is.cell === is.page, JSON.stringify(is));
   await context.close();
 };
+/** A press made twice, as many people do. The first closes a window or opens one; the second fell on what lay there then, and that may be a button that deletes at once. */
+const pressesTwice = async ([lang, theme, width]) => {
+  const L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width}] pressed twice,`,
+    phone = width < 600;
+  const context = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 768 },
+    hasTouch: phone,
+    isMobile: phone,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(4000);
+  const button = (name) => page.getByRole("button", { name, exact: true }).first(),
+    middle = async (el) => {
+      await el.scrollIntoViewIfNeeded();
+      const r = await el.boundingBox();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    },
+    press = (x, y, n) => (phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y, { clickCount: n === 2 ? 2 : 1 })),
+    question = page.getByRole("alertdialog"),
+    ask = () => button(L("Delete order", "حذف الأمر")).click(),
+    shows = () => button(L("Save and show a message", "حفظ وإظهار رسالة")).click();
+  const ways = {
+    "the answer of a question": [
+      "overlays",
+      async () => {
+        await ask();
+        return question.getByRole("button", { name: L("Cancel", "إلغاء"), exact: true });
+      },
+    ],
+    "the cross of a dialog": [
+      "overlays",
+      async () => {
+        await button(L("Add a work center", "إضافة مركز عمل")).click();
+        return page.locator(".hd-dialog-head button").last();
+      },
+    ],
+    "the cross of a message": [
+      "overlays",
+      async () => {
+        await shows();
+        return page.locator(".hd-toast > button").last();
+      },
+    ],
+    "undo in a message": [
+      "overlays",
+      async () => {
+        await shows();
+        return page.locator(".hd-toast-undo");
+      },
+    ],
+    "a line of a menu": [
+      "buttons",
+      async () => {
+        await button(L("Actions", "إجراءات")).click();
+        return page.getByRole("menuitem").first();
+      },
+    ],
+    "a line of a chooser": [
+      "form",
+      async () => {
+        await page.getByLabel(L("Supplier", "المورد"), { exact: true }).click();
+        return page.locator(".hd-options [role=option]").nth(1);
+      },
+    ],
+    "the cross of a side panel": [
+      "demo/planning/materials",
+      async () => {
+        await page.locator(".hd-table tbody .hd-open").first().click();
+        return page.locator(".hd-panel-head button").last();
+      },
+    ],
+    "the cross of the viewer": [
+      "records",
+      async () => {
+        await button(L("part drawing.svg", "رسم القطعة.svg")).click();
+        return page.locator(".hd-viewer-head button").last();
+      },
+    ],
+  };
+  const go = async (p) => {
+    await page.goto("about:blank");
+    await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/${p}`);
+    await page.locator(".hd-root button").first().waitFor();
+  };
+  for (const [name, [where, open]] of Object.entries(ways))
+    try {
+      await go(where);
+      const el = await open();
+      await el.waitFor();
+      await page.waitForTimeout(150);
+      const [x, y] = await middle(el);
+      // One button over all of the page and under all windows. A side panel is a part of the page: there it comes when the panel goes.
+      await page.evaluate((side) => {
+        const b = document.createElement("button"),
+          panel = side && document.querySelector(".hd-panel");
+        b.style.cssText = "position:fixed;inset:0;z-index:30;opacity:.1";
+        b.setAttribute("aria-label", "x");
+        window.pressed = 0;
+        b.addEventListener("click", () => window.pressed++);
+        const put = () => document.querySelector(".hd-root").append(b);
+        if (!panel) return put();
+        new MutationObserver(() => !panel.isConnected && !b.isConnected && put()).observe(document.body, {
+          subtree: true,
+          childList: true,
+        });
+      }, name === "the cross of a side panel");
+      await press(x, y);
+      await page.waitForTimeout(80);
+      const gone = (await el.count()) === 0;
+      await press(x + 3, y + 2, 2);
+      await page.waitForTimeout(80);
+      const through = await page.evaluate(() => window.pressed);
+      await page.waitForTimeout(550);
+      await press(x, y);
+      await page.waitForTimeout(50);
+      const later = (await page.evaluate(() => window.pressed)) - through;
+      say(
+        `${who} ${name} presses nothing under it, and a later press counts`,
+        gone && !through && later === 1,
+        JSON.stringify({ gone, through, later }),
+      );
+    } catch (e) {
+      say(`${who} ${name}: could not go on`, false, e.message.slice(0, 200));
+    }
+  // The other way round: a question that opens under the finger is not answered by the rest of the press that opened it.
+  await go("overlays");
+  await ask();
+  const [x, y] = await middle(question.getByRole("button", { name: L("Cancel", "إلغاء"), exact: true }));
+  await page.keyboard.press("Escape");
+  await question.waitFor({ state: "detached" });
+  await page.evaluate(
+    ([x, y, name]) => {
+      const b = document.createElement("button"),
+        asks = [...document.querySelectorAll("button")].find((el) => el.textContent.trim() === name);
+      b.style.cssText = `position:fixed;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px;z-index:30`;
+      b.addEventListener("click", () => asks.click());
+      document.querySelector(".hd-root").append(b);
+    },
+    [x, y, L("Delete order", "حذف الأمر")],
+  );
+  await press(x, y);
+  await page.waitForTimeout(80);
+  const opened = await question.count();
+  await press(x + 3, y + 2, 2);
+  await page.waitForTimeout(80);
+  say(
+    `${who} a question that opens under the finger is not answered`,
+    opened === 1 && (await question.count()) === 1,
+    `${opened} opened, ${await question.count()} left`,
+  );
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 390],
+    ["ar", "dark", 390],
+    ["en", "dark", 1366],
+  ].map(pressesTwice),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
