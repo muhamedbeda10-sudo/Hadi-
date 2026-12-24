@@ -273,10 +273,10 @@ function texts(root, names) {
   let at = 0;
   return names.map(() => {
     const end = all.indexOf(10, at),
-      size = all.toString("utf8", at, end).match(/ blob (\d+)$/)?.[1];
+      [, kind, size] = all.toString("utf8", at, end).match(/ (blob|tree|commit|tag) (\d+)$/) ?? [];
     at = end + 1;
     if (!size) return null;
-    const text = all.toString("utf8", at, at + Number(size));
+    const text = kind === "blob" ? all.toString("utf8", at, at + Number(size)) : null;
     at += Number(size) + 1;
     return text;
   });
@@ -696,10 +696,13 @@ const opener = (root, ref, docs) => {
   const known = new Map(docs),
     load = (paths) => {
       const fresh = [...new Set(paths)].filter((path) => !known.has(path));
+      // A link that leaves the repository opens nothing.
+      for (const path of fresh.filter((path) => path.startsWith("../"))) known.set(path, null);
+      const inside = fresh.filter((path) => !known.has(path));
       texts(
         root,
-        fresh.map((path) => `${ref}:${path}`),
-      ).forEach((text, i) => known.set(fresh[i], text));
+        inside.map((path) => `${ref}:${path}`),
+      ).forEach((text, i) => known.set(inside[i], text));
     };
   const open = (path) => {
     load([path]);
@@ -814,8 +817,13 @@ const QUESTION = /(?<!\p{L})(?:questions?|(?:ال)?(?:سؤال|[أا]سئلة))(
 const ofReference = (path) => path === `${REFERENCE}.md` || (path.startsWith(`${REFERENCE}/`) && path.endsWith(".md"));
 /** Its tables, known by their head "Lands in": other tables may stand in the same folder. */
 const TABLES = /(?:^[ \t]*\|.*\n?)+/gm;
-const tablesOf = (text) =>
-  (text ?? "").match(TABLES)?.filter((t) => /\|\s*lands in\s*\|/i.test(t.slice(0, t.indexOf("\n")))) ?? [];
+const everyTable = (text) => (text ?? "").replace(/\r\n?/g, "\n").match(TABLES) ?? [],
+  headOf = (table) => table.trimStart().split("\n", 1)[0];
+const tablesOf = (text) => everyTable(text).filter((t) => /\|\s*lands in\s*\|/i.test(headOf(t)));
+/** A table that was meant to be followed: it has another of the heads, or it is the rest of one that a blank line cut off. */
+const meant = (table, tables) =>
+  /\|\s*(?:in the application|test and its result|reviewer worked out)\s*\|/i.test(headOf(table)) ||
+  (tables.length > 0 && /^\s*\|\s*B\d+\s*\|/.test(headOf(table)));
 /** Its rows by number, each with the file it stands in. */
 function referred(docs) {
   const all = new Map();
@@ -825,17 +833,23 @@ function referred(docs) {
         all.set(no, [...(all.get(no) ?? []), ...found.map((cells) => ({ path, cells }))]);
   return all;
 }
-/** The rows a piece must close. Where a piece is named the row is that piece's; the same rule may be built by more than one. */
-function followed({ piece: id, from }, state, all, files) {
+/** Stations 1 to 5 alone are a piece too: the plan that the batches come from. It builds nothing itself. */
+const onlyPlan = (data, s) => planned(data.way) && PLAN.every((n) => s.closed[n]) && !(6 in s.work);
+/** Whether a piece still has to answer for the rows that name it: not a plan, a short change, nor one that is finished. */
+const answering = (p) => !!p?.state && p.data.way !== "short" && !p.state.closed[8] && !onlyPlan(p.data, p.state);
+/**
+ * The rows a piece must close. Where a piece is named the row is that piece's; the same rule may be built by more than one.
+ * Where nobody answers for the piece that is named, the row is everybody's who builds its rule: it is not lost between them.
+ */
+function followed({ piece: id, from }, state, all, files, line) {
   const list = listOf(state),
     mine = list.map((no) => files.get(no)).filter(Boolean),
     own = new Set([...list, ...mine.flatMap((t) => [...t.features, ...t.rules])]);
   return new Map(
     [...all].filter(([, [{ cells }]]) => {
       const to = landing(cells, LANDS_IN),
-        // The plan a batch comes from builds nothing itself.
         named = to.filter((x) => PIECE.test(x) && x !== from);
-      return named.length ? named.includes(id) : to.some((x) => own.has(x));
+      return named.includes(id) || (!named.some((x) => answering(line[x])) && to.some((x) => own.has(x)));
     }),
   );
 }
@@ -844,11 +858,12 @@ function empty(text) {
   if (!text) return "empty";
   if (NOT_NEEDED.test(text) || NOT_SEEN.test(text) || UNSEEN.test(bare(text)))
     return 'a row that needs none, or waits, says so under "Lands in"';
-  // The name of the test, a link, the number of a row and a day are no result.
-  const rest = text.replace(/`[^`]*`|\]\([^)]*\)|\b[A-Z]\d+\b|\b\d{4}-\d\d-\d\d\b/g, " ");
-  return /[\d٠-٩]|["“«][^"“”«»]{2,}["”»]/.test(rest)
+  // What is in quotes was seen, whatever it is. Outside them the name of the test, a link, the number of a row and a day are no result.
+  const rest = text.replace(/`[^`]*`|\]\([^)]*\)/g, " ");
+  return /["“«]\s*[^\s"“”«»][^"“”«»]*["”»]/.test(rest) ||
+    /[\d٠-٩]/.test(rest.replace(/\b[A-Z]\d+\b|\b\d{4}-\d\d-\d\d\b/g, " "))
     ? null
-    : "it does not say what came out: a figure, or the words that were seen in quotes, beside the name of the test";
+    : "it does not say what came out: a figure, or what was seen in quotes, a day or a code too, beside the name of the test";
 }
 /** The files a row names, by their path from the root and with their line. */
 const placesOf = ({ path, cells }) =>
@@ -864,25 +879,23 @@ function placeless(row, open) {
   return code.length ? proven(text, code, open) : "a paper is no place in the application";
 }
 /** What the rows of the reference lack: each lands somewhere, and those of this piece are filled as far as it has come. */
-function unfollowed({ data, state }, { docs, files, others, open }) {
+function unfollowed({ data, state }, { docs, files, others, line, open }) {
   const faults = [],
     notes = [];
   // Asked of a plan that got its yes since the check reads them, and of no older one.
   if (state.sheet < 4) return { faults, notes };
   const all = referred(docs),
     stage = stageOf(state),
-    mine = followed(data, state, all, files),
+    mine = followed(data, state, all, files, line),
     known = numbers(docs, files, others);
   for (const [path, text] of docs) {
-    if (!ofReference(path)) continue;
+    // After the yes a chapter may be taken in for the next piece: only what this one took is asked for then.
+    if (stage >= 7 || !ofReference(path)) continue;
     const tables = tablesOf(text),
       seen = rows(tables.join(""), "B");
-    // A table of codes may stand beside the chapters: it has fewer boxes, and none of its rows is one of ours.
-    const hidden = [...rows(text, "B")]
-      .filter(
-        ([no, [cells]]) => !seen.has(no) && (path === `${REFERENCE}.md` || tables.length || cells.length > WORKED),
-      )
-      .map(([no]) => no);
+    // A table of codes may stand there too: its heads are others, and none of its rows is one of ours.
+    const cut = everyTable(text).filter((t) => !tables.includes(t) && meant(t, tables)),
+      hidden = [...rows(cut.join(""), "B").keys()].filter((no) => !seen.has(no));
     if (hidden.length)
       faults.push(
         `${path}: ${hidden.join(", ")} stands in a table without the head "Lands in", so nothing follows it. A blank line ends a table`,
@@ -900,6 +913,11 @@ function unfollowed({ data, state }, { docs, files, others, open }) {
     open.load([...mine.values()].flatMap(([row]) => placesOf(row).map((ref) => ref.replace(/[:#].*/, ""))));
   const waiting = [];
   for (const [no, found] of all) {
+    if (stage >= 7 && !mine.has(no)) {
+      const lands = box(found[0].cells, 3);
+      if (!PUT_OFF.test(lands) && QUESTION.test(lands)) waiting.push(no);
+      continue;
+    }
     const [row] = found,
       { path, cells } = row,
       say = (why) => faults.push(`${path}, ${no}: ${why}`),
@@ -915,7 +933,7 @@ function unfollowed({ data, state }, { docs, files, others, open }) {
     else if (to.every((x) => x === data.from) && !asks && !off)
       say('it lands nowhere: name its rule, feature or piece, or say "question 3", "later: why" or "not needed: why"');
     if (asks && !mine.has(no)) waiting.push(no);
-    if (stage < 7 || !mine.has(no)) continue;
+    if (stage < 7) continue;
     if (asks)
       say('it is still a question: it gets its answer before the piece is finished, and then the word "question" goes');
     const gap = (name, why) => why && say(`"${name}": ${why}`);
@@ -1653,6 +1671,12 @@ function check(root, base, head, config, { squashed, joins } = {}) {
   for (const f of before.keys())
     if (f === ASKS || f.startsWith(`${SHEETS}/`)) stays(f, (docs) => sheetRows(docs.get(f)));
   stays(REFERENCE, referred);
+  const now = referred(after);
+  for (const [no, [old]] of referred(before)) {
+    const gone = [PLACE, TEST, WORKED].some((n) => box(old.cells, n) && now.has(no) && !box(now.get(no)[0].cells, n));
+    if (gone)
+      notes.push(`${no} of the reference had its place and result on the main version, and a box of it is empty now`);
+  }
   for (const p of Object.values(is)) {
     const old = was[p.id];
     if (p.fault) {
@@ -1720,7 +1744,7 @@ function check(root, base, head, config, { squashed, joins } = {}) {
   }
   const files = tasks(after),
     old = tasks(before),
-    walk = { docs: after, files, others: new Set(Object.keys(is)), open: opener(root, head, after) },
+    walk = { docs: after, files, others: new Set(Object.keys(is)), line: is, open: opener(root, head, after) },
     sheets = { ...walk, before, from, head, squashed, out: releases(config) };
   // What was repaired or taken back on the live branch alone would be mixed in here with nobody having tried it so.
   const ahead = config.main ? changed(root, head, base, paths) : [];
@@ -2252,8 +2276,7 @@ function current(root, options, station) {
     .filter((d) => {
       const s = replay(d);
       if (station > 8) return s.closed[8] && !s.closed[station];
-      // Stations 1 to 5 alone are a piece too: the plan that the batches come from.
-      return s.open || !(s.closed[8] || (planned(d.way) && PLAN.every((n) => s.closed[n]) && !(6 in s.work)));
+      return s.open || !(s.closed[8] || onlyPlan(d, s));
     });
   if (open.length === 1) return open[0];
   return stop(
@@ -2335,11 +2358,12 @@ function sheetHere(root, data, state, o) {
     needed = [SHEETS, ASKS, ...new Set(lines)];
   if (unsaved(root, needed)) stop(`commit ${needed.join(", ")} first`);
   const files = tasks(docs),
+    line = pieces(docs),
     from = quiet(() => git(root, ["merge-base", need(o, "base", null) ?? main(root), "HEAD"]).trim()),
     before = from ? papers(root, from) : new Map(),
     was = quiet(() => pieces(before)[data.piece]?.state);
   const { faults } = walked(root, { data, state }, was, {
-    ...{ docs, files, others: new Set(ids(root)), open: opener(root, "HEAD", docs) },
+    ...{ docs, files, others: new Set(ids(root)), line, open: opener(root, "HEAD", docs) },
     ...{ before, from, head: "HEAD", out: releases(own(root)) },
   });
   if (faults.length)
@@ -2347,7 +2371,7 @@ function sheetHere(root, data, state, o) {
       `${data.way === "short" ? "the asks are not answered" : "the checklist is not ready"}:\n${faults.map((f) => `- ${f}`).join("\n")}`,
     );
   const plan = box(sheetRows(docs.get(sheetOf(data.piece))).get(SHOTS)?.[0], PLAN_BOX),
-    held = [...followed(data, state, referred(docs), files).keys()];
+    held = [...followed(data, state, referred(docs), files, line).keys()];
   return { views: NOT_NEEDED.test(plan) ? [] : shots(plan).map((s) => s.name), ...(held.length && { rows: held }) };
 }
 /** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
@@ -2536,6 +2560,11 @@ function takeBack(root, version) {
   ].join("\n");
 }
 /** The files a review answers for. */
+/** How many rows of the reference the yes took in: one that is written in another shape is not among them, and nothing else says so. */
+const held = (root, rows = []) =>
+  [...desk(root).keys()].some(ofReference)
+    ? `\nRows of the reference that this piece must close: ${rows.length}${rows.length ? `, ${rows.join(", ")}` : ""}. Hold that against the reference: a row in another shape is not seen.`
+    : "";
 function covered(root, options) {
   const base = need(options, "base", null) ?? main(root),
     all = quiet(() => changed(root, base, "HEAD", codeOf(root, base)), []);
@@ -2567,7 +2596,7 @@ async function run(root, argv) {
     }
     save(root, data);
     if (command === "yes" && after.list && n === 6)
-      return `${where(data, after)}\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.`;
+      return `${where(data, after)}\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.${held(root, data.log.at(-1).rows)}`;
     if (command === "pass" && n === 8) return where(data, after) + covered(root, options);
     if (command !== "decide") return where(data, after);
     const d = after.decisions.at(-1);

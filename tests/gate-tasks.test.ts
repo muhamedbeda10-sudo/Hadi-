@@ -740,6 +740,14 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       "B001: it lands nowhere",
       "B007: it is a question without its number",
     );
+    // A list of parts is none of it, however wide, in the one file or beside it.
+    a.save({
+      "docs/reference/02-stock.md":
+        "| Code | Part | a | b | c | d | e |\n|---|---|---|---|---|---|---|\n| B100 | Bolt | 1 | 2 | 3 | 4 | 5 |\n",
+      "docs/reference.md": `${HEAD}${B1("| | | |")}\n\n| Code | Part |\n|---|---|\n| B12 | Bolt |\n`,
+    });
+    expect((await a.run([...YES, "--piece", "L002"])).out).not.toMatch(/B100|B12/);
+    a.git("checkout", "-q", ".");
     // Another table in that folder is none of it; a number with a sign, or under other heads, would be followed by nobody.
     a.save({ "docs/reference/02-stock.md": "| Code | Part |\n|---|---|\n| B100 | Bolt |\n" });
     book(B1("| | | |").replace("B001", "**B001**"), "| B07a | p. 9 | Signed | later: next year | | | |");
@@ -750,7 +758,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.write({ "docs/reference.md": `${readFileSync(join(a.root, "docs/reference.md"), "utf8")}\n` });
     await last(YES, "commit docs/checks");
     a.save();
-    await a.line([...YES, "--piece", "L002"]);
+    expect(await a.line([...YES, "--piece", "L002"])).toContain("must close: 1, B001");
     a.save();
     await build(a, 1);
     // The builder's boxes before the tests are passed.
@@ -778,6 +786,38 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       book(B1("| `src/t1.ts:1` | `three at most`: 3 | |").replace("R001", open), off, other, question);
       await last(PASS7, "B001: it is still a question");
     }
+    // Dates and codes are no result, unless they were seen in quotes.
+    book(B1("| `src/t1.ts:1` | 2026-03-14, M8 | |"), off, other, question);
+    await last(PASS7, 'B001: "Test and its result": it does not say');
+    // A link that leaves the repository, and a folder with a dot in its name.
+    a.save({ "src/v1.page/x.ts": "export const x = 1;\n" });
+    for (const place of ["[code](../../src/t1.ts:1)", "`src/v1.page:1`"]) {
+      book(B1(`| ${place} | 3 | |`), off, other, question);
+      const said = await last(PASS7, 'B001: "In the application"');
+      expect(said).not.toMatch(/ at .*mjs:\d/);
+    }
+    // A piece that nobody asks does not take the row along: the plan, and one that is not there to be asked.
+    book(B1("| | | |").replace("R001", "R001, L001"), off, other, question);
+    await last(PASS7, 'B001: "In the application": empty');
+    // A chapter that is taken in for the next piece does not hold this one.
+    a.save({ "docs/reference/03-next.md": `${HEAD}| B030 | p. 30 | New | | | | |\n` });
+    book(B1('| `src/t1.ts:1` | "M8", "2026-03-14" | |'), off, other, question);
+    a.save({ "docs/reference.md": readFileSync(join(a.root, "docs/reference.md"), "utf8").replace(/\n/g, "\r\n") });
+    await a.line([...PASS7, "--piece", "L002"]);
+    a.git("checkout", "-q", ".");
+    a.git("rm", "-q", "docs/reference/03-next.md");
+    // A row of the same rule that names another piece under way is that piece's; once a piece nobody asks is named, it is this one's.
+    const at = a.git("rev-parse", "HEAD"),
+      theirs = (piece: string) =>
+        book(B1("| `src/t1.ts:1` | 3 | |"), `| B008 | p. 9 | Same rule | R001, ${piece} | | | |`, off, other, question);
+    await a.line(["new", "The page", "--way", "page"]);
+    await a.line(["new", "A colour", "--way", "short"]);
+    theirs("L003");
+    await a.line([...PASS7, "--piece", "L002"]);
+    a.git("checkout", "-q", ".");
+    theirs("L004");
+    await last(PASS7, 'B008: "In the application": empty');
+    a.git("reset", "-q", "--hard", at);
     // What was in the plan leaves it by a new yes, in whatever way it goes.
     for (const gone of ["later: no time left", "R002"]) {
       book(B1("| | | |").replace("R001", gone), off, other, question);
@@ -822,6 +862,10 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     book(question);
     a.save({ "docs/reference/02-stock.md": `${HEAD}${off}\n` });
     await a.refused("docs/reference: B001 was taken away");
+    book(B1("| | | |").replace("R001", "R001, L002"), question);
+    expect((await a.run(["check"])).out).toContain(
+      "B001 of the reference had its place and result on the main version",
+    );
   }, 90_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();
