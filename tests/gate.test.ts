@@ -718,6 +718,7 @@ async function hub(state: {
   statuses: any[];
   runs: object[];
   merged: object[];
+  issues?: any[];
 }) {
   const server: Server = createServer((q, r) => {
     let body = "";
@@ -733,6 +734,12 @@ async function hub(state: {
         const page = Number(new URL(q.url!, "http://x").searchParams.get("page"));
         return answer(state.comments.slice((page - 1) * 100, page * 100));
       }
+      if (path === "/issues") {
+        const by = new URL(q.url!, "http://x").searchParams.get("creator");
+        return answer((state.issues ?? []).filter((i) => i.user.login === by));
+      }
+      const events = path.match(/^\/issues\/(\d+)\/events$/)?.[1];
+      if (events) return answer(state.issues!.find((i) => i.number === Number(events)).events);
       if (/^\/pulls\/7\/(?:reviews|comments)$/.test(path)) return answer(path.endsWith("reviews") ? state.reviews : []);
       if (path.endsWith("/pulls")) return answer([{ number: 7 }]);
       if (path.endsWith("/statuses")) return answer(state.statuses);
@@ -778,6 +785,7 @@ async function asked(more: string[] = [], files: Record<string, string> = {}) {
     statuses: [] as any[],
     runs: [] as object[],
     merged: [] as object[],
+    issues: [] as any[],
   };
   const url = await hub(state);
   const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: url };
@@ -906,6 +914,77 @@ describe.concurrent("on GitHub", () => {
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
   }, 60_000);
+  it("takes the owner's press on the ready link, and no other", async () => {
+    const { a, head, state, key, ci, yes } = await asked();
+    const code = yes.body.split(" ")[1]!;
+    a.git("checkout", "-q", "b");
+    const { out } = await a.run(["check", "--pr", "7"], { ...key, GITHUB_SERVER_URL: "https://github.example" });
+    const link = new URL(out.match(/https:\/\/github\.example\/team\/store\/issues\/new\S+/)![0]);
+    const title = link.searchParams.get("title")!;
+    expect(title).toBe(`approve ${code} for #7`);
+    expect(link.searchParams.get("body")).toContain("L002-D1 (deleting data): drop column parts.old_code");
+    expect(link.searchParams.get("body")).toContain("https://github.example/team/store/pull/7");
+
+    let number = 20;
+    /** An issue as GitHub makes it out of that page. */
+    const issue = (more = {}) => ({ ...comment(""), number: ++number, title, events: [], ...more });
+    const claude = { performed_via_github_app: { slug: "claude" } },
+      other = { user: { login: "someone" } };
+    const judged = async (...issues: any[]) => {
+      state.issues = issues;
+      await ci("pull_request_target", { pull_request: { number: 7 } });
+      return state.statuses[0].state;
+    };
+    for (const more of [
+      claude,
+      other,
+      { performed_via_github_app: undefined },
+      { events: [{ event: "closed" }, { event: "renamed" }] },
+      { events: [{ event: "transferred" }] },
+      { pull_request: {} },
+      { title: title.replace("#7", "#8") },
+      { title: `Please ${title}` },
+      { title: title.replace(/-\w{6} /, "-000000 ") },
+      { title: `approve L002-D1 for #7` },
+    ])
+      expect([more, await judged(issue(more))]).toEqual([more, "pending"]);
+    // A remark below it, a label or closing it changes nothing about what was pressed.
+    const own = issue({ updated_at: "2026-01-09T00:00:00Z", events: [{ event: "closed" }, { event: "labeled" }] });
+    expect(await judged(own)).toBe("success");
+    // A no that comes later stands, by either road.
+    expect(
+      await judged(own, issue({ title: title.replace("approve", "refuse"), created_at: "2026-01-02T00:00:00Z" })),
+    ).toBe("pending");
+    state.comments = [
+      comment(`refuse ${code}`, { created_at: "2026-01-02T00:00:00Z", updated_at: "2026-01-02T00:00:00Z" }),
+    ];
+    expect(await judged(own)).toBe("pending");
+    state.comments = [];
+
+    // The press itself is judged at once, also before GitHub's own list knows of it.
+    await judged();
+    state.issues = [];
+    const press = async (i: any) => {
+      const list = state.issues;
+      // The events are asked for by number, the list does not hold it yet.
+      state.issues = [{ ...i, user: { login: "not in the list" } }];
+      const r = await ci("issues", { action: "opened", issue: i });
+      state.issues = list;
+      return r;
+    };
+    const before = state.statuses.length;
+    expect((await press(issue({ title: "The printer is broken for #7 days" }))).out).toContain("holds no yes");
+    expect(state.statuses.length).toBe(before);
+    await press(issue(claude));
+    expect(state.statuses[0].state).toBe("pending");
+    await press(issue(other));
+    expect(state.statuses[0].state).toBe("pending");
+    await press(issue());
+    expect(state.statuses[0].state).toBe("success");
+    state.issues = [issue()];
+    expect((await a.run(["merge", "7"], key)).code).toBe(0);
+    expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
+  }, 120_000);
   it("asks through gh outside GitHub Actions, also where a token is set", async () => {
     const a = app();
     a.write({
