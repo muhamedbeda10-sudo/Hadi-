@@ -34,6 +34,10 @@ Part of the skill `hadi`: read `SKILL.md` first. What the person asked for, and 
 
 The owner's remarks that hold for every application, in one list. Claude walks it with the application open, line by line, on the temporary version and before the release (`release.md`): every page the change touched and those that use the same thing. The first time an application takes this list, all of its pages. Real rows show what a tidy few hide, so S03, S04, S06, S13 and S20 are looked at there with rows like the real ones in number and shape. Nobody walks it again on the running version.
 
+**What can be measured, a program measures:** `node <the Hadi folder>/bin/hadi-measure.mjs <the address> / /orders`, or with a file that signs in and names the views, the looks and the languages (its first lines say how). It opens each page in five windows, three of them with touch, looks for sideways scrolling every 40 px between 320 and 1240, and gives the faults it finds of S02, S03, S04, S06, S07, S08, S15, S23 and S24 with their numbers, and the errors of the page. Its report begins with the pages it saw and ends with what it did not measure: read both, since a sign-in that failed is a page too. It is run by who builds before the review, and again after every repair: there it took a third of the time of measuring by hand. It sees no story, no word that is wrong and no task, so the walk stays, all 24 lines of it: a fault it gives needs no second measure, a line it calls clean is still looked at. In a trial the whole walk was hardly shorter for it. A line of it that is no fault here is answered with its reason.
+
+**A phone is tried with touch switched on,** not only in a narrow window: controls take other sizes, and a fault is seen that is none, or missed.
+
 | No. | What must be seen | How |
 |---|---|---|
 | | **The space** | |
@@ -44,7 +48,7 @@ The owner's remarks that hold for every application, in one list. Claude walks i
 | S05 | Columns are made wider and narrower by hand as in Excel, the table larger and smaller, and both are kept for the next visit | Tried |
 | S06 | Nothing is cut, covered or doubled: words, the ring of the focus, a second scroll bar. A code, a date and a figure keep to one line | Measured, then by eye |
 | S07 | Nothing moves by itself when counts or rows arrive late | Measured |
-| S08 | No frame in a frame, no card around one sentence, no column that is empty or says the same in every row | By eye |
+| S08 | No frame in a frame, no card around one sentence, no column that is empty or says the same in every row | The column measured, the rest by eye |
 | | **What matters** | |
 | S09 | The page tells its story: its headings and figures, read from the top, are sentences a supervisor would say. What costs most to miss stands first | By eye: write the sentences down |
 | S10 | In five seconds, someone who did not build it says what needs doing now | By eye, the reviewer |
