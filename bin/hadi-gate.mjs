@@ -93,6 +93,7 @@ export function replay(piece) {
     stack: [],
     closed: {},
     agreed: false,
+    sheet: null,
     list: null,
     batch: null,
     building: false,
@@ -175,6 +176,8 @@ export function replay(piece) {
           // The pages and views that were shown for this yes.
           if (e.views !== undefined && !Array.isArray(e.views)) stop('"views" is a list of names');
           s.views = e.views;
+          if (e.sheet !== undefined && !Number.isInteger(e.sheet)) stop('"sheet" is a number');
+          s.sheet = e.sheet ?? 1;
           s.agreed = true;
           s.waiting = false;
         }
@@ -445,6 +448,10 @@ const LINES = "APRECD";
 const sheetRows = (text) => rows(text, `[${LINES}]`);
 /** The rows whose plan names other rows, one for each old function or thing that hung on what is gone. */
 const LISTED = ["C10", "C11"];
+/** The edition of the checklist. It stands beside the yes to a plan, so that work on its way is held to the lines it was asked about. */
+const SHEET = 2;
+/** The lines that came after the first edition, each with the one that brought it. */
+const SINCE = { C10: 2, C11: 2 };
 /** The row whose plan holds the pictures themselves: what is built is seen before the yes. */
 const SHOTS = "D3";
 /** The places every piece is asked about, the two drawings, and the pictures. */
@@ -592,7 +599,12 @@ function lacking({ data, state }, { docs, files, others, open }) {
   }
   if (!docs.get(path)?.trim()) return { faults: [...faults, `${path} is missing: write it with checklist`], notes };
   const sheet = sheetRows(docs.get(path));
-  const without = [...linesOf(data, docs, files, list).keys()].filter((no) => !sheet.has(no));
+  const edition = state.sheet ?? SHEET,
+    lines = [...linesOf(data, docs, files, list).keys()].filter((no) => !sheet.has(no)),
+    without = lines.filter((no) => (SINCE[no] ?? 1) <= edition),
+    newer = lines.filter((no) => SINCE[no] > edition);
+  if (newer.length)
+    notes.push(`${id} got its yes before ${newer.join(" and ")} stood in the checklist: nobody was asked about them`);
   if (without.length) faults.push(`${path} has no row for ${without.join(", ")}: checklist adds them`);
   for (const [no, all] of sheet) {
     const [cells] = all,
@@ -638,11 +650,9 @@ function lacking({ data, state }, { docs, files, others, open }) {
     if (!off && !(spared && NOT_NEEDED.test(review))) proof(REVIEWER, review);
     const blind = [built, review].filter((x) => NOT_SEEN.test(x));
     if (blind.length) notes.push(`For the owner, not seen. ${id}, ${no} (${cells[1]}): ${blind.join("; ")}`);
+    const gone = no[0] === "E" && edition > 1 && [plan, built, review].some((x) => NOT_NEEDED.test(x));
     // An ask, what nobody saw, and an old thing that goes: the owner is told.
-    if (
-      (no[0] === "A" || blind.length || (no[0] === "E" && [plan, built, review].some((x) => NOT_NEEDED.test(x)))) &&
-      !TOLD.test(answer)
-    )
+    if ((no[0] === "A" || blind.length || gone) && !TOLD.test(answer))
       proof(COORDINATOR, NOT_SEEN.test(answer) ? "" : answer);
   }
   if (![...sheet.keys()].some((no) => no[0] === "A"))
@@ -1286,7 +1296,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: "\${{ github.event.repository.default_branch }}", fetch-depth: 0 }
       - if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
-        run: node ${SELF} ci
+        # With --public the request that brings the check in runs this too, before the main version holds any of it.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ ! -e ${SELF} ] && [ ! -e ${CONFIG} ]; then
+            echo "The main version has no gates yet: they work from the merge of the change that brings them in."
+          else
+            node ${SELF} ci
+          fi
         env: { GITHUB_TOKEN: "\${{ github.token }}" }
       # The branch that brings the check in, or renews it, is looked at once the main version knows how.
       - if: github.event_name == 'push' && github.ref_name != github.event.repository.default_branch
@@ -1578,7 +1594,7 @@ const STEPS = {
     const by = need(o, "by");
     if (by === "rule" && !settings(here(root, CONFIG)).goOn)
       stop(`${CONFIG} does not say that the owner has a standing rule to go on`);
-    const yes = { station: n, by, says: need(o, "says") };
+    const yes = { station: n, by, says: need(o, "says"), ...(n === 6 && { sheet: SHEET }) };
     if (n === 6 && lists(data.way)) return { ...yes, ...listed(root, data, o) };
     if (o.batch || o.later) stop("--batch and --later belong to the yes of station 6 in a planned piece");
     return yes;

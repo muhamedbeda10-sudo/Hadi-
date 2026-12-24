@@ -1,5 +1,7 @@
-import { chmodSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
@@ -605,6 +607,17 @@ describe.concurrent("on GitHub", () => {
     expect((await ci("pull_request_target", { pull_request: { number: 7 } })).code).toBe(2);
     expect(state.statuses[0].state).toBe("error");
   }, 60_000);
+  it("a change that takes the check or its settings away waits for the owner like any change to it", async () => {
+    const { a, state, ci } = await asked();
+    a.git("rm", "-q", ".github/hadi-gate.json", ".github/hadi-gate.mjs");
+    a.save();
+    state.pr.head.sha = a.git("rev-parse", "HEAD");
+    a.git("push", "-q", "-f", "origin", "HEAD:refs/pull/7/head");
+    const { out } = await ci("pull_request", { pull_request: { number: 7 } });
+    expect(out).toContain(".github/hadi-gate.json: the check itself is changed");
+    expect(out).toContain(".github/hadi-gate.mjs: the check itself is changed");
+    expect(state.statuses.at(-1).state).toBe("failure");
+  }, 60_000);
   it("the workflow holds what it needs and runs nothing of the change", async () => {
     const a = app({ plan: false });
     await a.start();
@@ -618,6 +631,31 @@ describe.concurrent("on GitHub", () => {
     expect(readFileSync(join(a.root, ".github/hadi-gate.mjs"), "utf8")).toContain(word);
     await a.line(["init", "--public"]);
     expect(flow()).toContain("  pull_request: ");
+    // Before the main version holds the check, the request that brings it in has none to ask. Nothing else gets past.
+    const step = flow()
+        .match(/run: \|\n((?: {10}.*\n)+)/)![1]!
+        .replace(/^ {10}/gm, ""),
+      SELF = ".github/hadi-gate.mjs",
+      CONFIG = ".github/hadi-gate.json";
+    const ran = (event: string, ...there: string[]) => {
+      const main = mkdtempSync(join(tmpdir(), "hadi flow "));
+      mkdirSync(join(main, ".github"));
+      for (const f of there) writeFileSync(join(main, f), 'console.log("judged")');
+      const { status, stdout } = spawnSync("bash", ["-e", "-c", step], {
+        cwd: main,
+        env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: event },
+        encoding: "utf8",
+      });
+      rmSync(main, { recursive: true });
+      return status ? "failed" : stdout;
+    };
+    expect(ran("pull_request")).toContain("no gates yet");
+    expect(ran("pull_request", SELF, CONFIG)).toBe("judged\n");
+    // The settings alone were taken off the main version, or the check alone; and all of it, by a push.
+    expect(ran("pull_request", SELF)).toBe("judged\n");
+    expect(ran("pull_request", CONFIG)).toBe("failed");
+    expect(ran("push")).toBe("failed");
+    expect(ran("pull_request_target")).toBe("failed");
     // What was set stays.
     expect(JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")).owners).toEqual(["the-owner"]);
   }, 60_000);

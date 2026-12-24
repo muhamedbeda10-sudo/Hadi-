@@ -165,7 +165,7 @@ node <hadi>/bin/hadi-gate.mjs init --owner <GitHub name>   # once, in the applic
 node .github/hadi-gate.mjs report                          # from then on, its own copy
 ```
 
-`init` writes three files: the check (`.github/hadi-gate.mjs`), its settings (`.github/hadi-gate.json`) and a workflow. They work from the day they are on the main version. Run `init` again from a newer Hadi to renew them; what was set stays, and the change goes the short way with a `decide permission` that names `hadi-gate`.
+`init` writes three files: the check (`.github/hadi-gate.mjs`), its settings (`.github/hadi-gate.json`) and a workflow. They work from the day they are on the main version. Run `init` again from a newer Hadi to renew them; what was set stays, and the change goes the short way with a `decide permission` that names `hadi-gate`. A plan that got its yes before goes on under the lines it was asked about, and the check says which newer ones it was not. The next plan is asked about all of them.
 
 | Option of `init` | Says |
 |---|---|
@@ -211,7 +211,7 @@ node .github/hadi-gate.mjs report                          # from then on, its o
 
 **Refusing for real.** The workflow writes the result `hadi-gate` on the version. That blocks the button only when a rule of the repository asks for it: Settings, Rules, a ruleset on the main version that requires a pull request and the status check `hadi-gate` with GitHub Actions as its source. GitHub gives rules to public repositories on every plan, and to private ones on the paid plans (Pro, Team). Without them merge with `node .github/hadi-gate.mjs merge <number>`: it merges the version it looked at, only when `hadi-gate` and every other check on it are green, and judges it once more against the main version of that moment. It joins the change into one commit (squash). Someone can still press the button; then the run on the main version turns red and says what went past.
 
-**A public repository.** The workflow runs on `pull_request_target`, so that a change is judged by the check of the main version and not by its own; it reads the change and runs nothing of it. GitHub blocks that event in public repositories by default since December 2026. Allow it there in an Actions event policy, or use `init --public`: it runs on `pull_request` then, and a change could rewrite its own judge, so look at any change under `.github/`. A pull request from someone else's copy of the repository gets no result then.
+**A public repository.** The workflow runs on `pull_request_target`, so that a change is judged by the check of the main version and not by its own; it reads the change and runs nothing of it. GitHub blocks that event in public repositories by default since December 2026. Allow it there in an Actions event policy, or use `init --public`: it runs on `pull_request` then, and a change could rewrite its own judge, so look at any change under `.github/`. A pull request from someone else's copy of the repository gets no result then. The one that brings the check in is not judged: the main version has no gates before its merge. The papers of the line are as public as the code: what may stand in them is in `checklist.md` of the `hadi` skill, "What the person asked for".
 
 **Two branches.** Only what goes into the main version is judged. When two branches took the same number for a piece, `renumber L002` on the one that is not merged yet gives it the next.
 

@@ -594,6 +594,44 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     await a.line(PASS8);
   }, 60_000);
+  it("a batch that got its yes before the newer lines stood there goes on as it was", async () => {
+    const a = await begun(),
+      f = join(a.root, "docs/checks/L002.md"),
+      log = join(a.root, "docs/line/L002.json");
+    const without = () => writeFileSync(f, readFileSync(f, "utf8").replace(/^\| C1[01] .*\n/gm, ""));
+    await opened(a);
+    a.save(task("T001", { state: "planned" }));
+    await sheet(a);
+    without();
+    a.save();
+    expect((await a.run(YES)).out).toContain("has no row for C10, C11");
+    // As the version before left it: a yes without a number, and an own row that is not needed and was not told.
+    await a.line(["checklist"]);
+    cells(a, 2, "not needed: nothing old", "L002", (no) => /^C1[01]$/.test(no));
+    a.save();
+    await a.line(YES);
+    without();
+    writeFileSync(log, readFileSync(log, "utf8").replace(/,\s*"sheet": 2/, ""));
+    writeFileSync(
+      f,
+      readFileSync(f, "utf8").replace(
+        "| C1 |",
+        "| E001 | Print in colour | not needed: nobody used it | | | |\n| C1 |",
+      ),
+    );
+    a.save();
+    const { code, out } = await a.run(["check"]);
+    expect(out).not.toContain("has no row for");
+    expect(out).toContain("got its yes before C10 and C11 stood in the checklist");
+    expect(code).toBe(0);
+    await build(a, 1);
+    await closing(a);
+    await a.passes();
+    // A new yes is given to all of it.
+    await a.line(["start", "6", "--why", "one more", "--piece", "L002"]);
+    a.save();
+    expect((await a.run(YES)).out).toContain("has no row for C10, C11");
+  }, 60_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();
     await a.line(["new", "Small", "--way", "short"], ["start", "6"]);

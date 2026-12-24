@@ -4,7 +4,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 
 ## What the person asked for
 
-`docs/asks.md` holds every ask of the person, one row each, written the moment it is said and in the record of the application, never in a public place. A message with three asks is three rows. A remark, a correction and a "by the way" are asks too.
+`docs/asks.md` holds every ask of the person, one row each, written the moment it is said. A message with three asks is three rows. A remark, a correction and a "by the way" are asks too.
 
 ```md
 # Asks
@@ -14,7 +14,9 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 | A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
 ```
 
-"Lands in" names what carries it: a feature (P), a task (T) or a piece of work (L). Otherwise `later: why`, `refused: why` or `not needed: why`. An ask that lands in a plan (stations 1 to 5) is a line in each of its batches. One that lands in a short change has no line anywhere: say in its report that it is done. An ask that lands nowhere stops the plan of any piece. **Before a plan is shown,** two readings that no program can do for you:
+"Lands in" names what carries it: a feature (P), a task (T) or a piece of work (L). Otherwise `later: why`, `refused: why` or `not needed: why`. An ask that lands in a plan (stations 1 to 5) is a line in each of its batches. One that lands in a short change has no line anywhere: say in its report that it is done. An ask that lands nowhere stops the plan of any piece. **In a public repository** the file stands there too, since `hadi-gate` reads it nowhere else, and holds only what anyone may read: the ask in neutral words, with no name of a person, a customer or the company, no item code, no real figure and no quotation. The person's own words, and what cannot be said so, stay in a private place of the project (its conversation, its memory) under the same number: `A004: a change to who may see a page; the words are kept privately`. The same holds for all that the line keeps in the repository: `--says`, `--note`, `told:`, decisions, the papers in `docs/`, and pictures, which show invented data. What was committed once stays readable in the history.
+
+**Before a plan is shown,** two readings that no program can do for you:
 
 - The conversation once from its beginning: which ask has no row?
 - The application's files: does each rule the person gave stand in them, and does any file still say the opposite? Its instructions (`CLAUDE.md`), `docs/system.md`, `docs/design.md` and the older plans. The newest word of the person counts, and the file that says otherwise is corrected now.
