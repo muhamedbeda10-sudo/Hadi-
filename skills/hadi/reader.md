@@ -1,6 +1,6 @@
 # The reader of a change
 
-Part of the skill `hadi`. For whoever reads a change they did not build, small or a whole piece. **For a small change this page is all of the method you need;** for a piece with a sheet, "A whole piece" below adds to it.
+Part of the skill `hadi`. For whoever reads a change they did not build, small or a whole piece. **For a small change this page is all of the method you need;** for a piece with a sheet, "A whole piece" below adds to it, and for work held to a specification or a workbook, small too, "The review" in `reference.md`.
 
 **You are given** the person's own messages, the task or the asks (`docs/asks.md`), the version (a commit, and the one before it), what the person remarked before (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, and the reference where the work is held to one. Something missing: ask for it. You are not given the builder's explanation.
 
@@ -50,5 +50,5 @@ First the verdict: `may be released`, or `must change`. Then one table, the dear
 
 ## Who reads
 
-- **One reader for a small change.** For a whole piece several at once, each with a subject: code, safety, use, look, and one for all of it. On the first piece of a large application nearly every one of them found something that no other did, so none is left out there; that they read at the same time is what saves the time.
+- **One reader for a small change,** and for one page (`page.md`). For a whole piece several at once, each with a subject: code, safety, use, look, and one for all of it. On the first piece of a large application nearly every one of them found something that no other did, so none is left out there; that they read at the same time is what saves the time.
 - **Which model** (tried once, on one small change with 14 faults in it): the strongest and the middle one found all of them. The lightest missed a file with two columns exchanged, and took longer. So a middle one is enough for a small change, the strongest reads calculations, stock, money, permissions and whole pieces, and the lightest does not review.
