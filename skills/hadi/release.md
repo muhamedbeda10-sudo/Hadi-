@@ -33,7 +33,7 @@ One of these is enough, and no standing rule opens it:
 
 - **It never touches the real data.** It has a database of its own, made for the trial, with files and keys of its own. The keys of the real place are not in its settings, not even to read. A preview the host makes by itself for each change often takes the settings of the real place: until it was looked at, it counts as joined to the real data and is not used.
 - **Proved in this order.** First read every setting that reaches outside: the database, the files, mail and messages, timed jobs, other systems, and the address the code falls back to when a setting is missing. Do it before any change to the database, any script and any row: with the wrong settings those would be written in the real place. Only then write a row, and see that the real place does not have it. Again for each new temporary version.
-- **The very version that goes out.** It is built from the same code, in the way the real place builds it; the number of the commit may differ. Its settings are compared with those of the real place **by name, never by value:** one that is missing is found, and put in place, before the release. Where Claude cannot read the list of names there, the owner is asked for it once and it is kept in the page below, without values.
+- **The very version that goes out.** It is built from the same code, in the way the real place builds it; the number of the commit may differ. Its settings are compared with those of the real place **by name, never by value:** one that is missing is found, and put in place, before the release. Where Claude cannot read the list of names there, the owner is asked for it once and it is kept in `docs/release.md`, without values.
 - **The structure of the real database.** A change to the database is tried first on a copy apart, which may be the trial's own database, that has the structure as it stands in the real place today, without its rows, and rows like the real ones in number and shape: as many, as long, as old, with the same gaps. Where the structure cannot be read there, all changes to the database run from the first one on an empty copy, and the owner is told that the two were not compared.
 - **Made-up rows** that look like a real week, made by a script, old and odd ones among them, and an account for each kind of person. A copy of real data only with the names, prices and codes taken out, and after a yes for it.
 - **Quiet towards the world.** Messages, mail, printing, timed jobs and links to other systems are off, or go to a stand-in.
@@ -53,7 +53,7 @@ One of these is enough, and no standing rule opens it:
 | What was there before | Old rows open; the other functions of the page, the search, the filters, the export and the print still work |
 | In every state | Empty, loading, failed, one row, too many, a long name |
 | The database | The change runs on a filled copy, and the version before still works after it |
-| The automatic checks | The tests, the reading of the code, the build, once on the version that goes out ("When tests run" in `build-line`). How many ran and how many were skipped |
+| The automatic checks | The tests, the reading of the code, the build, once on the version that goes out (`tests-run.md` of `build-line`). How many ran and how many were skipped |
 
 **What shows only in the real place is named before the release,** since nobody looks for it afterwards: a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it does not go out by itself: it waits for their word. What is tried is what goes out: when other work was joined to it since, the checks run again and the pages both of them touch are opened again.
 
@@ -87,58 +87,4 @@ Broken means: it does not open, a main task does not end, a record is lost or do
 
 ## Where an application cannot be tried this way yet
 
-Making that possible is its first task, before the next feature. Fill in the page below and show it: a new cost, a new key and a change to how the real place gets its updates each wait for a yes. **Until then nothing is released by itself there.** A change is tried as far as possible, the report says "not tried apart from the real place" with what was not seen, and it goes out only on the owner's word, in a quiet hour, with the way back at hand.
-
-## The page of an application
-
-One page, in the owner's language, a real answer in every line. What is not known is written so, with who can tell. Prices are read on the host's own site that day. It is kept as `docs/release.md`; in a public repository without addresses, accounts and the values of settings. Where releases go out by themselves `hadi-gate` notes that it is missing or has a line with no answer, and does not refuse: keeping to it is the duty of who releases.
-
-```md
-# التجربة والنشر: <اسم التطبيق>
-
-**الخلاصة:** <جاهز ينشر لوحده؟ أيوه أو لأ، وناقص إيه>
-
-## الوضع النهارده
-- بيستخدمه مين، وإمتى ساعات الهدوء:
-- مكان التطبيق، ومكان البيانات:
-- المستودع عام ولا خاص:
-- التعديل بيوصل للمصنع إزاي، وبياخد كام دقيقة:
-- المكتوب في تعليمات التطبيق عن الدمج والنشر، وهيتعدل لإيه:
-
-## كلود بيفتحه ويجربه إزاي
-| البند | الإجابة |
-|---|---|
-| النسخة المؤقتة بتشتغل فين، وبأنهي أمر | |
-| اتبنت من نفس النسخة اللي هتنزل بالظبط؟ بنتأكد إزاي | |
-| أسماء الإعدادات متقارنة بالنسخة الشغالة، من غير القيم؟ | <إمتى، وطلع إيه> |
-| قاعدة بياناتها | <لوحدها، بنفس هيكل قاعدة المصنع النهارده، وبتتعمل إزاي> |
-| البيانات اللي فيها | <بيانات متألفة شبه أسبوع حقيقي، بنفس العدد والشكل> |
-| اتأكدنا إزاي إنها مش واصلة لبيانات المصنع | <اتشاف إيه، وإمتى> |
-| نسخ المعاينة اللي الاستضافة بتعملها بتقرا بيانات مين | |
-| حساب لكل نوع مستخدم | |
-| الرسايل والمواعيد التلقائية والربط بأنظمة تانية | <مقفول، أو على بديل> |
-| أهم المهام اللي بتتجرب كل مرة | |
-| كل الصفحات اتراجعت على قايمة ملاحظات هادي (S01 لـ S24)؟ | <إمتى، وطلع إيه> |
-| اللي بيبان في المصنع بس: بيتقال قبل النشر، ولو التعديل عنه هو نفسه يستنى كلمة صاحب التطبيق | <طابعة، قارئ باركود، نظام تاني> |
-
-## الرجوع للنسخة اللي قبلها
-- الخطوات، وبتاخد كام دقيقة، وكلود يقدر يعملها لوحده؟
-- اتجربت قبل كده؟ إمتى:
-- النسخة القديمة بتشتغل بعد تغيير قاعدة البيانات؟ اتشاف إزاي:
-
-## نتيجة النشر نفسه
-الفحص كله قبل النشر. هنا بس: النشر خلص، والموقع بيرد.
-- بنعرف منين إن النشر خلص وإن النسخة الجديدة هي اللي شغالة:
-- إيه اللي يتحسب عطل ونرجع بسببه:
-- لو حد في المصنع لقى مشكلة: يبلّغ من زرار الإبلاغ في التطبيق لو موجود، أو لصاحب التطبيق على طول.
-
-## الناقص
-| الناقص | الحل | تكلفة، مرة أو في الشهر (المصدر والتاريخ) | مطلوب إيه من صاحب التطبيق، وفين |
-|---|---|---|---|
-
-## محتاج موافقة
-كل سطر لوحده، ومفيش تنفيذ قبلها:
-- تكلفة جديدة: <المبلغ>، أو «مفيش».
-- مفتاح أو صلاحية جديدة: <بيوصل لإيه>، أو «مفيش».
-- تغيير في طريقة وصول التعديلات للمصنع: <إيه، وبنرجع فيه إزاي>، أو «مفيش».
-```
+Making that possible is its first task, before the next feature. Fill in the page of `release-page.md` and show it: a new cost, a new key and a change to how the real place gets its updates each wait for a yes. **Until then nothing is released by itself there.** A change is tried as far as possible, the report says "not tried apart from the real place" with what was not seen, and it goes out only on the owner's word, in a quiet hour, with the way back at hand.

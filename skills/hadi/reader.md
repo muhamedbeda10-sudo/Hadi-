@@ -37,15 +37,15 @@ First the verdict: `may be released`, or `must change`. Then one table, the dear
 
 - **Stops:** an ask that is missing or misunderstood, a page or a task that no longer works, whoever asked for it or not, data lost or doubled, a wrong figure, someone who may do what they may not, no way back, and a remark of the person or a line of S01 to S24 that this change broke, or that is broken on a page it built. `release.md` has the whole list. What stood wrong before the change, and what is only better otherwise, is for the list.
 - Each line was seen happening, or says "only read".
-- After it one line for each ask, by its number, with what you did and saw, `done` or `missing`, and its picture where a page changed; and one for what you could not see. For a small change this is the sheet the release stands on (`owner.md`).
+- After it one line for each ask, by its number, with what you did and saw, `done` or `missing`, and its picture where a page changed; and one for what you could not see. For a small change this is the sheet the release stands on.
 - Nothing found is an answer too: then say what you tried.
 
 **A second reading** is of what was repaired and what it touches, by the numbers of the first. A repair is where the next fault comes from: try that hardest, and look for the brothers of each fault that was found. A third is needed only when the second found something that stops.
 
 ## A whole piece
 
-- **The sheet,** `docs/checks/L….md`, has a column of yours, and every row of it is filled: asks, features, rules, connected places, old functions, drawings, pictures and all of S01 to S24, not only those you think were touched. A proof that opens in every box, in a commit of your own (`checklist.md`). Besides your answer you write only this and the two below.
-- **Read as a whole,** for what falls between the tasks: station 8 of `SKILL.md`. The verdict also goes under "Review" of each task.
+- **The sheet,** `docs/checks/L….md`, has a column of yours, and every row of it is filled: asks, features, rules, connected places, old functions, drawings, pictures and all of S01 to S24, not only those you think were touched. A proof that opens in every box, in a commit of your own (`sheet.md`). Besides your answer you write only this and the two below.
+- **Read as a whole,** for what falls between the tasks: station 8 of `stations.md`. The verdict also goes under "Review" of each task.
 - **Held to a reference:** "The review" in `reference.md`. You write what you worked out in your column of its table.
 
 ## Who reads

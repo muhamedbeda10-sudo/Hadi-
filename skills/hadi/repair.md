@@ -21,7 +21,7 @@ Which stations a repair passes:
 
 | The repair | Goes through |
 |---|---|
-| One clear fault | The short way, with "A fault" of `build-line` |
+| One clear fault | The short way, with `fault.md` of `build-line` |
 | A calculation, a rule or a permission | Station 3 for its yes, then 6 to 9, in a batch of its own |
 | A page people cannot work with | Stations 4 and 5, then 6 to 9 |
 | Records without protection, a part built again | `plan-system` for that part, then 6 to 9 |
