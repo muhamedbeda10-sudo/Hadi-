@@ -1,10 +1,42 @@
 # The short way
 
-Part of the skill `hadi`: read `SKILL.md` first.
+Part of the skill `hadi`. One clear thing in an application that runs: a column, a button, a wording, a fault. **For it this page is enough, with `reader.md` for whoever reads the change.** Another page of Hadi is opened where a line here sends you to it, and `release.md` before the first release from an application.
 
-1. Write each ask as a row in `docs/asks.md` (`checklist.md`). It lands in the piece, which is opened first where the application has `hadi-gate`, and otherwise in the pull request, by its number. Say in one line what you understood, and read `docs/hadi.md` for anything decided about it. If details of it are open (who, how much, refused, afterwards), ask them together, with your answers, before starting.
-2. Do it by Hadi's rules, everywhere the thing appears: the page, the search, the export, the permissions, the history. A fault goes by the part "A fault" of `build-line`: find the cause before touching anything.
-3. If you see something better beside it, propose it in one line. Do not build it.
-4. Run the checks of what was touched and open its page. First try each ask from the person's own words, one line of proof for each ("Before the release" in `checklist.md`), then walk the list of remarks there (S01 to S24). Then someone who did not make the change gets the person's messages, tries each ask, and reads the change once by the list of station 8. Where the application has `hadi-gate` the change is a piece of the way `short`, stations 6 to 8, and `--fault` when it repairs something.
-5. **One number the owner stated outright** ("make the limit four") stays on this way, though it is a rule. Show two things before building: the old and the new result on real rows, and what happens to what was already recorded. What they answer to that is the yes; the request alone is not. Someone who did not make the change reads it before the release. The rule's line in `docs/system.md` changes with it, and where the application has `hadi-gate` it is a `decide calculation` with their answer in `agree`. A number that says who may do something is a permission, and needs their comment on GitHub. A formula, a rounding, a new condition, or a number you propose yourself goes through station 3.
-6. Release by the road of `release.md` and the person's standing rule, and add a line to the record if something was decided.
+**When it is not a small change.** A formula, a rounding, a new condition, who may do or see what, records that exist, or the flow of a page: say so before building, and take that part through stations 3 and 4 of `SKILL.md`. What the person themselves stated outright and in full stays here; what you added to it is told as "assumed" and asked. Work held to a specification or a workbook: `reference.md` too.
+
+**Five things wait for a clear yes in any case,** each its own: deleting data, a step with no way back, permissions, a new cost, a changed calculation or rule. How it is written down and what needs the person's own comment: `gates.md`. The rest goes on meanwhile.
+
+1. **The asks.** Each thing the person asked for is a row in `docs/asks.md`, in their sense: the limit on the side they said, and who, what and where in their words.
+
+   ```md
+   | No. | Asked | Date | Lands in |
+   | A012 | Refuse a fourth open issue, for everyone | 2026-01-02 | L003 |
+   ```
+
+   "Lands in" is the piece where there is `hadi-gate`, and otherwise the pull request. In a public repository the words are neutral, with no names and no real figures. Read `docs/hadi.md` for what was decided and remarked before, and `docs/system.md` for the rules. What only the person knows is asked now, all at once, each with your answer.
+
+2. **The cases, before the first line of code.** Take from this list what the change can touch, one line each with what must happen. They stand in the pull request, or in `docs/tests.md` where the application has one.
+
+   | Case | What must happen |
+   |---|---|
+   | Each limit: just under, on it, just over | The person's word decides the side |
+   | Each action, by each kind of person and by nobody, straight at the server | Refused there, not only hidden on the page |
+   | The same action twice, a lost answer, two people on one record | Once, and nothing doubled or written over |
+   | What must be there is missing, only spaces, far too long, of another kind, or `<b>x</b>` and `=1+1` | Refused with its reason, or shown and exported as it was typed |
+   | Rows from before the change, and one that has none of the new fields | They open, with the sign for "not known" |
+   | Every place the thing appears: page, search, filter, export, print, report, count, history | Each knows it, under its own head. One figure is worked out in one place |
+   | What cannot be undone | It asks first |
+   | The version before, writing on the database of the new one | It works, since that is the way back. Changes to the database only add |
+   | The person's remarks that hold here: "Its own remarks" in `docs/hadi.md`, and S01 to S24 in `checklist.md` where a page changes | Each that this change can touch |
+
+3. **Build it** everywhere the thing appears, with the parts the application has. A rule gets a test, and an old test is not made weaker. A fault goes by "A fault" of `build-line`: the cause first, and a test that failed before. One found has brothers: look for the same mistake elsewhere before you repair it. Something better beside it is proposed in one line and not built.
+
+4. **Walk the asks and your cases on the temporary version,** apart from the real data, on a desk and a phone where a page changed. Beside each write what was seen, with a picture or a measure. What the reader finds costs a round more than what you find now.
+
+5. **The reader** did not build it, and starts as soon as the change is committed: they need not wait for your walk. Give them `reader.md`, the person's own messages, the two versions, the remarks and the rules, and never your explanation. Repair what either of you found in one go. They read again what was repaired and what it touches, not all of it.
+
+6. **Release** by the person's standing rule: the version that was tried and read is the one that goes out, with its checks green and the version to go back to named. Afterwards only this: the deployment ended well and the site answers. If not, go back at once. Then the message: each ask and how it was seen working, what was assumed, what was not tried. A decision gets its line in `docs/hadi.md`.
+
+**One number the person stated outright** ("make the limit four") stays on this way, though it is a rule. Show two things before building: the old and the new result on real rows, and what happens to what was already recorded. What they answer to that is the yes; the request alone is not. The rule's line in `docs/system.md` changes with it. A number that says who may do something is a permission.
+
+**Where the application has `hadi-gate`** (`node .github/hadi-gate.mjs …`): `new "<name>" --way short`, with `--fault` when it repairs something, then commit and push that file; `start 6`, `pass 6`, `start 7`, `pass 7`, `start 8`, `pass 8`, each said when it happens; `check --pr <number>`, `merge <number>`. The notes of 7 and of 8 hold one line for each ask by its number, `A012: pressed Save twice, one row was written`: 7 by the builder, 8 by the reader in their own words. The one number of above is a `decide calculation`, and their answer to it `agree`.
