@@ -907,9 +907,15 @@ Each fills only their own column, in a commit of their own. A proof opens: \`pat
   return `${out.join("\n")}\n`;
 }
 
-/** SQL without its notes; a sign of a note inside quotes is none. */
+/** SQL without its notes; a sign of a note inside quotes is none. A name in quotes needs no space beside it: it gets one. */
 const unnoted = (text) =>
-  text.replaceAll("\0", "").replace(/('(?:[^']|'')*'|"[^"]*")|--[^\n\r]*|\/\*[\s\S]*?\*\//g, (_, kept) => kept ?? " ");
+  text
+    .replaceAll("\0", "")
+    .replace(/('(?:[^']|'')*'|"[^"]*")|--[^\n\r]*|\/\*[\s\S]*?\*\//g, (_, kept, at, all) =>
+      kept?.[0] === '"'
+        ? `${/\w/.test(all[at - 1] ?? "") ? " " : ""}${kept}${/\w/.test(all[at + kept.length] ?? "") ? " " : ""}`
+        : (kept ?? " "),
+    );
 /** What an SQL text deletes or allows, each in the words the decision must hold. */
 export function sql(text) {
   const bare = unnoted(text);
@@ -1020,7 +1026,7 @@ function columns(text) {
 }
 /** What fills a column by itself calls nothing but these, which look into no table. */
 const PLAIN =
-    /^(?:now|gen_random_uuid|uuid_generate_v[1-5]|uuid|nextval|current_timestamp|identity|timezone|coalesce|round|lower|upper|numeric|decimal|varchar|varying|character|char|bit|time|timestamp|timestamptz)$/i,
+    /^(?:now|gen_random_uuid|uuid_generate_v[1-5]|uuid|nextval|current_timestamp|identity|timezone|coalesce|greatest|least|round|lower|upper|length|concat|concat_ws|to_char|extract|date_trunc|to_tsvector|setweight|numeric|decimal|varchar|varying|character|char|bit|time|timestamp|timestamptz)$/i,
   plainFill = (column) => {
     const fill =
       column
@@ -1041,12 +1047,11 @@ function made(words) {
 /** What may be done with a new table, or beside it, and leaves it the same table with no rows of another one in it. */
 const HARMLESS = whole(
     // Some databases take a second statement without a sign between the two.
-    String.raw`(?:create (?:unique )?index|(?:create|alter) sequence) (?!.*\b(?:insert|into|select|merge)\b).*`,
+    String.raw`(?:create (?:unique )?index|(?:create|alter) sequence|drop trigger) (?!.*\b(?:insert|into|select|merge|update)\b).*`,
     "(?:grant|revoke) (?:(?! to | from ).)+ (?:to|from) (?:group )?<N>(?: ?, ?<N>)*(?: with grant option| cascade)?",
     "comment on .*",
     "(?:create|alter|drop) policy .*",
     String.raw`create (?:or replace )?trigger <N> before update (?:of [^()]+ )?on <T> for each row execute (?:function|procedure) <T> ?\( ?(?:<N>|'')? ?\)`,
-    "drop trigger .*",
     // Values that are written there, and none that is looked up.
     String.raw`insert into <T> ?(?:\([^()]*\) ?)?values(?:[\s\d.,()+-]|(?:\b(?:date|timestamp|timestamptz) )?''|::\w+|\b(?:null|true|false|default|current_timestamp|current_date)\b|\b(?:now|gen_random_uuid)\(\))+(?:on conflict (?:\([^()]*\) )?do nothing)?`,
   ),
@@ -1063,17 +1068,25 @@ const harmless = (words) => {
 };
 /** What says by its first words what it does. Of all else it is not known which tables it touches. */
 const CLEAR = whole(
-    "(?:create(?! (?:operator|cast|domain|aggregate|conversion)\\b)|drop|comment|grant|revoke|insert|update|delete|truncate|analyze|alter(?! (?:role|user|database|schema|system)\\b)) .*",
+    "(?:create(?! (?:operator|cast|domain|aggregate|conversion)\\b)|drop|comment|grant|revoke|insert|update|delete|truncate|analyze|alter(?! (?:domain|role|user|database|schema|system)\\b)) .*",
     "(?:begin|start|commit|end)(?: transaction| work)?",
     "set (?:local |session )?(?:lock_timeout|statement_timeout|idle_in_transaction_session_timeout) .*",
   ),
   /** Words that are put together while it runs, or that take back what was done. */
-  BUILT = /\bexec(?:ute)?\b(?! (?:function|procedure|on)\b)|\bsp_\w+|\b(?:rollback|abort)\b|\bsetval\b|\bu&["\']/i,
+  BUILT =
+    /\bexec(?:ute)?\b(?! (?:function|procedure|on)\b)|\bsp_\w+|\b(?:rollback|abort)\b|\bsetval\b|_to_xml|\bts_(?:stat|rewrite)\b|\bspi_|\bu&["\']/i,
   /** In the body of a function or a block: nothing that looks up, calls or moves, and no name behind a sign. */
-  READING = /\b(?:select|from|table|into|update|join|merge|copy|perform|call|rename|schema|set_config)\b|\\/i,
+  READING =
+    /\b(?:select|from|table|into|update|join|merge|copy|perform|call|rename|schema|domain|cast|operator|aggregate|set_config)\b|\\/i,
   BODY = /^(?:do|create (?:or replace )?(?:function|procedure))\b/i,
+  /** A function that takes the name of one that is trusted above. */
+  poses = (words) =>
+    PLAIN.test(
+      words.match(/^create (?:or replace )?(?:function|procedure) ([^(]*?) ?\(/i)?.[1].replace(/.*\.|["\s]/g, "") ?? "",
+    ),
   clear = ({ raw, words }) =>
     !BUILT.test(raw) &&
+    !poses(words) &&
     (BODY.test(words)
       ? !READING.test(raw.replace(/\balter table\b/gi, "")) && (!/^do\b/i.test(words) || !/search_path/i.test(raw))
       : CLEAR.test(words)),
@@ -1107,7 +1120,8 @@ export function opens(fresh, edited, known, role) {
     if (known.has(last(table))) return `the name ${table} was there before`;
     // Longer names are cut by the database, and two of them may be one.
     if (last(table).length > 60) return `the name ${table} is too long`;
-    if (!tables.has(table)) return `no plain "create table ${table} (…)" stands above it in the file`;
+    if (!tables.has(table))
+      return `no plain "create table ${table} (…)" stands above it in the file, or a function that is not known fills one of its columns`;
     const name = new RegExp(`(?<![\\w$])${last(table).replaceAll("$", "\\$")}(?![\\w$])`, "i"),
       follows = all.some((s) => UPDATES.test(s.raw)),
       other = all.find(({ raw, words }) => {

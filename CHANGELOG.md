@@ -8,6 +8,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 - **New tables can be opened for reading without a yes for each,** where the owner said so once: `init --reader <role>` names the one role. It takes `grant select` on a table that the same new `.sql` file makes above it, to that role, and nothing beside it. Writing, deleting, older tables, other roles and all that cannot be read for certain wait as before, and the check says why: it passes what it knows, and does not look for what is forbidden. Each opened table is named by the check, by `merge` and in the message to the owner.
 - **A change of words for people alone is not asked for the checks of `--checks`,** which often pass over it: `.md` files at the root and under `docs/`, `.github/` and `.claude/`, pictures under `docs/` and the records of the line. One other file, data, a setting or a `.md` in a folder of the code among them, and they must have run as before.
+- **What stands close to a name in quotes is seen:** `grant select on staff to"reader"` and `drop table"staff"`, written without a space, passed unseen before.
 - **A check whose name holds a comma** can be named in `--checks`, in quotes.
 - Written down: how a job that passes over files that passed before ends green instead of skipped.
 

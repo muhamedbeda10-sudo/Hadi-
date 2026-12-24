@@ -297,6 +297,17 @@ describe("what waits for the owner's own yes", () => {
       "alter table t force row level security; alter table t owner to me",
       ["owner to me", "force row level security t"],
     ],
+    [
+      `grant select on staff to"reader";grant insert on"staff"to"reader";drop table"a";delete from"b";create role"x";revoke all on t from"y"`,
+      [
+        "create role x",
+        "delete from b",
+        "drop table a",
+        "grant insert on staff to reader",
+        "grant select on staff to reader",
+        "revoke all on t from y",
+      ],
+    ],
     ["grant select on t to staff; drop role r", ["grant select on t to staff", "drop role r"]],
     ["create table t (id int); comment on table t is 'dropped'; insert into t values (1)", []],
   ])("reads %s", (text, words) => {
@@ -418,6 +429,13 @@ describe("what waits for the owner's own yes", () => {
         "cast (int as x) with function pay_of",
       ].map((made) => `create ${made};${NEW}${GRANT}`),
       `create function now(int) returns int language sql as 'select max(pay) from staff';${NEW}${GRANT}`,
+      `create function round(a text) returns text language plpgsql as $$ begin return a; end $$;${NEW}${GRANT}`,
+      `create function "public" . "lower"(a text) returns text language plpgsql as $$ begin return a; end $$;${NEW}${GRANT}`,
+      `create function f() returns text language plpgsql as $$ begin return table_to_xml('staff'::regclass, true, false, ''); end $$;${NEW}${GRANT}`,
+      `alter domain d set default table_to_xml('staff'::regclass, true, false, '')::text;${NEW}${GRANT}`,
+      `do $$ begin create domain d as int default 1; end $$;${NEW}${GRANT}`,
+      `${NEW}create index i on rates (id) update rates set id = staff.pay from staff;${GRANT}`,
+      `${NEW}drop trigger t insert into rates (id) select pay from staff;${GRANT}`,
       `create function f() returns int language plpgsql as E'begin insert into r\\x61tes table staff; end';${NEW}${GRANT}`,
       `${NEW}do $$ begin alter table U&"r\\0061tes" add x int; end $$;${GRANT}`,
       ...["public.check(1)", "public . check(1)", "é()", `"check"(1)`].map(
