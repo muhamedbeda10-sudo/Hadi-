@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { type HadiStore, StoreContext } from "./store";
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -158,6 +159,25 @@ export function useOverPage(open: boolean) {
       if ((e.target as Element | null)?.closest?.(".hd-toast")) e.preventDefault();
     },
   };
+}
+
+/** True while the page is put on paper, from before the browser lays it out. */
+export function usePrinting(on: boolean) {
+  const [now, setNow] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    // At once: the browser takes the page as it stands when this is done.
+    const start = () => flushSync(() => setNow(true)),
+      end = () => setNow(false);
+    window.addEventListener("beforeprint", start);
+    window.addEventListener("afterprint", end);
+    return () => {
+      window.removeEventListener("beforeprint", start);
+      window.removeEventListener("afterprint", end);
+      setNow(false);
+    };
+  }, [on]);
+  return now;
 }
 
 /** The width of an element in pixels, kept up to date, for drawings whose words must keep their size. */

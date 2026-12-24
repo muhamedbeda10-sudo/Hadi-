@@ -2,9 +2,22 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.17.6 (2026-12-24)
 
-The way of working, in force since it stands on the main version:
+**Urgent:** in every version up to 0.17.5 a `DataTable` with `fill` and more than 80 rows prints only the rows that were on the screen, some twenty or thirty, with the total of all of them right under the last one, as if the list ended there. The rest is empty pages with that total at the foot. Whoever works from the paper misses the other rows. Seen in the gallery's kind of page, printed by Chrome; nobody reported it. No line of css can bring the rows back: an application that cannot take this version at once has such a list printed from its exported file until it does. Lists of 80 rows or fewer, lists without `fill` and cards on a phone print all their rows.
+
+Repaired, all on paper alone:
+
+- **Every row of a long list is printed.** The screen is as it was when the print is over. 5,000 rows take about a quarter of a second more before the print opens.
+- **The total stands once, at the end.** The browser repeated the total of the whole list at the foot of each page, where it reads as the total of that page.
+- **The names of the columns are on each page.** From the second page on their place was empty.
+- **A long list does not print over what follows it** on the same page.
+
+`hadi-gate` is unchanged.
+
+**How to move over:** nothing to do. An application that wrote its own css for printing Hadi's tables, or draws a list without `fill` for the sake of the print, can take that out. One that calls `window.print()` in an effect as the page is first drawn calls it from a button, or a moment later.
+
+The way of working, in force since it stood on the main version:
 
 - **A program measures what can be measured of S01 to S24:** `bin/hadi-measure.mjs`, run from a copy of this repository against an application that runs. It gives what it finds of S02, S03, S04, S06, S07, S08, S15, S23 and S24 with its numbers, says which pages it saw and what it did not measure, and holds back whatever a page sends once it is open. Tried by four agents each on a small invented application: measuring again after a repair took 78 seconds against 239 by hand, with 13% less use. A whole walk of the list was 11% shorter and cost 6% more, so the walk stays as it is. On Hadi's own gallery it found the bar for saving behind the bottom menu of a phone. Chrome only.
 - **`bin/hadi-tested.mjs` was tried inside GitHub,** in a public repository: a merge and a squash were not tested again; all ran where the main version had moved, where the pull request was first made against another branch, after a failed test and by hand. Not tried in a private one.

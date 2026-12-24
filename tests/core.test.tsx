@@ -801,6 +801,18 @@ describe("table", () => {
     expect(csv).not.toMatch(/(^|[,\n]|")=HYPER/);
   });
 });
+describe("a table on paper", () => {
+  it("paper gets every row of a long list, and the screen only those in view", () => {
+    const many = Array.from({ length: 300 }, (_, i) => ({ id: `r${i}`, name: `Tank ${i}`, n: i, line: "A" }));
+    show(<H.DataTable fill label="Orders" rows={many} rowKey={(r) => r.id} columns={columns} />);
+    const drawn = () => document.querySelectorAll("tr[data-row]").length;
+    expect(drawn()).toBeLessThan(300);
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(drawn()).toBe(300);
+    act(() => void window.dispatchEvent(new Event("afterprint")));
+    expect(drawn()).toBeLessThan(300);
+  });
+});
 describe("chart and navigation", () => {
   it("every point has its numbers in words, and there is a table", async () => {
     show(<H.Chart title="Made" labels={["Mon", "Tue"]} unit="pcs" series={[{ name: "Day", values: [4, null] }]} />);

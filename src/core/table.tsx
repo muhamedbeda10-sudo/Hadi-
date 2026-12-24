@@ -25,7 +25,7 @@ import {
   useState,
 } from "react";
 import { type Noun, UNKNOWN } from "../foundation/format";
-import { useMedia, useStored } from "../foundation/hooks";
+import { useMedia, usePrinting, useStored } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -252,7 +252,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
   }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
 
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
-  const virtual = lines.length > VIRTUAL && !!p.fill;
+  const long = lines.length > VIRTUAL && !!p.fill,
+    printing = usePrinting(long),
+    // Paper shows every row, not only those in view.
+    virtual = long && !printing;
   const { rowKey } = p;
   const lineKey = useCallback((l: Line<T>) => (l.g ? `${BLANK}${l.g.key}` : rowKey(l.r)), [rowKey]);
   // The rows that are open, and the height of what stands under each, as it is at 100%.

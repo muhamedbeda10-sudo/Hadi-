@@ -1098,12 +1098,62 @@ const pressesTwice = async ([lang, theme, width]) => {
   }
   await context.close();
 };
+/** A long list on paper: only the rows in view were there, with the total of all of them under the last. */
+const onPaper = async ([lang, theme, width]) => {
+  const context = await browser.newContext({ viewport: { width, height: 768 }, reducedMotion: "reduce" }),
+    page = await context.newPage(),
+    who = `[${lang} ${theme} ${width}] on paper,`;
+  await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/table`);
+  await page.evaluate(() => document.fonts.ready);
+  // The second table of the page: 240 orders under 30 products, ten of them closed. 160 rows and 30 heads of groups.
+  const look = () =>
+      page.evaluate(() => {
+        const at = (e) => e.getBoundingClientRect(),
+          t = document.querySelectorAll(".hd-table-wrap")[1],
+          is = (q) => getComputedStyle(t.querySelector(q)).display,
+          all = [...document.querySelectorAll(".hd-table-wrap")];
+        return {
+          rows: t.querySelectorAll("tr[data-row]").length,
+          foot: is("tfoot"),
+          head: is("thead .hd-th-sort"),
+          // One list must not lie over the next.
+          over: all.some((w, i) => i && at(all[i - 1].querySelector(".hd-table") ?? all[i - 1]).bottom > at(w).top + 1),
+        };
+      }),
+    tell = (name) => page.evaluate((n) => void window.dispatchEvent(new Event(n)), name),
+    before = await look();
+  await page.emulateMedia({ media: "print" });
+  await tell("beforeprint");
+  const paper = await look();
+  // As a browser does it: the page is laid out for the screen again before it says that the print is over.
+  await page.emulateMedia({ media: "screen" });
+  await tell("afterprint");
+  await page.waitForTimeout(300);
+  const after = await look();
+  say(
+    `${who} every row is there`,
+    before.rows < 100 && paper.rows === 190,
+    `${before.rows} seen, ${paper.rows} on paper`,
+  );
+  // Chrome repeats a foot on each page, as if the total were that page's, and leaves a button in a repeated head out.
+  say(`${who} the total stands once, at the end`, paper.foot === "table-row-group", paper.foot);
+  say(`${who} the heads are there on each page`, paper.head === "contents", paper.head);
+  say(`${who} one list does not lie over the next`, !paper.over);
+  say(`${who} the screen is as before after it`, after.rows === before.rows, `${after.rows} for ${before.rows}`);
+  await context.close();
+};
 await Promise.all(
   [
     ["en", "light", 390],
     ["ar", "dark", 390],
     ["en", "dark", 1366],
   ].map(pressesTwice),
+);
+await Promise.all(
+  [
+    ["en", "light", 1366],
+    ["ar", "dark", 1000],
+  ].map(onPaper),
 );
 await turnsDark();
 await done();
