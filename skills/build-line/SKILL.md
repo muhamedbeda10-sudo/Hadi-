@@ -111,7 +111,7 @@ For each batch write `docs/tests.md` **together with the list of tasks, before t
 - While building, the tests of what was touched. The whole once, on the version that is handed over. After a failure only what failed, then the whole once.
 - **All that the repository runs can be run here,** the browser tests too, and is run before the push. On one new application 17 of 57 runs on GitHub were red, six of them one after the other: a browser test that ran only there.
 - What passed on a version stands for that very version: the reader and the release look at the result and do not run it again. A new commit, also one that only joins the main version, is a new version.
-- On GitHub the workflow may be built so that a run which finds that its very commit passed already on a push ends green by itself and says so. It does not end "skipped": `merge` takes that for a check that never ran. A pull request tests a joined version and always runs, and so does a run started again by hand. When the question fails, everything runs.
+- On GitHub the workflow may be built so that a run which finds that its very commit passed already on a push, with no other run of it that failed or still goes on, ends green by itself and says so. It does not end "skipped": `merge` takes that for a check that never ran. A pull request tests a joined version and always runs, and so does a run started again by hand. When the question fails, everything runs.
 - Checks that do not need each other run at the same time.
 
 ## 6. A fault

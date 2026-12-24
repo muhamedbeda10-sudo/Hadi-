@@ -29,7 +29,7 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | `reference.md` | Work held to a specification, a book or a workbook | Before station 3 and the review of such work, a short change too |
 | `questions.md` | What to ask, how, and when it ends | Before the first question of stations 1 to 4 and 6 |
 | `gates.md` | The standing rule to go on, the five that wait for a yes, `hadi-gate` | Before the first gate, and before the first merge |
-| `release.md` | The road to the release | Before the plan of station 6, and before any merge |
+| `release.md` | The road to the release | Before station 6's plan and any merge; short: its stops |
 | `checklist.md` | The asks, the sheet, the remarks for every application | At the first ask, and before the plan of station 6 |
 | `skills.md` | Which skill serves which station | At the start of a station |
 | `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
@@ -221,7 +221,7 @@ The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, th
 
 ## 5. The short way
 
-A small clear change: `short.md`.
+Small and clear: `short.md`.
 
 ## Report
 

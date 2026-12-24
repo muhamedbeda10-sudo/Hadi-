@@ -44,7 +44,7 @@ First the verdict: `may be released`, or `must change`. Then one table, the dear
 
 ## A whole piece
 
-- **The sheet,** `docs/checks/L….md`, has a column of yours: every ask, each connected place and each line of S01 to S24, not only those you think were touched. A proof that opens in every box, in a commit of your own (`checklist.md`). This is the one thing you write.
+- **The sheet,** `docs/checks/L….md`, has a column of yours, and every row of it is filled: asks, features, rules, connected places, old functions, drawings, pictures and all of S01 to S24, not only those you think were touched. A proof that opens in every box, in a commit of your own (`checklist.md`). Besides your answer you write only this and the two below.
 - **Read as a whole,** for what falls between the tasks: station 8 of `SKILL.md`. The verdict also goes under "Review" of each task.
 - **Held to a reference:** "The review" in `reference.md`. You write what you worked out in your column of its table.
 
