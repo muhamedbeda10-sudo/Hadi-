@@ -31,6 +31,7 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | `gates.md` | The standing rule to go on, the five that wait for a yes, `hadi-gate` | Before the first gate, and before the first merge |
 | `release.md` | The road to the release | Before the plan of station 6, and before any merge |
 | `checklist.md` | The asks, the sheet, the remarks for every application | At the first ask, and before the plan of station 6 |
+| `owner.md` | What the owner sees: the drawing with the questions, the sheet, the three lines | Before the yes of station 6, each release and each report |
 | `skills.md` | Which skill serves which station | At the start of a station |
 | `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
 
@@ -69,6 +70,7 @@ The stations are the order. This is how to think inside each one.
 
 ## Rules at every station
 
+- **First what is new in Hadi:** `bin/hadi-news.mjs`, as its `CLAUDE.md` says.
 - **Understand, then propose.** At each station bring your own proposals for this application, the best one first, each with its reason and what it saves. "What do you want?" alone is not a question to ask. Where nothing should change, say so and why.
 - **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first, so that no question is about something they tell. Then ask about every detail that is left, small ones too: see `questions.md`.
 - **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too. It points to the files that hold the rest: `docs/product.md` (what is built, for whom, and when it counts as right), `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work and where it stands). A thing is written in one of them only, and work that changes it changes the file.
@@ -112,14 +114,6 @@ Stations 6 to 9 go round once for each batch. At a gate in bold the questions of
 ### The gates, and the program that keeps them
 
 `gates.md`: what a gate becomes where the owner's standing rule is to go on without waiting, the five things that wait for a clear yes all the same, and `hadi-gate`, which refuses a merge while the record is short or a gate is open. Each step is told to it when it happens, never from memory. Never write in `docs/line/` by hand, and never write the owner's comment on GitHub yourself, not even when asked.
-
-### The questions
-
-What stations 1 to 4 and the plan of station 6 ask about, how, and when it ends: `questions.md`.
-
-### Which skill, where and how
-
-Which skill serves a station, for what, and what to do without one: `skills.md`.
 
 ### 1. The idea
 
@@ -219,10 +213,6 @@ The eleven steps, the parts to choose from and what is asked in each: `existing.
 
 The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, the ways back and the yeses are in `docs/line/`. `hadi-gate` reads the other files by the numbers of their rows (P001, R001, T001), so these and the headings of a task stay as they are, whatever the language of the text.
 
-## 5. The short way
-
-Small and clear: `short.md`.
-
 ## Report
 
-In short Egyptian Arabic, the result first: the station reached, what was decided, what is proposed next, what was tested and what was not, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, and what was left.
+In short Egyptian Arabic, the result first and the three lines of `owner.md` last: the station reached, what was decided, what is proposed next, what was tested and what was not, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, and what was left.

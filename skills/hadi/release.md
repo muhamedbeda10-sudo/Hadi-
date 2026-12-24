@@ -7,7 +7,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One road for every application 
 | | Step | It ends when |
 |---|---|---|
 | 1 | **Claude opens it and tries it** on a temporary version of the whole application, apart from the real one, built from the very version that goes out | Each thing the person asked for was seen working, then every other line of "What is tried", or it says why a line is not needed |
-| 2 | **A reviewer who did not build it** reads the person's own words, then the change, and opens that version too | Each ask is there as it was meant, and nothing is left that stops work, loses data or shows a wrong figure |
+| 2 | **A reviewer who did not build it** reads the person's own words, then the change, and opens that version too | Each ask is there as it was meant, and nothing is left that stops work, loses data or shows a wrong figure. Meanwhile the sheet is written: `owner.md` |
 | 3 | **It is released,** by itself where the owner said that releases go out by themselves. Where they did not, ask first | The version that was tried is the one that runs |
 | 4 | **The deployment ends well** | It says that it is finished, and the site answers. If not, Claude goes back to the version before |
 | 5 | **The owner is told** what was released and what to look at, and may look at it on the running version | A remark is the next round of this road |
@@ -23,6 +23,7 @@ One of these is enough, and no standing rule opens it:
 - a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
 - a change that is itself about something that shows only in the real place and could not be tried (a label printer, a link to another system): it is named, and waits for the owner's word;
 - no review by someone who did not build it, or a serious remark still open;
+- in large work, the line of the conversation that coordinates on the sheet, for an hour at most (`owner.md`);
 - no version to go back to, a way back that was never tried, or a change to the database that the version before cannot live with;
 - no way to see whether the deployment ended well, or for Claude to go back by itself;
 - a temporary version that was not proved to stand apart from the real data;
