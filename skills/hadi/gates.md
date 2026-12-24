@@ -28,7 +28,7 @@ While one of them waits, everything that does not depend on it goes on. What onl
 
 ## The gates are kept by a program
 
-What is only written can be forgotten on a busy day. `hadi-gate` stands in the application and refuses a merge while the record is short or a gate is open. Put it in with the first batch, or as the first step of work on an application that exists: `node <the Hadi folder>/bin/hadi-gate.mjs init --owner <the GitHub name whose yes counts>`, with `--go-on` where the owner has the standing rule, and `--merge-releases` where a merge goes straight to people. All of it: "The gates, checked" in `docs/integration.md` of the package.
+What is only written can be forgotten on a busy day. `hadi-gate` stands in the application and refuses a merge while the record is short or a gate is open. Put it in with the first batch, or as the first step of work on an application that exists: `node <the Hadi folder>/bin/hadi-gate.mjs init --owner <the GitHub name whose yes counts>`, with `--go-on` where the owner has the standing rule, `--merge-releases` where a merge goes straight to people, and `--main <branch>` where they use another branch than the default one. All of it: "The gates, checked" in `docs/integration.md` of the package.
 
 From then on every piece of work is opened on the line, and each step is told to the program **when it happens**, never afterwards from memory: it takes the time itself.
 

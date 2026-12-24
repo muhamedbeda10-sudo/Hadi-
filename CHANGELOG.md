@@ -2,13 +2,33 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Next
+## 0.17.0 (2026-12-24)
 
 The way of working:
 
 - **One road to the release, for every application and every change:** Claude opens and tries a temporary version of the application, someone who did not build it reviews, it is released by itself where the owner said that releases go out by themselves, Claude looks at the real place at once and goes back when it is broken, and the owner is told what to look at. What is tried, what stops a release, what the temporary version may stand on and what happens when it finds a fault: `skills/hadi/release.md`, with one page for each application to fill in, `docs/release.md`. An application that cannot be tried apart from its real data releases nothing by itself.
 - **The owner's remarks for every application are one list,** S01 to S24 in `skills/hadi/checklist.md`: the space, what matters, one form for one thing, the work itself, the phone. It is walked with the application open, on the temporary version before a release and by looking only on the running one after it, each line with a picture or a measure.
 - **The plan of large work waits for the owner's own yes,** also under a standing rule to go on. A small change does not wait.
+
+`hadi-gate`:
+
+- **A live branch apart from the default one:** `init --main master`. The gates stand before it, whole and finished pieces only, and the way there shows what is open without holding it up.
+- **Data files that are no code:** `init --papers "decisions/*.csv"`. The settings of the main version count, not those of the change.
+- **It holds S01 to S24** as rows of the checklist where a page changes, filled by the builder and by the reviewer: a picture, a place that opens, or a measure in words.
+- **`yes 6 --by rule` is refused.**
+- **Where a merge is the release** (`--merge-releases`, or a live branch): a page, a picture or a remark that was "not seen" is refused, the version to go back to is named, and a missing or unanswered `docs/release.md` is said.
+- **Going back is never held up:** a change that brings back exactly the code of an earlier main version passes without a piece, and the check says which version it is.
+
+Repaired:
+
+- **`merge` no longer stops on a run that was cancelled** because a newer one of the same name took its place. One that nothing replaced still stops it.
+
+**How to move over:** without `hadi-gate`, nothing to do. With it:
+
+- Run `init` again from this version on a branch of its own, open a short piece, and `decide permission` with a text that names `hadi-gate`. The owner writes the yes on the pull request. Give the new options in the same `init`; what was set before stays. Where the change that brings the check in is not merged yet, `init` on that same branch is enough.
+- `--papers` and `--main` count from the day they are on the main version.
+- Work on its way goes on, held to the lines it was asked about. A plan without its yes takes the main version in first and says `checklist` again: it adds S01 to S24.
+- Where releases go by themselves, write `docs/release.md` from the page in `skills/hadi/release.md`.
 
 ## 0.16.0 (2026-12-24)
 
