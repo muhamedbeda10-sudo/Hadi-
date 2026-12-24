@@ -2,9 +2,24 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.17.5 (2026-12-24)
 
-The way of working, in force since it stands on the main version:
+**Urgent:** in every version up to 0.17.4, on a phone in an application with the menu at the foot (`bottomBar`), the bar for saving (`InspectionWorkspace`, `PlanningWorkspace`, `.hd-savebar`) lies behind that menu until the page is scrolled to its end. A press on "Accept" or "Save" there opens another page, and what was not saved yet is gone unless the application asks first. Seen in the gallery; no loss was reported. An application that has such a page and cannot take this version at once puts this line in its css as a small change, and takes it out when it has it:
+
+```css
+.hd-shell[data-small]:has(> .hd-bottom) .hd-savebar { inset-block-end: calc(57px + env(safe-area-inset-bottom)) }
+```
+
+Repaired:
+
+- **The bar for saving stands above the menu at the foot of a phone,** wherever the page is scrolled to.
+- **Its words have a line of their own on a phone.** The buttons lay on them when the words were long.
+
+`hadi-gate` is unchanged.
+
+**How to move over:** nothing to do. An application that moved `.hd-savebar` up by itself takes that out.
+
+The way of working, in force since it stood on the main version:
 
 - **A small change opens only what a small change needs.** What large work needs stands on pages of its own, word for word: `stations.md`, `sheet.md`, `release-page.md` and `three-lines.md` of `hadi`, `fault.md` and `tests-run.md` of `build-line`. `short.md` names all that is read for one. It was 16,600 words with the reader's page and is 11,600; a fault read all of `build-line` besides. Held against the text before by a reader, line by line: ten rules a small change would no longer have met stand on its pages again. Tried on two small changes to a made-up application, two builders for each text: all eight passed the same hidden checks, and with the final text they found the same older faults beside the change. The use was about 5% less and the time was not shorter: most of both is the work itself. The first draft, before the ten rules came back, missed a wrong figure on the page and built an agreed number before its yes.
 - **Whoever builds a small change walks the list of `reader.md` themselves** before they give it to the reviewer.
