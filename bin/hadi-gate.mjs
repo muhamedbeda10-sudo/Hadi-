@@ -43,6 +43,7 @@ const LINE = "docs/line",
   SHEETS = "docs/checks",
   ROAD = "docs/release.md",
   ASKS = "docs/asks.md",
+  REFERENCE = "docs/reference",
   CONFIG = ".github/hadi-gate.json",
   SELF = ".github/hadi-gate.mjs",
   FLOW = ".github/workflows/hadi-gate.yml",
@@ -523,9 +524,10 @@ const FRESH_EYES = "S10";
 const SINCE = { C10: 2, C11: 2, ...Object.fromEntries(Object.keys(LOOKS).map((no) => [no, 3])) };
 /**
  * The edition of now. It stands beside the yes to a plan, so that work on its way is held to what it was asked about. With
- * the third came what is looked at, the owner's own yes to each plan, and no page unseen where a merge goes straight out.
+ * the third came what is looked at, the owner's own yes to each plan, and no page unseen where a merge goes straight out; with
+ * the fourth the rows of a reference.
  */
-const SHEET = 3;
+const SHEET = 4;
 /** What is opened and tried before it goes out by itself: the pages, and the pictures of them. */
 const OPENED = ["C1", "D3"];
 /** The row whose plan holds the pictures themselves: what is built is seen before the yes. */
@@ -779,6 +781,73 @@ function lacking({ data, state }, { docs, files, others, open, out }) {
     notes.push(`${id}: no ask of the owner in ${ASKS} lands in it, so nothing shows who wanted it`);
   return { faults, notes };
 }
+/** The boxes of a row of the reference: where it lands, its place in the code, its test, what the reviewer worked out. */
+const [LANDS, PLACE, TEST, WORKED] = [3, 4, 5, 6];
+const QUESTION = /^(?:question|سؤال)\s*[\d٠-٩]/i;
+/** The files of the reference the work is held to: one, or one for each chapter beside it. */
+const ofReference = (path) => path === `${REFERENCE}.md` || (path.startsWith(`${REFERENCE}/`) && path.endsWith(".md"));
+/** Its rows by number, each with the file it stands in. */
+function referred(docs) {
+  const all = new Map();
+  for (const [path, text] of docs) {
+    if (!ofReference(path)) continue;
+    for (const [no, found] of rows(text, "B"))
+      all.set(no, [...(all.get(no) ?? []), ...found.map((cells) => ({ path, cells }))]);
+  }
+  return all;
+}
+/** Why a box does not say what came out, or null: it is for the reader to judge whether it is right. */
+function empty(text) {
+  if (!text) return "empty";
+  if (NOT_NEEDED.test(text) || NOT_SEEN.test(text) || UNSEEN.test(bare(text)))
+    return 'a row that needs none, or waits, says so under "Lands in"';
+  return /[\d٠-٩]/.test(text) || text.split(/\s+/).length > 2 ? null : "it does not say what came out";
+}
+/** What the rows of the reference lack: each lands somewhere, and those of this piece are filled as far as it has come. */
+function unfollowed({ data, state }, { docs, files, others, open }) {
+  const faults = [],
+    notes = [];
+  // Asked of a plan that got its yes since the check reads them, and of no older one.
+  if (!(state.sheet >= 4)) return { faults, notes };
+  const { piece: id } = data,
+    stage = stageOf(state),
+    list = listOf(state),
+    mine = list.map((no) => files.get(no)).filter(Boolean),
+    own = new Set([...list, ...mine.flatMap((t) => [...t.features, ...t.rules])]),
+    known = new Set([
+      ...[...files.keys(), ...others, ...rules(docs).keys()],
+      ...rows(docs.get("docs/product.md"), "P").keys(),
+    ]),
+    asked = [];
+  for (const [no, all] of referred(docs)) {
+    const [{ path, cells }] = all,
+      lands = box(cells, LANDS),
+      say = (why) => faults.push(`${path}, ${no}: ${why}`);
+    if (all.length > 1) say("it stands there more than once: each row has a number of its own");
+    if (PUT_OFF.test(lands)) continue;
+    const to = lands.match(/\b[LTPR]\d{3,}\b/g) ?? [],
+      lost = to.filter((x) => !known.has(x)),
+      asks = QUESTION.test(lands);
+    if (lost.length) say(`it lands in ${lost.join(", ")}, which is nowhere`);
+    else if (!to.length && !asks)
+      say('it lands nowhere: name its rule, feature or piece, or say "question 3", "later: why" or "not needed: why"');
+    // Where a piece is named the row is that piece's; the same rule may be built by more than one.
+    const named = to.filter((x) => PIECE.test(x));
+    if (!(named.length ? named.includes(id) : to.some((x) => own.has(x)))) {
+      if (asks) asked.push(no);
+      continue;
+    }
+    if (stage < 7) continue;
+    if (asks) say("it is still a question: it gets its answer before the piece is finished");
+    const place = box(cells, PLACE),
+      gap = (name, why) => why && say(`"${name}": ${why}`);
+    gap("In the application", place ? dead(place, open) : "empty");
+    gap("Test and its result", empty(box(cells, TEST)));
+    if (stage === 8) gap("Reviewer worked out", empty(box(cells, WORKED)));
+  }
+  if (asked.length) notes.push(`Rows of the reference that are still a question: ${asked.join(", ")}`);
+  return { faults, notes };
+}
 /** Whether a piece changes a page: one that changes none has nothing to look at. */
 const looksAt = (state, sheet) => !NOT_NEEDED.test(box(sheet.get(SHOTS)?.[0], PLAN_BOX)) || state.views?.length > 0;
 /** Who filled which box shows in the commits: a box of the reviewer or the coordinator comes after what it is about, by itself. */
@@ -855,7 +924,7 @@ function walked(root, { data, state }, was, papers) {
   )
     return { faults: [], notes: [] };
   if (data.way === "short") return replied({ data, state }, papers);
-  const all = [lacking({ data, state }, papers)];
+  const all = [lacking({ data, state }, papers), unfollowed({ data, state }, papers)];
   if (from && !squashed) all.push(hands(root, from, head, data, state));
   return { faults: all.flatMap((r) => r.faults), notes: all.flatMap((r) => r.notes) };
 }
@@ -1497,6 +1566,12 @@ function check(root, base, head, config, { squashed, joins } = {}) {
       lost = [...sheetRows(text).keys()].filter((no) => !kept.has(no) && (!older || older.has(no)));
     if (lost.length) wrong.push(`${f}: ${lost.join(", ")} was taken away. A row stays, and says why it is not needed`);
   }
+  // A row of the reference may move to the file of its chapter.
+  const lines = referred(after),
+    older = then && referred(then),
+    lost = [...referred(before).keys()].filter((no) => !lines.has(no) && (!older || older.has(no)));
+  if (lost.length)
+    wrong.push(`${REFERENCE}: ${lost.join(", ")} was taken away. A row stays, and says why it is not needed`);
   for (const p of Object.values(is)) {
     const old = was[p.id];
     if (p.fault) {
@@ -2174,7 +2249,8 @@ function checklist(root, o) {
 }
 /** The checklist as it was saved must be as full as the step asks. It gives the pages and views its plan shows. */
 function sheetHere(root, data, state, o) {
-  if (unsaved(root, [SHEETS, ASKS])) stop(`commit ${SHEETS} and ${ASKS} first`);
+  if (unsaved(root, [SHEETS, ASKS, `${REFERENCE}.md`, REFERENCE]))
+    stop(`commit ${SHEETS}, ${ASKS} and what stands in ${REFERENCE} first`);
   const docs = papers(root, "HEAD"),
     from = quiet(() => git(root, ["merge-base", need(o, "base", null) ?? main(root), "HEAD"]).trim()),
     before = from ? papers(root, from) : new Map(),
@@ -2341,17 +2417,18 @@ function renumber(root, id) {
   );
   rmSync(join(root, `${LINE}/${id}.json`));
   const sheet = here(root, sheetOf(id)),
-    asks = here(root, ASKS),
     own = new RegExp(`\\b${id}\\b`, "g");
   if (sheet !== null) {
     write(root, sheetOf(piece), sheet.replace(id, piece));
     rmSync(join(root, sheetOf(id)));
   }
-  // The asks this branch wrote for the piece go with it, not those of the piece that has the number on the main version.
-  if (asks !== null) {
-    const theirs = new Set(shared(root).flatMap((b) => (read(root, b, ASKS) ?? "").split("\n")));
-    const mine = asks.split("\n").map((l) => (theirs.has(l) ? l : l.replace(own, piece)));
-    write(root, ASKS, mine.join("\n"));
+  // What this branch wrote for the piece goes with it, the asks and the rows of the reference, not what stands there for the
+  // piece that has the number on the main version.
+  for (const [path, text] of desk(root)) {
+    if (path !== ASKS && !ofReference(path)) continue;
+    const theirs = new Set(shared(root).flatMap((b) => (read(root, b, path) ?? "").split("\n"))),
+      mine = text.split("\n").map((l) => (theirs.has(l) ? l : l.replace(own, piece)));
+    write(root, path, mine.join("\n"));
   }
   return `${id} is ${piece} now. A decision the owner said yes to has a new line, and needs that yes again.`;
 }

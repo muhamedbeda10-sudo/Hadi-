@@ -705,6 +705,88 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     expect((await a.run(YES)).out).toContain("has no row for C10, C11");
   }, 60_000);
+  it("each row of the reference lands, and those of the piece are filled before it is finished", async () => {
+    const a = await begun(),
+      HEAD =
+        "| No. | Place | Says | Lands in | In the application | Test and its result | Reviewer worked out |\n|---|---|---|---|---|---|---|\n",
+      book = (...rows: string[]) => a.save({ "docs/reference.md": `# The reference\n${HEAD}${rows.join("\n")}\n` }),
+      B1 = (rest: string) => `| B001 | p. 12 | Three at most | R001 ${rest}`,
+      off = "| B002 | ch. 5 | The paper form | not needed: the form goes away | | | |",
+      other = "| B003 | p. 14 | Counted by night | R001, L001 | | | |",
+      question = "| B004 | p. 15 | Four, or three | question 3 | | | |",
+      last = async (step: string[], ...says: string[]) => {
+        const { code, out } = await a.run([...step, "--piece", "L002"]);
+        for (const say of says) expect(out).toContain(say);
+        expect(code).toBe(2);
+        return out;
+      };
+    await opened(a);
+    a.save(task("T001", { state: "planned" }));
+    await sheet(a);
+    // Before the yes to the plan each row lands somewhere, those of a chapter in a file of its own too.
+    a.save({ "docs/reference/02-stock.md": `${HEAD}| B005 | p. 20 | Weighed | R099 | | | |\n${B1("| | | |")}\n` });
+    book(B1("| | | |"), "| B006 | p. 21 | Signed | | | | |", off);
+    await last(
+      YES,
+      "docs/reference/02-stock.md, B005: it lands in R099, which is nowhere",
+      "docs/reference.md, B006: it lands nowhere",
+      "B001: it stands there more than once",
+    );
+    a.git("rm", "-q", "docs/reference/02-stock.md");
+    book(B1("| | | |"), off, other, question);
+    a.write({ "docs/reference.md": `${readFileSync(join(a.root, "docs/reference.md"), "utf8")}\n` });
+    await last(YES, "commit docs/checks");
+    a.save();
+    await a.line([...YES, "--piece", "L002"]);
+    a.save();
+    await build(a, 1);
+    // The builder's boxes before the tests are passed.
+    await a.line(...SHORT.slice(1, 3).map((s) => [...s, "--piece", "L002"]));
+    fill(a, 3, PROOF, "L002", /^[^S]/);
+    fill(a, 3, SEEN);
+    const PASS7 = SHORT[3]!;
+    const out = await last(PASS7, 'B001: "In the application": empty', 'B001: "Test and its result": empty');
+    for (const no of ["B002", "B003", "B004", "Reviewer worked out"]) expect(out).not.toContain(no);
+    book(B1("| yes | done | |"), off, other, question);
+    await last(PASS7, "it names nothing that opens", "it does not say what came out");
+    book(B1("| `src/t1.ts:900` | not seen: no time | |"), off, other, question);
+    await last(PASS7, "has no line 900", 'says so under "Lands in"');
+    book(B1("| `src/t1.ts:1` | `three at most`: 3 | |").replace("R001", "question 3, R001"), off, other, question);
+    await last(PASS7, "B001: it is still a question");
+    book(B1("| `src/t1.ts:1` | `three at most`: 3 | |"), off, other, question);
+    await a.line([...PASS7, "--piece", "L002"], ["start", "8", "--piece", "L002"]);
+    a.save();
+    fill(a, 4, '`docs/reference.md` "B001"', "L002", /^R/);
+    fill(a, 4, PROOF, "L002", /^[^S]/);
+    fill(a, 4, SEEN);
+    fill(a, 5, "told: shown and agreed", "L002", /^A/);
+    // The reviewer's box is empty: neither the step nor the check lets it through.
+    await last(REVIEWED, 'B001: "Reviewer worked out": empty');
+    book(B1("| `src/t1.ts:1` | `three at most`: 3 | 3 from the page |"), off, other, question);
+    await a.line([...REVIEWED, "--piece", "L002"]);
+    a.save();
+    const { code, out: said } = await a.run(["check"]);
+    expect([code, said]).toEqual([0, expect.stringContaining("still a question: B004")]);
+    book(B1("| `src/t1.ts:1` | `three at most`: 3 | |"), off, other, question);
+    await a.refused('B001: "Reviewer worked out": empty');
+    // A plan that got its yes from an older check is not asked.
+    const log = join(a.root, "docs/line/L002.json");
+    writeFileSync(log, readFileSync(log, "utf8").replace(/"sheet": 4/, '"sheet": 3'));
+    a.save();
+    await a.passes();
+    a.git("reset", "-q", "--hard", "HEAD~1");
+    // Another number takes its rows along; a row moves to its chapter, and does not vanish once it is on the main version.
+    book(B1("| `src/t1.ts:1` | `three at most`: 3 | 3 from the page |").replace("R001", "R001, L002"), off, question);
+    await a.passes();
+    await a.line(["renumber", "L002"]);
+    expect(readFileSync(join(a.root, "docs/reference.md"), "utf8")).toContain("R001, L003");
+    a.git("checkout", "-q", ".");
+    a.git("clean", "-qfd");
+    a.land("HEAD");
+    book(question);
+    a.save({ "docs/reference/02-stock.md": `${HEAD}${off}\n` });
+    await a.refused("docs/reference: B001 was taken away");
+  }, 90_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();
     await a.line(["new", "Small", "--way", "short"], ["start", "6"]);

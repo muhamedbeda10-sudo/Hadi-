@@ -14,6 +14,12 @@ Rules that hold from now on, since the skills are read from here. No application
 - **What is left to the owner is an answer,** gathered into one list. Claude does the steps, and what it cannot do goes first to the conversation that coordinates.
 - `docs/release.md` of an application: take out the lines under "بعد النشر" about opening the running version, or answer them "not needed". The check only notes a line without an answer; it never asked for the look itself.
 
+## Waiting for the next version
+
+Kept until the applications renew once, by the owner's word. `hadi-gate`:
+
+- **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
+
 ## 0.17.2 (2026-12-24)
 
 `hadi-gate`:
