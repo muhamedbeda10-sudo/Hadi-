@@ -48,10 +48,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page 
 
 ## What is looked at while it runs
 
-The owner's remarks that hold for every application, in one list. Claude walks it with the application open, line by line, in two places:
-
-- **On the temporary version, before the release** (`release.md`): every page the change touched and those that use the same thing. The first time an application takes this list, all of its pages.
-- **On the running version, after it:** the same pages, by looking only, through the application's own pages. The real rows show what made-up ones hide, so S03, S04, S06, S13 and S20 are looked at again. Nothing is written there and no trial record is made. It is answered in the report with words or a measure: a picture with real rows is never saved in the repository.
+The owner's remarks that hold for every application, in one list. Claude walks it with the application open, line by line, on the temporary version and before the release (`release.md`): every page the change touched and those that use the same thing. The first time an application takes this list, all of its pages. Real rows show what a tidy few hide, so S03, S04, S06, S13 and S20 are looked at there with rows like the real ones in number and shape. Nobody walks it again on the running version.
 
 | No. | What must be seen | How |
 |---|---|---|

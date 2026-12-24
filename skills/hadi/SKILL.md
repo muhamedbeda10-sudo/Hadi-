@@ -102,7 +102,7 @@ Every way ends in the same place: the record, the tests, the review and the vers
 | 6 | The build | Station 5 | The plan of the system, the list of tasks, then working batches, each whole from entry to result | **The person agrees** once to the plan and the list of tasks together, after someone who wrote neither read both; what is hard to undo or costs money stands on top, and each of the five that wait has its own yes. Then for each batch: the application's own checks pass |
 | 7 | The tests | A batch | What was run and what it showed | No failure that the batch made |
 | 8 | The review | A tested batch | Faults found and repaired | Nothing left that stops work or loses data |
-| 9 | The release | A reviewed batch | In use, with a version to go back to | The main tasks work in the real place |
+| 9 | The release | A reviewed batch | In use, with a version to go back to | Seen working before, and the deployment ended well |
 | 10 | The remarks | People using it | The next list, and what goes back to Hadi | Each remark has an answer |
 
 Stations 6 to 9 go round once for each batch. At a gate in bold the questions of the station are closed first; then show one page of findings and ask for the yes. Do what does not depend on an answer while you wait.
@@ -196,10 +196,10 @@ Read the change as someone who did not write it. In order: can it lose or overwr
 
 ### 9. The release
 
-- **The road, `release.md`:** Claude tries a temporary version, apart from the real data from the first batch; a reviewer who did not build it; the real place.
-- Before: checks pass, the change to the database tried on a copy and run before the new code, the new settings of the server in place, the version to go back to named, a time when the floor is least busy.
-- At once after: open the changed pages by looking only, write nothing there, look at the errors. Decide beforehand what makes you go back.
-- **The first day of a new application,** or of a part that takes the place of a paper: the opening figures are counted and agreed, the lists (items, people, machines) are brought in and checked, one person on each shift can use it, and the old way runs beside it for a number of days that was set. The two are compared each day. The old way stops on a day that was named, when they agree.
+- **The road, `release.md`:** Claude tries a temporary version, apart from the real data from the first batch; a reviewer who did not build it; the release.
+- Before: checks pass, the change to the database tried on a copy of the real structure and run before the new code, the settings compared by name and the new ones in place, what only the real place shows named, the version to go back to named, a quiet hour.
+- After: only whether the deployment ended well. What makes you go back is set before.
+- **The first day of a new application,** or of a part that replaces a paper: the opening figures are counted and agreed, the lists (items, people, machines) are brought in and checked, one person on each shift can use it, and the old way runs beside it for a number of days that was set. The two are compared each day. The old way stops on a day that was named, when they agree.
 - Follow the person's standing rule on merging and releasing. Where they have none, ask before it reaches people.
 
 ### 10. The remarks

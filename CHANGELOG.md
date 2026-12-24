@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+Rules that hold from now on, since the skills are read from here. No application has to renew anything for them.
+
+- **Every check comes before the release, and none after it,** by the owner's word. Claude no longer opens the running version to look at it, and nothing that served only for that look (an account there, an address, a sign-in tried before each release) holds a release back. After a release only the deployment's own result counts: it ended well, and the site answers. The way back stays as it was.
+- **The trial carries more for it:** it is built from the very version that goes out, its settings are compared with the real ones by name, a change to the database is tried on a copy with the real structure and rows like the real ones, and what shows only in the real place is named before and waits for the owner's word when the change touches it.
+- `docs/release.md` of an application: take out the lines under "بعد النشر" about opening the running version, or answer them "not needed". The check only notes a line without an answer; it never asked for the look itself.
+
 ## 0.17.2 (2026-12-24)
 
 `hadi-gate`:
