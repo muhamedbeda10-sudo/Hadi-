@@ -161,20 +161,58 @@ export function useOverPage(open: boolean) {
   };
 }
 
-/** True while the page is put on paper, from before the browser lays it out, for what `ref` holds if it is in sight on the screen. */
+/** Whether it can be seen on the screen: not hidden, and not in a closed section of no height. */
+const inSight = (el: HTMLElement | null) => {
+  if (!el?.offsetHeight || el.checkVisibility?.({ visibilityProperty: true }) === false) return false;
+  for (let at: Element | null = el; at; at = at.parentElement)
+    if (!at.clientHeight && getComputedStyle(at).overflowY !== "visible") return false;
+  return true;
+};
+/** Gives what shares the height of the window with `el` the height it has now, since on paper there is no window to share: a drawing beside a list would go to nothing. Returns what takes it back. */
+const keepBeside = (el: HTMLElement) => {
+  const back: (() => void)[] = [];
+  for (let at = el; at.parentElement && !at.matches(".hd-root"); at = at.parentElement)
+    if (getComputedStyle(at.parentElement).flexDirection.startsWith("column"))
+      for (const by of at.parentElement.children)
+        if (
+          by !== at &&
+          !by.matches(".hd-table-wrap") &&
+          by instanceof HTMLElement &&
+          by.offsetHeight &&
+          +getComputedStyle(by).flexGrow > 0
+        ) {
+          const was = by.style.minBlockSize;
+          by.style.minBlockSize = `${by.offsetHeight}px`;
+          back.push(() => (by.style.minBlockSize = was));
+        }
+  return () => {
+    for (const f of back) f();
+  };
+};
+/** True while the page is put on paper, from before the browser lays it out, for what `ref` holds if it can be seen on the screen. What the application keeps hidden stays so. */
 export function usePrinting(on: boolean, ref: RefObject<HTMLElement | null>) {
   const [now, setNow] = useState(false);
   useEffect(() => {
     if (!on) return;
-    // At once: the browser takes the page as it stands when this is done. What the application keeps hidden stays so.
-    const start = () => flushSync(() => setNow(!!ref.current?.offsetHeight)),
-      end = () => setNow(false);
+    let back = () => {};
+    const start = () => {
+        if (!inSight(ref.current)) return;
+        back();
+        back = keepBeside(ref.current!);
+        // At once: the browser takes the page as it stands when this is done.
+        flushSync(() => setNow(true));
+      },
+      end = () => {
+        back();
+        back = () => {};
+        setNow(false);
+      };
     window.addEventListener("beforeprint", start);
     window.addEventListener("afterprint", end);
     return () => {
       window.removeEventListener("beforeprint", start);
       window.removeEventListener("afterprint", end);
-      setNow(false);
+      end();
     };
   }, [on, ref]);
   return now;

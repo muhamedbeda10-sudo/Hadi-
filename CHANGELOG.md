@@ -8,7 +8,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 Repaired, all on paper alone:
 
-- **Every row of a long list is printed,** also where the list stands in boxes of a fixed height. Not in a dialog, nor where the list is hidden on the screen and shown only on the wider paper, as beside an open panel on a tablet: there it is as before. What was typed in an open row, the place it was scrolled to and all else on the screen stay as they were, and a list that the application keeps hidden is not printed.
+- **Every row of a long list is printed,** also where the list stands in boxes of a fixed height. Not in a dialog, nor where the list is hidden on the screen and shown only on the wider paper, as beside an open panel on a tablet: there it is as before. What was typed in an open row, the place it was scrolled to and all else on the screen stay as they were, and a list that the application keeps hidden or in a closed section is not printed.
 - **The total stands once, at the end.** The browser repeated the total of the whole list at the foot of each page, where it reads as the total of that page.
 - **The names of the columns are on each page.** From the second page on their place was empty.
 - **A long list does not print over what follows it** on the same page. In two flex boxes of the application, one in the other, what follows may still stand a page too early.

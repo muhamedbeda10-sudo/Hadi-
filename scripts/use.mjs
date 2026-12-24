@@ -1143,6 +1143,13 @@ const onPaper = async ([lang, theme, width]) => {
     `${all} rows, "${await words.inputValue()}"`,
   );
   // What the application keeps out of sight stays out of sight.
+  await page.evaluate(
+    () =>
+      (document.querySelector(".g-frame").style.cssText =
+        "display:block;block-size:0;min-block-size:0;overflow:hidden"),
+  );
+  const shut = await print(() => page.evaluate(() => document.querySelector(".g-frame").offsetHeight));
+  say(`${who} a list in a closed section stays closed`, shut < 5, `${shut} high`);
   await page.evaluate(() => (document.querySelector(".g-frame").style.display = "none"));
   const before = await look(),
     hidden = () =>
@@ -1154,17 +1161,25 @@ const onPaper = async ([lang, theme, width]) => {
   await page.evaluate(() => {
     const box = document.querySelectorAll(".g-frame")[1].parentElement;
     box.id = "box";
-    box.style.cssText = "block-size:300px;overflow:auto";
+    box.style.cssText = "block-size:800px;overflow:auto";
     const own = document.createElement("div");
     own.className = "hd-fillpage";
     own.innerHTML = '<div id="own" style="flex:1;position:relative"></div>';
     document.querySelector(".hd-root").append(own);
+    // And a drawing over the list, in what is left of the window.
+    const over = document.createElement("div");
+    over.id = "over";
+    over.style.cssText = "flex:1;position:relative";
+    for (const el of box.children) el.style.flex = "none";
+    box.style.cssText += ";display:flex;flex-direction:column";
+    box.prepend(over);
   });
-  const boxes = () => page.evaluate(() => ["box", "own"].map((n) => document.getElementById(n).offsetHeight)),
-    [paper, away, [box, own]] = await print(async () => [await look(), await hidden(), await boxes()]),
+  const boxes = () => page.evaluate(() => ["box", "own", "over"].map((n) => document.getElementById(n).offsetHeight)),
+    [paper, away, [box, own, above]] = await print(async () => [await look(), await hidden(), await boxes()]),
     after = await look();
   say(`${who} a hidden list stays hidden`, away[0] === 0 && away[1] < 100, `${away}`);
   say(`${who} a box of a fixed height lets the list out`, box > 5000, `${box}`);
+  say(`${who} a drawing over the list is still there`, above > 100, `${above} high`);
   say(`${who} a page without a list keeps its height`, own > 200, `${own}`);
   say(
     `${who} every row is there`,
