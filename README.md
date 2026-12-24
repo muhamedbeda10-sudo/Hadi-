@@ -4,7 +4,7 @@ A methodology for building and repairing systems, from the seed of an idea to th
 
 [اقرأه بالعربية](README.ar.md)
 
-- **One line for every product:** ten stations, each with what comes in, what goes out and a gate, for a new application, for one that comes in for repair, and a short way for small changes. The skill `hadi` holds it.
+- **One way for every change,** in every application, new or old: asked, understood, built and tried, read by another, released. A new page, a calculation, a rule or a permission starts with a drawing for the owner; all else goes to its end by itself. The skill `hadi` holds it.
 - **The process is the same, the product is not:** the pages, the flow and the shape of each application come from its own work and are chosen with its owner.
 - **One library** of components that every application takes from: calm by default, dense where work is dense.
 - **A style for each application,** chosen with its owner and written as one `look` over the same components. Hadi's own is the start, light and dark, in three densities: roomy for forms, tight for long tables, large for a screen on a wall.

@@ -1,11 +1,11 @@
 # A fault
 
-Part of the skill `build-line`. Alone it is enough for one clear fault on the short way of `hadi`.
+Part of the skill `build-line`. For a fault, small change or not. Repairing one asks nobody, unless it changes a calculation, a rule or a permission (`SKILL.md` of `hadi`).
 
 1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
 2. **Make it happen again.** Then look for the cause, and say how you know.
 3. **Say what it touched:** which records are wrong already. Repairing them is a step of its own, with a yes.
-4. **Repair the cause.** Where the application has `hadi-gate`, open the piece with `--fault` and the piece it came with, and `--seen` with the day: that is how the faults after a release are counted. When there is more than one real way, show them with what each costs, and recommend one. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
+4. **Repair the cause.** Where the application has `hadi-gate`, open the piece with `--fault` and the piece it came with, and `--seen` with the day: that is how the faults after a release are counted. When there is more than one real way take the best one, and name the other in the report with what it costs. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
 5. **A test that failed before and passes now.** Then try the case itself: a test can be wrong too.
 6. **Learn,** as below.
 
@@ -19,7 +19,7 @@ After each fault, each finding of a review that could come back, and each correc
 | A pattern that a program can see | An automatic check. Plant the fault once and see the check catch it, then take the fault out |
 | This application | A rule in `docs/system.md`, or a line in the application's `CLAUDE.md` |
 | A way of working that is told again and again here | A skill of the application's own, below |
-| Every application | A line under "For Hadi itself" in `docs/hadi.md`, brought to Hadi with the next release. A fault the others may have too becomes a row of `faults.md` there, and each looks for it once |
+| Every application | A line under "For Hadi itself" in `docs/hadi.md`, brought to Hadi with the next release. A fault the others may have too becomes a row of `faults.md` there, and each looks for it once. Where a conversation coordinates the applications it looks in the others at once, and the row is for the rest and for those that come later |
 
 One line each. A rule that never caught anything for a long time is proposed for removal, so that the list stays read.
 

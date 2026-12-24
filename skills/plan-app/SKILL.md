@@ -9,7 +9,7 @@ Screens come last. A factory application is easy to use when its pages follow th
 
 Each step writes one part of a single file, the design sheet, kept in the application as `docs/design.md`. Later work reads the sheet first, and changes it when the logic changes.
 
-This is the station of the flow in the `hadi` skill, which holds the whole way from the idea to the release: for a new application start there, and come here with the scope and the ground settled. `plan-app` decides what the pages are and what each says, `arrange-screens` reviews and repairs pages that exist, `hadi-look` draws them. For anything new start here. For an old application with no sheet, write the sheet from what the application does today, then go on.
+This is the flow, station 4 in step 2 of the `hadi` skill, which holds the whole way: for a new application start there, and come here with the scope and the ground settled. `plan-app` decides what the pages are and what each says, `arrange-screens` reviews and repairs pages that exist, `hadi-look` draws them. For anything new start here. For an old application with no sheet, write the sheet from what the application does today, then go on.
 
 ## The order
 
@@ -17,7 +17,7 @@ A step uses only what the steps before it wrote. No page is drawn before step 6,
 
 ### 1. The work
 
-Read the application's code, its database, its real files and papers. Ask the person only what these cannot tell.
+Read the application's code, its database, its real files and papers. What these cannot tell goes on the card.
 
 - **The things** the factory moves or counts: an order, a part, a sheet, a machine, a paper of the day, a shift. For each, its states in the words of the floor.
 - **The path:** stage after stage, where a thing waits, who hands it to whom, and which paper or entry records each step.
@@ -84,7 +84,7 @@ Group the questions into pages.
 9. **Try it on someone who did not build it.** With real rows and no explaining, they say what is wrong, what they would do first and why. What they have to ask about is what the page does not say yet.
 <!-- /guide -->
 
-To find the division, ask these of the person and of the data:
+To find the division, ask these of the work and of the data:
 
 <!-- guide: Finding the division -->
 1. What does the person do right after reading a row? Rows with the same next step belong together.
@@ -100,7 +100,7 @@ To find the division, ask these of the person and of the data:
 
 How the thinking goes, in three kinds of work: **following orders**, not a list by number with a percent done, but by the step that holds each one, because an order at 90 percent still cannot leave when one part is missing. **Buying**, not a table of materials by code, but by the supplier to call, with the work that waits behind the call. **Approving**, not requests by date, but by what waits behind the answer, with what is needed to judge beside each. The guide has more, for entry, planning, stock, inspection, maintenance and reports. They are not layouts to copy: look for the division of this business, because another thing is lost here.
 
-Find it by talking with the person, not by one question. Say what you saw in the work, show two or three divisions drawn with real rows, what each makes easy and what it hides, and ask what they would do with the first row. Let the answer change the next drawing. What the person asked for is the start: bring at least one division they did not think of, and say why it fits this business.
+Draw two or three divisions with real rows, say what you saw in the work, what each makes easy and what it hides, and what would be done with the first row. The card shows them, the recommended one large. What the owner says to it changes the next drawing. What the person asked for is the start: bring at least one division they did not think of, and say why it fits this business.
 
 Write the list: the page, its job, the questions it answers, who uses it, its one main action. Check it both ways: every question of step 3 is answered on one page, and every page has a decision from step 2.
 
@@ -116,16 +116,16 @@ Five lines for each page, in this order, before anything is drawn:
 
 Beside the story write what the page does not show, where it went and why.
 
-Say which one thing on the page costs most to miss: it stands first and nothing competes with it. Bring the stories to the person with your own proposals, at least two they did not ask for, and why each fits the logic of this application.
+Say which one thing on the page costs most to miss: it stands first and nothing competes with it. The card carries the stories with your own proposals, at least two they did not ask for, and why each fits the logic of this application.
 
 A line with nothing to say is left out. Read the five lines aloud: they should sound like what a supervisor says at the start of a shift.
 
 ### 8. The shapes
 
-**First the shape of the whole,** with the person. Show two or three that fit, each drawn with this application's own pages, the one you recommend first, what each makes easier and what it costs:
+**First the shape of the whole.** The card shows two or three that fit, each drawn with this application's own pages, the one you recommend first, what each makes easier and what it costs:
 
 <!-- guide: The shape of an application -->
-1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. It is chosen together: the person sees two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended. The person decides.
+1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. The card shows two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended.
 2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
@@ -135,7 +135,7 @@ A line with nothing to say is left out. Read the five lines aloud: they should s
 
 The table of shapes stands in the guide under the same heading: at the side with a thin bar (the usual first proposal), on top, at the foot of a phone, a list with the open one beside it, one step at a time, columns by state, a screen on the wall.
 
-**Then the style,** with the person, on one page of this application with its own rows:
+**Then the style,** on the card too, on one page of this application with its own rows:
 
 <!-- guide: The style of an application -->
 1. The style is chosen for each application, together, after its shape. The person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. Hadi's own style is one of them.
@@ -220,6 +220,6 @@ Use section 6 of `arrange-screens`: the ten questions on each page, then the thr
 
 ## Report
 
-When a build follows, the drawing and the questions go to the person in the form of `owner.md` of `hadi`.
+The drawing and what it asks go to the owner as one card: `owner.md` of `hadi`.
 
 In short Egyptian Arabic: the pages and the job of each, how the work is divided and which other ways were tried, what each story says, what was left out and why, and what in the sheet is a guess still to be checked with the person.

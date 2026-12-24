@@ -1,6 +1,15 @@
 # The sheet
 
-Part of the skill `hadi`: read `checklist.md` first. One sheet for each batch, page or repair, that whoever builds, reviews or coordinates walks line by line, so that nothing is lost between them. A short change has none.
+Part of the skill `hadi`: read `SKILL.md` first. One sheet for each batch, page or repair, that whoever builds, reviews or coordinates walks line by line, so that nothing is lost between them. A small change has none.
+
+## The asks of large work
+
+Each is a row in `docs/asks.md`, as in small work ("Asked" in `SKILL.md`).
+
+- **Where it lands:** a feature (P), a task (T) or the piece (L). One that lands in a plan (stations 1 to 5) is a line in each of its batches. One that lands nowhere stops the plan of any piece. One that the agreed plan gives to a later batch does not hold this one.
+- **Before the card is shown,** two readings that no program can do for you. The conversation once from its beginning: which ask has no row? Then the application's files: does each rule the owner gave stand in them, and does any file still say the opposite? Its instructions (`CLAUDE.md`), `docs/system.md`, `docs/design.md` and the older plans. The newest word of the owner counts, and the file that says otherwise is corrected now.
+- **Before the release** each ask is tried from the owner's own words, and its proof is its row in the sheet. Where the merge of one task goes straight to the people, the batch is merged once, whole, after its review, or the task stays behind a switch and says so: `task T006 --hidden "behind the switch new-issue"`.
+- **Whoever speaks with the owner** looks at the asks once more before saying that something is finished: does each have its row, and does its proof show what was asked, not only something near it?
 
 ## Its rows
 

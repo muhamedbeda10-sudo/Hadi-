@@ -24,34 +24,29 @@ Decisions, and why:
 
 ## The whole way
 
-Hadi is a methodology for building a system and for repairing one. The process is the same for every application, as one line in a factory makes different products to one quality; what each application holds, and its shape, come from its own work. The library, the look and the skills are its tools. Each station has something that comes in, something that goes out, and a gate; nothing goes on with its gate open.
+Every change in every application, new or old, small or large, goes through the same five steps:
 
-1. **The idea:** the problem, who has it, and the working day of each kind of person.
-2. **The scope:** the product page: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself.
-3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from, the first drawing of the data, and the technology. A specification, a book of rules or a workbook is taken line by line, and each line is followed to its place, its test and its review.
-4. **The flow:** how the work is divided, the pages, their order, the story of each, what comes first on it and what is left out, and the shape and the style of the application, chosen together.
-5. **The model:** the main pages in this look, with real data.
-6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
-7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
-8. **The review:** of the code, for faults, for what repeats, for holes. Figures are worked out again from their source and not from the code.
-9. **The release:** after Claude opened and tried a temporary version that stands apart from the real data, and a reviewer who did not build it read it. Every check comes before it; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree.
-10. **The remarks:** of the people who use it, which start the next round. Each fault leaves behind something that would have caught it, and the whole is looked over at set times before it breaks.
+1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
+2. **Understood.** Small work: one line that says what was understood, and it goes on. Large work: a drawing and a card for the owner first. Where the limit is: "Small or large" in the skill `hadi`.
+3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
+4. **Read by another,** who did not build it and holds it against the owner's words.
+5. **Released,** by itself, with a version to go back to, and the owner is told what went out.
 
-Before anything is built every detail is asked about, small ones too: who may, how much, what is refused and with which words, what happens afterwards. The questions come in rounds, each with a recommended answer, and what was answered is written and never asked again. Building starts when none is open, and then goes on without stopping.
+Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked for the card, and for five things with a yes each: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
 
-Where the owner's general instructions say to go on without waiting, a gate becomes a decision that is shown, with its reason, and the work goes on. The plan of large work still waits for one yes, and five things for a yes each: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule.
+In large work step 2 thinks the whole through before the owner sees it: the problem and the working day; the scope; the things, figures and rules with worked examples; how the work is divided, the pages, the story of each, the shape and the style; the main pages with real data; the plan of what stands behind them. A specification, a book of rules or a workbook is taken line by line, and each line is followed to its place, its test and its review. Who may, how much, what is refused and with which words: every detail has its answer before the building starts, and then it goes on without stopping.
 
-`hadi-gate` keeps these gates and measures the line: "The gates, checked" in `docs/integration.md`.
+The system serves a business: whoever opens it should understand it and be able to decide. The flow decides whether it does, and the look cannot repair it. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree. Each fault leaves behind something that would have caught it, and the whole is looked over at set times before it breaks.
 
-The system serves a business: whoever opens it should understand it and be able to decide. Stations 3 and 4 decide whether it does. The look cannot repair them. The skill `hadi` holds the stations in full, which skill serves each one, the way for repair, the way for one page or feature, and the short way for a small change. `plan-system` plans what stands behind the pages, and `build-line` takes the work from task to task.
+The skill `hadi` holds the five steps in full, `plan-system` plans what stands behind the pages, `build-line` takes large work from task to task, and `hadi-gate` keeps the steps and measures them: "The gates, checked" in `docs/integration.md`. The library, the look and the skills are the tools.
 
 ## Applying Hadi to an application that exists
 
 1. **Check first, change nothing.** Run `npx --no -- hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
-2. **Ask about the working day** what the application cannot tell: who opens it, when, what they look for first, and the three tasks they do most often.
-3. **Ask which parts to apply,** "all of it" first and recommended, with the state of each part beside it. Skip the question when the request names them. Then every part chosen is done in full.
-4. **In each part ask what Hadi leaves to the person, and propose.** Bring your own proposals from the logic of the application, the flow and the stories first, each with its reason and what it saves.
-5. **Show before and after:** each page with real data, its story, what stands first, and the presses of the three tasks. Build after a yes.
+2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
+3. **Take all of it,** unless the request names parts. Each part that is taken is done in full, and the card shows the state of each.
+4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
+5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. What is only look, words or a fault goes on meanwhile.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
 7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own batch.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
@@ -63,14 +58,14 @@ The system serves a business: whoever opens it should understand it and be able 
 
 An application comes in with faults, wrong records or code nobody dares to touch. It is examined before anything is opened, and what it does today is not lost.
 
-1. **Receive it.** Write what people complain of in their own words, with a picture: since when, how often, what they do meanwhile. Ask what must not stop, and in which hours. Read the application's own rules; where one goes against this way of working, it stands, and the difference is written in the record. Data, permissions and calculations wait for a yes in any case.
+1. **Receive it.** Write what people complain of in their own words, with a picture: since when, how often, what they do meanwhile. Find out what must not stop, and in which hours. Read the application's own rules; where one goes against this way of working, it stands, and the difference is written in the record. Data, permissions and calculations wait for a yes in any case.
 2. **Make it safe.** Before the first repair: the code as it is now can be brought back; a copy of the data was brought back somewhere and opened; there is a place for trying that is not the real one. A copy of the data is guarded like the data itself. What is missing here is the first repair. Only when records are being lost at this moment does the smallest change that stops it come before, and it is called temporary.
 3. **Examine, change nothing.** From the danger outwards: the records (doubled, impossible, tied to nothing, a balance that its lines do not give, different from the paper or the count); the figures (each one worked out by hand on real rows); who can see and do what, tried on the server and not on the screen; what happens when something fails, by the protections of `plan-system`; what keeps it alive (versions that are no longer supported, copies, keys, checks); how it is built; how it is used; the look last. In a large application draw the map of its parts first, and begin with those that hold quantity, money or approvals.
 4. **Say how you know.** Seen happening, measured, or only read in the code. What was only read is a suspicion: it is made to happen before it is repaired.
 5. **Say what is sound,** and leave it alone.
-6. **The repair list, by danger.** First what loses or falsifies records, or lets in who may not. Then what stops the work or shows a wrong figure. Then what will break: age, no copies, no checks. Then what slows people. The look and the order last. Inside each, what meets most people most often. For each fault: what was seen and where, what it does to the work, how it is known, the repair and what it costs. The person agrees to the list and its order.
+6. **The repair list, by danger.** First what loses or falsifies records, or lets in who may not. Then what stops the work or shows a wrong figure. Then what will break: age, no copies, no checks. Then what slows people. The look and the order last. Inside each, what meets most people most often. For each fault: what was seen and where, what it does to the work, how it is known, the repair and what it costs. The owner is told the list. Faults are repaired in its order without waiting; one whose repair changes a calculation, a rule or a permission gets its card first.
 7. **Repair, renew or leave.** Repairing in place is the rule. A part is built again only when that costs less than repairing it and what it does today is written down; one part at a time, old and new side by side, never the whole at once. Who examines the old one writes down what it does and by which rules; who builds the new one works from those papers and does not open the old code. Where the two give different results, each difference is written with the rule that decides it before any code is changed.
-8. **Hold what works.** Before touching a part list its functions, and fix what it gives today in tests from real cases, the odd results too: an odd one may be a rule nobody wrote. Ask.
+8. **Hold what works.** Before touching a part list its functions, and fix what it gives today in tests from real cases, the odd results too: an odd one may be a rule nobody wrote, and changing a rule needs a yes.
 9. **One repair at a time.** The cause, a test that failed before, a batch of its own, a way back. Nothing new and no new look in the same batch.
 10. **Wrong records are a repair of their own.** Show the rows, how many, before and after, and which reports already went out with them. After a yes, and on a copy first, correct them by a new line and not over the old one. Then put in what stops it from coming back.
 11. **Hand it back.** Try each complaint of the first step with who made it. Compare the figures of the same days, old and new. Go through the list of functions. Say what was left and why.
@@ -89,7 +84,7 @@ Screens come last. Before a page is drawn, the application's logic is written do
 | 5 | What needs a look | The cases a person must see, each with its reason in words and the action that clears it |
 | 6 | The pages | One job of the day each, in the order of the day, and how the work on each is divided: "What to show, and what to leave out" and "Finding the division" |
 | 7 | The story of each page | Five lines, see the next part |
-| 8 | The shapes | First of the whole, chosen with the person from "The shape of an application", then of each part, from "Which shape for what" |
+| 8 | The shapes | First of the whole, two or three on the card from "The shape of an application", then of each part, from "Which shape for what" |
 | 9 | States and words | Empty, loading, failed, one row, too many, old data. One word for one thing |
 | 10 | Build, then review | With real data, and the ten questions |
 
@@ -111,7 +106,7 @@ An application serves a business, and a page serves one decision in it. Whoever 
 
 ## Finding the division
 
-There is no list of right divisions to pick from. These questions open one, asked of the person and of the data:
+There is no list of right divisions to pick from. These questions open one, asked of the work and of the data:
 
 1. What does the person do right after reading a row? Rows with the same next step belong together.
 2. Is there one call, one visit or one signature that settles many rows? Forty late items may be four calls.
@@ -123,7 +118,7 @@ There is no list of right divisions to pick from. These questions open one, aske
 8. What does the end of this work start somewhere else? Carry on what is known, so that it is not typed again.
 9. What would someone on their first day ask the one beside them? The page should say it.
 
-It is found by talking, not by one question. Say what you saw in the work, show two or three divisions drawn with real rows, say what each one makes easy and what it hides, and ask what the person would do with the first row. The answer changes the next drawing. The page the person asked for is where this starts, not where it ends.
+Draw two or three divisions with real rows, say what you saw in the work, what each makes easy and what it hides, and what would be done with the first row. The card shows them, one recommended, and what the owner says to it changes the next drawing. The page the person asked for is where this starts, not where it ends.
 
 How the thinking goes in different kinds of work:
 
@@ -162,7 +157,7 @@ The test: read only the headings and the figures from the top down. They should 
 
 Where the pages stand, what is always in sight, and how a page is divided. No shape is forced on an application.
 
-1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. It is chosen together: the person sees two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended. The person decides.
+1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. The card shows two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended.
 2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
@@ -220,7 +215,7 @@ What stands above the work is the same on every page, so nobody has to look for 
 
 ## Arrange a page
 
-The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. A task that names only the look still gets a proposal for the order: say what you would move and why, and ask.
+The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. A task that names only the look still gets a proposal for the order: say in the report what you would move and why.
 
 1. Write in one sentence the question a person opens the page with. What answers it stands first.
 2. The order down a page: what needs action now, then the work itself, then what explains it. Anything else goes to a side panel, a hover or another page.

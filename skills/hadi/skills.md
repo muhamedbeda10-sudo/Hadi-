@@ -7,8 +7,8 @@ Use a skill for the part of it named here. This process's gates and its record s
 | Station | Skill | For what | Without it |
 |---|---|---|---|
 | 1 to 3, a factory's work | `manufacturing-systems-architect` | Its first stages, and the one module of the domain (planning, stock, quality, maintenance, nesting) | Walk one real order from start to end: who, what they write, where it waits, how it goes wrong |
-| 1 and 2, when the idea is loose | `grill-me` | Rounds of questions, each with its recommended answer | The same by hand: all open decisions at once, the biggest first |
-| 3, in code that exists | `grill-with-docs` | One word for one thing, and a note for a decision that is hard to undo. The words go to `docs/design.md` and the decisions to `docs/system.md`, not to files of its own | The words table of `docs/design.md` |
+| 1 and 2, when the idea is loose | `grill-me` | Its list of questions, answered by you with the recommended answer. What is left goes on the card | The same by hand: all open decisions at once, the biggest first |
+| 3, in code that exists | `grill-with-docs` | No interview: one word for one thing, and a note for a decision that is hard to undo. The words go to `docs/design.md` and the decisions to `docs/system.md`, not to files of its own | The words table of `docs/design.md` |
 | 4, new pages | `plan-app` | From the work to the story of each page | "From the work to the screens" in the guide |
 | 4, pages that exist | `arrange-screens` | What comes first, the space, the ten questions | "Arrange a page" and "What comes first" in the guide |
 | 3 and 6, whenever something is stored, counted or linked to another system | `plan-system` | In station 3 the rules with their numbers, the technology and the first drawing of the data (ERD). In station 6, before the first task, the folders, the parts, the final drawing and the protections | Ask of each record of quantity, money or approval: what if it is sent twice, two people take the last one, the answer never comes, or nobody can say why it changed? Build what stops each |
