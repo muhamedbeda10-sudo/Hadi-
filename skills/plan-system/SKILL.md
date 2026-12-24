@@ -5,16 +5,16 @@ description: "Plan what stands behind an app's screens before code: rules, langu
 
 # Plan the system behind the screens
 
-`plan-app` decides what the pages say. This skill decides what makes them true: the rules, the technical decisions, the parts, the data, and what happens on the day something fails. It is one part of the `hadi` skill: parts 1 and 2 and the first drawing of part 4 are made in station 3, and the rest at the start of station 6, before the first task is cut with `build-line`. The features it serves, with their numbers, are in `docs/product.md`.
+`plan-app` decides what the pages say. This skill decides what makes them true: the rules, the technical decisions, the parts, the data, and what happens on the day something fails. It is one part of the `hadi` skill: it serves step 2 of large work: parts 1 and 2 and the first drawing of part 4 in station 3, the rest at the start of station 6, before the first task is cut with `build-line`. The features it serves, with their numbers, are in `docs/product.md`.
 
 It writes one file in the application, `docs/system.md`. In an application that exists, read the code first and write what is there today: the tree of folders, where it starts, the main parts and what each does for the work, the path of one real request from the screen to the database and back, the versions in use, the addresses it answers, the names of its settings. Write only what the code shows, not what it probably does. When the work is on one part, read that part to the end. Change nothing while reading. Keep the shape the application has; a new shape is a proposal with its cost, never a side effect.
 
 ## How a decision is taken
 
-- **Nothing is assumed in silence.** What you filled in yourself is marked "assumed". A rule, a calculation, a permission or a cost that is only assumed is not built on: ask, with your recommended answer.
-- **Ask about every detail,** by `questions.md` of the `hadi` skill: in rounds, the ones that change most first, each with a recommendation, why, and what another answer would change. Technical ones too, in plain words: the version, where it runs, what the checks cover, what happens to a message that was not answered. Show more than one way where it changes speed, safety, cost or upkeep. The plan is finished when part 8 of the file has no open line.
-- **Look for gaps between the answers.** Two rules that disagree, a part that does another's work, a case no rule covers: bring each as a question, not as a silent repair.
-- **Agreed is not proposed.** Each rule and decision has a state, and the cell begins with that word: assumed, proposed, agreed, or replaced by another number (`hadi-gate` takes any other word for agreed, and asks for a yes before the rule changes). Only the person makes a rule agreed, by a yes to it or by giving the reference that is to be followed (`reference.md` of `hadi`); what had to be interpreted is asked. A decision that only a later batch needs may stay proposed, with the batch it waits for: small technical ones come with their task.
+- **Nothing is assumed in silence.** What you filled in yourself is marked "assumed". A rule, a calculation, a permission or a cost that is only assumed is not built on: it stands on the card, with your recommended answer.
+- **Every detail gets its answer,** by `questions.md` of the `hadi` skill: from the record and the code, then from you, and only what the owner alone knows from them. Technical ones too: the version, where it runs, what the checks cover, what happens to a message that was not answered. The card shows more than one way where it changes speed, safety, cost or upkeep, in plain words. The plan is finished when part 8 of the file has no open line.
+- **Look for gaps between the answers.** Two rules that disagree, a part that does another's work, a case no rule covers: each is a line of the card with your answer, not a silent repair.
+- **Agreed is not proposed.** Each rule and decision has a state, and the cell begins with that word: assumed, proposed, agreed, or replaced by another number (`hadi-gate` takes any other word for agreed, and asks for a yes before the rule changes). Only the owner makes a rule agreed, by a yes to it or to the card it stands on, or by giving the reference that is to be followed (`reference.md` of `hadi`); what had to be interpreted is asked. A decision that only a later batch needs may stay proposed, with the batch it waits for: small technical ones come with their task.
 - **The file lives.** When work changes a rule or a decision, the same change brings the file up to date, with the date. A replaced line stays and names what replaced it.
 
 ## The order
@@ -39,7 +39,7 @@ One line for each technical decision that is hard to undo. D001: what, why, what
 | Where it runs, the place for trying, the copies | |
 | The automatic checks | What must be green before a merge |
 
-The language and the framework are chosen from three things: what the owner already runs and can keep alive, what this kind of work usually needs, and what this product needs (phone, offline, heavy calculation, many people at once). Show the two or three that fit in one table: what each gives here, what it costs, what is hard with it. Recommend one, in plain words. The person decides.
+The language and the framework are chosen from three things: what the owner already runs and can keep alive, what this kind of work usually needs, and what this product needs (phone, offline, heavy calculation, many people at once). Show the two or three that fit in one table: what each gives here, what it costs, what is hard with it. Recommend one, in plain words, on the card.
 
 - Prefer what the owner's other applications already run on. A new technology needs a reason from the work, not from fashion.
 - Write the exact version, taken from the maker's own site today. "Latest" and memory are both wrong within months. How a thing is done well comes from the maker's own documents too.

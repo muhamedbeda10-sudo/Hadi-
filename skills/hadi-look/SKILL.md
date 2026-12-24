@@ -7,9 +7,9 @@ description: "Draw a screen with the hadi-ui library: the look of Hadi, one stat
 
 All of the owner's applications take their components from one library, the package `hadi-ui`, and each has the style that was chosen for it. Hadi's own style is the one it starts with; its reference in Claude is the design system "Hadi Universal". The point of sharing the library is that one change reaches every application, so take things from it and do not redraw them by hand.
 
-This is the station of the look. **"طبق هادي" and "apply Hadi" mean the whole way, not only this:** read the `hadi` skill first (in the same place as this one, or `skills/hadi/SKILL.md` in the package). It checks the application, asks which parts to apply, and settles the flow and the story of each page before anything is drawn. New pages are planned with `plan-app`, and pages that exist are put in order with `arrange-screens`.
+This is the look alone. **"طبق هادي" and "apply Hadi" mean the whole way, not only this:** read the `hadi` skill first (in the same place as this one, or `skills/hadi/SKILL.md` in the package). It checks the application and settles the flow and the story of each page before anything is drawn. New pages are planned with `plan-app`, and pages that exist are put in order with `arrange-screens`.
 
-When the person asked for the look alone, do the look, and still say what you would move on each page and why, and ask whether to go on with it. New colours over a confused page help nobody.
+When the person asked for the look alone, do the look, and still say in the report what you would move on each page and why. New colours over a confused page help nobody.
 
 ## Get the library
 
@@ -41,7 +41,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 **The head of a page** (version 0.6.0 or newer): the page's name is not written where the menu already shows it, so `PageHead` draws its title only with `named`, for a record. The controls above the work stand in one `PageBar`: views, then what narrows the rows, then the actions. Read "The head of a page" in the guide.
 
-**The frame** is the shape that was agreed in the flow (`docs/hadi.md`, or part 8 of `docs/design.md`). Not agreed yet: show two or three from "The shape of an application" in the guide and let the person choose; do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top: `start` (the day, or `DataAge` with Import), `onSearch`, `report`, `notifications`, `assistant`. With `nav="top"` (0.9.0 or newer for `start`) the pages share the bar. A job done one step at a time, or a screen on the wall, has no `AppShell`. The account goes to `foot`.
+**The frame** is the shape that was agreed in the flow (`docs/hadi.md`, or part 8 of `docs/design.md`). Not agreed yet: two or three from "The shape of an application" in the guide go on the card, one recommended; do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top: `start` (the day, or `DataAge` with Import), `onSearch`, `report`, `notifications`, `assistant`. With `nav="top"` (0.9.0 or newer for `start`) the pages share the bar. A job done one step at a time, or a screen on the wall, has no `AppShell`. The account goes to `foot`.
 
 **Larger and smaller** (0.7.0): `DataTable` and `Gantt` have it; give each a `name` so the size is kept. A table of the application's own stands in `Zoomable` or takes `useZoom`.
 
@@ -53,7 +53,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 ## Settings
 
-- **The style** is what was agreed in the flow (part 8 of `docs/design.md`). Not agreed yet: show two or three by "The style of an application" in the guide, Hadi's own among them, and let the person choose. It is one `look` on `HadiProvider` (0.10.0 or newer), in one file of the application, or `lookCss(look)` in a stylesheet with `adopt.css`. `lookFaults(look)` has to be empty, in the application's tests. Never give a style by rules of CSS on the components.
+- **The style** is what was agreed in the flow (part 8 of `docs/design.md`). Not agreed yet: two or three by "The style of an application" in the guide go on the card, Hadi's own among them, one recommended. It is one `look` on `HadiProvider` (0.10.0 or newer), in one file of the application, or `lookCss(look)` in a stylesheet with `adopt.css`. `lookFaults(look)` has to be empty, in the application's tests. Never give a style by rules of CSS on the components.
 - From version 0.5.0 `profile` and `data-profile` are gone: delete them where the application still writes them.
 - Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
 - Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.

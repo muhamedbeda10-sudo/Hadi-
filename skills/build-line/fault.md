@@ -1,11 +1,11 @@
 # A fault
 
-Part of the skill `build-line`. Alone it is enough for one clear fault on the short way of `hadi`.
+Part of the skill `build-line`. For a fault, small change or not. Repairing one asks nobody, unless it changes a calculation, a rule or a permission (`SKILL.md` of `hadi`).
 
 1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
 2. **Make it happen again.** Then look for the cause, and say how you know.
 3. **Say what it touched:** which records are wrong already. Repairing them is a step of its own, with a yes.
-4. **Repair the cause.** Where the application has `hadi-gate`, open the piece with `--fault` and the piece it came with, and `--seen` with the day: that is how the faults after a release are counted. When there is more than one real way, show them with what each costs, and recommend one. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
+4. **Repair the cause.** Where the application has `hadi-gate`, open the piece with `--fault` and the piece it came with, and `--seen` with the day: that is how the faults after a release are counted. When there is more than one real way take the best one, and name the other in the report with what it costs. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
 5. **A test that failed before and passes now.** Then try the case itself: a test can be wrong too.
 6. **Learn,** as below.
 

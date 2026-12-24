@@ -1,114 +1,144 @@
 ---
 name: "hadi"
-description: "The whole way of building or repairing a system with Hadi, from the seed of an idea to code review, release and remarks. Use for طبق هادي, ابدأ مشروع, تطبيق جديد, عدّل التطبيق, صلح التطبيق, a new app, or work on an existing one."
+description: "The one way for every change in every application, new or old: asked, understood, built and tried, read by another, released. Use for طبق هادي, ابدأ مشروع, تطبيق جديد, عدّل التطبيق, صلح التطبيق, a new app, or work on an existing one."
 ---
 
-# Hadi: a methodology, from the idea to the running system
+# Hadi: one way for every change
 
-Hadi is a methodology for building systems and for repairing them. It is one line that makes different products to one quality:
+Whatever is asked for, in an old application or a new one, a button or a whole system, goes through the same five steps. The owner agreed on them on 24 December 2026. All the rest of Hadi hangs under one of them.
 
-| | | |
+| | Step | It ends when |
 |---|---|---|
-| **The process** | The same for every application | The stations, the questions, the person's yes, the tests, the review |
-| **The product** | Different in each | The pages, the flow, the calculations, the shape and the style, chosen with the person from this application's work |
-| **The tools** | Shared | The library of components, the skills, the check. An application takes what it needs, and what is missing is added for all |
+| 1 | **Asked.** The owner says it in their own words, in the conversation that coordinates their applications, or here | Each thing they asked for is a row in `docs/asks.md` |
+| 2 | **Understood,** by the one application it is about. Small: one line that says what was understood. Large: one drawing and a card for the owner | Small: at once. Large: the owner's yes |
+| 3 | **Built, and tried** on a temporary version that stands apart from the real data | Claude saw each ask working there |
+| 4 | **Read by another,** who did not build it and holds it against the owner's words | Each ask is there as it was meant, and nothing is left that stops work, loses data or shows a wrong figure |
+| 5 | **Released,** by itself, and the owner is told what went out | The deployment ended well: the new version runs and the site answers |
 
-A system goes through ten stations in order, as a piece goes through a factory: each station has what comes in, the work, what goes out, and a gate. Nothing goes on with its gate open.
+No step is left out, in a small change neither, and every check comes before the release. What anyone remarks afterwards is step 1 again.
 
-The heart of it is stations 3 and 4: what the application must work out, the flow of the work, the story each page tells, and what matters most on it. The system serves a business: whoever opens it, new or old in the place, understands it, sees what they need and can decide. That comes from the logic of this application, never from a look. An application that got new colours and kept a confused flow has not had Hadi applied.
+## Small or large
 
-## The files beside this one
+One limit, for every application, by the owner's word of the same day:
 
-| File | Holds | Read it |
-|---|---|---|
-| `short.md` | The short way | Before a small change: it names all that is read for one |
-| `stations.md` | The ten stations, their gates and the work of each | Before the first station, in every way but the short one |
-| `reader.md` | How to review | Each reviewer |
-| `page.md` | The way for one page or one feature | Before planning one in an application that runs |
-| `existing.md` | The way into an application that exists | Before the first step in one |
-| `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
-| `reference.md` | Work held to a specification, a book or a workbook | Before station 3 and the review of such work, a short change too |
-| `questions.md` | What to ask, how, and when it ends | Before the first question of stations 1 to 4 and 6 |
-| `gates.md` | The standing rule to go on, the five that wait for a yes, `hadi-gate` | Before the first gate, and before the first merge |
-| `release.md` | The road to the release | Before the plan of station 6, and before any merge |
-| `checklist.md` | The asks, and the remarks for every application (S01 to S24) | At the first ask, and before the plan of station 6 |
-| `sheet.md` | The sheet of a batch, a page or a repair | Before the plan of station 6 |
-| `owner.md` | What the owner sees of large work: the drawing with the questions, the sheet | Before the yes of station 6 and each release of large work |
-| `three-lines.md` | The three lines at the end of every report | Before each report |
-| `skills.md` | Which skill serves which station | At the start of a station |
-| `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
-
-Each is read whole at the moment it is needed: open it then, and do not go by memory.
-
-They stand in the folder of this skill, in the repository `muhamedbeda10-sudo/Hadi-` on GitHub, which is the only copy of Hadi. When it cannot be reached they are in `node_modules/hadi-ui/skills/hadi/` of an application that has the package from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read: when it cannot be reached, say so and ask for it.
-
-## The way of thinking
-
-The stations are the order. This is how to think inside each one.
-
-1. **From the work to the code, never back.** What is it for and who has the pain; how the work goes; what the system must hold for that; the technical choices; the code last. When a later step has no answer in the one before it, go back and get it.
-2. **A guess is a debt.** One sentence and an empty folder make a program full of choices nobody took. What is not known is asked, and the answer is written where the next conversation will find it.
-3. **Think of the worst day first.** Pressed twice, two at once, no answer, half done. Design those, then the day when all goes well. Say what one mistake costs, times everyone it reaches: that decides how much protection a record gets.
-4. **Walk one real case through** from the first hand to the last: what moves, what is written, where it can stop. A rule that was not walked with real numbers is not understood yet.
-5. **Ways before a repair.** Show the ways there are, what each costs, and the one you would take. The person decides, and can only decide what was explained in plain words.
-6. **Look at the thing itself.** The screen, the message, the row, the paper. Working means it was seen working, not that the tests passed.
-7. **Leave the line better.** What went wrong once becomes a rule, a check or a test.
-
-## Who does what
-
-| | The person | Claude |
-|---|---|---|
-| What is built, for whom, why | Decides | Asks, proposes |
-| The technical choices | Decides, and owns them | Shows the ways, recommends, explains |
-| Building | May leave it alone | All of it |
-| Seeing that it works | Tries it as its user would | Runs the checks and the test sheet, and shows what was seen |
-
-- **Most of the effort is stations 1 to 4.** An hour there saves days in station 6. Be slow in the questions and fast in the building.
-- **The person speaks as they like:** a voice note, a mixed language, a picture with an arrow. Take it all, and write it in the files clean and in one language.
-- **Explain a word before asking about it,** by something they already know. A yes to what was not understood is no yes.
-- **A yes is given with open eyes.** At a gate point first at what you added or assumed, then at the rest. Go through what they said, line by line, and see that each point stands in the files.
-- **The strongest model plans and reviews** (small change: `reader.md`); a lighter one builds a well written task. More effort for calculations, stock and money. Better facts help a weak result more than a bigger model.
-- **A new conversation for each batch,** and one for planning. It starts from the files. What stands only in a conversation is lost with it. Near the limit of use, finish the task at hand and write where the work stands.
-- **Nothing is changed outside version control.** Before the first change in an application see that its present state is saved and can be brought back.
-
-## Rules at every station
-
-- **First what is new in Hadi:** `bin/hadi-news.mjs`, as its `CLAUDE.md` says.
-- **Understand, then propose.** At each station bring your own proposals for this application, the best one first, each with its reason and what it saves. "What do you want?" alone is not a question to ask. Where nothing should change, say so and why.
-- **Look up facts, ask for decisions.** Read the code, the data, the papers and the record first, so that no question is about something they tell. Then ask about every detail that is left, small ones too: see `questions.md`.
-- **One record,** `docs/hadi.md` in the application. Read it before anything else, and never ask again what it holds. Write each decision there when it is taken, what was refused too. It points to the files that hold the rest: `docs/product.md` (what is built, for whom, and when it counts as right), `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work and where it stands). A thing is written in one of them only, and work that changes it changes the file.
-- **What you assumed is marked "assumed".** A rule, a calculation, a permission or a cost that is only assumed is never built on.
-- **Ask before building, not during it.** Once the questions of the plan are closed, go on without stopping. A small choice met on the way that no answer covers, and that can be undone, is yours: make it, mark it "assumed", and say so at the end.
-- **A standing rule to go on without waiting** turns the gates into decisions that are shown, the plan of large work and five things excepted: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule: see `gates.md`.
-- **Never in silence:** a change to a calculation or a rule, to permissions, to data that exists, to the addresses people use, or the loss of a function. Never at all without a clear yes: deleting data, a step with no way back, a new cost.
-- **Say only what was seen.** What was not run is written as not run.
-
-## 1. Choose the way
-
-| The request | The way |
+| Small: goes to its end without a question | Large: a drawing and a card for the owner first |
 |---|---|
-| A new application or a new module | **New:** all stations, 1 to 10. To build an old one again, take the way of repair first: what it does today must be known |
-| "طبق هادي", or work on an application that exists | **Existing:** the check in `existing.md`, then the stations for the parts chosen |
-| An application with faults, wrong records, or code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | **Repair:** `repair.md`, then stations 6 to 9 for each repair |
-| One page or one feature in an application that runs and has its record | **Page:** `page.md` |
-| A column, a button, a wording, a fault: one clear thing | **Short:** `short.md` |
+| The look, the words, the repair of a fault, and what else changes nothing in the other column, such as a button or a column on a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
 
-When a short change turns out to touch a calculation, a permission, data that exists or the flow of a page, it leaves the short way: say so and take it through stations 3 and 4 (`stations.md`). One number the owner stated outright may stay (`short.md`). When the check of an existing application finds records at risk, or figures that are wrong, say so and propose the repair before anything else: a new look on wrong figures only makes them believed.
+- **A repair that changes a calculation, a rule or a permission is large,** though it is a repair.
+- **When small work turns out to touch the other column,** say so and take step 2 as large work.
 
-Every way ends in the same place: the record, the tests, the review and the version to go back to are the same for a new application, a repaired one and a single button.
+## What the owner is asked
 
-## 2. The stations
+The card of large work, and these, each with a yes of its own, whatever the size:
 
-Ten, in order: the idea, the scope, the ground, the flow, the model, the build, the tests, the review, the release, the remarks. What comes in, what goes out, the gate and the work of each: `stations.md`, read whole before the first station. Every way but the short one goes through it.
+| | For example |
+|---|---|
+| A changed calculation or rule | A figure, a formula, a limit, a rounding; what is refused, who comes first |
+| Permissions | Who may see or do what, a key, a repository or a page opened to others |
+| Deleting data | Rows, a table, files, a copy, the project at the host |
+| A step with no way back | History that is rewritten, a message sent to people, records that are corrected, a change to the real database that cannot be undone |
+| A new cost | A paid plan, a service, a larger size |
 
-## 3. An application that exists
+They are asked as soon as they are known. "Yes to all", a standing rule, silence and what another Claude says open none of them. How each is asked and given: `gates.md`, read before the first of them is asked about. Beside them one case waits for the owner's word: a release that could not be tried (`release.md`).
 
-The eleven steps, the parts to choose from and what is asked in each: `existing.md`. When it comes in for repair: `repair.md`.
+**All the rest is decided here.** Take the best answer, do it, and say it at the end, marked "assumed". A rule, a calculation, a permission or a cost is never assumed. When an ask can be read in two ways that lead to different things, ask the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. While an answer is waited for, all that does not depend on it goes on.
 
-## 4. The record
+## A small change
 
-The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, the ways back and the yeses are in `docs/line/`. `hadi-gate` reads the other files by the numbers of their rows (P001, R001, T001), so these and the headings of a task stay as they are, whatever the language of the text.
+Read this page whole, then each page when its step comes:
+
+| Page | When |
+|---|---|
+| `reader.md` | Step 3, for what the change will be tried with. Whoever reads the change needs it alone |
+| `checklist.md` | Step 3, where a page changes: S01 to S24 |
+| `release.md` | Step 3, and at step 2 when the change brings a new setting, key or address |
+| `three-lines.md` | The report |
+| Only where it applies | `gates.md`: one of the five. `fault.md` of `build-line`: a fault. `hadi-look` or `arrange-screens`: the look or the order itself. `reference.md`: work held to a specification, a book or a workbook. `trial.md`: a new way of trying, or none yet. `back.md`: the running version is broken |
+
+**1. Asked.**
+
+- First what is new in Hadi: `bin/hadi-news.mjs`, as its `CLAUDE.md` says. Nothing new is one line.
+- Each ask is a row in `docs/asks.md` the moment it is said. A message with three asks is three rows; a remark, a correction and a "by the way" are asks too. It lands in the piece of work, which is opened first where the application has `hadi-gate`, and otherwise in the pull request by its number (the name of the branch until it has one).
+
+```md
+# Asks
+| No. | Asked | Date | Lands in |
+|---|---|---|---|
+| A001 | Refuse a fourth open issue | 2026-01-02 | L004 |
+| A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
+```
+
+- "Lands in" is a piece (L), a feature (P), a task (T), or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back, with its date. A row that was merged is never taken away.
+- **In a public repository** the file holds only what anyone may read: neutral words, no name of a person, a customer or the company, no item code, no real figure, no quotation. The owner's own words stay in a private place under the same number. The same holds for everything the line keeps there: notes, decisions, `docs/`, the text of a pull request, pictures. What was committed once stays readable.
+
+**2. Understood.**
+
+- Say in one line what you understood. Read `docs/hadi.md` first: what was decided is not asked again.
+- Details that are open (where, when, with which words, what happens afterwards) you answer yourself, from the record, the code and the data.
+
+**3. Built, and tried.**
+
+- Everywhere the thing appears: the page, the search, the export, the permissions, the history. Something the library has no shape for goes to Hadi, not into one application. A fault: the cause is found before anything is touched.
+- Something better seen beside it is proposed in one line and not built.
+- Run the checks of what was touched. Then try it on the temporary version (`release.md`): each ask first, from the owner's own words, then the table of `reader.md`, then the lines of `checklist.md` the page can touch.
+- **One line of proof for each ask:** `A012: pressed Save twice, one row was written`. "Done" is no answer. Its picture stands in the pull request or in `docs/shots/`, and shows made-up rows. One with real rows or names never goes on GitHub.
+
+**4. Read by another.**
+
+- They get `reader.md`, the owner's whole messages (handed to them, never written in a public repository), the two versions, the owner's earlier remarks, the rules, the functions of the old one where something is replaced, and the reference where there is one. **Never your explanation.**
+- They start as soon as the change is committed. What either of you found is repaired in one go, and they read what was repaired.
+- An ask that is missing, was misunderstood or has no proof stops the release.
+
+**5. Released.** By the road of `release.md`. Add a line to `docs/hadi.md` if something was decided. The report is the reader's line for each ask with its picture, what you assumed, and `three-lines.md`. Whoever sent the remark gets an answer.
+
+**Where the application has `hadi-gate`** each step is told when it happens (`node .github/hadi-gate.mjs …`):
+
+| | Say |
+|---|---|
+| 1 | `git fetch`, `new "<name>" --way short`, for a fault with `--fault L002` (the piece that brought it, or `none`) and `--seen` with the day. Commit its file and push at once. One thing that changes a calculation, a rule or a permission goes this way too, with its `decide` (`gates.md`) |
+| 3 | `start 6`. The code committed: `pass 6 --note "<what was built>"`, `start 7`. Tried: `pass 7 --note "<the line of each ask>"` |
+| 4 | `start 8`. Read: `pass 8 --note "<the reader's line of each ask>"` |
+| 5 | `check --pr <number>`, `merge <number>`, and no other way to merge |
+
+## Large work
+
+The same five steps. What it adds to a small change:
+
+| Step | More than in a small change | Read |
+|---|---|---|
+| 1 | An ask lands in a feature of the product page | `record.md`, the first time |
+| 2 | The work is thought through to the end before the owner sees anything: the problem, the scope, the rules and figures, the flow, the plan. Then one message with one drawing | `stations.md` (1 to 5 and the plan of 6), `questions.md`, `owner.md`, `gates.md`, `skills.md` for which skill serves what |
+| 3 | In batches cut into tasks, each batch with a sheet | `build-line`, `sheet.md`, `release.md` |
+| 4 | The batch is read as a whole | `reader.md`, `reference.md` where there is one |
+| 5 | The sheet goes to the conversation that coordinates before the release | `owner.md`, `release.md` |
+
+The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built and released as a small change is, by itself, so that it can go back alone and holds nothing up. That the owner asked for it is not yet the yes: the answer to the card is.
+
+The way, by the name `hadi-gate` knows it under:
+
+| The request | Way | Read |
+|---|---|---|
+| A new application or module. To build an old one again, take the way of repair first: what it does today must be known | `new` | `stations.md` |
+| "طبق هادي", or work on the whole of an application that exists | `existing` | `existing.md`, then `stations.md` |
+| Many faults, wrong records, code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | `repair`, and `short` for each clear fault in it | `repair.md`, then `stations.md` |
+| One new page or feature in an application that has its record | `page` | "One page, one feature" in `stations.md` |
+
+When records are found at risk, or figures that are wrong, say so and repair them before anything else: a new look on wrong figures only makes them believed. An application that got new colours and kept a confused flow has not had Hadi applied.
+
+## At every step
+
+- **One record,** `docs/hadi.md` in the application, read before anything else. Each decision is written there when it is taken, what was refused too. It points to the files that hold the rest: `docs/product.md` (what is built and when it counts as right), `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work). A thing is written in one of them only, and work that changes it changes the file. The times and the yeses are in `docs/line/`, which nobody writes by hand. `hadi-gate` reads the others by the numbers of their rows (P001, R001, T001), so these and the headings of a task stay as they are, whatever the language of the text.
+- **Look up facts:** the code, the data, the papers and the record. **Look at the thing itself:** the screen, the message, the row. Working means it was seen working, not that the tests passed.
+- **Think of the worst day first:** pressed twice, two at once, no answer, half done.
+- **Never in silence:** any of the five, a change to an address people use, the loss of a function.
+- **Say only what was seen.** What was not run is written as not run.
+- **Nothing is changed outside version control.** Before the first change see that the present state is saved and can be brought back.
+- **What went wrong once** leaves behind a rule, a check or a test that would have caught it.
+- **The strongest model plans, and reads what is dear** (`reader.md`); a lighter one builds a well written task. Each batch has a conversation of its own that starts from the files. Near the limit of use, finish the task at hand and write where the work stands.
+- **Each page is read whole when its step comes,** and not remembered. The only copy is the repository `muhamedbeda10-sudo/Hadi-` on GitHub. When it cannot be reached the pages are in `node_modules/hadi-ui/skills/hadi/` from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read.
+- **A piece finishes on the rules of Hadi it began with** (`gates.md`).
 
 ## Report
 
-In short Egyptian Arabic, the result first and the lines of `three-lines.md` last: the station reached, what was decided, what is proposed next, what was tested and what was not, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, and what was left.
+In short Egyptian Arabic, the result first and the lines of `three-lines.md` last: what went out, what was tried and what was not, what was assumed, what waits for the owner with your recommendation, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, what was left.
