@@ -25,7 +25,7 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | `page.md` | The way for one page or one feature | Before planning one in an application that runs |
 | `existing.md` | The way into an application that exists | Before the first step in one |
 | `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
-| `reference.md` | Work held to a specification, a book or a workbook | Before station 3 and the review of such work |
+| `reference.md` | Work held to a specification, a book or a workbook | Before station 3 and the review of such work, a short change too |
 | `questions.md` | What to ask, how, and when it ends | Before the first question of stations 1 to 4 and 6 |
 | `gates.md` | The standing rule to go on, the five that wait for a yes, `hadi-gate` | Before the first gate, and before the first merge |
 | `release.md` | The road to the release | Before the plan of station 6, and before any merge |
@@ -62,8 +62,8 @@ The stations are the order. This is how to think inside each one.
 - **The person speaks as they like:** a voice note, a mixed language, a picture with an arrow. Take all of it, and write it in the files clean and in one language.
 - **Explain a word before asking about it,** by something the person already knows. A yes to what was not understood is no yes.
 - **A yes is given with open eyes.** At a gate point first at what you added or assumed, then at the rest. Go through what the person said, line by line, and see that each point stands in the files.
-- **The strongest model plans and reviews;** a lighter one builds a task that is written well. More effort for calculations, stock and money. Advice, not measured. When a result is weak, better facts help more than a bigger model.
-- **A new conversation for each batch,** and one for planning. It starts from the files. What stands only in a conversation is lost with it. When the limit of use is near, finish the task at hand and write where the work stands, rather than stop in the middle of one.
+- **The strongest model plans and reviews;** a lighter one builds a task that is written well. More effort for calculations, stock and money. When a result is weak, better facts help more than a bigger model.
+- **A new conversation for each batch,** and one for planning. It starts from the files. What stands only in a conversation is lost with it. When the limit of use is near, finish the task at hand and write where the work stands.
 - **Nothing is changed outside version control.** Before the first change in an application see that its present state is saved and can be brought back.
 
 ## Rules at every station

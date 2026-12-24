@@ -27,4 +27,6 @@ Which stations a repair passes:
 | Records without protection, a part built again | `plan-system` for that part, then 6 to 9 |
 | Wrong records | Step 10 above, after the cause is repaired |
 
+Where a paper says how a figure is to be worked out, the figure is examined against it and not against the code: `reference.md`.
+
 For the records and the figures write the questions to the database first, run them on the copy, and keep them: they are run again after the repair, and later at the regular look. A system that should be examined whole before anyone trusts it: `finecomb`, part by part.

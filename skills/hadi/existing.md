@@ -32,4 +32,6 @@ The parts to choose from, the first one always "all of it", and what is asked in
 | The phone and the floor | Which tasks are done standing up |
 | After the release | Who reads the remarks; `hadi-check` in the application's checks; `hadi-gate`, and whose yes counts |
 
+Where it is to follow a specification, a book or a workbook, that is taken line by line (`reference.md`), and each line is held against what the application does today. A difference is a question to the person before it is a task.
+
 When it comes in for repair, the twelve steps, which stations each kind of repair passes, and how records and figures are examined are in `repair.md`.
