@@ -4,16 +4,23 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.17.4 (2026-12-24)
 
-**Urgent:** in every version up to 0.17.3 the second press of a double one, on what closes a window, falls on what lies under that window. Where that is a button that acts at once (delete, approve, save), it is pressed unread. Seen in a real application as a page that changed after a double tap on the answer of a question; no loss was reported. There is no line of css that stops it: an application that cannot take this version at once lets such a button ask first.
+**Urgent:** in every version up to 0.17.3 the second press of a double one, on what closes a window, falls on what lies under that window. Where that is a button that acts at once (delete, approve, save), it is pressed unread. Seen in a real application as a page that changed after a double tap on the answer of a question; no loss was reported. An application that cannot take this version at once puts these lines in its css as a small change, and takes them out when it has it. They stop it for questions, dialogs and drawers alone; where a button that acts at once lies under the viewer, a side panel, a menu, a chooser or a message, it asks first until then.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hd-wait { from { opacity: 1 } to { opacity: 0.99 } }
+  .hd-scrim[data-state="closed"] { animation: hd-wait 0.5s }
+}
+```
 
 Repaired:
 
-- **The second press of a double one stays with the window the first was made in.** It fell on what lay under a question, a dialog, a side panel, the assistant, a menu, a chooser, a calendar, the search, the viewer, the menu on a phone, a message, or the bars for saving and for picked rows, when the first press had taken it away, with a finger and with a mouse. It does nothing now, and neither does the second press on a window that the first one opened under the finger. This holds for half a second after a press, for a row of them one second, and within 30 pixels of it; anywhere else and any later a press counts as before. The keyboard, a screen reader, a right press and `click()` are not touched, nor is what lies outside Hadi's windows.
+- **The second press of a double one stays with the window the first was made in.** It fell on what lay under a question, a dialog, a side panel, the assistant, a menu, a chooser, a calendar, the search, the viewer, the menu on a phone, a message, or the bars for saving and for picked rows, when the first press had taken it away, with a finger and with a mouse. It does nothing now, and neither does the second press on a window that the first one opened under the finger. This holds for half a second after a press, for a row of them one second, and within 30 pixels of it; anywhere else and any later a press counts as before. The keyboard, a right press and `click()` are not touched, nor is what lies outside Hadi's windows.
 - **The same rule keeps a second question from being answered** when the browser does not tell the second press of a double one, or counts a slower one as new: two taps 400 milliseconds apart still answered both in 0.17.3.
 
 `hadi-gate` is unchanged.
 
-**How to move over:** nothing to do. An application that keeps a double press away by itself, with a wait after a question for one, can take that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
+**How to move over:** nothing to do. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
 
 The way of working, in force since it stood on the main version:
 

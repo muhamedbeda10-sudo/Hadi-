@@ -79,7 +79,11 @@ const hear = (e: Event) => {
     if (e.cancelable) e.preventDefault();
     e.stopImmediatePropagation();
   }
-  if (e.type === "click" && last) last.at = e.timeStamp;
+  // The time counts from the end of a press: one may be held for long.
+  if (e.type === "click" && last) {
+    last.at = e.timeStamp;
+    if (!held) last.first = e.timeStamp;
+  }
 };
 
 /** Listens as long as one application of Hadi stands on the page. */

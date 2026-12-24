@@ -998,7 +998,43 @@ const pressesTwice = async ([lang, theme, width]) => {
   await spot("hd-dialog", "button", 'role="alertdialog"');
   const second = await twiceOn(420);
   say(`${who} a second question in the window of the first is not answered`, `${second}` === "1", `${second}`);
+  // A small window that opens beside the finger, not under it: its first line is wanted, and may be pressed at once.
+  await spot("hd-float", "click");
+  await page.evaluate(() => {
+    const menu = document.querySelector(".hd-float[style]"),
+      page = [...document.querySelectorAll(".hd-root > button")].at(-1);
+    menu.remove();
+    menu.style.top = "340px";
+    page.addEventListener("click", () => document.querySelector(".hd-root").append(menu), { once: true });
+  });
+  await press(160, 330);
+  await page.waitForTimeout(80);
+  await press(160, 350);
+  const line = await page.evaluate(() => window.pressed);
+  say(`${who} a line of a menu that opened beside the finger can be pressed at once`, line[1] === 1, `${line}`);
+  // Someone who presses on and on is not kept out for good.
+  await spot("hd-dialog", "click");
+  await page.evaluate(() => {
+    const el = document.querySelector(".hd-dialog[style]");
+    el.addEventListener("click", (e) => (e.stopImmediatePropagation(), el.remove()), { capture: true });
+  });
+  for (let i = 0; i < 7; i++) {
+    await press(160, 330);
+    await page.waitForTimeout(250);
+  }
+  const on = await page.evaluate(() => window.pressed.length);
+  say(`${who} a row of presses counts again after a second`, on > 0 && on < 6, `${on} of 6`);
   if (!phone) {
+    await spot("hd-dialog", "click");
+    // Held for long, the first press is still followed by the second.
+    await page.mouse.move(160, 330);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    await page.mouse.click(160, 330);
+    const long = await page.evaluate(() => window.pressed);
+    say(`${who} after a long press the second one is kept too`, `${long}` === "1", `${long}`);
     await spot("hd-dialog", "click");
     await page.evaluate(() => {
       const el = document.querySelector(".hd-dialog[style]");
