@@ -2252,6 +2252,8 @@ const settings = (text) => {
     stop(`${CONFIG}: "checks" are names of checks as GitHub shows them`);
   if (c.checks?.some((n) => [RUN, RESULT].includes(n)))
     stop(`${CONFIG}: "checks" names the gates themselves. Name the application's own: its tests, its build`);
+  if (c.shared !== undefined && c.shared !== true && c.shared !== "first")
+    stop(`${CONFIG}: "shared" is true, or "first" for the application that takes a new version of the check first`);
   if (c.reader !== undefined && !(typeof c.reader === "string" && /^[a-z_][a-z0-9_$]*$/.test(c.reader)))
     stop(`${CONFIG}: "reader" is the name of one role of the database, in small letters`);
   if (EVERYONE.test(c.reader ?? ""))
@@ -2298,7 +2300,7 @@ function words(argv) {
   return { plain, options };
 }
 const KNOWN = {
-  init: "owner go-on merge-releases public main papers checks reader stop",
+  init: "owner go-on merge-releases public main papers checks reader shared stop",
   new: "way from fault seen",
   start: "why piece",
   ask: "piece",
@@ -2343,7 +2345,9 @@ function init(root, options) {
     ),
     branch =
       live ?? (quiet(() => joined(root)) ?? git(root, ["branch", "--show-current"]).trim()).replace(/^origin\//, "");
-  const reader = kept("reader", had?.reader);
+  const reader = kept("reader", had?.reader),
+    // "first" takes a version of the check at once, the others two days after the yes to it.
+    shared = options.shared === undefined ? had?.shared : options.shared !== "no" && options.shared;
   const config = {
     owners,
     goOn: on("go-on", had?.goOn),
@@ -2353,12 +2357,18 @@ function init(root, options) {
     ...(named && { papers: named }),
     ...(checks && { checks }),
     ...(reader && { reader }),
+    ...(shared && { shared }),
   };
   const all = `${JSON.stringify(config, null, 2)}\n`;
   settings(all);
   write(root, CONFIG, all);
   const self = fileURLToPath(import.meta.url);
-  if (resolve(self) !== resolve(root, SELF)) copyFileSync(self, join(root, SELF));
+  // Kept once for all applications, the file here only finds the check. It lies beside this one in Hadi's folder, and not
+  // where the check runs from here: then the one in the application stays as it is.
+  const from = shared ? join(dirname(self), "hadi-gate-shared.mjs") : self;
+  if (existsSync(from)) {
+    if (resolve(from) !== resolve(root, SELF)) copyFileSync(from, join(root, SELF));
+  } else if (!had?.shared) stop("run init from Hadi's own folder: the file that finds the shared check lies there");
   write(
     root,
     FLOW,
