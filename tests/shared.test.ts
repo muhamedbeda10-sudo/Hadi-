@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -116,10 +116,14 @@ afterAll(() => void server.close());
 /** Runs the file the application holds. */
 const own = (a: App, args: string[], more: Record<string, string> = {}) =>
   new Promise<{ code: number | null; out: string }>((done) => {
+    // Outside GitHub Actions `gh` asks. This one asks the stand-in.
+    const bin = join(a.root, "../bin");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, "gh"), '#!/bin/sh\nexec curl -fsS "$GITHUB_API_URL/$2"\n', { mode: 0o755 });
     const p = spawn(process.execPath, [join(a.root, ".github/hadi-gate.mjs"), ...args], {
       cwd: a.root,
       env: {
-        ...{ PATH: process.env.PATH!, HOME: a.root, GITHUB_REPOSITORY: "team/store" },
+        ...{ PATH: `${bin}:${process.env.PATH}`, HOME: a.root, GITHUB_REPOSITORY: "team/store" },
         ...{ GITHUB_API_URL: hadi.url, HADI_GATE_FILES: hadi.url, ...more },
       },
     });
@@ -187,6 +191,11 @@ describe("the file an application keeps in the place of the check", () => {
     a.branch("b");
     const last = join(a.root, ".git/hadi-gate/last.json"),
       ran = () => (JSON.parse(readFileSync(last, "utf8")) as { commit: string }).commit;
+    // It reaches Hadi, and there is no yes: only the record goes on.
+    hadi.issues = [];
+    expect((await own(a, ["report"])).code).toBe(0);
+    expect(await own(a, ["check"])).toMatchObject({ code: 2, out: expect.stringContaining("yes to no version") });
+    rmSync(join(a.root, ".git/hadi-gate"), { recursive: true });
     hadi.issues = [yes(B)];
     hadi.closed = true;
     hadi.statuses = [];
@@ -209,7 +218,7 @@ describe("the file an application keeps in the place of the check", () => {
     hadi.down = 502;
     for (const step of ["check", "merge"])
       expect(await own(a, [step])).toMatchObject({ code: 2, out: expect.stringContaining("nothing is merged") });
-    expect(await own(a, ["report"])).toMatchObject({ code: 0, out: expect.stringContaining("gave no answer here") });
+    expect(await own(a, ["report"])).toMatchObject({ code: 0, out: expect.stringContaining("is not known from Hadi") });
     hadi.down = 0;
     // The reminder before a file of code asks nobody, and stands in nobody's way.
     before = hadi.asked;

@@ -10,6 +10,8 @@ Kept until the applications renew once, by the owner's word. `hadi-gate`:
 - **The check speaks in the five steps:** what it finds open, and what it asks proof of, carries the name of the step before the number of the station: "step 4, read by another: station 8 (the review) is open".
 - **The owner's yes by a ready link:** `check --pr <number>` prints the address of a new issue on GitHub that is filled in, and one press gives the yes that had to be typed before. It is counted by the conditions of the comment, and an issue whose title was changed does not count. It stops what comes through Claude's connection to GitHub; it cannot see who sits at a browser that is signed in as the owner. The workflow listens to new issues for it, with the permissions it has: `init` writes it anew.
 
+- **One check for all applications,** when an application chooses it: `init --shared`. The owner's one press in Hadi's repository opens a version for all of them, the first application at once and the others two days later, and one press takes it back. "One check for all applications" in `docs/integration.md`.
+
 ## Not in a version yet
 
 The way of working, in force since it stands on the main version:

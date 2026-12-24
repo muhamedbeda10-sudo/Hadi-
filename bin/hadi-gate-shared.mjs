@@ -29,8 +29,10 @@ const HADI = "muhamedbeda10-sudo/Hadi-",
   NAMES = /#hadi-gate=([0-9a-f]{40})$/;
 
 class Refusal extends Error {}
-const refuse = (why) => {
-  throw new Refusal(why);
+/** Hadi's repository answered, and there is no version to run. */
+class None extends Refusal {}
+const refuse = (why, Kind = Refusal) => {
+  throw new Kind(why);
 };
 const onGitHub = () => process.env.GITHUB_ACTIONS === "true";
 
@@ -41,8 +43,18 @@ async function get(url, headers) {
     return refuse(`${new URL(url).host} cannot be reached (${e.cause?.code ?? e.name})`);
   }
 }
+/** What a program of this computer writes, or a refusal in its own words. */
+function told(program, args) {
+  try {
+    return execFileSync(program, args, { encoding: "utf8", maxBuffer: 2 ** 28, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (e) {
+    return refuse(`${program} gave no answer: ${(e.stderr || e.message).trim().split("\n")[0].slice(0, 200)}`);
+  }
+}
 async function ask(path) {
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN,
+  // Outside GitHub Actions `gh` asks: it knows how one is signed in there, and the way out through a proxy.
+  if (!onGitHub()) return JSON.parse(told("gh", ["api", `repos/${path}`]));
+  const token = process.env.GITHUB_TOKEN,
     of = (key) =>
       get(`${process.env.GITHUB_API_URL || "https://api.github.com"}/repos/${path}`, {
         accept: "application/vnd.github+json",
@@ -102,10 +114,10 @@ async function approved({ owners, shared }) {
       }
   const commit =
     chosen(issues, owners, shared.first === true, Date.now()) ??
-    refuse("the owner said yes to no version of the check for this application yet");
+    refuse("the owner said yes to no version of the check for this application yet", None);
   // Anyone's own copy of the repository answers under the same address: the commit has to be on Hadi's main version.
   const { status } = await ask(`${HADI}/compare/${commit}...main?per_page=1`);
-  if (!["ahead", "identical"].includes(status)) refuse(`${commit} is not on the main version of Hadi`);
+  if (!["ahead", "identical"].includes(status)) refuse(`${commit} is not on the main version of Hadi`, None);
   return commit;
 }
 /** The version GitHub's run judged by the last time in this application, or the one it was set up with. */
@@ -129,11 +141,12 @@ async function fetched(store, commit) {
   const folder = join(store, commit),
     file = join(folder, "hadi-gate.mjs");
   if (existsSync(file)) return file;
-  const answer = await get(
-      `${process.env.HADI_GATE_FILES || "https://raw.githubusercontent.com"}/${HADI}/${commit}/${FILE}`,
-      { "user-agent": "hadi-gate" },
-    ),
+  const from = `${process.env.HADI_GATE_FILES || "https://raw.githubusercontent.com"}/${HADI}/${commit}/${FILE}`;
+  let text;
+  if (onGitHub()) {
+    const answer = await get(from, { "user-agent": "hadi-gate" });
     text = answer.ok ? await answer.text() : refuse(`the check of ${commit} did not come (${answer.status})`);
+  } else text = told("curl", ["-fsSL", "--max-time", "30", from]);
   if (!text.startsWith("#!/usr/bin/env node")) refuse(`what came for ${commit} is not the check`);
   mkdirSync(folder, { recursive: true });
   // Two steps at the same time: neither reads half a file.
@@ -169,14 +182,16 @@ async function find(root, command) {
   try {
     commit = await approved(config);
   } catch (e) {
-    if (!(e instanceof Refusal) || onGitHub()) throw e;
+    if (!(e instanceof Refusal) || onGitHub() || (e instanceof None && !writes)) throw e;
     try {
-      commit = await reported(root, config);
+      commit = e instanceof None ? config.shared.from : await reported(root, config);
     } catch (silent) {
       if (!(silent instanceof Refusal) || !writes) throw silent;
       commit = known?.commit ?? config.shared.from;
     }
-    console.error(`Note: Hadi's repository gave no answer here (${e.message}). This runs on ${commit.slice(0, 7)}.`);
+    console.error(
+      `Note: which version runs here is not known from Hadi (${e.message}). This runs on ${commit.slice(0, 7)}.`,
+    );
   }
   const found = await run(commit);
   writeFileSync(last, JSON.stringify({ commit, at: Date.now() }));
