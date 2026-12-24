@@ -4,6 +4,8 @@ Part of the skill `hadi`: read `SKILL.md` first. One road for every application 
 
 **Opened on the first day too,** and not only at the release, for the first release from a place and for every piece that brings a new setting. What the release uses is looked at then: each setting, key and address by what it opens and may do, not by its name in a list, and the version to go back to by fetching it. What is missing goes out as one list while the building goes on, since it often waits for somebody else, and is asked again just before the release.
 
+**Before every build that is to go out,** a small change too: do the trial's database and the server that deploys answer? It takes a minute. In one small change the first had stopped and the call to the second ran out of time twice, and more than half of its time went on the deployment.
+
 **The application has its own page of this road,** `docs/release.md`: how it is tried, how to go back, how the end of a deployment is seen. Read it first and keep to it, and correct it when something in it changed. Missing: it is written by `release-page.md`.
 
 | | Step | It ends when |

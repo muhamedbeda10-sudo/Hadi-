@@ -8,6 +8,14 @@ Kept until the applications renew once, by the owner's word. `hadi-gate`:
 
 - **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. A row leaves the piece only by a new yes to the plan. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
 
+## Not in a version yet
+
+The way of working, in force since it stands on the main version:
+
+- **A program measures what can be measured of S01 to S24:** `bin/hadi-measure.mjs`, run from a copy of this repository against an application that runs. It gives what it finds of S02, S03, S04, S06, S07, S08, S15, S23 and S24 with its numbers, says which pages it saw and what it did not measure, and holds back whatever a page sends once it is open. Tried by four agents each on a small invented application: measuring again after a repair took 78 seconds against 239 by hand, with 13% less use. A whole walk of the list was 11% shorter and cost 6% more, so the walk stays as it is. On Hadi's own gallery it found the bar for saving behind the bottom menu of a phone. Chrome only.
+- **`bin/hadi-tested.mjs` was tried inside GitHub,** in a public repository: a merge and a squash were not tested again; all ran where the main version had moved, where the pull request was first made against another branch, after a failed test and by hand. Not tried in a private one.
+- **A phone is tried with touch switched on,** not only in a narrow window, and **before a build that is to go out** one looks whether the trial's database and the server that deploys answer. Both come from the first three lines an application wrote after a piece.
+
 ## 0.17.5 (2026-12-24)
 
 **Urgent:** in every version up to 0.17.4, on a phone in an application with the menu at the foot (`bottomBar`), the bar for saving (`InspectionWorkspace`, `PlanningWorkspace`, `.hd-savebar`) lies behind that menu until the page is scrolled to its end. A press on "Accept" or "Save" there opens another page, and what was not saved yet is gone unless the application asks first. Seen in the gallery; no loss was reported. An application that has such a page and cannot take this version at once puts this line in its css as a small change, and takes it out when it has it:

@@ -13,7 +13,8 @@
   ],
   "bin": {
     "hadi-check": "./bin/hadi-check.mjs",
-    "hadi-gate": "./bin/hadi-gate.mjs"
+    "hadi-gate": "./bin/hadi-gate.mjs",
+    "hadi-measure": "./bin/hadi-measure.mjs"
   },
   "files": [
     "bin",
@@ -81,6 +82,7 @@
     "test:look": "node scripts/look.mjs",
     "test:use": "node scripts/use.mjs",
     "test:beside": "node scripts/beside.mjs",
+    "test:measure": "node scripts/measure.mjs",
     "docs": "node scripts/docs.mjs && node scripts/rules.mjs",
     "check:rules": "node scripts/rules.mjs --check"
   },
