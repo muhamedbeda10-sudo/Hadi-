@@ -74,6 +74,9 @@ The owner is not disturbed for this; one line in the report says it. They are as
 ## The release
 
 - **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back.
+- **The deployment is a job of its own,** after the one that builds and stores what goes out. When the server is silent only that job is started again, and it takes what is stored: nothing is built or tested a second time.
+- **A server that is silent for some minutes does not end a release.** The call is tried again for about ten minutes, not two or three. In one release four tries in four and a half minutes all ran out, and one 40 seconds later went through. A call that got no answer may still have been heard: the version that runs says whether it was. Where a deployment ends work that is running, whether any runs is asked again before each call.
+- **The job ends when the running version answers with the number of the new one,** not when the server has taken the request. Where that address cannot be reached from the job, making it so is in the page's "الناقص".
 - **A change to the database is run before the new code,** and changes to it only add, until the old way is no longer used.
 - The way back is ready before: the version by its name, the steps, who can do them, and what will count as broken.
 - A change that stops the application for a moment, or changes the database, waits for a quiet hour. The rest goes out at once.
