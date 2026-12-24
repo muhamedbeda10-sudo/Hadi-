@@ -843,13 +843,14 @@ const likeness = (head) =>
           )),
     0,
   );
+/** The line under the heads of a table. */
+const RULED = /^[\s|:-]*-[\s|:-]*$/;
 /**
  * The tables of one file: those that are followed, the rows that nobody would follow though they are the reference's, and
  * the tables that are something else, such as a list of parts. A row is the reference's
  * - in lines without heads: a blank line cut them off, whatever number they have;
- * - under two of its heads, or in a wide table where the reference has no row that is followed;
- * - where it names a rule, a feature, a task or a piece that is there.
- * Under heads of its own a table may say more about a row that is followed elsewhere.
+ * - under two of its heads, when it has a number or names a rule, a feature, a task or a piece that is there;
+ * - under any other heads, when it has a number that no row that is followed has, and names one of those.
  */
 function shaped(text, all, known) {
   const tables = tablesOf(text),
@@ -859,24 +860,24 @@ function shaped(text, all, known) {
   for (const t of tables) rest = rest.replace(t, () => "\n");
   for (const block of rest.match(BARRED) ?? []) {
     const lines = block
-        .replace(/^[\s>]+/gm, "")
+        .replace(/^[ \t>]+/gm, "")
         .trim()
         .split("\n"),
-      found = lines.map(cellsOf).filter(([first]) => numberIn(first));
-    if (!found.length) continue;
-    const line = lines.findIndex((l) => /^[\s|:-]*-[\s|:-]*$/.test(l)),
+      line = lines.findIndex((l) => RULED.test(l)),
       head = line > 0 ? lines[line - 1] : "",
-      alike = likeness(head),
-      ours = found.filter((cells) => {
-        if (!head) return true;
-        const names = (cells.join(" ").match(LANDS_IN) ?? []).filter((x) => known.has(x)),
-          there = all.get(numberIn(cells[0]));
-        if (!there) return names.length > 0 || alike > 1 || (!all.size && cellsOf(head).length > 5);
-        // The same number under heads like ours, with a rule that the row that is followed does not name.
-        return alike > 1 && !names.every((x) => there.some((row) => landing(row.cells, LANDS_IN).includes(x)));
+      // A sentence with a bar in it is no row.
+      body = head
+        ? lines.slice(line + 1).map(cellsOf)
+        : lines.filter((l) => (l.startsWith("|") && !RULED.test(l)) || numberIn(cellsOf(l)[0])).map(cellsOf),
+      alike = likeness(head) > 1,
+      names = (cells) => (cells.join(" ").match(LANDS_IN) ?? []).some((x) => known.has(x)),
+      ours = body.filter((cells) => {
+        const no = numberIn(cells[0]);
+        if (!head) return cells.some(Boolean);
+        return alike ? no || names(cells) : no && !all.has(no) && names(cells);
       });
     lost.push(...ours);
-    if (!ours.length) left.push(found.map(([first]) => numberIn(first)));
+    left.push(body.filter((cells) => !ours.includes(cells)));
   }
   return { tables, lost, left };
 }
@@ -918,7 +919,7 @@ const followed = (data, state, all, files, line) => {
 };
 /** Nobody ran it, said in quotes and with nothing beside it: a message of the application may begin with the same words. */
 const NOT_RUN =
-  /^(?:(?:it )?(?:has |was |did )?not (?:yet )?(?:been )?(?:run|done|needed|seen)(?: yet)?|not yet|later|todo|tbd)[.!]?$/i;
+  /^(?:(?:(?:it )?(?:has |was |did )?not (?:yet )?(?:been )?(?:run|done|needed|seen)(?: yet)?|not yet|to be (?:run|done)|later|todo|tbd)[.!]?$|not (?:yet run|run yet)\b)/i;
 /** Why a box does not say what came out, or null. Whether that is right is for the reader to judge. */
 function empty(text, named) {
   if (!text) return "empty";
@@ -951,6 +952,8 @@ function placeless(row, open) {
   if (!refs.length) return text ? dead(text, open) : "empty";
   return code.length ? proven(text, code, open) : "a paper is no place in the application";
 }
+/** How a note begins that the steps of the line tell too, and not only the check. */
+const UNTAKEN = "No row of the reference, so nothing follows it. ";
 /** What the rows of the reference lack: each lands somewhere, and those of this piece are filled as far as it has come. */
 function unfollowed({ data, state }, { docs, files, others, line, open, asking }) {
   const faults = [],
@@ -975,12 +978,30 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
     };
   for (const [path, text] of docs) {
     if (!ofReference(path)) continue;
-    const { tables, lost } = shaped(text, all, known);
+    const { tables, lost, left } = shaped(text, all, known);
     late(
       lost,
       (nos) =>
         `${path}: ${nos.join(", ")} stands in a table without the head "Lands in", so nothing follows it. A blank line ends a table. A list that is no part of the reference stands in another folder`,
     );
+    // The place of a cell is what it is known by: a bar inside one, or the heads in another order, move them all.
+    late(
+      tables.flatMap((t) => {
+        const [head, ...body] = t.trim().split("\n").map(cellsOf),
+          fourth = /^[*_`]*lands in[*_`]*$/i.test(head[3] ?? "");
+        return body.slice(1).filter((cells) => cells[0] && (!fourth || cells.length > head.length));
+      }),
+      (nos) =>
+        `${path}: the cells of ${nos.join(", ")} do not stand under their heads: "Lands in" is the fourth, and a bar inside a cell is written \\|`,
+    );
+    // Whatever else names what this piece builds is shown, so that nobody takes it for a row that is followed.
+    for (const cells of left.flat()) {
+      const no = numberIn(cells[0]);
+      if (ours(cells) && !(no && mine.has(no)))
+        notes.push(
+          `${UNTAKEN}${path}: "${cells.filter(Boolean).slice(0, 3).join(" | ")}" names what ${data.piece} builds`,
+        );
+    }
     late(
       tables
         .flatMap((t) => t.trim().split("\n").slice(1))
@@ -2468,7 +2489,7 @@ function checklist(root, o) {
 /** The checklist as it was saved must be as full as the step asks. It gives what its plan shows: the pages and views, and the rows of the reference. */
 function sheetHere(root, data, state, o, asking) {
   const docs = papers(root, "HEAD"),
-    lines = [...desk(root), ...docs].filter(([f, text]) => ofReference(f) && tablesOf(text).length).map(([f]) => f),
+    lines = [...desk(root), ...docs].filter(([f, text]) => ofReference(f) && text?.trim()).map(([f]) => f),
     needed = [SHEETS, ASKS, ...new Set(lines)];
   if (unsaved(root, needed)) stop(`commit ${needed.join(", ")} first`);
   const files = tasks(docs),
@@ -2476,7 +2497,7 @@ function sheetHere(root, data, state, o, asking) {
     from = quiet(() => git(root, ["merge-base", need(o, "base", null) ?? main(root), "HEAD"]).trim()),
     before = from ? papers(root, from) : new Map(),
     was = quiet(() => pieces(before)[data.piece]?.state);
-  const { faults } = walked(root, { data, state }, was, {
+  const { faults, notes } = walked(root, { data, state }, was, {
     ...{ docs, files, others: new Set(ids(root)), line, open: opener(root, "HEAD", docs) },
     ...{ before, from, head: "HEAD", out: releases(own(root)), asking },
   });
@@ -2486,7 +2507,13 @@ function sheetHere(root, data, state, o, asking) {
     );
   const plan = box(sheetRows(docs.get(sheetOf(data.piece))).get(SHOTS)?.[0], PLAN_BOX),
     held = [...followed(data, state, referred(docs), files, line).keys()];
-  return { views: NOT_NEEDED.test(plan) ? [] : shots(plan).map((s) => s.name), ...(held.length && { rows: held }) };
+  return {
+    shown: { views: NOT_NEEDED.test(plan) ? [] : shots(plan).map((s) => s.name), ...(held.length && { rows: held }) },
+    told: notes
+      .filter((n) => n.startsWith(UNTAKEN))
+      .map((n) => `\nNote: ${tidy(n)}.`)
+      .join(""),
+  };
 }
 /** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
 function listed(root, data, o) {
@@ -2679,7 +2706,10 @@ function held(root, taken = []) {
   if (!docs.length) return "";
   const all = referred(docs),
     left = docs.flatMap(([path, text]) =>
-      shaped(text, all, new Set()).left.map((nos) => `${path} (${nos.slice(0, 3).join(", ")} …)`),
+      shaped(text, all, new Set())
+        .left.map((body) => body.map(([first]) => numberIn(first)).filter(Boolean))
+        .filter((nos) => nos.length)
+        .map((nos) => `${path} (${nos.slice(0, 3).join(", ")} …)`),
     );
   return `\nRows of the reference that this piece must close: ${taken.length}${taken.length ? `, ${taken.join(", ")}` : ""}. Hold that against the reference: a row in another shape is not seen.${left.length ? ` Not taken for rows of it: ${left.join("; ")}.` : ""}`;
 }
@@ -2709,15 +2739,17 @@ async function run(root, argv) {
         faults = command === "task" ? telling(after, files, done, after.tasks.length - 1) : left(after, files, taken);
       if (faults.length) stop(faults.join("\n"));
     }
+    let told = "";
     if (["yes 6", "pass 7", "pass 8"].includes(`${command} ${n}`)) {
-      const shown = sheetHere(root, data, after, options, command === "yes");
-      if (command === "yes") Object.assign(data.log.at(-1), shown);
+      const seen = sheetHere(root, data, after, options, command === "yes");
+      told = seen.told;
+      if (command === "yes") Object.assign(data.log.at(-1), seen.shown);
     }
     save(root, data);
     if (command === "yes" && n === 6)
-      return `${where(data, after)}${after.list ? `\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.` : ""}${held(root, data.log.at(-1).rows)}`;
-    if (command === "pass" && n === 8) return where(data, after) + covered(root, options);
-    if (command !== "decide") return where(data, after);
+      return `${where(data, after)}${after.list ? `\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.` : ""}${held(root, data.log.at(-1).rows)}${told}`;
+    if (command === "pass" && n === 8) return where(data, after) + covered(root, options) + told;
+    if (command !== "decide") return where(data, after) + told;
     const d = after.decisions.at(-1);
     return `It waits for the owner. ${CHAT.includes(d.kind) ? `Their yes in the conversation is enough: agree ${d.id} --says "<their words>". Or on` : "On"} the pull request, written by hand on the GitHub site, a comment with the second line alone:\n${asking(d)}`;
   }

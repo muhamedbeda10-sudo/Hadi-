@@ -780,12 +780,27 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       [`${HEAD.replace("Lands in", "Where")}| B-002 | p. 1 | New | R002 | | | |`, "B-002"],
       ["| B-002 | p. 1 | New | R002 | | | |", "B-002"],
       ["| B001 | p. 12 | Three at most | R002 | | | |", "B001"],
+      [
+        "| B001.1 | p. 12 | Three at most | R001 | | | |\n| B014 (new) | p. 1 | New | R001 | | | |",
+        "B001.1, B014 (new)",
+      ],
+      [`${HEAD.replace("Lands in", "Land in")}| 1 | p. 1 | New | R001 | | | |`, "1"],
+      [`${HEAD.replace("Lands in", "Land in")}| B001 | p. 1 | New | R001 | | | |`, "B001"],
       ["B002 | p. 1 | New | R002 | | |", "B002"],
       ["| رقم | رايح فين |\n|---|---|\n| [B002](x.md) | R002 |", "[B002](x.md)"],
     ] as const) {
       book(B1("| | | |"), "", rest);
       await last(YES, `docs/reference.md: ${said} stands in a table without the head`);
     }
+    // Cells that do not stand under their heads.
+    book(B1("| | | |"), "| B002 | p. 1 | One | two | R002 | | | |");
+    await last(YES, "the cells of B002 do not stand under their heads");
+    // What names a rule of this piece in a shape of its own is told at the step, and not only by the check.
+    book(B1("| | | |"), "\n| رقم | رايح فين |\n|---|---|\n| 1 | R001 |\n| 2 | R002 |");
+    const loose = (await a.run([...YES, "--piece", "L002"])).out;
+    expect(loose).toContain('nothing follows it. docs/reference.md: "1 | R001" names what L002 builds');
+    expect(loose).not.toContain("2 | R002");
+    a.git("checkout", "-q", ".");
     // A list of places in the store and one of answers are none of it, whatever head they share with it.
     book(
       B1("| | | |"),
@@ -894,7 +909,16 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     }
     a.git("rm", "-q", "docs/reference/03-next.md");
     // In quotes too a dash, a number of ours and "not run yet" are no result.
-    for (const said of ["not run yet", "It did not run", "not yet", "-", "R001", "B001, R001"]) {
+    for (const said of [
+      "not run yet",
+      "It did not run",
+      "not yet",
+      "not run yet, waits for data",
+      "to be done",
+      "-",
+      "R001",
+      "B001, R001",
+    ]) {
       book(B1(`| \`src/t1.ts:1\` | "${said}" | |`), off, other, question);
       await last(PASS7, 'B001: "Test and its result": it does not say');
     }
