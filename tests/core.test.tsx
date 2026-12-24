@@ -390,6 +390,82 @@ describe("windows", () => {
       await waitFor(() => expect(screen.getByRole("button", { name: "Tools" })).toHaveFocus());
     });
   });
+  it("a question that another takes the place of is answered no, and the second waits for its own answer", async () => {
+    const said: string[] = [];
+    const T = () => {
+      const [ask, node] = H.useConfirm(),
+        put = (name: string) => void ask({ title: name, confirm: "Yes" }).then((yes) => said.push(`${name} ${yes}`));
+      return (
+        <>
+          {node}
+          <button type="button" onClick={() => (put("first"), put("second"))}>
+            go
+          </button>
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("go"));
+    await waitFor(() => expect(said).toEqual(["first false"]));
+    expect(screen.getByRole("alertdialog", { name: "second" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await waitFor(() => expect(said).toEqual(["first false", "second true"]));
+  });
+  it("the focus goes back to the row a panel shows now, not to the first one, and opens no words", async () => {
+    const T = () => {
+      const [on, setOn] = useState<string | null>(null);
+      return (
+        <>
+          {["A", "B"].map((n) => (
+            <H.IconButton key={n} label={n} icon="x" onClick={() => setOn(n)} />
+          ))}
+          {on && (
+            <H.SidePanel title={`Order ${on}`} panelKey={on} onClose={() => setOn(null)}>
+              x
+            </H.SidePanel>
+          )}
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByRole("button", { name: "A" }));
+    await userEvent.click(screen.getByRole("button", { name: "B" }));
+    expect(screen.getByRole("heading", { name: "Order B" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "B" })).toHaveFocus());
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+  it("a menu closed gives the focus back to its icon and opens no words", async () => {
+    show(<H.Menu trigger={<H.IconButton label="More" icon="x" />} items={[{ label: "Copy", onSelect: () => {} }]} />);
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await screen.findByRole("menuitem");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menuitem")).toBeNull());
+    await waitFor(() => expect(screen.getByRole("button", { name: "More" })).toHaveFocus());
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+  it("a question asked from a right-click menu gives the focus back to the row that was pressed", async () => {
+    const T = () => {
+      const [ask, node] = H.useConfirm();
+      return (
+        <>
+          {node}
+          <H.ContextMenu items={[{ label: "Delete", onSelect: () => void ask({ title: "Sure?", confirm: "Yes" }) }]}>
+            <div>
+              <button type="button">row 1</button>
+              <button type="button">row 2</button>
+            </div>
+          </H.ContextMenu>
+        </>
+      );
+    };
+    show(<T />);
+    fireEvent.contextMenu(screen.getByText("row 2"));
+    await userEvent.click(await screen.findByRole("menuitem"));
+    await screen.findByRole("alertdialog");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByText("row 2")).toHaveFocus());
+  });
   it("a side panel takes the focus to its title and Escape closes it", async () => {
     const f = vi.fn();
     show(
@@ -799,6 +875,62 @@ describe("table", () => {
     expect(csv).toContain("-4");
     expect(csv).toContain('"a ""b"", c"');
     expect(csv).not.toMatch(/(^|[,\n]|")=HYPER/);
+  });
+});
+describe("a table on a phone and on paper", () => {
+  const narrow = (f: () => void) => {
+    const was = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...was(q), matches: q.includes("max-width") })) as typeof was;
+    try {
+      f();
+    } finally {
+      window.matchMedia = was;
+    }
+  };
+  it("cards show the totals of the whole list and of each group", () =>
+    narrow(() => {
+      show(
+        <H.DataTable
+          label="Orders"
+          rows={rows}
+          rowKey={(r) => r.id}
+          columns={columns}
+          groupBy={{ key: (r) => r.line }}
+          phone="cards"
+        />,
+      );
+      expect(within(screen.getByRole("region", { name: "Total" })).getByText("12")).toBeInTheDocument();
+      const [first] = within(screen.getByRole("list", { name: "Orders" })).getAllByRole("listitem");
+      expect(first).toHaveTextContent(/A.*Count12/);
+    }));
+  it("cards show the totals a server sends, and none where it sends none", () =>
+    narrow(() => {
+      const server = { total: 90, state: { page: 0, sort: null, filters: {} }, onChange: () => {} };
+      const T = ({ totals }: { totals?: Record<string, number> }) => (
+        <H.DataTable
+          label="Orders"
+          rows={rows}
+          rowKey={(r) => r.id}
+          columns={columns}
+          server={{ ...server, totals } as never}
+          phone="cards"
+        />
+      );
+      const first = show(<T totals={{ n: 4321 }} />);
+      expect(screen.getByRole("region", { name: "Total" })).toHaveTextContent("4,321");
+      first.unmount();
+      show(<T />);
+      expect(screen.queryByRole("region", { name: "Total" })).toBeNull();
+    }));
+  it("paper gets every row of a long list, and the screen only those in view", () => {
+    const many = Array.from({ length: 300 }, (_, i) => ({ id: `r${i}`, name: `Tank ${i}`, n: i, line: "A" }));
+    show(<H.DataTable fill label="Orders" rows={many} rowKey={(r) => r.id} columns={columns} />);
+    const drawn = () => document.querySelectorAll("tr[data-row]").length;
+    expect(drawn()).toBeLessThan(300);
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(drawn()).toBe(300);
+    act(() => void window.dispatchEvent(new Event("afterprint")));
+    expect(drawn()).toBeLessThan(300);
   });
 });
 describe("chart and navigation", () => {

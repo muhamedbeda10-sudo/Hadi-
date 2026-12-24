@@ -855,7 +855,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 
 - **Interaction:** Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell.
 - **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say.
-- **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row.
+- **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row, with the totals under them; with `fill` they scroll in their frame. A pinned column takes the ticks and the arrows before it along. Paper gets every row, the heads on each page and the total once, at the end.
 - **Accessibility:** A real table; the sort and the counts are said. A file it writes cannot carry a formula. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight, on another page or in a closed group. The tick in the head takes the rows in view; the tick of a group takes all of its rows, closed or not.
 
 | Prop | Type | | |

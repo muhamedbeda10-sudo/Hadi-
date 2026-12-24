@@ -25,7 +25,7 @@ import {
   useState,
 } from "react";
 import { type Noun, UNKNOWN } from "../foundation/format";
-import { useMedia, useStored } from "../foundation/hooks";
+import { useMedia, usePrinting, useStored } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -178,6 +178,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const phone = useMedia("(max-width: 640px)"),
     id = useId(),
     scroller = useRef<HTMLDivElement | null>(null),
+    cards = useRef<HTMLUListElement>(null),
     collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), []);
 
   const asCards = phone && p.phone === "cards",
@@ -252,7 +253,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
   }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
 
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
-  const virtual = lines.length > VIRTUAL && !!p.fill;
+  const long = lines.length > VIRTUAL && !!p.fill,
+    printing = usePrinting(long),
+    // Paper shows every row, not only those in view.
+    virtual = long && !printing;
   const { rowKey } = p;
   const lineKey = useCallback((l: Line<T>) => (l.g ? `${BLANK}${l.g.key}` : rowKey(l.r)), [rowKey]);
   // The rows that are open, and the height of what stands under each, as it is at 100%.
@@ -296,7 +300,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     : lines.map((l, i) => ({ l, i, gap: 0 }));
   const after = virtual ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
   useEffect(() => {
-    scroller.current?.scrollTo?.({ top: 0 });
+    (cards.current ?? scroller.current)?.scrollTo?.({ top: 0 });
   }, [page]);
 
   // With a server the rows of other pages are not here: each chosen one is kept as it was last seen.
@@ -384,6 +388,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
         ? format.date(c.value(r) as string)
         : (c.value(r) ?? "—"));
 
+  const nameOf = (c: Column<T>) => (c.group ? `${c.group}${t.comma}${c.header}` : c.header);
+
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
     const cell = (e.target as HTMLElement).closest<HTMLElement>("td,tbody th");
@@ -420,6 +426,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const span = shown.length + (p.bulk ? 1 : 0) + (p.expand ? 1 : 0),
     leads = (p.bulk ? 40 : 0) + (p.expand ? 40 : 0);
   let edge = leads;
+  // What stands before a pinned column stays with it: other cells would show through there.
+  const pinLeads = !phone && shown.some((c) => c.pinned),
+    leadPin = (from: number) => (pinLeads ? { "data-pin": true, style: { insetInlineStart: from } } : undefined),
+    openPin = leadPin(0),
+    tickPin = leadPin(p.expand ? 40 : 0);
   const pin = new Map<string, number>();
   for (const c of shown)
     if (c.pinned) {
@@ -547,7 +558,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
     if (own !== undefined) return typeof own === "number" ? format.number(own) : own;
     return c.total === "sum" && p.server ? null : addUp(c, passed);
   };
-  const totals = none || asCards ? [] : shown.map(totalOf);
+  const totals = none ? [] : shown.map(totalOf);
+  const totalLines = (of: (c: Column<T>, i: number) => ReactNode) => {
+    const has = shown.map((c, i) => [c, of(c, i)] as const).filter(([, n]) => n !== null && n !== undefined);
+    return (
+      has.length > 0 && (
+        <dl>
+          {has.map(([c, n]) => (
+            <div key={c.id}>
+              <dt>{nameOf(c)}</dt>
+              <dd>{n}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    );
+  };
   // The name of a group takes the columns up to the first that has a total, and of pinned columns no more than those.
   const nameTo = (!phone && pin.size) || shown.length,
     nameEnd = shown.findIndex((c, i) => i > 0 && (c.total || i >= nameTo)),
@@ -599,8 +625,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const groupRow = (g: Group<T>, i: number) => (
     <tr className="hd-group" aria-rowindex={virtual ? i + 2 : undefined} data-row>
-      {p.expand && <td className="hd-lead" tabIndex={-1} />}
-      {p.bulk && <td className="hd-lead">{groupBox(g)}</td>}
+      {p.expand && <td className="hd-lead" tabIndex={-1} {...openPin} />}
+      {p.bulk && (
+        <td className="hd-lead" {...tickPin}>
+          {groupBox(g)}
+        </td>
+      )}
       <th
         scope="row"
         colSpan={nameSpan}
@@ -637,7 +667,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       </span>
       {none ||
         (asCards ? (
-          <ul className="hd-cards" aria-label={p.label}>
+          <ul className="hd-cards" aria-label={p.label} ref={cards} tabIndex={p.fill ? 0 : undefined}>
             {lines.map((l) => {
               if (l.g)
                 return (
@@ -646,6 +676,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       {p.bulk && groupBox(l.g)}
                       {groupName(l.g)}
                     </div>
+                    {totalLines((c) => groupTotals?.get(l.g!.key)?.get(c.id))}
                   </li>
                 );
               const { r } = l;
@@ -671,7 +702,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   <dl>
                     {shown.slice(1).map((c) => (
                       <div key={c.id}>
-                        <dt>{c.group ? `${c.group}${t.comma}${c.header}` : c.header}</dt>
+                        <dt>{nameOf(c)}</dt>
                         <dd>{face(c, r)}</dd>
                       </div>
                     ))}
@@ -706,8 +737,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
               <thead className={twoHeads ? "hd-heads" : undefined}>
                 {twoHeads && (
                   <tr className="hd-groups">
-                    {p.expand && <td />}
-                    {p.bulk && <td />}
+                    {p.expand && <td {...openPin} />}
+                    {p.bulk && <td {...tickPin} />}
                     {shown
                       .reduce<{ g: string; n: number; first: Column<T> }[]>((a, c) => {
                         const last = a.at(-1);
@@ -728,12 +759,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 )}
                 <tr>
                   {p.expand && (
-                    <th scope="col" className="hd-lead">
+                    <th scope="col" className="hd-lead" {...openPin}>
                       <span className="hd-sr">{t.details}</span>
                     </th>
                   )}
                   {p.bulk && (
-                    <th scope="col" className="hd-lead">
+                    <th scope="col" className="hd-lead" {...tickPin}>
                       {tickBox(t.selectAll, () => here, someHere, allHere)}
                     </th>
                   )}
@@ -869,7 +900,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         data-row
                       >
                         {p.expand && (
-                          <td className="hd-lead">
+                          <td className="hd-lead" {...openPin}>
                             <IconButton
                               tip={false}
                               label={`${t.details}: ${textOf(shown[0]!.value(r))}`}
@@ -881,7 +912,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                           </td>
                         )}
                         {p.bulk && (
-                          <td className="hd-lead">
+                          <td className="hd-lead" {...tickPin}>
                             <input
                               type="checkbox"
                               className="hd-box"
@@ -933,8 +964,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
               {totals.some((f) => f !== null && f !== undefined) && (
                 <tfoot>
                   <tr>
-                    {p.expand && <td />}
-                    {p.bulk && <td />}
+                    {p.expand && <td {...openPin} />}
+                    {p.bulk && <td {...tickPin} />}
                     {shown.map((c, i) => (
                       <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)}>
                         {totals[i]}
@@ -946,6 +977,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
             </table>
           </div>
         ))}
+      {asCards && totals.some((n) => n !== null && n !== undefined) && (
+        <section className="hd-cards-total" aria-label={t.total}>
+          <strong>{t.total}</strong>
+          {totalLines((_, i) => totals[i])}
+        </section>
+      )}
       {foot}
     </div>
   );
