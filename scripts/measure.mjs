@@ -49,6 +49,13 @@ const PAGES = {
       rows(60, (i) => [`BLT-${i}`, `${i} PC`]),
     )}</div><dialog><p>Delete this order?</p><button>Delete</button> <button>Keep</button></dialog><script>document.querySelector("dialog").showModal()</script>`,
   ),
+  // A closed window left in the page hides nothing of it; a button past the edge where nothing scrolls; a table whose rows
+  // have a wide cell; what is sent when the page is left, or in spite of a step's own rule.
+  "/left": shell(
+    `body{display:block;height:auto;overflow-x:hidden}.gone{position:fixed;inset:0;opacity:0;pointer-events:none}.pale{color:#bbb}.far{margin-left:2000px}.drawer{position:fixed;top:0;right:-320px;width:300px}`,
+    `${NAV}<div class="gone" aria-modal="true" role="dialog"><button>Yes</button></div><div class="drawer">Closed panel</div><p class="pale">Pale words</p><button class="far">Save order</button><input aria-label="Note" value="Old" onblur="fetch('/save',{method:'POST'})">
+     <table><thead><tr><th>Part</th><th>Left</th></tr></thead><tbody>${'<tr><td>Bolt</td><td colspan="2">4 PC</td></tr>'.repeat(6)}</tbody></table><script>addEventListener("pagehide",()=>navigator.sendBeacon("/bye"))</script>`,
+  ),
   // The page itself does not scroll, the frame that holds it does; one button far down lies under another thing.
   "/shell": shell(
     "body{overflow:hidden}main{flex:1;overflow:auto}.wide{width:2200px}.box{position:relative;margin-top:1500px;width:200px}.lid{position:absolute;inset:0;background:#fff}",
@@ -84,6 +91,12 @@ const PAGES = {
 const FAULTS = {
   "/odd": [],
   "/dialog": [],
+  "/left": [
+    /^S04\tbeyond the edge, and nothing scrolls to it: button "Save order"/,
+    /^S08\tthe column "Part"/,
+    /^S08\tthe column "Left"/,
+    /^S24\t.*Pale words/,
+  ],
   "/shell": [/^S04\tthe page scrolls sideways: p "Wide/, /^S06\tbutton "Far button" is covered/],
   "/closed": [/^Not opened\tit leads to the sign-in at \/login/],
   "/empty": [/^Not opened\tthe page is empty/],
@@ -135,7 +148,15 @@ const browser = await chromium.launch(
 const wrong = [];
 for (const [page, faults] of [["/clean", []], ...Object.entries(FAULTS)]) {
   const result = await measure(browser, `http://127.0.0.1:${server.address().port}`, {
-    pages: { [page]: page },
+    pages: {
+      [page]:
+        page === "/left"
+          ? async (p) => {
+              await p.route("**/save", (route) => route.continue());
+              await p.goto(page);
+            }
+          : page,
+    },
     themes: ["light", "dark"],
     langs: ["en"],
   });

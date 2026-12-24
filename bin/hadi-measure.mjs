@@ -7,7 +7,7 @@
 //   export const themes = ["light", "dark"], langs = ["en", "ar"];
 //   export const start = async (page, { theme, lang }) => { sign in, and set the look and the language };
 // It opens each page as a visitor does, scrolls, and moves the focus; it presses only Tab. Once a page is open, whatever is
-// not a reading (POST and the like) is held back, so a field that saves by itself changes nothing. What the file's own steps
+// not a reading (POST and the like, a message over an open line) is held back, so a field that saves by itself changes nothing. What the file's own steps
 // press is theirs. Run it on the temporary version, with rows like the real ones.
 // It needs Playwright (or playwright-core with Chrome), from the application's folder or this one.
 import { existsSync, mkdirSync, realpathSync } from "node:fs";
@@ -108,7 +108,7 @@ function look({ need, touch, daily }) {
       r.querySelector(CELL) &&
       shown(face(r)) &&
       !r.closest("thead,tfoot,[aria-hidden=true]") &&
-      ![...r.children].some((c) => c.colSpan > 1);
+      ![...r.children].some((c) => c.colSpan > r.children.length);
     const rows = all("tr,[role=row]", t).filter(isRow);
     const total = Math.max(rows.length, Number(t.getAttribute("aria-rowcount")) - 1 || 0);
     rowsOf += total;
@@ -156,7 +156,7 @@ function look({ need, touch, daily }) {
         by.scrollTop = was;
         back();
         const sum = all("tfoot td,tfoot th", t).find((c) => shown(c) && words(c));
-        if (sum && !still(sum)) say("S02", `the total of ${called} is out of sight until the last row`);
+        if (sum && !lower && !still(sum)) say("S02", `the total of ${called} is out of sight until the last row`);
         if (!sum) skipped.push("S02 for a total that stands in no tfoot");
       }
     }
@@ -216,6 +216,7 @@ function look({ need, touch, daily }) {
     }
     return layers.reverse().reduce((under, c) => over(c, under), ground);
   };
+  const OVER = "S24 for words in a drawing, or over a picture, a gradient or another block";
   /** Does something that the element does not stand in lie behind it? */
   const onOther = (e) => {
     e.scrollIntoView({ block: "center" });
@@ -229,7 +230,7 @@ function look({ need, touch, daily }) {
   const pale = (e, s) => {
     if (e.closest(":disabled,[aria-disabled=true]")) return;
     const back = e.closest("svg") ? null : behind(e);
-    if (!back) return skipped.push("S24 for words in a drawing, or over a picture or a gradient");
+    if (!back) return skipped.push(OVER);
     const faded = [e, ...above(e)].reduce(
         (o, p) => o * Number(style(p).opacity),
         s === style(e) ? 1 : Number(s.opacity),
@@ -240,8 +241,9 @@ function look({ need, touch, daily }) {
       ratio = (a + 0.05) / (b + 0.05),
       size = parseFloat(s.fontSize),
       large = size >= 24 || (size >= 18.66 && Number(s.fontWeight) >= 700);
-    if (ratio < (large ? 3 : 4.5) - 0.05 && !onOther(e))
-      like("S24", `${ratio.toFixed(1)} is too little contrast`, s.color + back, e);
+    if (ratio >= (large ? 3 : 4.5) - 0.05) return;
+    if (onOther(e)) skipped.push(OVER);
+    else like("S24", `${ratio.toFixed(1)} is too little contrast`, s.color + back, e);
   };
   const dates = [
     ["2026-01-31", /\b\d{4}-\d{2}-\d{2}\b/],
@@ -410,6 +412,16 @@ function beyond(width) {
   const css = (e) => getComputedStyle(e);
   const page = document.scrollingElement,
     held = [document.documentElement, document.body].some((e) => /hidden|clip/.test(css(e).overflowX));
+  // Where nothing scrolls to the edge, a shape without words and a closed panel that waits outside are no fault.
+  const parked = (x) => {
+    const use = "a[href],button,input,select,textarea";
+    if (!x.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return true;
+    if (!window.__words(x) && !x.matches(use) && !x.querySelector(use)) return true;
+    if (x.getBoundingClientRect().left < width - 1 && x.getBoundingClientRect().right > 1) return false;
+    for (let p = x; p && p !== document.body; p = p.parentElement)
+      if (/absolute|fixed/.test(css(p).position)) return true;
+    return false;
+  };
   const wide = (e, by) => {
     const edge = e === page ? { left: 0, right: width } : e.getBoundingClientRect();
     const out = (x) => {
@@ -419,15 +431,18 @@ function beyond(width) {
     const who = [...e.querySelectorAll("*")].filter(out).filter((x) => {
       for (let p = x.parentElement; p && p !== e && p !== document.body; p = p.parentElement)
         if (css(p).overflowX !== "visible") return false;
-      return ![...x.children].some(out);
+      return ![...x.children].some(out) && !(e === page && held && parked(x));
     });
     // A table or a plan over days may scroll in its own frame.
     if (e !== page && (!who.length || who.every((x) => x.closest("table,[role=grid],[role=table],[role=treegrid]"))))
       return null;
-    return { over: by, who: who.slice(0, 2).map(window.__name).join(", ") };
+    return { over: by, held: e === page && held, who: who.slice(0, 2).map(window.__name).join(", ") };
   };
   const over = page.scrollWidth - width;
-  if (over > 1 && !held) return wide(page, over);
+  if (over > 1) {
+    const found = wide(page, over);
+    if (!held || found.who) return found;
+  }
   for (const e of document.querySelectorAll("body *")) {
     if (e.clientHeight < innerHeight * 0.6 || e.clientWidth < width * 0.6 || e.scrollWidth <= e.clientWidth + 1)
       continue;
@@ -514,6 +529,7 @@ function still() {
     "*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;scroll-behavior:auto!important}",
   );
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  window.__still = true;
 }
 
 /** Runs before the page: how a thing is named in the report, and what moved by itself. */
@@ -524,10 +540,30 @@ function watch() {
     return `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${said && ` "${said.slice(0, 32)}"`}`;
   };
   window.__root = () =>
-    [...document.querySelectorAll("dialog:modal,[aria-modal=true]")].filter((e) => e.checkVisibility()).at(-1) ??
-    document;
+    [...document.querySelectorAll("dialog:modal,[aria-modal=true]")]
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          r.width > 1 &&
+          r.height > 1 &&
+          r.right > 0 &&
+          r.bottom > 0 &&
+          r.left < innerWidth &&
+          r.top < innerHeight
+        );
+      })
+      .at(-1) ?? document;
+  // While it is measured nothing is sent: not when the page is closed, and not over an open line.
+  for (const kind of ["pagehide", "visibilitychange", "beforeunload"])
+    addEventListener(kind, (e) => window.__still && e.stopImmediatePropagation(), true);
+  const send = WebSocket.prototype.send;
+  WebSocket.prototype.send = function (...what) {
+    if (!window.__still) send.apply(this, what);
+  };
   // Whether something was pressed on the way here.
-  for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => (window.__pressed = true), true);
+  for (const kind of ["pointerdown", "keydown", "input", "click"])
+    addEventListener(kind, () => (window.__pressed = true), true);
   // The letters of the page's own font take another width: that is no late count or row.
   window.__fonts = [];
   document.fonts.addEventListener("loadingdone", () => window.__fonts.push(performance.now()));
@@ -599,38 +635,30 @@ export async function measure(browser, address, plan, { shots, late = 400 } = {}
       return context.close();
     }
     await first.close();
-    let measuring = false;
     await context.route("**/*", async (route) => {
-      const request = route.request();
-      if (measuring && !/^(GET|HEAD|OPTIONS)$/.test(request.method())) {
-        add(
-          unseen,
-          `what the page sent once it was open, held back: ${request.method()} ${new URL(request.url()).pathname}`,
-          size,
-        );
-        return route.abort().catch(() => {});
-      }
       // The answers come late, as on a slow day: what jumps then is seen.
-      if (/^(fetch|xhr)$/.test(request.resourceType())) await new Promise((r) => setTimeout(r, late));
+      if (/^(fetch|xhr)$/.test(route.request().resourceType())) await new Promise((r) => setTimeout(r, late));
       await route.fallback().catch(() => {});
     });
     for (const [title, to] of pages) {
-      measuring = false;
+      let held = false;
       const page = await context.newPage(),
         where = place(title),
         plain = theme === themes[0];
-      page.on("pageerror", (e) => measuring || note("Log", e.message.split("\n")[0].slice(0, 140), where));
-      page.on("console", (m) => measuring || (m.type() === "error" && note("Log", m.text().slice(0, 140), where)));
+      page.on("pageerror", (e) => held || note("Log", e.message.split("\n")[0].slice(0, 140), where));
+      page.on("console", (m) => held || (m.type() === "error" && note("Log", m.text().slice(0, 140), where)));
       try {
         if (typeof to === "function") await to(page, { theme, lang, size });
         else {
-          const answer = await page.goto(to.startsWith("/") ? base + to : to, { waitUntil: "load" });
+          const answer = await page.goto(to.startsWith("/") ? base + to : to, { waitUntil: "domcontentloaded" });
           if (answer && !answer.ok()) throw new Error(`it answers ${answer.status()}`);
         }
         await page
           .waitForLoadState("networkidle", { timeout: 10_000 })
           .catch(() => add(unseen, "what came later than 10 seconds: the page was still asking the server", title));
-        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() =>
+          Promise.race([document.fonts.ready.then(() => {}), new Promise((r) => setTimeout(r, 5000))]),
+        );
         await page.waitForTimeout(150);
         if (shots) await page.screenshot({ path: join(shots, `${where.replace(/[^\p{L}\d×]+/gu, "-")}.png`) });
         const [moved, pressed] = await page.evaluate(() => [
@@ -642,14 +670,30 @@ export async function measure(browser, address, plan, { shots, late = 400 } = {}
           led = typeof to === "string" && path(page.url()) !== path(to.startsWith("/") ? base + to : to);
         if (led && (await page.locator("input[type=password]").count()))
           throw new Error(`it leads to the sign-in at ${path(page.url())}`);
-        measuring = true;
+        // On the page, so that it goes before what the file's own steps have set.
+        await page.route("**/*", (route) => {
+          const request = route.request();
+          if (/^(GET|HEAD|OPTIONS)$/.test(request.method())) return route.fallback();
+          held = true;
+          add(
+            unseen,
+            `what the page sent once it was open, held back: ${request.method()} ${new URL(request.url()).pathname}`,
+            title,
+          );
+          return route.abort();
+        });
         await page.evaluate(still);
         const wide = async (w, at) => {
           if (!(await page.evaluate(beyond, w))) return;
           // Not a page in the middle of drawing itself anew.
           await page.waitForTimeout(200);
           const out = await page.evaluate(beyond, w);
-          if (out) note("S04", `the page scrolls sideways: ${out.who}`, `${at}, by ${out.over}px`);
+          if (out)
+            note(
+              "S04",
+              `${out.held ? "beyond the edge, and nothing scrolls to it" : "the page scrolls sideways"}: ${out.who}`,
+              `${at}, by ${out.over}px`,
+            );
         };
         await wide(width, where);
         const saw = await page.evaluate(look, { need: rows, touch, daily: size === "1280×720" });
