@@ -106,12 +106,19 @@ export const toUnread = (root: Element | null) => {
   return !!box;
 };
 
-/** What has the focus now, and what stands round it, the nearest first. A menu or a small panel goes on with the button that opened it. */
-const focusPath = () => {
+/** Windows and side panels, each with where the focus goes when it closes. */
+const pathOf = new WeakMap<Element, HTMLElement[]>();
+/** Names where the focus goes when `el` closes, for what is opened from inside it and outlives it. */
+export const keepPath = (el: Element | null, path: HTMLElement[]) => void (el && pathOf.set(el, path));
+/** True while the focus is given back, so that the words of an icon do not open over the page by themselves and take the next Escape. */
+export const givingBack = { now: false };
+/** What has the focus now, and what stands round it, the nearest first. A menu or a small panel goes on with the button that opened it, a window or a side panel with what it would go back to itself. */
+export const focusPath = () => {
   const path: HTMLElement[] = [];
   let at: Element | null = typeof document === "undefined" ? null : document.activeElement;
   while (at && at !== document.body) {
     if (at instanceof HTMLElement && (at.tabIndex >= 0 || at.hasAttribute("tabindex"))) path.push(at);
+    path.push(...(pathOf.get(at) ?? []));
     const opener: Element | null = at.classList.contains("hd-float")
       ? (document.getElementById(at.getAttribute("aria-labelledby") ?? "") ??
         document.querySelector(`[aria-controls="${at.id}"]`))
@@ -134,12 +141,15 @@ export function useOverPage(open: boolean) {
     }
   }
   return {
+    ref: (el: HTMLDivElement | null) => keepPath(el, back.to),
     onCloseAutoFocus: (e: Event) => {
       e.preventDefault();
       const free = () => !document.activeElement || document.activeElement === document.body;
       // The application, or a window that opened next, may have given it a place already.
       if (!free()) return;
+      givingBack.now = true;
       for (const el of back.to) if (free()) el.focus({ preventScroll: true });
+      givingBack.now = false;
       back.to = [];
     },
     onInteractOutside: (e: Event) => {

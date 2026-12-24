@@ -263,8 +263,108 @@ describe("windows", () => {
       await userEvent.click(screen.getByText("Delete B"));
       await userEvent.click(screen.getByRole("button", { name: "Delete" }));
       await screen.findByText("Really?");
+      expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(screen.getByText("Delete B")).toHaveFocus());
+    });
+    it("and what is left of a double press on the first question does not answer the second", async () => {
+      show(<Rows twice />);
+      await userEvent.click(screen.getByText("Delete B"));
+      await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+      const yes = await screen.findByRole("button", { name: "Yes" });
+      fireEvent.click(yes, { detail: 2 });
+      expect(screen.getByText("Really?")).toBeInTheDocument();
+      await userEvent.click(yes);
+      await waitFor(() => expect(screen.queryByText("Delete B")).toBeNull());
+    });
+    it("to the row, when the answer closed the panel it was asked in, and to the title while the panel stands", async () => {
+      const Record = ({ stays }: { stays?: boolean }) => {
+        const [ask, node] = H.useConfirm(),
+          [on, setOn] = useState(false),
+          [has, setHas] = useState(true);
+        return (
+          <main tabIndex={-1}>
+            <button type="button" onClick={() => setOn(true)}>
+              WO-1
+            </button>
+            {on && (
+              <H.SidePanel title="Order" onClose={() => setOn(false)}>
+                {has && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (await ask({ title: "Sure?", confirm: "Yes" })) (stays ? setHas : setOn)(false);
+                    }}
+                  >
+                    remove
+                  </button>
+                )}
+              </H.SidePanel>
+            )}
+            {node}
+          </main>
+        );
+      };
+      const go = async () => {
+        await userEvent.click(screen.getByText("WO-1"));
+        await userEvent.click(screen.getByText("remove"));
+        await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+      };
+      const first = show(<Record />);
+      await go();
+      await waitFor(() => expect(screen.getByText("WO-1")).toHaveFocus());
+      first.unmount();
+      show(<Record stays />);
+      await go();
+      await waitFor(() => expect(screen.getByRole("heading", { name: "Order" })).toHaveFocus());
+    });
+    it("to where the first window came from, when a second opened out of it as it closed", async () => {
+      const T = () => {
+        const [ask, node] = H.useConfirm(),
+          [on, setOn] = useState(false);
+        return (
+          <>
+            {node}
+            <button type="button" onClick={() => setOn(true)}>
+              go
+            </button>
+            <H.CommandPalette
+              open={on}
+              onOpen={setOn}
+              commands={[
+                {
+                  id: "a",
+                  label: "Close the month",
+                  group: "Do",
+                  run: () => void ask({ title: "Sure?", confirm: "Yes" }),
+                },
+              ]}
+            />
+          </>
+        );
+      };
+      show(<T />);
+      await userEvent.click(screen.getByText("go"));
+      await userEvent.keyboard("{Enter}");
+      await screen.findByRole("alertdialog");
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.getByText("go")).toHaveFocus());
+    });
+    it("without opening the words of its icon", async () => {
+      const T = () => {
+        const [ask, node] = H.useConfirm();
+        return (
+          <>
+            {node}
+            <H.IconButton label="Remove" icon="x" onClick={() => void ask({ title: "Sure?", confirm: "Yes" })} />
+          </>
+        );
+      };
+      show(<T />);
+      await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Remove" })).toHaveFocus());
+      expect(screen.queryByRole("tooltip")).toBeNull();
     });
     it("to the button of the menu or the panel it was asked from", async () => {
       show(<Rows />);

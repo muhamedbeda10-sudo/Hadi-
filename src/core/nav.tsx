@@ -86,7 +86,8 @@ export function AppShell({
   const { t, portal, dir } = useHadi();
   const [narrow, setNarrow] = useStored("menu.narrow", menu === "narrow"),
     [drawer, setDrawer] = useState(false);
-  const small = useMedia("(max-width: 1023px)"),
+  const overPage = useOverPage(drawer),
+    small = useMedia("(max-width: 1023px)"),
     phone = useMedia("(max-width: 640px)"),
     bar = phone && bottomBar;
   const list = (inDrawer = false, slim = false) =>
@@ -139,6 +140,7 @@ export function AppShell({
                 <RD.Content
                   className="hd-drawer hd-drawer-menu"
                   aria-describedby={undefined}
+                  {...overPage}
                   onOpenAutoFocus={(e) => {
                     const here = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(
                       "nav [aria-current], nav a",

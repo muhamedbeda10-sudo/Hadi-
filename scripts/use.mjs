@@ -180,6 +180,17 @@ const person = async ([lang, theme, width]) => {
       !is.on.length && !is.through && !is.hidden,
       JSON.stringify(is),
     );
+    say(
+      `${who} a long name in a message keeps its cross on the screen`,
+      await page.evaluate(() => {
+        const t = document.querySelector(".hd-toast"),
+          was = t.firstChild.textContent;
+        t.firstChild.textContent = "raw_materials_availability_24_december_2026_second_file.xlsx";
+        const r = t.lastChild.getBoundingClientRect();
+        t.firstChild.textContent = was;
+        return r.left >= 0 && r.right <= innerWidth;
+      }),
+    );
     // Pressed as a finger does, wherever it lands: Playwright's own click would refuse to go through.
     const press = async (b) => {
       const r = await b.boundingBox();

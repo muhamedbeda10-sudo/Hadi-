@@ -4,11 +4,13 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.17.3 (2026-12-24)
 
-Repaired, all three in every version before this one:
+Repaired. All of it is in every version before this one:
 
-- **A press on the message at the foot no longer goes through to what lies under it.** While a question or another window was open, the message on the page took no presses: on a phone it lay on the button that answers, and a press on its cross pressed "Delete". A file was lost that way. The message now takes its own presses, its cross and its undo work while a window is open, and neither closes the window. It stands at the top as long as a window is open, or on a small screen a panel with buttons or a bar for saving, so it covers no answer.
-- **The focus comes back when a window closes.** After a question, a dialog, the search or the viewer of papers it was lost, and a person on the keyboard began at the top of the page again. It goes to what had it before, to the button of the menu or the small panel it was opened from, or, when the row went with the answer, to the nearest thing round it. A row that the application takes away later, after its server answered, takes the focus with it as before: that is for the application.
+- **A press on the message at the foot no longer goes through to what lies under it.** While a question or another window was open, the message on the page took no presses: on a phone it lay on the button that answers, and a press on its cross pressed "Delete". A file was lost that way. The message now takes its own presses, its cross and its undo work while a window is open, and neither closes the window. It stands at the top as long as a window is open, or on a small screen a panel with buttons or a bar for saving, and leaves the cross of the window free. In the viewer of papers it stands over the paper.
+- **A double press answers one question, not two.** Where a second question follows the first at once ("this file?", then "all files?"), a double press or a held Enter on the first said yes to the second too, unread. Each question starts on its safe answer now, and the second press of a double one does not say yes.
+- **The focus comes back when a window closes.** After a question, a dialog, the search or the viewer it was lost, and a person on the keyboard began at the top of the page again. It goes to what had it before, to the button of the menu or the small panel it was opened from, or, when that went with the answer, to the nearest thing round it. A row that the application takes away later, after its server answered, takes the focus with it as before: that is for the application. So is a window from a right-click menu.
 - **The page no longer scrolls into empty space beside an open panel.** Words for a screen reader inside what scrolls, such as a hidden label or the name of a table, were placed from the page and made it as long as all that was scrolled away.
+- **A long file name in a message** breaks into lines. It pushed the cross off a phone's screen.
 
 The way of working, in force since it stood on the main version:
 

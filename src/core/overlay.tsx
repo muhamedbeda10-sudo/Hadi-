@@ -5,6 +5,7 @@ import * as Pop from "@radix-ui/react-popover";
 import * as Tip from "@radix-ui/react-tooltip";
 import { X } from "lucide-react";
 import {
+  Fragment,
   type PointerEvent as Pointer,
   type ReactElement,
   type ReactNode,
@@ -14,7 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, useMedia, useOverPage } from "../foundation/hooks";
+import { cx, focusPath, givingBack, keepPath, useMedia, useOverPage } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 
@@ -23,7 +24,9 @@ export function Tooltip({ words, children }: { words: ReactNode; children: React
   const { portal } = useHadi();
   return (
     <Tip.Root>
-      <Tip.Trigger asChild>{children}</Tip.Trigger>
+      <Tip.Trigger asChild onFocus={(e) => givingBack.now && e.preventDefault()}>
+        {children}
+      </Tip.Trigger>
       <Tip.Portal container={portal}>
         <Tip.Content className="hd-tip" sideOffset={6} collisionPadding={8}>
           {words}
@@ -112,12 +115,14 @@ export interface ConfirmOptions {
 export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNode] {
   const { t } = useHadi();
   const [ask, setAsk] = useState<(ConfirmOptions & { done: (yes: boolean) => void }) | null>(null),
-    [open, setOpen] = useState(false);
+    [open, setOpen] = useState(false),
+    [asked, count] = useState(0);
   const confirm = useCallback(
     (o: ConfirmOptions) =>
       new Promise<boolean>((done) => {
         setAsk({ ...o, done });
         setOpen(true);
+        count((n) => n + 1);
       }),
     [],
   );
@@ -134,14 +139,15 @@ export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNod
         title={ask.title}
         onClose={() => answer(false)}
         actions={
-          <>
-            <Button data-autofocus onClick={() => answer(false)}>
+          // Each question has buttons of its own and starts on the safe one, a second one right after the first too. What is left of a double press on the first does not answer it.
+          <Fragment key={asked}>
+            <Button data-autofocus autoFocus onClick={() => answer(false)}>
               {ask.cancel ?? t.cancel}
             </Button>
-            <Button variant={ask.danger ? "danger" : "main"} onClick={() => answer(true)}>
+            <Button variant={ask.danger ? "danger" : "main"} onClick={(e) => e.detail < 2 && answer(true)}>
               {ask.confirm}
             </Button>
-          </>
+          </Fragment>
         }
       >
         {ask.body}
@@ -352,6 +358,7 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   const { t } = useHadi();
   const id = useId(),
     head = useRef<HTMLHeadingElement>(null),
+    panel = useRef<HTMLElement>(null),
     close = useRef(onClose),
     small = useMedia("(max-width: 900px)");
   useEffect(() => {
@@ -359,6 +366,8 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   });
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
+    // A question asked here goes back to the title while the panel stands, and to the row when its answer closed the panel.
+    keepPath(panel.current, [head.current!, ...focusPath()]);
     return () => {
       requestAnimationFrame(() => {
         if (before?.isConnected && (document.activeElement === document.body || !document.activeElement))
@@ -378,7 +387,7 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     return () => window.removeEventListener("keydown", key);
   }, []);
   return (
-    <aside className="hd-panel" aria-labelledby={id}>
+    <aside className="hd-panel" aria-labelledby={id} ref={panel}>
       <header className="hd-panel-head">
         <div className="hd-grow">
           <h2 className="hd-title-2" id={id} ref={head} tabIndex={-1}>
