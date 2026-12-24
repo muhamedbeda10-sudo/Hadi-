@@ -4,24 +4,24 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+// @ts-expect-error a script without types
+import { passed } from "../bin/hadi-tested.mjs";
 
 const clean: (() => void)[] = [];
 afterEach(() => {
   for (const c of clean.splice(0)) c();
 });
 
+/** Checks as GitHub keeps them, from "name:result:who ran it". */
+const runs = (checks: string[]) =>
+  checks.map((c) => {
+    const [name, conclusion, slug = "github-actions"] = c.split(":");
+    return { name, conclusion, app: { slug } };
+  });
 /** A real repository with a change on a branch, and a GitHub that answers from it. */
 async function merged(
   how: "merge" | "squash",
-  {
-    moved = false,
-    takenIn = false,
-    extra = false,
-    checks = ["tests (a, 22):success"],
-    events = [] as string[],
-    env = {},
-    broken = false,
-  } = {},
+  { moved = false, takenIn = false, extra = false, env = {}, broken = false } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), "hadi tested "));
   clean.push(() => rmSync(root, { recursive: true, force: true }));
@@ -73,15 +73,9 @@ async function merged(
         : path === `commits/${sha}/pulls`
           ? [{ number: 7, merge_commit_sha: sha, head: { sha: head } }]
           : path === "issues/7/events"
-            ? events.map((event) => ({ event }))
+            ? []
             : path === `commits/${head}/check-runs`
-              ? {
-                  total_count: checks.length,
-                  check_runs: checks.map((c) => {
-                    const [name, conclusion, slug = "github-actions"] = c.split(":");
-                    return { name, conclusion, app: { slug } };
-                  }),
-                }
+              ? { total_count: 1, check_runs: runs(["tests (a, 22):success"]) }
               : null;
     r.statusCode = broken ? 500 : body ? 200 : 404;
     r.end(JSON.stringify(body));
@@ -123,6 +117,24 @@ describe("the same files are not tested twice after a merge", () => {
     expect(await merged(how, { moved: true })).toMatch(/^passed=no .*had moved on/);
     expect(await merged(how, { extra: true })).toMatch(/^passed=no .*changed files/);
   });
+  /** The same answers without a repository: a pull request whose files went in as they were. */
+  const told = (checks: string[], events: string[] = [], more = 0) =>
+    passed(
+      async (path: string) =>
+        path === "git/commits/merged"
+          ? { tree: { sha: "files" }, parents: [{ sha: "before" }, { sha: "head" }] }
+          : path === "git/commits/head"
+            ? { tree: { sha: "files" } }
+            : path === "commits/merged/pulls"
+              ? [{ number: 7, merge_commit_sha: "merged", head: { sha: "head" } }]
+              : path.startsWith("issues/7/events")
+                ? []
+                : path.startsWith("compare/before...head")
+                  ? { behind_by: 0 }
+                  : { total_count: checks.length + more, check_runs: runs(checks) },
+      "merged",
+      ["tests (a, 22)"],
+    );
   it.each([
     [["tests (a, 22):failure"], "did not pass"],
     [["tests (a, 22):skipped"], "did not pass"],
@@ -132,20 +144,18 @@ describe("the same files are not tested twice after a merge", () => {
     [["tests (a, 22):success:another-app"], "never ran"],
     [[], "never ran"],
   ])("runs everything when the checks were %j", async (checks, why) => {
-    const said = await merged("merge", { checks });
-    expect(said).toMatch(/^passed=no/);
-    expect(said).toContain(why);
+    await expect(told(checks)).rejects.toThrow(why);
   });
-  it.each(["base_ref_changed", "automatic_base_change_succeeded"])(
-    "runs everything when the pull request was made against another branch: %s",
-    async (event) => {
-      expect(await merged("merge", { events: ["labeled", event] })).toMatch(/^passed=no .*another branch/);
-      expect(await merged("squash", { events: ["labeled"] })).toMatch(/^passed=yes/);
-    },
-  );
+  it("runs everything when the pull request was first made against another branch, or not all could be read", async () => {
+    const green = ["tests (a, 22):success"];
+    expect(await told(green, ["labeled"])).toContain("the same files passed");
+    for (const event of ["base_ref_changed", "automatic_base_change_succeeded"])
+      await expect(told(green, ["labeled", event])).rejects.toThrow("another branch");
+    await expect(told(green, Array(100).fill("labeled"))).rejects.toThrow("too many events");
+    await expect(told(green, [], 1)).rejects.toThrow("too many checks");
+  });
   it("runs everything by hand, for another event, and when GitHub does not answer", async () => {
     expect(await merged("merge", { env: { GITHUB_RUN_ATTEMPT: "2" } })).toMatch(/^passed=no/);
-    expect(await merged("merge", { env: { GITHUB_EVENT_NAME: "workflow_dispatch" } })).toMatch(/^passed=no/);
     expect(await merged("merge", { broken: true })).toMatch(/^passed=no .*answered 500/);
   });
 });

@@ -30,10 +30,10 @@ Some owners' general instructions say to carry on without waiting for them ("ÙƒÙ
 
 Where a yes is a comment on GitHub, open the pull request the step will go out with then, as a draft, and say `decide` for each at once:
 
-- **With the check's own words beside the plain ones:** `drop table parts`, the number of the rule, `hadi-gate` for a change to the check. It has not printed them yet, and a yes that lacks them does not cover the step.
-- **The yes counts on that pull request alone.** Later commits do not undo it. When the plan or a task is merged before by another one, the yes is asked again there. So a decision whose step goes out with a later task is said in the pull request of that task, opened now.
+- **With the check's own words beside the plain ones,** as below: `drop table parts`, the number of the rule, `hadi-gate` for a change to the check. It has not printed them yet.
+- **The yes counts on that pull request alone,** and later commits do not undo it. Where the plan or the tasks are merged one by one, the step that needs the yes becomes a piece of its own, with its own pull request, opened now. When the plan was merged first after all, `decide` is said again and needs a new yes.
 - If something else was built, or more, it is a new decision. What is not known yet (how many rows, which copy) is asked when it is known, never guessed to have it early.
-- The check on the pull request is red until the yes is there. That holds up the merge and not the building. `merge` refuses a draft: mark it ready first.
+- Until the yes is there the check on the pull request waits. That holds up the merge and not the building. `merge` refuses a draft: mark it ready first.
 
 **A piece finishes on the rules of Hadi it began with.** A change to the method does not stop work that is under way: each piece has a line of its own in `docs/hadi.md` with the commit of Hadi it was opened with, who carries it on reads the pages as they were there (`git show <commit>:<path>` in a full copy of the Hadi repository; where none is noted, the last commit before the piece was opened), and the next piece takes the new ones. Two things reach an open piece all the same: a hole that loses data, shows a wrong figure or lets in who may not, and a word of the owner that is meant for the work under way.
 

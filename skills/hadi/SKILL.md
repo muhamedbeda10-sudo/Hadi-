@@ -32,7 +32,6 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | `release.md` | The road to the release | Before the plan of station 6, and before any merge |
 | `checklist.md` | The asks, the sheet, the remarks for every application | At the first ask, and before the plan of station 6 |
 | `owner.md` | What the owner sees: the drawing with the questions, the sheet, the three lines | Before the yes of station 6, each release and each report |
-| `faults.md` | Faults other applications had | When `bin/hadi-news.mjs` shows them |
 | `skills.md` | Which skill serves which station | At the start of a station |
 | `record.md` | The shape of `docs/product.md` and `docs/hadi.md` | Before writing one of them for the first time |
 
