@@ -2824,7 +2824,12 @@ const PRESSED = /^(approve|موافق|refuse|رفض)((?: L\d+-D\d+-[0-9a-f]{6})+
 async function pressed(root, prs, owners, seen) {
   const all = new Map();
   for (const owner of owners)
-    for (const i of await pages(root, `/repos/${repo(root)}/issues?creator=${owner}&state=all`)) all.set(i.number, i);
+    try {
+      for (const i of await pages(root, `/repos/${repo(root)}/issues?creator=${owner}&state=all`)) all.set(i.number, i);
+    } catch (e) {
+      // A repository without issues holds none. Anything else is no answer, and a refusal may stand there.
+      if (!/\b410\b/.test(e.message)) throw e;
+    }
   // GitHub's list is some seconds behind.
   if (seen) all.set(seen.number, seen);
   const answers = [];
