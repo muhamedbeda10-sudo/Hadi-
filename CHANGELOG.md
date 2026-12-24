@@ -6,7 +6,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 The way of working, in force since it stands on the main version:
 
-- **The owner's press is enough for a yes that stands on GitHub,** by the owner's word: the conversation that coordinates writes the comment for them, says so in it, and no session that works on an application does. `gates.md`, "Who writes the owner's yes on GitHub". `hadi-gate` does not take such a comment yet, so until it does the owner still writes it, and nobody goes round that.
+- **The owner's press is enough for a yes that stands on GitHub,** by the owner's word: their main chat, which coordinates all their applications, writes the comment for them, says so in it, and no session that works on an application does. `gates.md`, "Who writes the owner's yes on GitHub". `hadi-gate` does not take such a comment yet, so until it does the owner still writes it, and nobody goes round that.
 - **A fault that shows in one application is looked for in the others at once** by the conversation that coordinates them, which also carries what is urgent. The rows of `faults.md` stay for the rest.
 
 ## 0.17.5 (2026-12-24)
