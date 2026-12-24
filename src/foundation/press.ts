@@ -3,7 +3,9 @@ const OVER = ".hd-dialog,.hd-drawer,.hd-scrim,.hd-float,.hd-panel,.hd-assistant,
 /** How long after a press, and how far from it, the next one still belongs to it, and how long a row of them does. */
 const SOON = 500,
   ROW = 1000,
-  NEAR = 30;
+  NEAR = 30,
+  /** Less than the height of the lowest row: two presses on two rows are no double press of the first. */
+  SPOT = 16;
 const EVENTS = [
   "pointerdown",
   "pointerup",
@@ -67,7 +69,12 @@ const hear = (e: Event) => {
       changed(last, here);
     // A panel is a part of the page and leaves the row it was opened from to be used. A window that asks something first does not.
     row =
-      held && !last!.over && !last!.told && last!.at === last!.first && here?.matches(".hd-panel")
+      held &&
+      !last!.over &&
+      !last!.told &&
+      last!.at === last!.first &&
+      here?.matches(".hd-panel") &&
+      Math.hypot(x - last!.x, y - last!.y) < SPOT
         ? { path: last!.path, x, y }
         : null;
     // A third press goes on from the one before.

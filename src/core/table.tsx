@@ -987,7 +987,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
           </div>
         ))}
       {asCards && totals.some((n) => n !== null && n !== undefined) && (
-        <section className="hd-cards-total" aria-label={`${t.total}${t.comma}${p.label}`}>
+        <section
+          tabIndex={p.fill ? 0 : undefined}
+          className="hd-cards-total"
+          aria-label={`${t.total}${t.comma}${p.label}`}
+        >
           <strong>{t.total}</strong>
           {totalLines((_, i) => totals[i])}
         </section>
