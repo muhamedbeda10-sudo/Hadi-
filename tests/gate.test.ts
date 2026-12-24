@@ -636,31 +636,38 @@ describe.concurrent("on GitHub", () => {
     expect(readFileSync(join(a.root, ".github/hadi-gate.mjs"), "utf8")).toContain(word);
     await a.line(["init", "--public"]);
     expect(flow()).toContain("  pull_request: ");
-    // Before the main version holds the check, the request that brings it in has none to ask. Nothing else gets past.
+    // Before the main version holds the check, the request that brings it in has none to ask.
     const step = flow()
         .match(/run: \|\n((?: {10}.*\n)+)/)![1]!
         .replace(/^ {10}/gm, ""),
       SELF = ".github/hadi-gate.mjs",
       CONFIG = ".github/hadi-gate.json";
+    const main = mkdtempSync(join(tmpdir(), "hadi flow "));
+    clean.push(() => rmSync(main, { recursive: true, force: true }));
+    const git = (...args: string[]) =>
+      spawnSync("git", ["-c", "user.name=a", "-c", "user.email=a@b.c", ...args], { cwd: main });
+    /** What the step says to an event while the main version holds these files. */
     const ran = (event: string, ...there: string[]) => {
-      const main = mkdtempSync(join(tmpdir(), "hadi flow "));
+      rmSync(join(main, ".github"), { recursive: true, force: true });
       mkdirSync(join(main, ".github"));
       for (const f of there) writeFileSync(join(main, f), 'console.log("judged")');
+      git("add", "-A");
+      git("commit", "-qm", "change", "--allow-empty");
       const { status, stdout } = spawnSync("bash", ["-e", "-c", step], {
         cwd: main,
         env: { PATH: process.env.PATH, GITHUB_EVENT_NAME: event },
         encoding: "utf8",
       });
-      rmSync(main, { recursive: true });
       return status ? "failed" : stdout;
     };
-    expect(ran("pull_request")).toContain("no gates yet");
-    expect(ran("pull_request", SELF, CONFIG)).toBe("judged\n");
-    // The settings alone were taken off the main version, or the check alone; and all of it, by a push.
-    expect(ran("pull_request", SELF)).toBe("judged\n");
-    expect(ran("pull_request", CONFIG)).toBe("failed");
+    git("init", "-q");
     expect(ran("push")).toBe("failed");
     expect(ran("pull_request_target")).toBe("failed");
+    expect(ran("pull_request")).toContain("no gates yet");
+    expect(ran("pull_request", SELF, CONFIG)).toBe("judged\n");
+    // Once it was there, the main version without it is a fault.
+    expect(ran("pull_request", CONFIG)).toBe("failed");
+    expect(ran("pull_request")).toBe("failed");
     // What was set stays.
     expect(JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")).owners).toEqual(["the-owner"]);
   }, 60_000);

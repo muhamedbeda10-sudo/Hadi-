@@ -64,6 +64,6 @@ The coordinator looks at the asks once more before saying that something is fini
 
 A row that was merged, of an ask or of a sheet, is not taken away: it stays and says `refused: why` or `not needed: why`.
 
-A page or view in D3 without a picture of its own, or that the plan showed and the builder does not, is refused too.
+A page or view in D3 without a picture of its own, or that the plan showed and the builder does not, is refused too. So are C10 and C11 while they name no row (E) and do not say why they are not needed, or name one that is not in the sheet. A row of your own that is not needed waits for `told: …` in the last column.
 
 It cannot see an ask that was never written down, a view that was never named, whether a proof shows what the line says, or whether two columns were filled by two different hands: it sees only separate commits. Those are yours.

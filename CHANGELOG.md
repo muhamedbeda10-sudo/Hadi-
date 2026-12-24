@@ -6,7 +6,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 The way of working:
 
-- **What is old and what is switched off is taken apart.** The checklist has two more lines. When something old is built again, each function it had and each correction made to it is a row: kept, changed, or gone, and what goes is told to the person. When something is switched off, each thing that hung on it is a row, with who does it from then on. `hadi-gate` refuses the plan while these lines name no rows and do not say why they are not needed.
+- **What is old and what is switched off is taken apart.** The checklist has two more lines. When something old is built again, each function it had and each correction made to it is a row: kept, changed, or gone, and what goes is told to the person. When something is switched off, each thing that hung on it is a row, with who does it from then on. `hadi-gate` refuses the plan while these lines name no rows and do not say why they are not needed, and the review while a row of your own that is not needed was not told to the person.
 - **Before a plan is shown** the files are read against the rules the person gave: does each stand there, and does any file say the opposite.
 - **The reviewer gets the person's earlier remarks and the functions of the old program** beside the request, the task and the version. Still not the builder's explanation.
 - **`RELEASING.md`:** remarks go out together, what may go out alone, and every place to update with a version.
@@ -15,15 +15,16 @@ The way of working:
 
 Repaired:
 
-- **`init --public`: the pull request that brings the check in no longer fails.** It looked for the check on the main version, which has none before that merge. Only there is it passed over: when the check or its settings are taken away later, the main version still judges it.
-- **`check` without `--pr` no longer ends well while the owner's yes is missing.** It said so in words and gave success to a script.
+- **`init --public`: the pull request that brings the check in no longer fails.** It looked for the check on the main version, which has none before that merge. It is passed over only while the main version never held the check: a change that takes the check or its settings away is judged as before.
+- **`check` no longer ends well while a decision waits for the owner.** It said so in words and gave success to a script. Without `--pr` it reads no comments, so a decision that needs the owner's own hand waits even when the yes is there.
 
 **How to move over:** without `hadi-gate`, nothing to do. With it:
 
 - The change that brings it in is not merged yet: run `init` again from this version on the same branch.
 - It is on the main version: run `init` again from this version on a branch of its own, open a short piece, and `decide permission` with a text that names `hadi-gate`. The owner writes the yes on the pull request.
-- Work on its way goes on. A plan that got its yes before is held to the lines it was asked about, and the check notes which newer ones it was not. One without its yes takes the main version in and says `checklist` again: it adds C10 and C11.
+- Work on its way goes on. A plan that got its yes before is held to the lines it was asked about, and the check notes which newer ones it had not. One without its yes takes the main version in first, then says `checklist` again: it adds C10 and C11.
 - A line in the workflow that was changed by hand for the first pull request is replaced by `init`.
+- A script that runs `check` gives `--pr <number>`.
 
 ## 0.15.1 (2026-12-23)
 

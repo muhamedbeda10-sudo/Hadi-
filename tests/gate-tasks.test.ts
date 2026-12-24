@@ -564,7 +564,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       return (await a.run(YES)).out;
     };
     expect(await says("T001")).toContain('C10, "In the plan": names no row such as E001');
-    expect(await says("E001, E002")).toContain("E001, E002 has no row in the sheet");
+    expect(await says("E001, E002")).toContain("E001 has no row in the sheet");
     const f = join(a.root, "docs/checks/L002.md");
     writeFileSync(
       f,
@@ -573,9 +573,10 @@ describe.concurrent("the checklist, with holes planted in it", () => {
         "| E001 | Search by name | T001 | | | |\n| E002 | Print in colour | not needed: nobody used it | | | |\n| C1 |",
       ),
     );
-    for (const range of ["E001 to E002", "`E001` through `E002`", "E001-E002", "E001 حتى E002", "E001…E002"])
-      expect(await says(range)).toContain("name each");
-    expect(await says("E001 search and E002 وE001")).toContain("The yes is to T001");
+    // A range in any words hides none that has no row.
+    for (const range of ["E001 to E004", "`E001` through `E004`", "E001 وحتى E004", "E001, …, E004", "E004 and E001"])
+      expect(await says(range)).toContain('C10, "In the plan": E003 has no row in the sheet');
+    expect(await says("E001 (search by name) E002")).toContain("The yes is to T001");
     expect(await says("E001, E002")).toContain("The yes is to T001");
     a.save();
     await build(a, 1);
@@ -624,16 +625,24 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     const { code, out } = await a.run(["check"]);
     expect(out).not.toContain("has no row for");
-    expect(out).toContain("got its yes before C10 and C11 stood in the checklist");
+    expect(out).toContain("an older check that had no C10 and C11");
     expect(code).toBe(0);
     // Said again for something else, checklist adds the newer rows too: they stay open and hold nothing.
     await a.line(["checklist"]);
     a.save();
     expect(readFileSync(f, "utf8")).toContain("| C11 |");
     await a.passes();
+    row(a, "C10", 2, "not needed: nothing old");
+    row(a, "C10", 4, "not needed: nothing old");
+    a.save();
     await build(a, 1);
     await closing(a);
     await a.passes();
+    // A row that someone wrote under the number before is their own, and counts.
+    row(a, "C10", 1, "Barcode labels");
+    row(a, "C10", 2, "T009");
+    a.save();
+    await a.refused("C10", "T009 is nowhere");
     without();
     a.save();
     // A new yes is given to all of it.

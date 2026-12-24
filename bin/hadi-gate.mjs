@@ -448,10 +448,10 @@ const LINES = "APRECD";
 const sheetRows = (text) => rows(text, `[${LINES}]`);
 /** The rows whose plan names other rows, one for each old function or thing that hung on what is gone. */
 const LISTED = ["C10", "C11"];
-/** The edition of the checklist. It stands beside the yes to a plan, so that work on its way is held to the lines it was asked about. */
-const SHEET = 2;
-/** The lines that came after the first edition, each with the one that brought it. */
+/** The lines that came after the first edition of the checklist, each with the one that brought it. */
 const SINCE = { C10: 2, C11: 2 };
+/** The edition of now. It stands beside the yes to a plan, so that work on its way is held to the lines it was asked about. */
+const SHEET = Math.max(...Object.values(SINCE));
 /** The row whose plan holds the pictures themselves: what is built is seen before the yes. */
 const SHOTS = "D3";
 /** The places every piece is asked about, the two drawings, and the pictures. */
@@ -575,6 +575,8 @@ const opener = (root, ref, docs) => {
     return known.get(path);
   };
 };
+/** Whether the yes to a plan was given to this line. A row that someone wrote under its number is their own, and counts. */
+const askedOf = (state, no, cells) => (SINCE[no] ?? 1) <= state.sheet || (!!cells && cells[1] !== PLACES[no]);
 /** What the checklist of a piece lacks, as far as the piece has come, and what is said of it. */
 function lacking({ data, state }, { docs, files, others, open }) {
   const { piece: id, way } = data,
@@ -599,15 +601,15 @@ function lacking({ data, state }, { docs, files, others, open }) {
   }
   if (!docs.get(path)?.trim()) return { faults: [...faults, `${path} is missing: write it with checklist`], notes };
   const sheet = sheetRows(docs.get(path));
-  const edition = state.sheet ?? SHEET,
-    newer = (no) => (SINCE[no] ?? 1) > edition,
-    later = Object.keys(SINCE).filter(newer),
-    without = [...linesOf(data, docs, files, list).keys()].filter((no) => !sheet.has(no) && !newer(no));
+  const later = Object.keys(SINCE).filter((no) => !askedOf(state, no, sheet.get(no)?.[0])),
+    without = [...linesOf(data, docs, files, list).keys()].filter((no) => !sheet.has(no) && !later.includes(no));
   if (later.length)
-    notes.push(`${id} got its yes before ${later.join(" and ")} stood in the checklist: nobody was asked about them`);
+    notes.push(
+      `${id}: its yes was given by an older check that had no ${later.join(" and ")}: nobody was asked about them`,
+    );
   if (without.length) faults.push(`${path} has no row for ${without.join(", ")}: checklist adds them`);
   for (const [no, all] of sheet) {
-    if (newer(no)) continue;
+    if (later.includes(no)) continue;
     const [cells] = all,
       say = (n, why) => faults.push(`${path}, ${no}, "${HEAD[n]}": ${why}`),
       plan = box(cells, PLAN_BOX),
@@ -623,13 +625,14 @@ function lacking({ data, state }, { docs, files, others, open }) {
       const why = unshown(plan, open, state.views ?? []);
       if (why) say(PLAN_BOX, why);
     } else if (LISTED.includes(no) && !off) {
-      const own = plan.match(/\bE\d{3,}\b/g) ?? [],
-        lost = own.filter((x) => !sheet.has(x));
-      // "E001 to E012" would hide those between them: two numbers have a sign or an "and" between them.
-      if (/\bE\d{3,}\b(?:(?![,;،؛&+/]|\band\b|\sو|\bE\d).)+\bE\d{3,}\b/i.test(plan.replaceAll("`", "")))
-        say(PLAN_BOX, "names the first row and the last: name each, with a comma between them");
-      else if (!own.length) say(PLAN_BOX, 'names no row such as E001, and is no "not needed: why"');
-      else if (lost.length) say(PLAN_BOX, `${lost.join(", ")} has no row in the sheet`);
+      // Those between the first and the last count too: "E001 to E012" hides none that has no row.
+      const own = (plan.match(/\bE\d{3,}\b/g) ?? []).map((x) => Number(x.slice(1))),
+        last = Math.max(...own);
+      let at = Math.min(...own);
+      const row = () => `E${String(at).padStart(3, "0")}`;
+      while (at <= last && sheet.has(row())) at++;
+      if (!own.length) say(PLAN_BOX, 'names no row such as E001, and is no "not needed: why"');
+      else if (at <= last) say(PLAN_BOX, `${row()} has no row in the sheet`);
     } else if (!off && lists(way) && !lands.length) say(PLAN_BOX, 'names no task, and is no "not needed: why"');
     else if (lands.some((x) => !files.has(x)))
       say(PLAN_BOX, `${lands.filter((x) => !files.has(x)).join(", ")} is nowhere`);
@@ -651,9 +654,8 @@ function lacking({ data, state }, { docs, files, others, open }) {
     if (!off && !(spared && NOT_NEEDED.test(review))) proof(REVIEWER, review);
     const blind = [built, review].filter((x) => NOT_SEEN.test(x));
     if (blind.length) notes.push(`For the owner, not seen. ${id}, ${no} (${cells[1]}): ${blind.join("; ")}`);
-    const gone = no[0] === "E" && edition > 1 && [plan, built, review].some((x) => NOT_NEEDED.test(x));
-    // An ask, what nobody saw, and an old thing that goes: the owner is told.
-    if ((no[0] === "A" || blind.length || gone) && !TOLD.test(answer))
+    // An ask, what nobody saw, and since C10 an own row that is left out: the owner is told.
+    if ((no[0] === "A" || blind.length || (no[0] === "E" && spared && state.sheet >= SINCE.C10)) && !TOLD.test(answer))
       proof(COORDINATOR, NOT_SEEN.test(answer) ? "" : answer);
   }
   if (![...sheet.keys()].some((no) => no[0] === "A"))
@@ -661,7 +663,7 @@ function lacking({ data, state }, { docs, files, others, open }) {
   return { faults, notes };
 }
 /** Who filled which box shows in the commits: a box of the reviewer or the coordinator comes after what it is about, by itself. */
-function hands(root, from, head, { piece, was = [] }, stage) {
+function hands(root, from, head, { piece, was = [] }, state) {
   // A piece that got another number has the first part of its history under the old one.
   const path = sheetOf(piece),
     paths = [path, ...was.map(sheetOf).reverse()],
@@ -684,6 +686,7 @@ function hands(root, from, head, { piece, was = [] }, stage) {
     faults = new Set(),
     quick = new Set();
   for (const [no, [cells]] of sheets.get(commits.at(-1)[0])) {
+    if (!askedOf(state, no, cells)) continue;
     /** The commit a box got what it holds in, one that differs from all it came from; -1 is before this change. */
     const since = (n) => {
       const at = (name) => box(sheets.get(name).get(no)?.[0], n);
@@ -697,7 +700,7 @@ function hands(root, from, head, { piece, was = [] }, stage) {
       if (at === null) return;
       if (at < about) {
         // Work that was sent back is reviewed again at station 8 and not before.
-        if (stage === 8)
+        if (stageOf(state) === 8)
           faults.add(`${path}, ${no}: what "${HEAD[n]}" is about was changed after it: it is opened again`);
       } else if (at === about && at >= 0)
         faults.add(
@@ -732,7 +735,7 @@ function walked(root, { data, state }, was, papers) {
   )
     return { faults: [], notes: [] };
   const all = [lacking({ data, state }, papers)];
-  if (from && !squashed) all.push(hands(root, from, head, data, stageOf(state)));
+  if (from && !squashed) all.push(hands(root, from, head, data, state));
   return { faults: all.flatMap((r) => r.faults), notes: all.flatMap((r) => r.notes) };
 }
 /** The checklist as it is written: into one that is there only rows go that are not there, each in its place. */
@@ -741,7 +744,7 @@ function written({ piece, name }, was, lines) {
     order = (no) => LINES.indexOf(no[0]) * 1e6 + Number(no.slice(1)),
     head = `# Checklist of ${piece}: ${name}
 
-Each fills only their own column, in a commit of their own. A proof opens: \`path:line\`, \`path\` with its "words" in quotes, or a picture. Never "done". What is left out says \`not needed: why\`. What could not be looked at says \`not seen: why\`, and the coordinator tells the owner: \`told: what they answered\`. The coordinator fills the asks (A) and what was not seen. Stations, tasks and tests are checked by their own files.
+Each fills only their own column, in a commit of their own. A proof opens: \`path:line\`, \`path\` with its "words" in quotes, or a picture. Never "done". What is left out says \`not needed: why\`. What could not be looked at says \`not seen: why\`, and the coordinator tells the owner: \`told: what they answered\`. The coordinator fills the asks (A), an own row (E) that is not needed, and what was not seen. Stations, tasks and tests are checked by their own files.
 `,
     out = (was ?? head).trimEnd().split("\n"),
     ruled = (l) => /^\s*\|[\s|:-]+$/.test(l),
@@ -1297,9 +1300,9 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: "\${{ github.event.repository.default_branch }}", fetch-depth: 0 }
       - if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
-        # With --public the request that brings the check in runs this too, before the main version holds any of it.
+        # With --public the request that brings the check in runs this too, before the main version ever held it.
         run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ ! -e ${SELF} ] && [ ! -e ${CONFIG} ]; then
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -z "$(git log -1 --format=%h -- ${SELF})" ]; then
             echo "The main version has no gates yet: they work from the merge of the change that brings them in."
           else
             node ${SELF} ci
