@@ -820,6 +820,24 @@ describe.concurrent("a yes from the conversation", () => {
     expect(out).toContain("refuse L002-D1-");
     expect(out).not.toContain("Waits for");
   }, 60_000);
+  it("is held back by any title of the owner's about it that is no yes", async () => {
+    const a = app({ init: ["--owner", "the-owner"] });
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "Server", "--way", "short"], ["decide", "cost", "A bigger server"]);
+    await a.line(["agree", "L002-D1", "--says", "take it"]);
+    a.save();
+    const pr = { state: "open", head: { sha: "x" }, base: { ref: "main", repo: { default_branch: "main" } } };
+    const state = { comments: [], reviews: [], pr, statuses: [], runs: [], merged: [], issues: [] as any[] };
+    const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: await hub(state) };
+    expect((await a.run(["check", "--pr", "7"], key)).out).not.toContain("Waits for");
+    for (const title of ["approve L002-D1 only if it costs less, for #7", "approved? no: L002-D1 #7"]) {
+      state.issues = [{ ...comment(""), number: 21, title, events: [] }];
+      const { out } = await a.run(["check", "--pr", "7"], key);
+      expect(out).toContain("Waits for the owner's own yes");
+      expect(out).toContain("The owner wrote about L002-D1 by hand in issue #21, and it is no yes");
+    }
+  }, 60_000);
   it("opens nothing else", async () => {
     const a = app();
     await a.start();
@@ -974,15 +992,34 @@ describe.concurrent("on GitHub", () => {
       `\u200fرفض ${code} for #7`,
       `مش موافق ${code} #7`,
       `no: ${code}, see #3 and #7`,
+      `refuse ${code} for #7, see #3`,
     ])
       expect([no, await judged(own, issue({ ...later, title: no }))]).toEqual([no, "pending"]);
     // Changed into a no after a second yes, it is dated by the change. In the same second the no is the later one.
     const changed = { event: "renamed", created_at: "2026-01-03T00:00:00Z" };
+    state.comments = [comment(`Seen.\nrefuse ${code}`)];
+    expect(await judged(own)).toBe("pending");
+    state.comments = [];
+    // Work that Claude writes down about it is no answer of the owner's.
+    expect(await judged(own, issue({ ...later, ...claude, title: `No copy of old_code yet (${code}, #7)` }))).toBe(
+      "success",
+    );
     expect(await judged(issue({ title: `refuse ${code} for #7`, events: [changed] }), issue(later))).toBe("pending");
     expect(await judged(issue({ title: `refuse ${code} for #7` }), own)).toBe("pending");
     // The owner reads why a press does not count.
     state.issues = [issue({ title: title.replace(/-\w{6} /, "-000000 ") })];
     expect((await a.run(["check", "--pr", "7"], key)).out).toMatch(/Issue #\d+ is no yes to a decision of now/);
+
+    // The link is for a pull request that waits, in a repository that takes issues.
+    for (const pr of [
+      { state: "closed" },
+      { base: { ...state.pr.base, repo: { ...state.pr.base.repo, has_issues: false } } },
+    ]) {
+      const was = state.pr;
+      Object.assign(state, { pr: { ...was, ...pr } });
+      expect((await a.run(["check", "--pr", "7"], key)).out).not.toContain("issues/new");
+      state.pr = was;
+    }
 
     // The press itself is judged at once, also before GitHub's own list knows of it.
     await judged();
@@ -1022,6 +1059,17 @@ describe.concurrent("on GitHub", () => {
     state.issues = [no];
     await ci("issues", { action: "edited", issue: no, changes: { title: { from: was.title } } });
     expect(state.statuses[0].state).toBe("pending");
+    // A title that names another pull request now leaves this one, and one changed into a yes is none, before GitHub's list says so.
+    state.issues = [{ ...was, title: title.replace("#7", "#8") }];
+    state.statuses.unshift({ context: "hadi-gate", state: "success" });
+    await ci("issues", { action: "edited", issue: state.issues[0], changes: { title: { from: title } } });
+    expect(state.statuses[0].state).toBe("pending");
+    state.issues = [was];
+    await ci("issues", { action: "edited", issue: was, changes: { title: { from: "The printer" } } });
+    expect(state.statuses[0].state).toBe("pending");
+    expect((await ci("issues", { action: "edited", issue: was, changes: { body: { from: "" } } })).out).toContain(
+      "as it was",
+    );
     // A no that comes while a yes is being judged: whoever writes last looks again.
     state.issues = [was];
     state.onStatus = () => {
