@@ -860,6 +860,13 @@ const pressesTwice = async ([lang, theme, width]) => {
         return page.locator(".hd-panel-head button").last();
       },
     ],
+    "the cross of the assistant": [
+      "demo/planning",
+      async () => {
+        await button(L("Assistant", "المساعد")).click();
+        return page.locator(".hd-assistant-head button").last();
+      },
+    ],
     "the cross of the viewer": [
       "records",
       async () => {
@@ -878,23 +885,27 @@ const pressesTwice = async ([lang, theme, width]) => {
       await go(where);
       const el = await open();
       await el.waitFor();
-      await page.waitForTimeout(150);
+      // Later than the press that opened it, which may have been on the same spot.
+      await page.waitForTimeout(550);
       const [x, y] = await middle(el);
       // One button over all of the page and under all windows. A side panel is a part of the page: there it comes when the panel goes.
-      await page.evaluate((side) => {
-        const b = document.createElement("button"),
-          panel = side && document.querySelector(".hd-panel");
-        b.style.cssText = "position:fixed;inset:0;z-index:30;opacity:.1";
-        b.setAttribute("aria-label", "x");
-        window.pressed = 0;
-        b.addEventListener("click", () => window.pressed++);
-        const put = () => document.querySelector(".hd-root").append(b);
-        if (!panel) return put();
-        new MutationObserver(() => !panel.isConnected && !b.isConnected && put()).observe(document.body, {
-          subtree: true,
-          childList: true,
-        });
-      }, name === "the cross of a side panel");
+      await page.evaluate(
+        (side) => {
+          const b = document.createElement("button"),
+            panel = side && document.querySelector(".hd-panel,.hd-assistant");
+          b.style.cssText = "position:fixed;inset:0;z-index:30;opacity:.1";
+          b.setAttribute("aria-label", "x");
+          window.pressed = 0;
+          b.addEventListener("click", () => window.pressed++);
+          const put = () => document.querySelector(".hd-root").append(b);
+          if (!panel) return put();
+          new MutationObserver(() => !panel.isConnected && !b.isConnected && put()).observe(document.body, {
+            subtree: true,
+            childList: true,
+          });
+        },
+        /panel|assistant/.test(name),
+      );
       await press(x, y);
       await page.waitForTimeout(80);
       const gone = (await el.count()) === 0;
@@ -939,6 +950,87 @@ const pressesTwice = async ([lang, theme, width]) => {
     opened === 1 && (await question.count()) === 1,
     `${opened} opened, ${await question.count()} left`,
   );
+  // The rules one by one, on a window of three buttons that lie on one spot, one after the other.
+  const spot = async (kind, swap, attrs = "") => {
+    await go("overlays");
+    await page.evaluate(
+      ([kind, swap, attrs]) => {
+        window.pressed = [];
+        const root = document.querySelector(".hd-root"),
+          make = (n) => {
+            const box = document.createElement("div");
+            box.innerHTML = `<div class="${kind}" ${attrs} style="position:fixed;inset:auto;margin:0;translate:none;transform:none;animation:none;left:100px;top:300px;width:120px;height:60px;z-index:900;pointer-events:auto"><button type="button" style="width:100%;height:100%">${n}</button></div>`;
+            const el = box.firstElementChild;
+            el.addEventListener(swap === "down" ? "pointerdown" : "click", () => {
+              window.pressed.push(n);
+              if (n === 3) return;
+              if (swap === "button") return el.replaceChildren(...make(n + 1).childNodes);
+              el.remove();
+              root.append(make(n + 1));
+            });
+            return el;
+          };
+        root.append(make(1));
+        // What is under it, for a window that goes while the finger is down.
+        const page = document.createElement("button");
+        page.style.cssText = "position:fixed;inset:0;z-index:890;opacity:.1";
+        page.addEventListener("click", () => window.pressed.push("page"));
+        root.append(page);
+      },
+      [kind, swap, attrs],
+    );
+  };
+  const twiceOn = async (gap = 80) => {
+    await press(160, 330);
+    await page.waitForTimeout(gap);
+    await press(162, 331, 2);
+    await page.waitForTimeout(80);
+    return page.evaluate(() => window.pressed);
+  };
+  await spot("hd-panel", "click");
+  const next = await twiceOn();
+  say(`${who} "next" in a side panel that is drawn anew counts each time`, next.length > 1, `${next}`);
+  for (const kind of ["hd-dialog", "hd-savebar", "hd-bulk"]) {
+    await spot(kind, "click");
+    const other = await twiceOn();
+    say(`${who} another ${kind} in the same place takes nothing`, `${other}` === "1", `${other}`);
+  }
+  await spot("hd-dialog", "button", 'role="alertdialog"');
+  const second = await twiceOn(420);
+  say(`${who} a second question in the window of the first is not answered`, `${second}` === "1", `${second}`);
+  if (!phone) {
+    await spot("hd-dialog", "click");
+    await page.evaluate(() => {
+      const el = document.querySelector(".hd-dialog[style]");
+      el.addEventListener("pointerdown", () => (el.style.display = "none") && el.remove(), { once: true });
+      window.pressed = [];
+    });
+    await page.mouse.move(160, 330);
+    await page.mouse.down();
+    await page.evaluate(() => {
+      const page = [...document.querySelectorAll(".hd-root > button")].at(-1);
+      page.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    });
+    const slipped = await page.evaluate(() => window.pressed);
+    await page.mouse.up();
+    say(`${who} a window that goes while the button is down lets nothing through`, !slipped.length, `${slipped}`);
+    // The menu of a right press opens at the pointer.
+    await spot("hd-float", "click");
+    await page.evaluate(() => {
+      const menu = document.querySelector(".hd-float[style]"),
+        page = [...document.querySelectorAll(".hd-root > button")].at(-1);
+      menu.remove();
+      page.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        document.querySelector(".hd-root").append(menu);
+      });
+    });
+    await page.mouse.click(160, 330, { button: "right" });
+    await page.waitForTimeout(150);
+    await page.mouse.click(162, 331);
+    const picked = await page.evaluate(() => window.pressed);
+    say(`${who} a line of a right-click menu can be pressed at once`, picked[0] === 1, `${picked}`);
+  }
   await context.close();
 };
 await Promise.all(

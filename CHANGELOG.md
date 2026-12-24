@@ -2,9 +2,20 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.17.4 (2026-12-24)
 
-The way of working, in force since it stands on the main version:
+**Urgent:** in every version up to 0.17.3 the second press of a double one, on what closes a window, falls on what lies under that window. Where that is a button that acts at once (delete, approve, save), it is pressed unread. Seen in a real application as a page that changed after a double tap on the answer of a question; no loss was reported. There is no line of css that stops it: an application that cannot take this version at once lets such a button ask first.
+
+Repaired:
+
+- **The second press of a double one stays with the window the first was made in.** It fell on what lay under a question, a dialog, a side panel, the assistant, a menu, a chooser, a calendar, the search, the viewer, the menu on a phone, a message, or the bars for saving and for picked rows, when the first press had taken it away, with a finger and with a mouse. It does nothing now, and neither does the second press on a window that the first one opened under the finger. This holds for half a second after a press, for a row of them one second, and within 30 pixels of it; anywhere else and any later a press counts as before. The keyboard, a screen reader, a right press and `click()` are not touched, nor is what lies outside Hadi's windows.
+- **The same rule keeps a second question from being answered** when the browser does not tell the second press of a double one, or counts a slower one as new: two taps 400 milliseconds apart still answered both in 0.17.3.
+
+`hadi-gate` is unchanged.
+
+**How to move over:** nothing to do. An application that keeps a double press away by itself, with a wait after a question for one, can take that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
+
+The way of working, in force since it stood on the main version:
 
 - **An application takes what is new by itself.** The first step of every job is one command from a fresh copy of this repository, `bin/hadi-news.mjs`: one line when nothing is new, otherwise what is urgent, how to move over from the version it has, and faults that other applications had. Nothing is sent to the applications any more, except what is urgent. `CLAUDE.md`, "Use Hadi in my application".
 - **A release that ends a loss of data or a wrong figure, or closes an opened permission is marked "Urgent"** here, with what to do until it is taken. 0.17.3 is one. What is for `hadi-gate` stands apart under "How to renew the check": the first step does not tell it, since the check is renewed when the owner says so.

@@ -280,9 +280,9 @@ describe("windows", () => {
     it("and quick presses without a place, as programs and tests make them, all count", async () => {
       show(<Rows />);
       for (const row of ["A", "B"]) {
-        fireEvent.pointerDown(screen.getByText(`Delete ${row}`));
+        fireEvent.pointerDown(screen.getByText(`Delete ${row}`), { isPrimary: true });
         fireEvent.click(screen.getByText(`Delete ${row}`), { detail: 1 });
-        fireEvent.pointerDown(await screen.findByRole("button", { name: "Cancel" }));
+        fireEvent.pointerDown(await screen.findByRole("button", { name: "Cancel" }), { isPrimary: true });
         fireEvent.click(screen.getByRole("button", { name: "Cancel" }), { detail: 1 });
         await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
       }
