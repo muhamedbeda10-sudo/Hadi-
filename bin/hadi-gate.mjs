@@ -624,7 +624,7 @@ function lacking({ data, state }, { docs, files, others, open }) {
     else if (pictures) {
       const why = unshown(plan, open, state.views ?? []);
       if (why) say(PLAN_BOX, why);
-    } else if (LISTED.includes(no) && !off) {
+    } else if (LISTED.includes(no) && state.sheet >= SINCE[no] && !off) {
       // Those between the first and the last count too: "E001 to E012" hides none that has no row.
       const own = (plan.match(/\bE\d{3,}\b/g) ?? []).map((x) => Number(x.slice(1))),
         last = Math.max(...own);
