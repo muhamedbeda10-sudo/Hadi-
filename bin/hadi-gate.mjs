@@ -2242,6 +2242,7 @@ jobs:
       # The branch that brings the check in, or renews it, is looked at once the main version knows how.
       - if: github.event_name == 'push' && github.ref_name != ${is}
         run: "! grep -qs ${PUSHES} ${SELF} || node ${SELF} ci"
+        env: { GITHUB_TOKEN: "\${{ github.token }}" }
 `;
 const exists = (root, ref) => quiet(() => git(root, ["rev-parse", "--verify", "-q", ref])) !== null;
 /** Asked once: no step moves a branch between two questions. */
@@ -2390,7 +2391,8 @@ function init(root, options) {
             ...(options.shared === "first"
               ? { first: true }
               : options.shared !== true && stop('--shared stands alone, or is "first" or "no"')),
-            from: had?.shared?.from ?? ours(dirname(self)),
+            // From a copy of Hadi it is that commit, from the application itself the one that stood there.
+            from: quiet(() => ours(dirname(self))) ?? had?.shared?.from ?? ours(dirname(self)),
           };
   const config = {
     owners,
@@ -2426,7 +2428,7 @@ function init(root, options) {
     `It works from the merge of this into ${branch} on. A change to one of the three afterwards goes the short way and waits for the owner's yes.`,
     `The refusal is a lock only when the repository's rules ask for the check "hadi-gate" from GitHub Actions. Where the plan has no such rule for a private repository, merge with "node ${SELF} merge <number>" and in no other way.`,
     ...(shared &&
-    !had?.shared &&
+    options.shared &&
     !quiet(() => git(dirname(self), ["merge-base", "--is-ancestor", shared.from, "origin/main"]) + "yes")
       ? [
           `This copy of Hadi stands at ${shared.from.slice(0, 7)}, which is not on its main version: fetch it and run init again.`,

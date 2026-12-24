@@ -42,7 +42,9 @@ const pause = (seconds) =>
 async function get(url, options, tries = 3) {
   let answer, why;
   try {
-    answer = await fetch(url, { ...options, signal: AbortSignal.timeout(20_000) });
+    const r = await fetch(url, { ...options, signal: AbortSignal.timeout(20_000) });
+    // Read to its end here: an answer that breaks off midway is none.
+    answer = { ok: r.ok, status: r.status, headers: r.headers, text: await r.text() };
     if (answer.status !== 429 && answer.status < 500) return answer;
   } catch (e) {
     why = `${new URL(url).host} cannot be reached (${e.cause?.code ?? e.name})`;
@@ -76,7 +78,7 @@ async function ask(path, { form = "json", body } = {}) {
   let answer = await of(token);
   // Hadi is public: where the key of the application is not taken for it, it is asked without one.
   if (token && [401, 403, 404].includes(answer.status) && path.startsWith(HADI)) answer = await of();
-  if (answer.ok) return form === "raw" ? answer.text() : answer.json();
+  if (answer.ok) return form === "raw" ? answer.text : JSON.parse(answer.text || "null");
   const again = Number(answer.headers.get("x-ratelimit-reset"));
   return refuse(
     `GitHub answered ${answer.status} for ${path}${
@@ -92,10 +94,17 @@ async function pages(path) {
     all.push(...(some = await ask(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`)));
   return all;
 }
-/** What an issue of Hadi's repository says about a version, or null. A no may name the first letters alone. */
+/**
+ * What an issue of Hadi's repository says about a version, or null. A yes has one form. A no is understood with more words
+ * after it, and by the first letters of the commit.
+ */
 const said = (title) => {
-  const [, yes, commit] = title?.trim().match(/^(?:(approve|موافق)|refuse|رفض) hadi-gate ([0-9a-f]{7,40})$/i) ?? [];
-  return commit && (!yes || commit.length === 40) ? { yes: Boolean(yes), commit: commit.toLowerCase() } : null;
+  const t = title?.trim() ?? "",
+    yes = t.match(/^(?:approve|موافق) hadi-gate ([0-9a-f]{40})$/i)?.[1],
+    no = t.match(/^(?:refuse|رفض) hadi-gate ([0-9a-f]{7,40})(?![0-9a-z])/i)?.[1];
+  if (/^(?:refuse|رفض)\s+hadi-gate/i.test(t) && !no)
+    console.error(`Note: "${t.slice(0, 80)}" in Hadi's repository takes nothing back: it names no commit.`);
+  return yes || no ? { yes: Boolean(yes), commit: (yes ?? no).toLowerCase() } : null;
 };
 /**
  * The version that runs here: the newest press of the owner's that was not taken back, two days old where this is not the
@@ -132,6 +141,8 @@ async function approved({ owners, shared }) {
     }
   issues.sort((a, b) => b.number - a.number);
   const { commit, issue, soon } = await chosen(issues, owners, shared.first === true, Date.now(), async (i) => {
+    // Nothing happened to it since it was made.
+    if (i.updated_at === i.created_at) return i.title;
     const events = await pages(`${HADI}/issues/${i.number}/events`);
     return events.some((e) => e.event === "transferred")
       ? null
@@ -139,7 +150,10 @@ async function approved({ owners, shared }) {
   });
   if (!commit) refuse(soon ?? "the owner said yes to no version of the check yet", None);
   // Anyone's own copy of the repository answers under the same address: the commit has to be on Hadi's main version.
-  const { status } = await ask(`${HADI}/compare/${commit}...main?per_page=1`);
+  const { status } = await ask(`${HADI}/compare/${commit}...main?per_page=1`).catch((e) => {
+    if (/ 404\b/.test(e.message)) return {};
+    throw e;
+  });
   if (!["ahead", "identical"].includes(status))
     refuse(
       `the yes in issue #${issue} of Hadi names ${commit}, which is not on the main version of Hadi. The version before it runs again after an issue there with the title "refuse hadi-gate ${commit}"`,
@@ -184,7 +198,7 @@ async function fetched(store, commit) {
     } catch (e) {
       if (!(e instanceof Refusal)) throw e;
       const answer = await get(from, { headers: { "user-agent": "hadi-gate" } });
-      text = answer.ok ? await answer.text() : refuse(`the check of ${commit} did not come (${answer.status})`);
+      text = answer.ok ? answer.text : refuse(`the check of ${commit} did not come (${answer.status})`);
     }
   else text = told("curl", ["-fsSL", "--retry", "2", "--max-time", "30", from]);
   if (!text.startsWith("#!/usr/bin/env node")) refuse(`what came for ${commit} is not the check`);
@@ -250,27 +264,37 @@ async function find(root, command) {
   return found;
 }
 
-/** Nothing could be judged: a green result from before must not stand for it. */
-async function closed(why) {
+/**
+ * Nothing could be judged: a green result from before must not stand for it. It is written where the check itself would have
+ * written its result, and for nobody else: anyone may open an issue in a public repository.
+ */
+async function closed(root, why) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${why}\n`);
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")),
+    config = JSON.parse(readFileSync(join(root, CONFIG), "utf8")),
     repo = process.env.GITHUB_REPOSITORY,
-    about =
-      process.env.GITHUB_EVENT_NAME === "issues"
-        ? [...`${event.changes?.title?.from ?? ""} ${event.issue.title}`.matchAll(/#(\d{1,9})(?!\d)/g)].map(
-            ([, n]) => n,
-          )
-        : [event.pull_request?.number ?? event.issue?.number].filter(Boolean);
-  for (const n of new Set(about)) {
-    const pr = await ask(`${repo}/pulls/${n}`);
-    if (pr.state !== "open") continue;
-    await ask(`${repo}/statuses/${pr.head.sha}`, {
-      body: {
-        ...{ state: "error", context: RESULT, description: why.slice(0, 140) },
-        target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
-      },
-    });
-  }
+    issue = process.env.GITHUB_EVENT_NAME === "issues" && event.issue,
+    owners = config.owners.map((o) => o.toLowerCase()),
+    named = (title) =>
+      /L\d+-D\d+/i.test(title ?? "") ? [...title.matchAll(/#[^\p{L}\d]*(\d{1,9})(?!\d)/gu)].map(([, n]) => n) : [],
+    about = issue
+      ? owners.includes(issue.user?.login?.toLowerCase())
+        ? [...named(event.changes?.title?.from), ...named(issue.title)]
+        : []
+      : [event.pull_request?.number ?? event.issue?.number].filter(Boolean);
+  for (const n of new Set(about))
+    try {
+      const pr = await ask(`${repo}/pulls/${n}`);
+      if (pr.state !== "open" || pr.base.ref !== (config.main ?? pr.base.repo.default_branch)) continue;
+      await ask(`${repo}/statuses/${pr.head.sha}`, {
+        body: {
+          ...{ state: "error", context: RESULT, description: why.slice(0, 140) },
+          target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
+        },
+      });
+    } catch (e) {
+      console.error(`The result of #${n} could not be written: ${e.message}`);
+    }
 }
 
 if (
@@ -278,20 +302,25 @@ if (
   /hadi-gate(-shared)?(\.mjs)?$/.test(process.argv[1] ?? "")
 ) {
   const args = process.argv.slice(2);
+  let root;
+  const shut = async (why) => {
+    if (onGitHub() && args[0] === "ci" && root)
+      await closed(root, why).catch((e) => console.error(`The result could not be written: ${e.message}`));
+  };
   try {
-    const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim(),
-      { commit, file } = await find(root, args[0]);
+    root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+    const { commit, file } = await find(root, args[0]);
     process.exitCode =
       spawnSync(process.execPath, [file, ...args], {
         stdio: "inherit",
         env: { ...process.env, HADI_GATE_VERSION: commit },
       }).status ?? (args[0] === "hook" ? 1 : 2);
+    // 0 and 1 are its judgements. With anything else it broke off, perhaps before it wrote.
+    if (process.exitCode > 1) await shut("The check itself failed: see its page");
   } catch (e) {
-    const why =
-      e instanceof Refusal ? `hadi-gate refuses: ${e.message}. Nothing is judged, and nothing is merged.` : String(e);
+    const why = `hadi-gate refuses: ${e.message}. Nothing is judged, and nothing is merged.`;
     console.error(e instanceof Refusal ? why : e);
-    if (onGitHub() && args[0] === "ci")
-      await closed(why).catch((silent) => console.error(`The result could not be written: ${silent.message}`));
+    await shut(why);
     // The reminder before the first file of code never stands in the way because nobody answers.
     process.exitCode = args[0] === "hook" ? 1 : 2;
   }

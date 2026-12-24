@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chosen } from "../bin/hadi-gate-shared.mjs";
 import { app, type App } from "./gate-app";
 
-const [A, B, FORK] = ["a", "b", "f"].map((x) => x.repeat(40)) as [string, string, string],
+const [A, B, FORK, BROKEN] = ["a", "b", "f", "d"].map((x) => x.repeat(40)) as [string, string, string, string],
   HOUR = 3600_000,
   HEAD = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
   ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
@@ -15,7 +15,7 @@ let number = 0;
 /** What the owner opened by hand in Hadi's repository, so many hours ago. */
 const said = (title: string, hours = 100, more = {}) => ({
   ...{ user: { login: "the-owner" }, performed_via_github_app: null, number: ++number, title },
-  ...{ created_at: ago(hours), events: [] as object[], ...more },
+  ...{ created_at: ago(hours), updated_at: "since", events: [] as object[], ...more },
 });
 const yes = (commit: string, hours = 100, more = {}) => said(`approve hadi-gate ${commit}`, hours, more),
   no = (commit: string, hours = 100, more = {}) => said(`refuse hadi-gate ${commit}`, hours, more);
@@ -51,7 +51,9 @@ describe("which version of the shared check runs", () => {
     expect(await runs(again, true)).toBe(B);
     expect(await runs([yes(A), said(`رفض hadi-gate ${A}`)])).toBeUndefined();
     // A no is understood by the first letters, a yes is not.
-    expect(await runs([yes(A), yes(B), no(B.slice(0, 7), 5)])).toBe(A);
+    for (const words of [B.slice(0, 7), `${B}.`, `${B} it judges wrongly`])
+      expect(await runs([yes(A), yes(B), no(words, 5)])).toBe(A);
+    expect(await runs([yes(A), yes(B), no("the last one", 5)])).toBe(B);
   });
   it("counts nothing that came through Claude, from another, in a sentence or with a part of the number", async () => {
     const claude = { performed_via_github_app: { slug: "claude" } };
@@ -95,6 +97,7 @@ const hadi = {
     [B]: Buffer.from(
       '#!/usr/bin/env node\nconsole.log("version B", process.argv.slice(2).join(" ")); process.exitCode = 3',
     ),
+    [BROKEN]: Buffer.from("#!/usr/bin/env node\nprocess.exitCode = 2"),
     [FORK]: Buffer.from('#!/usr/bin/env node\nconsole.log("somebody\'s own copy")'),
   } as Record<string, Buffer>,
 };
@@ -107,7 +110,12 @@ const server = createServer((q, r) => {
   if (hadi.down)
     return r.writeHead(hadi.down, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1700000000" }).end();
   if (u.pathname.startsWith("/repos/team/store/")) {
-    if (u.pathname.endsWith("/pulls/7")) return answer({ state: "open", head: { sha: "c7" } });
+    const pull = u.pathname.match(/\/pulls\/(\d)$/)?.[1];
+    if (pull && pull !== "3")
+      return answer({
+        ...{ state: "open", head: { sha: `c${pull}` } },
+        base: { ref: pull === "8" ? "dev" : "main", repo: { default_branch: "main" } },
+      });
     if (q.method === "POST") {
       let body = "";
       q.on("data", (d) => (body += d));
@@ -191,6 +199,13 @@ describe("the file an application keeps in the place of the check", () => {
     // The version before runs again from the next question on.
     hadi.issues.push(no(B, 1));
     expect((await own(a, ["check"], RUN)).out).toContain("no piece");
+    // The check that was found breaks off before it wrote.
+    hadi.issues.push(yes(BROKEN, 1));
+    const event7 = join(a.root, "../seven.json");
+    writeFileSync(event7, JSON.stringify({ pull_request: { number: 7 } }));
+    expect((await own(a, ["ci"], { ...RUN, GITHUB_EVENT_PATH: event7 })).code).toBe(2);
+    expect(hadi.written).toMatchObject([{ state: "error", at: "c7" }]);
+    hadi.issues.pop();
     // A commit that is not Hadi's own.
     hadi.issues.push(yes(FORK, 1));
     expect(await own(a, ["check"], RUN)).toMatchObject({
@@ -205,13 +220,21 @@ describe("the file an application keeps in the place of the check", () => {
     expect(hadi.fails).toBe(0);
     hadi.closed = true;
     hadi.statuses = [report(B)];
-    // A green result from before does not stand for what was not judged.
-    const event = join(a.root, "../event.json");
-    writeFileSync(event, JSON.stringify({ pull_request: { number: 7 } }));
-    expect((await own(a, ["ci"], { ...RUN, GITHUB_EVENT_PATH: event })).code).toBe(2);
-    expect(hadi.written).toMatchObject([
-      { state: "error", context: "hadi-gate", at: "c7", description: expect.stringContaining("answered 403") },
-    ]);
+    // A green result from before does not stand for what was not judged, and a stranger's issue writes nothing.
+    const event = join(a.root, "../event.json"),
+      ci = async (name: string, what: object) => {
+        hadi.written = [];
+        writeFileSync(event, JSON.stringify(what));
+        const { code } = await own(a, ["ci"], { ...RUN, GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: event });
+        return [code, ...hadi.written.map((w) => `${w.at} ${w.state}`)];
+      };
+    expect(await ci("pull_request_target", { pull_request: { number: 7 } })).toEqual([2, "c7 error"]);
+    expect(hadi.written[0]!.description).toContain("answered 403");
+    expect(await ci("pull_request_target", { pull_request: { number: 8 } })).toEqual([2]);
+    const user = { login: "the-owner" };
+    expect(await ci("issues", { issue: { user, title: "no L001-D1 for #3 and #7" } })).toEqual([2, "c7 error"]);
+    expect(await ci("issues", { issue: { user, title: "Colour is wrong since #7" } })).toEqual([2]);
+    expect(await ci("issues", { issue: { user: { login: "x" }, title: "no L001-D1 for #7" } })).toEqual([2]);
     for (const step of ["check", "merge", "ci"])
       expect(await own(a, [step], RUN)).toMatchObject({ code: 2, out: expect.stringContaining("answered 403") });
     hadi.closed = false;
