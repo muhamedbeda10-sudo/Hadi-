@@ -2,6 +2,7 @@
 // The gates of the line, kept by a program: a change to the code does not pass while its record is short or a gate is open.
 // It keeps the times by itself, so the line can be measured. The whole of it: "The gates, checked" in docs/integration.md.
 //   init --owner <GitHub name>            puts the check into an application (.github/), with whose yes counts
+//        --reader <role>                  the one role of the database that may read new tables without a yes for each
 //        --stop                           and a stop in Claude Code before the first file of code (.claude/settings.json)
 //   new "<name>" --way new|existing|page|repair|short [--from L001] [--fault L002|none [--seen 2026-01-31]]
 //   start <station> [--why "…"]           the clock starts; a station that was passed is a return, and says why
@@ -911,7 +912,7 @@ export function sql(text) {
   // Notes are taken out; a sign of a note inside quotes is none.
   const bare = text
     .replaceAll("\0", "")
-    .replace(/('(?:[^']|'')*'|"[^"]*")|--[^\n]*|\/\*[\s\S]*?\*\//g, (_, kept) => kept ?? " ");
+    .replace(/('(?:[^']|'')*'|"[^"]*")|--[^\n\r]*|\/\*[\s\S]*?\*\//g, (_, kept) => kept ?? " ");
   const found = [],
     say = (kind, words) => found.push({ kind, words: plainWords(words) });
   const NAMES = String.raw`((?:only\s+)?[^\s,(]+(?:\s*,\s*[^\s,(]+)*)`;
@@ -951,6 +952,115 @@ export function sql(text) {
   }
   return found;
 }
+/**
+ * The statements of an SQL text, each with its place in it and its words: a string is '' there, a body between $$ is $$.
+ * Null where databases may read the text in more than one way.
+ */
+function statements(text) {
+  if (/\0|\r(?!\n)|\/\*!|^\s*\\|^\s*delimiter\b/im.test(text)) return null;
+  const all = [];
+  let start = 0,
+    words = "";
+  const end = (at) => {
+    if (words.trim()) all.push({ start, end: at, words: words.replace(/\s+/g, " ").trim() });
+    [start, words] = [at, ""];
+  };
+  for (const { 0: t, index } of text.matchAll(
+    /'(?:[^']|'')*'|"[^"]*"|--[^\n]*|\/\*[\s\S]*?\*\/|\$(\w*)\$[\s\S]*?\$\1\$|\/\*|[^;'"#`\\$/-]+|[\s\S]/g,
+  )) {
+    // Left open, a note in a note, or a sign that means one thing here and another there.
+    if (/^(?:['"#`\\$]|\/\*)$/.test(t) || (t.startsWith("/*") && t.slice(2).includes("/*"))) return null;
+    if (t[0] === "'" && t.includes("\\")) return null;
+    // Not a note everywhere without a space behind it.
+    if (/^--[^\s-]/.test(t)) return null;
+    if (t[0] === "$" && /[\w$]$/.test(words)) return null;
+    if (t === ";") end(index + 1);
+    else words += t[0] === "'" ? "''" : t[0] === "$" ? "$$" : /^(?:--|\/\*)/.test(t) ? " " : t;
+  }
+  end(text.length);
+  return all;
+}
+const NAME = String.raw`(?:"[a-z_][\w$]*"|[a-z_][\w$]*)`,
+  TABLE = `${NAME}(?:\\.${NAME})?`,
+  MAKES = new RegExp(`^create table (${TABLE}) ?(\\(.*)$`, "i"),
+  READS = new RegExp(`^grant select on (?:table )?(${TABLE}(?: ?, ?${TABLE})*) to (${NAME})$`, "i"),
+  /** A name as the database takes it: without quotes in small letters. */
+  taken = (name) =>
+    name
+      .split(".")
+      .map((n) => (n[0] === '"' ? n.slice(1, -1) : n.toLowerCase()))
+      .join("."),
+  last = (name) => name.split(".").at(-1).toLowerCase();
+/** The table a statement makes and that is empty then: columns in brackets, and nothing taken from another table. */
+function made(words) {
+  const [, name, rest] = words.match(MAKES) ?? [];
+  if (!name) return null;
+  const plain = rest.replace(/"[^"]*"/g, "x");
+  let depth = 0,
+    at = 0;
+  do depth += { "(": 1, ")": -1 }[plain[at]] ?? 0;
+  while (depth && ++at < plain.length);
+  return depth || /\b(?:as|select|inherits|values|table|like)\b/i.test(plain.slice(at + 1)) ? null : taken(name);
+}
+/** What can give a name to another table, or put the rows of an old one behind it, wherever in the change it stands. */
+const MOVES =
+    /\brename\s+(?:to|table)\b|\bset\s+schema\b|search_path|\binherits?\b|\battach\b|\bexchange\b|\bcreate\s+(?:or\s+replace\s+)?rule\b/i,
+  /** Its words do not say what it does. */
+  RUNS = /^(?:do|call|execute|exec|prepare|select|explain|set|reset|use)\b/i,
+  FILLS = /^(?:insert|with|merge|copy|update)\b.*(?:\bselect\b|\bfrom\b|\btable\b|\busing\b)/i;
+/**
+ * The new tables a change opens for reading to the one role the owner named, and nothing beside it. `fresh` holds the files
+ * the change brings, `edited` what it adds to others, `known` the tables that stood in the SQL before. It gives what is
+ * left of each file to be judged, the tables that were opened, and why any other was not. What cannot be read for certain waits.
+ */
+export function opens(fresh, edited, known, role) {
+  const parts = new Map([...fresh].map(([f, text]) => [f, statements(text)])),
+    all = [...parts.values()].flatMap((p) => p ?? []).map((p) => p.words),
+    unread = [...parts].find(([, p]) => !p)?.[0],
+    moves = [...fresh, ...edited].find(([, text]) => MOVES.test(text))?.[0],
+    runs = all.find((w) => RUNS.test(w)),
+    filled = all.filter((w) => FILLS.test(w)),
+    before = new Set([...known].map((n) => last(taken(n)))),
+    rest = new Map(),
+    opened = [],
+    why = new Map();
+  const doubt = (name, tables) =>
+    unread
+      ? `${unread} can be read in more than one way`
+      : moves
+        ? `${moves} may put an older table under a new name`
+        : runs
+          ? `it is not certain what "${runs.slice(0, 40)}" does`
+          : before.has(last(name))
+            ? `a table ${name} was there before`
+            : !tables.has(name)
+              ? `the file does not make the table ${name} above it with a plain "create table ${name} (…)"`
+              : filled.some((w) => new RegExp(`(?<![\\w$])${last(name).replaceAll("$", "\\$")}(?![\\w$])`, "i").test(w))
+                ? `${name} is filled from another table`
+                : "";
+  for (const [f, text] of fresh) {
+    const tables = new Set();
+    let left = "",
+      at = 0;
+    for (const { start, end, words } of parts.get(f) ?? []) {
+      const table = made(words);
+      if (table) tables.add(table);
+      const [, names, to] = words.match(READS) ?? [];
+      if (!names || taken(to) !== role) continue;
+      const wanted = names.split(",").map((n) => taken(n.trim())),
+        no = wanted.map((n) => doubt(n, tables)).find(Boolean);
+      if (no) {
+        why.set(plainWords(words), no);
+        continue;
+      }
+      opened.push(...wanted.map((table) => ({ file: f, table })));
+      left += text.slice(at, start);
+      at = end;
+    }
+    rest.set(f, left + text.slice(at));
+  }
+  return { rest, opened, why };
+}
 const plainWords = (text) => tidy(text.replace(/["`]/g, "")).toLowerCase();
 
 const rowText = (all) => all.map((c) => c.slice(1, 3).join(", ")).join("; ");
@@ -980,22 +1090,54 @@ const figuresChanged = (was, is) => !!figures(was) && !!figures(is) && figures(w
 const covers = ({ kind, figures }) =>
   kind !== "rule" ? [kind] : ["rule", "permission", ...(figures ? ["calculation"] : [])];
 
+/** An SQL file, but for one that says how to go back: that takes things away by nature. */
+const forward = (f) => /\.sql$/i.test(f) && !/(?:\.|(?:^|\/))down\.sql$/i.test(f);
+/** The new tables of a change that its role may read, by the files as they are and all SQL that stood there before. */
+function readable(root, base, head, files, role) {
+  const there = (ref) =>
+      git(root, ["ls-tree", "-r", "-z", "--name-only", ref])
+        .split("\0")
+        .filter((f) => /\.sql$/i.test(f)),
+    old = there(base),
+    had = new Set(old),
+    now = texts(
+      root,
+      files.map((f) => `${head}:${f}`),
+    ),
+    known = texts(
+      root,
+      old.map((f) => `${base}:${f}`),
+    ).flatMap((t) =>
+      [...(t ?? "").matchAll(new RegExp(`\\btable\\s+(?:(?:if\\s+(?:not\\s+)?exists|only)\\s+)*(${TABLE})`, "gi"))].map(
+        (m) => m[1],
+      ),
+    ),
+    fresh = new Map(files.flatMap((f, i) => (had.has(f) || now[i] === null ? [] : [[f, now[i]]]))),
+    edited = new Map(files.filter((f) => had.has(f)).map((f) => [f, added(root, base, head, f).join("\n")]));
+  return opens(fresh, edited, known, role);
+}
+
 /** What of the five kinds a change shows by itself, each with the words its decision must hold. The rest is told by who makes it. */
-function seen(root, base, head, was, is) {
+function seen(root, base, head, was, is, reader) {
   const found = [];
   const say = (kind, where, words, more) => found.push({ kind, where, words: plainWords(words), ...more });
-  const installed = read(root, base, CONFIG) !== null;
-  for (const f of changed(root, base, head)) {
+  const installed = read(root, base, CONFIG) !== null,
+    files = changed(root, base, head),
+    reading = reader ? readable(root, base, head, files.filter(forward), reader) : null;
+  for (const { file, table } of reading?.opened ?? [])
+    found.push({ opened: table, where: `${file}: the new table ${table}` });
+  for (const f of files) {
     if (GUARD.includes(f)) installed && say("permission", `${f}: the check itself is changed`, "hadi-gate");
     else if (
       f.startsWith(".github/workflows/") &&
       added(root, base, head, f).some((l) => /write-all|(?:statuses|checks)["']?\s*:\s*["']?write|hadi-gate/.test(l))
     )
       say("permission", `${f}: it could write the result of a check`, f);
-    // A file that says how to go back takes things away by nature.
-    if (/\.sql$/i.test(f) && !/(?:\.|(?:^|\/))down\.sql$/i.test(f))
-      for (const { kind, words } of sql(added(root, base, head, f).join("\n")))
-        say(kind, `${f}: ${words}`, words, { file: f });
+    if (forward(f))
+      for (const { kind, words } of sql(reading?.rest.get(f) ?? added(root, base, head, f).join("\n"))) {
+        const why = reading?.why.get(words);
+        say(kind, `${f}: ${words}${why ? ` (not opened to ${reader} by itself: ${why})` : ""}`, words, { file: f });
+      }
   }
   // Of a rule that was agreed the words count and the first word of its state, not its date.
   const reads = (all) =>
@@ -1365,7 +1507,15 @@ function check(root, base, head, config, { squashed, joins } = {}) {
   const undone = new Set(back ? touched : []),
     there = then && rules(then),
     stands = rules(after);
-  for (const f of seen(root, from, head, before, after)) {
+  const opened = [];
+  for (const f of seen(root, from, head, before, after, config.reader)) {
+    if (f.opened) {
+      opened.push(f.opened);
+      notes.push(
+        `${f.where} is opened for reading to ${config.reader}, by the owner's standing yes in ${CONFIG}. Name it to the owner with the release`,
+      );
+      continue;
+    }
     if (undone.has(f.file)) continue;
     if (there && f.no && JSON.stringify(stands.get(f.no)) === JSON.stringify(there.get(f.no))) continue;
     const by = decisions.find((d) => covers(f).includes(d.kind) && ` ${plainWords(d.what)} `.match(bounded(f.words)));
@@ -1394,7 +1544,16 @@ function check(root, base, head, config, { squashed, joins } = {}) {
     notes.push(
       `${loose.length} commit${loose.length > 1 ? "s" : ""} of code ${loose.length > 1 ? "were" : "was"} made while no station was open for building (${loose.slice(0, 5).join(", ")}${loose.length > 5 ? ", …" : ""}): the code came before the yes to its plan, or after the review`,
     );
-  return { wrong: [...new Set(wrong)], open: [...new Set(faults)], notes, decisions, code: code.length, moved, back };
+  return {
+    wrong: [...new Set(wrong)],
+    open: [...new Set(faults)],
+    notes,
+    decisions,
+    code: code.length,
+    moved,
+    back,
+    opened,
+  };
 }
 /** The words as they are and not as a part of longer ones: "drop table part" is not in "drop table parts". */
 const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\w)`);
@@ -1672,8 +1831,16 @@ const settings = (text) => {
     stop(`${CONFIG}: "checks" are names of checks as GitHub shows them`);
   if (c.checks?.some((n) => [RUN, RESULT].includes(n)))
     stop(`${CONFIG}: "checks" names the gates themselves. Name the application's own: its tests, its build`);
+  if (c.reader !== undefined && !(typeof c.reader === "string" && /^[a-z_][a-z0-9_$]*$/.test(c.reader)))
+    stop(`${CONFIG}: "reader" is the name of one role of the database, in small letters`);
+  if (EVERYONE.test(c.reader ?? ""))
+    stop(
+      `${CONFIG}: "reader" is ${c.reader}, which stands for everyone, or may do more than read. Name one role that only reads`,
+    );
   return c;
 };
+const EVERYONE =
+  /^(?:pg_.*|public|anon|authenticated|service_role|postgres|root|admin|current_user|current_role|session_user|none)$/i;
 /** The run of this check in the workflow, and the result it writes. */
 const [RUN, RESULT] = ["gate", "hadi-gate"],
   CHECKS =
@@ -1710,7 +1877,7 @@ function words(argv) {
   return { plain, options };
 }
 const KNOWN = {
-  init: "owner go-on merge-releases public main papers checks stop",
+  init: "owner go-on merge-releases public main papers checks reader stop",
   new: "way from fault seen",
   start: "why piece",
   ask: "piece",
@@ -1753,6 +1920,7 @@ function init(root, options) {
     checks = kept("checks", had?.checks, [], (v) => v.split(/,(?![^(]*\))/).map((c) => c.trim())),
     branch =
       live ?? (quiet(() => joined(root)) ?? git(root, ["branch", "--show-current"]).trim()).replace(/^origin\//, "");
+  const reader = kept("reader", had?.reader);
   const config = {
     owners,
     goOn: on("go-on", had?.goOn),
@@ -1761,6 +1929,7 @@ function init(root, options) {
     ...(live && { main: live }),
     ...(named && { papers: named }),
     ...(checks && { checks }),
+    ...(reader && { reader }),
   };
   const all = `${JSON.stringify(config, null, 2)}\n`;
   settings(all);
@@ -2196,7 +2365,16 @@ function unready(text) {
  * to ask.
  */
 async function judge(root, base, head, config, prs, squashed) {
-  const { wrong, open, decisions, code, moved, back, notes: odds } = check(root, base, head, config, { squashed }),
+  const {
+      wrong,
+      open,
+      decisions,
+      code,
+      moved,
+      back,
+      opened = [],
+      notes: odds,
+    } = check(root, base, head, config, { squashed }),
     faults = [...wrong, ...open],
     comments = [];
   if (decisions.length)
@@ -2227,7 +2405,7 @@ async function judge(root, base, head, config, prs, squashed) {
     ...notes.map((n) => `Note: ${tidy(n)}.`),
     ...(!faults.length && !waiting.length && code ? [BLIND] : []),
   ].join("\n");
-  return { faults, waiting, back, text };
+  return { faults, waiting, back, opened, text };
 }
 const BLIND =
   "What this cannot know: whether what is written is true, whether the owner really gave the yeses of stations 1 to 6, and whether who reviewed is someone else than who built.";
@@ -2341,11 +2519,29 @@ async function merge(root, n, unchecked) {
     ? unseen
     : now.back || runs.some((c) => c.name !== RUN) || latest.size > 1
       ? []
-      : ["none of the application's own checks ran on it"];
-  return [`#${n} is merged: ${done.sha}`, ...without.map((u) => `Note: merged without this: ${u}.`)].join("\n");
+      : [
+          `none of the application's own checks ran on it${reading(root, "refs/hadi/base", head) ? ", which changes words for people alone" : ""}`,
+        ];
+  return [
+    `#${n} is merged: ${done.sha}`,
+    ...(now.opened.length
+      ? [`Name these to the owner with the release, ${config.reader} may read them now: ${now.opened.join(", ")}`]
+      : []),
+    ...without.map((u) => `Note: merged without this: ${u}.`),
+  ].join("\n");
 }
 /** How a run ends that found nothing, since it did not come to its end. */
 const UNENDED = ["cancelled", "timed_out", "startup_failure", "stale"];
+/**
+ * Whether a change holds words for people and nothing else, so that tests may pass over it. Narrower than what passes without
+ * a piece: a .md in a folder of the code may be read by the application, and a list of `--papers` is data.
+ */
+const WORDS =
+  /^(?:[^/]+\.md|(?:docs|\.github|\.claude)\/(?:.+\/)?[^/]+\.md|docs\/line\/L\d+\.json|docs\/(?:.+\/)?[^/]+\.(?:png|jpe?g|webp|gif))$/;
+function reading(root, base, head) {
+  const files = changed(root, base, head);
+  return files.length > 0 && files.every((f) => WORDS.test(f));
+}
 /** What must have run on the version that is merged and did not: one that never ran is not there to be red. */
 function absent(root, ended) {
   // The main version of now says which, unless this change says it anew: that has the owner's yes, or was refused.
@@ -2362,6 +2558,7 @@ function absent(root, ended) {
         ? [`${name}: it was ${of[0].conclusion} on this version, so it looked at nothing`]
         : [];
     });
+  if (reading(root, "refs/hadi/base", "refs/hadi/head")) lacks.length = 0;
   if (!must && releases(config)) lacks.push(`it is not said ${CHECKS}`);
   if (lacks.length) lacks[0] += `. Of the application's own ran: ${names.join(", ") || "none"}`;
   return lacks;

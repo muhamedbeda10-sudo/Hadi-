@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
-import { replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
+import { opens, replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
 import {
   PAPERS,
   REVIEWED,
@@ -305,6 +305,124 @@ describe("what waits for the owner's own yes", () => {
         .map((f: { words: string }) => f.words)
         .sort(),
     ).toEqual([...words].sort());
+  });
+  describe("opens a new table for reading to the one role the owner named", () => {
+    const NEW = "create table rates (id int, price numeric(8, 2) default 1);\n",
+      GRANT = "grant select on rates to reader;\n";
+    const see = (text: string, { known = [] as string[], edited = "" } = {}) => {
+      const { rest, opened, why } = opens(new Map([["1.sql", text]]), new Map([["old.sql", edited]]), known, "reader");
+      return {
+        opened: opened.map((o: { table: string }) => o.table),
+        waits: sql(rest.get("1.sql")).map((f: { words: string }) => f.words),
+        why: [...why.values()].join(),
+      };
+    };
+    it.each([
+      [NEW + GRANT, ["rates"]],
+      [`-- CreateTable\r\n${NEW}\r\n/* read */ GRANT SELECT\n ON TABLE rates\n TO reader`, ["rates"]],
+      [`create table public.a (id int);create table "B c" (id int);grant select on public.a to "reader"`, ["public.a"]],
+      [`create table a (id int); create table b (id int); grant select on a, b to reader;`, ["a", "b"]],
+      [
+        `create table a (id int, t text default 'it''s; (') partition by list (id); grant select on a to reader`,
+        ["a"],
+      ],
+      [`${NEW}insert into rates values (1, 2);${GRANT}`, ["rates"]],
+    ])("opens %s", (text, tables) => {
+      expect(see(text)).toEqual({ opened: tables, waits: [], why: "" });
+    });
+    it.each([
+      // More than reading, or to more than the one role.
+      `${NEW}grant insert on rates to reader;`,
+      `${NEW}grant delete on rates to reader;`,
+      `${NEW}grant select, update on rates to reader;`,
+      `${NEW}grant all on rates to reader;`,
+      `${NEW}grant select (id) on rates to reader;`,
+      `${NEW}grant select on rates to reader with grant option;`,
+      `${NEW}grant select on rates to reader, other;`,
+      `${NEW}grant select on rates to other;`,
+      `${NEW}grant select on rates to public;`,
+      `${NEW}grant select on rates to "Reader";`,
+      `${NEW}grant select on rates to group reader;`,
+      `${NEW}grant select on all tables in schema public to reader;`,
+      `${NEW}alter default privileges in schema public grant select on tables to reader;`,
+      `${NEW}grant usage on schema public to reader;`,
+      `${NEW}grant writer to reader;`,
+      // Not surely a new table.
+      GRANT,
+      GRANT + NEW,
+      `${NEW}grant select on rates, staff to reader;`,
+      `${NEW}grant select on other.rates to reader;`,
+      `create table if not exists rates (id int);${GRANT}`,
+      `create temp table rates (id int);${GRANT}`,
+      `create view rates as select * from staff;${GRANT}`,
+      `create table rates as select * from staff;${GRANT}`,
+      `create table rates (id) as select * from staff;${GRANT}`,
+      `create table rates (id int) inherits (staff);${GRANT}`,
+      `create table rates partition of staff default;${GRANT}`,
+      `create table "Rates" (id int);${GRANT}`,
+      `${NEW}drop table rates;alter table staff rename to rates;${GRANT}`,
+      `${NEW}alter table rates attach partition staff default;${GRANT}`,
+      `${NEW}alter table staff inherit rates;${GRANT}`,
+      `${NEW}create rule "_RETURN" as on select to rates do instead select * from staff;${GRANT}`,
+      `${NEW}insert into rates select id, pay from staff;${GRANT}`,
+      `${NEW}with s as (select 1) insert into rates select * from s;${GRANT}`,
+      `${NEW}set search_path = other;${GRANT}`,
+      // Words that do not say what they do, or that can be read in two ways.
+      `${NEW}do $$ begin execute 'x'; end $$;${GRANT}`,
+      `${NEW}select open_all();${GRANT}`,
+      `${NEW}call open_all();${GRANT}`,
+      `do $$ begin ${NEW} end $$;${GRANT}`,
+      `/* a /* b */ ${NEW} */ ${GRANT}`,
+      `/*! x */ ${NEW}${GRANT}`,
+      `${NEW}insert into rates values ('a\\');${GRANT}`,
+      `${NEW}insert into rates values ('a);${GRANT}`,
+      `${NEW}# a\n${GRANT}`,
+      `delimiter //\n${NEW}${GRANT}`,
+      `\\i other.sql\n${NEW}${GRANT}`,
+      `${NEW}grant select on rates to reader --, other\n;`,
+      `${NEW}-- a\rdrop table x;\n${GRANT}`,
+      `-- ${NEW}${GRANT}`,
+      `insert into notes values ('${NEW}');${GRANT}`,
+    ])("leaves to the owner %s", (text) => {
+      const { opened, waits } = see(text);
+      expect(opened).toEqual([]);
+      expect(waits.join()).toMatch(/grant/);
+    });
+    it("knows the tables that were there, and what an older file adds", () => {
+      expect(see(NEW + GRANT, { known: ["public.Rates"] }).why).toContain("was there before");
+      expect(see(NEW + GRANT, { edited: "alter table staff rename to rates;" }).why).toContain("old.sql may put");
+      expect(see(NEW + GRANT, { edited: "alter table staff add column x int;" }).opened).toEqual(["rates"]);
+    });
+    it("in a change: names each, and holds to the role of the main version", async () => {
+      const a = app({ init: ["--owner", "the-owner", "--reader", "reader"], plan: false });
+      await a.start();
+      a.save({ "db/1.sql": "create table staff (id int);\n" });
+      a.publish();
+      a.branch("b");
+      a.save({ "db/2.sql": NEW + GRANT });
+      const good = (await a.run(["check"])).out;
+      expect(good).toContain("db/2.sql: the new table rates is opened for reading to reader");
+      expect(good).not.toContain("grant select");
+      a.save({
+        "db/3.sql": "grant select on staff to reader;\n",
+        "db/1.sql": `create table staff (id int);\n${GRANT}`,
+      });
+      const more = (await a.run(["check"])).out;
+      expect(more).toContain(
+        "db/3.sql: grant select on staff to reader (not opened to reader by itself: a table staff",
+      );
+      expect(more).toContain("db/1.sql: grant select on rates to reader");
+      // The change names another role: that waits, and opens nothing.
+      expect((await a.run(["init", "--reader", "other"])).code).toBe(0);
+      a.save({ "db/2.sql": NEW + GRANT.replace("reader", "other") });
+      const own = (await a.run(["check"])).out;
+      expect(own).toContain('"reader" was "reader" and is "other"');
+      expect(own).toContain("db/2.sql: grant select on rates to other");
+      for (const bad of ["public", "anon", "pg_write_all_data", "a, b", "Reader"])
+        expect((await a.run(["init", "--reader", bad])).out).toContain('"reader" is');
+      await a.line(["init", "--reader", "no"]);
+      expect(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")).not.toContain("reader");
+    }, 60_000);
   });
   it("one yes covers what it names and nothing beside it", async () => {
     const a = app();
@@ -823,6 +941,28 @@ describe.concurrent("on GitHub", () => {
     // A host writes a status and no run.
     state.statuses = [gate, { context: "host", state: "success" }];
     expect((await merge(run(1, "tests (20, linux)", "success"), run(2, "build", "success"))).code).toBe(0);
+  }, 60_000);
+  it("does not ask for the checks where words for people changed alone", async () => {
+    const { a, state, key, ci } = await asked(["--checks", "tests", "--papers", "lists/*.csv"]);
+    const merge = async (files: Record<string, string>, ...runs: object[]) => {
+      a.git("checkout", "-q", "-B", "words", "origin/main");
+      state.pr = { ...state.pr, head: { sha: a.save(files) } };
+      a.git("push", "-q", "-f", "origin", "HEAD:refs/pull/7/head");
+      state.statuses = [];
+      await ci("pull_request_target", { pull_request: { number: 7 } });
+      state.runs = runs;
+      return a.run(["merge", "7"], key);
+    };
+    const words = { "README.md": "New\n", "docs/notes.md": "New\n" };
+    for (const f of ["prompts/ask.md", "lists/a.csv", "docs/a.json", "docs/a.ts", "docs/a.html"])
+      expect((await merge({ ...words, [f]: "1\n" })).out).toContain("tests: it never ran");
+    // One that did run counts, whatever changed.
+    expect((await merge(words, run(1, "tests", "failure"))).out).toContain("tests: failure");
+    expect(state.merged).toEqual([]);
+    const { code, out } = await merge(words);
+    expect(out).toContain("which changes words for people alone");
+    expect(code).toBe(0);
+    expect((await merge(words, run(1, "tests", "skipped"))).code).toBe(0);
   }, 60_000);
   it("does not merge on a result that something else wrote, or on none", async () => {
     const { a, state, key } = await asked();

@@ -67,7 +67,7 @@ The owner is not disturbed for this; one line in the report says it. They are as
 - The way back is ready before: the version by its name, the steps, who can do them, and what will count as broken.
 - A change that stops the application for a moment, or changes the database, waits for a quiet hour. The rest goes out at once.
 - **At once after:** is the new version the one that runs; do the changed pages and the main tasks work, as far as that can be seen by looking; are there errors in the log that were not there before. Look with the real rows at the lines of the list that need them (`checklist.md`). No trial record is made in the real place. Look at the log once more after the first hours of real use: set a reminder for it at the release, or say that nobody will.
-- **The message to the owner:** each thing they asked for and how it was seen working, what they asked for that is not in it and when it comes, what else was released, where to look and what they should see, what was not tried, and the version to go back to.
+- **The message to the owner:** each thing they asked for and how it was seen working, what they asked for that is not in it and when it comes, what else was released, where to look and what they should see, what was not tried, and the version to go back to. Where `hadi-gate` opened new tables for reading by the owner's standing yes (`--reader`), each table by its name, and in words what stands in it when that is prices or people.
 
 ## When the running version is broken
 
