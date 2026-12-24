@@ -12,7 +12,7 @@ node <this folder>/bin/hadi-news.mjs <the application's folder>
 
 One line means that nothing is new: go on. Otherwise it says what is new and all there is to do about it. Nobody sends an application a message, except for what is urgent, and it asks nobody whether to take what is new. Without a shell: hold the version in `package.json` here against the file in the application's `vendor/`, and read "Urgent" (it goes before the job) and "How to move over" in `CHANGELOG.md` for the versions between, and the rows of `skills/hadi/faults.md` after the last that `docs/hadi.md` names.
 
-**The rules are today's text, from the next piece on.** A piece under way is finished first, on the ones it began with. The library is a change of its own, and a piece with a plan where the first two numbers differ. `hadi-gate` is not renewed for this: that waits for the owner. A line in an application's record that says its library is not to be renewed yet is older than the owner's word of 24 December 2026, that each application takes what is new by itself.
+**The rules are today's text, from the next piece on.** A piece under way is finished first, on the ones it began with. The library is a change of its own, and a piece with a plan where a page that people know would look different. `hadi-gate` is not renewed for this: that waits for the owner. A line in an application's record that says its library is not to be renewed yet is older than the owner's word of 24 December 2026, that each application takes what is new by itself.
 
 **Then** read the skill that fits and follow it, with the files beside it. This repository is the only copy: the owner's account holds one skill, `hadi`, which has no rules of its own and sends here.
 

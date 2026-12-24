@@ -55,7 +55,7 @@ One of these is enough, and no standing rule opens it:
 | What was there before | Old rows open; the other functions of the page, the search, the filters, the export and the print still work |
 | In every state | Empty, loading, failed, one row, too many, a long name |
 | The database | The change runs on a filled copy, and the version before still works after it |
-| The automatic checks | The tests, the reading of the code, the build, once on the version that goes out (`tests-run.md` of `build-line`). How many ran and how many were skipped |
+| The automatic checks | The tests, the reading of the code, the build, once on the version that goes out. All that the repository runs can be run here, the browser tests too, and is run before the push. How many ran and how many were skipped |
 
 **What shows only in the real place is named before the release,** since nobody looks for it afterwards: a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it does not go out by itself: it waits for their word. What is tried is what goes out: when other work was joined to it since, the checks run again and the pages both of them touch are opened again.
 
