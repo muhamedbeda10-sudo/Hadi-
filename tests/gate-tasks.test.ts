@@ -746,8 +746,40 @@ describe.concurrent("the checklist, with holes planted in it", () => {
         "| Code | Part | a | b | c | d | e |\n|---|---|---|---|---|---|---|\n| B100 | Bolt | 1 | 2 | 3 | 4 | 5 |\n",
       "docs/reference.md": `${HEAD}${B1("| | | |")}\n\n| Code | Part |\n|---|---|\n| B12 | Bolt |\n`,
     });
-    expect((await a.run([...YES, "--piece", "L002"])).out).not.toMatch(/B100|B12/);
+    const parts = await a.run([...YES, "--piece", "L002"]);
+    expect([parts.code, parts.out]).toEqual([
+      0,
+      expect.stringContaining(
+        "Not taken for rows of it: docs/reference.md (B12 …); docs/reference/02-stock.md (B100 …).",
+      ),
+    ]);
     a.git("checkout", "-q", ".");
+    a.git("rm", "-q", "docs/reference/02-stock.md");
+    // Heads in bold are the same heads. Under others, in another language or nearly right, nothing would follow the rows.
+    for (const [heads, why] of [
+      [
+        "| **No.** | **Place** | **Says** | **Lands in** | **In the application** | **Test** | **Worked out** |",
+        "must close: 1, B001",
+      ],
+      [
+        "| رقم | المكان | بيقول | رايح فين | في التطبيق | الاختبار | المراجع |",
+        'B001 stands in a table without the head "Lands in"',
+      ],
+      [
+        "| No. | Page | Words | Lands-in | Code | Test | Reviewer |",
+        'B001 stands in a table without the head "Lands in"',
+      ],
+    ] as const) {
+      a.save({ "docs/reference.md": `${heads}\n|---|---|---|---|---|---|---|\n${B1("| | | |")}\n` });
+      expect((await a.run([...YES, "--piece", "L002"])).out).toContain(why);
+      a.git("checkout", "-q", ".");
+    }
+    // A row that names only a piece nobody asks for it.
+    const start = a.git("rev-parse", "HEAD");
+    await a.line(["new", "A colour", "--way", "short"]);
+    book(B1("| | | |"), "| B008 | p. 9 | Signed | L003 | | | |");
+    await last(YES, "B008: nobody answers for it: L003 is a plan, a short change");
+    a.git("reset", "-q", "--hard", start);
     // Another table in that folder is none of it; a number with a sign, or under other heads, would be followed by nobody.
     a.save({ "docs/reference/02-stock.md": "| Code | Part |\n|---|---|\n| B100 | Bolt |\n" });
     book(B1("| | | |").replace("B001", "**B001**"), "| B07a | p. 9 | Signed | later: next year | | | |");
@@ -800,12 +832,31 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     book(B1("| | | |").replace("R001", "R001, L001"), off, other, question);
     await last(PASS7, 'B001: "In the application": empty');
     // A chapter that is taken in for the next piece does not hold this one.
-    a.save({ "docs/reference/03-next.md": `${HEAD}| B030 | p. 30 | New | | | | |\n` });
+    a.save({
+      "docs/reference/03-next.md": `${HEAD}| B030 | p. 30 | New | | | | |\n| **B031** | p. 31 | New | R002 | | | |\n`,
+    });
     book(B1('| `src/t1.ts:1` | "M8", "2026-03-14" | |'), off, other, question);
     a.save({ "docs/reference.md": readFileSync(join(a.root, "docs/reference.md"), "utf8").replace(/\n/g, "\r\n") });
     await a.line([...PASS7, "--piece", "L002"]);
     a.git("checkout", "-q", ".");
+    // What this piece builds is held, in whatever shape the chapter brings it.
+    for (const [row, why] of [
+      ["| **B031** | p. 31 | New | R001 | | | |", '"**B031**" is no number of a row'],
+      ["\n| B032 | p. 32 | New | R001 | | | |", "B032 stands in a table without the head"],
+      [
+        "| B033 | p. 33 | New | R002 | | | |\n| B033 | p. 33 | New | R001 | | | |",
+        "B033: it stands there more than once",
+      ],
+    ] as const) {
+      a.save({ "docs/reference/03-next.md": `${HEAD}| B030 | p. 30 | New | | | | |\n${row}\n` });
+      await last(PASS7, why);
+    }
     a.git("rm", "-q", "docs/reference/03-next.md");
+    // In quotes too a dash, a number of ours and "not run yet" are no result.
+    for (const said of ["not run yet", "-", "R001", "B001, R001"]) {
+      book(B1(`| \`src/t1.ts:1\` | "${said}" | |`), off, other, question);
+      await last(PASS7, 'B001: "Test and its result": it does not say');
+    }
     // A row of the same rule that names another piece under way is that piece's; once a piece nobody asks is named, it is this one's.
     const at = a.git("rev-parse", "HEAD"),
       theirs = (piece: string) =>
@@ -816,7 +867,26 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await a.line([...PASS7, "--piece", "L002"]);
     a.git("checkout", "-q", ".");
     theirs("L004");
+    await last(PASS7, 'B008: "In the application": empty. If L004 filled it, take the main version in first');
+    // A plan that got its yes before the check read these rows is not asked for them either.
+    theirs("L003");
+    const early = join(a.root, "docs/line/L003.json"),
+      line3 = JSON.parse(readFileSync(early, "utf8")) as { log: object[] },
+      when = new Date().toISOString();
+    line3.log.push(
+      { at: when, do: "start", station: 6 },
+      { at: when, do: "yes", station: 6, by: "owner", says: "yes", tasks: ["T002"], sheet: 3 },
+    );
+    writeFileSync(early, JSON.stringify(line3, null, 2));
+    a.save();
     await last(PASS7, 'B008: "In the application": empty');
+    // One that turned out to be a plan of batches after this yes: it is told, and holds nobody up who was reviewed.
+    const plan = JSON.parse(readFileSync(join(a.root, "docs/line/L001.json"), "utf8")) as { piece: string };
+    writeFileSync(early, JSON.stringify({ ...plan, piece: "L003" }, null, 2));
+    a.save();
+    await a.line([...PASS7, "--piece", "L002"]);
+    a.save();
+    expect((await a.run(["check"])).out).toContain("B008 of the reference names L003, which builds nothing itself");
     a.git("reset", "-q", "--hard", at);
     // What was in the plan leaves it by a new yes, in whatever way it goes.
     for (const gone of ["later: no time left", "R002"]) {
