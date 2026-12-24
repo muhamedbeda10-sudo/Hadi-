@@ -8,6 +8,9 @@ The way of working, in force since it stands on the main version:
 
 - **The owner's press is enough for a yes that stands on GitHub,** by the owner's word: their main chat, which coordinates all their applications, writes the comment for them, says so in it, and no session that works on an application does. `gates.md`, "Who writes the owner's yes on GitHub". `hadi-gate` does not take such a comment yet, so until it does the owner still writes it, and nobody goes round that.
 - **A fault that shows in one application is looked for in the others at once** by the conversation that coordinates them, which also carries what is urgent. The rows of `faults.md` stay for the rest.
+- **A program measures what can be measured of S01 to S24:** `bin/hadi-measure.mjs`, run from a copy of this repository against an application that runs. It gives what it finds of S02, S03, S04, S06, S07, S08, S15, S23 and S24 with its numbers, says which pages it saw and what it did not measure, and holds back whatever a page sends once it is open. Tried by four agents each on a small invented application: measuring again after a repair took 78 seconds against 239 by hand, with 13% less use. A whole walk of the list was 11% shorter and cost 6% more, so the walk stays as it is. On Hadi's own gallery it found the bar for saving behind the bottom menu of a phone. Chrome only.
+- **`bin/hadi-tested.mjs` was tried inside GitHub,** in a public repository: a merge and a squash were not tested again; all ran where the main version had moved, where the pull request was first made against another branch, after a failed test and by hand. Not tried in a private one.
+- **A phone is tried with touch switched on,** not only in a narrow window, and **before a build that is to go out** one looks whether the trial's database and the server that deploys answer. Both come from the first three lines an application wrote after a piece.
 
 ## 0.17.5 (2026-12-24)
 

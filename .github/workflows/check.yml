@@ -35,17 +35,19 @@ jobs:
         if: steps.seen.outputs.passed != 'yes'
       - run: npm run gallery:build
         if: steps.seen.outputs.passed != 'yes'
-      - name: In a browser, all three at the same time
+      - name: In a browser, all four at the same time
         if: steps.seen.outputs.passed != 'yes'
         run: |
           npm run test:use > use.log 2>&1 & USE=$!
           npm run test:beside > beside.log 2>&1 & BESIDE=$!
+          npm run test:measure > measure.log 2>&1 & MEASURE=$!
           npm run test:look -- --quick --sizes=laptop,phone > look.log 2>&1 & LOOK=$!
           FAILED=""
           wait $USE || FAILED="$FAILED test:use"
           wait $BESIDE || FAILED="$FAILED test:beside"
+          wait $MEASURE || FAILED="$FAILED test:measure"
           wait $LOOK || FAILED="$FAILED test:look"
-          cat use.log beside.log look.log
+          cat use.log beside.log measure.log look.log
           if [ -n "$FAILED" ]; then echo "::error::Failed:$FAILED"; exit 1; fi
 
   # The package says React 18.2 or newer: the same tests, and the gallery used in a browser, on 18.2. The build, hadi-check, hadi-gate and hadi-tested have no React in them, so they stay with the job above.
