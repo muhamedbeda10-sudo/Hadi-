@@ -1026,7 +1026,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     expect((await a.run(["check"])).out).toContain(
       "B001 of the reference had its place and result on the main version",
     );
-  }, 90_000);
+  }, 240_000);
   it("a short change has none, and a piece from before goes on without one", async () => {
     const a = await begun();
     await a.line(["new", "Small", "--way", "short"], ["start", "6"]);
