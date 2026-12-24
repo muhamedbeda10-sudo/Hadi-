@@ -186,9 +186,9 @@ describe.concurrent("what is broken", () => {
     await a.line(...SHORT.slice(1));
     expect((await a.run(REVIEWED)).out).toContain("answers for 1 file of code: src/t2.ts");
     a.save();
-    a.land("HEAD");
-
     a.git("checkout", "-q", "-B", "main", "origin/main");
+    a.git("merge", "-q", "--squash", "b");
+    a.save();
     a.save({ "docs/notes.md": "x\n" });
     a.land("HEAD");
     return { a, good };
@@ -204,6 +204,15 @@ describe.concurrent("what is broken", () => {
     expect([ok, said]).toEqual([0, expect.stringContaining("the record of what is taken back goes with it")]);
     const undo = said.match(/git checkout (\w+) -- docs/)![1]!;
     a.land("HEAD");
+    // The same by the button once more, and under another number.
+    a.branch("undone");
+    a.git("checkout", "-q", undo, "--", "src/t2.ts", "docs/line");
+    a.save();
+    await a.refused("no piece");
+    expect((await a.run(["renumber", "L001"])).code).toBe(0);
+    a.save();
+    await a.refused("L002.json is L001, which the main version had");
+    a.git("checkout", "-q", "-B", "back", "origin/main");
     // The same again, with the review it had: refused.
     a.git("checkout", "-q", added, "--", "src/t2.ts");
     a.git("checkout", "-q", log, "--", "docs/line");
@@ -234,6 +243,20 @@ describe.concurrent("what is broken", () => {
     const { code: ok, out: said } = await a.run(["check"]);
     expect([ok, said]).toEqual([0, expect.stringContaining("the code goes back to")]);
     expect(said).not.toContain("the record of what");
+    // What is older than that version stays as it is.
+    a.save({ "docs/hadi.md": "# Hadi in Store\n", "docs/line/L001.json": "" });
+    await a.refused("L001");
+    a.git("reset", "-q", "--hard", "HEAD~1");
+    a.land("HEAD");
+    // The branch it came from still has its review, and so has one cut before.
+    a.git("checkout", "-q", "b");
+    await a.refused("L001: its review was for what is on the main version already, or was taken back there");
+    await a.line(["start", "8", "--why", "again", "--piece", "L001"], REVIEWED);
+    a.save();
+    await a.passes();
+    a.git("checkout", "-q", "-B", "forward", "origin/main");
+    expect((await a.run(["back", "b"])).out).toContain("the check asks for a piece");
+    a.git("reset", "-q", "--hard");
     a.git("checkout", "-q", "-B", "behind", good);
     expect((await a.run(["back", good])).out).toContain("this branch is behind");
   }, 60_000);
@@ -264,6 +287,11 @@ describe.concurrent("a merge that goes straight out", () => {
     await a.line(["task", "T001"]);
     a.save();
     await a.refused("L002: T001 would reach the people before its batch was tested and reviewed as a whole");
+    // Two on one branch, and said afterwards.
+    a.save({ ...code(2), ...task("T002") });
+    await a.line(["task", "T002", "--hidden", "behind the switch new-list"]);
+    a.save();
+    await a.refused("L002: T001 would reach");
     await a.line(["task", "T001", "--hidden", "behind the switch new-issue"]);
     a.save();
     await a.passes();
@@ -362,6 +390,8 @@ describe.concurrent("the asks of a short change", () => {
     expect(await pass("7", "A011, A012: pressed Save twice")).not.toContain("A012 of");
     expect(await pass("7", "A011: done. A012: ok")).toMatch(/A011 of[\s\S]*A012 of/);
     expect(await pass("7", "A011: not seen: no phone here; A012: one page was printed")).toContain("was not seen");
+    for (const words of ["ما اتشافش: مفيش موبايل هنا", "لم يُشاهد: مفيش طابعة هنا", "not seen, no phone was here"])
+      expect(await pass("7", `A011: ${words}; A012: one page was printed`)).toContain('write "not seen: why"');
     const seen = "A011: pressed Save twice, one row; A012: one page was printed";
     const again = "A011: opened it on a phone, one row; A012: one page was printed";
     await a.line(["pass", "7", "--note", seen], ["start", "8"]);
