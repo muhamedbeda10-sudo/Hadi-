@@ -2276,8 +2276,13 @@ const settings = (text) => {
     stop(`${CONFIG}: "checks" are names of checks as GitHub shows them`);
   if (c.checks?.some((n) => [RUN, RESULT].includes(n)))
     stop(`${CONFIG}: "checks" names the gates themselves. Name the application's own: its tests, its build`);
-  if (c.shared !== undefined && c.shared !== true && c.shared !== "first")
-    stop(`${CONFIG}: "shared" is true, or "first" for the application that takes a new version of the check first`);
+  if (
+    c.shared !== undefined &&
+    !(/^[0-9a-f]{40}$/.test(c.shared?.from ?? "") && [undefined, true].includes(c.shared.first))
+  )
+    stop(
+      `${CONFIG}: "shared" holds "from", the commit of Hadi it began with, and "first": true in the one application that takes a new version first`,
+    );
   if (c.reader !== undefined && !(typeof c.reader === "string" && /^[a-z_][a-z0-9_$]*$/.test(c.reader)))
     stop(`${CONFIG}: "reader" is the name of one role of the database, in small letters`);
   if (EVERYONE.test(c.reader ?? ""))
@@ -2351,6 +2356,12 @@ const need = (options, name, otherwise) => {
   return options[name] === undefined && otherwise !== undefined ? otherwise : stop(`--${name} is missing`);
 };
 
+/** The commit of Hadi that stands in this folder. In a package, or as the one file in an application, it is not known. */
+const ours = (folder) =>
+  quiet(() => {
+    git(folder, ["ls-files", "--error-unmatch", "hadi-gate-shared.mjs"]);
+    return git(folder, ["rev-parse", "HEAD"]).trim();
+  }) ?? stop("run init from a copy of Hadi's repository: the file that finds the shared check lies there");
 function init(root, options) {
   const text = here(root, CONFIG),
     had = text === null ? null : settings(text);
@@ -2370,8 +2381,17 @@ function init(root, options) {
     branch =
       live ?? (quiet(() => joined(root)) ?? git(root, ["branch", "--show-current"]).trim()).replace(/^origin\//, "");
   const reader = kept("reader", had?.reader),
-    // "first" takes a version of the check at once, the others two days after the yes to it.
-    shared = options.shared === undefined ? had?.shared : options.shared !== "no" && options.shared;
+    self = fileURLToPath(import.meta.url),
+    // Kept once for all applications. "first" takes a version of the check at once, the others two days after the yes to it.
+    shared =
+      options.shared === undefined
+        ? had?.shared
+        : options.shared !== "no" && {
+            ...(options.shared === "first"
+              ? { first: true }
+              : options.shared !== true && stop('--shared stands alone, or is "first" or "no"')),
+            from: had?.shared?.from ?? ours(dirname(self)),
+          };
   const config = {
     owners,
     goOn: on("go-on", had?.goOn),
@@ -2386,13 +2406,12 @@ function init(root, options) {
   const all = `${JSON.stringify(config, null, 2)}\n`;
   settings(all);
   write(root, CONFIG, all);
-  const self = fileURLToPath(import.meta.url);
   // Kept once for all applications, the file here only finds the check. It lies beside this one in Hadi's folder, and not
   // where the check runs from here: then the one in the application stays as it is.
   const from = shared ? join(dirname(self), "hadi-gate-shared.mjs") : self;
   if (existsSync(from)) {
     if (resolve(from) !== resolve(root, SELF)) copyFileSync(from, join(root, SELF));
-  } else if (!had?.shared) stop("run init from Hadi's own folder: the file that finds the shared check lies there");
+  }
   write(
     root,
     FLOW,
@@ -3245,7 +3264,10 @@ async function result(root, n, seen) {
       state,
       context: RESULT,
       description: tidy(description).slice(0, 140),
-      target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo(root)}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
+      target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo(root)}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}${
+        // Which version of the shared check judged: a session that cannot ask Hadi's repository reads it here.
+        process.env.HADI_GATE_VERSION ? `#hadi-gate=${process.env.HADI_GATE_VERSION}` : ""
+      }`,
     });
   try {
     // Two answers may be judged at the same time, and the older run may write last. So each looks again after it wrote.

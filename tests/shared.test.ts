@@ -1,23 +1,24 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
 import { chosen } from "../bin/hadi-gate-shared.mjs";
-import { app, comment, type App } from "./gate-app";
+import { app, type App } from "./gate-app";
 
 const [A, B, FORK] = ["a", "b", "f"].map((x) => x.repeat(40)) as [string, string, string],
   HOUR = 3600_000,
+  HEAD = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
   ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
-let id = 0;
-/** What the owner wrote by hand in Hadi's repository, so many hours ago. */
-const said = (body: string, hours = 100, more = {}) =>
-  comment(body, { id: ++id, created_at: ago(hours), updated_at: ago(hours), ...more });
-const yes = (commit: string, hours = 100, more = {}) => {
-  const c = said(`approve hadi-gate ${commit}`, hours, more);
-  return { ...c, updated_at: "updated_at" in more ? c.updated_at : c.created_at };
-};
+let number = 0;
+/** What the owner opened by hand in Hadi's repository, so many hours ago. */
+const said = (title: string, hours = 100, more = {}) => ({
+  ...{ user: { login: "the-owner" }, performed_via_github_app: null, number: ++number, title },
+  ...{ created_at: ago(hours), changed: false, events: [] as object[], ...more },
+});
+const yes = (commit: string, hours = 100, more = {}) => said(`approve hadi-gate ${commit}`, hours, more),
+  no = (commit: string, hours = 100, more = {}) => said(`refuse hadi-gate ${commit}`, hours, more);
 
 describe("which version of the shared check runs", () => {
   const runs = (comments: object[], first = false) => chosen(comments, ["The-Owner"], first, Date.now());
@@ -31,41 +32,53 @@ describe("which version of the shared check runs", () => {
     expect(runs([yes(A), yes(`${B} now`, 1)], true)).toBe(A);
     expect(runs([yes(A), yes(B, 49), yes(B, 1)])).toBe(B);
   });
-  it("goes back with one line, and forward again only after a new yes and its two days", () => {
-    const no = { ...yes(B, 5), body: `refuse hadi-gate ${B}` };
-    expect(runs([yes(A), yes(B), no])).toBe(A);
-    expect(runs([yes(A), yes(B), no], true)).toBe(A);
-    expect(runs([yes(A), yes(B), no, yes(B, 1)])).toBe(A);
-    expect(runs([yes(A), yes(B), no, yes(B, 1)], true)).toBe(B);
-    expect(runs([yes(A), { ...yes(A), body: `رفض hadi-gate ${A}` }])).toBeUndefined();
+  it("goes back with one press, and forward again only after a new yes and its two days", () => {
+    const given = [yes(A), yes(B), no(B, 5)];
+    expect(runs(given)).toBe(A);
+    expect(runs(given, true)).toBe(A);
+    const again = [...given, yes(B, 1)];
+    expect(runs(again)).toBe(A);
+    expect(runs(again, true)).toBe(B);
+    expect(runs([yes(A), said(`رفض hadi-gate ${A}`)])).toBeUndefined();
   });
-  it("counts nothing that came through Claude, from another, edited, in a sentence or with a part of the number", () => {
+  it("counts nothing that came through Claude, from another, renamed, in a sentence or with a part of the number", () => {
     const claude = { performed_via_github_app: { slug: "claude" } };
-    for (const c of [
+    for (const i of [
       yes(B, 100, claude),
       yes(B, 100, { performed_via_github_app: undefined }),
       yes(B, 100, { user: { login: "someone" } }),
-      yes(B, 100, { updated_at: ago(1) }),
-      { ...yes(B), body: `> approve hadi-gate ${B}` },
-      { ...yes(B), body: `I approve hadi-gate ${B} when it is ready` },
+      yes(B, 100, { changed: true }),
+      // Not asked whether it was changed: it does not count.
+      yes(B, 100, { changed: undefined }),
+      yes(B, 100, { pull_request: {} }),
+      said(`I approve hadi-gate ${B}`),
+      said(`approve hadi-gate ${B} when it is ready`),
       yes(B.slice(0, 12)),
       // Nor does another bring an older check back.
-      { ...yes(A, 1, claude), body: `refuse hadi-gate ${A}` },
+      no(A, 1, claude),
+      no(A, 1, { changed: true }),
     ])
-      expect([c.body, runs([yes(A), c], true)]).toEqual([c.body, A]);
+      expect([i.title, runs([yes(A, 200), i], true)]).toEqual([i.title, A]);
   });
 });
 
 /** A GitHub that holds Hadi's repository. */
 const hadi = {
-  comments: [] as object[],
+  issues: [] as ReturnType<typeof said>[],
+  // The application's own repository: what GitHub's run wrote on its pull requests.
+  statuses: [] as object[],
   down: 0,
+  // Only Hadi's repository is closed, as in a session that has the application's alone.
+  closed: false,
+  keyRefused: false,
   asked: 0,
   url: "",
   files: {
     [A]: readFileSync("bin/hadi-gate.mjs"),
-    [B]: Buffer.from('console.log("version B", process.argv.slice(2).join(" ")); process.exitCode = 3'),
-    [FORK]: Buffer.from('console.log("somebody\'s own copy")'),
+    [B]: Buffer.from(
+      '#!/usr/bin/env node\nconsole.log("version B", process.argv.slice(2).join(" ")); process.exitCode = 3',
+    ),
+    [FORK]: Buffer.from('#!/usr/bin/env node\nconsole.log("somebody\'s own copy")'),
   } as Record<string, Buffer>,
 };
 const server = createServer((q, r) => {
@@ -75,13 +88,23 @@ const server = createServer((q, r) => {
   hadi.asked++;
   if (hadi.down)
     return r.writeHead(hadi.down, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1700000000" }).end();
-  if (u.pathname.endsWith("/issues/9/comments")) {
-    const page = Number(u.searchParams.get("page"));
-    return answer(hadi.comments.slice((page - 1) * 100, page * 100));
+  if (u.pathname.startsWith("/repos/team/store/")) {
+    if (u.pathname.endsWith("/pulls")) return answer([{ head: { sha: "c0" } }, { head: { sha: "c1" } }]);
+    if (u.pathname.endsWith("/commits/c1/statuses")) return answer(hadi.statuses);
+    if (u.pathname.endsWith("/statuses")) return answer([]);
   }
+  // The program itself comes as a file, from another address that every session reaches.
+  const file = hadi.files[commit] ?? (commit === HEAD ? hadi.files[A] : undefined);
+  if (u.pathname === `/muhamedbeda10-sudo/Hadi-/${commit}/bin/hadi-gate.mjs` && file) return r.end(file);
+  if (hadi.closed || (hadi.keyRefused && q.headers.authorization)) return r.writeHead(403).end("{}");
+  if (u.pathname.endsWith("/issues")) {
+    const page = Number(u.searchParams.get("page")),
+      by = hadi.issues.filter((i) => i.user.login === u.searchParams.get("creator"));
+    return answer(by.slice((page - 1) * 100, page * 100).map(({ changed: _, events: __, ...i }) => i));
+  }
+  const events = u.pathname.match(/\/issues\/(\d+)\/events$/)?.[1];
+  if (events) return answer(hadi.issues.find((i) => i.number === Number(events))!.events);
   if (u.pathname.includes("/compare/")) return answer({ status: commit === FORK ? "diverged" : "ahead" });
-  if (u.pathname.endsWith("/contents/bin/hadi-gate.mjs") && hadi.files[commit])
-    return answer({ encoding: "base64", content: hadi.files[commit].toString("base64") });
   r.writeHead(404).end("{}");
 });
 beforeAll(async () => {
@@ -97,7 +120,7 @@ const own = (a: App, args: string[], more: Record<string, string> = {}) =>
       cwd: a.root,
       env: {
         ...{ PATH: process.env.PATH!, HOME: a.root, GITHUB_REPOSITORY: "team/store" },
-        ...{ GITHUB_API_URL: hadi.url, HADI_GATE_ISSUE: "9", ...more },
+        ...{ GITHUB_API_URL: hadi.url, HADI_GATE_FILES: hadi.url, ...more },
       },
     });
     p.stdin.end("{}");
@@ -108,75 +131,113 @@ const own = (a: App, args: string[], more: Record<string, string> = {}) =>
   });
 
 describe("the file an application keeps in the place of the check", () => {
-  it("finds the check, gives its answer on, and refuses where nobody answers", async () => {
+  const settings = (a: App) => JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")) as object,
+    RUN = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t" };
+  it("on GitHub finds the check by the owner's press, gives its answer on, and refuses where nobody answers", async () => {
     const a = app({ init: ["--owner", "the-owner", "--shared", "first"] });
     await a.start();
-    expect(JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8"))).toMatchObject({ shared: "first" });
+    expect(settings(a)).toMatchObject({ shared: { first: true, from: HEAD } });
     const store = join(a.root, ".git/hadi-gate");
-    // Not one yes: nothing runs, a step of the record neither.
-    hadi.comments = [];
-    for (const step of [["check"], ["report"]])
-      expect(await own(a, step)).toMatchObject({ code: 2, out: expect.stringContaining("said yes to no version") });
-    // The yes stands on the second page.
-    hadi.comments = [...Array(100).fill(said("hello")), yes(A)];
-    expect(await own(a, ["check"])).toMatchObject({ code: 0, out: expect.stringContaining("Every gate is closed") });
+    hadi.issues = [];
+    expect(await own(a, ["check"], RUN)).toMatchObject({ code: 2, out: expect.stringContaining("yes to no version") });
+    // The yes stands on the second page, and the key of the application is not taken for Hadi's repository.
+    hadi.issues = [...Array.from({ length: 100 }, () => said("hello")), yes(A)];
+    hadi.keyRefused = true;
+    expect(await own(a, ["check"], RUN)).toMatchObject({
+      code: 0,
+      out: expect.stringContaining("Every gate is closed"),
+    });
+    hadi.keyRefused = false;
     a.branch("b");
     a.save({ "src/a.ts": "export const a = 2;\n" });
-    expect(await own(a, ["check"])).toMatchObject({ code: 1, out: expect.stringContaining("no piece") });
+    expect(await own(a, ["check"], RUN)).toMatchObject({ code: 1, out: expect.stringContaining("no piece") });
+    // One that was renamed into a yes is none.
+    hadi.issues.push(yes(B, 1, { events: [{ event: "renamed" }] }));
+    expect((await own(a, ["check"], RUN)).out).toContain("no piece");
+    hadi.issues.push(yes(B, 1));
+    expect(await own(a, ["check", "--pr", "7"], RUN)).toEqual({ code: 3, out: "version B check --pr 7\n" });
+    // The version before runs again from the next question on.
+    hadi.issues.push(no(B, 1));
+    expect((await own(a, ["check"], RUN)).out).toContain("no piece");
+    // A commit that is not Hadi's own.
+    hadi.issues.push(yes(FORK, 1));
+    expect(await own(a, ["check"], RUN)).toMatchObject({
+      code: 2,
+      out: expect.stringContaining("not on the main version"),
+    });
+    expect(existsSync(join(store, FORK))).toBe(false);
+    hadi.issues.pop();
+    hadi.closed = true;
+    hadi.statuses = [report(B)];
+    for (const step of ["check", "merge", "ci"])
+      expect(await own(a, [step], RUN)).toMatchObject({ code: 2, out: expect.stringContaining("answered 403") });
+    hadi.closed = false;
+    hadi.down = 403;
+    expect((await own(a, ["check"], RUN)).out).toContain("again after 22:13 UTC");
+    hadi.down = 0;
+  }, 60_000);
+  /** What GitHub's run writes beside its result. */
+  const report = (commit: string, more = {}) => ({
+    ...{ context: "hadi-gate", creator: { login: "github-actions[bot]" }, created_at: ago(1) },
+    ...{ target_url: `https://github.com/team/store/actions/runs/5#hadi-gate=${commit}`, ...more },
+  });
+  it("in a session without Hadi's repository runs what GitHub's run judged by last", async () => {
+    const a = app({ init: ["--owner", "the-owner", "--shared"] });
+    await a.start();
+    a.branch("b");
+    const last = join(a.root, ".git/hadi-gate/last.json"),
+      ran = () => (JSON.parse(readFileSync(last, "utf8")) as { commit: string }).commit;
+    hadi.issues = [yes(B)];
+    hadi.closed = true;
+    hadi.statuses = [];
+    // Before the first result: the version it was set up with.
     expect((await own(a, ["new", "Small", "--way", "short"])).code).toBe(0);
-    expect(existsSync(join(a.root, "docs/line/L002.json"))).toBe(true);
+    expect(ran()).toBe(HEAD);
     // A step of the record does not ask again within the hour; what judges does, each time.
     let before = hadi.asked;
     await own(a, ["report"]);
     expect(hadi.asked).toBe(before);
-    hadi.comments.push(yes(B, 1));
-    expect(await own(a, ["check", "--pr", "7"])).toEqual({ code: 3, out: "version B check --pr 7\n" });
-    hadi.comments.push({ ...yes(B, 1), body: `refuse hadi-gate ${B}` });
-    expect((await own(a, ["check"])).out).toContain("no piece");
-    // A commit that is not Hadi's own.
-    hadi.comments.push(yes(FORK, 1));
-    expect(await own(a, ["check"])).toMatchObject({ code: 2, out: expect.stringContaining("not on the main version") });
-    expect(existsSync(join(store, FORK))).toBe(false);
-    hadi.comments.pop();
-    // Nobody answers: what opens the way refuses, the record goes on, on the version used last.
-    const last = join(store, "last.json");
-    writeFileSync(last, JSON.stringify({ commit: A, at: 0 }));
-    hadi.down = 403;
-    for (const step of ["check", "merge", "ci"])
-      expect(await own(a, [step])).toMatchObject({ code: 2, out: expect.stringContaining("again after 22:13 UTC") });
-    expect(await own(a, ["report"])).toMatchObject({
-      code: 0,
-      out: expect.stringContaining("on the version used last"),
-    });
+    hadi.statuses = [
+      report(FORK, { creator: { login: "the-owner" } }),
+      report(FORK, { context: "tests" }),
+      report(A, { created_at: ago(5) }),
+      report(B),
+    ];
+    expect(await own(a, ["check"])).toMatchObject({ code: 3, out: expect.stringContaining("version B check") });
+    // Nobody answers: what looks at a change refuses, the record goes on, on the version used last.
+    writeFileSync(last, JSON.stringify({ commit: HEAD, at: 0 }));
+    hadi.down = 502;
+    for (const step of ["check", "merge"])
+      expect(await own(a, [step])).toMatchObject({ code: 2, out: expect.stringContaining("nothing is merged") });
+    expect(await own(a, ["report"])).toMatchObject({ code: 0, out: expect.stringContaining("gave no answer here") });
     hadi.down = 0;
-    const nowhere = { GITHUB_API_URL: "http://127.0.0.1:1" };
-    expect(await own(a, ["check"], nowhere)).toMatchObject({
-      code: 2,
-      out: expect.stringContaining("Hadi cannot be reached (ECONNREFUSED). Nothing is judged, and nothing is merged"),
-    });
     // The reminder before a file of code asks nobody, and stands in nobody's way.
     before = hadi.asked;
     expect([0, 2]).toContain((await own(a, ["hook"])).code);
     expect(hadi.asked).toBe(before);
-    rmSync(store, { recursive: true });
-    expect((await own(a, ["hook"], nowhere)).code).toBe(1);
+    rmSync(join(a.root, ".git/hadi-gate"), { recursive: true });
+    expect((await own(a, ["hook"], { HADI_GATE_FILES: "http://127.0.0.1:9" })).code).toBe(1);
+    hadi.closed = false;
   }, 60_000);
   it("stays when the settings change, goes back to a check of its own, and names no third way", async () => {
     const a = app({ init: ["--owner", "the-owner", "--shared"] });
     await a.start();
-    hadi.comments = [yes(A)];
+    hadi.issues = [yes(A)];
     const file = join(a.root, ".github/hadi-gate.mjs"),
-      small = readFileSync(file, "utf8"),
-      set = () => JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")) as { shared?: unknown };
+      small = readFileSync(file, "utf8");
     expect(small).toBe(readFileSync("bin/hadi-gate-shared.mjs", "utf8"));
     // The workflow looks for this word before it lets a branch judge a push.
     expect(small).toContain("judges-every-push");
     expect((await own(a, ["init", "--go-on"])).code).toBe(0);
-    expect([readFileSync(file, "utf8") === small, set()]).toMatchObject([true, { shared: true, goOn: true }]);
-    expect((await own(a, ["init", "--shared", "second"])).out).toContain('"shared" is true, or "first"');
+    expect(readFileSync(file, "utf8")).toBe(small);
+    expect(settings(a)).toMatchObject({ shared: { from: HEAD }, goOn: true });
+    expect((await own(a, ["init", "--shared", "first"])).code).toBe(0);
+    expect(settings(a)).toMatchObject({ shared: { first: true, from: HEAD } });
+    expect((await own(a, ["init", "--shared", "second"])).out).toContain("stands alone");
     expect((await own(a, ["init", "--shared", "no"])).code).toBe(0);
-    expect([readFileSync(file).equals(hadi.files[A]!), set().shared]).toEqual([true, undefined]);
-    // The check alone, without the folder of Hadi, has no such file to put there.
-    expect((await own(a, ["init", "--shared"])).out).toContain("run init from Hadi's own folder");
+    expect(readFileSync(file).equals(hadi.files[A]!)).toBe(true);
+    expect(settings(a)).not.toHaveProperty("shared");
+    // The check alone, without the folder of Hadi, does not know which version it is.
+    expect((await own(a, ["init", "--shared"])).out).toContain("from a copy of Hadi's repository");
   }, 60_000);
 });
