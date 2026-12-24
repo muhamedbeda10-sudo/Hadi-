@@ -8,7 +8,22 @@ Kept until the applications renew once, by the owner's word. `hadi-gate`:
 
 - **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. A row leaves the piece only by a new yes to the plan. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
 
+## Not in a version yet
+
+The way of working, in force since it stands on the main version:
+
+- **An application takes what is new by itself.** The first step of every job is one command from a fresh copy of this repository, `bin/hadi-news.mjs`: one line when nothing is new, otherwise what is urgent, how to move over from the version it has, and faults that other applications had. Nothing is sent to the applications any more, except what is urgent. `CLAUDE.md`, "Use Hadi in my application".
+- **A release that ends a loss of data or a wrong figure, or closes an opened permission is marked "Urgent"** here, with what to do until it is taken. 0.17.3 is one. What is for `hadi-gate` stands apart under "How to renew the check": the first step does not tell it, since the check is renewed when the owner says so.
+- **What the owner sees has one form,** `skills/hadi/owner.md`: for large work one drawing and all the questions before the code, as the way its one yes is asked for; before a release a sheet of what was asked beside its picture, made of lines the check asks for anyway; after each piece three lines that can be added up. A small change gets the sheet from its reviewer and waits for nobody.
+
 ## 0.17.3 (2026-12-24)
+
+**Urgent:** in every version from 0.5.1 to 0.17.2 a press on the message at the foot could go through to the button of an open question under it, and a file was deleted that way. An application that cannot take this version at once puts these two lines in its css as a small change, and takes them out when it has it. They hide the message while a window is open; they do not stop a double press from answering two questions.
+
+```css
+.hd-root:has(.hd-dialog,.hd-drawer) .hd-toasts{display:none}
+.hd-root :is(.hd-panel-body,.hd-scroll){position:relative}
+```
 
 Repaired. The faults of the message, the focus and the empty scroll are in 0.17.2 and before it, back to the first applications:
 
@@ -33,7 +48,7 @@ The way of working, in force since it stood on the main version:
 
 `hadi-gate` is unchanged.
 
-**How to move over:** nothing to do, and no application renews the check for it. An application that hid the message while a window is open, set `position: relative` on `.hd-panel-body` or `.hd-scroll`, or put the focus back by hand after a question can take that out. One that places `.hd-toasts` itself looks once at a question on a phone.
+**How to move over:** nothing to do, and no application renews the check for it. An application that has the two lines above, hid the message in another way, set `position: relative` on `.hd-panel-body` or `.hd-scroll`, or put the focus back by hand after a question can take that out. One that places `.hd-toasts` itself looks once at a question on a phone. Lines in its `docs/release.md` or its instructions that ask Claude to open the running version after a release go out.
 
 ## 0.17.2 (2026-12-24)
 
@@ -45,7 +60,7 @@ The way of working, in force since it stood on the main version:
 - **A check whose name holds a comma** can be named in `--checks`, in quotes.
 - Written down: how a job that passes over files that passed before ends green instead of skipped.
 
-**How to move over:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`; add `--reader <role>` only where the owner said yes to that role. All of it goes in one `init`, one pull request and one yes, from 0.16.0, 0.17.0 or 0.17.1 alike; the decision says in its words which version, checks and role it brings. Nothing has to be renewed at once: an application may pass over versions and take the newest when its owner wants it. Where the change that brings the check in is not merged yet, `init` on that same branch is enough.
+**How to renew the check:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`; add `--reader <role>` only where the owner said yes to that role. All of it goes in one `init`, one pull request and one yes, from 0.16.0, 0.17.0 or 0.17.1 alike; the decision says in its words which version, checks and role it brings. Nothing has to be renewed at once: an application may pass over versions and take the newest when its owner wants it. Where the change that brings the check in is not merged yet, `init` on that same branch is enough.
 
 ## 0.17.1 (2026-12-24)
 
@@ -60,7 +75,7 @@ The way of working, in force since it stood on the main version:
 - **What a change does to the settings of the check is said line by line,** since one yes covers all of it.
 - Written down: what two sessions do that took one number, what to leave out of a deploy that starts on every push, and how the check is taken out.
 
-**How to move over:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`, and `--checks` in the same `init`. Where the change that brings the check in is not merged yet, `init` on that same branch is enough. A task that stands on a rule or a feature marked "proposed" is refused now: ask for the yes first.
+**How to renew the check:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`, and `--checks` in the same `init`. Where the change that brings the check in is not merged yet, `init` on that same branch is enough. A task that stands on a rule or a feature marked "proposed" is refused now: ask for the yes first.
 
 ## 0.17.0 (2026-12-24)
 
@@ -87,7 +102,7 @@ Repaired:
 - **The step that passes over the pull request which brings the check in** looks through the whole history, merges too, and fails when it cannot look.
 - **`check --base` with a version that is not there** says so. It answered that the gates are new.
 
-**How to move over:** without `hadi-gate`, nothing to do. With it:
+**How to renew the check:** without `hadi-gate`, nothing to do. With it:
 
 - Run `init` again from this version on a branch of its own, open a short piece, and `decide permission` with a text that names `hadi-gate`. The owner writes the yes on the pull request. Give the new options in the same `init`; what was set before stays. Where the change that brings the check in is not merged yet, `init` on that same branch is enough.
 - `--papers` and `--main` count from the day they are on the main version. With `--main`, and the check on both branches already, bring its new files to the live branch first.
@@ -110,7 +125,7 @@ Repaired:
 - **`init --public`: the pull request that brings the check in no longer fails.** It looked for the check on the main version, which has none before that merge. It is passed over only while the main version never held the check: a change that takes the check or its settings away is judged as before.
 - **`check` no longer ends well while a decision waits for the owner.** It said so in words and gave success to a script. Without `--pr` it reads no comments, so a decision that needs the owner's own hand waits even when the yes is there.
 
-**How to move over:** without `hadi-gate`, nothing to do. With it:
+**How to renew the check:** without `hadi-gate`, nothing to do. With it:
 
 - The change that brings it in is not merged yet: run `init` again from this version on the same branch.
 - It is on the main version: run `init` again from this version on a branch of its own, open a short piece, and `decide permission` with a text that names `hadi-gate`. The owner writes the yes on the pull request.
@@ -148,7 +163,7 @@ Repaired:
 
 - **The checklist has a line for the pictures, and it names every page and view of the piece.** A plan passed its readers although some of its views had no picture. The yes to the plan is refused while a page or view that is named has no picture of its own, and the tests while the builder does not show each of them as it became. A piece that changes no page says why it is not needed. A view that nobody named is still for the reader to find.
 
-**How to move over:** with `hadi-gate`, run `init` again from this version. A checklist that was begun with 0.14.0 gets its new row with `checklist`.
+**How to renew the check:** with `hadi-gate`, run `init` again from this version. A checklist that was begun with 0.14.0 gets its new row with `checklist`.
 
 ## 0.14.0 (2026-12-23)
 
@@ -161,7 +176,7 @@ One checklist that whoever plans, builds, reviews and coordinates walks, so that
 - It takes the place of the table at the end of the check of a whole piece. Short changes have no checklist.
 - How it is walked: `skills/hadi/checklist.md`.
 
-**How to move over:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, as for 0.12.0, and write `docs/asks.md` with what is still open of what was asked. A plan that has its yes on the main version goes on without a checklist; the next piece has one.
+**How to renew the check:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, as for 0.12.0, and write `docs/asks.md` with what is still open of what was asked. A plan that has its yes on the main version goes on without a checklist; the next piece has one.
 
 ## 0.13.0 (2026-12-23)
 
@@ -181,7 +196,7 @@ Twelve rules of the way of working, and a yes from the conversation where it is 
 - **Tests of the database that were skipped** are counted and written, not taken for passed.
 - **A yes in the conversation is enough for a new cost and a changed calculation:** `agree L002-D1 --says "…"`. The check says that it is Claude's record and that it cannot verify it. An agreed rule passes as a calculation only while it stands and a figure in it changed, and the check prints both readings. Deleting data, a step with no way back, permissions, and a rule that is no calculation still need the owner's own comment. `decide calculation` is new beside `decide rule`. One comment may answer several decisions.
 
-**How to move over:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, as for 0.12.0. A batch that is under way gives its tasks that are still to be told a "Test" and a "Checked by". A decision that was written as `rule` stays one and waits for the comment. A repair with tasks is merged after its tests and its review, no longer task by task.
+**How to renew the check:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, as for 0.12.0. A batch that is under way gives its tasks that are still to be told a "Test" and a "Checked by". A decision that was written as `rule` stays one and waits for the comment. A repair with tasks is merged after its tests and its review, no longer task by task.
 
 ## 0.12.0 (2026-12-23)
 
@@ -196,7 +211,7 @@ What an independent review got past the gates of 0.11.0. The rules are the ones 
 - **No page of a skill is longer than 25,000 characters,** checked with the other rules. `hadi/SKILL.md` had 37,000 and was cut when it was opened again. Its parts are pages beside it now (`short`, `existing`, `questions`, `gates`, `skills`), with the same rules.
 - `hadi-check --skip <folder>` leaves out another application in the same repository. The file `.hadi-check.json` could do that before; nothing said so.
 
-**How to move over:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, which goes the short way with a `decide permission` that names `hadi-gate`. A yes to a plan that is on the main version already stays as it is; one that is still on a branch is said once more, after the tasks are committed.
+**How to renew the check:** nothing for an application without `hadi-gate`. With it: run `init` again from this version, which goes the short way with a `decide permission` that names `hadi-gate`. A yes to a plan that is on the main version already stays as it is; one that is still on a branch is said once more, after the tasks are committed.
 
 ## 0.11.0 (2026-12-23)
 
@@ -209,7 +224,7 @@ The gates of the line are kept by a program, and the line is measured. No compon
 - `hadi`, `build-line` and `plan-system` say when each step is told to the program. "The gates, checked" in `docs/integration.md` holds all of it, with what it cannot see.
 - **This repository is the only copy of the skills.** The text that asked for copies in the owner's account is gone.
 
-**How to move over:** nothing has to be done. To have the gates: `node <hadi>/bin/hadi-gate.mjs init --owner <GitHub name>` in the application. Work that was done before gets one piece whose stations are left out with "done before the gates, see docs/hadi.md". `hadi-check` stays as it is.
+**How to renew the check:** nothing has to be done. To have the gates: `node <hadi>/bin/hadi-gate.mjs init --owner <GitHub name>` in the application. Work that was done before gets one piece whose stations are left out with "done before the gates, see docs/hadi.md". `hadi-check` stays as it is.
 
 ## 0.10.2 (2026-12-23)
 

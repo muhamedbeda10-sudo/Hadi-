@@ -37,7 +37,7 @@ First the verdict: `may be released`, or `must change`. Then one table, the dear
 
 - **Stops:** an ask that is missing or misunderstood, a page or a task that no longer works, whoever asked for it or not, data lost or doubled, a wrong figure, someone who may do what they may not, no way back, and a remark of the person or a line of S01 to S24 that this change broke, or that is broken on a page it built. `release.md` has the whole list. What stood wrong before the change, and what is only better otherwise, is for the list.
 - Each line was seen happening, or says "only read".
-- After it one line for each ask, by its number, with what you did and saw, and one for what you could not see.
+- After it one line for each ask, by its number, with what you did and saw, `done` or `missing`, and its picture where a page changed; and one for what you could not see. For a small change this is the sheet the release stands on (`owner.md`).
 - Nothing found is an answer too: then say what you tried.
 
 **A second reading** is of what was repaired and what it touches, by the numbers of the first. A repair is where the next fault comes from: try that hardest, and look for the brothers of each fault that was found. A third is needed only when the second found something that stops.

@@ -1,0 +1,4 @@
+# Text has the same line ends in every copy, so that the programs read it alike.
+* text=auto
+*.mjs text eol=lf
+*.md text eol=lf

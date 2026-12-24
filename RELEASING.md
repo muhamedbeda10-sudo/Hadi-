@@ -16,17 +16,25 @@ A new rule, a better text and a new component are not among them. Two sessions t
 
 The commands and their order stand in `CLAUDE.md`, "Change Hadi". The change is reviewed by someone who did not write it. The branch is pushed, and `main` moves to it when `check` and `react-18` are green on that very commit. On `main` they are not run a second time on the same commit: the run finds the first one and goes on to the tag and the release. A run started again by hand does all of it.
 
-**An application in the middle of a piece is not stopped by a change here.** It finishes on the rules it began with (`skills/hadi/gates.md`). So the skills on `main` may change at any time, and what the projects are told is the change and "from your next piece on". Only two things reach an open piece: the owner's word that is meant for it, and a hole that loses data, shows a wrong figure or lets in who may not, told by the name of the application and what to look for.
+**An application in the middle of a piece is not stopped by a change here.** It finishes on the rules it began with (`skills/hadi/gates.md`). So the skills on `main` may change at any time: each application reads today's text at its next piece. Only two things reach an open piece: the owner's word that is meant for it, and a hole that loses data, shows a wrong figure or lets in who may not, told by the name of the application and what to look for.
+
+## What an application needs stands in the change itself
+
+An application takes what is new by itself, at its next job, and reads nothing but what `bin/hadi-news.mjs` prints for it. So each version says in `CHANGELOG.md`, each in one paragraph with its lists and code (no empty line inside the code, the text after the bold words):
+
+- **`**How to move over:**`** what the application changes for the library: props, its own css that can go, temporary lines that can go. It is complete: nothing about it stands only in a conversation. "Nothing to do." is an answer.
+- **`**How to renew the check:**`** what is for `hadi-gate`, apart, since the first step does not tell it: the check is renewed when the owner says so.
+- **`**Urgent:**`** only for a release that ends a loss of data or a wrong figure, or closes a permission that stood open: what happens, in which versions, and what an application does today that cannot take it at once. It is in the result for the owner too, in those words. What is only better is never urgent: an application would stop reading the word.
 
 ## The places to update, each time
 
 | Place | What | When |
 |---|---|---|
-| This repository | `package.json` and its lock file, `CHANGELOG.md` with "How to move over", the file name in `README.md` and `README.ar.md`, `packed/`, and the skills with the guide | Every version |
+| This repository | `package.json` and its lock file, `CHANGELOG.md` with "How to move over" and what is urgent, the file name in `README.md` and `README.ar.md`, `packed/`, and the skills with the guide | Every version |
 | The skill in the owner's account | It holds no rules and reads from here | Only when `CLAUDE.md`, a skill or a folder it points to moves |
 | The instructions of the Hadi project | What they say of how Hadi works | When a rule they repeat changed. The owner changes them: give the words |
 | The owner's general instructions | The same | The same |
 | The guide for the owner, "how to work with Hadi" | Ways, gates, which yes is enough where | When one of these changed |
-| The projects of the applications | The number, what changes for them, what they have to do | Every version that touches them. Moving an application is its own decision |
+| The projects of the applications | Nothing is sent: each finds it here at its next job (`bin/hadi-news.mjs`) | Only what is urgent is told to them too, through the conversation that coordinates |
 
 In the result name each place: updated, or not needed and why. What was not done is said.
