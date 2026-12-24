@@ -5,7 +5,7 @@ description: "Build an agreed plan as small tasks on a line: plan, refresh, buil
 
 # The line
 
-Give a whole plan to be built at once and the details are guessed. Cut into small tasks, each with its own end, it can run from the first to the last without anyone standing over it. This skill is stations 6 to 9 of the `hadi` skill for one batch. It needs what came before: the features agreed in `docs/product.md`, the pages in `docs/design.md`, the rules and decisions in `docs/system.md`.
+Give a whole plan to be built at once and the details are guessed. Cut into small tasks, each with its own end, it can run from the first to the last without anyone standing over it. This skill is stations 6 to 9 of the `hadi` skill (`stations.md`) for one batch. It needs what came before: the features agreed in `docs/product.md`, the pages in `docs/design.md`, the rules and decisions in `docs/system.md`.
 
 A **batch** is what people receive: one to three pages that are useful together. A **task** is one problem inside it.
 
@@ -48,7 +48,7 @@ What was found, what was done about it.
 
 "Done when" is written so that anyone can see it true or false, the refusals too. Before writing it go through the table in `reader.md` of `hadi` (limits, twice, nobody, old rows, every place it appears): what is not thought of here is found by the review, a round later. "Test" says for each of its lines what shows it: the name of a test, or the row of `docs/tests.md` that someone walks. "Checked by" says who read the task before the yes and did not write it, with "ok" first; empty, "nobody" and "must change" are no check. Together the tasks of a feature cover every line of its "done when" in `docs/product.md`: check it both ways.
 
-**Ask before the first task, not in the middle of the third.** Write the plan of every task in the batch, go through each by `questions.md` of the `hadi` skill (who, how much, not as usual, refused, afterwards), and gather what is open, each with your recommended answer. Nothing goes to the person yet. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page land in a task, does each rule, does each row of the reference land where it says, does each rule the person gave stand in the files and does no file say the opposite, can each "Done when" be seen true or false, what is missing. What they find is put right first. Then the checklist (`checklist.md` of `hadi`) gets its rows and its column "In the plan": every ask of the person has a row, every connected place a task or a reason, and every page and view of the batch a picture by its name. Then one message in the form of `owner.md` of `hadi`: the drawing, the plan with the list, what is hard to undo or costs money at the top, and the questions. Its answers go into the tasks, and into `docs/system.md` when they are rules. It gets **one yes for the plan and the list together,** which opens none of the five that wait: each of those is asked about by itself. Save the plans by themselves, before any code. The sheet before the release and the three lines after it: `owner.md` too. Where the application has `hadi-gate` the plans are committed first and `yes 6` is said to them: it is refused while there are none, or while one has no "Done when", no "Test", no "Checked by" that says ok, or no feature, or while a feature of the product page is in no task and was not put off.
+**Ask before the first task, not in the middle of the third.** Write the plan of every task in the batch, go through each by `questions.md` of the `hadi` skill (who, how much, not as usual, refused, afterwards), and gather what is open, each with your recommended answer. Nothing goes to the person yet. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page land in a task, does each rule, does each row of the reference land where it says, does each rule the person gave stand in the files and does no file say the opposite, can each "Done when" be seen true or false, what is missing. What they find is put right first. Then the sheet (`sheet.md` of `hadi`) gets its rows and its column "In the plan": every ask of the person has a row, every connected place a task or a reason, and every page and view of the batch a picture by its name. Then one message in the form of `owner.md` of `hadi`: the drawing, the plan with the list, what is hard to undo or costs money at the top, and the questions. Its answers go into the tasks, and into `docs/system.md` when they are rules. It gets **one yes for the plan and the list together,** which opens none of the five that wait: each of those is asked about by itself. Save the plans by themselves, before any code. The sheet before the release: `owner.md` too, and the three lines after it: `three-lines.md`. Where the application has `hadi-gate` the plans are committed first and `yes 6` is said to them: it is refused while there are none, or while one has no "Done when", no "Test", no "Checked by" that says ok, or no feature, or while a feature of the product page is in no task and was not put off.
 
 ## 2. The states
 
@@ -74,10 +74,10 @@ Only a ready task is started.
 
 ### Parts side by side
 
-Parts that do not hang together do not wait for each other: not for the build of the other, not for its review, not for an answer it needs.
+Parts that do not hang together do not wait for each other: not for the build of the other, not for its review, not for an answer it needs. Building one goes on while the other is released.
 
 - **What may run at the same time:** parts that touch other files, other tables and other rules, and of which none waits for the other. Write down for each what it touches **before** starting, and compare. What two of them need (the menu, the words, a shared function, a change to one table) is done first, as a small part of its own, and merged. When in doubt, one after the other: a clash costs more than the wait.
-- **Each part is a piece of its own,** with its branch, its conversation, its version to try and its reviewer who did not build it. Where the application has `hadi-gate`: `new` for each from the same plan, `git fetch` before and a push at once after, since they take numbers side by side. A part is merged once, whole, after `pass 8`: one that was merged in pieces and is not closed holds up all the others. Tasks inside one batch may be built side by side too, but they are told one by one, each with its own change, and `task` is said only after the branch took in the one told before. The papers that all of them write in (`docs/tests.md`, `docs/reference.md`, the lists) may clash: keep the rows of both sides. So that no two rows carry one number, the numbers of asks, rules and tasks are given out before the parts separate, and later ones by the conversation that coordinates.
+- **Each part is a piece of its own,** with its branch, its conversation, its version to try and its reviewer who did not build it. Where the application has `hadi-gate`: `new` for each from the same plan, `git fetch` before and a push at once after, since they take numbers side by side. A part is merged once, whole, after `pass 8`: one that was merged in pieces and is not closed holds up all the others. Tasks inside one batch may be built side by side too, but they are told one by one, each with its own change, and `task` is said only after the branch took in the one told before. Small tasks go to one builder, one after the other: in a trial three took as long, at over four times the use. Large ones were not measured. The papers that all of them write in (`docs/tests.md`, `docs/reference.md`, the lists) may clash: keep the rows of both sides. So that no two rows carry one number, the numbers of asks, rules and tasks are given out before the parts separate, and later ones by the conversation that coordinates.
 - **Changes to the database have one order.** One part at a time adds one, and the next takes the fresh main version before it adds its own. Only that change waits: the rest of the part is built meanwhile.
 - **Review does not wait for the end.** It starts on a part as soon as that part was tried, while the next is being built. The automatic checks and the trial of the same version may run at the same time.
 - **Each part that is ready is released by itself,** and does not wait for the others. The releases go one after the other (`release.md` of `hadi`): each first takes in the main version as it is by then, and **what comes out of that is the version that goes out**. So the checks run on it, and Claude tries on it what the person asked for and every page and figure the other part could reach. Where the other part changed something this one uses, its reviewer looks at both together before the release: `start 8 --piece L003 --why "…"`, then `pass 8 --piece L003 --note "…"`, L003 being the one reviewed last. A part whose trial is still to come takes in the main version first and is tried once.
@@ -106,38 +106,11 @@ When stopping say what was found, what you recommend, and what goes on meanwhile
 
 For each batch write `docs/tests.md` **together with the list of tasks, before the yes:** what must be seen is written before anything is seen. Every numbered case of a file the owner gave is a row, with its number; a case that is left out says why. It starts with what is needed: the address, an account for each kind of person (in a public repository only the kinds, and where the rest is kept), the tools, the rows it uses, made new on every run. Then every main task as steps, each with what must be seen; a step that waits says for how long at most. Put in what goes wrong as well as what goes right: a wrong value, no permission, pressed twice, two people at once, the other system silent, and that the balance after is what the sum says. Run all of it yourself on the place for trying, and write what was seen beside what was expected, with the date and the version. **Did the tests of the database run?** Many are left out by themselves where no database is there, and the run is green all the same. Look at how many ran and how many were skipped, on the repository's own checks too, and write both numbers. Skipped is not passed. The person may walk the same sheet by hand. Nothing of it is run in the real place.
 
-**When tests run.** Nothing is left out; the same thing is not done twice.
+**When tests run,** and when the same ones are not run again: `tests-run.md`.
 
-- While building, the tests of what was touched. The whole once, on the version that is handed over. After a failure only what failed, then the whole once.
-- **All that the repository runs can be run here,** the browser tests too, and is run before the push. A browser test that ran only there once cost a new application six red runs, one after the other.
-- What passed on a version stands for that very version: the reader and the release look at the result and do not run it again. A new commit, also one that only joins the main version, is a new version.
-- On GitHub the workflow may be built so that a run which finds that its very commit passed already on a push, with no other run of it that failed or still goes on, ends green by itself and says so. It does not end "skipped": `merge` takes that for a check that never ran. A pull request tests a joined version and always runs, and so does a run started again by hand. When the question fails, everything runs.
-- Checks that do not need each other run at the same time.
+## 6. A fault, and what the line learns
 
-## 6. A fault
-
-1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
-2. **Make it happen again.** Then look for the cause, and say how you know.
-3. **Say what it touched:** which records are wrong already. Repairing them is a step of its own, with a yes.
-4. **Repair the cause.** Where the application has `hadi-gate`, open the piece with `--fault` and the piece it came with, and `--seen` with the day: that is how the faults after a release are counted. When there is more than one real way, show them with what each costs, and recommend one. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
-5. **A test that failed before and passes now.** Then try the case itself: a test can be wrong too.
-6. **Learn,** as below.
-
-## 7. The line learns
-
-After each fault, each finding of a review that could come back, and each correction from the person, ask: what would have caught this?
-
-| It belongs to | It becomes |
-|---|---|
-| This piece of code | A test |
-| A pattern that a program can see | An automatic check. Plant the fault once and see the check catch it, then take the fault out |
-| This application | A rule in `docs/system.md`, or a line in the application's `CLAUDE.md` |
-| A way of working that is told again and again here | A skill of the application's own, below |
-| Every application | A line under "For Hadi itself" in `docs/hadi.md`, brought to Hadi with the next release |
-
-One line each. A rule that never caught anything for a long time is proposed for removal, so that the list stays read.
-
-**A skill of the application's own.** When the same explanation is given a third time (how a report is added here, how a file of a supplier is read), write it once: `.claude/skills/<name>/SKILL.md` in the application, so that everyone who works on it has it. It holds a name, one line that says when to use it (that line decides whether it is found), the strict rules, the steps in order, the template of what comes out, and what done and not done look like. Look first whether one exists: it is made better rather than doubled. What serves every application belongs to Hadi. A skill is never finished: what a task taught goes into it before the next one starts.
+`fault.md`: the symptom first, the cause shown, a test that failed before; and after each fault, each finding of a review that could come back and each correction from the person, the one thing that would have caught it.
 
 ## Report
 

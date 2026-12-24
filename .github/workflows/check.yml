@@ -48,7 +48,7 @@ jobs:
           cat use.log beside.log look.log
           if [ -n "$FAILED" ]; then echo "::error::Failed:$FAILED"; exit 1; fi
 
-  # The package says React 18.2 or newer: the same tests, and the gallery used in a browser, on 18.2. The build, hadi-check and hadi-gate have no React in them, so they stay with the job above.
+  # The package says React 18.2 or newer: the same tests, and the gallery used in a browser, on 18.2. The build, hadi-check, hadi-gate and hadi-tested have no React in them, so they stay with the job above.
   react-18:
     runs-on: ubuntu-latest
     steps:
@@ -70,7 +70,7 @@ jobs:
         if: steps.seen.outputs.passed != 'yes'
       - run: node -e "if (require('react').version !== '18.2.0' || require('react-dom').version !== '18.2.0') process.exit(1)"
         if: steps.seen.outputs.passed != 'yes'
-      - run: npm test -- --exclude tests/scripts.test.ts --exclude tests/check.test.ts --exclude "tests/gate*.test.ts"
+      - run: npm test -- --exclude tests/scripts.test.ts --exclude tests/check.test.ts --exclude tests/tested.test.ts --exclude "tests/gate*.test.ts"
         if: steps.seen.outputs.passed != 'yes'
       - run: npm run gallery:build
         if: steps.seen.outputs.passed != 'yes'

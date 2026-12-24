@@ -1,6 +1,6 @@
 # The gates
 
-Part of the skill `hadi`: read `SKILL.md` first. What the gate of each station is stands in the table there.
+Part of the skill `hadi`: read `SKILL.md` first. What the gate of each station is stands in the table of `stations.md`.
 
 ## When the owner's rule is to go on
 
@@ -26,6 +26,15 @@ Some owners' general instructions say to carry on without waiting for them ("ك�
 
 **What is left to the person is an answer.** Claude does the steps: it does not hand over "put this there" or "send that". The person is asked at the gates that are theirs (stations 1 to 5, the plan of large work, the release where they did not say that it goes by itself), about the five above, and for what only they know, in one list with a recommendation for each, so that a word answers it. The five stand apart in that list, each with its own answer: "yes to all" opens none of them. The questions of all the parts under way are gathered into that one list. It holds what is open now and never waits for another part to have questions too. A step Claude cannot do from where it works, such as a setting at the host, goes first to the conversation that coordinates the work, with the place and the exact value, a secret apart: that is never written in a conversation or a file. It reaches the person only when nobody else can do it. Two things stay with their own hand: a key that only they can make, and the comment on GitHub where `hadi-gate` asks for it. The comment is made ready to copy, with its link and what it opens, and all that one pull request asks for goes into one.
 
+**What needs a yes is asked with the plan, not at the merge.** Go through the five when the plan is written: which rows or tables go, who may see or do something new, which agreed rule reads differently. Each stands in the list of questions with what it does. After the yes to the plan the piece is built, up to the step itself.
+
+Where a yes is a comment on GitHub, open the pull request the step will go out with then, as a draft, and say `decide` for each at once:
+
+- **With the check's own words beside the plain ones,** as below: `drop table parts`, the number of the rule, `hadi-gate` for a change to the check. It has not printed them yet.
+- **The yes counts on that pull request alone,** and later commits do not undo it. Where the plan or the tasks are merged one by one, the step that needs the yes becomes a piece of its own, with its own pull request, opened now. When the plan was merged first after all, `decide` is said again and needs a new yes.
+- If something else was built, or more, it is a new decision. What is not known yet (how many rows, which copy) is asked when it is known, never guessed to have it early.
+- Until the yes is there the check on the pull request waits. That holds up the merge and not the building. `merge` refuses a draft: mark it ready first.
+
 **A piece finishes on the rules of Hadi it began with.** A change to the method does not stop work that is under way: each piece has a line of its own in `docs/hadi.md` with the commit of Hadi it was opened with, who carries it on reads the pages as they were there (`git show <commit>:<path>` in a full copy of the Hadi repository; where none is noted, the last commit before the piece was opened), and the next piece takes the new ones. Two things reach an open piece all the same: a hole that loses data, shows a wrong figure or lets in who may not, and a word of the owner that is meant for the work under way.
 
 While one of them waits, everything that does not depend on it goes on. What only the person knows is still asked: a rule or a figure that was only assumed is never built on.
@@ -42,7 +51,7 @@ From then on every piece of work is opened on the line, and each step is told to
 | A station begins | `start 3` |
 | Its findings were shown, and the person is waited for | `ask 3` |
 | The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided, for 1 to 5. The plan in 6 takes `--by owner` only |
-| The tasks are saved, and whenever something is added | `checklist`: it writes the sheet that everyone walks, `docs/checks/L002.md` (`checklist.md`). Each column is committed by itself: the plan before `yes 6`, the builder before `pass 7`, the reviewer and the coordinator before `pass 8` |
+| The tasks are saved, and whenever something is added | `checklist`: it writes the sheet that everyone walks, `docs/checks/L002.md` (`sheet.md`). Each column is committed by itself: the plan before `yes 6`, the builder before `pass 7`, the reviewer and the coordinator before `pass 8` |
 | The list of tasks of a batch has its yes | `yes 6 …`, after the tasks are committed. It names what is missing: a task without "Done when", "Test", feature, or a "Checked by" that says ok, a feature that no task builds (`--later P004` when it is not in this batch), more than one batch (`--batch 2`). When the list changes, ask and say it again |
 | A task is built and reviewed | `task T006`, one at a time, each with its own change, after those it waits for. Where a merge goes straight to people it also says what keeps it out of sight, `--hidden "behind the switch …"`, or the batch is merged once, whole |
 | A part was not chosen | `skip 4 --why "<their choice>"` |
