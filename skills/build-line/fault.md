@@ -1,0 +1,26 @@
+# A fault
+
+Part of the skill `build-line`. Alone it is enough for one clear fault on the short way of `hadi`.
+
+1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
+2. **Make it happen again.** Then look for the cause, and say how you know.
+3. **Say what it touched:** which records are wrong already. Repairing them is a step of its own, with a yes.
+4. **Repair the cause.** Where the application has `hadi-gate`, open the piece with `--fault` and the piece it came with, and `--seen` with the day: that is how the faults after a release are counted. When there is more than one real way, show them with what each costs, and recommend one. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
+5. **A test that failed before and passes now.** Then try the case itself: a test can be wrong too.
+6. **Learn,** as below.
+
+## The line learns
+
+After each fault, each finding of a review that could come back, and each correction from the person, ask: what would have caught this?
+
+| It belongs to | It becomes |
+|---|---|
+| This piece of code | A test |
+| A pattern that a program can see | An automatic check. Plant the fault once and see the check catch it, then take the fault out |
+| This application | A rule in `docs/system.md`, or a line in the application's `CLAUDE.md` |
+| A way of working that is told again and again here | A skill of the application's own, below |
+| Every application | A line under "For Hadi itself" in `docs/hadi.md`, brought to Hadi with the next release. A fault the others may have too becomes a row of `faults.md` there, and each looks for it once |
+
+One line each. A rule that never caught anything for a long time is proposed for removal, so that the list stays read.
+
+**A skill of the application's own.** When the same explanation is given a third time (how a report is added here, how a file of a supplier is read), write it once: `.claude/skills/<name>/SKILL.md` in the application, so that everyone who works on it has it. It holds a name, one line that says when to use it (that line decides whether it is found), the strict rules, the steps in order, the template of what comes out, and what done and not done look like. Look first whether one exists: it is made better rather than doubled. What serves every application belongs to Hadi. A skill is never finished: what a task taught goes into it before the next one starts.

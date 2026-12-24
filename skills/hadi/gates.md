@@ -1,6 +1,6 @@
 # The gates
 
-Part of the skill `hadi`: read `SKILL.md` first. What the gate of each station is stands in the table there.
+Part of the skill `hadi`: read `SKILL.md` first. What the gate of each station is stands in the table of `stations.md`.
 
 ## When the owner's rule is to go on
 
@@ -51,7 +51,7 @@ From then on every piece of work is opened on the line, and each step is told to
 | A station begins | `start 3` |
 | Its findings were shown, and the person is waited for | `ask 3` |
 | The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided, for 1 to 5. The plan in 6 takes `--by owner` only |
-| The tasks are saved, and whenever something is added | `checklist`: it writes the sheet that everyone walks, `docs/checks/L002.md` (`checklist.md`). Each column is committed by itself: the plan before `yes 6`, the builder before `pass 7`, the reviewer and the coordinator before `pass 8` |
+| The tasks are saved, and whenever something is added | `checklist`: it writes the sheet that everyone walks, `docs/checks/L002.md` (`sheet.md`). Each column is committed by itself: the plan before `yes 6`, the builder before `pass 7`, the reviewer and the coordinator before `pass 8` |
 | The list of tasks of a batch has its yes | `yes 6 …`, after the tasks are committed. It names what is missing: a task without "Done when", "Test", feature, or a "Checked by" that says ok, a feature that no task builds (`--later P004` when it is not in this batch), more than one batch (`--batch 2`). When the list changes, ask and say it again |
 | A task is built and reviewed | `task T006`, one at a time, each with its own change, after those it waits for. Where a merge goes straight to people it also says what keeps it out of sight, `--hidden "behind the switch …"`, or the batch is merged once, whole |
 | A part was not chosen | `skip 4 --why "<their choice>"` |

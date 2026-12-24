@@ -178,6 +178,9 @@ function library(app, hadi, found) {
           urgent.length ? ": then only what is said above for until then goes out before the job" : ""
         }.`
       : "",
+    urgent.length
+      ? "Urgent means that it lost data, showed a wrong figure or let in who may not: it does not wait for the piece that is under way, nor for the job."
+      : "",
     `When it does not go out today, write one line at the top of docs/hadi.md, and it is not told again: "Newest seen: ${newest}. <what was done, and when the rest comes>."`,
     moves.length &&
       `\nHow to move over, the oldest first${seen ? ` (up to ${seen} it was told before: CHANGELOG.md has it)` : ""}:`,

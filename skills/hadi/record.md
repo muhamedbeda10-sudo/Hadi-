@@ -1,6 +1,6 @@
 # The record
 
-Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` and `docs/checks/` in `checklist.md`. `docs/line/` is written by `hadi-gate`.
+Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` in `checklist.md`, `docs/checks/` in `sheet.md`. `docs/line/` is written by `hadi-gate`.
 
 The product page, `docs/product.md`:
 

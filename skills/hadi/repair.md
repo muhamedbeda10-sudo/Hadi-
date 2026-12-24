@@ -1,6 +1,6 @@
 # Repairing an application
 
-Part of the skill `hadi`: read `SKILL.md` first. This is the way "Repair" of its part 1, for an application with faults, wrong records, or code nobody dares to touch. After it come stations 6 to 9 for each repair. The record is kept as `record.md` says.
+Part of the skill `hadi`: read `SKILL.md` first. This is the way "Repair" of its part 1, for an application with faults, wrong records, or code nobody dares to touch. After it come stations 6 to 9 (`stations.md`) for each repair. The record is kept as `record.md` says.
 
 <!-- guide: Repairing an application -->
 1. **Receive it.** Write what people complain of in their own words, with a picture: since when, how often, what they do meanwhile. Ask what must not stop, and in which hours. Read the application's own rules; where one goes against this way of working, it stands, and the difference is written in the record. Data, permissions and calculations wait for a yes in any case.
@@ -21,7 +21,7 @@ Which stations a repair passes:
 
 | The repair | Goes through |
 |---|---|
-| One clear fault | The short way, with "A fault" of `build-line` |
+| One clear fault | The short way, with `fault.md` of `build-line` |
 | A calculation, a rule or a permission | Station 3 for its yes, then 6 to 9, in a batch of its own |
 | A page people cannot work with | Stations 4 and 5, then 6 to 9 |
 | Records without protection, a part built again | `plan-system` for that part, then 6 to 9 |
