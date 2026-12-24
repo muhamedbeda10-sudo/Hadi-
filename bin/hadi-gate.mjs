@@ -365,12 +365,13 @@ const rows = (text, letter) => {
 const gone = (cells) => assumed(cells) || /^(?:replaced|dropped|مستبدل|اتبدل|ملغي)/i.test(cells.at(-1));
 /**
  * The state stands last in a row and begins with its word: "assumed", "proposed", "not agreed yet", "agreed, 2026-01-02".
- * A word that is not known here counts as agreed: that asks for a yes too many, and never for one too few.
+ * A word that is not known here counts as agreed, and so does a cell that tells the whole way, "proposed on Monday, agreed
+ * on Friday": that asks for a yes too many, and never for one too few.
  */
-const assumed = (cells) =>
-  /^(?:assumed|proposed|undecided|not\s+(?:yet\s+)?(?:agreed|decided|confirmed)|مفترض|افتراض(?!ي)|مقترح|(?:لسه|لسة)\s+(?:ما|مش)|(?:غير|مش)\s+متفق|لم\s+يتفق)/i.test(
-    cells.at(-1),
-  );
+const assumed = (cells) => OPEN.test(cells.at(-1)) && !AGREED.test(cells.at(-1));
+const OPEN =
+    /^(?:assumed|proposed|undecided|not\s+(?:yet\s+)?(?:agreed|decided|confirmed)|مفترض|افتراض(?!ي)|مقترح|(?:لسه|لسة)\s+(?:ما|مش)|(?:غير|مش)\s+متفق|لم\s+يتفق)/i,
+  AGREED = /(?<!\bnot\s+(?:yet\s+)?|غير\s+|مش\s+|ما\s+)(?:\bagreed|متفق|اتفق|موافق|معتمد)/i;
 const rules = (docs) =>
   rows([...docs].flatMap(([f, text]) => (/^docs\/system(\.md|\/.+\.md)$/.test(f) ? [text] : [])).join("\n"), "R");
 
@@ -1625,7 +1626,7 @@ const settings = (text) => {
   return c;
 };
 const CHECKS =
-    'which checks must have run on the version that is merged, init --checks "tests, build" with their names as GitHub shows them, or --checks no where the application has none',
+    'which checks must have run on the version that is merged, init --checks "tests, build" by the name of the job alone, or --checks no where the application has none',
   /** The run of this check in the workflow, and the result it writes. */
   GATES = ["gate", "hadi-gate"];
 /** The settings, or none where there is no file yet. */
@@ -2264,23 +2265,23 @@ async function merge(root, n) {
   // Judged once more: the main version may have moved since, and a result can be written by more than the check.
   const now = await judgePull(root, n, pr);
   if (now.faults.length || now.waiting.length) bad.push(now.text);
-  // One that never ran is not there to be red. A change to the settings has the owner's yes, or was refused above: it says
-  // which checks its own version has. Else the main version does.
-  const [config, brought] = ["base", "head"].map((of) =>
-      quiet(() => settings(read(root, `refs/hadi/${of}`, CONFIG)), {}),
+  // One that never ran is not there to be red. What the main version asks for counts, unless this change says it anew: that
+  // has the owner's yes, or was refused above.
+  const forked = git(root, ["merge-base", "refs/hadi/base", "refs/hadi/head"]).trim(),
+    [config, brought, was] = ["refs/hadi/base", "refs/hadi/head", forked].map((of) =>
+      quiet(() => settings(read(root, of, CONFIG)), {}),
     ),
-    must = changed(root, "refs/hadi/base", "refs/hadi/head", [CONFIG]).length
-      ? (brought.checks ?? config.checks)
-      : (config.checks ?? brought.checks),
+    must = String(brought.checks) === String(was.checks) ? config.checks : (brought.checks ?? config.checks),
     ended = [...runs, ...[...latest.values()].map((s) => ({ name: s.context, conclusion: s.state }))],
     own = [...new Set(ended.map((c) => c.name))].filter((name) => !GATES.includes(name));
+  const ran = `On this version ran: ${own.join(", ") || "none"}`;
   for (const name of must ?? []) {
     const of = ended.filter((c) => c.name === name);
-    if (!of.length) bad.push(`${name}: it never ran on this version`);
+    if (!of.length) bad.push(`${name}: it never ran on this version. ${ran}`);
     else if (of.every((c) => ["skipped", "neutral"].includes(c.conclusion)))
       bad.push(`${name}: it was ${of[0].conclusion} on this version, so it looked at nothing`);
   }
-  if (!must && releases(config)) bad.push(`it is not said ${CHECKS}. On this version ran: ${own.join(", ") || "none"}`);
+  if (!must && releases(config)) bad.push(`it is not said ${CHECKS}. ${ran}`);
   if (bad.length) stop(`#${n} is not merged:\n${bad.map((b) => `- ${b}`).join("\n")}`);
   const done = await api(root, "PUT", `${at}/pulls/${n}/merge`, {
     sha: head,

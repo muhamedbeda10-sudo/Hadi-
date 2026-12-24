@@ -352,16 +352,20 @@ describe("what waits for the owner's own yes", () => {
         "docs/system.md":
           PAPERS["docs/system.md"] +
           open.map((state, i) => rule(`R1${10 + i}`, text, state)).join("") +
-          rule("R200", text, "waits for the factory"),
+          rule("R200", text, "waits for the factory") +
+          rule("R201", text, "proposed 2026-01-01, agreed 2026-01-05") +
+          rule("R202", text, "مقترح، ومتفق عليه من يوم الحد"),
       });
     a.save(written("One of ten"));
     a.publish();
     a.git("fetch", "-q");
     a.branch("b");
+    // One whose cell tells the whole way was agreed all the same.
     a.save(written("One of twelve"));
     const { code, out } = await a.run(["check"]);
     expect(code).toBe(1);
     expect(out).toContain('R200 counts as agreed, since its state "waits for the factory" is none of');
+    for (const no of ["R201", "R202"]) expect(out).toContain(`${no} counts as agreed`);
     expect(out).not.toMatch(/R11\d/);
     // Nothing is built on one of them.
     await planned(a, task("T001", { state: "planned", rules: "R110" }));
@@ -677,6 +681,25 @@ describe.concurrent("on GitHub", () => {
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "merge" }]);
   }, 60_000);
+  it("asks for the checks of the main version of now, unless the change itself says others", async () => {
+    const { a, state, key } = await asked(["--checks", "tests"]);
+    const set = (more: object) => ({
+      ".github/hadi-gate.json": `${JSON.stringify({ owners: ["the-owner"], checks: ["tests"], ...more })}\n`,
+    });
+    const change = async (more: object) => {
+      a.git("checkout", "-q", "b");
+      state.pr = { ...state.pr, head: { sha: a.save(set(more)) } };
+      a.git("push", "-q", "-f", "origin", "HEAD:refs/pull/7/head");
+      return (await a.run(["merge", "7"], key)).out;
+    };
+    a.save(set({ checks: ["tests", "build"] }));
+    a.publish();
+    // It is behind, and changes another line of the settings.
+    expect(await change({ goOn: true })).toContain("build: it never ran");
+    const out = await change({ checks: ["unit"] });
+    expect(out).toContain("unit: it never ran");
+    expect(out).not.toContain("build: it never ran");
+  }, 60_000);
   it("releases nothing while it is not said which checks have to be there", async () => {
     const { a, state, key, ci, yes } = await asked(["--merge-releases"]);
     state.comments = [yes];
@@ -705,6 +728,7 @@ describe.concurrent("on GitHub", () => {
     expect(some.out).toContain("tests (20, linux): it was skipped");
     expect(some.out).not.toContain("build:");
     expect(state.merged).toEqual([]);
+    expect(some.out).toContain("host: it never ran on this version. On this version ran: tests (20, linux), build");
     // A host writes a status and no run.
     state.statuses = [gate, { context: "host", state: "success" }];
     expect((await merge(run(1, "tests (20, linux)", "success"), run(2, "build", "success"))).code).toBe(0);
