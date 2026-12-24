@@ -11,7 +11,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 - **A check whose name holds a comma** can be named in `--checks`, in quotes.
 - Written down: how a job that passes over files that passed before ends green instead of skipped.
 
-**How to move over:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`; add `--reader <role>` only where the owner said yes to that role. Where the change that brings the check in is not merged yet, `init` on that same branch is enough.
+**How to move over:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`; add `--reader <role>` only where the owner said yes to that role. All of it goes in one `init`, one pull request and one yes, from 0.16.0, 0.17.0 or 0.17.1 alike; the decision says in its words which version, checks and role it brings. Nothing has to be renewed at once: an application may pass over versions and take the newest when its owner wants it. Where the change that brings the check in is not merged yet, `init` on that same branch is enough.
 
 ## 0.17.1 (2026-12-24)
 
