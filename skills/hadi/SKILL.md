@@ -22,6 +22,7 @@ The heart of it is stations 3 and 4: what the application must work out, the flo
 | File | Holds | Read it |
 |---|---|---|
 | `short.md` | The short way | Before a small change |
+| `reader.md` | How to review | Each reviewer |
 | `page.md` | The way for one page or one feature | Before planning one in an application that runs |
 | `existing.md` | The way into an application that exists | Before the first step in one |
 | `repair.md` | The way for an application that comes in for repair | Before the first step of a repair |
@@ -59,11 +60,11 @@ The stations are the order. This is how to think inside each one.
 | Seeing that it works | Tries it as its user would | Runs the checks and the test sheet, and shows what was seen |
 
 - **Most of the effort is stations 1 to 4.** An hour there saves days in station 6. Be slow in the questions and fast in the building.
-- **The person speaks as they like:** a voice note, a mixed language, a picture with an arrow. Take all of it, and write it in the files clean and in one language.
-- **Explain a word before asking about it,** by something the person already knows. A yes to what was not understood is no yes.
-- **A yes is given with open eyes.** At a gate point first at what you added or assumed, then at the rest. Go through what the person said, line by line, and see that each point stands in the files.
-- **The strongest model plans and reviews;** a lighter one builds a task that is written well. More effort for calculations, stock and money. Advice, not measured. When a result is weak, better facts help more than a bigger model.
-- **A new conversation for each batch,** and one for planning. It starts from the files. What stands only in a conversation is lost with it. When the limit of use is near, finish the task at hand and write where the work stands.
+- **The person speaks as they like:** a voice note, a mixed language, a picture with an arrow. Take it all, and write it in the files clean and in one language.
+- **Explain a word before asking about it,** by something they already know. A yes to what was not understood is no yes.
+- **A yes is given with open eyes.** At a gate point first at what you added or assumed, then at the rest. Go through what they said, line by line, and see that each point stands in the files.
+- **The strongest model plans and reviews** (small change: `reader.md`); a lighter one builds a well written task. More effort for calculations, stock and money. Better facts help a weak result more than a bigger model.
+- **A new conversation for each batch,** and one for planning. It starts from the files. What stands only in a conversation is lost with it. Near the limit of use, finish the task at hand and write where the work stands.
 - **Nothing is changed outside version control.** Before the first change in an application see that its present state is saved and can be brought back.
 
 ## Rules at every station
@@ -220,7 +221,7 @@ The shape of `docs/product.md` and of `docs/hadi.md`: `record.md`. The times, th
 
 ## 5. The short way
 
-A small change that is clear: `short.md`.
+Small and clear: `short.md`.
 
 ## Report
 
