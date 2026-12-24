@@ -10,10 +10,10 @@ This repository is the source of Hadi, a methodology for building and repairing 
 node <this folder>/bin/hadi-news.mjs <the application's folder>
 ```
 
-One line means that nothing is new: go on. Otherwise it says which version is the newest, whether something in it is urgent, how to move over, and faults of other applications to look for once. That is all an application needs. Nobody sends it a message, and it asks nobody whether to take it.
+One line means that nothing is new: go on. Otherwise it says which version is the newest, whether something in it is urgent, how to move over, and, when there are any, faults of other applications to look for once. That is all an application needs. Nobody sends it a message, and it asks nobody whether to take it.
 
 - **The rules** are today's text, from the next piece on. **The library** is a small change of its own, tested and released in the application like any other: after the job that was asked, or beside it.
-- **A piece under way is finished first.** What is marked urgent (it lost data, or let in who may not) does not wait for that, nor for the job.
+- **A piece under way is finished first.** What is marked urgent (it lost data, showed a wrong figure, or let in who may not) does not wait for that, nor for the job.
 - **`hadi-gate` is not renewed for this.** That waits for the owner.
 - A line in an application's record that says its library is not to be renewed yet is older than the owner's word of 24 December 2026, that each application takes what is new by itself. Another version in the first two numbers may change what people see: then it is a piece with its plan.
 - Without a shell: hold the version in `package.json` here against the file in the application's `vendor/`, and read "Urgent" and "How to move over" in `CHANGELOG.md` for the versions between.
