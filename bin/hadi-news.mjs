@@ -120,8 +120,11 @@ export function faults(app, hadi) {
 export function news(app, hadi) {
   const { found, broken } = taken(app);
   const unknown = found.filter((h) => !h.version);
+  // "Go on" is said only when all of it was read.
+  const whole = !unknown.length && !broken.length;
+  const said = library(app, hadi, found);
   return [
-    library(app, hadi, found),
+    whole ? said : said.replace(/ Go on with the job\.$/, ""),
     unknown.length &&
       `No version to compare in ${unknown.map((h) => `${h.file} ("${h.wanted}")`).join(", ")}: look at it by hand.`,
     broken.length && `Cannot be read: ${broken.join(", ")}. If it is part of the application, look at it by hand.`,

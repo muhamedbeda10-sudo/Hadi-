@@ -171,6 +171,7 @@ describe("hadi-news, the first step of a job", () => {
     expect(code).toBe(0);
     expect(out).toContain("it is here");
     expect(out).toMatch(/Cannot be read: tests.broken.package\.json/);
+    expect(out).not.toContain("Go on with the job");
   });
   it("compares what has a version, and names what has none", () => {
     const { out } = run(
