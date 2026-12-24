@@ -3,7 +3,7 @@ on: [push, pull_request]
 permissions: { contents: read }
 jobs:
   # A commit is pushed to a branch first and `main` moves to the same commit. What passed there on a push is not run a second time: the job says so and ends green, so that the release goes on.
-  # When the question fails, for a pull request (it tests a joined version) and when a run is started again by hand, everything runs.
+  # When one run of this commit was not green, when the question fails, for a pull request (it tests a joined version) and when a run is started again by hand, everything runs.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -12,8 +12,8 @@ jobs:
         if: github.event_name == 'push' && github.run_attempt == 1
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success&per_page=1" --jq .total_count) || N=0
-          if [ "$N" -gt 0 ] 2> /dev/null; then echo "passed=yes" >> "$GITHUB_OUTPUT"; echo "::notice::This commit passed already, nothing is run twice"; fi
+          SEEN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&event=push&per_page=100" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .conclusion] | length > 0 and all(. == \"success\")") || SEEN=no
+          if [ "$SEEN" = true ]; then echo "passed=yes" >> "$GITHUB_OUTPUT"; echo "::notice::This commit passed already, nothing is run twice"; fi
       - uses: actions/checkout@v4
         if: steps.seen.outputs.passed != 'yes'
       - uses: actions/setup-node@v4
@@ -57,8 +57,8 @@ jobs:
         if: github.event_name == 'push' && github.run_attempt == 1
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success&per_page=1" --jq .total_count) || N=0
-          if [ "$N" -gt 0 ] 2> /dev/null; then echo "passed=yes" >> "$GITHUB_OUTPUT"; echo "::notice::This commit passed already, nothing is run twice"; fi
+          SEEN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&event=push&per_page=100" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .conclusion] | length > 0 and all(. == \"success\")") || SEEN=no
+          if [ "$SEEN" = true ]; then echo "passed=yes" >> "$GITHUB_OUTPUT"; echo "::notice::This commit passed already, nothing is run twice"; fi
       - uses: actions/checkout@v4
         if: steps.seen.outputs.passed != 'yes'
       - uses: actions/setup-node@v4

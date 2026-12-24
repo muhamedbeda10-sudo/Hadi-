@@ -111,7 +111,7 @@ The owner's remarks that hold for every application, in one list. Claude walks i
 - `not needed: why`. In the plan it frees the line from the builder and the reviewer. An ask still gets the coordinator's answer.
 - `not seen: why`, when it could not be looked at. That is honest and no fault. It goes to the person: the coordinator tells them and writes `told: what they answered`. On an ask (A), the pages (C1), the pictures (D3) and the remarks (S01 to S24) it holds a release that would go out by itself. The check repeats these lines in its result, so put them in the report.
 
-**What the reviewer is given:** `reader.md`, which is all of the method they need, the request, the task and the version, and also what the person remarked before on the same thing, the functions of the old program where there is one, and the reference where the work is held to one: they work its results out from there, not from the code (`reference.md`). Never the builder's explanation. In a trial with planted faults it was these remarks and functions that made readers find them, not a longer list.
+**What the reviewer is given:** `reader.md`, the request, the task and the version, and also what the person remarked before on the same thing, the functions of the old program where there is one, and the reference where the work is held to one: they work its results out from there, not from the code (`reference.md`). Never the builder's explanation. In a trial with planted faults it was these remarks and functions that made readers find them, not a longer list.
 
 The coordinator looks at the asks once more before saying that something is finished: does each have its row, and does its proof show what was asked, not only something near it.
 

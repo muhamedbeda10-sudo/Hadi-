@@ -16,7 +16,7 @@ A new rule, a better text and a new component are not among them. Two sessions t
 
 The commands and their order stand in `CLAUDE.md`, "Change Hadi". The change is reviewed by someone who did not write it. The branch is pushed, and `main` moves to it when `check` and `react-18` are green on that very commit. On `main` they are not run a second time on the same commit: the run finds the first one and goes on to the tag and the release. A run started again by hand does all of it.
 
-**An application in the middle of a piece is not stopped by a change here.** It finishes on the rules it began with (`skills/hadi/gates.md`). So the skills on `main` may change at any time, and what the projects are told is the change and "from your next piece on". Only a hole that loses data, shows a wrong figure or lets in who may not is told to an open piece, by the name of the application and what to look for.
+**An application in the middle of a piece is not stopped by a change here.** It finishes on the rules it began with (`skills/hadi/gates.md`). So the skills on `main` may change at any time, and what the projects are told is the change and "from your next piece on". Only two things reach an open piece: the owner's word that is meant for it, and a hole that loses data, shows a wrong figure or lets in who may not, told by the name of the application and what to look for.
 
 ## The places to update, each time
 

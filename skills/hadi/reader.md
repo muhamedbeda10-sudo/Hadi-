@@ -1,10 +1,10 @@
 # The reader of a change
 
-Part of the skill `hadi`. For whoever reads a change they did not build, small or a whole piece. **This page is all of the method they need;** another one is opened where a line here sends them to it.
+Part of the skill `hadi`. For whoever reads a change they did not build, small or a whole piece. **For a small change this page is all of the method you need;** for a piece with a sheet, "A whole piece" below adds to it.
 
 **You are given** the person's own messages, the task or the asks (`docs/asks.md`), the version (a commit, and the one before it), what the person remarked before (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, and the reference where the work is held to one. Something missing: ask for it. You are not given the builder's explanation.
 
-**You change nothing.** Work on a copy of your own, with made-up rows.
+**You change nothing** of what you read. Work on a copy of your own, with made-up rows.
 
 ## In this order
 
@@ -19,7 +19,7 @@ Part of the skill `hadi`. For whoever reads a change they did not build, small o
 | The same action twice, and two people on one record | Doubled stock, a lost answer |
 | Leave out what must be there; send nonsense, a very long text, `<b>x</b>`, `=1+1` | Kept, shown, exported |
 | The connection cut, or the program stopped in the middle | Half a record |
-| Rows from before the change, and one that has none of the new fields | Empty, "null", a crash |
+| Rows from before the change, one that has none of the new fields, and an address of a page that someone kept | Empty, "null", a crash |
 | The same figure on every page, report and file | One rule, worked out in two places |
 | The search, a filter, the export and the print with the new thing in it, each value under its own head | What was there before must know it |
 | The version before, writing on the database of the new one | It is the way back |
@@ -35,12 +35,18 @@ First the verdict: `may be released`, or `must change`. Then one table, the dear
 | No. | Stops or list | Where | What I did and what I saw | What was right instead |
 |---|---|---|---|---|
 
-- **Stops:** an ask that is missing or misunderstood, data lost or doubled, a wrong figure, someone who may do what they may not, no way back, and a remark of the person or a line of S01 to S24 that this change broke, or that is broken on a page it built. `release.md` has the whole list. What stood wrong before the change, and what is only better otherwise, is for the list.
+- **Stops:** an ask that is missing or misunderstood, a page or a task that no longer works, whoever asked for it or not, data lost or doubled, a wrong figure, someone who may do what they may not, no way back, and a remark of the person or a line of S01 to S24 that this change broke, or that is broken on a page it built. `release.md` has the whole list. What stood wrong before the change, and what is only better otherwise, is for the list.
 - Each line was seen happening, or says "only read".
 - After it one line for each ask, by its number, with what you did and saw, and one for what you could not see.
 - Nothing found is an answer too: then say what you tried.
 
 **A second reading** is of what was repaired and what it touches, by the numbers of the first. A repair is where the next fault comes from: try that hardest, and look for the brothers of each fault that was found. A third is needed only when the second found something that stops.
+
+## A whole piece
+
+- **The sheet,** `docs/checks/L….md`, has a column of yours: every ask, each connected place and each line of S01 to S24, not only those you think were touched. A proof that opens in every box, in a commit of your own (`checklist.md`). This is the one thing you write.
+- **Read as a whole,** for what falls between the tasks: station 8 of `SKILL.md`. The verdict also goes under "Review" of each task.
+- **Held to a reference:** "The review" in `reference.md`. You write what you worked out in your column of its table.
 
 ## Who reads
 
