@@ -8,14 +8,14 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 Repaired, all on paper alone:
 
-- **Every row of a long list is printed,** also where the list stands in a box of a fixed height. What was typed in an open row, the place it was scrolled to and all else on the screen stay as they were, and a list that the application keeps hidden is not printed.
+- **Every row of a long list is printed,** also where the list stands in boxes of a fixed height. Not in a dialog, nor where the list is hidden on the screen and shown only on the wider paper, as beside an open panel on a tablet: there it is as before. What was typed in an open row, the place it was scrolled to and all else on the screen stay as they were, and a list that the application keeps hidden is not printed.
 - **The total stands once, at the end.** The browser repeated the total of the whole list at the foot of each page, where it reads as the total of that page.
 - **The names of the columns are on each page.** From the second page on their place was empty.
-- **A long list does not print over what follows it** on the same page.
+- **A long list does not print over what follows it** on the same page. In two flex boxes of the application, one in the other, what follows may still stand a page too early.
 
 `hadi-gate` is unchanged.
 
-**How to move over:** print one long list of each kind and look at the last page: the last row, then the total. An application that wrote its own css for printing Hadi's tables, or draws a list without `fill` for the sake of the print, can take that out. `window.print()` is called from the press itself, not from an effect: there it comes too early, and only the rows in view are on the paper. A few hundred rows print at once; 5,000 took ten seconds on a page of their own and a minute and a half inside a flex box. Besides, since 0.17.4: try every row or card that has both a single and a double press, see there.
+**How to move over:** print one long list of each kind and look at the last page: the last row, then the total. An application that wrote its own css for printing Hadi's tables, or draws a list without `fill` for the sake of the print, can take that out. `window.print()` is called from the press itself, not from an effect: there it comes too early, only the rows in view are on the paper, and React says so in the console. A few hundred rows print at once; 5,000 took up to ten seconds on a page of their own and a minute and a half inside a flex box. Besides, since 0.17.4: try every row or card that has both a single and a double press, see there.
 
 The way of working, in force since it stood on the main version:
 

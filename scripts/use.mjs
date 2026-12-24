@@ -1150,9 +1150,22 @@ const onPaper = async ([lang, theme, width]) => {
         document.querySelector(".g-frame").offsetHeight,
         document.querySelector(".hd-table-wrap").querySelectorAll("tr[data-row]").length,
       ]);
-  const [paper, away] = await print(async () => [await look(), await hidden()]),
+  // The list in a second box of a fixed height, and a page of the application's own that fills the window with a drawing.
+  await page.evaluate(() => {
+    const box = document.querySelectorAll(".g-frame")[1].parentElement;
+    box.id = "box";
+    box.style.cssText = "block-size:300px;overflow:auto";
+    const own = document.createElement("div");
+    own.className = "hd-fillpage";
+    own.innerHTML = '<div id="own" style="flex:1;position:relative"></div>';
+    document.querySelector(".hd-root").append(own);
+  });
+  const boxes = () => page.evaluate(() => ["box", "own"].map((n) => document.getElementById(n).offsetHeight)),
+    [paper, away, [box, own]] = await print(async () => [await look(), await hidden(), await boxes()]),
     after = await look();
   say(`${who} a hidden list stays hidden`, away[0] === 0 && away[1] < 100, `${away}`);
+  say(`${who} a box of a fixed height lets the list out`, box > 5000, `${box}`);
+  say(`${who} a page without a list keeps its height`, own > 200, `${own}`);
   say(
     `${who} every row is there`,
     before.rows < 100 && paper.rows === 190,
