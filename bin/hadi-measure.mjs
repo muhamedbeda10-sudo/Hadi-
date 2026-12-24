@@ -6,7 +6,9 @@
 //   export const pages = { Orders: "/orders", "Orders, late": async (page) => { await page.goto("/orders"); await page.click("text=Late") } };
 //   export const themes = ["light", "dark"], langs = ["en", "ar"];
 //   export const start = async (page, { theme, lang }) => { sign in, and set the look and the language };
-// It looks and moves the focus, and presses nothing by itself. Run it on the temporary version, with rows like the real ones.
+// It opens each page as a visitor does, scrolls, and moves the focus; it presses only Tab. Once a page is open, whatever is
+// not a reading (POST and the like) is held back, so a field that saves by itself changes nothing. What the file's own steps
+// press is theirs. Run it on the temporary version, with rows like the real ones.
 // It needs Playwright (or playwright-core with Chrome), from the application's folder or this one.
 import { existsSync, mkdirSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -21,9 +23,9 @@ const SIZES = {
   "1280×720": { width: 1280, height: 720, rows: 7 },
   "1890×930": { width: 1890, height: 930, rows: 13 },
 };
-const WIDTHS = [320, 360, 480, 600, 700, 820, 900, 1024, 1150];
+const WIDTHS = Array.from({ length: 24 }, (_, i) => 320 + i * 40);
 const MEASURED = {
-  S02: "the head and the total of a table stay in sight, and it runs to the foot of the window",
+  S02: "the head and the total of a table (its tfoot) stay in sight, and it runs to the foot of the window",
   S03: "rows in view",
   S04: "nothing scrolls sideways",
   S06: "nothing cut, covered or broken over two lines, one scroll bar, the ring of the focus",
@@ -36,9 +38,11 @@ const MEASURED = {
 };
 const LEFT = "S01 S05 S09 S10 S11 S12 S13 S14 S16 S17 S18 S19 S20 S21 S22";
 
-/** Runs in the page. Everything that can be seen without touching it. */
+/** Runs in the page. Everything that can be seen without touching it. `ran` names what was measured, `skipped` what could not be. */
 function look({ need, touch, daily }) {
-  const found = [];
+  const found = [],
+    ran = new Set(["S04", "S06", "S15", "S24", "Log"]),
+    skipped = [];
   const say = (no, what) => found.push([no, what]);
   /** Of many alike the first is named, and the rest are counted. */
   const alike = new Map();
@@ -49,7 +53,9 @@ function look({ need, touch, daily }) {
   };
   const words = window.__words;
   const name = window.__name;
-  const all = (q, from = document) => [...from.querySelectorAll(q)];
+  // Behind an open window nothing can be used, so only the window is measured.
+  const root = window.__root();
+  const all = (q, from = root) => [...from.querySelectorAll(q)];
   const css = new Map();
   const style = (e) => css.get(e) ?? css.set(e, getComputedStyle(e)).get(e);
   const page = document.scrollingElement;
@@ -82,24 +88,45 @@ function look({ need, touch, daily }) {
   };
   const top = (x, y) => document.elementFromPoint(x, y);
   const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+  const places = all("body *")
+    .filter((e) => e.scrollTop || e.scrollLeft)
+    .map((e) => [e, e.scrollTop, e.scrollLeft]);
+  const back = () => {
+    page.scrollTop = 0;
+    for (const [e, y, x] of places) [e.scrollTop, e.scrollLeft] = [y, x];
+  };
 
   // Tables
   const tables = all("table,[role=grid],[role=table],[role=treegrid]").filter(shown);
+  const CELL = "td,[role=cell],[role=gridcell]";
+  // A row drawn as display: contents has no place of its own: its first cell has.
+  const face = (r) => (r.getBoundingClientRect().height ? r : r.querySelector(CELL));
+  let rowsOf = 0;
   for (const t of tables) {
-    const isRow = (r) => shown(r) && !r.closest("thead,tfoot") && r.querySelector("td,[role=cell],[role=gridcell]");
+    // A row that spans the columns heads a group or holds the place of rows that are not drawn.
+    const isRow = (r) =>
+      r.querySelector(CELL) &&
+      shown(face(r)) &&
+      !r.closest("thead,tfoot,[aria-hidden=true]") &&
+      ![...r.children].some((c) => c.colSpan > 1);
     const rows = all("tr,[role=row]", t).filter(isRow);
     const total = Math.max(rows.length, Number(t.getAttribute("aria-rowcount")) - 1 || 0);
-    if (total < 5) continue;
+    rowsOf += total;
+    if (total < 5 || !rows.length) continue;
     const cells = rows.map((r) => all("td,th,[role=cell],[role=gridcell],[role=rowheader]", r));
     const heads = all("thead tr:last-child th,[role=columnheader]", t);
     const called = `the table "${(t.getAttribute("aria-label") || words(heads[0] ?? t)).slice(0, 24)}"`;
     const inView = rows.filter((r) => {
-      const b = seen(r),
-        whole = r.getBoundingClientRect().height;
+      const b = seen(face(r)),
+        whole = face(r).getBoundingClientRect().height;
       const at = b.width && top((b.left + b.right) / 2, (b.top + b.bottom) / 2);
       return b.height >= whole * 0.9 && at && r.contains(at);
     }).length;
-    if (need && total > need && inView < need)
+    // A second table lower on the page is reached by scrolling, and is not held to the rows of the first screen.
+    const lower = ran.has("S03") && t.getBoundingClientRect().top > innerHeight;
+    if (need) ran.add("S02").add("S03");
+    ran.add("S08");
+    if (need && !lower && total > need && inView < need)
       say("S03", `${called} shows ${inView} rows of ${total}, ${need} are needed`);
     const side = [t, ...above(t)].find((e) => scrolls(e, "X"));
     if (side && daily) say("S04", `${called} scrolls sideways by ${side.scrollWidth - side.clientWidth}px`);
@@ -115,7 +142,9 @@ function look({ need, touch, daily }) {
       if (need) {
         const by = frame ?? page,
           was = by.scrollTop;
-        by.scrollTop = by.scrollHeight;
+        // To the end of this table, not of all that stands under it.
+        if (by === t) by.scrollTop = by.scrollHeight;
+        else t.scrollIntoView({ block: "end" });
         const still = (e) => {
           const b = seen(e),
             at = b.height > 4 && b.width > 4 && top((b.left + b.right) / 2, (b.top + b.bottom) / 2);
@@ -125,12 +154,14 @@ function look({ need, touch, daily }) {
         if (by.scrollTop > was + 40 && head && !still(head))
           say("S02", `the head of ${called} leaves when it is scrolled`);
         by.scrollTop = was;
+        back();
         const sum = all("tfoot td,tfoot th", t).find((c) => shown(c) && words(c));
         if (sum && !still(sum)) say("S02", `the total of ${called} is out of sight until the last row`);
+        if (!sum) skipped.push("S02 for a total that stands in no tfoot");
       }
     }
     heads.forEach((h, i) => {
-      if (!words(h) || cells.some((c) => c.length !== heads.length)) return;
+      if (rows.length < 5 || !words(h) || cells.some((c) => c.length !== heads.length)) return;
       const said = cells.map((c) => (c[i].querySelector("button,a,input,select,svg,img") ? null : words(c[i])));
       if (said.includes(null) || new Set(said).size > 1) return;
       say(
@@ -185,10 +216,20 @@ function look({ need, touch, daily }) {
     }
     return layers.reverse().reduce((under, c) => over(c, under), ground);
   };
+  /** Does something that the element does not stand in lie behind it? */
+  const onOther = (e) => {
+    e.scrollIntoView({ block: "center" });
+    const b = seen(e),
+      under = document.elementsFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2);
+    return under
+      .slice(under.indexOf(e) + 1)
+      .some((p) => !p.contains(e) && (style(p).backgroundImage !== "none" || rgba(style(p).backgroundColor)[3]));
+  };
   /** Says so when the words of an element are too pale for what lies behind them. */
   const pale = (e, s) => {
-    const back = e.closest(":disabled,[aria-disabled=true]") ? null : behind(e);
-    if (!back) return;
+    if (e.closest(":disabled,[aria-disabled=true]")) return;
+    const back = e.closest("svg") ? null : behind(e);
+    if (!back) return skipped.push("S24 for words in a drawing, or over a picture or a gradient");
     const faded = [e, ...above(e)].reduce(
         (o, p) => o * Number(style(p).opacity),
         s === style(e) ? 1 : Number(s.opacity),
@@ -199,7 +240,8 @@ function look({ need, touch, daily }) {
       ratio = (a + 0.05) / (b + 0.05),
       size = parseFloat(s.fontSize),
       large = size >= 24 || (size >= 18.66 && Number(s.fontWeight) >= 700);
-    if (ratio < (large ? 3 : 4.5) - 0.05) like("S24", `${ratio.toFixed(1)} is too little contrast`, s.color + back, e);
+    if (ratio < (large ? 3 : 4.5) - 0.05 && !onOther(e))
+      like("S24", `${ratio.toFixed(1)} is too little contrast`, s.color + back, e);
   };
   const dates = [
     ["2026-01-31", /\b\d{4}-\d{2}-\d{2}\b/],
@@ -208,7 +250,13 @@ function look({ need, touch, daily }) {
     ["31.01.2026", /\b\d{1,2}\.\d{1,2}\.\d{4}\b/],
     ["31 Jan 2026", /\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}\b/],
     ["Jan 31, 2026", /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, \d{4}\b/],
+    [
+      "31 يناير 2026",
+      /\d{1,2} (?:يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر),? \d{4}/,
+    ],
   ];
+  /** Arabic digits count as the digits they are. */
+  const latin = (t) => t.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/[\u200e\u200f]/g, "");
   const forms = {},
     broken = /\b(?:null|undefined|NaN|Invalid Date)\b|\[object Object\]/;
   for (const c of all("select")) {
@@ -226,7 +274,7 @@ function look({ need, touch, daily }) {
         .trim();
     const bad = said.match(broken);
     if (bad) say("S15", `"${bad[0]}" is written in ${name(e)}`);
-    for (const [form, is] of dates) if (is.test(said)) forms[form] ??= name(e);
+    for (const [form, is] of dates) if (is.test(latin(said))) forms[form] ??= name(e);
     const spoken = e.closest("[title],.hd-clip,.hd-sr,textarea");
     const range = document.createRange();
     range.selectNodeContents(text[0]);
@@ -261,30 +309,33 @@ function look({ need, touch, daily }) {
           }
         }
     }
+    // Only the words themselves: a badge at the corner of a button may stand out of it.
+    const box = e.getBoundingClientRect();
     if (
       !spoken &&
       s.display !== "inline" &&
       s.overflowX === "visible" &&
       e.clientWidth &&
-      e.scrollWidth > e.clientWidth + 2
+      lines.some((l) => l.right > box.right + 2 || l.left < box.left - 2)
     )
       like("S06", "words run out of their place", `${e.tagName}${e.className}`, e);
     const [first] = lines,
       oneWord =
-        /\d/.test(said) &&
+        /\d/.test(latin(said)) &&
         said.length < 24 &&
-        /^[\p{L}\d.,:%/+\-–−# ]+$/u.test(said) &&
+        /^[\p{L}\p{Nd}.,:%/+\-–−# ]+$/u.test(said) &&
         !/\p{L}{3,}.* | .*\p{L}{4,}/u.test(said);
     if (oneWord && first && lines.some((l) => l.top > first.top + first.height / 2))
       like("S06", "over two lines", `${e.tagName}${e.className}`, e);
     pale(e, s);
   }
-  for (const e of all("input,textarea"))
-    if (e.placeholder && !e.value && shown(e)) pale(e, getComputedStyle(e, "::placeholder"));
+  for (const e of all("input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select"))
+    if (shown(e) && (e.value || e.placeholder)) pale(e, e.value ? style(e) : getComputedStyle(e, "::placeholder"));
+  back();
 
   // Covered, and two scroll bars
   const controls = all(
-    "a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=switch]",
+    "a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=switch]",
   ).filter(shown);
   const lid = (e) => {
     const b = seen(e);
@@ -293,55 +344,97 @@ function look({ need, touch, daily }) {
     return at && !e.contains(at) && !at.contains(e) && !at.closest("label")?.contains(e) ? at : null;
   };
   for (const e of controls) {
-    if (style(e).pointerEvents === "none" || !lid(e)) continue;
-    // What lies under a bar at the edge can be scrolled out from under it.
+    if (style(e).pointerEvents === "none" || (seen(e).height > 4 && !lid(e))) continue;
+    // What is further down comes into view, and what lies under a bar at the edge can be scrolled out from under it.
     e.scrollIntoView({ block: "center" });
     const at = lid(e);
     if (at) say("S06", `${name(e)} is covered by ${name(at)}`);
+    // Each is tried from the top: a bar that is covered there may lie free at the end of the page.
+    back();
   }
-  page.scrollTop = 0;
-  if (page.scrollHeight > innerHeight + 1) {
-    const inner = all("body *").find((e) => shown(e) && scrolls(e) && seen(e).height > innerHeight * 0.4);
-    if (inner) say("S06", `two scroll bars: the page and ${name(inner).slice(0, 40)}`);
-  }
+  back();
+  const bars = all("body *").filter((e) => shown(e) && scrolls(e) && seen(e).height > innerHeight * 0.4);
+  const inner = bars.find((e) => bars.some((o) => o !== e && o.contains(e)));
+  if (page.scrollHeight > innerHeight + 1 && !/hidden|clip/.test(style(document.body).overflowY) && bars.length)
+    say("S06", `two scroll bars: the page and ${name(bars[0]).slice(0, 40)}`);
+  else if (inner) say("S06", `two scroll bars, one in the other: ${name(inner).slice(0, 40)}`);
 
   // A finger
   if (touch) {
+    ran.add("S23");
     for (const e of controls) {
       const box = e.closest("label") ?? e,
         inText =
           e.tagName === "A" && style(e).display === "inline" && e.parentElement && words(e.parentElement) !== words(e),
+        // A short word is narrow and still easy to press; a sign of 24px or less is not.
+        slimmest = 24,
         least = e.closest("td,th,li,[role=cell],[role=gridcell],[role=columnheader]") ? 32 : 44;
-      if (inText || e.closest(".hd-sr,.hd-skip") || box.getBoundingClientRect().height >= least - 0.5) continue;
+      if (inText || e.closest(".hd-sr,.hd-skip")) continue;
+      const { width: w, height: h } = box.getBoundingClientRect();
+      if (h >= least - 0.5 && w >= slimmest - 0.5) continue;
       box.scrollIntoView({ block: "center" });
       const r = box.getBoundingClientRect(),
         [x, y] = [(r.left + r.right) / 2, (r.top + r.bottom) / 2],
         reach = least / 2 - 1;
       // Some controls take a finger beyond what is drawn.
-      if ([y - reach, y + reach].every((h) => box.contains(top(x, h)))) continue;
-      like("S23", `${Math.round(r.height)}px high, ${least} are needed`, e.tagName + e.className, e);
+      const low = h < least - 0.5 && ![y - reach, y + reach].every((v) => box.contains(top(x, v))),
+        slim = w < slimmest - 0.5 && ![x - 11, x + 11].every((v) => box.contains(top(v, y)));
+      if (low || slim)
+        like(
+          "S23",
+          `${Math.round(low ? h : w)}px ${low ? "high" : "wide"}, ${low ? least : slimmest} are needed`,
+          e.tagName + e.className,
+          e,
+        );
     }
-    page.scrollTop = 0;
+    back();
   }
   for (const { no, what, e, n } of alike.values())
     say(no, `${what}: ${name(e)}${n > 1 ? ` and ${n - 1} like it` : ""}`);
-  return { found, forms, tables: tables.length };
+  if (all("iframe").some((f) => shown(f) && f.clientHeight > 100)) skipped.push("what stands in a frame (iframe)");
+  const title = words(root.querySelector("h1") ?? document.createElement("i")) || document.title;
+  return {
+    found,
+    forms,
+    ran: [...ran],
+    skipped,
+    is: `"${title.slice(0, 40)}", ${tables.length} tables, ${rowsOf} rows${root === document ? "" : ", an open window alone"}${all("input[type=password]").some(shown) ? ", a field for a password" : ""}`,
+  };
 }
 
-/** Runs in the page: how far it goes beyond the window, and what does. A phone draws a page smaller that is too wide, so the width comes from outside. */
+/**
+ * Runs in the page: how far it goes beyond the window, and what does. Where the page itself does not scroll, the large frame
+ * that holds it counts. A phone draws a page smaller that is too wide, so the width comes from outside.
+ */
 function beyond(width) {
-  const over = document.scrollingElement.scrollWidth - width;
-  if (over <= 1) return null;
-  const out = (e) => {
-    const r = e.getBoundingClientRect();
-    return r.width > 1 && r.height > 1 && (r.right > width + 1 || r.left < -1);
+  const css = (e) => getComputedStyle(e);
+  const page = document.scrollingElement,
+    held = [document.documentElement, document.body].some((e) => /hidden|clip/.test(css(e).overflowX));
+  const wide = (e, by) => {
+    const edge = e === page ? { left: 0, right: width } : e.getBoundingClientRect();
+    const out = (x) => {
+      const r = x.getBoundingClientRect();
+      return r.width > 1 && r.height > 1 && (r.right > edge.right + 1 || r.left < edge.left - 1);
+    };
+    const who = [...e.querySelectorAll("*")].filter(out).filter((x) => {
+      for (let p = x.parentElement; p && p !== e && p !== document.body; p = p.parentElement)
+        if (css(p).overflowX !== "visible") return false;
+      return ![...x.children].some(out);
+    });
+    // A table or a plan over days may scroll in its own frame.
+    if (e !== page && (!who.length || who.every((x) => x.closest("table,[role=grid],[role=table],[role=treegrid]"))))
+      return null;
+    return { over: by, who: who.slice(0, 2).map(window.__name).join(", ") };
   };
-  const who = [...document.querySelectorAll("body *")].filter(out).filter((e) => {
-    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement)
-      if (getComputedStyle(p).overflowX !== "visible") return false;
-    return ![...e.children].some(out);
-  });
-  return { over, who: who.slice(0, 2).map(window.__name).join(", ") };
+  const over = page.scrollWidth - width;
+  if (over > 1 && !held) return wide(page, over);
+  for (const e of document.querySelectorAll("body *")) {
+    if (e.clientHeight < innerHeight * 0.6 || e.clientWidth < width * 0.6 || e.scrollWidth <= e.clientWidth + 1)
+      continue;
+    const found = /auto|scroll/.test(css(e).overflowX) && wide(e, e.scrollWidth - e.clientWidth);
+    if (found) return found;
+  }
+  return null;
 }
 
 /** Runs in the page, after a key was pressed, so that the focus shows as it does on the keyboard. */
@@ -363,20 +456,23 @@ function rings() {
       f.boxShadow,
     ].join();
   };
-  const can = [...document.querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,[tabindex='0']")];
+  const can = [
+    ...window
+      .__root()
+      .querySelectorAll("a[href],button,input:not([type=hidden]),select,textarea,summary,[tabindex='0']"),
+  ];
   const seen = can.filter((e) => {
     const r = e.getBoundingClientRect();
     return (
       !e.disabled &&
       r.width > 4 &&
       r.height > 4 &&
-      r.top >= 0 &&
-      r.bottom <= innerHeight &&
       e.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     );
   });
   document.activeElement?.blur();
-  for (const e of seen.slice(0, 80)) {
+  for (const e of seen.slice(0, 200)) {
+    e.scrollIntoView({ block: "nearest", inline: "nearest" });
     const near = [e, e.parentElement, e.parentElement?.parentElement].filter(Boolean);
     const was = near.map(drawn).join();
     e.focus({ preventScroll: true });
@@ -408,7 +504,16 @@ function rings() {
     }
     e.blur();
   }
-  return bad;
+  return { bad, more: seen.length > 200 };
+}
+
+/** Runs in the page once it stands: what is measured is the end of a movement, not its middle. */
+function still() {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(
+    "*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;scroll-behavior:auto!important}",
+  );
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 }
 
 /** Runs before the page: how a thing is named in the report, and what moved by itself. */
@@ -418,6 +523,14 @@ function watch() {
     const said = e.getAttribute("aria-label") || window.__words(e) || e.placeholder || e.name || "";
     return `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${said && ` "${said.slice(0, 32)}"`}`;
   };
+  window.__root = () =>
+    [...document.querySelectorAll("dialog:modal,[aria-modal=true]")].filter((e) => e.checkVisibility()).at(-1) ??
+    document;
+  // Whether something was pressed on the way here.
+  for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => (window.__pressed = true), true);
+  // The letters of the page's own font take another width: that is no late count or row.
+  window.__fonts = [];
+  document.fonts.addEventListener("loadingdone", () => window.__fonts.push(performance.now()));
   window.__moved = [];
   new PerformanceObserver((list) => {
     for (const shift of list.getEntries())
@@ -426,7 +539,12 @@ function watch() {
         if (!e?.isConnected || !a.height || !b.height) continue;
         const [down, side] = [Math.round(b.top - a.top), Math.round(b.left - a.left)];
         if (Math.max(Math.abs(down), Math.abs(side)) > 4)
-          window.__moved.push([window.__name(e), Math.abs(down) > 4 ? down : side, Math.min(a.top, b.top) + scrollY]);
+          window.__moved.push([
+            window.__name(e),
+            Math.abs(down) > 4 ? down : side,
+            Math.min(a.top, b.top) + scrollY,
+            shift.startTime,
+          ]);
       }
   }).observe({ type: "layout-shift", buffered: true });
 }
@@ -438,13 +556,14 @@ export async function measure(browser, address, plan, { shots, late = 400 } = {}
     langs = plan.langs ?? [""];
   const found = new Map(),
     forms = new Map(),
-    alike = new Map();
-  let views = 0,
-    tables = 0;
-  const note = (no, what, where) => {
-    const key = `${no}\t${what}`;
-    found.set(key, [...new Set([...(found.get(key) ?? []), where])]);
-  };
+    alike = new Map(),
+    ran = new Set(),
+    unseen = new Map(),
+    seen = new Map(),
+    base = address.replace(/\/+$/, "");
+  let views = 0;
+  const add = (map, key, where) => map.set(key, (map.get(key) ?? new Set()).add(where));
+  const note = (no, what, where) => add(found, `${no}\t${what}`, where);
   const jobs = Object.keys(SIZES).flatMap((size) =>
     langs.flatMap((lang) =>
       themes.filter((t) => t === themes[0] || size === "1280×720").map((theme) => ({ size, lang, theme })),
@@ -452,6 +571,7 @@ export async function measure(browser, address, plan, { shots, late = 400 } = {}
   );
   const one = async ({ size, lang, theme }) => {
     const { width, height, rows, touch = false } = SIZES[size];
+    const place = (title) => [title, size, lang, themes.length > 1 && theme].filter(Boolean).join(" ");
     const context = await browser.newContext({
       baseURL: address,
       viewport: { width, height },
@@ -459,63 +579,112 @@ export async function measure(browser, address, plan, { shots, late = 400 } = {}
       isMobile: touch,
       colorScheme: theme === "dark" ? "dark" : "light",
       reducedMotion: "reduce",
+      serviceWorkers: "block",
       ...(lang && { locale: lang }),
     });
     await context.addInitScript(watch);
     const first = await context.newPage();
-    if (plan.start) await plan.start(first, { theme, lang, size });
+    try {
+      if (plan.start) await plan.start(first, { theme, lang, size });
+      // A sign-in kept for one tab only is taken along to the next.
+      const kept = await first.evaluate(() => [
+        location.origin,
+        location.origin === "null" ? {} : { ...sessionStorage },
+      ]);
+      await context.addInitScript(([origin, all]) => {
+        if (location.origin === origin) for (const k in all) if (sessionStorage[k] == null) sessionStorage[k] = all[k];
+      }, kept);
+    } catch (e) {
+      for (const [title] of pages) note("Not opened", `start: ${e.message.split("\n")[0].slice(0, 160)}`, place(title));
+      return context.close();
+    }
     await first.close();
-    // The answers come late, as on a slow day: what jumps then is seen.
+    let measuring = false;
     await context.route("**/*", async (route) => {
-      if (/^(fetch|xhr)$/.test(route.request().resourceType())) await new Promise((r) => setTimeout(r, late));
-      await route.continue().catch(() => {});
+      const request = route.request();
+      if (measuring && !/^(GET|HEAD|OPTIONS)$/.test(request.method())) {
+        add(
+          unseen,
+          `what the page sent once it was open, held back: ${request.method()} ${new URL(request.url()).pathname}`,
+          size,
+        );
+        return route.abort().catch(() => {});
+      }
+      // The answers come late, as on a slow day: what jumps then is seen.
+      if (/^(fetch|xhr)$/.test(request.resourceType())) await new Promise((r) => setTimeout(r, late));
+      await route.fallback().catch(() => {});
     });
     for (const [title, to] of pages) {
+      measuring = false;
       const page = await context.newPage(),
-        where = [title, size, lang, themes.length > 1 && theme].filter(Boolean).join(" ");
-      page.on("pageerror", (e) => note("Log", e.message.split("\n")[0].slice(0, 140), where));
-      page.on("console", (m) => m.type() === "error" && note("Log", m.text().slice(0, 140), where));
+        where = place(title),
+        plain = theme === themes[0];
+      page.on("pageerror", (e) => measuring || note("Log", e.message.split("\n")[0].slice(0, 140), where));
+      page.on("console", (m) => measuring || (m.type() === "error" && note("Log", m.text().slice(0, 140), where)));
       try {
         if (typeof to === "function") await to(page, { theme, lang, size });
         else {
-          const answer = await page.goto(to, { waitUntil: "load" });
+          const answer = await page.goto(to.startsWith("/") ? base + to : to, { waitUntil: "load" });
           if (answer && !answer.ok()) throw new Error(`it answers ${answer.status()}`);
         }
-        await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+        await page
+          .waitForLoadState("networkidle", { timeout: 10_000 })
+          .catch(() => add(unseen, "what came later than 10 seconds: the page was still asking the server", title));
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(150);
         if (shots) await page.screenshot({ path: join(shots, `${where.replace(/[^\p{L}\d×]+/gu, "-")}.png`) });
-        const moved = typeof to === "string" ? await page.evaluate(() => window.__moved) : [];
+        const [moved, pressed] = await page.evaluate(() => [
+          window.__moved.filter(([, , , at]) => !window.__fonts.some((f) => Math.abs(f - at) < 150)),
+          window.__pressed,
+        ]);
+        if (!(await page.evaluate(() => window.__words(document.body)))) throw new Error("the page is empty");
+        const path = (u) => new URL(u, `${base}/`).pathname.replace(/\/$/, ""),
+          led = typeof to === "string" && path(page.url()) !== path(to.startsWith("/") ? base + to : to);
+        if (led && (await page.locator("input[type=password]").count()))
+          throw new Error(`it leads to the sign-in at ${path(page.url())}`);
+        measuring = true;
+        await page.evaluate(still);
         const wide = async (w, at) => {
+          if (!(await page.evaluate(beyond, w))) return;
+          // Not a page in the middle of drawing itself anew.
+          await page.waitForTimeout(200);
           const out = await page.evaluate(beyond, w);
           if (out) note("S04", `the page scrolls sideways: ${out.who}`, `${at}, by ${out.over}px`);
         };
         await wide(width, where);
         const saw = await page.evaluate(look, { need: rows, touch, daily: size === "1280×720" });
-        const plain = theme === themes[0];
-        // Everything under what jumped jumps too: one line for a view, by the first thing on the page.
-        if (plain && moved.length) {
-          const [what, by] = moved.toSorted((a, b) => a[2] - b[2])[0];
-          note("S07", `${what} and what is under it moved by itself`, `${where}, by ${by}px`);
+        for (const no of saw.ran) ran.add(no);
+        for (const what of saw.skipped) add(unseen, what, title);
+        // What a press moved is not told apart from what moved by itself.
+        if (pressed) add(unseen, "S07 where the file's own steps press something", title);
+        else if (plain) {
+          ran.add("S07");
+          // Everything under what jumped jumps too: one line for a view, by the first thing on the page.
+          const [what, by] = moved.toSorted((a, b) => a[2] - b[2])[0] ?? [];
+          if (what) note("S07", `${what} and what is under it moved by itself`, `${where}, by ${by}px`);
         }
         for (const [no, what] of saw.found) if (plain || no === "S24") note(no, what, where);
-        for (const [form, at] of Object.entries(saw.forms)) forms.set(form, forms.get(form) ?? `${at} on ${title}`);
-        tables += saw.tables;
+        const written = forms.get(lang) ?? forms.set(lang, new Map()).get(lang);
+        for (const [form, at] of Object.entries(saw.forms)) written.set(form, written.get(form) ?? `${at} on ${title}`);
         if (size === "1280×720") {
-          const back = await page.evaluate(() =>
+          const drawn = await page.evaluate(() => [
             [...document.querySelectorAll("body,body *")]
               .slice(0, 300)
               .map((e) => getComputedStyle(e).color + getComputedStyle(e).backgroundColor)
               .join(),
-          );
-          alike.set(`${title} ${lang}`, new Set([...(alike.get(`${title} ${lang}`) ?? []), back]));
+            window.__words(document.body),
+          ]);
+          alike.set([title, lang, theme].join("\t"), drawn);
           if (plain) {
+            if (lang === langs[0]) seen.set(title, `${led ? `led to ${path(page.url()) || "/"}, ` : ""}${saw.is}`);
             await page.keyboard.press("Tab");
-            for (const [no, what] of await page.evaluate(rings)) note(no, what, where);
-            // Every width between a phone and this one: a page breaks between the usual sizes.
+            const { bad, more } = await page.evaluate(rings);
+            for (const [no, what] of bad) note(no, what, where);
+            if (more) add(unseen, "the ring of the focus after the first 200 controls", title);
+            // Between a phone and this one too: a page breaks between the usual sizes.
             for (const w of WIDTHS) {
               await page.setViewportSize({ width: w, height });
-              await page.waitForTimeout(100);
+              await page.waitForTimeout(50);
               await wide(w, `${title} ${w}`);
             }
           }
@@ -533,31 +702,41 @@ export async function measure(browser, address, plan, { shots, late = 400 } = {}
       for (let job = jobs.shift(); job; job = jobs.shift()) await one(job);
     }),
   );
-  if (forms.size > 1)
-    note(
-      "S15",
-      `dates in ${forms.size} forms: ${[...forms].map(([f, at]) => `${f} in ${at}`).join("; ")}`,
-      "all pages",
-    );
-  const unseen = [];
-  if (themes.length < 2) unseen.push("the dark look: the file names no themes");
-  else if ([...alike.values()].every((c) => c.size === 1))
-    unseen.push("the dark look: the pages came out the same, so start did not set it");
-  if (langs.length < 2) unseen.push("a second language: the file names no langs");
-  if (!tables) unseen.push("S02 and S03: no table was found");
-  return { found, views, unseen };
+  for (const [lang, written] of forms)
+    if (written.size > 1)
+      note(
+        "S15",
+        `dates in ${written.size} forms: ${[...written].map(([f, at]) => `${f} in ${at}`).join("; ")}`,
+        ["all pages", lang].filter(Boolean).join(" "),
+      );
+  if (themes.length < 2) add(unseen, "the dark look: the file names no themes", "all pages");
+  if (langs.length < 2) add(unseen, "a second language: the file names no langs", "all pages");
+  for (const [key, [colours, said]] of alike) {
+    const [title, lang, theme] = key.split("\t"),
+      as = (l, t) => alike.get([title, l, t].join("\t")) ?? [];
+    if (theme !== themes[0] && as(lang, themes[0])[0] === colours)
+      add(unseen, `the look "${theme}": the same colours as "${themes[0]}", so start did not set it`, title);
+    if (lang !== langs[0] && as(langs[0], theme)[1] === said)
+      add(unseen, `the language "${lang}": the same words as "${langs[0]}", so start did not set it`, title);
+  }
+  for (const no of Object.keys(MEASURED))
+    if (views && !ran.has(no) && no !== "S07")
+      add(unseen, `${no}: no table of five rows or more was found`, "all pages");
+  return { found, views, seen, ran, unseen };
 }
 
-/** What a person reads: what was found, by the number of the remark, then what is still to be looked at. */
-export function told({ found, views, unseen }) {
-  const by = {};
+/** What a person reads: what was opened, what was found by the number of the remark, then what is still to be looked at. */
+export function told({ found, views, seen, ran, unseen }) {
+  const by = {},
+    at = (where) => `[${[...where].slice(0, 2).join("; ")}${where.size > 2 ? `; ${where.size - 2} more` : ""}]`;
   for (const [key, where] of found) {
     const [no, what] = key.split("\t");
-    (by[no] ??= []).push(
-      `- ${what} [${where.slice(0, 2).join("; ")}${where.length > 2 ? `; ${where.length - 2} more` : ""}]`,
-    );
+    (by[no] ??= []).push(`- ${what} ${at(where)}`);
   }
-  const lines = [`${views} views were opened.`];
+  const lines = [
+    `${views} views were opened. Is each the page that was meant?`,
+    ...[...seen].map(([t, is]) => `- ${t}: ${is}`),
+  ];
   for (const no of ["Not opened", ...Object.keys(MEASURED)]) {
     if (by[no])
       lines.push(
@@ -567,10 +746,10 @@ export function told({ found, views, unseen }) {
       );
     if (by[no]?.length > 15) lines.push(`- and ${by[no].length - 15} more`);
   }
-  const clean = Object.keys(MEASURED).filter((no) => !by[no]);
-  lines.push("", `Measured and nothing found: ${clean.join(" ") || "none"}`);
-  if (unseen.length) lines.push(...unseen.map((u) => `Not measured: ${u}`));
-  lines.push(`Still by eye or by hand: ${LEFT}, and S02 S06 S08 S15 S23 S24 for what a measure does not see.`);
+  const clean = Object.keys(MEASURED).filter((no) => !by[no] && ran.has(no));
+  if (views) lines.push("", `Measured and nothing found: ${clean.join(" ") || "none"}`);
+  if (unseen.size) lines.push("", "Not measured:", ...[...unseen].map(([u, where]) => `- ${u} ${at(where)}`));
+  lines.push("", `Still by eye or by hand: ${LEFT}, and S02 S06 S08 S15 S23 S24 for what a measure does not see.`);
   return lines.join("\n");
 }
 
@@ -607,7 +786,11 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     );
     process.exit(2);
   }
-  const file = rest.length === 1 && /\.m?js$/.test(rest[0]) && existsSync(rest[0]);
+  const file = rest.length === 1 && /\.m?js$/.test(rest[0]);
+  if (file && !existsSync(rest[0])) {
+    console.error(`There is no file ${rest[0]}`);
+    process.exit(2);
+  }
   const plan = file
     ? await import(pathToFileURL(resolve(rest[0])))
     : { pages: Object.fromEntries(rest.map((p) => [p, p])) };
@@ -616,7 +799,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   try {
     const result = await measure(browser, address, plan, { shots });
     console.log(told(result));
-    process.exitCode = result.found.size ? 1 : 0;
+    const closed = [...result.found.keys()].some((k) => k.startsWith("Not opened"));
+    process.exitCode = closed ? 2 : result.found.size ? 1 : 0;
   } finally {
     await browser.close();
   }

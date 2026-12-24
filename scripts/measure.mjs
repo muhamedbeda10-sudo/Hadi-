@@ -34,6 +34,26 @@ const PAGES = {
       total(2),
     )}</div>`,
   ),
+  // What looks like a fault and is none: a ring that comes slowly, a badge at a corner, rows that are not drawn, a second
+  // table further down, a shape cut at the edge, white words over a coloured bar, a field that saves when it is left.
+  "/odd": shell(
+    `html{scroll-behavior:smooth}body{display:block;height:auto;overflow-x:hidden}.slow{outline:none;transition:box-shadow .3s}.slow:focus{box-shadow:0 0 0 3px #06c}.badge{position:relative}.badge i{position:absolute;top:-6px;right:-10px}
+     .shape{position:absolute;left:90%;width:400px;height:20px;background:#eef}.bar{position:relative;height:30px}.bar b{position:absolute;inset:0;background:#024}.bar span{position:absolute;color:#fff}`,
+    `${NAV}<div class="shape"></div><form><button type="button" class="slow">Save</button><button type="button" class="badge">Stock<i>12</i></button><input aria-label="Note" value="Old" onblur="fetch('/save',{method:'POST'})"></form><div class="bar"><b></b><span>Three of five</span></div>
+     ${[1, 2].map(() => table(["Part", "Left"], `${rows(30, (i) => [`BLT-${i}`, `${i} PC`])}<tr aria-hidden="true"><td colspan="2" style="height:300px"></td></tr>`)).join("")}`,
+  ),
+  "/dialog": shell(
+    "dialog button{width:80px}",
+    `${NAV}<div class="frame">${table(
+      ["Part", "Left"],
+      rows(60, (i) => [`BLT-${i}`, `${i} PC`]),
+    )}</div><dialog><p>Delete this order?</p><button>Delete</button> <button>Keep</button></dialog><script>document.querySelector("dialog").showModal()</script>`,
+  ),
+  // The page itself does not scroll, the frame that holds it does; one button far down lies under another thing.
+  "/shell": shell(
+    "body{overflow:hidden}main{flex:1;overflow:auto}.wide{width:2200px}.box{position:relative;margin-top:1500px;width:200px}.lid{position:absolute;inset:0;background:#fff}",
+    `${NAV}<main><p class="wide">Wide</p><div class="box"><button>Far button</button><div class="lid"></div></div></main>`,
+  ),
   // The frame ends early, the head and the total go with the rows, and little of it is in view.
   "/table": shell(
     ".frame{flex:none;height:200px}thead th,tfoot td{position:static}table{width:1500px}",
@@ -62,6 +82,12 @@ const PAGES = {
   ),
 };
 const FAULTS = {
+  "/odd": [],
+  "/dialog": [],
+  "/shell": [/^S04\tthe page scrolls sideways: p "Wide/, /^S06\tbutton "Far button" is covered/],
+  "/closed": [/^Not opened\tit leads to the sign-in at \/login/],
+  "/empty": [/^Not opened\tthe page is empty/],
+  "/gone": [/^Not opened\tit answers 404/, /^Log\tFailed to load/],
   "/table": [
     /^S02\t\d+px stand empty/,
     /^S02\tthe head/,
@@ -93,9 +119,14 @@ const FAULTS = {
   "/late": [/^S07\t.*moved by itself/, /^Log\tbroken on purpose/],
 };
 
+PAGES["/login"] = shell("", '<form><input type="password" aria-label="Password"><button>Sign in</button></form>');
+PAGES["/empty"] = shell("", "<div></div>");
+const sent = [];
 const server = createServer((q, r) => {
+  if (q.method !== "GET") sent.push(q.url);
+  if (q.url === "/closed") return r.writeHead(302, { location: "/login" }).end();
   const body = q.url === "/data" ? "The menu" : PAGES[q.url];
-  r.writeHead(body ? 200 : 404, { "content-type": "text/html; charset=utf-8" }).end(body ?? "");
+  r.writeHead(body ? 200 : 404, { "content-type": "text/html; charset=utf-8" }).end(body ?? "Not here");
 });
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const browser = await chromium.launch(
@@ -111,13 +142,18 @@ for (const [page, faults] of [["/clean", []], ...Object.entries(FAULTS)]) {
   const keys = [...result.found.keys()];
   for (const f of faults) if (!keys.some((k) => f.test(k))) wrong.push(`${page}: not found: ${f}`);
   for (const k of keys) if (!faults.some((f) => f.test(k))) wrong.push(`${page}: found where there is none: ${k}`);
-  if (!told(result).includes("Still by eye")) wrong.push(`${page}: the report does not say what is left`);
+  const report = told(result);
+  if (!report.includes("Still by eye")) wrong.push(`${page}: the report does not say what is left`);
+  if (!result.views && report.includes("nothing found")) wrong.push(`${page}: called clean, and it was never seen`);
+  if (page === "/odd" && !report.includes("held back: POST /save")) wrong.push("/odd: what was held back is not told");
+  if (page === "/dialog" && !report.includes("S03: no table")) wrong.push("/dialog: the rows count as measured");
 }
+if (sent.length) wrong.push(`it sent something: ${sent.join()}`);
 await browser.close();
 server.close();
 console.log(
   wrong.length
     ? wrong.join("\n")
-    : `${Object.values(FAULTS).flat().length} planted faults found, and none on the clean page`,
+    : `${Object.values(FAULTS).flat().length} planted faults found, and none on the three pages without a fault`,
 );
 process.exitCode = wrong.length ? 1 : 0;
