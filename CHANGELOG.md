@@ -29,6 +29,7 @@ The way of working, in force since it stood on the main version:
 - **`bin/hadi-tested.mjs` was tried inside GitHub,** in a public repository: a merge and a squash were not tested again; all ran where the main version had moved, where the pull request was first made against another branch, after a failed test and by hand. Not tried in a private one.
 - **A phone is tried with touch switched on,** not only in a narrow window, and **before a build that is to go out** one looks whether the trial's database and the server that deploys answer. Both come from the first three lines an application wrote after a piece.
 - **A run of the tests started by hand counts after the merge,** when it runs all that the pull request runs, and `hadi-tested` no longer runs everything again because the same check was left out on a draft or broken off before it passed on the same commit (tried on GitHub). An application that has copied it takes the file anew. A named check's name belongs only to jobs that run everything.
+- **An image that the main version builds anew is not the one that was tested** where a part has no fixed version, and **a release started again must not put an old version over a newer one:** `skills/build-line/tests-run.md`. Both were found by a reader in a real workflow; no harm from them was seen.
 - **The deployment is a job of its own, tried for about ten minutes, and ends when the new version answers:** `release.md`. In one release a server that was silent for five minutes cost a second build and a second start by hand.
 
 ## 0.17.5 (2026-12-24)
