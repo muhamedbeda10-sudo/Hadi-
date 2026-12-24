@@ -88,7 +88,16 @@ const tidy = (text) =>
   String(text ?? "")
     .trim()
     .replace(/\s+/g, " ");
-const named = (n) => `station ${n} (${STATIONS[n]})`;
+/** The step of the one way that a station belongs to, in the words of `skills/hadi/SKILL.md`. */
+const step = (n) =>
+  n < 6
+    ? "step 2, understood"
+    : n < 8
+      ? "step 3, built and tried"
+      : n < 9
+        ? "step 4, read by another"
+        : "step 5, released";
+const named = (n) => `${step(n)}: station ${n} (${STATIONS[n]})`;
 
 // ---------------------------------------------------------------- the clock
 
@@ -1186,7 +1195,7 @@ function replied({ data: { piece: id }, state }, { docs, out }) {
   for (const n of [7, 8].filter((n) => state.closed[n] && state.said[n]))
     for (const no of mine) {
       const said = answers(state.said[n], no),
-        say = (why) => faults.push(`${no} of ${ASKS} lands in ${id}, and the note of pass ${n} ${why}`);
+        say = (why) => faults.push(`${step(n)}: ${no} of ${ASKS} lands in ${id}, and the note of pass ${n} ${why}`);
       if (NOT_SEEN.test(said)) {
         if (out) say("says that it was not seen: what goes out by itself is opened and tried first");
         else notes.push(`For the owner, not seen. ${id}, ${no}: ${said}`);
