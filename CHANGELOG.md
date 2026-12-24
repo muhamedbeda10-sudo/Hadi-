@@ -8,6 +8,9 @@ Rules that hold from now on, since the skills are read from here. No application
 
 - **Every check comes before the release, and none after it,** by the owner's word. Claude no longer opens the running version to look at it, and nothing that served only for that look (an account there, an address, a sign-in tried before each release) holds a release back. After a release only the deployment's own result counts: it ended well, and the site answers. The way back stays as it was.
 - **The trial carries more for it:** it is built from the very version that goes out, its settings are compared with the real ones by name, a change to the database is tried on a copy with the real structure and rows like the real ones, and what shows only in the real place is named before and waits for the owner's word when the change touches it.
+- **Work that is held to a reference** (a specification, a book of rules, a workbook) has a page: `skills/hadi/reference.md`. Every line of it becomes a row with its place in the application, its test with the exact result, and the result the reviewer worked out from the reference and not from the code. Where it disagrees with itself, with the running application or with a later word of the owner, the line is a question. A piece is not finished while a row of it is open.
+- **Parts that touch different things are built and reviewed side by side,** and each is released when it is ready: "Parts side by side" in `build-line`. The trial, the reviewer who did not build it and the checks are never cut.
+- **What is left to the owner is an answer,** gathered into one list. Claude does the steps, and what it cannot do goes first to the conversation that coordinates.
 - `docs/release.md` of an application: take out the lines under "بعد النشر" about opening the running version, or answer them "not needed". The check only notes a line without an answer; it never asked for the look itself.
 
 ## 0.17.2 (2026-12-24)

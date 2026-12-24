@@ -21,7 +21,7 @@ It writes one file in the application, `docs/system.md`. In an application that 
 
 ### 1. The rules
 
-One line for each rule of the work, with a number that never changes, so that a task, a test and a message can point to it: R001, R002. Each has a worked example with real numbers, what the person is told when it refuses them ("3 of 3 issued already: return one first", not "not allowed"), and its state. Figures stay in part 4 of `docs/design.md`; write a rule in one place only.
+One line for each rule of the work, with a number that never changes, so that a task, a test and a message can point to it: R001, R002. Each has a worked example with real numbers, what the person is told when it refuses them ("3 of 3 issued already: return one first", not "not allowed"), and its state. Figures stay in part 4 of `docs/design.md`; write a rule in one place only. Where the work is held to a specification, a book of rules or a workbook, take it line by line first: `reference.md` of `hadi`.
 
 ### 2. The decisions
 

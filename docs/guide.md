@@ -28,12 +28,12 @@ Hadi is a methodology for building a system and for repairing one. The process i
 
 1. **The idea:** the problem, who has it, and the working day of each kind of person.
 2. **The scope:** the product page: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself.
-3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from, the first drawing of the data, and the technology.
+3. **The ground:** the things and their states, every figure and rule with a worked example, who may do what, where the data comes from, the first drawing of the data, and the technology. A specification, a book of rules or a workbook is taken line by line, and each line is followed to its place, its test and its review.
 4. **The flow:** how the work is divided, the pages, their order, the story of each, what comes first on it and what is left out, and the shape and the style of the application, chosen together.
 5. **The model:** the main pages in this look, with real data.
 6. **The build:** the plan of the system behind the pages, then batches cut into small tasks, each with a version to go back to.
 7. **The tests:** the figures, the common tasks, every function, both themes, desk and phone.
-8. **The review:** of the code, for faults, for what repeats, for holes.
+8. **The review:** of the code, for faults, for what repeats, for holes. Figures are worked out again from their source and not from the code.
 9. **The release:** after Claude opened and tried a temporary version that stands apart from the real data, and a reviewer who did not build it read it. Every check comes before it; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree.
 10. **The remarks:** of the people who use it, which start the next round. Each fault leaves behind something that would have caught it, and the whole is looked over at set times before it breaks.
 

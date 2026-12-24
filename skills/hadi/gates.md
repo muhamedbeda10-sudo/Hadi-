@@ -24,6 +24,8 @@ Some owners' general instructions say to carry on without waiting for them ("ÙƒÙ
 
 **The release does not wait** where the owner said that releases go out by themselves: after the trial and the review it goes. What stops it all the same is in `release.md`.
 
+**What is left to the person is an answer.** Claude does the steps: it does not hand over "put this there" or "send that". The person is asked about the five above, the plan of large work, and what only they know, in one list with a recommendation for each, so that a word answers it. The questions of all the parts under way are gathered into that one list; only what stops people from working goes at once. A step Claude cannot do from where it works, such as a setting at the host, goes first to the conversation that coordinates the work, with the place and the exact value, a secret apart: that is never written in a conversation or a file. It reaches the person only when nobody else can do it. One thing stays with their own hand: the comment on GitHub, where `hadi-gate` asks for it. It is made ready to copy, with its link and what it opens, and several go into one comment.
+
 While one of them waits, everything that does not depend on it goes on. What only the person knows is still asked: a rule or a figure that was only assumed is never built on.
 
 ## The gates are kept by a program
