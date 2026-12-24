@@ -9,6 +9,7 @@ import { replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
 import {
   PAPERS,
   REVIEWED,
+  SHORT,
   app,
   batch,
   clean,
@@ -230,7 +231,7 @@ describe.concurrent("work that did not go in a straight line", () => {
     expect(out).toContain("with --pr <number>");
     expect((await a.run(["renumber", "L002"])).out).toContain("on the main version already");
   }, 60_000);
-  it("takes the next number after a piece somebody else brought to this very branch", async () => {
+  it("takes the next number after a piece somebody else brought to any branch of GitHub", async () => {
     const a = app();
     await a.start();
     a.branch("both");
@@ -245,10 +246,10 @@ describe.concurrent("work that did not go in a straight line", () => {
     a.save();
     // Both took the same one before either looked.
     a.git("reset", "-q", "--hard", "HEAD~1");
-    a.git("branch", "-q", "--unset-upstream");
+    a.git("update-ref", "-d", "refs/remotes/origin/both");
     expect(await a.line(["new", "Mine", "--way", "short"])).toContain("L002 Mine");
     a.save();
-    a.git("branch", "-q", "-u", "origin/both");
+    a.git("fetch", "-q");
     expect(await a.line(["renumber", "L002"])).toContain("L002 is L003 now");
     a.save();
     a.git("pull", "-q", "--no-rebase", "--no-edit");
@@ -347,25 +348,37 @@ describe("what waits for the owner's own yes", () => {
     const a = app();
     await a.start();
     const rule = (no: string, text: string, state: string) => `| ${no} | ${text} | 1 | | ${state} |\n`,
-      open = ["Proposed", "Not agreed yet", "not yet decided", "undecided", "مقترح", "لسه ما اتفقناش", "غير متفق عليه"],
+      open = [
+        "Proposed",
+        "Not agreed yet",
+        "not yet decided",
+        "undecided",
+        "proposed, batch 2",
+        "مقترح",
+        "لسه ما اتفقناش",
+        "غير متفق عليه",
+      ],
       written = (text: string) => ({
         "docs/system.md":
           PAPERS["docs/system.md"] +
           open.map((state, i) => rule(`R1${10 + i}`, text, state)).join("") +
           rule("R200", text, "waits for the factory") +
           rule("R201", text, "proposed 2026-01-01, agreed 2026-01-05") +
-          rule("R202", text, "مقترح، ومتفق عليه من يوم الحد"),
+          rule("R202", text, "مقترح، ومتفق عليه من يوم الحد") +
+          rule("R203", text, "proposed 1 Jan, approved by the owner 2 Jan") +
+          rule("R204", text, "مقترح، وافق عليه المالك") +
+          rule("R205", text, "proposed by Claude; the owner said yes") +
+          rule("R206", text, "assumed, confirmed by the owner"),
       });
     a.save(written("One of ten"));
-    a.publish();
-    a.git("fetch", "-q");
+    a.land("HEAD");
     a.branch("b");
     // One whose cell tells the whole way was agreed all the same.
     a.save(written("One of twelve"));
     const { code, out } = await a.run(["check"]);
     expect(code).toBe(1);
-    expect(out).toContain('R200 counts as agreed, since its state "waits for the factory" is none of');
-    for (const no of ["R201", "R202"]) expect(out).toContain(`${no} counts as agreed`);
+    expect(out).toContain('R200 counts as agreed, since its state "waits for the factory" is not one of');
+    for (const no of ["R201", "R202", "R203", "R204", "R205", "R206"]) expect(out).toContain(`${no} counts as agreed`);
     expect(out).not.toMatch(/R11\d/);
     // Nothing is built on one of them.
     await planned(a, task("T001", { state: "planned", rules: "R110" }));
@@ -459,6 +472,13 @@ async function hub(state: {
   clean.push(() => server.close());
   return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 }
+/** A check as GitHub keeps it. */
+const run = (id: number, name: string, conclusion: string | null) => ({
+  id,
+  name,
+  conclusion,
+  status: conclusion ? "completed" : "in_progress",
+});
 /** An application with an open pull request that drops a column and says so. */
 async function asked(more: string[] = []) {
   const a = app({ init: ["--owner", "the-owner", ...more] });
@@ -645,12 +665,6 @@ describe.concurrent("on GitHub", () => {
     const { a, state, key, ci, yes } = await asked();
     state.comments = [yes];
     await ci("pull_request_target", { pull_request: { number: 7 } });
-    const run = (id: number, name: string, conclusion: string | null) => ({
-      id,
-      name,
-      conclusion,
-      status: conclusion ? "completed" : "in_progress",
-    });
     const merge = async (...runs: object[]) => ((state.runs = runs), a.run(["merge", "7"], key));
     expect((await merge(run(1, "tests", "cancelled"))).out).toContain("tests: cancelled");
     expect((await merge(run(2, "tests", "cancelled"), run(1, "tests", "success"))).code).toBe(2);
@@ -677,9 +691,59 @@ describe.concurrent("on GitHub", () => {
     await ci("pull_request_target", { pull_request: { number: 7 } });
     expect(state.statuses[0].state).toBe("success");
     expect((await a.run(["merge", "7"], key)).out).toContain("tests: it never ran on this version");
-    state.runs = [{ id: 1, name: "tests", status: "completed", conclusion: "success" }];
+    state.runs = [run(1, "tests", "success")];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "merge" }]);
+  }, 60_000);
+  it("goes back without checks that did not run only when it is said, and past none that failed", async () => {
+    const { a, state, key, ci } = await asked(["--merge-releases", "--checks", "tests"]);
+    // What came last on the main version is taken back as the button of GitHub does it.
+    a.git("checkout", "-q", "main");
+    a.save({ "src/a.ts": "export const a = 2;\n" });
+    a.publish();
+    a.git("fetch", "-q");
+    a.branch("revert");
+    a.git("revert", "--no-edit", "HEAD");
+    state.pr = { ...state.pr, head: { sha: a.git("rev-parse", "HEAD") } };
+    a.git("push", "-q", "-f", "origin", "HEAD:refs/pull/7/head");
+    const merge = (...more: string[]) => a.run(["merge", "7", ...more], key),
+      now = ["--unchecked", "the page of issues does not open"];
+    // Not even the gates ran: GitHub Actions may be what is down.
+    const held = await merge();
+    expect(held).toMatchObject({ code: 2, out: expect.stringContaining("tests: it never ran on this version") });
+    expect(held.out).toContain('merge 7 --unchecked "');
+    state.runs = [run(1, "tests", "failure")];
+    expect((await merge(...now)).out).toContain("tests: failure");
+    expect(state.merged).toEqual([]);
+    state.runs = [run(1, "tests", null)];
+    const { code, out } = await merge(...now);
+    expect(code).toBe(0);
+    expect(out).toContain("merged without this: tests: in_progress");
+    expect(out).toContain("merged without this: hadi-gate has not judged this version");
+    expect(state.merged).toMatchObject([{ commit_message: expect.stringContaining("does not open") }]);
+    // With its checks green it needs no word, and any other change has no such way.
+    await ci("pull_request_target", { pull_request: { number: 7 } });
+    state.runs = [run(1, "tests", "success")];
+    expect((await merge()).code).toBe(0);
+    state.pr = { ...state.pr, head: { sha: a.save({ "src/a.ts": "export const a = 3;\n" }) } };
+    a.git("push", "-q", "-f", "origin", "HEAD:refs/pull/7/head");
+    expect((await merge(...now)).out).toContain("for a change that goes back");
+    expect(state.merged).toHaveLength(2);
+  }, 60_000);
+  it("is taken out by the short way, with the owner's yes, though its settings are gone", async () => {
+    const a = app();
+    await a.start();
+    a.branch("out");
+    await a.line(["new", "Without the check", "--way", "short"], ["decide", "permission", "hadi-gate is taken out"]);
+    await a.line(["start", "6"]);
+    for (const f of ["hadi-gate.mjs", "hadi-gate.json", "workflows/hadi-gate.yml"]) rmSync(join(a.root, ".github", f));
+    a.save();
+    await a.line(...SHORT.slice(1), REVIEWED);
+    a.save();
+    const { out } = await a.run(["check"]);
+    expect(out).not.toContain("Not to be merged");
+    expect(out).toContain("Waits for the owner's own yes");
+    expect((await a.run(["report"])).code).toBe(0);
   }, 60_000);
   it("asks for the checks of the main version of now, unless the change itself says others", async () => {
     const { a, state, key } = await asked(["--checks", "tests"]);
@@ -697,6 +761,7 @@ describe.concurrent("on GitHub", () => {
     // It is behind, and changes another line of the settings.
     expect(await change({ goOn: true })).toContain("build: it never ran");
     const out = await change({ checks: ["unit"] });
+    expect(out).toContain('"checks" was ["tests"] and is ["unit"]');
     expect(out).toContain("unit: it never ran");
     expect(out).not.toContain("build: it never ran");
   }, 60_000);
@@ -704,11 +769,11 @@ describe.concurrent("on GitHub", () => {
     const { a, state, key, ci, yes } = await asked(["--merge-releases"]);
     state.comments = [yes];
     await ci("pull_request_target", { pull_request: { number: 7 } });
-    state.runs = [{ id: 1, name: "tests", status: "completed", conclusion: "success" }];
+    state.runs = [run(1, "tests", "success")];
     const { code, out } = await a.run(["merge", "7"], key);
     expect(code).toBe(2);
     expect(out).toContain("it is not said which checks");
-    expect(out).toContain("On this version ran: tests");
+    expect(out).toContain("the application's own that ran: tests");
     expect(state.merged).toEqual([]);
     expect((await a.run(["init"])).out).toContain("Still to be said");
     expect((await a.run(["init", "--checks", "tests, gate"])).out).toContain("names the gates themselves");
@@ -720,7 +785,6 @@ describe.concurrent("on GitHub", () => {
     state.comments = [yes];
     await ci("pull_request_target", { pull_request: { number: 7 } });
     const gate = state.statuses[0],
-      run = (id: number, name: string, conclusion: string) => ({ id, name, conclusion, status: "completed" }),
       merge = async (...runs: object[]) => ((state.runs = runs), a.run(["merge", "7"], key));
     const none = await merge(run(1, "gate", "success"));
     for (const name of ["tests (20, linux)", "build", "host"]) expect(none.out).toContain(`${name}: it never ran`);
@@ -728,7 +792,7 @@ describe.concurrent("on GitHub", () => {
     expect(some.out).toContain("tests (20, linux): it was skipped");
     expect(some.out).not.toContain("build:");
     expect(state.merged).toEqual([]);
-    expect(some.out).toContain("host: it never ran on this version. On this version ran: tests (20, linux), build");
+    expect(some.out).toContain("the application's own that ran: tests (20, linux), build");
     // A host writes a status and no run.
     state.statuses = [gate, { context: "host", state: "success" }];
     expect((await merge(run(1, "tests (20, linux)", "success"), run(2, "build", "success"))).code).toBe(0);

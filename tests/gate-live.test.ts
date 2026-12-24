@@ -76,7 +76,11 @@ describe.concurrent("a live branch of its own", () => {
     const joined = await push("main", before, bare);
     expect(joined).toMatchObject({ code: 0, out: expect.stringContaining("no piece in docs/line/ is open") });
     expect(joined.out).toContain("Nothing is wrong so far");
-    expect((await push("side", before, bare)).code).toBe(1);
+    // Nor for a branch that begins there and brings papers alone. One that brings such code itself is red.
+    a.git("checkout", "-q", "main");
+    expect((await push("notes", before, a.save({ "docs/notes.md": "A note.\n" }))).code).toBe(0);
+    a.git("checkout", "-q", "main");
+    expect((await push("side", before, a.save(code(3)))).code).toBe(1);
     a.git("checkout", "-q", "main");
     await a.refused("no piece in docs/line/ is open");
     a.save({ "docs/line/L001.json": "{" });

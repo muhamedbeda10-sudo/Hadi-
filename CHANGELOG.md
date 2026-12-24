@@ -4,15 +4,18 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.17.1 (2026-12-24)
 
-`hadi-gate`, from the first application that has a live branch of its own:
+`hadi-gate`, from the first applications that use it:
 
 - **A check that never ran no longer passes for a green one.** `merge` looked only at those that were there. `init --checks "tests, build"` names the application's own that must have run and ended well on the very version that is merged; one that is missing or was skipped is refused. `--checks no` says that there are none. Where a merge is the release, `merge` refuses until one of the two is said; elsewhere it notes that none ran.
-- **A rule that is "proposed" or "not agreed yet" is not taken for an agreed one.** It can be written anew without the owner's yes, and nothing may be built on it. A state in words the check does not know counts as agreed, as before, and it says so.
-- **Code on the branch where work is joined, before its piece, is no longer red** with `--main`. It is listed, and refused on the way to the live branch as before.
-- **`new` sees the numbers on the branch of GitHub this one follows,** for two sessions that work on one branch.
-- Written down: what two sessions do that took one number, and what to leave out of a deploy that starts on every push.
+- **Going back stays quick when checks did not run,** and is no longer silent about it: `merge` names them and gives the way on, `merge 12 --unchecked "<what is broken>"`. For a change that goes back and nothing else; a check that failed still holds it.
+- **A rule that is "proposed" or "not agreed yet" is not taken for an agreed one.** It can be written anew without the owner's yes, and no task may stand on it, nor on a feature that is only proposed. The state is that word, with a day or a batch at most: any other words count as agreed, and the check says so. "Assumed, confirmed by the owner" counts as agreed now too.
+- **Code on the branch where work is joined, before its piece, is no longer red** with `--main`, nor on a branch that begins there and adds none of its own. It is listed, and refused on the way to the live branch as before.
+- **The check can be taken out:** the steps stopped when its settings were taken away with it.
+- **`new` sees the numbers on every branch of GitHub** that was fetched, for sessions that work side by side.
+- **What a change does to the settings of the check is said line by line,** since one yes covers all of it.
+- Written down: what two sessions do that took one number, what to leave out of a deploy that starts on every push, and how the check is taken out.
 
-**How to move over:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`, and `--checks` in the same `init`. Where the change that brings the check in is not merged yet, `init` on that same branch is enough. A task that stands on a rule marked "proposed" is refused now: ask for the yes first.
+**How to move over:** without `hadi-gate`, nothing to do. With it: `init` again from this version, on a branch of its own with a short piece and a `decide permission` that names `hadi-gate`, and `--checks` in the same `init`. Where the change that brings the check in is not merged yet, `init` on that same branch is enough. A task that stands on a rule or a feature marked "proposed" is refused now: ask for the yes first.
 
 ## 0.17.0 (2026-12-24)
 
