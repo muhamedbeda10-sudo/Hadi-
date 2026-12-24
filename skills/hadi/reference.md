@@ -43,7 +43,16 @@ A reference can say two things in two places. It can differ from the application
 
 **The piece is not finished while a row that belongs to it is open:** no place in the application, no test, no result of the reviewer, or a question without its answer. In the sheet (`checklist.md`) each rule of a task has its row already: the builder points there to the row of the reference, the path in backticks and the number in quotes behind it, and so does the reviewer after filling their own column: `` `docs/reference.md` "B014" ``. A line that is no rule and no feature gets a row of its own there (E). A short change that touches a line of the reference brings that line up to date.
 
-`hadi-gate` reads the rows, from the version after 0.17.2 on and for plans that got their yes with it: no yes to the plan while a row lands nowhere, no `pass 7` while a row of the piece is a question or has no place that opens and no test result, no `pass 8` and no merge without the reviewer's result. So "In the application" names a file with its line, in backticks. An older one passes empty columns: there the reviewer opens every row of the piece before `pass 8`. No version sees a line that never became a row, nor whether a result is right. Before the last piece is released someone counts: rows in all, closed, later, not needed, open. The numbers go into the report.
+`hadi-gate` reads the rows, from the version after 0.17.2 on and for plans that got their yes with it:
+
+- No yes to the plan while a row lands nowhere, or its number is written with a sign or a letter beside it (`B014` and nothing else). The heads of the table stay as they are above: it knows the table by "Lands in".
+- No `pass 7` while a row of the piece is still a question, names no file of the application with its line, or has no result of its test; no `pass 8` and no merge without the reviewer's. A result is a figure, or the words that were seen, in quotes.
+- A row that was in the plan does not leave the piece in silence. Later, not needed, or in another piece: that is the person's word, and a new yes to the plan, `start 6 --why "…"` and `yes 6`.
+- A row belongs to the piece it names, and where it names none to each piece whose tasks have its rule or feature. A repair has no tasks: name it in the row.
+
+An older version reads none of this: there the reviewer opens every row of the piece before `pass 8`. No version sees a line that never became a row, whether a result is right, or whether the reviewer worked it out or copied it.
+
+Before the last piece is released someone counts: rows in all, closed, later, not needed, open. The numbers go into the report.
 
 ## When the reference changes
 

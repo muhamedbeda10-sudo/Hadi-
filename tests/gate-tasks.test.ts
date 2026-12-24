@@ -732,7 +732,12 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       "docs/reference.md, B006: it lands nowhere",
       "B001: it stands there more than once",
     );
-    a.git("rm", "-q", "docs/reference/02-stock.md");
+    // Another table in that folder is none of it; a number with a sign, or under other heads, would be followed by nobody.
+    a.save({ "docs/reference/02-stock.md": "| Code | Part |\n|---|---|\n| B100 | Bolt |\n" });
+    book(B1("| | | |").replace("B001", "**B001**"), "| B07a | p. 9 | Signed | later: next year | | | |");
+    expect(await last(YES, '"**B001**", "B07a" is no number of a row')).not.toContain("B100");
+    a.save({ "docs/reference.md": `${HEAD.replace("Lands in", "Where")}${B1("| | | |")}\n` });
+    await last(YES, 'B001 stands in a table without the head "Lands in"');
     book(B1("| | | |"), off, other, question);
     a.write({ "docs/reference.md": `${readFileSync(join(a.root, "docs/reference.md"), "utf8")}\n` });
     await last(YES, "commit docs/checks");
@@ -751,8 +756,23 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await last(PASS7, "it names nothing that opens", "it does not say what came out");
     book(B1("| `src/t1.ts:900` | not seen: no time | |"), off, other, question);
     await last(PASS7, "has no line 900", 'says so under "Lands in"');
-    book(B1("| `src/t1.ts:1` | `three at most`: 3 | |").replace("R001", "question 3, R001"), off, other, question);
-    await last(PASS7, "B001: it is still a question");
+    book(B1("| `docs/system.md:3` | not run yet, waits for data | |"), off, other, question);
+    await last(PASS7, "a paper is no place in the application", "it does not say what came out");
+    for (const open of ["question 3, R001", "R001, question no. 3", "R001، سؤال رقم ٣"]) {
+      book(B1("| `src/t1.ts:1` | `three at most`: 3 | |").replace("R001", open), off, other, question);
+      await last(PASS7, "B001: it is still a question");
+    }
+    // What was in the plan leaves it by a new yes, in whatever way it goes.
+    for (const gone of ["later: no time left", "R001, L001"]) {
+      book(B1("| | | |").replace("R001", gone), off, other, question);
+      await last(PASS7, "B001 of the reference stood in the plan that got the yes");
+    }
+    book(off, other, question);
+    await last(PASS7, "B001 of the reference stood in the plan that got the yes");
+    // A link as it works from where the row stands, and a name beside the place.
+    book(B1('| `t1()` in [the code](../src/t1.ts:1) | "Return one first" | |'), off, other, question);
+    await a.line([...PASS7, "--piece", "L002"]);
+    a.git("checkout", "-q", ".");
     book(B1("| `src/t1.ts:1` | `three at most`: 3 | |"), off, other, question);
     await a.line([...PASS7, "--piece", "L002"], ["start", "8", "--piece", "L002"]);
     a.save();
