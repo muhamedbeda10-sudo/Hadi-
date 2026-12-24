@@ -238,6 +238,13 @@ export const batch = async (a: App, code: Record<string, string>, no = "T001", p
 export const ci = (a: App, name: string, event: object, more: Record<string, string> = {}) => {
   const f = join(a.root, "../event.json");
   writeFileSync(f, JSON.stringify(event));
-  const env = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: f };
+  // No test reaches the real GitHub: nothing answers on this port, unless a stand-in is named.
+  const env = {
+    GITHUB_ACTIONS: "true",
+    GITHUB_TOKEN: "t",
+    GITHUB_API_URL: "http://127.0.0.1:1",
+    GITHUB_EVENT_NAME: name,
+    GITHUB_EVENT_PATH: f,
+  };
   return a.run(["ci"], { ...env, ...more });
 };
