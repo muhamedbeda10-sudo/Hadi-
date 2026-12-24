@@ -2826,9 +2826,10 @@ function unready(text) {
 }
 /** A yes in the title of an issue: `approve L002-D1-3fa9c2 for #7`. */
 const PRESSED = /^(?:approve|موافق)((?: L\d+-D\d+-[0-9a-f]{6})+) for #\d+$/i;
+const plain = (title) => tidy((title ?? "").replace(MARKS, ""));
 /** The pull requests a title names beside a decision. Without a decision it is an issue like any other. */
 const aboutPulls = (title) =>
-  /L\d+-D\d+/i.test(title ?? "") ? [...title.matchAll(/#(\d{1,9})(?!\d)/g)].map(([, n]) => Number(n)) : [];
+  /L\d+-D\d+/i.test(plain(title)) ? [...plain(title).matchAll(/#(\d{1,9})(?!\d)/g)].map(([, n]) => Number(n)) : [];
 const refused = (e, status) => e.message.includes(`answered ${status} to`) || e.message.includes(`HTTP ${status}`);
 /**
  * The answers the owner gave through the ready link: it opens a new issue that is filled in, and one press makes it. It says
@@ -2845,37 +2846,48 @@ async function pressed(root, prs, since, decisions, owners, seen) {
       // A repository without issues holds none. Anything else is no answer, and a refusal may stand there.
       if (!refused(e, 410)) throw e;
     }
-  // GitHub's list is some seconds behind.
+  // GitHub's list is some seconds behind the event, and ahead of one that is judged late.
   if (seen?.gone) all.delete(seen.number);
-  else if (seen) all.set(seen.number, seen);
+  else if (seen) {
+    const listed = all.get(seen.number);
+    all.set(seen.number, listed?.updated_at > seen.updated_at ? { ...listed, renamed: seen.renamed } : seen);
+  }
   const answers = [],
-    notes = [];
+    // What is no answer at all is always said; a press that came to nothing only while something waits.
+    notes = [],
+    missed = [];
   for (const i of all.values()) {
-    const title = tidy((i.title ?? "").replace(MARKS, "")),
+    const title = plain(i.title),
       codes = title.match(PRESSED)?.[1].trim().split(" ");
     if (i.pull_request || !aboutPulls(title).some((n) => prs.includes(n))) continue;
     if (!codes && i.performed_via_github_app) continue;
-    const changes = (await pages(root, `/repos/${repo(root)}/issues/${i.number}/events`)).filter((e) =>
-        ["renamed", "transferred"].includes(e.event),
-      ),
+    let events;
+    try {
+      events = await pages(root, `/repos/${repo(root)}/issues/${i.number}/events`);
+    } catch (e) {
+      // Taken away since.
+      if (!refused(e, 404) && !refused(e, 410)) throw e;
+      continue;
+    }
+    const changes = events.filter((e) => ["renamed", "transferred"].includes(e.event)),
       { user, performed_via_github_app, created_at } = i,
       answer = { user, performed_via_github_app, created_at, issue: i.number };
     if (codes) {
       answer.updated_at = changes.length || i.renamed ? null : created_at;
       answer.body = codes.map((c) => `approve ${c}`).join("\n");
+      if (!codes.some((c) => decisions.some((d) => token(d).toLowerCase() === c.toLowerCase())))
+        missed.push(`Issue #${i.number} is no yes to a decision of now: open the link again, as it is printed here`);
     } else {
-      answer.created_at =
-        changes
-          .map((e) => e.created_at)
-          .sort()
-          .at(-1) ?? created_at;
+      // The words count from the day the title got them.
+      const days = [created_at, ...changes.map((e) => e.created_at), ...(i.renamed ? [i.updated_at] : [])];
+      answer.created_at = days.filter(Boolean).sort().at(-1);
       answer.body = title;
+      if (!NO.test(title))
+        notes.push(`Issue #${i.number} of the owner's names a decision and is neither a yes nor a no: "${title}"`);
     }
     answers.push(answer);
-    if (codes ? !codes.some((c) => decisions.some((d) => token(d).toLowerCase() === c.toLowerCase())) : !NO.test(title))
-      notes.push(`Issue #${i.number} is no yes to a decision of now: open the link again, as it is printed here`);
   }
-  return { answers, notes };
+  return { answers, notes, missed };
 }
 /** The links that ask for it, so many decisions in one that its title and its address stay short enough. */
 function links(root, n, waiting) {
@@ -2909,13 +2921,13 @@ async function judge(root, base, head, config, prs, squashed, seen) {
       notes: odds,
     } = check(root, base, head, config, { squashed }),
     faults = [...wrong, ...open],
-    comments = [],
-    unread = [];
+    comments = [];
   if (decisions.length)
     for (const n of prs ?? [])
       for (const where of [`issues/${n}/comments`, `pulls/${n}/reviews`, `pulls/${n}/comments`])
         comments.push(...(await pages(root, `/repos/${repo(root)}/${where}`)));
-  let asks = false;
+  let asks = false,
+    asIssue = { notes: [], missed: [] };
   if (decisions.length && prs?.length) {
     const pulls = [];
     for (const n of prs) pulls.push(await api(root, "GET", `/repos/${repo(root)}/pulls/${n}`));
@@ -2923,12 +2935,11 @@ async function judge(root, base, head, config, prs, squashed, seen) {
     asks = pulls.length === 1 && pulls[0].state === "open" && pulls[0].base.repo.has_issues !== false;
     // Nobody answers about a pull request before it is there.
     const since = pulls.map((p) => p.created_at).sort()[0];
-    const { answers, notes } = await pressed(root, prs, since, decisions, config.owners, seen);
-    comments.push(...answers);
-    unread.push(...notes);
+    asIssue = await pressed(root, prs, since, decisions, config.owners, seen);
+    comments.push(...asIssue.answers);
   }
   const { waiting, notes } = yeses(comments, decisions, config.owners);
-  notes.push(...(waiting.length ? unread : []), ...odds);
+  notes.push(...asIssue.notes, ...(waiting.length ? asIssue.missed : []), ...odds);
   const text = [
     ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),
     ...(waiting.length
@@ -3182,7 +3193,15 @@ async function ci(root) {
     // A title that names another one now has left the one it named before.
     about = new Set([...aboutPulls(event.changes?.title?.from), ...aboutPulls(issue.title)]),
     said = [];
-  for (const n of about) said.push(await result(root, n, seen));
+  let fault;
+  for (const n of about)
+    try {
+      said.push(await result(root, n, seen));
+    } catch (e) {
+      // The others are judged all the same.
+      fault = e;
+    }
+  if (fault) throw fault;
   return out(said.join("\n\n") || "This issue is about no decision.");
 }
 const pause = () => new Promise((done) => setTimeout(done, Number(process.env.HADI_GATE_PAUSE ?? 3000)));
@@ -3214,7 +3233,7 @@ async function result(root, n, seen) {
     let was,
       text = "";
     for (let i = 0; i < 4; i++) {
-      // GitHub shows an answer some seconds late, and one that fails on the second look does not undo the first.
+      // GitHub shows an answer some seconds late. A second look that fails is taken once more before it is a fault.
       if (i) await pause();
       const look = () => judgePull(root, n, pr, seen),
         now = await (i ? look().catch(() => pause().then(look)) : look()),

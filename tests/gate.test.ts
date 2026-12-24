@@ -743,6 +743,8 @@ async function hub(state: {
         return answer((state.issues ?? []).filter((i) => i.user.login === by));
       }
       const events = path.match(/^\/issues\/(\d+)\/events$/)?.[1];
+      const fails = { "/pulls/3": 502, "/issues/13/events": 410 }[path];
+      if (fails) return ((r.statusCode = fails), answer({}));
       if (events) return answer(state.issues!.find((i) => i.number === Number(events)).events);
       if (/^\/pulls\/7\/(?:reviews|comments)$/.test(path)) return answer(path.endsWith("reviews") ? state.reviews : []);
       if (path.endsWith("/pulls")) return answer([{ number: 7 }]);
@@ -993,6 +995,7 @@ describe.concurrent("on GitHub", () => {
       `مش موافق ${code} #7`,
       `no: ${code}, see #3 and #7`,
       `refuse ${code} for #7, see #3`,
+      `refuse L002\u200f-D1 for #\u200f7`,
     ])
       expect([no, await judged(own, issue({ ...later, title: no }))]).toEqual([no, "pending"]);
     // Changed into a no after a second yes, it is dated by the change. In the same second the no is the later one.
@@ -1070,6 +1073,26 @@ describe.concurrent("on GitHub", () => {
     expect((await ci("issues", { action: "edited", issue: was, changes: { body: { from: "" } } })).out).toContain(
       "as it was",
     );
+    // Changed into a no after a yes, judged by the event before GitHub lists the change; one that cannot be read stops no other.
+    const refusal = { ...was, title: `no: ${code}, see #3 and #\u200f7`, updated_at: "2026-01-03T00:00:00Z" };
+    state.issues = [refusal];
+    state.comments = [comment(`approve ${code}`, { ...later, updated_at: later.created_at })];
+    state.statuses.unshift({ context: "hadi-gate", state: "success" });
+    expect(
+      (await ci("issues", { action: "edited", issue: refusal, changes: { title: { from: "The printer" } } })).code,
+    ).toBe(2);
+    expect(state.statuses[0].state).toBe("pending");
+    // The run of the opening that comes late goes by what GitHub says now.
+    await ci("issues", { action: "opened", issue: was });
+    expect(state.statuses[0].state).toBe("success");
+    state.issues = [{ ...refusal, events: [changed] }];
+    await ci("issues", { action: "opened", issue: was });
+    expect(state.statuses[0].state).toBe("pending");
+    // One that was taken away meanwhile is no fault. Words that are no answer are said.
+    state.issues = [{ ...was, number: 13 }, issue({ title: `Stop ${code} for #7` })];
+    expect(await judged(...state.issues)).toBe("success");
+    expect((await a.run(["check", "--pr", "7"], key)).out).toContain("neither a yes nor a no");
+    state.comments = [];
     // A no that comes while a yes is being judged: whoever writes last looks again.
     state.issues = [was];
     state.onStatus = () => {
@@ -1081,7 +1104,7 @@ describe.concurrent("on GitHub", () => {
     expect(await judged(issue())).toBe("success");
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
-  }, 120_000);
+  }, 300_000);
   it("asks through gh outside GitHub Actions, also where a token is set", async () => {
     const a = app();
     a.write({
