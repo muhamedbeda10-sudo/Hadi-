@@ -76,6 +76,14 @@ describe.concurrent("a live branch of its own", () => {
     const joined = await push("main", before, bare);
     expect(joined).toMatchObject({ code: 0, out: expect.stringContaining("no piece in docs/line/ is open") });
     expect(joined.out).toContain("Nothing is wrong so far");
+    // Whatever that branch is called: GitHub names it in the event.
+    a.git("push", "-q", "-f", "origin", `${bare}:refs/heads/dev`, `+${before}:main`);
+    a.git("fetch", "-q");
+    a.git("checkout", "-q", "live");
+    const dev = { ref: "refs/heads/dev", before, after: bare, repository: { default_branch: "dev" } };
+    expect((await ci(a, "push", dev)).code).toBe(0);
+    a.git("push", "-q", "-f", "origin", `${bare}:main`);
+    a.git("fetch", "-q");
     // Nor for a branch that begins there and brings papers alone. One that brings such code itself is red.
     a.git("checkout", "-q", "main");
     expect((await push("notes", before, a.save({ "docs/notes.md": "A note.\n" }))).code).toBe(0);

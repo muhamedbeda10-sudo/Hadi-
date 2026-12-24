@@ -354,6 +354,9 @@ describe("what waits for the owner's own yes", () => {
         "not yet decided",
         "undecided",
         "proposed, batch 2",
+        "not approved yet",
+        "assumed, to be measured",
+        "لسه متفقناش عليها",
         "مقترح",
         "لسه ما اتفقناش",
         "غير متفق عليه",
@@ -368,7 +371,9 @@ describe("what waits for the owner's own yes", () => {
           rule("R203", text, "proposed 1 Jan, approved by the owner 2 Jan") +
           rule("R204", text, "مقترح، وافق عليه المالك") +
           rule("R205", text, "proposed by Claude; the owner said yes") +
-          rule("R206", text, "assumed, confirmed by the owner"),
+          rule("R206", text, "assumed, confirmed by the owner") +
+          rule("R207", text, "assumed, the owner said yes on Monday") +
+          rule("R208", text, "مفترض، المالك قال تمام"),
       });
     a.save(written("One of ten"));
     a.land("HEAD");
@@ -378,7 +383,8 @@ describe("what waits for the owner's own yes", () => {
     const { code, out } = await a.run(["check"]);
     expect(code).toBe(1);
     expect(out).toContain('R200 counts as agreed, since its state "waits for the factory" is not one of');
-    for (const no of ["R201", "R202", "R203", "R204", "R205", "R206"]) expect(out).toContain(`${no} counts as agreed`);
+    for (const no of ["R201", "R202", "R203", "R204", "R205", "R206", "R207", "R208"])
+      expect(out).toContain(`${no} counts as agreed`);
     expect(out).not.toMatch(/R11\d/);
     // Nothing is built on one of them.
     await planned(a, task("T001", { state: "planned", rules: "R110" }));
@@ -721,6 +727,11 @@ describe.concurrent("on GitHub", () => {
     expect(out).toContain("merged without this: tests: in_progress");
     expect(out).toContain("merged without this: hadi-gate has not judged this version");
     expect(state.merged).toMatchObject([{ commit_message: expect.stringContaining("does not open") }]);
+    // The gates fell over, and GitHub could not begin: nobody looked, and nothing was found.
+    state.statuses = [{ context: "hadi-gate", state: "error", creator: { login: "github-actions[bot]" } }];
+    state.runs = [run(1, "gate", "failure"), run(2, "tests", "startup_failure")];
+    expect((await merge(...now)).code).toBe(0);
+    state.statuses = [];
     // With its checks green it needs no word, and any other change has no such way.
     await ci("pull_request_target", { pull_request: { number: 7 } });
     state.runs = [run(1, "tests", "success")];
@@ -728,7 +739,23 @@ describe.concurrent("on GitHub", () => {
     state.pr = { ...state.pr, head: { sha: a.save({ "src/a.ts": "export const a = 3;\n" }) } };
     a.git("push", "-q", "-f", "origin", "HEAD:refs/pull/7/head");
     expect((await merge(...now)).out).toContain("for a change that goes back");
-    expect(state.merged).toHaveLength(2);
+    expect(state.merged).toHaveLength(3);
+    // More than going back, in a file the application may read.
+    a.git("reset", "-q", "--hard", "HEAD~1");
+    state.pr = { ...state.pr, head: { sha: a.save({ "prompts/ask.md": "Other words\n" }) } };
+    a.git("push", "-q", "-f", "origin", "HEAD:refs/pull/7/head");
+    expect((await merge(...now)).out).toContain("prompts/ask.md changes beside it");
+    // The main version went on: the way back is one step away.
+    a.git("reset", "-q", "--hard", "HEAD~1");
+    a.git("checkout", "-q", "main");
+    a.save({ "docs/notes.md": "A note.\n" });
+    a.publish();
+    state.pr = { ...state.pr, head: { sha: a.git("rev-parse", "revert") } };
+    a.git("push", "-q", "-f", "origin", "revert:refs/pull/7/head");
+    const late = await merge(...now);
+    expect(late.out).toContain("the main version went on meanwhile: merge it in here");
+    expect(late.out).not.toContain("no piece in docs/line/");
+    expect(state.merged).toHaveLength(3);
   }, 60_000);
   it("is taken out by the short way, with the owner's yes, though its settings are gone", async () => {
     const a = app();
@@ -773,7 +800,7 @@ describe.concurrent("on GitHub", () => {
     const { code, out } = await a.run(["merge", "7"], key);
     expect(code).toBe(2);
     expect(out).toContain("it is not said which checks");
-    expect(out).toContain("the application's own that ran: tests");
+    expect(out).toContain("Of the application's own ran: tests");
     expect(state.merged).toEqual([]);
     expect((await a.run(["init"])).out).toContain("Still to be said");
     expect((await a.run(["init", "--checks", "tests, gate"])).out).toContain("names the gates themselves");
@@ -792,7 +819,7 @@ describe.concurrent("on GitHub", () => {
     expect(some.out).toContain("tests (20, linux): it was skipped");
     expect(some.out).not.toContain("build:");
     expect(state.merged).toEqual([]);
-    expect(some.out).toContain("the application's own that ran: tests (20, linux), build");
+    expect(some.out).toContain("Of the application's own ran: tests (20, linux), build");
     // A host writes a status and no run.
     state.statuses = [gate, { context: "host", state: "success" }];
     expect((await merge(run(1, "tests (20, linux)", "success"), run(2, "build", "success"))).code).toBe(0);
