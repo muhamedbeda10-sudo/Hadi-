@@ -23,7 +23,7 @@ One limit, for every application, by the owner's word of the same day:
 
 | Small: goes to its end without a question | Large: a drawing and a card for the owner first |
 |---|---|
-| The look, the words, the repair of a fault, and what else changes nothing in the other column, such as a button or a column on a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
+| The look, a new style too, the words, the repair of a fault, and what else changes nothing in the other column, such as a button or a column on a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
 
 - **A repair that changes a calculation, a rule or a permission is large,** though it is a repair. One that brings a figure back to its agreed rule, or refuses what never was a value (a text where a number belongs), is small.
 - **When small work turns out to touch the other column,** say so and take step 2 as large work.

@@ -17,14 +17,14 @@ Part of the skill `hadi`: read `SKILL.md` first. This is the way `repair` of its
 12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
 <!-- /guide -->
 
-Each clear fault is a piece of its own, `--way short --fault …`, and waits for nobody. The way `repair` is for what has a card. Which stations a repair passes:
+Each clear fault, and each calculation, rule or permission, is a piece of its own, `--way short --fault …`: the first waits for nobody, the second for its yes. The way `repair` is for the rest that has a card. Which stations a repair passes:
 
 | The repair | Goes through |
 |---|---|
 | One clear fault | A small change, with `fault.md` of `build-line` |
 | A calculation, a rule or a permission | "One number or one rule" in `SKILL.md`: its card, then by itself |
 | A page people cannot work with, so it is divided anew | Stations 4 and 5 and a card, then 6 to 9 |
-| Records without protection, a part built again | `plan-system` for that part, then 6 to 9 |
+| Records without protection, a part built again | `plan-system` for that part, then 6 to 9: `--way short` where it brings no new page and changes no calculation, rule or permission, otherwise its card |
 | Wrong records | Step 10 above, after the cause is repaired. It is a step with no way back: the yes is its own (`gates.md`) |
 
 Where a paper says how a figure is to be worked out, the figure is examined against it and not against the code: `reference.md`.

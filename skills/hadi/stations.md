@@ -36,7 +36,7 @@ Most of the effort is step 2: an hour there saves days of building. The heart of
 
 ## One page, one feature
 
-The way `page`, in an application that runs and has its record. "Has its record" means that `docs/hadi.md`, the product page and the rules are there; a page of design that is missing is begun with this one. A calculation, a permission or saved data that changes with it is a change of its own, with its own yes.
+The way `page`, in an application that runs and has its record. "Has its record" means that `docs/hadi.md`, the product page and the rules are there; a page of design that is missing is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
 
 1. **One task file,** in the shape of `build-line`, with the table of `questions.md` answered in it. Held to a specification, a book or a workbook: its lines are taken in first, and worked out again in the review (`reference.md`). The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`.
 2. **One picture** of the page with rows that look like the real ones (made up, where the picture goes into the repository), and one of each view of it, beside how it is today.

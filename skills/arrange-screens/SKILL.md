@@ -65,7 +65,7 @@ To find a better division, ask these of the work and of the data:
 9. What would someone on their first day ask the one beside them? The page should say it.
 <!-- /guide -->
 
-For each page write its decision, the way it is divided today, two other ways tried on real rows, and which place each piece of information gets and why. The card shows it: what each division makes easy, what it hides, what they would do with the first row. A division that worked in another application is a thought to learn from, not a layout to copy.
+For each page write its decision, the way it is divided today, two other ways tried on real rows, and which place each piece of information gets and why. Where the page is divided anew the card shows it: what each division makes easy, what it hides, what would be done with the first row. A division that worked in another application is a thought to learn from, not a layout to copy.
 
 ### The story
 
