@@ -7,6 +7,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 Kept until the applications renew once, by the owner's word. `hadi-gate`:
 
 - **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. A row leaves the piece only by a new yes to the plan. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
+- **The owner's yes by a ready link:** `check --pr <number>` prints the address of a new issue on GitHub that is filled in, and one press gives the yes that had to be typed before. It is counted by the conditions of the comment, and an issue whose title was changed does not count. It stops what comes through Claude's connection to GitHub; it cannot see who sits at a browser that is signed in as the owner. The workflow listens to new issues for it, with the permissions it has: `init` writes it anew.
 
 ## Not in a version yet
 
