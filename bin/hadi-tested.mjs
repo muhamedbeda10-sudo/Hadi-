@@ -34,7 +34,7 @@ export async function passed(get, sha, names) {
     const own = runs.filter((r) => r.name === name && r.app?.slug === "github-actions");
     if (!own.length) no(`"${name}" never ran on the pull request`);
     // Whoever started it, the pull request or a hand, it is told of these very files. A run that was left out (a draft)
-    // or broken off says nothing about them, and a run that failed or still goes on says no.
+    // or broken off says nothing about them; one whose last attempt failed or still goes on says no.
     const said = own.filter((r) => !["skipped", "cancelled"].includes(r.conclusion));
     if (!said.length || said.some((r) => r.conclusion !== "success")) no(`"${name}" did not pass on the pull request`);
   }
