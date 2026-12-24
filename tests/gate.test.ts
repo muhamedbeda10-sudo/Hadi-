@@ -339,6 +339,14 @@ describe("what waits for the owner's own yes", () => {
         `create table "rates" ("id" uuid not null default gen_random_uuid(), "at" timestamp(3) not null default current_timestamp, "exchange" text check ("exchange" ~ '^\\d+$'), constraint "k" primary key ("id"));alter table "rates" add constraint "f" foreign key ("id") references "staff"("id") on delete cascade on update cascade;${GRANT}`,
         ["rates"],
       ],
+      [
+        `create table rates (id int, a text default 'a'::character varying(50), b timestamptz default timezone('utc'::text, now()), c int generated always as (coalesce(id, 0)) stored);insert into rates values (1, '{}'::jsonb, date '2026-01-02', gen_random_uuid()) on conflict (id) do nothing;create view v as select * from rates;drop trigger if exists t on rates;${GRANT}`,
+        ["rates"],
+      ],
+      [
+        `create function touch() returns trigger language plpgsql set search_path = '' as $$ begin new.at := now(); return new; end $$;${NEW}${GRANT}`,
+        ["rates"],
+      ],
       // What is done to others does not make this one another table.
       [`${NEW}alter table staff rename column a to b;create view v as select * from staff;${GRANT}`, ["rates"]],
       [`${NEW}create trigger t before update on rates for each row execute function touch();${GRANT}`, ["rates"]],
@@ -404,6 +412,19 @@ describe("what waits for the owner's own yes", () => {
       `${NEW}create function f() returns trigger language plpgsql as $$ begin insert into rates select pay from staff; end $$;${GRANT}`,
       `${NEW}create function f() returns void language plpgsql as $$ begin execute 'x' || 'y'; end $$;${GRANT}`,
       `${NEW}do $$ begin perform f(); end $$;${GRANT}`,
+      ...[
+        "domain d as int default pay_of()",
+        "operator === (function = pay_of)",
+        "cast (int as x) with function pay_of",
+      ].map((made) => `create ${made};${NEW}${GRANT}`),
+      `create function now(int) returns int language sql as 'select max(pay) from staff';${NEW}${GRANT}`,
+      `create function f() returns int language plpgsql as E'begin insert into r\\x61tes table staff; end';${NEW}${GRANT}`,
+      `${NEW}do $$ begin alter table U&"r\\0061tes" add x int; end $$;${GRANT}`,
+      ...["public.check(1)", "public . check(1)", "é()", `"check"(1)`].map(
+        (call) => `create table rates (id int default ${call});${GRANT}`,
+      ),
+      `create table rates (id int references z (id) on update cascade);update z set id = (select max(pay) from staff);${GRANT}`,
+      `create table rates (id int default nextval('s'));create index i on staff (setval('s', pay));${GRANT}`,
       `create table é$$ (id int);${NEW}insert into rates select pay from staff;comment on table é$$ is 'x';${GRANT}`,
       `${NEW}alter table staff rename to U&"r!0061tes" uescape '!';${GRANT}`,
       `${NEW}grant select on rates to reader\u00a0;`,
@@ -445,6 +466,25 @@ describe("what waits for the owner's own yes", () => {
       const { opened, waits } = see(text);
       expect([...waits, ...opened.map(() => "grant select on rates to reader")].sort()).toEqual(all.sort());
       expect(waits).toContain("drop table staff");
+    });
+    it("takes no name that the database cuts, and is soon done with a long line", () => {
+      const long = "r".repeat(63);
+      expect(
+        see(`create table ${long} (id int);insert into ${long}x select * from staff;grant select on ${long} to reader;`)
+          .opened,
+      ).toEqual([]);
+      const from = Date.now();
+      for (const tail of [
+        " charset a".repeat(4000) + "!",
+        " collate a".repeat(4000) + "!",
+        "\n".repeat(20_000),
+        ` ${"a".repeat(40_000)}`,
+      ])
+        see(`create table rates (id int)${tail};${GRANT}`);
+      see(
+        `create table rates (id int default ${"a".repeat(40_000)});insert into rates values (${"1, ".repeat(20_000)}x);${GRANT}`,
+      );
+      expect(Date.now() - from).toBeLessThan(5000);
     });
     it("looks at the other files of the change", () => {
       for (const more of [
@@ -488,18 +528,19 @@ describe("what waits for the owner's own yes", () => {
       a.git("checkout", "-q", "main");
       a.save({
         "db/0.sql":
-          "alter table people rename to crew;create view `pay` as select 1;create table [dbo].[wage] (id int);",
+          'alter table people rename to crew;create view `pay` as select 1;create table [dbo].[wage] (id int);create table"bonus"(id int);create table "my-app" . bills (id int);',
       });
       a.publish();
       a.git("checkout", "-q", "b");
       const make = (t: string) => `create table ${t} (id int);grant select on ${t} to reader;\n`;
       a.save({
-        "db/4.sql": make("crew") + make("pay") + make("wage"),
+        "db/4.sql": make("crew") + make("pay") + make("wage") + make("bonus") + make("bills"),
         "db/5\n.sql": "",
         "db/6.sql": "drop table old;",
       });
       const odd = (await a.run(["check", "--base", "main"])).out;
-      for (const t of ["crew", "pay", "wage"]) expect(odd).toContain(`itself: the name ${t} was there before`);
+      for (const t of ["crew", "pay", "wage", "bonus", "bills"])
+        expect(odd).toContain(`itself: the name ${t} was there before`);
       expect(odd).toContain("db/6.sql: drop table old");
       expect(odd).toContain("the new table rates is opened");
       // The change names another role: that waits, and opens nothing.
@@ -1011,6 +1052,7 @@ describe.concurrent("on GitHub", () => {
     expect(out).toContain("Of the application's own ran: tests");
     expect(state.merged).toEqual([]);
     expect((await a.run(["init"])).out).toContain("Still to be said");
+    expect((await a.run(["init", "--checks", ","])).code).toBe(2);
     expect((await a.run(["init", "--checks", "tests, gate"])).out).toContain("names the gates themselves");
     expect((await a.run(["init", "--checks", "no"])).out).not.toContain("Still to be said");
     expect(JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")).checks).toEqual([]);

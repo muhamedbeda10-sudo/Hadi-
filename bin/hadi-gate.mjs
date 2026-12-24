@@ -957,7 +957,7 @@ export function sql(text) {
  * dollars. Null where databases may read the text in more than one way.
  */
 function statements(text) {
-  if (/\0|\r(?!\n)|\/\*!|^\s*\\|^\s*delimiter\b/im.test(text)) return null;
+  if (/\0|\r(?!\n)|\/\*!|^[ \t]*\\|^[ \t]*delimiter\b/im.test(text)) return null;
   const all = [];
   let raw = "",
     words = "";
@@ -994,7 +994,7 @@ const NAME = String.raw`(?:"[a-z_][\w$]*"|[a-z_][\w$]*)`,
   MAKES = whole(String.raw`create table (<T>) ?(\(.*)`),
   /** What may stand behind the columns. */
   ENDS = whole(
-    String.raw`(?: ?(?:partition by (?:range|list|hash) ?\([^()]*\)|with ?\([^()]*\)|tablespace <N>|engine ?= ?innodb|(?:default )?(?:charset|character set) ?=? ?\w+|collate ?=? ?\w+))*`,
+    String.raw`(?: ?(?:partition by (?:range|list|hash) ?\([^()]*\)|with ?\([^()]*\)|tablespace <N>|engine ?= ?innodb|(?:default )?(?:charset|character set)(?: ?= ?| )\w+|collate(?: ?= ?| )\w+))*`,
   ),
   READS = whole("grant select on (?:table )?(<T>(?: ?, ?<T>)*) to (<N>)"),
   /** A name as the database takes it: without quotes in small letters. */
@@ -1019,14 +1019,16 @@ function columns(text) {
   return { all, open: depth > 0, after: text.slice(at + 1), closed: depth < 0 };
 }
 /** What fills a column by itself calls nothing but these, which look into no table. */
-const plainFill = (column) => {
-  const fill = column.match(/\b(?:default|as)\b(.*)$/i)?.[1].split(/\b(?:check|references)\b/i)[0] ?? "";
-  return [...fill.matchAll(/([\w$."]+) ?\(/g)].every(([, name]) =>
-    /^(?:now|gen_random_uuid|uuid_generate_v4|uuid|nextval|current_timestamp|identity|numeric|decimal|varchar|char|timestamp|timestamptz)$/i.test(
-      name,
-    ),
-  );
-};
+const PLAIN =
+    /^(?:now|gen_random_uuid|uuid_generate_v[1-5]|uuid|nextval|current_timestamp|identity|timezone|coalesce|round|lower|upper|numeric|decimal|varchar|varying|character|char|bit|time|timestamp|timestamptz)$/i,
+  plainFill = (column) => {
+    const fill =
+      column
+        .replace(/"[^"]*"/g, "x")
+        .match(/\b(?:default|as)\b(.*)$/i)?.[1]
+        .split(/(?<!\. ?)\b(?:check|references)\b/i)[0] ?? "";
+    return [...fill.matchAll(/([^\s()[\],+*/<>=~!@#%^&|?:-]{1,99}) ?\(/g)].every(([, name]) => PLAIN.test(name));
+  };
 /** The table a statement makes and that is empty then: columns in brackets, and nothing taken from another table. */
 function made(words) {
   const [, name, rest] = words.match(MAKES) ?? [];
@@ -1043,14 +1045,15 @@ const HARMLESS = whole(
     "(?:grant|revoke) (?:(?! to | from ).)+ (?:to|from) (?:group )?<N>(?: ?, ?<N>)*(?: with grant option| cascade)?",
     "comment on .*",
     "(?:create|alter|drop) policy .*",
-    String.raw`create (?:or replace )?trigger <N> before update (?:of [^()]+ )?on <T> for each row execute (?:function|procedure) <T> ?\( ?\)`,
+    String.raw`create (?:or replace )?trigger <N> before update (?:of [^()]+ )?on <T> for each row execute (?:function|procedure) <T> ?\( ?(?:<N>|'')? ?\)`,
+    "drop trigger .*",
     // Values that are written there, and none that is looked up.
-    String.raw`insert into <T> ?(?:\([^()]*\) ?)?values(?:[\s\d.,()+-]|''|\b(?:null|true|false|default)\b|\bnow\(\))+(?:on conflict do nothing)?`,
+    String.raw`insert into <T> ?(?:\([^()]*\) ?)?values(?:[\s\d.,()+-]|(?:\b(?:date|timestamp|timestamptz) )?''|::\w+|\b(?:null|true|false|default|current_timestamp|current_date)\b|\b(?:now|gen_random_uuid)\(\))+(?:on conflict (?:\([^()]*\) )?do nothing)?`,
   ),
   CHANGES = whole(
     "alter table (?:if exists )?(?:only )?<T> (?:add|alter|drop|validate|owner|enable|disable|force|no force) (.*)",
   ),
-  MOVES = /\b(?:rename|inherit|attach|exchange|switch|union|import|select|insert|merge|into|using|like)\b/i;
+  MOVES = /\b(?:rename|inherit|attach|exchange|switch|union|import|select|insert|merge|into|using(?! index)|like)\b/i;
 const harmless = (words) => {
   const change = words.match(CHANGES)?.[1],
     parts = columns(change ?? "");
@@ -1060,23 +1063,30 @@ const harmless = (words) => {
 };
 /** What says by its first words what it does. Of all else it is not known which tables it touches. */
 const CLEAR = whole(
-    "(?:create|drop|comment|grant|revoke|insert|update|delete|truncate|analyze|alter(?! (?:role|user|database|schema|system)\\b)) .*",
+    "(?:create(?! (?:operator|cast|domain|aggregate|conversion)\\b)|drop|comment|grant|revoke|insert|update|delete|truncate|analyze|alter(?! (?:role|user|database|schema|system)\\b)) .*",
     "(?:begin|start|commit|end)(?: transaction| work)?",
     "set (?:local |session )?(?:lock_timeout|statement_timeout|idle_in_transaction_session_timeout) .*",
   ),
   /** Words that are put together while it runs, or that take back what was done. */
-  BUILT = /\bexec(?:ute)?\b(?! (?:function|procedure|on)\b)|\bsp_\w+|\b(?:rollback|abort)\b/i,
-  /** In a block without a name: nothing that looks up, calls or moves. */
-  CALLS = /\b(?:select|perform|call|into|rename|schema|search_path|set_config)\b/i,
+  BUILT = /\bexec(?:ute)?\b(?! (?:function|procedure|on)\b)|\bsp_\w+|\b(?:rollback|abort)\b|\bsetval\b|\bu&["\']/i,
+  /** In the body of a function or a block: nothing that looks up, calls or moves, and no name behind a sign. */
+  READING = /\b(?:select|from|table|into|update|join|merge|copy|perform|call|rename|schema|set_config)\b|\\/i,
+  BODY = /^(?:do|create (?:or replace )?(?:function|procedure))\b/i,
   clear = ({ raw, words }) =>
-    !BUILT.test(raw) && (CLEAR.test(words) || (/^do (?:language plpgsql )?\$\$$/i.test(words) && !CALLS.test(raw)));
+    !BUILT.test(raw) &&
+    (BODY.test(words)
+      ? !READING.test(raw.replace(/\balter table\b/gi, "")) && (!/^do\b/i.test(words) || !/search_path/i.test(raw))
+      : CLEAR.test(words)),
+  /** Changes rows that are there, which a key of another table may follow. */
+  UPDATES = /^(?!create|alter|drop|comment|grant|revoke).*\bupdate\b/i,
+  VIEW = new RegExp(`^create (?:or replace )?(?:materialized )?view (${TABLE}) (?!.*\\b(?:into|insert|merge)\\b)`, "i");
 /** Every name that stood for a table or a view in SQL that was there, however it was quoted. */
-const names = (text) =>
-  [
-    ...unnoted(text).matchAll(
-      /\b(?:table|view|exists|only|to|rename|as|into|from|join|update|on|references)(?=\s+([\w$."`[\]\u0080-\uffff]+))/gi,
-    ),
-  ].map((m) => last(m[1].replace(/["`[\]]/g, "")));
+const PART = String.raw`(?:"[^"]*"|\x60[^\x60]*\x60|\[[^\]]*\]|[\w$\u0080-\uffff]+)`,
+  STOOD = new RegExp(
+    String.raw`\b(?:table|view|exists|only|to|rename|as|into|from|join|update|on|references)\b(?=\s*(?:${PART}\s*\.\s*)*(${PART}))`,
+    "gi",
+  ),
+  names = (text) => [...unnoted(text).matchAll(STOOD)].map((m) => m[1].replace(/["`[\]]/g, "").toLowerCase());
 /**
  * What the SQL of a change deletes and allows, by file, but for the new tables it opens for reading to the one role the owner
  * named. `fresh` holds the files the change brings, `edited` what it adds to others, `known` the names that were there.
@@ -1095,9 +1105,18 @@ export function opens(fresh, edited, known, role) {
     if (unread) return `${unread} can be read in more than one way`;
     if (dark) return `it is not certain what ${say(dark)} does`;
     if (known.has(last(table))) return `the name ${table} was there before`;
+    // Longer names are cut by the database, and two of them may be one.
+    if (last(table).length > 60) return `the name ${table} is too long`;
     if (!tables.has(table)) return `no plain "create table ${table} (…)" stands above it in the file`;
     const name = new RegExp(`(?<![\\w$])${last(table).replaceAll("$", "\\$")}(?![\\w$])`, "i"),
-      other = all.find((s) => name.test(s.raw) && !harmless(s.words));
+      follows = all.some((s) => UPDATES.test(s.raw)),
+      other = all.find(({ raw, words }) => {
+        if (!name.test(raw)) return false;
+        const view = words.match(VIEW)?.[1];
+        return view
+          ? last(taken(view)) === last(table)
+          : !harmless(words) || (follows && /\bon update cascade\b/i.test(words));
+      });
     return other ? `${say(other)} may put something else behind the name ${table}` : "";
   };
   for (const [file, text] of fresh) {
@@ -1985,7 +2004,7 @@ function init(root, options) {
     named = kept("papers", had?.papers, undefined, (v) => v.split(/\s*,\s*/)),
     // "no" says that there are none: that is an answer too. A comma in the brackets of a name does not divide, nor in quotes.
     checks = kept("checks", had?.checks, [], (v) =>
-      (v.match(/(?:"[^"]*"|\([^)]*\)|[^,])+/g) ?? []).map((c) => c.trim().replace(/^"(.*)"$/, "$1")),
+      (v.match(/(?:"[^"]*"|\([^)]*\)|[^,])+/g) ?? [""]).map((c) => c.trim().replace(/^"(.*)"$/, "$1")),
     ),
     branch =
       live ?? (quiet(() => joined(root)) ?? git(root, ["branch", "--show-current"]).trim()).replace(/^origin\//, "");
