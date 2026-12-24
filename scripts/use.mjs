@@ -1103,6 +1103,7 @@ const onPaper = async ([lang, theme, width]) => {
   const context = await browser.newContext({ viewport: { width, height: 768 }, reducedMotion: "reduce" }),
     page = await context.newPage(),
     who = `[${lang} ${theme} ${width}] on paper,`;
+  page.setDefaultTimeout(8000);
   await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/table`);
   await page.evaluate(() => document.fonts.ready);
   // The second table of the page: 240 orders under 30 products, ten of them closed. 160 rows and 30 heads of groups.
@@ -1121,15 +1122,37 @@ const onPaper = async ([lang, theme, width]) => {
         };
       }),
     tell = (name) => page.evaluate((n) => void window.dispatchEvent(new Event(n)), name),
-    before = await look();
-  await page.emulateMedia({ media: "print" });
-  await tell("beforeprint");
-  const paper = await look();
-  // As a browser does it: the page is laid out for the screen again before it says that the print is over.
-  await page.emulateMedia({ media: "screen" });
-  await tell("afterprint");
-  await page.waitForTimeout(300);
-  const after = await look();
+    print = async (seen) => {
+      await page.emulateMedia({ media: "print" });
+      await tell("beforeprint");
+      const is = await seen();
+      // As a browser does it: the page is laid out for the screen again before it says that the print is over.
+      await page.emulateMedia({ media: "screen" });
+      await tell("afterprint");
+      await page.waitForTimeout(300);
+      return is;
+    };
+  // The first table: an open row, and words typed in it that are saved nowhere yet.
+  await page.locator(".hd-table tbody .hd-lead button").first().click();
+  const words = page.locator(".hd-expanded input").first();
+  await words.fill("not saved yet");
+  const all = await print(() => page.locator(".hd-table-wrap").first().locator("tr[data-row]").count());
+  say(
+    `${who} what was typed in an open row is still there`,
+    all === 5000 && (await words.inputValue()) === "not saved yet",
+    `${all} rows, "${await words.inputValue()}"`,
+  );
+  // What the application keeps out of sight stays out of sight.
+  await page.evaluate(() => (document.querySelector(".g-frame").style.display = "none"));
+  const before = await look(),
+    hidden = () =>
+      page.evaluate(() => [
+        document.querySelector(".g-frame").offsetHeight,
+        document.querySelector(".hd-table-wrap").querySelectorAll("tr[data-row]").length,
+      ]);
+  const [paper, away] = await print(async () => [await look(), await hidden()]),
+    after = await look();
+  say(`${who} a hidden list stays hidden`, away[0] === 0 && away[1] < 100, `${away}`);
   say(
     `${who} every row is there`,
     before.rows < 100 && paper.rows === 190,

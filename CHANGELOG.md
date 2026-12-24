@@ -4,18 +4,18 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.17.6 (2026-12-24)
 
-**Urgent:** in every version up to 0.17.5 a `DataTable` with `fill` and more than 80 rows prints only the rows that were on the screen, some twenty or thirty, with the total of all of them right under the last one, as if the list ended there. The rest is empty pages with that total at the foot. Whoever works from the paper misses the other rows. Seen in the gallery's kind of page, printed by Chrome; nobody reported it. No line of css can bring the rows back: an application that cannot take this version at once has such a list printed from its exported file until it does. Lists of 80 rows or fewer, lists without `fill` and cards on a phone print all their rows.
+**Urgent:** in every version up to 0.17.5 a `DataTable` with `fill` and more than 80 lines (the heads of its groups count) prints only the rows that were on the screen, some twenty or thirty, with the total of all of them right under the last one, as if the list ended there. The rest is empty pages with that total at the foot. Whoever works from the paper misses the other rows. A real application had it on two of its lists. No line of css can bring the rows back: an application that cannot take this version at once has such a list printed from its exported file until it does.
 
 Repaired, all on paper alone:
 
-- **Every row of a long list is printed.** The screen is as it was when the print is over. 5,000 rows take about a quarter of a second more before the print opens.
+- **Every row of a long list is printed,** also where the list stands in a box of a fixed height. What was typed in an open row, the place it was scrolled to and all else on the screen stay as they were, and a list that the application keeps hidden is not printed.
 - **The total stands once, at the end.** The browser repeated the total of the whole list at the foot of each page, where it reads as the total of that page.
 - **The names of the columns are on each page.** From the second page on their place was empty.
 - **A long list does not print over what follows it** on the same page.
 
 `hadi-gate` is unchanged.
 
-**How to move over:** nothing to do. An application that wrote its own css for printing Hadi's tables, or draws a list without `fill` for the sake of the print, can take that out. One that calls `window.print()` in an effect as the page is first drawn calls it from a button, or a moment later.
+**How to move over:** print one long list of each kind and look at the last page: the last row, then the total. An application that wrote its own css for printing Hadi's tables, or draws a list without `fill` for the sake of the print, can take that out. `window.print()` is called from the press itself, not from an effect: there it comes too early, and only the rows in view are on the paper. A few hundred rows print at once; 5,000 took ten seconds on a page of their own and a minute and a half inside a flex box. Besides, since 0.17.4: try every row or card that has both a single and a double press, see there.
 
 The way of working, in force since it stood on the main version:
 
@@ -71,7 +71,7 @@ Repaired:
 
 `hadi-gate` is unchanged.
 
-**How to move over:** nothing to do. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
+**How to move over:** try every row or card that has both a single and a double press. Where the first press opens a side panel or a window over that spot, the second is lost without a word, `dblclick` too, so what the double press opened does not open any more. This was missing here until 0.17.6; one application had it. Until the library tells such a press by itself, that second thing gets a button of its own, in the panel or on the row. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
 
 The way of working, in force since it stood on the main version:
 

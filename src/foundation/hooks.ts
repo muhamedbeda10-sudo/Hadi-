@@ -161,13 +161,13 @@ export function useOverPage(open: boolean) {
   };
 }
 
-/** True while the page is put on paper, from before the browser lays it out. */
-export function usePrinting(on: boolean) {
+/** True while the page is put on paper, from before the browser lays it out, for what `ref` holds if it is in sight on the screen. */
+export function usePrinting(on: boolean, ref: RefObject<HTMLElement | null>) {
   const [now, setNow] = useState(false);
   useEffect(() => {
     if (!on) return;
-    // At once: the browser takes the page as it stands when this is done.
-    const start = () => flushSync(() => setNow(true)),
+    // At once: the browser takes the page as it stands when this is done. What the application keeps hidden stays so.
+    const start = () => flushSync(() => setNow(!!ref.current?.offsetHeight)),
       end = () => setNow(false);
     window.addEventListener("beforeprint", start);
     window.addEventListener("afterprint", end);
@@ -176,7 +176,7 @@ export function usePrinting(on: boolean) {
       window.removeEventListener("afterprint", end);
       setNow(false);
     };
-  }, [on]);
+  }, [on, ref]);
   return now;
 }
 

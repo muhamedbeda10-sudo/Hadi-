@@ -252,10 +252,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
   }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
 
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
-  const long = lines.length > VIRTUAL && !!p.fill,
-    printing = usePrinting(long),
-    // Paper shows every row, not only those in view.
-    virtual = long && !printing;
+  const virtual = lines.length > VIRTUAL && !!p.fill,
+    wrap = useRef<HTMLDivElement>(null),
+    printing = usePrinting(!!p.fill, wrap);
   const { rowKey } = p;
   const lineKey = useCallback((l: Line<T>) => (l.g ? `${BLANK}${l.g.key}` : rowKey(l.r)), [rowKey]);
   // The rows that are open, and the height of what stands under each, as it is at 100%.
@@ -294,10 +293,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
   }, [v, z, rowHeight, opened]);
   const drawn = virtual ? v.getVirtualItems().filter((d) => d.index < lines.length) : [];
   // `gap` is the height of the rows left out before this one.
-  const visible = virtual
-    ? drawn.map((d, n) => ({ l: lines[d.index]!, i: d.index, gap: (d.start - (drawn[n - 1]?.end ?? 0)) / z }))
-    : lines.map((l, i) => ({ l, i, gap: 0 }));
-  const after = virtual ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
+  // Paper shows every row, not only those in view. The rest of it stands as it was, so that an open row keeps what was typed in it.
+  const visible =
+    virtual && !printing
+      ? drawn.map((d, n) => ({ l: lines[d.index]!, i: d.index, gap: (d.start - (drawn[n - 1]?.end ?? 0)) / z }))
+      : lines.map((l, i) => ({ l, i, gap: 0 }));
+  const after = virtual && !printing ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
   useEffect(() => {
     scroller.current?.scrollTo?.({ top: 0 });
   }, [page]);
@@ -622,7 +623,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     </tr>
   );
   return (
-    <div className="hd-table-wrap" data-fill={p.fill || undefined}>
+    <div className="hd-table-wrap" data-fill={p.fill || undefined} data-print={printing || undefined} ref={wrap}>
       {bar}
       {picked.length > 0 && p.bulk && (
         <div className="hd-bulk" role="region" aria-label={t.selected(picked.length)}>
