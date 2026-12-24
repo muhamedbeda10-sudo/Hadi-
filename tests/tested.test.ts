@@ -139,6 +139,9 @@ describe("the same files are not tested twice after a merge", () => {
     [["tests (a, 22):failure"], "did not pass"],
     [["tests (a, 22):skipped"], "did not pass"],
     [["tests (a, 22):null"], "did not pass"],
+    [["tests (a, 22):cancelled", "tests (a, 22):skipped"], "did not pass"],
+    [["tests (a, 22):success", "tests (a, 22):null"], "did not pass"],
+    [["tests (a, 22):skipped", "tests (a, 22):success", "tests (a, 22):failure"], "did not pass"],
     [["tests (a, 22):success", "tests (a, 22):failure"], "did not pass"],
     [["lint:success"], "never ran"],
     [["tests (a, 22):success:another-app"], "never ran"],
@@ -149,6 +152,10 @@ describe("the same files are not tested twice after a merge", () => {
   it("runs everything when the pull request was first made against another branch, or not all could be read", async () => {
     const green = ["tests (a, 22):success"];
     expect(await told(green, ["labeled"])).toContain("the same files passed");
+    // Left out while it was a draft, broken off by a newer run, then passed on the same commit.
+    expect(await told(["tests (a, 22):skipped", "tests (a, 22):cancelled", ...green])).toContain(
+      "the same files passed",
+    );
     for (const event of ["base_ref_changed", "automatic_base_change_succeeded"])
       await expect(told(green, ["labeled", event])).rejects.toThrow("another branch");
     await expect(told(green, Array(100).fill("labeled"))).rejects.toThrow("too many events");
