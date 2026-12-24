@@ -245,6 +245,7 @@ export const ci = (a: App, name: string, event: object, more: Record<string, str
     GITHUB_API_URL: "http://127.0.0.1:1",
     GITHUB_EVENT_NAME: name,
     GITHUB_EVENT_PATH: f,
+    HADI_GATE_PAUSE: "0",
   };
   return a.run(["ci"], { ...env, ...more });
 };

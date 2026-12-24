@@ -174,7 +174,7 @@ function library(app, hadi, found) {
       urgent.length ? ", and goes out before the job." : ", after the job that was asked or beside it."
     }`,
     far
-      ? `From ${oldest.version} props and pages may change. Where a page that people know would look different, taking the file is a piece of its own with a plan, for later${
+      ? `From ${oldest.version} props and pages may change. Every page it changes is tried. Where one would be divided anew, taking the file is a piece of its own with a plan, for later${
           urgent.length ? ": then only what is said above for until then goes out before the job" : ""
         }.`
       : "",
