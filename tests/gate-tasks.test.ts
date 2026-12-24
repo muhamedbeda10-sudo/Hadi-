@@ -17,12 +17,13 @@ import {
   ci,
   opened,
   closing,
+  code,
+  row,
   planned,
   task,
   type App,
 } from "./gate-app";
 
-const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 const PLANNED = { ...task("T001", { state: "planned" }), ...task("T002", { state: "planned", after: "T001" }) };
 /** One task built, written done, and told. */
 const build = async (a: App, n: number, more = {}) => {
@@ -317,7 +318,6 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     return a;
   };
-  const row = (a: App, no: string, column: number, text: string) => cells(a, column, text, "L002", (n) => n === no);
   const PASS7 = ["pass", "7", "--note", "ran"],
     PASS8 = REVIEWED;
 
@@ -565,7 +565,23 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     row(a, "A001", 3, "`src/t1.ts:1`");
     a.save();
     expect((await a.run(PASS7)).out).toContain('A001, "Builder\'s proof": nobody opened it');
+    row(a, "A001", 3, "`src/t1.ts:1` in `docs/tests.md`");
+    a.save();
+    expect((await a.run(PASS7)).out).toContain('A001, "Builder\'s proof": nobody opened it');
     row(a, "A001", 3, PROOF);
+    // Names in any language, with spaces.
+    for (const [name, there] of [
+      ["docs/shots/جديد.png", true],
+      ["docs/shots/new الأوامر.png", true],
+      ["docs/shots/not there.png", false],
+    ] as const) {
+      row(a, "S03", 3, `8 rows at 1280, \`${name}\``);
+      a.save(there ? { [name]: "x" } : {});
+      const { out } = await a.run(PASS7);
+      if (there) expect(out).not.toContain("S03");
+      else expect(out).toContain("not there.png is not there");
+    }
+    row(a, "S03", 3, SEEN);
     row(a, "S05", 3, "not needed: it has no table");
     fill(a, 3, SEEN, "L002", /^S(?!10)/);
     const both = "Late ones `docs/shots/b2.html`; orders `docs/shots/a2.png`";

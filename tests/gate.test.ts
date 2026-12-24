@@ -597,21 +597,28 @@ describe.concurrent("on GitHub", () => {
       status: conclusion ? "completed" : "in_progress",
     });
     const merge = async (...runs: object[]) => ((state.runs = runs), a.run(["merge", "7"], key));
-    expect((await merge(run(1, "gate", "cancelled"))).out).toContain("gate: cancelled");
-    expect((await merge(run(2, "gate", "cancelled"), run(1, "gate", "success"))).code).toBe(2);
+    expect((await merge(run(1, "tests", "cancelled"))).out).toContain("tests: cancelled");
+    expect((await merge(run(2, "tests", "cancelled"), run(1, "tests", "success"))).code).toBe(2);
     expect((await merge(run(1, "tests", "failure"), run(2, "tests", "success"))).out).toContain("tests: failure");
     expect((await merge(run(1, "gate", "cancelled"), run(2, "gate", null))).out).toContain("gate: in_progress");
     // One that was skipped ran no test, and one of another application is not the same.
     expect((await merge(run(1, "tests", "cancelled"), run(2, "tests", "skipped"))).out).toContain("tests: cancelled");
     const other = { ...run(2, "tests", "success"), app: { id: 9 } };
     expect((await merge(run(1, "tests", "cancelled"), other)).out).toContain("tests: cancelled");
-    expect((await merge(run(1, "gate", "cancelled"), run(2, "gate", "success"))).code).toBe(0);
+    expect(
+      (await merge(run(1, "tests", "cancelled"), run(2, "tests", "success"), run(3, "gate", "cancelled"))).code,
+    ).toBe(0);
   }, 60_000);
   it("merges into the live branch of the settings, with the commits as they are", async () => {
     const { a, head, state, key, ci, yes } = await asked(["--main", "live"]);
     state.comments = [yes];
     expect((await a.run(["merge", "7"], key)).out).toContain("the gates stand before live");
     state.pr = { ...state.pr, base: { ref: "live", repo: { default_branch: "main" } } };
+    // Before the live branch held the gates.
+    const live = a.git("rev-parse", "origin/live");
+    a.git("push", "-q", "-f", "origin", `${a.git("rev-list", "--max-parents=0", "main")}:live`);
+    expect((await a.run(["merge", "7"], key)).out).toContain("live has no gates yet");
+    a.git("push", "-q", "-f", "origin", `${live}:live`);
     await ci("pull_request_target", { pull_request: { number: 7 } });
     expect(state.statuses[0].state).toBe("success");
     expect((await a.run(["merge", "7"], key)).code).toBe(0);

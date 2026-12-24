@@ -16,21 +16,21 @@ The way of working:
 - **A live branch apart from the default one:** `init --main master`. The gates stand before it, whole and finished pieces only, and the way there shows what is open without holding it up.
 - **Data files that are no code:** `init --papers "decisions/*.csv"`. The settings of the main version count, not those of the change.
 - **It holds S01 to S24** as rows of the checklist where a page changes, filled by the builder and by the reviewer: a picture, a place that opens, or a measure in words.
-- **`yes 6 --by rule` is refused.**
+- **`yes 6 --by rule` is refused.** A short change has no such yes and does not wait. One of more than 20 files is named.
 - **What the owner asked for is held to by its number in a short change too:** the notes of `pass 7` and `pass 8` say of each ask that lands in it what was done and seen. In a batch, a page or a repair a line of code alone no longer proves an ask.
-- **Where a merge is the release** (`--merge-releases`, or a live branch): an ask, a page, a picture or a remark that was "not seen" is refused, the version to go back to is named, and a missing or unanswered `docs/release.md` is said.
-- **Going back is never held up:** a change that brings back exactly the code of an earlier main version passes without a piece, and the check says which version it is. One that main went back from takes the whole road again.
+- **Where a merge is the release** (`--merge-releases`, or a live branch): an ask, a page, a picture or a remark that was "not seen" is refused, a task of an unfinished batch says what keeps it out of sight (`--hidden`) or waits for the batch, the version to go back to is named, and a missing or unanswered `docs/release.md` is said.
+- **Going back is never held up,** and has a command: `back <version>` puts the code of that version here and leaves the papers. A change that brings back exactly the code of an earlier main version passes without a piece, and the check says which version it is. One that main went back from takes the whole road again, and not with the review it had.
 
 Repaired:
 
-- **`merge` no longer stops on a run that was cancelled** because a newer one of the same name took its place. One that nothing replaced still stops it.
+- **`merge` no longer stops on a run that was cancelled** when a newer one of the same name ended well, nor on a cancelled run of the gates themselves. Any other that nothing replaced still stops it.
 - **The step that passes over the pull request which brings the check in** looks through the whole history, merges too, and fails when it cannot look.
 - **`check --base` with a version that is not there** says so. It answered that the gates are new.
 
 **How to move over:** without `hadi-gate`, nothing to do. With it:
 
 - Run `init` again from this version on a branch of its own, open a short piece, and `decide permission` with a text that names `hadi-gate`. The owner writes the yes on the pull request. Give the new options in the same `init`; what was set before stays. Where the change that brings the check in is not merged yet, `init` on that same branch is enough.
-- `--papers` and `--main` count from the day they are on the main version.
+- `--papers` and `--main` count from the day they are on the main version. With `--main`, and the check on both branches already, bring its new files to the live branch first.
 - Work on its way goes on, held to the lines it was asked about. A plan without its yes takes the main version in first and says `checklist` again: it adds S01 to S24.
 - Where releases go by themselves, write `docs/release.md` from the page in `skills/hadi/release.md`.
 

@@ -1,9 +1,8 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { REVIEWED, SHORT, app, batch, cells, ci, fill, planned, task, type App } from "./gate-app";
+import { REVIEWED, SHORT, app, batch, cells, ci, code, fill, planned, task, type App } from "./gate-app";
 
-const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 const MAIN = ["--owner", "the-owner", "--main", "live"];
 /** An application whose work is joined on `main`, the default branch, by plain commits, and goes out from `live`. */
 const twoBranches = async (more: string[] = []) => {
@@ -136,8 +135,7 @@ describe.concurrent("what goes back", () => {
     const a = app({ plan: false });
     await a.start();
     const at = [1, 2, 3].map((n) => a.save(code(n)));
-    a.publish();
-    a.git("fetch", "-q");
+    a.land("HEAD");
     return { a, at };
   };
   it("is a version that main had, from main as it is now, and not one it went back from", async () => {
@@ -171,6 +169,116 @@ describe.concurrent("what goes back", () => {
     a.git("rm", "-q", "src/t3.ts");
     a.save({ "docs/1.sql": "drop table parts;\n" });
     await a.refused('"drop table parts"');
+  }, 60_000);
+});
+
+describe.concurrent("what is broken", () => {
+  /** A short change that is out, and papers that came after it. */
+  const out = async () => {
+    const a = app({ plan: false });
+    await a.start();
+    a.save({ ...code(1), "docs/hadi.md": "# Hadi in Store\n" });
+    a.land("HEAD");
+    const good = a.git("rev-parse", "HEAD");
+    a.branch("b");
+    await a.line(["new", "Two", "--way", "short"], ["start", "6"]);
+    a.save(code(2));
+    await a.line(...SHORT.slice(1));
+    expect((await a.run(REVIEWED)).out).toContain("answers for 1 file of code: src/t2.ts");
+    a.save();
+    a.land("HEAD");
+
+    a.git("checkout", "-q", "-B", "main", "origin/main");
+    a.save({ "docs/notes.md": "x\n" });
+    a.land("HEAD");
+    return { a, good };
+  };
+  it("is taken back by the button of GitHub too, and does not come again with its old review", async () => {
+    const { a } = await out();
+    const added = a.git("log", "--format=%H", "--diff-filter=A", "--", "src/t2.ts").split("\n")[0]!;
+    const log = a.git("log", "--format=%H", "--diff-filter=A", "--", "docs/line/L001.json").split("\n")[0]!;
+    a.branch("back");
+    for (const f of ["src/t2.ts", "docs/line/L001.json"]) a.git("rm", "-q", f);
+    a.save();
+    const { code: ok, out: said } = await a.run(["check"]);
+    expect([ok, said]).toEqual([0, expect.stringContaining("the record of what is taken back goes with it")]);
+    const undo = said.match(/git checkout (\w+) -- docs/)![1]!;
+    a.land("HEAD");
+    // The same again, with the review it had: refused.
+    a.git("checkout", "-q", added, "--", "src/t2.ts");
+    a.git("checkout", "-q", log, "--", "docs/line");
+    a.git("checkout", "-q", undo, "--", "docs");
+    a.save();
+    await a.refused("no piece");
+    // The papers alone come again, and the fault is counted.
+    a.git("rm", "-q", "src/t2.ts");
+    a.save();
+    await a.passes();
+    await a.line(["new", "Repair", "--way", "short", "--fault", "L001"], ["start", "6", "--piece", "L002"]);
+    a.save(code(2));
+    await a.line(...[...SHORT.slice(1), REVIEWED].map((x) => [...x, "--piece", "L002"]));
+    a.save();
+    await a.passes();
+  }, 60_000);
+  it("is taken back by one command that leaves the papers", async () => {
+    const { a, good } = await out();
+    a.branch("back");
+    a.write({ "src/loose.ts": "x\n" });
+    expect((await a.run(["back", good])).out).toContain("not saved");
+    a.git("clean", "-fdq");
+    expect((await a.run(["back", "v9"])).out).toContain("not here");
+    await a.line(["back", good]);
+    a.save();
+    expect(a.git("ls-files", "src")).not.toContain("t2.ts");
+    expect(a.git("ls-files", "docs")).toContain("L001.json");
+    const { code: ok, out: said } = await a.run(["check"]);
+    expect([ok, said]).toEqual([0, expect.stringContaining("the code goes back to")]);
+    expect(said).not.toContain("the record of what");
+    a.git("checkout", "-q", "-B", "behind", good);
+    expect((await a.run(["back", good])).out).toContain("this branch is behind");
+  }, 60_000);
+  it("takes a rule back with the code that brought it, and no other rule", async () => {
+    const a = app();
+    await a.start();
+    const good = a.git("rev-parse", "HEAD");
+    const system = readFileSync(join(a.root, "docs/system.md"), "utf8");
+    a.save({ ...code(2), "docs/system.md": system.replace("Three open issues at most", "Four open issues at most") });
+    a.save({ "docs/notes.md": "x\n" });
+    a.land("HEAD");
+    a.branch("back");
+    await a.line(["back", good]);
+    a.save({ "docs/system.md": system });
+    await a.passes();
+    a.save({ "docs/system.md": system.replace("Three open", "Nine open") });
+    await a.refused("R001 was agreed and reads differently");
+  }, 60_000);
+});
+
+describe.concurrent("a merge that goes straight out", () => {
+  it("holds a task of a batch that is not finished, unless it is out of sight", async () => {
+    const a = app({ init: ["--owner", "the-owner", "--merge-releases"] });
+    await a.start();
+    a.branch("b");
+    await planned(a, { ...task("T001", { state: "planned" }), ...task("T002", { state: "planned" }) });
+    a.save({ ...code(1), ...task("T001") });
+    await a.line(["task", "T001"]);
+    a.save();
+    await a.refused("L002: T001 would reach the people before its batch was tested and reviewed as a whole");
+    await a.line(["task", "T001", "--hidden", "behind the switch new-issue"]);
+    a.save();
+    await a.passes();
+    expect((await a.run(["check"])).out).toContain("out of sight: behind the switch new-issue");
+  }, 60_000);
+  it("says that a short change is large", async () => {
+    const a = app({ plan: false });
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "Many", "--way", "short"], ["start", "6"]);
+    a.save(Object.assign({ "docs/hadi.md": "# Hadi\n" }, ...Array.from({ length: 21 }, (_, n) => code(n))));
+    await a.line(...SHORT.slice(1), REVIEWED);
+    a.save();
+    await a.passes();
+    expect((await a.run(["check"])).out).toContain("a short change of 21 files of code");
   }, 60_000);
 });
 
@@ -216,8 +324,7 @@ describe.concurrent("the live branch and the way to it", () => {
     await a.start();
     a.git("push", "-q", "origin", "main:live");
     a.save(code(1));
-    a.publish();
-    a.git("fetch", "-q");
+    a.land("HEAD");
     a.branch("b");
     await a.line(["init", "--main", "live"], ["new", "Live", "--way", "short"], ["start", "6"]);
     a.save();
@@ -228,6 +335,13 @@ describe.concurrent("the live branch and the way to it", () => {
     expect(out).not.toContain("changed after its review");
     expect((await a.run(["check", "--base", "origin/nowhere"])).code).toBe(2);
   }, 60_000);
+});
+
+it("the remarks of the checklist are those of the program", () => {
+  const rows = (text: string, all: RegExp) => [...text.matchAll(all)].map((m) => m[1]);
+  const listed = rows(readFileSync("skills/hadi/checklist.md", "utf8"), /^\| (S\d+) \|/gm);
+  expect(listed.length).toBeGreaterThan(20);
+  expect(rows(readFileSync("bin/hadi-gate.mjs", "utf8"), /^  (S\d+): "/gm)).toEqual(listed);
 });
 
 describe.concurrent("the asks of a short change", () => {
@@ -249,11 +363,14 @@ describe.concurrent("the asks of a short change", () => {
     expect(await pass("7", "A011: done. A012: ok")).toMatch(/A011 of[\s\S]*A012 of/);
     expect(await pass("7", "A011: not seen: no phone here; A012: one page was printed")).toContain("was not seen");
     const seen = "A011: pressed Save twice, one row; A012: one page was printed";
+    const again = "A011: opened it on a phone, one row; A012: one page was printed";
     await a.line(["pass", "7", "--note", seen], ["start", "8"]);
     expect(await pass("8", "nothing left")).toContain("the note of pass 8 does not say");
-    await a.line(["pass", "8", "--note", seen]);
+    await a.line(["pass", "8", "--note", again]);
     a.save();
     await a.passes();
+    expect((await a.run(["check"])).out).toContain("L001, A012: the reviewer's words are those of the builder");
+    expect((await a.run(["check"])).out).not.toContain("L001, A011:");
     // An ask that was written into it afterwards has no answer.
     a.save({
       "docs/asks.md": readFileSync(join(a.root, "docs/asks.md"), "utf8").replace("later: next week", "L001"),

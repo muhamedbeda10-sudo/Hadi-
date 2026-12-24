@@ -20,7 +20,7 @@ Some owners' general instructions say to carry on without waiting for them ("ك�
 | A new cost | A paid plan, a service, a larger size |
 | A change to a calculation or a rule | A figure, a formula, a limit, a rounding; what is refused, who comes first, any other rule |
 
-**The plan of large work waits too:** a new application, a new feature, a batch, a list of repairs. One yes of the owner to the plan (`yes 6 --by owner`), and then it goes on to the end. A small change does not wait.
+**The plan of large work waits too:** a new application, a new feature, a batch, a page, a repair that is more than a small change. One yes of the owner to the plan (`yes 6 --by owner`), and then it goes on to the end. A small change does not wait.
 
 **The release does not wait** where the owner said that releases go out by themselves: after the trial and the review it goes. What stops it all the same is in `release.md`.
 
@@ -40,7 +40,7 @@ From then on every piece of work is opened on the line, and each step is told to
 | The person said yes (1 to 5, and the plan in 6) | `yes 3 --by owner --says "<their words>"`; under the standing rule `--by rule` with what was decided, for 1 to 5. The plan in 6 takes `--by owner` only |
 | The tasks are saved, and whenever something is added | `checklist`: it writes the sheet that everyone walks, `docs/checks/L002.md` (`checklist.md`). Each column is committed by itself: the plan before `yes 6`, the builder before `pass 7`, the reviewer and the coordinator before `pass 8` |
 | The list of tasks of a batch has its yes | `yes 6 …`, after the tasks are committed. It names what is missing: a task without "Done when", "Test", feature, or a "Checked by" that says ok, a feature that no task builds (`--later P004` when it is not in this batch), more than one batch (`--batch 2`). When the list changes, ask and say it again |
-| A task is built and reviewed | `task T006`, one at a time, each with its own change, after those it waits for |
+| A task is built and reviewed | `task T006`, one at a time, each with its own change, after those it waits for. Where a merge goes straight to people it also says what keeps it out of sight, `--hidden "behind the switch …"`, or the batch is merged once, whole |
 | A part was not chosen | `skip 4 --why "<their choice>"` |
 | Stations 6 to 10 end | `pass 7 --note "<what was seen>"`; the release names the version to go back to: `pass 9 --back v1.4 --note "…"` |
 | Something sends the work back | `start 3 --why "<what was missed>"`. A way back is no shame: hidden, it teaches nothing |
@@ -51,5 +51,6 @@ From then on every piece of work is opened on the line, and each step is told to
 - **It sees what is written, not whether it is true.** It finds data deleted and permissions changed in `.sql` files, an agreed rule that reads differently, and a change to itself. The rest of the five is for you to say. A step taken outside a merge, such as deleting a project at the host, waits for the owner's comment first: `check --pr <number>`. Of what is done outside a merge only a cost may go by a yes in the conversation.
 - **It says what it finds odd,** and does not refuse it, since nobody can put it right honestly afterwards: code committed while no station was open for it, stations and tasks told within a minute. Read those notes, and show them to the person with the result. A time that was told afterwards is left out of the measure.
 - **It speaks on every push** to any branch, red for what is wrong already: code while no piece is open for building, a log written over. `init --stop` adds a stop before the first file of code in Claude Code. It is a reminder and no lock.
+- A version that is broken: `back <the version before>` on a branch from the main version, then `check` and merge (`release.md`).
 - Before a merge: `check --pr <number>`. To merge: `merge <number>`, and no other way, unless the repository's own rules hold the main version.
 - Never write in `docs/line/` by hand, and never close a gate to make the check green.

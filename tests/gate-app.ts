@@ -55,6 +55,8 @@ export const task = (no: string, more: Task = {}) => {
     [`docs/tasks/${no}-issue.md`]: `# ${no} · Issue\nState: ${t.state}. After: ${t.after}. Feature: ${t.feature}. Rules: ${t.rules}. Batch: ${t.batch}.\n\n## What\nIssue\n\n## Done when\n${t.until}\n\n## Test\n${t.test}\n\n## Checked by\n${t.checked}\n\n## Built\nThe page.\n\n## Review\n${t.review}\n`,
   };
 };
+/** A file of code by its number. */
+export const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 /** An application with its main version on a "GitHub" of its own, and the gates in it. */
 export function app({ init = ["--owner", "the-owner"], plan = true } = {}) {
   const home = mkdtempSync(join(tmpdir(), "hadi gate "));
@@ -197,6 +199,8 @@ export const cells = (
     });
   writeFileSync(file, rows.join("\n"));
 };
+export const row = (a: App, no: string, column: number, text: string, piece = "L002") =>
+  cells(a, column, text, piece, (n) => n === no);
 /** Fills a column where it is empty, in a commit of its own. */
 export const fill = (a: App, column: number, text: string, piece = "L002", only = /./) => {
   cells(a, column, text, piece, (no, was) => only.test(no) && !was);
