@@ -774,11 +774,51 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       expect((await a.run([...YES, "--piece", "L002"])).out).toContain(why);
       a.git("checkout", "-q", ".");
     }
+    // However it is written: nearly the head, a sign or a dash at the number, cut off by a blank line, or without the bar before it.
+    for (const [rest, said] of [
+      [`${HEAD.replace("Lands in", "Land in")}| **B002** | p. 1 | New | R002 | | | |`, "**B002**"],
+      [`${HEAD.replace("Lands in", "Where")}| B-002 | p. 1 | New | R002 | | | |`, "B-002"],
+      ["| B-002 | p. 1 | New | R002 | | | |", "B-002"],
+      ["| B001 | p. 12 | Three at most | R002 | | | |", "B001"],
+      ["B002 | p. 1 | New | R002 | | |", "B002"],
+      ["| رقم | رايح فين |\n|---|---|\n| [B002](x.md) | R002 |", "[B002](x.md)"],
+    ] as const) {
+      book(B1("| | | |"), "", rest);
+      await last(YES, `docs/reference.md: ${said} stands in a table without the head`);
+    }
+    // A list of places in the store and one of answers are none of it, whatever head they share with it.
+    book(
+      B1("| | | |"),
+      "\n| Bin | Place | Holds |\n|---|---|---|\n| B12 | Hall 2 | Bolts |",
+      "\n| No. | Says | The application | Answer |\n|---|---|---|---|\n| B001 | 3 | 4 | 3, see R002 |",
+    );
+    expect((await a.run([...YES, "--piece", "L002"])).out).toContain("(B12 …); docs/reference.md (B001 …)");
+    a.git("checkout", "-q", ".");
+    // So is a narrow list where the work has no reference at all.
+    a.git("rm", "-q", "docs/reference.md");
+    a.save({
+      "docs/reference/02-stock.md": "| Code | Part | Size | Kilos |\n|---|---|---|---|\n| B100 | Bolt | 1 | 2 |\n",
+    });
+    expect((await a.run([...YES, "--piece", "L002"])).out).toContain("must close: 0. Hold");
+    a.git("checkout", "-q", ".");
+    a.git("rm", "-q", "docs/reference/02-stock.md");
     // A row that names only a piece nobody asks for it.
     const start = a.git("rev-parse", "HEAD");
     await a.line(["new", "A colour", "--way", "short"]);
     book(B1("| | | |"), "| B008 | p. 9 | Signed | L003 | | | |");
-    await last(YES, "B008: nobody answers for it: L003 is a plan, a short change");
+    await last(YES, "B008: nobody answers for it: L003 is finished, a plan, a short change");
+    // Nor does it when that piece is finished and left the row empty.
+    const short = join(a.root, "docs/line/L003.json"),
+      over = JSON.parse(readFileSync(short, "utf8")) as { log: object[] },
+      then = new Date().toISOString();
+    for (const station of [6, 7, 8])
+      over.log.push({ at: then, do: "start", station }, { at: then, do: "pass", station, note: "done", mark: "x" });
+    writeFileSync(short, JSON.stringify(over, null, 2));
+    a.save();
+    await last(YES, "B008: nobody answers for it: L003 is finished");
+    // One that is filled was done by it.
+    book(B1("| | | |"), "| B008 | p. 9 | Signed | L003 | `src/a.ts:1` | 3 | 3 from the page |");
+    expect((await a.run([...YES, "--piece", "L002"])).out).toContain("must close: 1, B001");
     a.git("reset", "-q", "--hard", start);
     // Another table in that folder is none of it; a number with a sign, or under other heads, would be followed by nobody.
     a.save({ "docs/reference/02-stock.md": "| Code | Part |\n|---|---|\n| B100 | Bolt |\n" });
@@ -843,6 +883,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     for (const [row, why] of [
       ["| **B031** | p. 31 | New | R001 | | | |", '"**B031**" is no number of a row'],
       ["\n| B032 | p. 32 | New | R001 | | | |", "B032 stands in a table without the head"],
+      ["\n| رقم | رايح فين |\n|---|---|\n| B034 | R001 |", "B034 stands in a table without the head"],
       [
         "| B033 | p. 33 | New | R002 | | | |\n| B033 | p. 33 | New | R001 | | | |",
         "B033: it stands there more than once",
@@ -853,7 +894,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     }
     a.git("rm", "-q", "docs/reference/03-next.md");
     // In quotes too a dash, a number of ours and "not run yet" are no result.
-    for (const said of ["not run yet", "-", "R001", "B001, R001"]) {
+    for (const said of ["not run yet", "It did not run", "not yet", "-", "R001", "B001, R001"]) {
       book(B1(`| \`src/t1.ts:1\` | "${said}" | |`), off, other, question);
       await last(PASS7, 'B001: "Test and its result": it does not say');
     }
@@ -887,6 +928,15 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await a.line([...PASS7, "--piece", "L002"]);
     a.save();
     expect((await a.run(["check"])).out).toContain("B008 of the reference names L003, which builds nothing itself");
+    // Nor a piece that had no row at all when it got its yes.
+    const own = join(a.root, "docs/line/L002.json"),
+      none = JSON.parse(readFileSync(own, "utf8")) as { log: { rows?: string[] }[] };
+    for (const step of none.log) delete step.rows;
+    writeFileSync(own, JSON.stringify(none, null, 2));
+    a.save();
+    const told = await a.run(["check"]);
+    expect(told.out).toContain("B008 of the reference names L003, which builds nothing itself");
+    expect(told.out).not.toContain("B008: ");
     a.git("reset", "-q", "--hard", at);
     // What was in the plan leaves it by a new yes, in whatever way it goes.
     for (const gone of ["later: no time left", "R002"]) {
@@ -895,6 +945,12 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     }
     book(off, other, question);
     await last(PASS7, "B001 of the reference stood in the plan that got the yes");
+    // The words of a message are a result, also when they begin like one that is none, and so is a code.
+    for (const said of ["Not done: return one first", "Later deliveries are refused", "B100"]) {
+      book(B1(`| \`src/t1.ts:1\` | "${said}" | |`), off, other, question);
+      await a.line([...PASS7, "--piece", "L002"]);
+      a.git("checkout", "-q", ".");
+    }
     // A link as it works from where the row stands, and a name beside the place.
     book(B1('| `t1()` in [the code](../src/t1.ts:1) | "Return one first" | |'), off, other, question);
     await a.line([...PASS7, "--piece", "L002"]);

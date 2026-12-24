@@ -354,16 +354,19 @@ const pieces = (docs) => {
   }
   return all;
 };
+/** The cells of one line of a table. */
+const cellsOf = (line) =>
+  line
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split(/(?<!\\)\|/)
+    .map(tidy);
 /** The rows of the tables that start with a number such as R003, by that number. */
 const rows = (text, letter) => {
   const all = new Map();
   for (const l of (text ?? "").split("\n")) {
     if (!new RegExp(`^\\s*\\|\\s*${letter}\\d+\\s*\\|`).test(l)) continue;
-    const cells = l
-      .trim()
-      .replace(/^\||\|$/g, "")
-      .split(/(?<!\\)\|/)
-      .map(tidy);
+    const cells = cellsOf(l);
     all.set(cells[0], [...(all.get(cells[0]) ?? []), cells]);
   }
   return all;
@@ -821,22 +824,61 @@ const everyTable = (text) => (text ?? "").replace(/\r\n?/g, "\n").match(TABLES) 
   // As it is read on the page: bold or not.
   headOf = (table) => table.trimStart().split("\n", 1)[0].replace(/[*_`]/g, "");
 const tablesOf = (text) => everyTable(text).filter((t) => /\|\s*lands in\s*\|/i.test(headOf(t)));
-/** A table that was meant to be followed: it has another of the heads, one that is nearly "Lands in", or it is the rest of one that a blank line cut off. */
-const meant = (table, tables) =>
-  /\|\s*(?:place|says|lands?\W*in|in the application|test and its result|reviewer worked out)\s*(?=\|)/i.test(
-    headOf(table),
-  ) ||
-  (tables.length > 0 && /^\s*\|\s*B\d+\s*\|/.test(headOf(table)));
+/** The other lines with a bar in them, whether or not they begin with one: a page shows both as a table. */
+const BARRED = /(?:^.*\|.*\n?)+/gm;
+/** The number of a row as people write it too: in bold, in a link, with a dash. */
+const numberIn = (cell) => {
+  const found = cell.match(/^[^\p{L}\p{N}]*B[^\p{L}\p{N}]{0,2}(\d+)\p{L}?(?:\]\(.*\)|[^\p{L}\p{N}])*$/iu);
+  return found && `B${found[1]}`;
+};
+/** How many heads of the reference a table has. "Lands in" nearly right counts for two: no other table has it. */
+const likeness = (head) =>
+  cellsOf(head.replace(/[*_`]/g, "")).reduce(
+    (n, x) =>
+      n +
+      (/^lands?\W*in$/i.test(x)
+        ? 2
+        : Number(
+            /^(?:place|says(?:, in short)?|in the application|test and its result|reviewer worked out)$/i.test(x),
+          )),
+    0,
+  );
 /**
- * The tables of one file: those that are followed, and those that were meant to be. A table of codes may stand there too: its
- * heads are others, and none of its rows is one of ours. Only where the whole reference has no row that is followed is a wide
- * table with such numbers taken for it, whatever its heads say.
+ * The tables of one file: those that are followed, the rows that nobody would follow though they are the reference's, and
+ * the tables that are something else, such as a list of parts. A row is the reference's
+ * - in lines without heads: a blank line cut them off, whatever number they have;
+ * - under two of its heads, or in a wide table where the reference has no row that is followed;
+ * - where it names a rule, a feature, a task or a piece that is there.
+ * Under heads of its own a table may say more about a row that is followed elsewhere.
  */
-function shaped(text, some) {
+function shaped(text, all, known) {
   const tables = tablesOf(text),
-    others = everyTable(text).filter((t) => !tables.includes(t) && rows(t, "B").size > 0),
-    cut = others.filter((t) => meant(t, tables) || (!some && headOf(t).split("|").length > 5));
-  return { tables, cut, left: others.filter((t) => !cut.includes(t)) };
+    lost = [],
+    left = [];
+  let rest = (text ?? "").replace(/\r\n?/g, "\n");
+  for (const t of tables) rest = rest.replace(t, () => "\n");
+  for (const block of rest.match(BARRED) ?? []) {
+    const lines = block
+        .replace(/^[\s>]+/gm, "")
+        .trim()
+        .split("\n"),
+      found = lines.map(cellsOf).filter(([first]) => numberIn(first));
+    if (!found.length) continue;
+    const line = lines.findIndex((l) => /^[\s|:-]*-[\s|:-]*$/.test(l)),
+      head = line > 0 ? lines[line - 1] : "",
+      alike = likeness(head),
+      ours = found.filter((cells) => {
+        if (!head) return true;
+        const names = (cells.join(" ").match(LANDS_IN) ?? []).filter((x) => known.has(x)),
+          there = all.get(numberIn(cells[0]));
+        if (!there) return names.length > 0 || alike > 1 || (!all.size && cellsOf(head).length > 5);
+        // The same number under heads like ours, with a rule that the row that is followed does not name.
+        return alike > 1 && !names.every((x) => there.some((row) => landing(row.cells, LANDS_IN).includes(x)));
+      });
+    lost.push(...ours);
+    if (!ours.length) left.push(found.map(([first]) => numberIn(first)));
+  }
+  return { tables, lost, left };
 }
 /** Its rows by number, each with the file it stands in. */
 function referred(docs) {
@@ -874,8 +916,11 @@ const followed = (data, state, all, files, line) => {
   const mine = taker(data, state, files, line);
   return new Map([...all].filter(([, found]) => found.some(({ cells }) => mine(landing(cells, LANDS_IN)))));
 };
+/** Nobody ran it, said in quotes and with nothing beside it: a message of the application may begin with the same words. */
+const NOT_RUN =
+  /^(?:(?:it )?(?:has |was |did )?not (?:yet )?(?:been )?(?:run|done|needed|seen)(?: yet)?|not yet|later|todo|tbd)[.!]?$/i;
 /** Why a box does not say what came out, or null. Whether that is right is for the reader to judge. */
-function empty(text) {
+function empty(text, named) {
   if (!text) return "empty";
   if (NOT_NEEDED.test(text) || NOT_SEEN.test(text) || UNSEEN.test(bare(text)))
     return 'a row that needs none, or waits, says so under "Lands in"';
@@ -887,7 +932,8 @@ function empty(text) {
     (x) =>
       /[\p{L}\p{N}]/u.test(x) &&
       !UNSEEN.test(x) &&
-      !/^(?:not (?:yet )?(?:run|done)\b|(?:not needed|not seen|later|todo|tbd)\b|(?:[ABLPRT]\d{3,}[\s,;]*)+$)/i.test(x),
+      !NOT_RUN.test(x) &&
+      !x.split(/[\s,;]+/).every((no) => !no || named.has(no)),
   ) || /[\d٠-٩]/.test(rest.replace(/["“«][^"“”«»]*["”»]|\b[A-Z]\d+\b|\b\d{4}-\d\d-\d\d\b/g, " "))
     ? null
     : "it does not say what came out: a figure, or what was seen in quotes, a day or a code too, beside the name of the test";
@@ -916,6 +962,7 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
     mine = followed(data, state, all, files, line),
     mineToo = taker(data, state, files, line),
     known = numbers(docs, files, others),
+    named = new Set([...known, ...all.keys()]),
     // With the yes to a plan the whole reference is read. After it a chapter may be taken in for the next piece: only what is
     // this one's holds it then, and the rest is told.
     whole = asking || stage < 6,
@@ -928,12 +975,11 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
     };
   for (const [path, text] of docs) {
     if (!ofReference(path)) continue;
-    const { tables, cut } = shaped(text, all.size > 0),
-      seen = rows(tables.join(""), "B");
+    const { tables, lost } = shaped(text, all, known);
     late(
-      [...rows(cut.join(""), "B")].filter(([no]) => !seen.has(no)).flatMap(([, found]) => found),
+      lost,
       (nos) =>
-        `${path}: ${nos.join(", ")} stands in a table without the head "Lands in", so nothing follows it. A blank line ends a table`,
+        `${path}: ${nos.join(", ")} stands in a table without the head "Lands in", so nothing follows it. A blank line ends a table. A list that is no part of the reference stands in another folder`,
     );
     late(
       tables
@@ -962,8 +1008,7 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
       !whole &&
       strangers.length &&
       !pieces.includes(data.piece) &&
-      state.rows &&
-      !state.rows.includes(no) &&
+      !state.rows?.includes(no) &&
       strangers.some((x) => line[x] && onlyPlan(line[x].data, line[x].state))
     ) {
       notes.push(
@@ -985,16 +1030,17 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
       say('it is a question without its number in docs/system.md: "question 3". Once it is answered the word goes');
     else if (to.every((x) => x === data.from) && !asks && !off)
       say('it lands nowhere: name its rule, feature or piece, or say "question 3", "later: why" or "not needed: why"');
-    // It names only pieces that nobody asks, and no rule or feature that another could have it by.
+    // It names only pieces that nobody asks, and no rule or feature that another could have it by. One that is filled was done.
     else if (
       whole &&
       !asks &&
       !off &&
       !mine.has(no) &&
-      to.every((x) => PIECE.test(x) && line[x]?.state && !line[x].state.closed[8] && !answering(line[x]))
+      to.every((x) => PIECE.test(x) && line[x]?.state && !answering(line[x])) &&
+      (!box(cells, PLACE) || empty(box(cells, TEST), named) || empty(box(cells, WORKED), named))
     )
       say(
-        `nobody answers for it: ${to.join(", ")} is a plan, a short change or from before the check read these rows. Name its rule, or the piece that builds it`,
+        `nobody answers for it: ${to.join(", ")} is finished, a plan, a short change or from before the check read these rows. Name its rule, or the piece that builds it`,
       );
     if (asks && !mine.has(no)) waiting.push(no);
     if (stage < 7) continue;
@@ -1006,8 +1052,8 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
         `"${name}": ${why}${strangers.length ? `. If ${strangers.join(", ")} filled it, take the main version in first` : ""}`,
       );
     gap("In the application", placeless(row, open));
-    gap("Test and its result", empty(box(cells, TEST)));
-    if (stage === 8) gap("Reviewer worked out", empty(box(cells, WORKED)));
+    gap("Test and its result", empty(box(cells, TEST), named));
+    if (stage === 8) gap("Reviewer worked out", empty(box(cells, WORKED), named));
   }
   // Only the person puts a line off: what was in the plan leaves it by a new yes.
   const missing = (stage >= 7 ? (state.rows ?? []) : []).filter((no) => !mine.has(no));
@@ -2631,9 +2677,10 @@ function takeBack(root, version) {
 function held(root, taken = []) {
   const docs = [...desk(root)].filter(([path]) => ofReference(path));
   if (!docs.length) return "";
-  const left = docs.flatMap(([path, text]) =>
-    shaped(text, true).left.map((t) => `${path} (${[...rows(t, "B").keys()].slice(0, 3).join(", ")} …)`),
-  );
+  const all = referred(docs),
+    left = docs.flatMap(([path, text]) =>
+      shaped(text, all, new Set()).left.map((nos) => `${path} (${nos.slice(0, 3).join(", ")} …)`),
+    );
   return `\nRows of the reference that this piece must close: ${taken.length}${taken.length ? `, ${taken.join(", ")}` : ""}. Hold that against the reference: a row in another shape is not seen.${left.length ? ` Not taken for rows of it: ${left.join("; ")}.` : ""}`;
 }
 /** The files a review answers for. */
