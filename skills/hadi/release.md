@@ -2,6 +2,8 @@
 
 Part of the skill `hadi`: read `SKILL.md` first. One road for every application and every change, small ones too, from the first line that is built until it runs in the real place. No step is jumped, and **every check comes before the release**: nothing is left to be found out on the running version.
 
+**Opened on the first day too,** and not only at the release, for the first release from a place and for every piece that brings a new setting. What the release uses is looked at then: each setting, key and address by what it opens and may do, not by its name in a list, and the version to go back to by fetching it. What is missing goes out as one list while the building goes on, since it often waits for somebody else, and is asked again just before the release.
+
 | | Step | It ends when |
 |---|---|---|
 | 1 | **Claude opens it and tries it** on a temporary version of the whole application, apart from the real one, built from the very version that goes out | Each thing the person asked for was seen working, then every other line of "What is tried", or it says why a line is not needed |
@@ -9,21 +11,6 @@ Part of the skill `hadi`: read `SKILL.md` first. One road for every application 
 | 3 | **It is released,** by itself where the owner said that releases go out by themselves. Where they did not, ask first | The version that was tried is the one that runs |
 | 4 | **The deployment ends well** | It says that it is finished, and the site answers. If not, Claude goes back to the version before |
 | 5 | **The owner is told** what was released and what to look at, and may look at it on the running version | A remark is the next round of this road |
-
-## Can it go out? Before the first line is built
-
-What is missing at the host is found on the first day and not at the release: it often waits for somebody else, and it can be put right while the building goes on. For every piece that brings a new setting, and for the first release from a place, ask of each setting, key and address the release uses, by its name in the page below:
-
-| Ask | It is not enough that | How it is seen |
-|---|---|---|
-| Is it there, and in its right place? | a list of names says so: a key kept as an open variable is "there" too | "Set" or "empty" for each name in each place, never a value |
-| Is it the right kind of thing? | it is not empty: an id with a key pasted into it is set | Its form, answered yes or no |
-| Does it open what it must? | the form is right | One reading with it that changes nothing, and the number that comes back: 200, 401, 404 |
-| May it do the step itself, push, deploy, change the database? | it can read | What the host says of the right, or the same step in the place for trying. Where neither can be seen it is said, and not guessed |
-| Is the version to go back to there? | a page names it | It is fetched |
-| Is the switch on, and does nobody else release to the same place? | it was agreed | Read on the day |
-
-All that is missing goes out as **one** list, each with its place and the exact name, to whoever can put it there (`gates.md`). A new key, right or cost waits for its yes. The look is asked again in one go when they say that it is done, and once more, quickly, before the release. Keep it as a workflow that is started by hand and prints only these answers, not as a commit that is made and taken back each time: on one release that was done eight times in under three hours, and an id that was wrong came out after the merge.
 
 ## What stops a release
 

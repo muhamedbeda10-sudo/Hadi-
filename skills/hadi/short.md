@@ -1,6 +1,6 @@
 # The short way
 
-Part of the skill `hadi`. One clear thing in an application that runs: a column, a button, a wording, a fault. **For it this page is enough, with `reader.md` for whoever reads the change.** Another page of Hadi is opened where a line here sends you to it, and `release.md` before the first release from an application.
+Part of the skill `hadi`. One clear thing in an application that runs: a column, a button, a wording, a fault. **For it this page is enough, with `reader.md` for whoever reads the change.** Another page of Hadi is opened where a line here sends you to it, and `release.md` before the first release from an application and before building what brings a new setting.
 
 **When it is not a small change.** A formula, a rounding, a new condition, who may do or see what, records that exist, or the flow of a page: say so before building, and take that part through stations 3 and 4 of `SKILL.md`. What the person themselves stated outright and in full stays here; what you added to it is told as "assumed" and asked. Work held to a specification or a workbook: `reference.md` too.
 

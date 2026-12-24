@@ -17,6 +17,7 @@ A single clear change goes by the short way of `hadi` and needs no task file. Wr
 - Before writing a task look in the list: if the same problem was planned or solved, say what is different.
 - Order by what depends on what: the data, then the rules, then the screens. The riskiest first among equals.
 - **The first task of a new application is a thin whole:** one page that reads one row, the database, the automatic checks, in the folders of `docs/system.md`, and its release to the place for trying. Everything after it grows on something that runs, and the settings of the server come one at a time instead of all on the last day.
+- **A batch that brings a new setting, key or address** has the look at them as its first task (`release.md` of `hadi`).
 - The core first: the good path, the refusals, and the protections of `docs/system.md`. Reports and comforts come after.
 
 Each task is a file, `docs/tasks/T001-short-name.md`, and a line in `docs/tasks/README.md`: number, name, state, what it waits for. Numbers are never used twice. Whoever opens the list knows where the work stands.

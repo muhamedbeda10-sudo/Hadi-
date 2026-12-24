@@ -13,7 +13,7 @@ Rules that hold from now on, since the skills are read from here. No application
 - **A piece finishes on the rules of Hadi it began with,** and the next one takes the new ones: `gates.md`. Only a hole that loses data, shows a wrong figure or lets in who may not, or the owner's word, reaches a piece under way.
 - **What is left to the owner is an answer,** gathered into one list. Claude does the steps, and what it cannot do goes first to the conversation that coordinates.
 - **A small change needs one page:** `skills/hadi/short.md` holds all of it, with the cases to write down before the code. Whoever reads the change needs one page too, `skills/hadi/reader.md`. Tried against the pages read before: three readers of each kind on the same change with 14 faults in it found all 14, with 13% less use; three builders of each kind on the same request passed the same 22 checks, with 19% less use. The time was the same.
-- **Whether it can go out is asked before the building:** "Can it go out?" in `release.md`. The settings, the keys and the way back are looked at on the first day, by what they open and not only by their names.
+- `release.md` is opened on the first day of a piece that brings a new setting, not only at the release. What to look at did not change: read on the first day, the pages of before found every planted fault too.
 - **The same tests are not run twice on the same version:** "When tests run" in `build-line`.
 - `docs/release.md` of an application: take out the lines under "بعد النشر" about opening the running version, or answer them "not needed". The check only notes a line without an answer; it never asked for the look itself.
 
