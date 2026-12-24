@@ -213,6 +213,8 @@ node .github/hadi-gate.mjs report                          # from then on, its o
 
 **A public repository.** The workflow runs on `pull_request_target`, so that a change is judged by the check of the main version and not by its own; it reads the change and runs nothing of it. GitHub blocks that event in public repositories by default since December 2026. Allow it there in an Actions event policy, or use `init --public`: it runs on `pull_request` then, and a change could rewrite its own judge, so look at any change under `.github/`. A pull request from someone else's copy of the repository gets no result then. The one that brings the check in is not judged: the main version has no gates before its merge. The papers of the line are as public as the code: what may stand in them is in `checklist.md` of the `hadi` skill, "What the person asked for".
 
+**The piece that brings the check in** is closed before that merge: `pass 6` to `pass 8`. While it stands open on the main version it speaks for any code, so a push that brings code without a piece is not red. The merge is refused all the same.
+
 **Two branches.** Only what goes into the main version is judged. When two branches took the same number for a piece, `renumber L002` on the one that is not merged yet gives it the next.
 
 **The measure.** `report` shows for each piece the time in each station with the wait for the owner apart, the ways back and to where, the release, and the faults of its first 30 days; then the middle time of each station over all pieces. It stands on the page of each run on the main version too. The times are of the clock, nights included. A fault is counted when its repair is opened with `--fault`, by the day it was seen (`--seen`).

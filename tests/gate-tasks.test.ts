@@ -573,7 +573,9 @@ describe.concurrent("the checklist, with holes planted in it", () => {
         "| E001 | Search by name | T001 | | | |\n| E002 | Print in colour | not needed: nobody used it | | | |\n| C1 |",
       ),
     );
-    expect(await says("E001 to E002")).toContain("name each");
+    for (const range of ["E001 to E002", "`E001` through `E002`", "E001-E002", "E001 حتى E002", "E001…E002"])
+      expect(await says(range)).toContain("name each");
+    expect(await says("E001 search and E002 وE001")).toContain("The yes is to T001");
     expect(await says("E001, E002")).toContain("The yes is to T001");
     a.save();
     await build(a, 1);
@@ -624,9 +626,16 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     expect(out).not.toContain("has no row for");
     expect(out).toContain("got its yes before C10 and C11 stood in the checklist");
     expect(code).toBe(0);
+    // Said again for something else, checklist adds the newer rows too: they stay open and hold nothing.
+    await a.line(["checklist"]);
+    a.save();
+    expect(readFileSync(f, "utf8")).toContain("| C11 |");
+    await a.passes();
     await build(a, 1);
     await closing(a);
     await a.passes();
+    without();
+    a.save();
     // A new yes is given to all of it.
     await a.line(["start", "6", "--why", "one more", "--piece", "L002"]);
     a.save();

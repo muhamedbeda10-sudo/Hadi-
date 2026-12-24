@@ -176,7 +176,7 @@ export function replay(piece) {
           // The pages and views that were shown for this yes.
           if (e.views !== undefined && !Array.isArray(e.views)) stop('"views" is a list of names');
           s.views = e.views;
-          if (e.sheet !== undefined && !Number.isInteger(e.sheet)) stop('"sheet" is a number');
+          if (e.sheet !== undefined && !(Number.isInteger(e.sheet) && e.sheet > 0)) stop('"sheet" counts from 1');
           s.sheet = e.sheet ?? 1;
           s.agreed = true;
           s.waiting = false;
@@ -600,13 +600,14 @@ function lacking({ data, state }, { docs, files, others, open }) {
   if (!docs.get(path)?.trim()) return { faults: [...faults, `${path} is missing: write it with checklist`], notes };
   const sheet = sheetRows(docs.get(path));
   const edition = state.sheet ?? SHEET,
-    lines = [...linesOf(data, docs, files, list).keys()].filter((no) => !sheet.has(no)),
-    without = lines.filter((no) => (SINCE[no] ?? 1) <= edition),
-    newer = lines.filter((no) => SINCE[no] > edition);
-  if (newer.length)
-    notes.push(`${id} got its yes before ${newer.join(" and ")} stood in the checklist: nobody was asked about them`);
+    newer = (no) => (SINCE[no] ?? 1) > edition,
+    later = Object.keys(SINCE).filter(newer),
+    without = [...linesOf(data, docs, files, list).keys()].filter((no) => !sheet.has(no) && !newer(no));
+  if (later.length)
+    notes.push(`${id} got its yes before ${later.join(" and ")} stood in the checklist: nobody was asked about them`);
   if (without.length) faults.push(`${path} has no row for ${without.join(", ")}: checklist adds them`);
   for (const [no, all] of sheet) {
+    if (newer(no)) continue;
     const [cells] = all,
       say = (n, why) => faults.push(`${path}, ${no}, "${HEAD[n]}": ${why}`),
       plan = box(cells, PLAN_BOX),
@@ -624,9 +625,9 @@ function lacking({ data, state }, { docs, files, others, open }) {
     } else if (LISTED.includes(no) && !off) {
       const own = plan.match(/\bE\d{3,}\b/g) ?? [],
         lost = own.filter((x) => !sheet.has(x));
-      // "E001 to E012" would hide those between them.
-      if (/\bE\d{3,}\s*(?:to|-|–|—|\.\.\.?|…|إلى|الى|لـ?)\s*E\d{3,}\b/i.test(plan))
-        say(PLAN_BOX, "names the first row and the last: name each");
+      // "E001 to E012" would hide those between them: two numbers have a sign or an "and" between them.
+      if (/\bE\d{3,}\b(?:(?![,;،؛&+/]|\band\b|\sو|\bE\d).)+\bE\d{3,}\b/i.test(plan.replaceAll("`", "")))
+        say(PLAN_BOX, "names the first row and the last: name each, with a comma between them");
       else if (!own.length) say(PLAN_BOX, 'names no row such as E001, and is no "not needed: why"');
       else if (lost.length) say(PLAN_BOX, `${lost.join(", ")} has no row in the sheet`);
     } else if (!off && lists(way) && !lands.length) say(PLAN_BOX, 'names no task, and is no "not needed: why"');
@@ -1720,10 +1721,12 @@ async function run(root, argv) {
       waiting,
       text: said,
     } = await judge(root, base, "HEAD", settings(text), pr ? [Number(pr) || stop("--pr is a number")] : null);
-    process.exitCode = faults.length || (pr && waiting.length) ? 1 : 0;
-    return git(root, ["status", "--porcelain"]).trim()
-      ? `${said}\nNote: What is not committed was not looked at.`
-      : said;
+    process.exitCode = faults.length || waiting.length ? 1 : 0;
+    return [
+      said,
+      ...(waiting.length && !pr ? ["Note: The owner's comments are looked at with --pr <number>."] : []),
+      ...(git(root, ["status", "--porcelain"]).trim() ? ["Note: What is not committed was not looked at."] : []),
+    ].join("\n");
   }
   if (command === "merge") return merge(root, Number(plain[0]) || stop("merge which pull request?"));
   if (command === "hook") return hook(root);

@@ -16,6 +16,7 @@ The way of working:
 Repaired:
 
 - **`init --public`: the pull request that brings the check in no longer fails.** It looked for the check on the main version, which has none before that merge. Only there is it passed over: when the check or its settings are taken away later, the main version still judges it.
+- **`check` without `--pr` no longer ends well while the owner's yes is missing.** It said so in words and gave success to a script.
 
 **How to move over:** without `hadi-gate`, nothing to do. With it:
 

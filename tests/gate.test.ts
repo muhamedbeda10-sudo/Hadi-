@@ -216,7 +216,12 @@ describe.concurrent("work that did not go in a straight line", () => {
     a.git("merge", "-q", "--no-edit", "origin/main");
     const two = JSON.parse(readFileSync(join(a.root, "docs/line/L003.json"), "utf8"));
     expect([two.piece, two.name, two.log[0].id]).toEqual(["L003", "Two", "L003-D1"]);
-    await a.passes();
+    // It waits for a yes: nothing is wrong, and it does not end as if it could be merged.
+    const { code, out } = await a.run(["check"]);
+    expect(code).toBe(1);
+    expect(out).not.toContain("Not to be merged");
+    expect(out).toContain("L003-D1");
+    expect(out).toContain("with --pr <number>");
     expect((await a.run(["renumber", "L002"])).out).toContain("on the main version already");
   }, 60_000);
   it("the mark is the same whatever git is set to, and tells a line that moved or hides behind a return", async () => {
