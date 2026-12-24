@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   PROOF,
+  SEEN,
   REVIEWED,
   SHORT,
   cells,
@@ -459,7 +460,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await a.passes();
     a.git("rm", "-q", "docs/checks/L002.md");
     a.save({ "docs/asks.md": "# Asks\n" });
-    await a.refused("A001 was taken away", "D3 was taken away");
+    await a.refused("A001 was taken away", "D1, D2, D3, S01");
   }, 90_000);
   it("adds what is missing and leaves the rest of the sheet as it is", async () => {
     const a = await begun();
@@ -535,7 +536,24 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     await build(a, 1);
     await a.line(["pass", "6", "--note", "built"], ["start", "7"]);
-    fill(a, 3, PROOF, "L002", /^(?!D3)/);
+    fill(a, 3, PROOF, "L002", /^(?!D3|S)/);
+    // What is looked at while it runs: a measure, a picture, or why it is not needed.
+    for (const [text, why] of [
+      ["fine", "neither what was measured"],
+      ["looks good now", "neither what was measured"],
+      ["12", "neither what was measured"],
+      ["8 rows, `docs/shots/none.png`", "docs/shots/none.png is not there"],
+    ] as const) {
+      row(a, "S03", 3, text);
+      a.save();
+      expect((await a.run(PASS7)).out).toContain(`S03, "Builder's proof"`);
+      expect((await a.run(PASS7)).out).toContain(why);
+    }
+    expect((await a.run(PASS7)).out).toContain('S24, "Builder\'s proof": empty');
+    expect((await a.run(PASS7)).out).not.toContain("S10");
+    row(a, "S03", 3, "8 rows at 1280×720, `docs/shots/a2.png`");
+    row(a, "S05", 3, "not needed: it has no table");
+    fill(a, 3, SEEN, "L002", /^S(?!10)/);
     const both = "Late ones `docs/shots/b2.html`; orders `docs/shots/a2.png`";
     a.save({ "docs/shots/a2.png": "a2", "docs/shots/b2.html": "b2" });
     expect(await says(3, "Orders `docs/shots/a2.png`", PASS7)).toContain('the yes was given to "Late ones"');
@@ -549,9 +567,16 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     expect(await says(2, "not needed: no page", PASS7)).toContain('"In the plan": the yes was given to "Orders"');
     expect(await says(2, "Orders `docs/shots/a.png`; Late ones `docs/shots/b.png`", PASS7)).toContain("Passed: 6, 7");
     await a.line(["start", "8"]);
-    fill(a, 4, PROOF, "L002", /^(?!D3)/);
+    fill(a, 4, PROOF, "L002", /^(?!D3|S)/);
     fill(a, 5, "told: agreed", "L002", /^A/);
-    expect(await says(4, "Late ones `docs/shots/b2.html`", PASS8)).toContain("Passed: 6, 7, 8");
+    row(a, "D3", 4, "Late ones `docs/shots/b2.html`");
+    a.save();
+    expect((await a.run(PASS8)).out).toContain('S10, "Reviewer opened": empty');
+    fill(a, 4, SEEN, "L002", /^S(?!05)/);
+    expect((await a.run(PASS8)).out).toContain('S05, "Reviewer opened": empty');
+    row(a, "S05", 4, "not needed: no table there");
+    a.save();
+    expect((await a.run(PASS8)).out).toContain("Passed: 6, 7, 8");
   }, 60_000);
   it("what is old or switched off has a row for each part, and what goes is told", async () => {
     const a = await begun();
@@ -614,7 +639,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     a.save();
     await a.line(YES);
     without();
-    writeFileSync(log, readFileSync(log, "utf8").replace(/,\s*"sheet": 2/, ""));
+    writeFileSync(log, readFileSync(log, "utf8").replace(/,\s*"sheet": \d/, ""));
     writeFileSync(
       f,
       readFileSync(f, "utf8").replace(

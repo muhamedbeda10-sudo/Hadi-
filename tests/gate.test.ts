@@ -152,8 +152,12 @@ describe.concurrent("hadi-gate, before a merge", () => {
     a.branch("b");
     await opened(a);
     a.save(task("T001", { state: "planned" }));
-    const yes = ["yes", "6", "--by", "rule", "--says", "went on"];
-    await sheet(a);
+    const yes = ["yes", "1", "--by", "rule", "--says", "went on"];
+    const plan = [
+      ["new", "Next plan", "--way", "existing"],
+      ["start", "1", "--piece", "L003"],
+      [...yes, "--piece", "L003"],
+    ];
     expect((await a.run(yes)).code).toBe(2);
     const b = app({ init: ["--owner", "the-owner", "--go-on"] });
     await b.start();
@@ -161,12 +165,14 @@ describe.concurrent("hadi-gate, before a merge", () => {
     b.save(task("T001", { state: "planned" }));
     await opened(b);
     await sheet(b);
-    await b.line(yes);
+    // The plan of large work waits for the owner all the same.
+    expect((await b.run(["yes", "6", "--by", "rule", "--says", "went on"])).out).toContain("the owner's own yes");
+    await b.line(...plan);
     b.save();
     expect((await b.run(["check"])).out).not.toContain("standing rule");
     // The change cannot give itself the rule: the settings of the main version count.
     a.write({ ".github/hadi-gate.json": '{ "owners": ["the-owner"], "goOn": true }\n' });
-    await a.line(yes);
+    await a.line(...plan);
     a.save();
     await a.refused("a gate was passed by the standing rule");
   }, 60_000);
@@ -399,9 +405,10 @@ async function hub(state: {
   return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 }
 /** An application with an open pull request that drops a column and says so. */
-async function asked() {
-  const a = app();
+async function asked(more: string[] = []) {
+  const a = app({ init: ["--owner", "the-owner", ...more] });
   await a.start();
+  a.git("push", "-q", "origin", "main:live");
   a.branch("b");
   await planned(a, task("T001", { state: "planned" }));
   const told = await a.line(["decide", "delete", "drop column parts.old_code, copied on the 3rd"]);
@@ -579,6 +586,33 @@ describe.concurrent("on GitHub", () => {
     state.reviews = [];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
   }, 60_000);
+  it("passes over a run that a newer one of the same name took the place of, and over no other", async () => {
+    const { a, state, key, ci, yes } = await asked();
+    state.comments = [yes];
+    await ci("pull_request_target", { pull_request: { number: 7 } });
+    const run = (id: number, name: string, conclusion: string | null) => ({
+      id,
+      name,
+      conclusion,
+      status: conclusion ? "completed" : "in_progress",
+    });
+    const merge = async (...runs: object[]) => ((state.runs = runs), a.run(["merge", "7"], key));
+    expect((await merge(run(1, "gate", "cancelled"))).out).toContain("gate: cancelled");
+    expect((await merge(run(2, "gate", "cancelled"), run(1, "gate", "success"))).code).toBe(2);
+    expect((await merge(run(1, "tests", "failure"), run(2, "tests", "success"))).out).toContain("tests: failure");
+    expect((await merge(run(1, "gate", "cancelled"), run(2, "gate", null))).out).toContain("gate: in_progress");
+    expect((await merge(run(1, "gate", "cancelled"), run(2, "gate", "success"))).code).toBe(0);
+  }, 60_000);
+  it("merges into the live branch of the settings, with the commits as they are", async () => {
+    const { a, head, state, key, ci, yes } = await asked(["--main", "live"]);
+    state.comments = [yes];
+    expect((await a.run(["merge", "7"], key)).out).toContain("the gates stand before live");
+    state.pr = { ...state.pr, base: { ref: "live", repo: { default_branch: "main" } } };
+    await ci("pull_request_target", { pull_request: { number: 7 } });
+    expect(state.statuses[0].state).toBe("success");
+    expect((await a.run(["merge", "7"], key)).code).toBe(0);
+    expect(state.merged).toEqual([{ sha: head, merge_method: "merge" }]);
+  }, 60_000);
   it("does not merge on a result that something else wrote, or on none", async () => {
     const { a, state, key } = await asked();
     expect((await a.run(["merge", "7"], key)).out).toContain("has not judged");
@@ -662,8 +696,8 @@ describe.concurrent("on GitHub", () => {
     };
     git("init", "-q");
     expect(ran("push")).toBe("failed");
-    expect(ran("pull_request_target")).toBe("failed");
     expect(ran("pull_request")).toContain("no gates yet");
+    expect(ran("pull_request_target")).toContain("no gates yet");
     expect(ran("pull_request", SELF, CONFIG)).toBe("judged\n");
     // Once it was there, the main version without it is a fault.
     expect(ran("pull_request", CONFIG)).toBe("failed");

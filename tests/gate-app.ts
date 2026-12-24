@@ -209,13 +209,16 @@ export const sheet = async (a: App, plan = "T001", piece = "L002") => {
   fill(a, 2, plan, piece);
 };
 export const PROOF = '`docs/tests.md` "Issue: seen"';
+export const SEEN = "8 rows at 1280×720";
 /** The end of a batch whose tasks are all in. */
 export const closing = async (a: App, piece = "L002") => {
   const say = (...steps: string[][]) => a.line(...steps.map((s) => [...s, "--piece", piece]));
   await say(...SHORT.slice(1, 3));
-  fill(a, 3, PROOF, piece);
+  fill(a, 3, PROOF, piece, /^[^S]/);
+  fill(a, 3, SEEN, piece);
   await say(...SHORT.slice(3));
-  fill(a, 4, PROOF, piece);
+  fill(a, 4, PROOF, piece, /^[^S]/);
+  fill(a, 4, SEEN, piece);
   fill(a, 5, "told: shown and agreed", piece, /^A/);
   await say(REVIEWED);
   return a.save();
