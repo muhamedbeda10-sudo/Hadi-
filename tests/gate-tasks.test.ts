@@ -798,7 +798,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     // What names a rule of this piece in a shape of its own is told at the step, and not only by the check.
     book(B1("| | | |"), "\n| رقم | رايح فين |\n|---|---|\n| 1 | R001 |\n| 2 | R002 |");
     const loose = (await a.run([...YES, "--piece", "L002"])).out;
-    expect(loose).toContain('nothing follows it. docs/reference.md: "1 | R001" names what L002 builds');
+    expect(loose).toContain('Nothing follows it. docs/reference.md: "1 | R001" names what L002 builds');
     expect(loose).not.toContain("2 | R002");
     a.git("checkout", "-q", ".");
     // A list of places in the store and one of answers are none of it, whatever head they share with it.
@@ -899,6 +899,7 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       ["| **B031** | p. 31 | New | R001 | | | |", '"**B031**" is no number of a row'],
       ["\n| B032 | p. 32 | New | R001 | | | |", "B032 stands in a table without the head"],
       ["\n| رقم | رايح فين |\n|---|---|\n| B034 | R001 |", "B034 stands in a table without the head"],
+      ["| B035 | New | R001 | | | |", 'B035: it names what L002 builds, and not under "Lands in"'],
       [
         "| B033 | p. 33 | New | R002 | | | |\n| B033 | p. 33 | New | R001 | | | |",
         "B033: it stands there more than once",
@@ -907,6 +908,15 @@ describe.concurrent("the checklist, with holes planted in it", () => {
       a.save({ "docs/reference/03-next.md": `${HEAD}| B030 | p. 30 | New | | | | |\n${row}\n` });
       await last(PASS7, why);
     }
+    // What cannot be held for certain is told at the step: a number that is there already, and a row whose end is lost.
+    a.save({
+      "docs/reference/03-next.md": `${HEAD}| B036 | p. 36 | New | R-001 | | | |\n\n| رقم | رايح فين |\n|---|---|\n| B001 | R001 |\n`,
+    });
+    book(B1('| `src/t1.ts:1` | "M8" | |'), off, other, question);
+    const heard = await a.run([...PASS7, "--piece", "L002"]);
+    expect([heard.code, heard.out]).toEqual([0, expect.stringContaining('03-next.md: "B001 | R001" names what L002')]);
+    expect(heard.out).toContain("B036 of the reference: nothing readable");
+    a.git("checkout", "-q", ".");
     a.git("rm", "-q", "docs/reference/03-next.md");
     // In quotes too a dash, a number of ours and "not run yet" are no result.
     for (const said of [

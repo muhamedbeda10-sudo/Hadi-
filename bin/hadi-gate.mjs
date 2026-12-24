@@ -919,7 +919,7 @@ const followed = (data, state, all, files, line) => {
 };
 /** Nobody ran it, said in quotes and with nothing beside it: a message of the application may begin with the same words. */
 const NOT_RUN =
-  /^(?:(?:(?:it )?(?:has |was |did )?not (?:yet )?(?:been )?(?:run|done|needed|seen)(?: yet)?|not yet|to be (?:run|done)|later|todo|tbd)[.!]?$|not (?:yet run|run yet)\b)/i;
+  /^(?:(?:(?:it )?(?:has |was |did )?not (?:yet )?(?:been )?(?:run|done|needed|seen)(?: yet)?|not yet|to be (?:run|done|tested)|later|todo|tbd)[.!]?$|not (?:yet run|run yet)\b)/i;
 /** Why a box does not say what came out, or null. Whether that is right is for the reader to judge. */
 function empty(text, named) {
   if (!text) return "empty";
@@ -953,7 +953,7 @@ function placeless(row, open) {
   return code.length ? proven(text, code, open) : "a paper is no place in the application";
 }
 /** How a note begins that the steps of the line tell too, and not only the check. */
-const UNTAKEN = "No row of the reference, so nothing follows it. ";
+const UNTAKEN = "Nothing follows it. ";
 /** What the rows of the reference lack: each lands somewhere, and those of this piece are filled as far as it has come. */
 function unfollowed({ data, state }, { docs, files, others, line, open, asking }) {
   const faults = [],
@@ -995,13 +995,10 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
         `${path}: the cells of ${nos.join(", ")} do not stand under their heads: "Lands in" is the fourth, and a bar inside a cell is written \\|`,
     );
     // Whatever else names what this piece builds is shown, so that nobody takes it for a row that is followed.
-    for (const cells of left.flat()) {
-      const no = numberIn(cells[0]);
-      if (ours(cells) && !(no && mine.has(no)))
-        notes.push(
-          `${UNTAKEN}${path}: "${cells.filter(Boolean).slice(0, 3).join(" | ")}" names what ${data.piece} builds`,
-        );
-    }
+    for (const cells of left.flat().filter(ours))
+      notes.push(
+        `${UNTAKEN}${path}: "${cells.filter(Boolean).slice(0, 3).join(" | ")}" names what ${data.piece} builds`,
+      );
     late(
       tables
         .flatMap((t) => t.trim().split("\n").slice(1))
@@ -1013,11 +1010,19 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
   }
   if (stage >= 7)
     open.load([...mine.values()].flatMap(([row]) => placesOf(row).map((ref) => ref.replace(/[:#].*/, ""))));
-  const waiting = [];
+  const waiting = [],
+    nowhere = [];
   for (const [no, found] of all) {
     if (!whole && !mine.has(no)) {
       const lands = box(found[0].cells, 3);
-      if (!PUT_OFF.test(lands) && QUESTION.test(lands)) waiting.push(no);
+      if (PUT_OFF.test(lands)) continue;
+      if (QUESTION.test(lands)) waiting.push(no);
+      // A cell that was forgotten moves the others: what this piece builds stands in the row, and not under "Lands in".
+      else if (landing(found[0].cells, LANDS_IN).every((x) => x === data.from)) {
+        if (ours(found[0].cells))
+          faults.push(`${found[0].path}, ${no}: it names what ${data.piece} builds, and not under "Lands in"`);
+        else nowhere.push(no);
+      }
       continue;
     }
     // Another piece had it when this one's plan got its yes, and answers for it no more: it is told, and does not stop a piece that was reviewed.
@@ -1082,6 +1087,7 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
     faults.push(
       `${missing.join(", ")} of the reference stood in the plan that got the yes and is not in it now: bring it back, or show the owner why it goes and get a new yes, start 6 --why "…" and yes 6`,
     );
+  if (nowhere.length) notes.push(`${UNTAKEN}${nowhere.join(", ")} of the reference: nothing readable under "Lands in"`);
   if (waiting.length) notes.push(`Rows of the reference that are still a question: ${waiting.join(", ")}`);
   return { faults, notes };
 }
