@@ -950,6 +950,35 @@ const pressesTwice = async ([lang, theme, width]) => {
     opened === 1 && (await question.count()) === 1,
     `${opened} opened, ${await question.count()} left`,
   );
+  // The bar for saving lay behind the menu at the foot of a phone: a press on "Accept" opened another page, and what was typed was gone.
+  if (phone) {
+    await go("demo/quality/inspection");
+    for (const end of [false, true]) {
+      await page.evaluate((end) => scrollTo(0, end ? document.documentElement.scrollHeight : 0), end);
+      await page.waitForTimeout(60);
+      const bad = await page.evaluate(() => {
+        const at = (e) => e.getBoundingClientRect(),
+          bar = document.querySelector(".hd-savebar"),
+          line = document.createRange(),
+          words = (line.selectNodeContents(bar.querySelector(".hd-grow")), at(line)),
+          out = document.querySelector(".hd-bottom") ? [] : ["no menu at the foot"];
+        for (const b of bar.querySelectorAll("button")) {
+          const r = at(b);
+          for (const y of [r.top + 3, r.bottom - 3])
+            if (!b.contains(document.elementFromPoint(r.left + r.width / 2, y))) out.push(`${b.textContent}: covered`);
+          if (r.left < words.right - 1 && r.right > words.left + 1 && r.top < words.bottom && r.bottom > words.top)
+            out.push(`${b.textContent}: on the words`);
+        }
+        return out;
+      });
+      say(
+        `[${lang} ${theme} ${width}] the bar for saving stands above the menu at the foot, ${end ? "end" : "top"} of the page`,
+        !bad.length,
+        bad.join(", "),
+      );
+    }
+    await page.screenshot({ path: join(out, `use-savebar-${lang}-${theme}-${width}.png`) });
+  }
   // The rules one by one, on a window of three buttons that lie on one spot, one after the other.
   const spot = async (kind, swap, attrs = "") => {
     await go("overlays");
