@@ -51,7 +51,7 @@ Moving blocks about does not repair a page whose work is divided in the wrong wa
 9. **Try it on someone who did not build it.** With real rows and no explaining, they say what is wrong, what they would do first and why. What they have to ask about is what the page does not say yet.
 <!-- /guide -->
 
-To find a better division, ask these of the person and of the data:
+To find a better division, ask these of the work and of the data:
 
 <!-- guide: Finding the division -->
 1. What does the person do right after reading a row? Rows with the same next step belong together.
@@ -65,7 +65,7 @@ To find a better division, ask these of the person and of the data:
 9. What would someone on their first day ask the one beside them? The page should say it.
 <!-- /guide -->
 
-For each page write its decision, the way it is divided today, two other ways tried on real rows, and which place each piece of information gets and why. Talk it through with the person: what each division makes easy, what it hides, what they would do with the first row. A division that worked in another application is a thought to learn from, not a layout to copy.
+For each page write its decision, the way it is divided today, two other ways tried on real rows, and which place each piece of information gets and why. The card shows it: what each division makes easy, what it hides, what they would do with the first row. A division that worked in another application is a thought to learn from, not a layout to copy.
 
 ### The story
 
@@ -119,7 +119,7 @@ Moving or hiding never loses a function. Keep a list of every function and where
 - Going back returns to the same place: same filters, same row, same scroll. The day and the shift go along from page to page.
 - Anything with a number can be found from one search box on every page.
 - The address holds the view, so a link opens what the sender saw.
-- The menu is the order of the day, up to seven entries. Where it stands was chosen with the person for this application ("The shape of an application" in the guide): keep it, or propose another with what it saves. The search, the notifications and the assistant stand together in one bar on top. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
+- The menu is the order of the day, up to seven entries. Where it stands was agreed for this application ("The shape of an application" in the guide): keep it, or propose another with what it saves. The search, the notifications and the assistant stand together in one bar on top. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
 - An action on many rows at once says how many and what before it runs.
 
 ### States

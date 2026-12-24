@@ -27,7 +27,7 @@ Decisions, and why:
 Every change in every application, new or old, small or large, goes through the same five steps:
 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
-2. **Understood.** The look, the words, the repair of a fault, a button or a column on a page that is there: one line that says what was understood, and it goes on. A new page, a calculation, a rule or a permission: a drawing and a card for the owner first.
+2. **Understood.** Small work: one line that says what was understood, and it goes on. Large work: a drawing and a card for the owner first. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
 4. **Read by another,** who did not build it and holds it against the owner's words.
 5. **Released,** by itself, with a version to go back to, and the owner is told what went out.
@@ -84,7 +84,7 @@ Screens come last. Before a page is drawn, the application's logic is written do
 | 5 | What needs a look | The cases a person must see, each with its reason in words and the action that clears it |
 | 6 | The pages | One job of the day each, in the order of the day, and how the work on each is divided: "What to show, and what to leave out" and "Finding the division" |
 | 7 | The story of each page | Five lines, see the next part |
-| 8 | The shapes | First of the whole, chosen with the person from "The shape of an application", then of each part, from "Which shape for what" |
+| 8 | The shapes | First of the whole, two or three on the card from "The shape of an application", then of each part, from "Which shape for what" |
 | 9 | States and words | Empty, loading, failed, one row, too many, old data. One word for one thing |
 | 10 | Build, then review | With real data, and the ten questions |
 
@@ -106,7 +106,7 @@ An application serves a business, and a page serves one decision in it. Whoever 
 
 ## Finding the division
 
-There is no list of right divisions to pick from. These questions open one, asked of the person and of the data:
+There is no list of right divisions to pick from. These questions open one, asked of the work and of the data:
 
 1. What does the person do right after reading a row? Rows with the same next step belong together.
 2. Is there one call, one visit or one signature that settles many rows? Forty late items may be four calls.
@@ -118,7 +118,7 @@ There is no list of right divisions to pick from. These questions open one, aske
 8. What does the end of this work start somewhere else? Carry on what is known, so that it is not typed again.
 9. What would someone on their first day ask the one beside them? The page should say it.
 
-It is found by talking, not by one question. Say what you saw in the work, show two or three divisions drawn with real rows, say what each one makes easy and what it hides, and ask what the person would do with the first row. The answer changes the next drawing. The page the person asked for is where this starts, not where it ends.
+Draw two or three divisions with real rows, say what you saw in the work, what each makes easy and what it hides, and what would be done with the first row. The card shows them, one recommended, and what the owner says to it changes the next drawing. The page the person asked for is where this starts, not where it ends.
 
 How the thinking goes in different kinds of work:
 
@@ -157,7 +157,7 @@ The test: read only the headings and the figures from the top down. They should 
 
 Where the pages stand, what is always in sight, and how a page is divided. No shape is forced on an application.
 
-1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. It is chosen together: the person sees two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended. The person decides.
+1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. The card shows two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended.
 2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
@@ -215,7 +215,7 @@ What stands above the work is the same on every page, so nobody has to look for 
 
 ## Arrange a page
 
-The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. A task that names only the look still gets a proposal for the order: say what you would move and why, and ask.
+The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. A task that names only the look still gets a proposal for the order: say in the report what you would move and why.
 
 1. Write in one sentence the question a person opens the page with. What answers it stands first.
 2. The order down a page: what needs action now, then the work itself, then what explains it. Anything else goes to a side panel, a hover or another page.

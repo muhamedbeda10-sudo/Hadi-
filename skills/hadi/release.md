@@ -10,7 +10,7 @@ Part of the skill `hadi`: read `SKILL.md` first. Steps 3 and 5 for every applica
 
 The whole application, apart from the real one, built from the very version that goes out, in the way the real place builds it.
 
-- **It never touches the real data,** and that is proved for each new one before any row is written: `trial.md`, read when a new way of trying is made, and whenever a setting that reaches outside changed.
+- **It never touches the real data,** and that is proved for each new one: first read every setting that reaches outside, before any script, any row and any change to the database. Then write a row, and see that the real place does not have it. The keys of the real place are not in it, not even to read, and a preview the host makes by itself counts as joined to the real data until it was looked at. How one is made: `trial.md`, read for a new way of trying, a setting that reaches outside, and a change to the database.
 - Its settings are compared with those of the real place **by name, never by value.** One that is missing is put in place before the release.
 - Messages, mail, printing, timed jobs and links to other systems are off, or go to a stand-in. The rows are made up and look like a real week, with an account for each kind of person.
 - **A change to the database** is tried first on a copy apart with the structure of the real one: `trial.md`.
@@ -54,7 +54,7 @@ One of these is enough:
 - a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
 - a change that is itself about something that shows only in the real place and could not be tried (a label printer, a link to another system): it is named at step 2, and waits for the owner's word;
 - no review by someone who did not build it, or a serious remark still open;
-- in large work with a conversation that coordinates, its line on the sheet that did not come yet, for an hour at most (`owner.md`);
+- in large work that has a sheet, with a conversation that coordinates, its line on the sheet that did not come yet, for an hour at most (`owner.md`);
 - no version to go back to, a way back that was never tried, or a change to the database that the version before cannot live with;
 - no way to see whether the deployment ended well, or for Claude to go back by itself;
 - a temporary version that was not proved to stand apart from the real data;

@@ -121,7 +121,7 @@ erDiagram
   }
 ```
 
-Then walk it with the person in plain words, tie by tie: "a piece goes out many times, each time to one worker". Say why each tie is there. A tie or a field that is only there to make reading faster is marked so, and a figure that can be worked out is not stored without a reason. A thing that has a life of its own (a fine that is paid later, more than one of it) is a table; otherwise it is a field. Try it on three real cases, one of them ugly, and on every figure of `docs/design.md`: each must be answerable from the drawing.
+Then walk it in plain words, tie by tie: "a piece goes out many times, each time to one worker". Say why each tie is there. A tie or a field that is only there to make reading faster is marked so, and a figure that can be worked out is not stored without a reason. A thing that has a life of its own (a fine that is paid later, more than one of it) is a table; otherwise it is a field. Try it on three real cases, one of them ugly, and on every figure of `docs/design.md`: each must be answerable from the drawing.
 
 For each table: what one row is, what makes it unique, what may be empty, the unit of each quantity, what is never deleted.
 
@@ -163,7 +163,7 @@ A limit the factory may change (days, percentages, largest quantity) is not writ
 - Compare the places that fit in one small table: price a month, what it does for us, what we must look after ourselves. Near the people who use it. A cheap shared place is not for the real one. Say for each piece what kind it is: always up and answering, always up in the background, at a set time, or files only.
 - Start with the smallest size that runs, and grow by a measure (how long an answer takes), not by a feeling. When one is not enough, more copies of the same application come before any splitting into services; then one for each site.
 - What it is built from (the container file, or the host's own setting written down) stands in the repository, at the root, with nothing in it that the application does not use. The host guesses otherwise.
-- The settings of the host as a table: the setting, its value or who holds it, why. Go through its screens with the person one at a time, from a picture of each. When the host has a command line, use it instead of pictures.
+- The settings of the host as a table: the setting, its value or who holds it, why. Read them with the host's command line. What only its screens show goes to the conversation that coordinates, with the place and the value to look for.
 - Changes to the database run before the new code, and if they fail the release stops.
 - Two questions the program answers about itself: is it up, and is it ready (the database answers and is at the right version). The release waits for the second. Up and not ready usually means the changes to the database did not run. When a release fails or hangs, read its own log before changing anything.
 - Copies: how often, where, and the day one was last brought back to see that it works.

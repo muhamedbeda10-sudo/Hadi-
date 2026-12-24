@@ -25,7 +25,7 @@ One limit, for every application, by the owner's word of the same day:
 |---|---|
 | The look, the words, the repair of a fault, and what else changes nothing in the other column, such as a button or a column on a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
 
-- **A repair that changes a calculation, a rule or a permission is large,** though it is a repair.
+- **A repair that changes a calculation, a rule or a permission is large,** though it is a repair. One that brings a figure back to its agreed rule, or refuses what never was a value (a text where a number belongs), is small.
 - **When small work turns out to touch the other column,** say so and take step 2 as large work.
 
 ## What the owner is asked
@@ -54,7 +54,7 @@ Read this page whole, then each page when its step comes:
 | `checklist.md` | Step 3, where a page changes: S01 to S24 |
 | `release.md` | Step 3, and at step 2 when the change brings a new setting, key or address |
 | `three-lines.md` | The report |
-| Only where it applies | `gates.md`: one of the five. `fault.md` of `build-line`: a fault. `hadi-look` or `arrange-screens`: the look or the order itself. `reference.md`: work held to a specification, a book or a workbook. `trial.md`: a new way of trying, or none yet. `back.md`: the running version is broken |
+| Only where it applies | `gates.md`: one of the five. `fault.md` of `build-line`: a fault. `hadi-look` or `arrange-screens`: the look or the order itself. `reference.md`: work held to a specification, a book or a workbook. `trial.md`: a new way of trying or none yet, a setting that reaches outside, a change to the database. `back.md`: the running version is broken |
 
 **1. Asked.**
 
@@ -70,7 +70,7 @@ Read this page whole, then each page when its step comes:
 ```
 
 - "Lands in" is a piece (L), a feature (P), a task (T), or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back, with its date. A row that was merged is never taken away.
-- **In a public repository** the file holds only what anyone may read: neutral words, no name of a person, a customer or the company, no item code, no real figure, no quotation. The owner's own words stay in a private place under the same number. The same holds for everything the line keeps there: notes, decisions, `docs/`, the text of a pull request, pictures. What was committed once stays readable.
+- **In a public repository** the file holds only what anyone may read: neutral words, no name of a person, a customer or the company, no item code, no real figure, no quotation. The owner's own words stay in a private place under the same number. The same holds for everything the line keeps there: `--says`, `--note`, `told:`, decisions, `docs/`, the text of a pull request, pictures; and no address or account of a place for trying. What was committed once stays readable.
 
 **2. Understood.**
 
@@ -82,7 +82,7 @@ Read this page whole, then each page when its step comes:
 - Everywhere the thing appears: the page, the search, the export, the permissions, the history. Something the library has no shape for goes to Hadi, not into one application. A fault: the cause is found before anything is touched.
 - Something better seen beside it is proposed in one line and not built.
 - Run the checks of what was touched. Then try it on the temporary version (`release.md`): each ask first, from the owner's own words, then the table of `reader.md`, then the lines of `checklist.md` the page can touch.
-- **One line of proof for each ask:** `A012: pressed Save twice, one row was written`. "Done" is no answer. Its picture stands in the pull request or in `docs/shots/`, and shows made-up rows. One with real rows or names never goes on GitHub.
+- **One line of proof for each ask:** `A012: pressed Save twice, one row was written`. "Done" is no answer. When nobody asked, as with a fault Claude found itself, the line says what was wrong and that it no longer happens. Its picture stands in the pull request or in `docs/shots/`, and shows made-up rows. One with real rows or names never goes on GitHub.
 
 **4. Read by another.**
 
@@ -90,7 +90,7 @@ Read this page whole, then each page when its step comes:
 - They start as soon as the change is committed. What either of you found is repaired in one go, and they read what was repaired.
 - An ask that is missing, was misunderstood or has no proof stops the release.
 
-**5. Released.** By the road of `release.md`. Add a line to `docs/hadi.md` if something was decided. The report is the reader's line for each ask with its picture, what you assumed, and `three-lines.md`. Whoever sent the remark gets an answer.
+**5. Released.** As `release.md` says. Before you say that it is finished look at the asks once more: each has its row, and its proof shows what was asked and not something near it. Add a line to `docs/hadi.md` if something was decided. The report is the reader's line for each ask with its picture, what you assumed, and `three-lines.md`. Whoever sent the remark gets an answer.
 
 **Where the application has `hadi-gate`** each step is told when it happens (`node .github/hadi-gate.mjs …`):
 
@@ -100,6 +100,8 @@ Read this page whole, then each page when its step comes:
 | 3 | `start 6`. The code committed: `pass 6 --note "<what was built>"`, `start 7`. Tried: `pass 7 --note "<the line of each ask>"` |
 | 4 | `start 8`. Read: `pass 8 --note "<the reader's line of each ask>"` |
 | 5 | `check --pr <number>`, `merge <number>`, and no other way to merge |
+
+Never close a gate to make the check green. What it notes as odd goes into the report.
 
 ## Large work
 
@@ -113,7 +115,7 @@ The same five steps. What it adds to a small change:
 | 4 | The batch is read as a whole | `reader.md`, `reference.md` where there is one |
 | 5 | The sheet goes to the conversation that coordinates before the release | `owner.md`, `release.md` |
 
-The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built and released as a small change is, by itself, so that it can go back alone and holds nothing up. That the owner asked for it is not yet the yes: the answer to the card is.
+The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone and holds nothing up. Its line in `docs/system.md` changes with it, and every file that says the old one. That the owner asked for it is not yet the yes: the answer to the card is, and for a permission, or a rule that is no calculation, their own hand on GitHub too (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
 
 The way, by the name `hadi-gate` knows it under:
 
@@ -124,14 +126,14 @@ The way, by the name `hadi-gate` knows it under:
 | Many faults, wrong records, code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | `repair`, and `short` for each clear fault in it | `repair.md`, then `stations.md` |
 | One new page or feature in an application that has its record | `page` | "One page, one feature" in `stations.md` |
 
-When records are found at risk, or figures that are wrong, say so and repair them before anything else: a new look on wrong figures only makes them believed. An application that got new colours and kept a confused flow has not had Hadi applied.
+When records are found at risk, or figures that are wrong, say so, and their repair comes before anything else, each with the yes it needs: a new look on wrong figures only makes them believed. An application that got new colours and kept a confused flow has not had Hadi applied.
 
 ## At every step
 
 - **One record,** `docs/hadi.md` in the application, read before anything else. Each decision is written there when it is taken, what was refused too. It points to the files that hold the rest: `docs/product.md` (what is built and when it counts as right), `docs/design.md` (the pages), `docs/system.md` (the rules and what stands behind the pages), `docs/tasks/README.md` (the work). A thing is written in one of them only, and work that changes it changes the file. The times and the yeses are in `docs/line/`, which nobody writes by hand. `hadi-gate` reads the others by the numbers of their rows (P001, R001, T001), so these and the headings of a task stay as they are, whatever the language of the text.
 - **Look up facts:** the code, the data, the papers and the record. **Look at the thing itself:** the screen, the message, the row. Working means it was seen working, not that the tests passed.
 - **Think of the worst day first:** pressed twice, two at once, no answer, half done.
-- **Never in silence:** any of the five, a change to an address people use, the loss of a function.
+- **Never in silence:** any of the five, a change to data that exists, to an address people use, the loss of a function.
 - **Say only what was seen.** What was not run is written as not run.
 - **Nothing is changed outside version control.** Before the first change see that the present state is saved and can be brought back.
 - **What went wrong once** leaves behind a rule, a check or a test that would have caught it.

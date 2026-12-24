@@ -1,6 +1,6 @@
 # Repairing an application
 
-Part of the skill `hadi`: read `SKILL.md` first. This is the way "Repair" of its part 1, for an application with faults, wrong records, or code nobody dares to touch. After it come stations 6 to 9 (`stations.md`) for each repair. The record is kept as `record.md` says.
+Part of the skill `hadi`: read `SKILL.md` first. This is the way `repair` of its table, for an application with faults, wrong records, or code nobody dares to touch. After it come stations 6 to 9 (`stations.md`) for each repair. The record is kept as `record.md` says.
 
 <!-- guide: Repairing an application -->
 1. **Receive it.** Write what people complain of in their own words, with a picture: since when, how often, what they do meanwhile. Find out what must not stop, and in which hours. Read the application's own rules; where one goes against this way of working, it stands, and the difference is written in the record. Data, permissions and calculations wait for a yes in any case.
@@ -17,12 +17,12 @@ Part of the skill `hadi`: read `SKILL.md` first. This is the way "Repair" of its
 12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
 <!-- /guide -->
 
-Which stations a repair passes:
+Each clear fault is a piece of its own, `--way short --fault …`, and waits for nobody. The way `repair` is for what has a card. Which stations a repair passes:
 
 | The repair | Goes through |
 |---|---|
 | One clear fault | A small change, with `fault.md` of `build-line` |
-| A calculation, a rule or a permission | Station 3 and a card for its yes, then 6 to 9, by itself |
+| A calculation, a rule or a permission | "One number or one rule" in `SKILL.md`: its card, then by itself |
 | A page people cannot work with, so it is divided anew | Stations 4 and 5 and a card, then 6 to 9 |
 | Records without protection, a part built again | `plan-system` for that part, then 6 to 9 |
 | Wrong records | Step 10 above, after the cause is repaired. It is a step with no way back: the yes is its own (`gates.md`) |

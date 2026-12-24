@@ -13,4 +13,4 @@ Part of the skill `hadi`, beside `release.md`. Read when a way of trying is made
 
 ## Where an application cannot be tried this way yet
 
-Making that possible is its first task, before the next feature. Fill in the page of `release-page.md` and show it: a new cost, a new key and a change to how the real place gets its updates each wait for a yes. **Until then nothing is released by itself there.** A change is tried as far as possible, the report says "not tried apart from the real place" with what was not seen, and it goes out only on the owner's word, in a quiet hour, with the way back at hand.
+Making that possible is its first task, before the next feature. Fill in the page of `release-page.md` and show it: a new cost and a new key each wait for a yes, and so does a change to how the real place gets its updates, since it is a permission: who may change what people use. **Until then nothing is released by itself there.** A change is tried as far as possible, the report says "not tried apart from the real place" with what was not seen, and it goes out only on the owner's word, in a quiet hour, with the way back at hand.

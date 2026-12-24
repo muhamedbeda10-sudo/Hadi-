@@ -84,7 +84,7 @@ Group the questions into pages.
 9. **Try it on someone who did not build it.** With real rows and no explaining, they say what is wrong, what they would do first and why. What they have to ask about is what the page does not say yet.
 <!-- /guide -->
 
-To find the division, ask these of the person and of the data:
+To find the division, ask these of the work and of the data:
 
 <!-- guide: Finding the division -->
 1. What does the person do right after reading a row? Rows with the same next step belong together.
@@ -122,10 +122,10 @@ A line with nothing to say is left out. Read the five lines aloud: they should s
 
 ### 8. The shapes
 
-**First the shape of the whole,** with the person. Show two or three that fit, each drawn with this application's own pages, the one you recommend first, what each makes easier and what it costs:
+**First the shape of the whole.** The card shows two or three that fit, each drawn with this application's own pages, the one you recommend first, what each makes easier and what it costs:
 
 <!-- guide: The shape of an application -->
-1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. It is chosen together: the person sees two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended. The person decides.
+1. The shape comes out of the work, so it is chosen after the flow and the stories, and before the model. The card shows two or three shapes that fit, each drawn with this application's own pages, with what each makes easier, what it costs, and which one is recommended.
 2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
@@ -135,7 +135,7 @@ A line with nothing to say is left out. Read the five lines aloud: they should s
 
 The table of shapes stands in the guide under the same heading: at the side with a thin bar (the usual first proposal), on top, at the foot of a phone, a list with the open one beside it, one step at a time, columns by state, a screen on the wall.
 
-**Then the style,** with the person, on one page of this application with its own rows:
+**Then the style,** on the card too, on one page of this application with its own rows:
 
 <!-- guide: The style of an application -->
 1. The style is chosen for each application, together, after its shape. The person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. Hadi's own style is one of them.

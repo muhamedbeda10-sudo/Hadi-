@@ -6,7 +6,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 The way of working, in force since it stands on the main version:
 
-- **One way for every change, in five steps:** asked, understood, built and tried, read by another, released. By the owner's word it stands once, at the head of `skills/hadi/SKILL.md`, in place of every second wording of the road: `short.md` and `page.md` are gone, `trial.md` and `back.md` are new and read only where they apply. A small change that touches a page opens about 7,700 words instead of 12,300, another one 6,100. The numbers of the stations stay, as `hadi-gate` knows them.
+- **One way for every change, in five steps:** asked, understood, built and tried, read by another, released. By the owner's word it stands once, at the head of `skills/hadi/SKILL.md`, in place of every second wording of the road: `short.md` and `page.md` are gone, `trial.md` and `back.md` are new and read only where they apply. A small change that touches a page opens about 7,900 words instead of 12,300, another one 6,400. The numbers of the stations stay, as `hadi-gate` knows them.
 - **One limit between small and large.** The look, the words and the repair of a fault go to their end without a question. A new page, a calculation, a rule or a permission, in a repair too, begins with a drawing and a card for the owner.
 - **The owner is asked nothing else** but the five that always wait. Which parts to apply, the shape, the style, the rules of a new application and the questions of the first stations come on that one card, or are decided and said.
 - **Hadi goes out once a week, on Thursday,** its texts too. Only a serious fault goes out at once: `RELEASING.md`.
