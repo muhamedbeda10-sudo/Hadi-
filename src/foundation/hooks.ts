@@ -163,30 +163,34 @@ export function useOverPage(open: boolean) {
 
 /** Whether it can be seen on the screen: not hidden, and not in a closed section of no height. */
 const inSight = (el: HTMLElement | null) => {
-  if (!el?.offsetHeight || el.checkVisibility?.({ visibilityProperty: true }) === false) return false;
+  if (!el?.offsetHeight || el.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) === false)
+    return false;
   for (let at: Element | null = el; at; at = at.parentElement)
     if (!at.clientHeight && getComputedStyle(at).overflowY !== "visible") return false;
   return true;
 };
-/** Gives what shares the height of the window with `el` the height it has now, since on paper there is no window to share: a drawing beside a list would go to nothing. Returns what takes it back. */
+const KEEP = "--hd-print-size";
+/** Notes on what shares the height of the window with `el` the height it has now. The css for paper alone reads it: there is no window to share there, and a drawing beside a list would go to nothing. Returns what takes the note away. */
 const keepBeside = (el: HTMLElement) => {
-  const back: (() => void)[] = [];
+  const noted: HTMLElement[] = [];
   for (let at = el; at.parentElement && !at.matches(".hd-root"); at = at.parentElement)
     if (getComputedStyle(at.parentElement).flexDirection.startsWith("column"))
       for (const by of at.parentElement.children)
         if (
           by !== at &&
-          !by.matches(".hd-table-wrap") &&
           by instanceof HTMLElement &&
+          !by.matches(".hd-table-wrap") &&
           by.offsetHeight &&
           +getComputedStyle(by).flexGrow > 0
         ) {
-          const was = by.style.minBlockSize;
-          by.style.minBlockSize = `${by.offsetHeight}px`;
-          back.push(() => (by.style.minBlockSize = was));
+          by.style.setProperty(KEEP, `${by.offsetHeight}px`);
+          noted.push(by);
         }
   return () => {
-    for (const f of back) f();
+    for (const by of noted) {
+      by.style.removeProperty(KEEP);
+      if (!by.getAttribute("style")) by.removeAttribute("style");
+    }
   };
 };
 /** True while the page is put on paper, from before the browser lays it out, for what `ref` holds if it can be seen on the screen. What the application keeps hidden stays so. */

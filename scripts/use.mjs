@@ -1176,7 +1176,9 @@ const onPaper = async ([lang, theme, width]) => {
   });
   const boxes = () => page.evaluate(() => ["box", "own", "over"].map((n) => document.getElementById(n).offsetHeight)),
     [paper, away, [box, own, above]] = await print(async () => [await look(), await hidden(), await boxes()]),
-    after = await look();
+    after = await look(),
+    left = await page.evaluate(() => document.querySelectorAll('[style*="print-size"]').length);
+  say(`${who} nothing is left on what stands beside the list`, !left, `${left}`);
   say(`${who} a hidden list stays hidden`, away[0] === 0 && away[1] < 100, `${away}`);
   say(`${who} a box of a fixed height lets the list out`, box > 5000, `${box}`);
   say(`${who} a drawing over the list is still there`, above > 100, `${above} high`);
