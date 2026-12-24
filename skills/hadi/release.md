@@ -4,8 +4,8 @@ Part of the skill `hadi`: read `SKILL.md` first. One road for every application 
 
 | | Step | It ends when |
 |---|---|---|
-| 1 | **Claude opens it and tries it** on a temporary version of the whole application, apart from the real one | Every line of "What is tried" was seen, and the list of remarks was walked, or it says why a line is not needed |
-| 2 | **A reviewer who did not build it** reads the change and opens that version too | Nothing is left that stops work, loses data or shows a wrong figure |
+| 1 | **Claude opens it and tries it** on a temporary version of the whole application, apart from the real one | Each thing the person asked for was seen working, then every other line of "What is tried", or it says why a line is not needed |
+| 2 | **A reviewer who did not build it** reads the person's own words, then the change, and opens that version too | Each ask is there as it was meant, and nothing is left that stops work, loses data or shows a wrong figure |
 | 3 | **It is released,** by itself where the owner said that releases go out by themselves. Where they did not, ask first | The version that was tried is the one that runs |
 | 4 | **Claude looks at the real place,** at once | It works there. If not, Claude goes back to the version before |
 | 5 | **The owner is told** what was released and what to look at, and looks at it on the running version | A remark is the next round of this road |
@@ -14,6 +14,7 @@ Part of the skill `hadi`: read `SKILL.md` first. One road for every application 
 
 One of these is enough, and no standing rule opens it:
 
+- something the person asked for in this piece that is missing, was misunderstood, or has no proof;
 - a test or a check that failed or was skipped;
 - a page or view that was changed and was not opened and tried on the temporary version, with a picture from there;
 - a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
@@ -37,11 +38,12 @@ One of these is enough, and no standing rule opens it:
 
 | | What Claude does itself |
 |---|---|
-| Looks | The list of the owner's remarks, S01 to S24 in `checklist.md`, line by line, each with a picture or a measure |
+| **Asked** | First of all, each ask in the person's own words, large or small: is it there, is it what they meant, was it done right? One line of proof for each ("Before the release" in `checklist.md`) |
 | Opens | Every page that was changed, and those that use the same thing, as each kind of person. No error on the page or in the log |
 | Works | The task from its beginning to saving, then opens it again: is what was saved there, and right? |
 | Refuses | A wrong value, someone without permission (at the server too, not only on the screen), pressed twice, two people on one record, the connection cut |
-| Figures | Held to examples worked out by hand |
+| Figures | Each figure and calculation the change touches, held to examples worked out by hand, and the same on every page that shows it |
+| Looks | The list of the owner's remarks, S01 to S24 in `checklist.md`, line by line, each with a picture or a measure |
 | What was there before | Old rows open; the other functions of the page, the search, the filters, the export and the print still work |
 | In every state | Empty, loading, failed, one row, too many, a long name |
 | The database | The change runs on a filled copy, and the version before still works after it |
@@ -65,7 +67,7 @@ The owner is not disturbed for this; one line in the report says it. They are as
 - The way back is ready before: the version by its name, the steps, who can do them, and what will count as broken.
 - A change that stops the application for a moment, or changes the database, waits for a quiet hour. The rest goes out at once.
 - **At once after:** is the new version the one that runs; do the changed pages and the main tasks work, as far as that can be seen by looking; are there errors in the log that were not there before. Look with the real rows at the lines of the list that need them (`checklist.md`). No trial record is made in the real place. Look at the log once more after the first hours of real use: set a reminder for it at the release, or say that nobody will.
-- **The message to the owner:** what was released, where to look and what they should see, what was not tried, and the version to go back to.
+- **The message to the owner:** each thing they asked for and how it was seen working, what they asked for that is not in it and when it comes, what else was released, where to look and what they should see, what was not tried, and the version to go back to.
 
 ## When the running version is broken
 
