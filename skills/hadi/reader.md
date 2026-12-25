@@ -60,6 +60,7 @@ One answer for the release, short, with no table to fill in:
 
 - **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. `hadi-gate` does not see all of these: whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
+- **An ask was taken out of the release:** only what shares a file or a rule with it is looked at again.
 - **Nobody reads the whole again** because time has passed or to be safe.
 
 What this costs is known and was chosen by the owner on 25 December 2026: a small fault of the look can go out and is repaired after it.

@@ -11,13 +11,13 @@ Part of the skill `hadi`: read `SKILL.md` first. For an application with faults,
 6. **The repair list, by danger.** First what loses or falsifies records, or lets in who may not. Then what stops the work or shows a wrong figure. Then what will break: age, no copies, no checks. Then what slows people. The look and the order last. Inside each, what meets most people most often. For each fault: what was seen and where, what it does to the work, how it is known, the repair and what it costs. The owner is told the list. Faults are repaired in its order without waiting; one whose repair changes a calculation, a rule or a permission gets its card first.
 7. **Repair, renew or leave.** Repairing in place is the rule. A part is built again only when that costs less than repairing it and what it does today is written down; one part at a time, old and new side by side, never the whole at once. Who examines the old one writes down what it does and by which rules; who builds the new one works from those papers and does not open the old code. Where the two give different results, each difference is written with the rule that decides it before any code is changed.
 8. **Hold what works.** Before touching a part list its functions, and fix what it gives today in tests from real cases, the odd results too: an odd one may be a rule nobody wrote, and changing a rule needs a yes.
-9. **One repair at a time.** The cause, a test that failed before, a release of its own, a way back. Nothing new and no new look in the same release.
+9. **One repair at a time.** The cause, a test that failed before, a commit of its own that can be taken out alone, a way back. Nothing new and no new look in the same commit.
 10. **Wrong records are a repair of their own.** Show the rows, how many, before and after, and which reports already went out with them. After a yes, and on a copy first, correct them by a new line and not over the old one. Then put in what stops it from coming back.
 11. **Hand it back.** Try each complaint of the first step with who made it. Compare the figures of the same days, old and new. Go through the list of functions. Say what was left and why.
 12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
 <!-- /guide -->
 
-Each clear fault, and each calculation, rule or permission, is a release of its own: the first waits for nobody, the second for its yes.
+What loses records, shows a wrong figure or does not work goes out alone and at once. The smaller faults that are ready go out together (`release.md`). Each calculation, rule or permission is a release of its own, after its yes.
 
 | The repair | Goes through |
 |---|---|

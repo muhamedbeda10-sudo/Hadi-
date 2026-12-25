@@ -17,7 +17,7 @@ Whatever is asked for, in an old application or a new one, a button or a whole s
 
 No step is left out, in a small change neither, and every check comes before the release. What anyone remarks afterwards is step 1 again.
 
-**Small releases, one after the other.** A release is the smallest thing that is useful by itself, and goes out as soon as it is ready. Two are never gathered into one: a fault in either would hold up both.
+**The small ones that are ready go out together, the large ones alone.** The owner's word of 25 December 2026. They ask for many things at once, or for one every little while: each is begun when it comes, and what is ready never waits for what is not. How: "What goes out together" in `release.md`.
 
 **Nothing is written down twice.** The times, the runs and the results stand on GitHub, the pictures and the measures come out of a program. By hand there is only what no program can know: what was asked, what was decided, and what the reader found.
 
@@ -30,7 +30,7 @@ One limit, for every application, by the owner's word of 24 and 25 December 2026
 | The repair of a fault, the words, and what else changes nothing in the other columns, such as a button or a column on a page that is there, in the look it has | A logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
 
 - **Where a repair ends and a new look begins:** a repair brings back the look that was agreed, lets what is cut, covered or pale be read, or mends what `hadi-measure` found, and changes no more. A button, a field or a column that was asked for, in the look the page has, is small too. All else that looks different by choice is a new look, however little, and so is what is in doubt.
-- **How a new look is asked:** one picture, before and after, with made-up rows, in the application's own conversation. It shows the best you have, and a choice only when the owner asked for one, as for a logo. It may be built meanwhile, and goes out after the owner's yes there, in a release of its own, so that nothing else waits. The yes and its date go into `docs/hadi.md`, and the reader names them in `--small`.
+- **How a new look is asked:** one picture, before and after, with made-up rows, in the application's own conversation. It shows the best you have, and a choice only when the owner asked for one, as for a logo. It is shown as soon as it is drawn and may be built meanwhile. After the owner's yes there it goes with the next release, so that nothing else waits for it. The yes and its date go into `docs/hadi.md`, and the reader names them in `--small`.
 - **A repair that changes a calculation, a rule or a permission is large,** though it is a repair. One that brings a figure back to its agreed rule, or refuses what never was a value (a text where a number belongs), is small.
 - **When small work turns out to touch another column,** say so and take step 2 as that column asks.
 
@@ -64,7 +64,7 @@ Read this page whole, then each page when its step comes:
 **1. Asked.**
 
 - First what is new in Hadi: `bin/hadi-news.mjs`, as its `CLAUDE.md` says. Nothing new is one line.
-- Each ask is a row in `docs/asks.md` the moment it is said. A message with three asks is three rows; a remark, a correction and a "by the way" are asks too. It lands in the release that brings it: the number of its pull request, which is opened as a draft at the start.
+- Each ask is a row in `docs/asks.md` the moment it is said. A message with three asks is three rows; a remark, a correction and a "by the way" are asks too. It lands in the release that brings it: the number of that release's pull request, a draft from its first ask on.
 
 ```md
 # Asks

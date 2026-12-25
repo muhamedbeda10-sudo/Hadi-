@@ -72,11 +72,22 @@ One of these is enough:
 - a temporary version that was not proved to stand apart from the real data;
 - one of the five that wait for a clear yes (`gates.md`), a new look (an urgent version of the library apart), or large work, that does not have it.
 
+## What goes out together
+
+**The small asks that are ready are one release: one branch, one reader, one full round of the checks.** Ten of them take one round and not ten. No test, no reading and no yes is left out for it.
+
+- **An ask is begun when it comes,** side by side with the others where they touch other files. A few that take minutes each go to one builder, one after the other: in a trial three builders took as long, at over four times the use. Each is tried, and is then one commit of its own on the branch of the release, so that it can be taken out alone.
+- **It waits for nothing that is not ready.** As soon as one is ready and no other release of small ones is with its reader or later, it goes to the reader, with all that is ready by then. From there on nothing is added to it: what comes later is gathered for the next one, on a new branch.
+- **The reader answers each ask by its number,** and looks between them too: the same page, the same words, the same rule.
+- **One that fails, and is not well after one repair, is taken out, and the rest goes.** `git revert` of its commits; its row in `docs/asks.md` names the next release. The full round runs on what is left: a round that passed with it says nothing about the release without it.
+- **Alone and at once: what is urgent,** a wrong figure or something that does not work. It goes before a release that is not merged yet, which then takes the main version in and has its round after that.
+- **Alone too:** large work, whatever waits for one of the five, and a change to the release itself.
+
 ## The release
 
 It goes out by itself. What was tried is what runs.
 
-- **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back.
+- **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back. The next takes the main version in when its turn has come, and its full round begins only then: begun earlier it has to run again. In one application a release did it twice more, ten minutes each, since two small ones went before it.
 - **The deployment is a job of its own,** after the one that builds and stores what goes out. When the server is silent only that job is started again, and it takes what is stored: nothing is built or tested a second time.
 - **A server that is silent for some minutes does not end a release.** The call is tried again for about ten minutes, not two or three. In one release four tries in four and a half minutes all ran out, and one 40 seconds later went through. A call that got no answer may still have been heard: the version that runs says whether it was. Where a deployment ends work that is running, whether any runs is asked again before each call.
 - **The job ends when the running version answers with the number of the new one,** not when the server has taken the request. Where that address cannot be reached from the job, making it so is in the page's "الناقص".
