@@ -17,6 +17,7 @@ const store = mkdtempSync(join(tmpdir(), "hadi store ")),
     // It wrote the result of #7, and broke off on the next one.
     BROKEN:
       '#!/usr/bin/env node\n(await import("node:fs")).writeFileSync(process.env.HADI_GATE_JUDGED, "7\\n"); process.exitCode = 2',
+    UNABLE: '#!/usr/bin/env node\nimport { nothing } from "node:fs";\nnothing();',
     FORK: '#!/usr/bin/env node\nconsole.log("somebody\'s own copy")',
   };
 execFileSync("git", ["clone", "-q", "--bare", "file://" + process.cwd(), repo], { stdio: "pipe" });
@@ -32,7 +33,8 @@ const inHadi = (args: string[], input = "") =>
   };
 const A = commit("HEAD", FILES.A),
   B = commit(A, FILES.B),
-  BROKEN = commit(B, FILES.BROKEN),
+  UNABLE = commit(B, FILES.UNABLE),
+  BROKEN = commit(UNABLE, FILES.BROKEN),
   FORK = commit(A, FILES.FORK);
 inHadi(["update-ref", "refs/heads/main", BROKEN]);
 inHadi(["update-ref", "refs/heads/fork", FORK]);
@@ -84,6 +86,15 @@ describe("which version of the shared check runs", () => {
     for (const words of [B.slice(0, 7), `${B}.`, `${B} it judges wrongly`])
       expect(await runs([yes(A), yes(B), no(words, 5)])).toBe(A);
     expect(await runs([yes(A), yes(B), no("the last one", 5)])).toBe(B);
+    for (const words of [
+      ...["refused hadi-gate X", "reject hadi-gate X", "no hadi-gate X", "لا hadi-gate X", "مش موافق hadi-gate X"],
+      ...["stop hadi-gate X", "refuse approve hadi-gate X", "\u200fرفض hadi-gate X", "refuse  hadi-gate  X"],
+      ...["refuse hadi-gate: X", "refuse hadi-gate #X", "refuse hadi-gate commit X", "approve hadi-gate X no more"],
+    ])
+      expect([words, await runs([yes(A), yes(B), said(words.replace("X", B), 5)])]).toEqual([words, A]);
+    // A yes that missed its form, and an issue about something else, take nothing back.
+    for (const words of [`approve hadi-gate ${B.slice(0, 9)}`, `approve hadi-gate: ${B}.`, `Colour of ${B}`])
+      expect([words, await runs([yes(A), yes(B), said(words, 5)])]).toEqual([words, B]);
   });
   it("counts nothing that came through Claude, from another, in a sentence or with a part of the number", async () => {
     const claude = { performed_via_github_app: { slug: "claude" } };
@@ -218,6 +229,11 @@ describe("the file an application keeps in the place of the check", () => {
       };
     const user = { login: "the-owner" };
     expect(await ci("issues", { issue: { user, title: "no L001-D1 for #6, #7" } })).toEqual([2, "c6 error"]);
+    hadi.issues.pop();
+    // It cannot even start, as on another Node: that is no judgement, except after a push, which has no result to write.
+    hadi.issues.push(yes(UNABLE, 1));
+    expect(await ci("issue_comment", { issue: { number: 7 } })).toEqual([1, "c7 error"]);
+    expect(await ci("push", { after: A })).toEqual([1]);
     hadi.issues.pop();
     // A commit that is not Hadi's own.
     hadi.issues.push(yes(FORK, 1));

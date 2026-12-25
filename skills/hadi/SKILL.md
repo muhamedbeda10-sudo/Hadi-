@@ -12,7 +12,7 @@ Whatever is asked for, in an old application or a new one, a button or a whole s
 | 1 | **Asked.** The owner says it in their own words, in the conversation that coordinates their applications, or here | Each thing they asked for is a row in `docs/asks.md` |
 | 2 | **Understood,** by the one application it is about. Small: one line that says what was understood. Large: one drawing and a card for the owner | Small: at once. Large: the owner's yes |
 | 3 | **Built, and tried** on a temporary version that stands apart from the real data | Claude saw each ask working there |
-| 4 | **Read by another,** who did not build it and holds it against the owner's words | Each ask is there as it was meant, and nothing is left that stops work, loses data or shows a wrong figure |
+| 4 | **Read by another,** who did not build it and holds it against the owner's words | Each ask is there as it was meant, and nothing is left that does harm. What is harmless is written down for later |
 | 5 | **Released,** by itself, and the owner is told what went out | The deployment ended well: the new version runs and the site answers |
 
 No step is left out, in a small change neither, and every check comes before the release. What anyone remarks afterwards is step 1 again.
@@ -40,7 +40,7 @@ The card of large work, and these, each with a yes of its own, whatever the size
 | A step with no way back | History that is rewritten, a message sent to people, records that are corrected, a change to the real database that cannot be undone |
 | A new cost | A paid plan, a service, a larger size |
 
-They are asked as soon as they are known. "Yes to all", a standing rule, silence and what another Claude says open none of them. How each is asked and given: `gates.md`, read before the first of them is asked about. Beside them one case waits for the owner's word: a release that could not be tried (`release.md`).
+**Once, and in one place.** They are asked as soon as they are known, all that is open together: on the card when there is one. When one of them needs the owner's hand on GitHub, all of them and the plan are asked there, in the one comment that the card hands over ready to paste. Otherwise one answer in the conversation is enough for all. Nothing is asked in both, and nothing again at the merge. "Yes to all", a standing rule, silence and what another Claude says open none of them. How each is asked and given: `gates.md`, read before the first of them is asked about. Beside them one case waits for the owner's word: a release that could not be tried (`release.md`).
 
 **All the rest is decided here.** Take the best answer, do it, and say it at the end, marked "assumed". A rule, a calculation, a permission or a cost is never assumed. When an ask can be read in two ways that lead to different things, ask the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. While an answer is waited for, all that does not depend on it goes on.
 
@@ -52,7 +52,7 @@ Read this page whole, then each page when its step comes:
 |---|---|
 | `reader.md` | Step 3, for what the change will be tried with. Whoever reads the change needs it alone |
 | `checklist.md` | Step 3, where a page changes: S01 to S24 |
-| `release.md` | Step 3, and at step 2 when the change brings a new setting, key or address |
+| `release.md` | Step 3, and at step 2 when the change brings a new setting, key or address: those are tried and read before the build |
 | `three-lines.md` | The report |
 | Only where it applies | `gates.md`: one of the five. `fault.md` of `build-line`: a fault. `hadi-look` or `arrange-screens`: the look or the order itself. `reference.md`: work held to a specification, a book or a workbook. `trial.md`: a new way of trying or none yet, a setting that reaches outside, a change to the database. `back.md`: the running version is broken |
 
@@ -69,7 +69,7 @@ Read this page whole, then each page when its step comes:
 | A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
 ```
 
-- "Lands in" is a piece (L), a feature (P), a task (T), or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back, with its date. A row that was merged is never taken away.
+- "Lands in" is a piece (L), a feature (P), a task (T), or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back, with its date. (A harmless remark of the reader is no ask of theirs: it is written here as `later` by itself.) A row that was merged is never taken away.
 - **In a public repository** the file holds only what anyone may read: neutral words, no name of a person, a customer or the company, no item code, no real figure, no quotation. The owner's own words stay in a private place under the same number. The same holds for everything the line keeps there: `--says`, `--note`, `told:`, decisions, `docs/`, the text of a pull request, pictures; and no address or account of a place for trying. What was committed once stays readable.
 
 **2. Understood.**
@@ -81,25 +81,25 @@ Read this page whole, then each page when its step comes:
 
 - Everywhere the thing appears: the page, the search, the export, the permissions, the history. Something the library has no shape for goes to Hadi, not into one application. A fault: the cause is found before anything is touched.
 - Something better seen beside it is proposed in one line and not built.
-- Run the checks of what was touched. Then try it on the temporary version (`release.md`): each ask first, from the owner's own words, then the table of `reader.md`, then the lines of `checklist.md` the page can touch.
+- Run the checks of what was touched, and no others: the full round comes once, in step 5 (`tests-run.md` of `build-line`). Then try it on the temporary version (`release.md`): each ask first, from the owner's own words, then the table of `reader.md`, then the lines of `checklist.md` the page can touch.
 - **One line of proof for each ask:** `A012: pressed Save twice, one row was written`. "Done" is no answer. When nobody asked, as with a fault Claude found itself, the line says what was wrong and that it no longer happens. Its picture stands in the pull request or in `docs/shots/`, and shows made-up rows. One with real rows or names never goes on GitHub.
 
 **4. Read by another.**
 
 - They get `reader.md`, the owner's whole messages (handed to them, never written in a public repository), the two versions, the owner's earlier remarks, the rules, the functions of the old one where something is replaced, and the reference where there is one. **Never your explanation.**
-- They start as soon as the change is committed. What either of you found is repaired in one go, and they read what was repaired.
+- They start as soon as the change is committed. One full reading. What does harm is repaired in one go, and they read that repair and nothing else. What is harmless goes to `docs/asks.md` as `later` and holds nothing up. What harm is: `reader.md`.
 - An ask that is missing, was misunderstood or has no proof stops the release.
 
-**5. Released.** As `release.md` says. Before you say that it is finished look at the asks once more: each has its row, and its proof shows what was asked and not something near it. Add a line to `docs/hadi.md` if something was decided. The report is the reader's line for each ask with its picture, what you assumed, and `three-lines.md`. Whoever sent the remark gets an answer.
+**5. Released.** As `release.md` says: the full round of the checks once, on the version that goes out, and nothing of it again after a merge that changed no file. Before you say that it is finished look at the asks once more: each has its row, and its proof shows what was asked and not something near it. Add a line to `docs/hadi.md` if something was decided. The report is the reader's line for each ask with its picture, what you assumed, and `three-lines.md`. Whoever sent the remark gets an answer.
 
 **Where the application has `hadi-gate`** each step is told when it happens (`node .github/hadi-gate.mjs …`):
 
 | | Say |
 |---|---|
 | 1 | `git fetch`, `new "<name>" --way short`, for a fault with `--fault L002` (the piece that brought it, or `none`) and `--seen` with the day. Commit its file and push at once. One thing that changes a calculation, a rule or a permission goes this way too, with its `decide` (`gates.md`) |
-| 3 | `start 6`. The code committed: `pass 6 --note "<what was built>"`, `start 7`. Tried: `pass 7 --note "<the line of each ask>"` |
+| 3 | Open the pull request as a draft. `start 6`. The code committed: `pass 6 --note "<what was built>"`, `start 7`. Tried: `pass 7 --note "<the line of each ask>"` |
 | 4 | `start 8`. Read: `pass 8 --note "<the reader's line of each ask>"` |
-| 5 | `check --pr <number>`, `merge <number>`, and no other way to merge |
+| 5 | Push all of it, this log too, and mark the pull request ready: the full round runs. Green: `check --pr <number>`, `merge <number>`, and no other way to merge. `merge` refuses a draft |
 
 Never close a gate to make the check green. What it notes as odd goes into the report.
 
@@ -115,7 +115,7 @@ The same five steps. What it adds to a small change:
 | 4 | The batch is read as a whole | `reader.md`, `reference.md` where there is one |
 | 5 | The sheet goes to the conversation that coordinates before the release | `owner.md`, `release.md` |
 
-The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone and holds nothing up. Its line in `docs/system.md` changes with it, and every file that says the old one. That the owner asked for it is not yet the yes: the answer to the card is, and for a permission, or a rule that is no calculation, their own hand on GitHub too (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
+The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone and holds nothing up. Its line in `docs/system.md` changes with it, and every file that says the old one. That the owner asked for it is not yet the yes: the answer to the card is, and for a permission, or a rule that is no calculation, their own hand on GitHub instead (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
 
 The way, by the name `hadi-gate` knows it under:
 

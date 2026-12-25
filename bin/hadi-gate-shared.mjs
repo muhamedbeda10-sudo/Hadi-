@@ -108,16 +108,25 @@ async function pages(path) {
   return all;
 }
 /**
- * What an issue of Hadi's repository says about a version, or null. A yes has one form. A no is understood with more words
- * after it, and by the first letters of the commit.
+ * What an issue of Hadi's repository says about a version, or null. A yes has one form. Whatever else the owner wrote about
+ * the check with the first letters of a commit is a no to it. A yes that only missed its form is neither.
  */
 const said = (title) => {
-  const t = title?.trim() ?? "",
-    yes = t.match(/^(?:approve|موافق) hadi-gate ([0-9a-f]{40})$/i)?.[1],
-    no = t.match(/^(?:refuse|رفض) hadi-gate ([0-9a-f]{7,40})(?![0-9a-z])/i)?.[1];
-  if (/^(?:refuse|رفض)\s+hadi-gate/i.test(t) && !no)
-    console.error(`Note: "${t.slice(0, 80)}" in Hadi's repository takes nothing back: it names no commit.`);
-  return yes || no ? { yes: Boolean(yes), commit: (yes ?? no).toLowerCase() } : null;
+  // Marks of direction are not seen by who writes them.
+  const t = (title ?? "")
+      .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+    yes = t.match(/^(?:approve|موافق) hadi-gate ([0-9a-f]{40})$/i)?.[1];
+  if (yes) return { yes: true, commit: yes.toLowerCase() };
+  if (!/hadi-gate/i.test(t)) return null;
+  const no = t.match(/(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/i)?.[0].toLowerCase();
+  if (no && !/^[^\p{L}\d]*(?:approve|موافق)[\s:]+hadi-gate[\s:#]+[0-9a-f]+[^\p{L}\d]*$/iu.test(t))
+    return { yes: false, commit: no };
+  console.error(
+    `Note: "${t.slice(0, 80)}" in Hadi's repository ${no ? "is no yes: open the link again" : "takes nothing back: it names no commit"}.`,
+  );
+  return null;
 };
 /**
  * The version that runs here: the newest press of the owner's that was not taken back, two days old where this is not the
@@ -340,7 +349,11 @@ async function closed(root, why, judged) {
       ? owners.includes(issue.user?.login?.toLowerCase())
         ? [...named(event.changes?.title?.from), ...named(issue.title)]
         : []
-      : [event.pull_request?.number ?? event.issue?.number].filter(Boolean);
+      : [event.pull_request?.number ?? event.issue?.number].filter(Boolean),
+    decides = issue && [event.changes?.title?.from, issue.title].some((t) => /L\d+-D\d+/i.test(t ?? ""));
+  // A decision without its pull request may be about any that is open.
+  if (!about.length && decides && !issue.performed_via_github_app && owners.includes(issue.user?.login?.toLowerCase()))
+    about.push(...(await pages(`${repo}/pulls?state=open`)).map((pr) => pr.number));
   // A pull request that got its result before the check broke off on the next one keeps it.
   for (const n of new Set(about.map(String)))
     try {
@@ -375,10 +388,11 @@ if (
         stdio: "inherit",
         env: { ...process.env, HADI_GATE_VERSION: commit, HADI_GATE_JUDGED: done },
       }).status ?? (args[0] === "hook" ? 1 : 2);
-    // 0 and 1 are its judgements. With anything else it broke off, perhaps before it wrote.
+    // After a push 1 is its judgement. Else it ends with 0 when it wrote one, and with anything else it broke off.
     const judged = existsSync(done) ? readFileSync(done, "utf8").split("\n") : [];
     rmSync(done, { force: true });
-    if (process.exitCode > 1) await shut("The check itself failed: see its page", judged);
+    if (process.exitCode > (process.env.GITHUB_EVENT_NAME === "push" ? 1 : 0))
+      await shut("The check itself failed: see its page", judged);
   } catch (e) {
     const why = `hadi-gate refuses: ${e.message}. Nothing is judged, and nothing is merged.`;
     console.error(e instanceof Refusal ? why : e);
