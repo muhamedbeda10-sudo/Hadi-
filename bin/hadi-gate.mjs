@@ -1983,15 +1983,20 @@ const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|
 
 const NO =
   /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|مش موافق|غير موافق|refuse|refused|reject|rejected|no|not)(?![\p{L}\d])/iu;
-/** How the owner says it besides, where the place alone does not tell: beside a yes, and in a remark that may be Claude's. */
+/** How the owner says it besides, where GitHub does not tell whether they wrote it or Claude: in a review, in a remark on a line. */
 const HALT =
-  /^[^\p{L}\d]*(?:لأ|لاء|مش|رافضة?|مرفوضة|غير موافقة|[اإ]رفض|بلاش|[اأإ]لغ(?:ي|ى|اء|يها|يه)?|[اأ]?وقف|وقّف|م(?:ا ?)?ت\p{L}+ش|غي[ّ]?رت|استن[ىا]|بس|لكن|لو|nope|stop|please (?:stop|do)|cancel|do not|don['’]?t|never|wait|hold|revoke|undo|withdraw|but|only|except|unless|if|i (?:refuse|reject|changed|do not|don['’]?t))(?![\p{L}\d])/iu;
+  /^[^\p{L}\d]*(?:لأ|لاء|مش|رافضة?|مرفوضة|غير موافقة|[اإ]رفض|بلاش|[اأإ]لغ(?:ي|ى|اء|يها|يه)?|[اأ]?وقف|وقّف|م(?:ا ?)?ت\p{L}+ش|غي[ّ]?رت|استن[ىا]|ممنوع|مينفعش|لسه|اصبر|nope|stop|please (?:stop|do|wait)|cancel|do not|don['’]?t|never|wait|hold|revoke|undo|withdraw|i (?:refuse|reject|changed|do not|don['’]?t))(?![\p{L}\d])/iu;
 /** A yes that missed its form, with nothing beside the decisions: it opens nothing, and is no no. */
 const NEARLY =
   /^[^\p{L}\d]*(?:موافقة?|approved?|yes)(?:[\s:,.#]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|for|and|و|\d+))+[\s,.]*$/iu;
-/** What takes nothing back, wherever it stands: thanks, a yes to the plan, the words of another that are quoted. */
-const KIND =
-  /^\s*>|^(?:[^\p{L}\d]*(?:موافقة?|تمام|شكرا|شكراً|ماشي|على|الخطة|الخطه|yes|ok|okay|approved?|agreed|thanks|thank|you|great|done|to|the|plan)(?![\p{L}\d]))*[^\p{L}\d]*$/iu;
+/** What takes nothing back: thanks, a yes to the plan, the words of another that are quoted, what a mail program adds. */
+const POLITE =
+    /^(?:[^\p{L}\d]*(?:موافقة?|تمام|شكرا|جزيلا|تسلم|ماشي|على|الخطة|الخطه|yes|ok|okay|approved?|agreed|thanks|thank|you|great|done|go|ahead|to|the|plan)(?![\p{L}\d]))*[^\p{L}\d]*$/iu,
+  // A sign or a question mark alone may be a no.
+  SIGNS = /[?؟]|(?![👍👌🙏✅❤🌹🎉💯])[\p{So}\p{Extended_Pictographic}]/u,
+  ADDED = /^\s*(?:>|--|sent from |get outlook |on .{1,200} wrote:\s*$)/i;
+const kind = (line) =>
+  ADDED.test(line) || (POLITE.test(line.replace(/[\u064b-\u0652]/g, "")) && !SIGNS.test(line.replace(/\ufe0f/g, "")));
 const DECISION = /L\d+-D\d+/gi;
 /**
  * The decisions the owner said yes to. Claude's work on GitHub carries the owner's name too, with the application it came
@@ -2015,31 +2020,42 @@ export function yeses(comments, decisions, owners) {
         .toLowerCase(),
     idsOf = (line) => (line.match(DECISION) ?? []).map((id) => id.toUpperCase());
   /**
-   * What a line of the owner's takes back: the decisions it names, "all" of them, or nothing. A yes has one form. A no has
-   * any, and no list of words holds them all. So whatever the owner writes by hand after a yes holds it back until a new one,
-   * except thanks. Only where the hand does not show are the words looked at.
+   * What a line of the owner's takes back: the decisions it names, "all" of them, or nothing that was opened by hand. A yes has
+   * one form. A no has any, and so has a condition, and no list of words holds them all. So whatever the owner writes by hand
+   * beside a yes or after it holds it back until a new one, except thanks. Only where the hand does not show are the words
+   * looked at.
    */
-  const against = (c, line, beside) => {
-    if (given(line)) return null;
+  const against = (c, line) => {
+    // Its own printed line may be copied along with the yes under it.
+    if (
+      given(line) ||
+      decisions.some((d) =>
+        asking(d)
+          .split("\n")
+          .some((l) => tidy(l) === tidy(line)),
+      )
+    )
+      return null;
     const ids = idsOf(line),
-      hand = c.performed_via_github_app === null,
       no = NO.test(line);
     // Through an application it is Claude's work, which speaks of decisions too: a clear no counts all the same.
     if (c.performed_via_github_app) return no ? (ids.length ? ids : "none") : null;
     if (ids.length) return NEARLY.test(line) ? null : ids;
-    if (KIND.test(line)) return null;
-    // GitHub does not say of a review how it was written: a long one is Claude's. Beside a yes stands what explains it.
-    if (hand && !beside) return "all";
-    return (no || HALT.test(line)) && (hand || c.body.trim().length <= 60) ? "all" : null;
+    if (kind(line)) return null;
+    if (c.performed_via_github_app === null) return "all";
+    // GitHub does not say of a review how it was written: a long one is Claude's.
+    if (c.body.trim().length <= 60 && (no || HALT.test(line))) return "all";
+    return no ? "none" : null;
   };
   // Comments come in their order. Beside an issue of the same second nothing says which was first: the no counts.
-  const last = (c) => lines(c).some((l) => against(c, l, true));
+  const last = (c) => lines(c).some((l) => against(c, l));
   for (const c of [...comments].sort((a, b) =>
     time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : a.issue || b.issue ? last(a) - last(b) : 0,
   )) {
     const owner = mine.includes(c.user?.login?.toLowerCase()),
-      beside = lines(c).some(given);
-    for (const raw of lines(c)) {
+      // What stands above a yes is about it as well.
+      [yes, rest] = [lines(c).filter(given), lines(c).filter((l) => !given(l))];
+    for (const raw of [...yes, ...rest]) {
       const code = given(raw);
       if (code) {
         const d = decisions.find((x) => token(x).toLowerCase() === code);
@@ -2055,14 +2071,14 @@ export function yeses(comments, decisions, owners) {
         else answers.set(d.id, true);
         continue;
       }
-      const about = owner ? against(c, raw, beside) : null;
+      const about = owner ? against(c, raw) : null;
       if (!about) continue;
       // An answer from an issue says so: its title may have been meant for something else.
       const said = `${c.issue ? ` in issue #${c.issue}` : ""}: "${tidy(raw).slice(0, 80)}"`,
         ids = Array.isArray(about) ? about : [];
       if (about === "all") {
         spoke = { at: time(c), said };
-        for (const [id, yes] of answers) if (yes === true) answers.set(id, said);
+        for (const [id, was] of answers) if (was === true) answers.set(id, said);
       }
       // It names none, or one that was withdrawn or renumbered since.
       if (ids.length ? ids.some((id) => !decisions.some((d) => d.id === id)) : NO.test(raw) || HALT.test(raw))
@@ -2075,7 +2091,7 @@ export function yeses(comments, decisions, owners) {
     const held = refused ?? (spoke && d.agreed && spoke.at > d.agreed ? spoke.said : null);
     if (held !== null) {
       notes.push(
-        `${d.id} waits for the owner's own yes on the pull request: the owner wrote by hand, about no decision of now${held}`,
+        `${d.id} waits for the owner's own yes on the pull request: this stands under the owner's name, about no decision of now${held}`,
       );
       continue;
     }
@@ -2087,7 +2103,7 @@ export function yeses(comments, decisions, owners) {
   for (const [id, yes] of answers)
     if (yes !== true)
       notes.push(
-        `${id} waits for a new yes: the owner wrote after the one before, or about it, and it is no yes${yes}`,
+        `${id} waits for a new yes: the owner wrote beside the one before, after it or about it, and it is no yes${yes}`,
       );
   return { waiting: decisions.filter((d) => answers.get(d.id) !== true), notes };
 }

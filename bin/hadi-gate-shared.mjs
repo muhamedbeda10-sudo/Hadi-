@@ -120,7 +120,10 @@ const said = (title) => {
     yes = t.match(/^(?:approve|موافق) hadi-gate ([0-9a-f]{40})$/i)?.[1];
   if (yes) return { yes: true, commits: [yes.toLowerCase()] };
   if (!/hadi-gate/i.test(t)) return null;
-  const no = [...t.matchAll(/(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/gi)].map(([c]) => c.toLowerCase()),
+  // The version it is to go back to is not one that is refused.
+  const no = [...t.split(/\bback to\b|[اأإن]رجع/i)[0].matchAll(/(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/gi)].map(
+      ([c]) => c.toLowerCase(),
+    ),
     nearly = /^[^\p{L}\d]*(?:approve|موافق)[\s:]+hadi-gate[\s:#]+[0-9a-f]+[^\p{L}\d]*$/iu.test(t);
   if (no.length && !nearly) return { yes: false, commits: no };
   console.error(
@@ -350,7 +353,11 @@ async function closed(root, why, judged) {
         ? [...named(event.changes?.title?.from), ...named(issue.title)]
         : []
       : [event.pull_request?.number ?? event.issue?.number].filter(Boolean),
-    decides = issue && [event.changes?.title?.from, issue.title].some((t) => /L\d+-D\d+/i.test(t ?? ""));
+    decides =
+      issue &&
+      [event.changes?.title?.from, issue.title].some(
+        (t) => /L\d+-D\d+/i.test(t ?? "") && !/^(?:approve|موافق)(?: L\d+-D\d+-[0-9a-f]{6})+ for #\d+$/i.test(t.trim()),
+      );
   // A no that names a decision may be about any that is open.
   if (decides && !issue.performed_via_github_app && owners.includes(issue.user?.login?.toLowerCase()))
     about.push(...(await pages(`${repo}/pulls?state=open`)).map((pr) => pr.number));

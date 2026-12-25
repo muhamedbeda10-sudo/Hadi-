@@ -731,10 +731,10 @@ describe("what waits for the owner's own yes", () => {
       { body: "Thank you!" },
       { body: "yes to the plan" },
       { body: `> approve ${code}\n\nموافق على الخطة` },
-      { body: `${said().body}\nGo on tonight` },
+      { body: `${d.id} (deleting data): ${d.what}\n    ${said().body}` },
+      { body: `${said().body}\n\nشكرًا 👍\n\nSent from my phone` },
       // A yes that missed its form is neither.
       { body: `approve ${d.id} for #7` },
-      { body: `${d.id} is the old column\n${said().body}` },
       // A long remark on the code is Claude's, though GitHub does not say so.
       { body: `No fault was found in the way the rows are counted, and the page keeps its place.`, ...remark },
     ])
@@ -743,6 +743,11 @@ describe("what waits for the owner's own yes", () => {
     for (const more of [
       { body: `${said().body}\n${d.id} only if under 100` },
       { body: `${said().body}\n${d.id}: no` },
+      { body: `بس خد نسخة الأول\n${said().body}` },
+      { body: `${said().body}\nبشرط تاخد نسخة الأول` },
+      { body: `${said().body}\nPlease wait until Friday` },
+      ...["👎", "❌", "???", "ok ❌"].map((body) => ({ body })),
+      { body: "مينفعش", ...remark },
       ...["لا", "stop", "No, do not merge this", `${d.id} is wrong`].map((body) => ({ body, ...remark })),
     ])
       expect([more, open(said(), said(more))]).toEqual([more, 1]);
@@ -754,6 +759,11 @@ describe("what waits for the owner's own yes", () => {
     const cost = { ...d, kind: "cost", says: "take it", agreed: day(2) },
       by = (body: string, n: number) =>
         yeses([said({ body, created_at: day(n), updated_at: day(n) })], [cost], ["the-owner"]).waiting.length;
+    const long = said({
+      body: `No, do not take this server, it is far too dear for us. ${"Ask me later. ".repeat(4)}`,
+      ...remark,
+    });
+    expect(yeses([long], [cost], ["the-owner"]).waiting.length).toBe(1);
     expect([by("مش دلوقتي", 3), by("Which server?", 3), by("Which server?", 1), by("stop", 1), by("شكرا", 3)]).toEqual([
       ...[1, 1, 0, 1, 0],
     ]);
@@ -892,7 +902,7 @@ describe.concurrent("a yes from the conversation", () => {
       const { out } = await a.run(["check", "--pr", "7"], key);
       expect(out).toContain("Waits for the owner's own yes");
       expect(out).toContain(
-        "L002-D1 waits for a new yes: the owner wrote after the one before, or about it, and it is no yes in issue #21",
+        "L002-D1 waits for a new yes: the owner wrote beside the one before, after it or about it, and it is no yes in issue #21",
       );
     }
     // Written again under another number after the no, it still waits.
