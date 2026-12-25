@@ -730,6 +730,7 @@ describe("what waits for the owner's own yes", () => {
       { body: "شكرا" },
       { body: "Thank you!" },
       { body: "yes to the plan" },
+      { body: "Get Outlook for iOS<https://aka.ms/o0ukef>\nمرسل من الـ iPhone\nSent from my iPhone" },
       { body: `> approve ${code}\n\nموافق على الخطة` },
       { body: `${d.id} (deleting data): ${d.what}\n    ${said().body}` },
       { body: `> ${d.id} (deleting data): ${d.what}\n>   approve ${code}\n\nتسلم ايدك 👍🏽 :)` },
@@ -756,6 +757,8 @@ describe("what waits for the owner's own yes", () => {
         ":(",
         "-- stop",
         "Sent from my phone. Do not delete yet",
+        "sent from my phone by mistake",
+        "مرسل من الموبايل بالغلط",
         "> 90 days only",
       ].map((body) => ({ body })),
       ...["مينفعش", "👎", "أنا مش موافق", "Please don't"].map((body) => ({ body, ...remark })),
@@ -784,10 +787,19 @@ describe("what waits for the owner's own yes", () => {
       both = [said(), said({ body: `approve ${token(e)}` })],
       waits = (body: string) =>
         yeses([...both, said({ body })], [d, e], ["the-owner"]).waiting.map((x: { id: string }) => x.id);
+    expect(waits(`Reject ${code} for #7.`)).toEqual([d.id]);
     expect([waits(`refuse ${code}`), waits("رفض L002-D2"), waits(`رفض ${d.id} و ${e.id}`)]).toEqual([
       ...[[d.id], [e.id], [d.id, e.id]],
     ]);
-    for (const all of [`رفض ${d.id} و D2`, `وقف كله لحد ما اراجع ${e.id}`, "refuse L02-D1", "no: L009-D1"])
+    for (const all of [
+      `رفض ${d.id} و D2`,
+      `وقف كله لحد ما اراجع ${e.id}`,
+      "refuse L02-D1",
+      "no: L009-D1",
+      "رفض #12",
+      "no 2",
+      `refuse ${d.id}, 2`,
+    ])
       expect([all, waits(all)]).toEqual([all, [d.id, e.id]]);
     // A new yes stands after any.
     expect(open(said(), said({ body: "stop" }), said())).toBe(0);

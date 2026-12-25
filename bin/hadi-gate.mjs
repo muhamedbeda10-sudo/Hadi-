@@ -1988,12 +1988,12 @@ const NEARLY =
   /^[^\p{L}\d]*(?:موافق[ةه]?|approved?|yes)(?:[\s:,.#`*]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|for|and|و|\d+))+[\s,.!`*👍🙏✅❤]*$/iu;
 /** A no to the decisions it names and to nothing else. */
 const REFUSED =
-  /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|refused?|rejected?|no)(?:[\s:,.#`*]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|for|and|و|\d+))+[\s,.!`*]*$/iu;
+  /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|refused?|reject(?:ed)?|no)(?:[\s:,.`*]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|and|و))+(?: for #\d+)?[\s,.!`*]*$/iu;
 /** What takes nothing back: thanks and a yes to the plan, the words of another that are quoted, what a mail program adds. */
 const THANKS =
     /^(?:(?:موافق[ةه]?|تمام|شكرا|جزيلا|تسلم|[اإ]يدك|ماشي|على|الخط[ةه]|yes|ok|okay|approved?|agreed|thanks|thank|you|great|done|go|ahead|to|the|plan)(?![\p{L}\d])|[\s.,،!'"*_`-]|[👍👌👏🙏✅❤🌹🎉💯]|\p{Emoji_Modifier}|[:;]-?\))*$/iu,
   ADDED =
-    /^\s*(?:>(?!\s*\d)|sent from my [\p{L}\d ]{1,20}\.?\s*$|مرسل من [^.,]{1,25}$|get outlook for \w+\s*$|on .{1,200} wrote:\s*$)/iu;
+    /^\s*(?:>(?!\s*\d)|on .{1,200} wrote:\s*$|(?:sent from my|(?:مرسل|[أا]رسلت) من(?: جهاز)?(?: الـ?)?) ?(?:iphone|ipad|phone|android|galaxy|samsung)\.?\s*$|(?:get|sent from) outlook for (?:ios|android)(?:<\S*>)?\s*$)/iu;
 const kind = (line) => ADDED.test(line) || THANKS.test(line.replace(/[\u064b-\u0652\ufe0f]/g, ""));
 const DECISION = /L\d+-D\d+/gi;
 /**
@@ -2033,7 +2033,7 @@ export function yeses(comments, decisions, owners) {
     // Through an application it is Claude's work, which speaks of decisions too: a clear no counts all the same.
     if (c.performed_via_github_app) return no ? (ids.length ? ids : "none") : null;
     if (NEARLY.test(line)) return null;
-    if (REFUSED.test(line) && ids.every((id) => decisions.some((d) => d.id === id))) return ids;
+    if (ids.length && REFUSED.test(line) && ids.every((id) => decisions.some((d) => d.id === id))) return ids;
     if (!ids.length && kind(line)) return null;
     // GitHub does not say of a review how it was written: a long one that names no decision is Claude's.
     if (c.performed_via_github_app === null || ids.length || c.body.trim().length <= 60) return "all";
