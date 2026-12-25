@@ -46,7 +46,7 @@ jobs:
         if: steps.tested.outputs.passed != 'yes' && steps.touched.outputs.pages != 'no'
         run: npm run test:pages
       - name: Server
-        if: steps.tested.outputs.passed != 'yes' && steps.touched.outputs.server != 'no'
+        if: steps.tested.outputs.passed != 'yes' && steps.touched.outputs.sever != 'no'
         run: npm run test:server
 
   release:
