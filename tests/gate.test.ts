@@ -1469,11 +1469,11 @@ describe("the measure", () => {
     [
       "a time that goes back",
       [
-        { at: at(2), do: "plan", says: "x" },
-        { at: at(1), do: "plan", says: "x" },
+        { at: at(2), do: "yes", station: 6, by: "owner", says: "x" },
+        { at: at(1), do: "yes", station: 6, by: "owner", says: "x" },
       ],
     ],
-    ["a plan without the owner's words", [{ at: at(2), do: "plan" }]],
+    ["a plan without the owner's words", [{ at: at(2), do: "yes", station: 6, by: "owner" }]],
     [
       "a yes to a delete from the conversation",
       [
@@ -1483,6 +1483,6 @@ describe("the measure", () => {
     ],
     ["a step that is none", [{ at: at(2), do: "close", station: 6 }]],
   ])("refuses %s", (_, log) => {
-    expect(() => replay({ piece: "L001", name: "x", way: "change", opened: at(1), log })).toThrow(/line \d of its log/);
+    expect(() => replay({ piece: "L001", name: "x", way: "short", opened: at(1), log })).toThrow(/line \d of its log/);
   });
 });
