@@ -54,7 +54,7 @@ Nothing has reached the people: they go on with the version they have.
 2. Try again what failed and what the repair touched. Whether the repair is read again: "After the answer" in `reader.md`.
 3. Then the full round of the checks, once. A fault that shows only there is repaired like any other. Only when all of it is well does it go out.
 
-The owner is not disturbed for this; one line in the report says it. They are asked when the repair needs one of the five, or when the same check failed three times and the cause is not known: then it stays unreleased, and they are told what was seen and what is recommended. A fault that the running version has already is told at once and becomes a release of its own.
+The owner is not disturbed for this; one line in the report says it. They are asked when the repair needs one of the five, or when the same check failed three times and the cause is not known: then it stays unreleased, with nothing small held up beside it, and they are told what was seen and what is recommended. A fault that the running version has already is told at once and becomes an ask of its own.
 
 ## What stops a release
 
@@ -74,20 +74,20 @@ One of these is enough:
 
 ## What goes out together
 
-**The small asks that are ready are one release: one branch, one reader, one full round of the checks.** Ten of them take one round and not ten. No test, no reading and no yes is left out for it.
+**The small asks that are ready are one release: one branch, one reader, one full round of the checks.** No test, no reading and no yes is left out for it. **Ready** is an ask that was tried, and has its yes where it needs one.
 
-- **An ask is begun when it comes,** side by side with the others where they touch other files. A few that take minutes each go to one builder, one after the other: in a trial three builders took as long, at over four times the use. Each is tried, and is then one commit of its own on the branch of the release, so that it can be taken out alone.
-- **It waits for nothing that is not ready.** As soon as one is ready and no other release of small ones is with its reader or later, it goes to the reader, with all that is ready by then. From there on nothing is added to it: what comes later is gathered for the next one, on a new branch.
-- **The reader answers each ask by its number,** and looks between them too: the same page, the same words, the same rule.
-- **One that fails, and is not well after one repair, is taken out, and the rest goes.** `git revert` of its commits; its row in `docs/asks.md` names the next release. The full round runs on what is left: a round that passed with it says nothing about the release without it.
-- **Alone and at once: what is urgent,** a wrong figure or something that does not work. It goes before a release that is not merged yet, which then takes the main version in and has its round after that.
-- **Alone too:** large work, whatever waits for one of the five, and a change to the release itself.
+- **An ask is begun when it comes,** on a branch of its own, side by side with the others where they touch other files. A few that take minutes each go to one builder, one after the other: in a trial three builders took as long, at over four times the use. Ready, it becomes one commit on the branch of the release. Its row in `docs/asks.md` stands in a commit apart, and the numbers go on from the release that is under way.
+- **It waits for nothing that is not ready.** As soon as one is ready and no other small release is with its reader or later, all that is ready goes to the reader. From there on nothing is added: what comes later goes on a new branch for the next one, and the row of what was not ready moves there with it. A release that has to wait for the owner's word or a quiet hour does not hold up the next.
+- **The reader answers each ask by its number,** and looks between them too: the same page, the same words, the same rule. What does harm is repaired in one go, a commit for each ask.
+- **One that is not well after one repair is taken out, and the rest goes.** `git revert` of its commits alone; its row says `later: taken out, <why>`, and it goes on by itself. The full round runs on what is left: a round that passed with it says nothing about the release without it. The reader looks at what shared a file or a rule with it, and says their answer for the version as it is now.
+- **Alone, as soon as it is ready: what is urgent.** A wrong figure, a record that is lost, someone who sees what they may not, a task that cannot be done. Nothing waits while it is built; then it goes before a release that is not merged yet, which takes the main version in and has its round after that.
+- **Alone too:** large work, whatever waits for one of the five, a new style for the whole application, and a change to the release itself.
 
 ## The release
 
 It goes out by itself. What was tried is what runs.
 
-- **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back. The next takes the main version in when its turn has come, and its full round begins only then: begun earlier it has to run again. In one application a release did it twice more, ten minutes each, since two small ones went before it.
+- **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back. The next takes the main version in when its turn has come, and its full round begins only then: begun earlier it has to run again.
 - **The deployment is a job of its own,** after the one that builds and stores what goes out. When the server is silent only that job is started again, and it takes what is stored: nothing is built or tested a second time.
 - **A server that is silent for some minutes does not end a release.** The call is tried again for about ten minutes, not two or three. In one release four tries in four and a half minutes all ran out, and one 40 seconds later went through. A call that got no answer may still have been heard: the version that runs says whether it was. Where a deployment ends work that is running, whether any runs is asked again before each call.
 - **The job ends when the running version answers with the number of the new one,** not when the server has taken the request. Where that address cannot be reached from the job, making it so is in the page's "الناقص".

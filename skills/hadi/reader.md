@@ -50,7 +50,7 @@ One answer for the release, short, with no table to fill in:
 6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
 
-**All the rest is later:** what could be nicer, a small fault of the look, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, #12 |`, and whoever changes that page next looks there first. **In doubt** it is harm where a calculation, saved data or a permission is touched, and later everywhere else. What stood wrong before the change and does one of the seven is told at once and becomes a release of its own.
+**All the rest is later:** what could be nicer, a small fault of the look, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, #12 |`, and whoever changes that page next looks there first. **In doubt** it is harm where a calculation, saved data or a permission is touched, and later everywhere else. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.
 
 ## After the answer
 
@@ -60,7 +60,7 @@ One answer for the release, short, with no table to fill in:
 
 - **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. `hadi-gate` does not see all of these: whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
-- **An ask was taken out of the release:** only what shares a file or a rule with it is looked at again.
+- **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
 
 What this costs is known and was chosen by the owner on 25 December 2026: a small fault of the look can go out and is repaired after it.

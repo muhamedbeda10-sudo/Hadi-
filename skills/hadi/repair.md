@@ -17,7 +17,7 @@ Part of the skill `hadi`: read `SKILL.md` first. For an application with faults,
 12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
 <!-- /guide -->
 
-What loses records, shows a wrong figure or does not work goes out alone and at once. The smaller faults that are ready go out together (`release.md`). Each calculation, rule or permission is a release of its own, after its yes.
+Which repairs go out alone and which together: "What goes out together" in `release.md`.
 
 | The repair | Goes through |
 |---|---|
