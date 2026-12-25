@@ -549,9 +549,13 @@ const person = async ([lang, theme, width]) => {
         await window.takePicture();
         const heads = new DOMParser().parseFromString(window.shot, "text/html").querySelector(".hd-heads"),
           down = (e) => Math.round(Number.parseFloat(e.style.translate.split(" ")[1] ?? "0"));
-        return [down(heads), down(heads.rows[0].lastElementChild), down(heads.rows[1].lastElementChild)];
+        // As far as the list is scrolled: that may be a few pixels past 900, once the rows are measured.
+        const scrolled = Math.round(
+          [...document.querySelectorAll(".hd-scroll")].find((b) => b.querySelector(".hd-heads")).scrollTop,
+        );
+        return [down(heads) - scrolled, down(heads.rows[0].lastElementChild), down(heads.rows[1].lastElementChild)];
       });
-      say(`${who} the heads are in their place in a picture of the page`, carried.join() === "900,0,0", carried.join());
+      say(`${who} the heads are in their place in a picture of the page`, carried.join() === "0,0,0", carried.join());
     }
   });
   await step(async () => {

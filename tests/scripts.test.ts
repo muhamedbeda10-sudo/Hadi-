@@ -12,6 +12,14 @@ describe("scripts", () => {
     );
     expect(bad).toEqual([]);
   });
+  it("the remarks a program measures and those left to the reader are the same in its page and in the program", () => {
+    const page = readFileSync(join(root, "skills/hadi/checklist.md"), "utf8").split("## The one who looks");
+    const program = readFileSync(join(root, "bin/hadi-measure.mjs"), "utf8");
+    const rows = (text: string) => [...text.matchAll(/^\| (S\d\d) \|/gm)].map((m) => m[1]);
+    expect(rows(page[0]!)).toEqual([...program.matchAll(/^ {2}(S\d\d): "/gm)].map((m) => m[1]));
+    expect(rows(page[1]!)).toEqual(program.match(/const LEFT = "(.*)"/)![1]!.split(" "));
+    expect(rows(page.join("")).length).toBe(24);
+  });
   it("the package is built in a folder with a space in its name", () => {
     const home = mkdtempSync(join(tmpdir(), "hadi with a space "));
     try {

@@ -231,15 +231,18 @@ describe("the file an application keeps in the place of the check", () => {
     hadi.keyRefused = false;
     a.branch("b");
     a.save({ "src/a.ts": "export const a = 2;\n" });
-    expect(await own(a, ["check"], RUN)).toMatchObject({ code: 1, out: expect.stringContaining("no piece") });
+    expect(await own(a, ["check"], RUN)).toMatchObject({
+      code: 1,
+      out: expect.stringContaining("whether somebody read it"),
+    });
     // One that was renamed into a yes is none.
     hadi.issues.push(yes(B, 1, renamed("Hello")));
-    expect((await own(a, ["check"], RUN)).out).toContain("no piece");
+    expect((await own(a, ["check"], RUN)).out).toContain("whether somebody read it");
     hadi.issues.push(yes(B, 1));
     expect(await own(a, ["check", "--pr", "7"], RUN)).toEqual({ code: 3, out: "version B check --pr 7\n" });
     // The version before runs again from the next question on.
     hadi.issues.push(no(B, 1));
-    expect((await own(a, ["check"], RUN)).out).toContain("no piece");
+    expect((await own(a, ["check"], RUN)).out).toContain("whether somebody read it");
     // The check that was found breaks off before it wrote.
     hadi.issues.push(yes(BROKEN, 1));
     const event = join(a.root, "../event.json"),
@@ -267,7 +270,7 @@ describe("the file an application keeps in the place of the check", () => {
     hadi.issues.pop();
     // One answer that fails is not silence.
     hadi.fails = 2;
-    expect((await own(a, ["check"], RUN)).out).toContain("no piece");
+    expect((await own(a, ["check"], RUN)).out).toContain("whether somebody read it");
     expect(hadi.fails).toBe(0);
     hadi.closed = true;
     hadi.statuses = [report(B)];
@@ -298,18 +301,18 @@ describe("the file an application keeps in the place of the check", () => {
       ran = () => (JSON.parse(readFileSync(last, "utf8")) as { commit: string }).commit;
     // It reaches Hadi, and there is no yes: only the record goes on.
     hadi.issues = [];
-    expect((await own(a, ["report"])).code).toBe(0);
+    expect((await own(a, ["start", "6"])).code).toBe(0);
     expect(await own(a, ["check"])).toMatchObject({ code: 2, out: expect.stringContaining("yes to no version") });
     rmSync(join(a.root, ".git/hadi-gate"), { recursive: true });
     hadi.issues = [yes(B)];
     hadi.closed = true;
     hadi.statuses = [];
     // Before the first result: the version it was set up with.
-    expect((await own(a, ["new", "Small", "--way", "short"])).code).toBe(0);
+    expect((await own(a, ["decide", "cost", "A server"])).code).toBe(0);
     expect(ran()).toBe(HEAD);
     // A step of the record does not ask again within the hour; what judges does, each time.
     let before = hadi.asked;
-    await own(a, ["report"]);
+    await own(a, ["start", "6"]);
     expect(hadi.asked).toBe(before);
     hadi.statuses = [
       report(FORK, { creator: { login: "the-owner" } }),
@@ -325,13 +328,16 @@ describe("the file an application keeps in the place of the check", () => {
     hadi.down = 502;
     for (const step of ["check", "merge"])
       expect(await own(a, [step])).toMatchObject({ code: 2, out: expect.stringContaining("nothing is merged") });
-    expect(await own(a, ["report"])).toMatchObject({ code: 0, out: expect.stringContaining("is not known from Hadi") });
+    expect(await own(a, ["start", "6"])).toMatchObject({
+      code: 0,
+      out: expect.stringContaining("is not known from Hadi"),
+    });
     hadi.down = 0;
     // Hadi's commits do not come: the record goes on with the version that is here.
     rmSync(join(a.root, ".git/hadi-gate", B), { recursive: true });
     rmSync(join(a.root, ".git/hadi-gate/hadi.git"), { recursive: true });
     writeFileSync(last, JSON.stringify({ commit: HEAD, at: 0 }));
-    expect(await own(a, ["report"], { HADI_GATE_GIT: "http://127.0.0.1:9" })).toMatchObject({
+    expect(await own(a, ["start", "6"], { HADI_GATE_GIT: "http://127.0.0.1:9" })).toMatchObject({
       code: 0,
       out: expect.stringContaining("is not known from Hadi"),
     });

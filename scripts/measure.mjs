@@ -1,6 +1,9 @@
 // Tries bin/hadi-measure.mjs in a real browser on a page with one of each fault, and on a page with none.
 // npm run test:measure
+import { mkdtempSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { measure, told } from "../bin/hadi-measure.mjs";
 
@@ -164,11 +167,29 @@ for (const [page, faults] of [["/clean", []], ...Object.entries(FAULTS)]) {
   for (const f of faults) if (!keys.some((k) => f.test(k))) wrong.push(`${page}: not found: ${f}`);
   for (const k of keys) if (!faults.some((f) => f.test(k))) wrong.push(`${page}: found where there is none: ${k}`);
   const report = told(result);
-  if (!report.includes("Still by eye")) wrong.push(`${page}: the report does not say what is left`);
+  if (!report.includes("For the reader, once: S01")) wrong.push(`${page}: the report does not say what is left`);
   if (!result.views && report.includes("nothing found")) wrong.push(`${page}: called clean, and it was never seen`);
   if (page === "/odd" && !report.includes("held back: POST /save")) wrong.push("/odd: what was held back is not told");
   if (page === "/dialog" && !report.includes("S03: no table")) wrong.push("/dialog: the rows count as measured");
 }
+// Two pictures of each view under names that stay, whatever the looks and the languages.
+const pictures = mkdtempSync(join(tmpdir(), "hadi-pictures-"));
+await measure(
+  browser,
+  `http://127.0.0.1:${server.address().port}`,
+  {
+    pages: { "/clean": "/clean", clean: "/clean", "Orders, late": "/clean" },
+    themes: ["light", "dark"],
+    langs: ["en", "ar"],
+  },
+  { pictures },
+);
+const kept = readdirSync(pictures).sort().join(" ");
+if (
+  kept !==
+  "Orders-late-desk.png Orders-late-phone.png clean-2-desk.png clean-2-phone.png clean-desk.png clean-phone.png"
+)
+  wrong.push(`the pictures: ${kept}`);
 if (sent.length) wrong.push(`it sent something: ${sent.join()}`);
 await browser.close();
 server.close();

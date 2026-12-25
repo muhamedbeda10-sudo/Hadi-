@@ -1,6 +1,5 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,91 +7,34 @@ import { describe, expect, it } from "vitest";
 import { opens, replay, report, sql, token, yeses } from "../bin/hadi-gate.mjs";
 import {
   PAPERS,
-  REVIEWED,
-  SHORT,
+  answer,
   app,
+  asked,
   batch,
   clean,
+  code,
   comment,
-  closing,
-  planned,
+  goOn,
+  hub,
+  older,
+  passed,
+  planning,
+  run,
   task,
-  YES,
-  ci,
-  opened,
-  sheet,
+  written,
 } from "./gate-app";
 
 describe.concurrent("hadi-gate, before a merge", () => {
-  it("lets through a batch whose gates are closed, and papers without code", async () => {
+  it("lets papers through, and code only when somebody read it", async () => {
     const a = app();
     await a.start();
     a.branch("papers");
     a.save({ "docs/hadi.md": "# Hadi in Store\nMore.\n" });
     expect(await a.run(["check"])).toMatchObject({ code: 0, out: expect.stringContaining("Every gate is closed") });
-    a.git("checkout", "-q", "main");
-    a.branch("batch");
-    await batch(a, { "src/a.ts": "export const a = 2;\n" });
-    expect(await a.run(["check"])).toMatchObject({ code: 0, out: expect.stringContaining("(L002)") });
-  }, 60_000);
-  it("refuses code that no piece speaks for, and a gate that is open", async () => {
-    const a = app();
-    await a.start();
-    a.branch("b");
     a.save({ "src/a.ts": "export const a = 2;\n" });
-    await a.refused("no piece");
-    await opened(a);
-    a.save();
-    await a.refused("the plan of station 6 has no yes");
-    a.save(task("T001", { state: "planned" }));
-    await sheet(a);
-    await a.line(YES);
-    a.save();
-    await a.refused("station 8 (the review) is open");
+    await a.refused("whether somebody read it stands on the pull request: check --pr <number>");
   }, 60_000);
-  it("refuses a batch whose plan is not whole, or was opened again", async () => {
-    const a = app({ plan: false });
-    await a.start();
-    a.branch("b");
-    a.save(PAPERS);
-    await a.line(
-      ["new", "The plan", "--way", "existing"],
-      ["start", "1"],
-      ["yes", "1", "--by", "owner", "--says", "x"],
-    );
-    await batch(a, { "src/a.ts": "export const a = 2;\n" });
-    await a.refused("station 3 (the ground) is open");
-    for (const n of ["2", "3", "4", "5"]) await a.line(["skip", n, "--why", "not asked for", "--piece", "L001"]);
-    a.save();
-    await a.passes();
-    await a.line(["start", "3", "--why", "a rule was missed", "--piece", "L001"]);
-    a.save();
-    await a.refused("of L001 is open");
-  }, 60_000);
-  it("refuses code that was changed after its review, and not for a newer main version", async () => {
-    const a = app();
-    await a.start();
-    a.branch("b");
-    await batch(a, { "src/a.ts": "export const a = 2;\n" });
-    a.git("checkout", "-q", "main");
-    a.save({ "docs/other.md": "x\n", "README.md": "x\n" });
-    a.publish();
-    a.git("checkout", "-q", "b");
-    a.git("merge", "-q", "--no-edit", "main");
-    await a.passes();
-    a.save({ "src/b.ts": "export const b = 1;\n" });
-    await a.refused("changed after its review");
-  }, 60_000);
-  it("will not mark a review while code is not committed", async () => {
-    const a = app();
-    await a.start();
-    a.branch("b");
-    await a.line(["new", "Batch", "--way", "short"], ["start", "6"], ["pass", "6", "--note", "x"], ["start", "7"]);
-    await a.line(["pass", "7", "--note", "x"], ["start", "8"]);
-    a.write({ "src/b.ts": "x\n" });
-    expect(await a.run(REVIEWED)).toMatchObject({ code: 2, out: expect.stringContaining("commit the code first") });
-  }, 60_000);
-  it("refuses a log that was written over, and a piece that was taken away", async () => {
+  it("refuses a log that was written over, and a file that was taken away", async () => {
     const a = app();
     await a.start();
     a.branch("b");
@@ -105,124 +47,25 @@ describe.concurrent("hadi-gate, before a merge", () => {
     rmSync(f);
     a.save();
     await a.refused("taken away");
-    a.save({ "docs/line/L001.json": "{" });
-    await a.refused("cannot be read");
+    a.save({ "docs/line/L001.json": "{", "docs/asks.md": "# Asks\n" });
+    await a.refused("cannot be read", "docs/asks.md: A001 was taken away");
   }, 60_000);
-  it("says what the record lacks", async () => {
-    const a = app();
-    await a.start();
-    a.branch("b");
-    await batch(a, { "src/a.ts": "export const a = 2;\n" });
-    rmSync(join(a.root, "docs/tests.md"));
-    a.save({ "docs/product.md": PAPERS["docs/product.md"].replace("A fourth open issue is refused", "") });
-    await a.refused("docs/tests.md is missing", 'P001 has no "done when"');
-  }, 60_000);
-  it("lets the tasks of a batch through one by one, and holds the next batch until the whole was reviewed", async () => {
-    const a = app();
-    await a.start();
-    a.branch("t1");
-    await planned(a, task("T001", { state: "planned" }));
-    a.save({ "src/a.ts": "export const a = 2;\n", ...task("T001", { rules: "R001, R002" }) });
-    await a.line(["task", "T001"]);
-    a.save();
-    await a.refused("R002, which is only assumed");
-    a.save(task("T001", { review: "" }));
-    await a.refused('"Review" is empty');
-    a.save(task("T001"));
-    await a.passes();
-    a.save({ "src/c.ts": "export const c = 1;\n" });
-    await a.refused("changed after its review");
-    a.git("reset", "-q", "--hard", "HEAD~1");
-    a.land("HEAD");
-    // The end of the batch brings no code, and its record is looked at all the same.
-    await closing(a);
-    rmSync(join(a.root, "docs/tests.md"));
-    a.save();
-    await a.refused("docs/tests.md is missing", "docs/tests.md is not there");
-    a.git("reset", "-q", "--hard", "origin/main");
-    // More code without a task of its own.
-    a.save({ "src/a.ts": "export const a = 3;\n" });
-    await a.refused();
-    a.git("reset", "-q", "--hard", "origin/main");
-    await batch(a, { "src/b.ts": "export const b = 1;\n" }, "T002", "L003");
-    await a.refused("L002 has tasks in use");
-  }, 60_000);
-  it("takes the standing rule only where the application says there is one", async () => {
-    const a = app();
-    await a.start();
-    a.branch("b");
-    await opened(a);
-    a.save(task("T001", { state: "planned" }));
-    const yes = ["yes", "1", "--by", "rule", "--says", "went on"];
-    const plan = [
-      ["new", "Next plan", "--way", "existing"],
-      ["start", "1", "--piece", "L003"],
-      [...yes, "--piece", "L003"],
-    ];
-    expect((await a.run(yes)).code).toBe(2);
-    const b = app({ init: ["--owner", "the-owner", "--go-on"] });
-    await b.start();
-    b.branch("b");
-    b.save(task("T001", { state: "planned" }));
-    await opened(b);
-    await sheet(b);
-    // The plan of large work waits for the owner all the same.
-    expect((await b.run(["yes", "6", "--by", "rule", "--says", "went on"])).out).toContain("the owner's own yes");
-    await b.line(...plan);
-    b.save();
-    expect((await b.run(["check"])).out).not.toContain("standing rule");
-    // The change cannot give itself the rule: the settings of the main version count.
-    a.write({ ".github/hadi-gate.json": '{ "owners": ["the-owner"], "goOn": true }\n' });
-    await a.line(...plan);
-    a.save();
-    await a.refused("a gate was passed by the standing rule");
-  }, 60_000);
-});
-
-describe.concurrent("work that did not go in a straight line", () => {
-  it("a task whose code changed again is marked again", async () => {
-    const a = app();
-    await a.start();
-    a.branch("b");
-    await planned(a, task("T001", { state: "planned" }));
-    a.save({ "src/a.ts": "export const a = 2;\n", ...task("T001") });
-    await a.line(["task", "T001"]);
-    a.save({ "src/a.ts": "export const a = 3;\n" });
-    await a.refused("say task T001 once more");
-    await a.line(["task", "T001"]);
-    a.save();
-    await a.passes();
-  }, 60_000);
-  it("looks at the pieces of other branches as they are on the main version", async () => {
-    const a = app();
-    await a.start();
-    a.branch("mine");
-    await batch(a, { "src/a.ts": "export const a = 2;\n" });
-    await a.passes();
-    a.git("checkout", "-q", "main");
-    a.branch("plan");
-    await a.line(["start", "3", "--why", "a rule was missed", "--piece", "L001"]);
-    a.save();
-    a.land("plan");
-    a.git("checkout", "-q", "mine");
-    await a.refused("station 3 (the ground) of L001 is open");
-  }, 60_000);
-  it("gives another number to a piece whose number another branch took", async () => {
+  it("gives another number to a file whose number another branch took", async () => {
     const a = app();
     await a.start();
     a.branch("one");
-    await a.line(["new", "One", "--way", "short"]);
+    await a.line(["plan", "One", "--says", "yes"]);
     a.save();
     a.git("checkout", "-q", "main");
     a.branch("two");
-    await a.line(["new", "Two", "--way", "short"], ["decide", "cost", "A bigger server"]);
+    await a.line(["decide", "cost", "A bigger server"]);
     a.save();
     a.land("one");
     await a.line(["renumber", "L002"]);
     a.save();
     a.git("merge", "-q", "--no-edit", "origin/main");
     const two = JSON.parse(readFileSync(join(a.root, "docs/line/L003.json"), "utf8"));
-    expect([two.piece, two.name, two.log[0].id]).toEqual(["L003", "Two", "L003-D1"]);
+    expect([two.piece, two.name, two.log[0].id]).toEqual(["L003", "two", "L003-D1"]);
     // It waits for a yes: nothing is wrong, and it does not end as if it could be merged.
     const { code, out } = await a.run(["check"]);
     expect(code).toBe(1);
@@ -231,29 +74,47 @@ describe.concurrent("work that did not go in a straight line", () => {
     expect(out).toContain("with --pr <number>");
     expect((await a.run(["renumber", "L002"])).out).toContain("on the main version already");
   }, 60_000);
-  it("takes the next number after a piece somebody else brought to any branch of GitHub", async () => {
+  it("takes the next number after a file somebody else brought to any branch of GitHub", async () => {
     const a = app();
     await a.start();
     a.branch("both");
     a.git("push", "-q", "-u", "origin", "both");
-    // The other one pushes first, and this one looks before it opens its own.
-    await a.line(["new", "Theirs", "--way", "short"]);
+    await a.line(["plan", "Theirs", "--says", "yes"]);
     a.save();
     a.git("push", "-q");
     a.git("reset", "-q", "--hard", "HEAD~1");
     a.git("fetch", "-q");
-    expect(await a.line(["new", "Mine", "--way", "short"])).toContain("L003 Mine");
-    a.save();
-    // Both took the same one before either looked.
-    a.git("reset", "-q", "--hard", "HEAD~1");
-    a.git("update-ref", "-d", "refs/remotes/origin/both");
-    expect(await a.line(["new", "Mine", "--way", "short"])).toContain("L002 Mine");
-    a.save();
-    a.git("fetch", "-q");
-    expect(await a.line(["renumber", "L002"])).toContain("L002 is L003 now");
-    a.save();
-    a.git("pull", "-q", "--no-rebase", "--no-edit");
-    expect(JSON.parse(readFileSync(join(a.root, "docs/line/L002.json"), "utf8")).name).toBe("Theirs");
+    expect(await a.line(["plan", "Mine", "--says", "yes"])).toContain("L003.json");
+  }, 60_000);
+  it("sets the check up in an application that has no version yet", async () => {
+    const a = app();
+    expect(await a.run(["init"])).toMatchObject({ code: 2, out: expect.stringContaining("--owner is missing") });
+    await a.line(["init", "--owner", "the-owner,co_worker"]);
+  }, 60_000);
+});
+
+describe.concurrent("a file from before, when each step was written down", () => {
+  it("counts with its plan and its review, for the code it was given to", async () => {
+    const a = app();
+    await a.start();
+    a.branch("b");
+    batch(a, { "src/a.ts": "export const a = 2;\n" });
+    expect(await a.run(["check"])).toMatchObject({ code: 0, out: expect.stringContaining("(L002)") });
+    // A newer main version leaves it as it is.
+    a.git("checkout", "-q", "main");
+    a.save({ "docs/other.md": "x\n", "README.md": "x\n" });
+    a.publish();
+    a.git("checkout", "-q", "b");
+    a.git("merge", "-q", "--no-edit", "main");
+    await a.passes();
+    a.save({ "src/b.ts": "export const b = 1;\n" });
+    await a.refused("whether somebody read it");
+    // Reviewed again after a way back.
+    goOn(a, "L002", [{ do: "start", station: 6, why: "one more" }]);
+    a.save({ "src/b.ts": "" });
+    await a.refused("whether somebody read it");
+    goOn(a, "L002", [passed(a)]);
+    await a.passes();
   }, 60_000);
   it("the mark is the same whatever git is set to, and tells a line that moved or hides behind a return", async () => {
     const a = app();
@@ -264,20 +125,72 @@ describe.concurrent("work that did not go in a straight line", () => {
     a.git("config", "core.quotepath", "false");
     a.git("config", "diff.noprefix", "true");
     a.git("config", "diff.interHunkContext", "9");
-    await batch(a, { "src/شعار.js": "let index = 0;//\rindex = 1\n", "src/g.js": f("  if (!admin) return;\n", "") });
+    batch(a, { "src/شعار.js": "let index = 0;//\rindex = 1\n", "src/g.js": f("  if (!admin) return;\n", "") });
     for (const c of ["core.quotepath", "diff.noprefix", "diff.interHunkContext"]) a.git("config", "--unset", c);
     await a.passes();
     a.save({ "src/شعار.js": "let index = 0;//\rindex = steal()\n" });
-    await a.refused("changed after its review");
+    await a.refused("whether somebody read it");
     a.git("reset", "-q", "--hard", "HEAD~1");
     a.save({ "src/g.js": f("", "  if (!admin) return;\n") });
-    await a.refused("changed after its review");
+    await a.refused("whether somebody read it");
   }, 60_000);
-  it("sets the check up in an application that has no version yet", async () => {
+  it("the review of one task never sent it out to people, nor does a plan that was opened again count", async () => {
     const a = app();
-    expect(await a.run(["init"])).toMatchObject({ code: 2, out: expect.stringContaining("--owner is missing") });
-    await a.line(["init", "--owner", "the-owner,co_worker"]);
-    expect((await a.run(["new", "x", "--way", "short", "--from", "L001"])).code).toBe(2);
+    await a.start();
+    a.branch("b");
+    a.save(code(1));
+    const { mark } = passed(a);
+    goOn(a, "L002", [
+      { do: "yes", station: 6, by: "owner", says: "agreed", sheet: 3 },
+      { do: "task", task: "T001", mark },
+    ]);
+    await a.passes();
+    goOn(a, "L002", [{ do: "start", station: 3, why: "a rule was missed" }]);
+    await a.refused("whether somebody read it");
+    goOn(a, "L002", [{ do: "yes", station: 3, by: "owner", says: "ok" }, passed(a)]);
+    await a.passes();
+    const b = app({ init: ["--owner", "the-owner", "--merge-releases"] });
+    await b.start();
+    b.branch("b");
+    b.save(code(1));
+    goOn(b, "L002", [
+      { do: "yes", station: 6, by: "owner", says: "agreed", sheet: 3 },
+      { do: "task", task: "T001", mark: passed(b).mark },
+    ]);
+    await b.refused("whether somebody read it");
+  }, 60_000);
+  it("takes the standing rule only where the application says there is one", async () => {
+    const steps = planning(1).map((s) => ({ ...s, by: "rule" }));
+    const b = app({ init: ["--owner", "the-owner", "--go-on"] });
+    await b.start();
+    b.branch("b");
+    b.save(older("L003", steps));
+    await b.passes();
+    // The plan of large work waits for the owner all the same.
+    b.save(older("L004", [{ do: "yes", station: 6, by: "rule", says: "went on", sheet: 3 }]));
+    await b.refused("the owner's own yes");
+    // The change cannot give itself the rule: the settings of the main version count.
+    const a = app();
+    await a.start();
+    a.branch("b");
+    a.save({ ...older("L003", steps), ".github/hadi-gate.json": '{ "owners": ["the-owner"], "goOn": true }\n' });
+    await a.refused("a gate was passed by the standing rule");
+  }, 60_000);
+  it("the commands of then write nothing and stop nobody", async () => {
+    const a = app();
+    await a.start();
+    for (const [words, instead] of [
+      ["new Batch --way short", 'plan "<name>"'],
+      ["start 6", "from GitHub"],
+      ["yes 6 --by owner --says ok --batch 2", 'plan "<name>"'],
+      ["pass 8 --note x", "review <pull request>"],
+      ["task T001 --hidden x", "review <pull request>"],
+      ["checklist", "asks in the answer"],
+    ])
+      expect(await a.run(words!.split(" "))).toMatchObject({ code: 0, out: expect.stringContaining(instead!) });
+    // An application that has the stop before the first file of code goes on.
+    expect((await a.run(["hook"], {}, "{}")).code).toBe(0);
+    expect(a.git("status", "--porcelain")).toBe("");
   }, 60_000);
 });
 
@@ -578,7 +491,7 @@ describe("what waits for the owner's own yes", () => {
     await a.start();
     a.branch("b");
     a.save({ "db/001.sql": "drop table part;\n" });
-    await a.line(["new", "Batch", "--way", "short"], ["decide", "delete", "The old list: drop table part"]);
+    await a.line(["decide", "delete", "The old list: drop table part"]);
     a.save();
     expect((await a.run(["check"])).out).not.toContain("001.sql");
     a.save({ "db/001.sql": "drop table part;\ndrop table parts;\n" });
@@ -647,17 +560,14 @@ describe("what waits for the owner's own yes", () => {
     a.branch("b");
     // One whose cell tells the whole way was agreed all the same.
     a.save(written("One of twelve"));
-    const { code, out } = await a.run(["check"]);
-    expect(code).toBe(1);
+    const { code: end, out } = await a.run(["check"]);
+    expect(end).toBe(1);
     expect(out).toContain('R200 counts as agreed, since its state "waits for the factory" is not one of');
     for (const no of ["R201", "R202", "R203", "R204", "R205", "R206", "R207", "R208"])
       expect(out).toContain(`${no} counts as agreed`);
     expect(out).not.toMatch(/R11\d/);
     // Nothing is built on one of them.
-    await planned(a, task("T001", { state: "planned", rules: "R110" }));
-    a.save({ "src/t1.ts": "export const t1 = 1;\n", ...task("T001", { rules: "R110" }) });
-    await a.line(["task", "T001"]);
-    a.save();
+    a.save({ ...code(1), ...task("T001", { rules: "R110" }) });
     await a.refused("R110, which is only assumed or proposed");
   }, 60_000);
   it("sees data deleted, permissions, a rule and the check itself in the change", async () => {
@@ -806,97 +716,6 @@ describe("what waits for the owner's own yes", () => {
   });
 });
 
-/** A GitHub that holds one pull request, for the check to talk to. */
-async function hub(state: {
-  comments: object[];
-  reviews: object[];
-  pr: object;
-  statuses: any[];
-  runs: object[];
-  merged: object[];
-  issues?: any[];
-  onStatus?: () => void;
-}) {
-  const server: Server = createServer((q, r) => {
-    let body = "";
-    q.on("data", (d) => (body += d));
-    q.on("end", () => {
-      const path = q.url!.split("?")[0]!.replace("/repos/team/store", "");
-      const answer = (x: unknown) => r.end(JSON.stringify(x));
-      if (q.method === "POST" && path.startsWith("/statuses/")) {
-        state.statuses.unshift({ ...JSON.parse(body), creator: { login: "github-actions[bot]" } });
-        state.onStatus?.();
-        return answer({});
-      }
-      if (q.method === "PUT") return (state.merged.push(JSON.parse(body)), answer({ merged: true, sha: "abc" }));
-      if (path === "/pulls/7") return answer(state.pr);
-      if (path === "/issues/7/comments") {
-        const page = Number(new URL(q.url!, "http://x").searchParams.get("page"));
-        return answer(state.comments.slice((page - 1) * 100, page * 100));
-      }
-      if (path === "/issues") {
-        const by = new URL(q.url!, "http://x").searchParams.get("creator");
-        if (by === "nobody-now") return ((r.statusCode = 422), answer({}));
-        return answer((state.issues ?? []).filter((i) => i.user.login === by));
-      }
-      const events = path.match(/^\/issues\/(\d+)\/events$/)?.[1];
-      const fails = { "/pulls/3": 502, "/issues/13/events": 410 }[path];
-      if (fails) return ((r.statusCode = fails), answer({}));
-      if (events) return answer(state.issues!.find((i) => i.number === Number(events)).events);
-      if (/^\/pulls\/7\/(?:reviews|comments)$/.test(path)) return answer(path.endsWith("reviews") ? state.reviews : []);
-      if (path.endsWith("/pulls")) return answer([{ number: 7 }]);
-      if (path.endsWith("/statuses")) return answer(state.statuses);
-      if (path.endsWith("/check-runs")) return answer({ check_runs: state.runs });
-      r.statusCode = 404;
-      answer({});
-    });
-  });
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  clean.push(() => server.close());
-  return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-}
-/** A check as GitHub keeps it. */
-const run = (id: number, name: string, conclusion: string | null) => ({
-  id,
-  name,
-  conclusion,
-  status: conclusion ? "completed" : "in_progress",
-});
-/** An application with an open pull request that drops a column and says so. */
-async function asked(more: string[] = [], files: Record<string, string> = {}) {
-  const a = app({ init: ["--owner", "the-owner", ...more] });
-  await a.start();
-  a.git("push", "-q", "origin", "main:live");
-  a.branch("b");
-  await planned(a, task("T001", { state: "planned" }));
-  const told = await a.line(["decide", "delete", "drop column parts.old_code, copied on the 3rd"]);
-  a.save({ "db/001.sql": "alter table parts drop column old_code;\n", ...files, ...task("T001") });
-  await a.line(["task", "T001"]);
-  const head = await closing(a);
-  a.git("push", "-q", "origin", "HEAD:refs/pull/7/head");
-  a.git("checkout", "-q", "main");
-  const pr = {
-    state: "open",
-    draft: false,
-    head: { sha: head },
-    base: { ref: "main", repo: { default_branch: "main" } },
-  };
-  const state = {
-    comments: [] as object[],
-    reviews: [] as object[],
-    pr,
-    statuses: [] as any[],
-    runs: [] as object[],
-    merged: [] as object[],
-    issues: [] as any[],
-    onStatus: undefined as (() => void) | undefined,
-  };
-  const url = await hub(state);
-  const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: url };
-  const yes = comment(told.trim().split("\n").at(-1)!.trim());
-  return { a, head, state, key, ci: (name: string, event: object) => ci(a, name, event, key), yes };
-}
-
 describe.concurrent("a yes from the conversation", () => {
   const rule = PAPERS["docs/system.md"]
     .replace("Three open issues at most", "Four open issues at most")
@@ -905,7 +724,7 @@ describe.concurrent("a yes from the conversation", () => {
     const a = app();
     await a.start();
     a.branch("b");
-    await a.line(["new", "Limit", "--way", "short"], ["decide", "calculation", "R001 from three to four"]);
+    await a.line(["decide", "calculation", "R001 from three to four"]);
     a.save({ "docs/system.md": rule });
     expect((await a.run(["check"])).out).toContain("Waits for the owner's own yes");
     expect((await a.run(["agree", "L002-D1"])).out).toContain("--says is missing");
@@ -923,11 +742,22 @@ describe.concurrent("a yes from the conversation", () => {
     const a = app({ init: ["--owner", "the-owner"] });
     await a.start();
     a.branch("b");
-    await a.line(["new", "Server", "--way", "short"], ["decide", "cost", "A bigger server"]);
+    await a.line(["decide", "cost", "A bigger server"]);
     await a.line(["agree", "L002-D1", "--says", "take it"]);
     a.save();
     const pr = { state: "open", head: { sha: "x" }, base: { ref: "main", repo: { default_branch: "main" } } };
-    const state = { comments: [], reviews: [], pr, statuses: [], runs: [], merged: [], issues: [] as any[] };
+    const state = {
+      comments: [],
+      reviews: [],
+      pr,
+      statuses: [],
+      runs: [],
+      merged: [],
+      issues: [] as any[],
+      read: [],
+      closed: [],
+      commits: [],
+    };
     const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: await hub(state) };
     expect((await a.run(["check", "--pr", "7"], key)).out).not.toContain("Waits for");
     for (const title of ["approve L002-D1 only if it costs less, for #7", "approved? no: L002-D1 #7"]) {
@@ -949,7 +779,6 @@ describe.concurrent("a yes from the conversation", () => {
     const a = app();
     await a.start();
     a.branch("b");
-    await a.line(["new", "All", "--way", "short"]);
     const others = ["delete", "noway", "permission", "rule"];
     for (const [i, kind] of others.entries()) {
       await a.line(["decide", kind, "R001 and more"]);
@@ -968,7 +797,7 @@ describe.concurrent("a yes from the conversation", () => {
     const a = app();
     await a.start();
     a.branch("b");
-    await a.line(["new", "Who", "--way", "short"], ["decide", "calculation", "R001"]);
+    await a.line(["decide", "calculation", "R001"]);
     await a.line(["agree", "L002-D1", "--says", "yes"]);
     const was = PAPERS["docs/system.md"],
       row = "Three open issues at most | 3 pass, 4 refused";
@@ -1241,6 +1070,7 @@ describe.concurrent("on GitHub", () => {
     await ci("pull_request_target", { pull_request: { number: 7 } });
     expect(state.statuses.slice(0, 2).map((s: any) => s.state)).toEqual(["pending", "success"]);
     expect(await judged(issue())).toBe("success");
+    state.runs = [run(1, "tests", "success")];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
   }, 300_000);
@@ -1279,6 +1109,13 @@ describe.concurrent("on GitHub", () => {
     state.reviews = [{ ...yes, body: "refuse L002-D1", submitted_at: "2026-01-02T00:00:00Z" }];
     expect((await a.run(["merge", "7"], key)).out).toContain("L002-D1 waits for a new yes");
     state.reviews = [];
+    // Without one check of its own that passed it does not go out.
+    const bare = await a.run(["merge", "7"], key);
+    expect(bare).toMatchObject({
+      code: 2,
+      out: expect.stringContaining("none of the application's own checks passed"),
+    });
+    state.runs = [run(1, "tests", "success")];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
   }, 60_000);
   it("passes over a run that a newer one of the same name took the place of, and over no other", async () => {
@@ -1368,23 +1205,19 @@ describe.concurrent("on GitHub", () => {
     a.git("push", "-q", "-f", "origin", "revert:refs/pull/7/head");
     const late = await merge(...now);
     expect(late.out).toContain("the main version went on meanwhile: merge it in here");
-    expect(late.out).not.toContain("no piece in docs/line/");
+    expect(late.out).not.toContain("nobody has read it");
     expect(state.merged).toHaveLength(3);
   }, 60_000);
-  it("is taken out by the short way, with the owner's yes, though its settings are gone", async () => {
+  it("is taken out with the owner's yes, though its settings are gone", async () => {
     const a = app();
     await a.start();
     a.branch("out");
-    await a.line(["new", "Without the check", "--way", "short"], ["decide", "permission", "hadi-gate is taken out"]);
-    await a.line(["start", "6"]);
+    await a.line(["decide", "permission", "hadi-gate is taken out"]);
     for (const f of ["hadi-gate.mjs", "hadi-gate.json", "workflows/hadi-gate.yml"]) rmSync(join(a.root, ".github", f));
     a.save();
-    await a.line(...SHORT.slice(1), REVIEWED);
-    a.save();
     const { out } = await a.run(["check"]);
-    expect(out).not.toContain("Not to be merged");
+    expect(out.match(/^- .*/gm)).toEqual([expect.stringContaining("whether somebody read it")]);
     expect(out).toContain("Waits for the owner's own yes");
-    expect((await a.run(["report"])).code).toBe(0);
   }, 60_000);
   it("asks for the checks of the main version of now, unless the change itself says others", async () => {
     const { a, state, key } = await asked(["--checks", "tests"]);
@@ -1508,7 +1341,7 @@ describe.concurrent("on GitHub", () => {
     expect((await ci("push", { before: "0".repeat(40), after })).code).toBe(0);
     const right = await ci("push", { before, after });
     expect(right.code).toBe(0);
-    expect(right.out).toContain("| L002 Batch |");
+    expect(right.out).toContain("Read by a reader");
   }, 60_000);
   it("the check of a change is the one of the main version, and it says when it failed itself", async () => {
     const { a, state, ci } = await asked();
@@ -1600,108 +1433,56 @@ describe.concurrent("on GitHub", () => {
 
 describe("the measure", () => {
   const at = (day: number, hour = 0) => new Date(Date.UTC(2026, 0, day, hour)).toISOString();
-  const piece = {
-    piece: "L001",
-    name: "Issue",
-    way: "short",
-    opened: at(1),
-    log: [
-      { at: at(1), do: "start", station: 6 },
-      { at: at(1, 2), do: "ask", station: 6 },
-      { at: at(1, 5), do: "pass", station: 6, note: "x" },
-      { at: at(1, 5), do: "start", station: 7 },
-      { at: at(1, 6), do: "start", station: 6, why: "a figure was wrong" },
-      { at: at(1, 7), do: "pass", station: 6, note: "x" },
-      { at: at(1, 8), do: "start", station: 7 },
-      { at: at(1, 9), do: "pass", station: 7, note: "x" },
-      { at: at(1, 9), do: "start", station: 8 },
-      { at: at(1, 10), do: "pass", station: 8, note: "x", mark: "m" },
-      { at: at(1, 11), do: "start", station: 9 },
-      { at: at(1, 12), do: "pass", station: 9, note: "x", back: "v1" },
-    ],
-  };
-  const H = 36e5;
-  it("counts the time of each station, the wait apart, and a return once", () => {
-    const s = replay(piece);
-    expect(s.work).toEqual({ 6: 3 * H, 7: 2 * H, 8: H, 9: H });
-    expect(s.wait).toEqual({ 6: 3 * H });
-    expect(s.returns).toEqual([6]);
-    expect(s.released).toBe(Date.parse(at(1, 12)));
-  });
-  it("a station that was gone back from goes on afterwards", () => {
-    const s = replay({
-      ...piece,
-      way: "new",
-      log: [1, 2, 3, 4]
-        .flatMap((n) => [
-          { at: at(1, n), do: "start", station: n },
-          ...(n < 4 ? [{ at: at(1, n + 1), do: "yes", station: n, by: "owner", says: "x" }] : []),
-        ])
-        .concat([
-          { at: at(1, 6), do: "start", station: 2, why: "x" } as never,
-          { at: at(1, 7), do: "yes", station: 2, by: "owner", says: "x" },
-          { at: at(1, 9), do: "yes", station: 4, by: "owner", says: "x" },
-        ]),
+  it("tells the times GitHub wrote down, and the faults of the first 30 days", () => {
+    const change = (number: number, more = {}) => ({
+      ...{ number, title: "Issue | part", body: "", opened: at(1), first: at(1), read: at(1, 3), merged: at(1, 5) },
+      ...{ began: at(1, 1), ended: at(1, 2), ...more },
     });
-    expect(s.work).toEqual({ 1: H, 2: 2 * H, 3: H, 4: 4 * H });
-    expect(s.open).toBe(null);
+    const all = [
+      change(1),
+      change(2, { body: "Repairs #1", opened: at(20), first: at(20), read: undefined, merged: at(20, 1) }),
+      change(3, { body: "Repairs #1.", opened: at(40), first: at(40), merged: at(40, 1), read: at(40) }),
+    ];
+    const early = report(all, Date.UTC(2026, 0, 25)),
+      late = report(all, Date.UTC(2026, 5, 1));
+    expect(early).toContain(
+      "| #1 Issue / part | 2026-01-01 | 5h 0m | 3h 0m | 2h 0m | 1h 0m | 1 so far, day 24 of 30 |",
+    );
+    expect(late).toContain("| 5h 0m | 3h 0m | 2h 0m | 1h 0m | 1 |");
+    expect(late).toContain("| #2 Issue / part | 2026-01-20 | 1h 0m | not known | not known |");
+    expect(late).toContain("| Middle of 3 |");
+    expect(report([])).toContain("No pull request was merged yet");
   });
+  it("reads them from the pull requests that went out", async () => {
+    const { a, head, state, key } = await asked();
+    state.closed = [
+      { ...state.pr, number: 7, title: "Issue", merged_at: "2036-01-01T05:00:00Z" },
+      { ...state.pr, number: 8, merged_at: null },
+    ];
+    state.commits = [{ commit: { author: { date: "2036-01-01T01:00:00Z" } } }];
+    state.read = [written(answer(head), { created_at: "2036-01-01T03:00:00Z", updated_at: "2036-01-01T03:00:00Z" })];
+    const { code: ok, out } = await a.run(["report"], key);
+    expect([ok, out]).toEqual([0, expect.stringContaining("| #7 Issue | 2036-01-01 | 4h 0m | 2h 0m | 2h 0m |")]);
+    expect(out).not.toContain("#8");
+  }, 60_000);
   it.each([
-    ["a station before the one it stands on", [{ at: at(2), do: "start", station: 7 }]],
     [
       "a time that goes back",
       [
-        { at: at(2), do: "start", station: 6 },
-        { at: at(1), do: "pass", station: 6, note: "x" },
+        { at: at(2), do: "yes", station: 6, by: "owner", says: "x" },
+        { at: at(1), do: "yes", station: 6, by: "owner", says: "x" },
       ],
     ],
+    ["a plan without the owner's words", [{ at: at(2), do: "yes", station: 6, by: "owner" }]],
     [
-      "a pass without a note",
+      "a yes to a delete from the conversation",
       [
-        { at: at(2), do: "start", station: 6 },
-        { at: at(3), do: "pass", station: 6 },
+        { at: at(2), do: "decide", id: "L001-D1", kind: "delete", what: "x" },
+        { at: at(2), do: "agree", id: "L001-D1", says: "x" },
       ],
     ],
-    ["the review left out", [{ at: at(2), do: "skip", station: 8, why: "x" }]],
     ["a step that is none", [{ at: at(2), do: "close", station: 6 }]],
   ])("refuses %s", (_, log) => {
-    expect(() => replay({ ...piece, log })).toThrow(/line \d of its log/);
-  });
-  it("counts the faults of the first 30 days, and says when they are not over", async () => {
-    const a = app({ plan: false });
-    const fault = (no: number, seen: string, of = "L001") => ({
-      [`docs/line/L00${no}.json`]: JSON.stringify({
-        piece: `L00${no}`,
-        name: "f",
-        way: "short",
-        fault: of,
-        seen,
-        opened: at(28),
-        log: [],
-      }),
-    });
-    a.save({
-      "docs/line/L001.json": JSON.stringify(piece),
-      ...fault(2, "2026-01-01"),
-      ...fault(3, "2026-01-20"),
-      ...fault(4, "2026-02-15"),
-      ...fault(5, "2026-01-20", "none"),
-      ...fault(6, "2025-12-30"),
-    });
-    const early = report(a.root, "HEAD", {}, Date.UTC(2026, 0, 25)),
-      late = report(a.root, "HEAD", {}, Date.UTC(2026, 5, 1));
-    expect(early).toContain("| 2026-01-01 | 2 so far, day 24 of 30 |");
-    expect(late).toContain(
-      "| L001 Issue | short | 6: 3h 0m (+3h 0m), 7: 2h 0m, 8: 1h 0m, 9: 1h 0m | 1 (to 6) | 2026-01-01 | 2 |",
-    );
-    expect(late).toContain("belong to no piece of the line: 1");
-  });
-  it("takes the merge as the release where each merge goes out", async () => {
-    const a = app({ plan: false });
-    a.save({ "docs/line/L001.json": JSON.stringify({ ...piece, log: piece.log.slice(0, 9) }) });
-    a.save({ "docs/line/L001.json": JSON.stringify({ ...piece, log: piece.log.slice(0, 10) }) });
-    const today = new Date().toISOString().slice(0, 10);
-    expect(report(a.root, "HEAD", {})).toContain("| not yet |");
-    expect(report(a.root, "HEAD", { mergeReleases: true })).toContain(`| ${today} | 0 so far, day 1 of 30 |`);
+    expect(() => replay({ piece: "L001", name: "x", way: "short", opened: at(1), log })).toThrow(/line \d of its log/);
   });
 });
