@@ -43,6 +43,7 @@ const LINE = "docs/line",
   SHEETS = "docs/checks",
   ROAD = "docs/release.md",
   ASKS = "docs/asks.md",
+  REFERENCE = "docs/reference",
   CONFIG = ".github/hadi-gate.json",
   SELF = ".github/hadi-gate.mjs",
   FLOW = ".github/workflows/hadi-gate.yml",
@@ -87,7 +88,16 @@ const tidy = (text) =>
   String(text ?? "")
     .trim()
     .replace(/\s+/g, " ");
-const named = (n) => `station ${n} (${STATIONS[n]})`;
+/** The step of the one way that a station belongs to, in the words of `skills/hadi/SKILL.md`. */
+const step = (n) =>
+  n < 6
+    ? "step 2, understood"
+    : n < 8
+      ? "step 3, built and tried"
+      : n < 9
+        ? "step 4, read by another"
+        : "step 5, released";
+const named = (n) => `${step(n)}: station ${n} (${STATIONS[n]})`;
 
 // ---------------------------------------------------------------- the clock
 
@@ -184,6 +194,9 @@ export function replay(piece) {
           // The pages and views that were shown for this yes.
           if (e.views !== undefined && !Array.isArray(e.views)) stop('"views" is a list of names');
           s.views = e.views;
+          // The rows of the reference that were this piece's then.
+          if (e.rows !== undefined && !Array.isArray(e.rows)) stop('"rows" is a list of numbers');
+          s.rows = e.rows;
           if (e.sheet !== undefined && !(Number.isInteger(e.sheet) && e.sheet > 0)) stop('"sheet" counts from 1');
           s.sheet = e.sheet ?? 1;
           s.agreed = true;
@@ -221,7 +234,7 @@ export function replay(piece) {
       } else if (e.do === "withdraw" || e.do === "agree") {
         const d = s.decisions.find((x) => x.id === e.id && !x.withdrawn) ?? stop(`there is no decision ${e.id}`);
         if (e.do === "withdraw") d.withdrawn = !!why(e, "why");
-        else if (CHAT.includes(d.kind)) d.says = why(e, "says");
+        else if (CHAT.includes(d.kind)) Object.assign(d, { says: why(e, "says"), agreed: e.at });
         else
           stop(
             `${KINDS[d.kind]} needs the owner's own comment on GitHub: a yes from the conversation does not open it`,
@@ -269,10 +282,10 @@ function texts(root, names) {
   let at = 0;
   return names.map(() => {
     const end = all.indexOf(10, at),
-      size = all.toString("utf8", at, end).match(/ blob (\d+)$/)?.[1];
+      [, kind, size] = all.toString("utf8", at, end).match(/ (blob|tree|commit|tag) (\d+)$/) ?? [];
     at = end + 1;
     if (!size) return null;
-    const text = all.toString("utf8", at, at + Number(size));
+    const text = kind === "blob" ? all.toString("utf8", at, at + Number(size)) : null;
     at += Number(size) + 1;
     return text;
   });
@@ -350,16 +363,19 @@ const pieces = (docs) => {
   }
   return all;
 };
+/** The cells of one line of a table. */
+const cellsOf = (line) =>
+  line
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split(/(?<!\\)\|/)
+    .map(tidy);
 /** The rows of the tables that start with a number such as R003, by that number. */
 const rows = (text, letter) => {
   const all = new Map();
   for (const l of (text ?? "").split("\n")) {
     if (!new RegExp(`^\\s*\\|\\s*${letter}\\d+\\s*\\|`).test(l)) continue;
-    const cells = l
-      .trim()
-      .replace(/^\||\|$/g, "")
-      .split(/(?<!\\)\|/)
-      .map(tidy);
+    const cells = cellsOf(l);
     all.set(cells[0], [...(all.get(cells[0]) ?? []), cells]);
   }
   return all;
@@ -523,9 +539,10 @@ const FRESH_EYES = "S10";
 const SINCE = { C10: 2, C11: 2, ...Object.fromEntries(Object.keys(LOOKS).map((no) => [no, 3])) };
 /**
  * The edition of now. It stands beside the yes to a plan, so that work on its way is held to what it was asked about. With
- * the third came what is looked at, the owner's own yes to each plan, and no page unseen where a merge goes straight out.
+ * the third came what is looked at, the owner's own yes to each plan, and no page unseen where a merge goes straight out; with
+ * the fourth the rows of a reference.
  */
-const SHEET = 3;
+const SHEET = 4;
 /** What is opened and tried before it goes out by itself: the pages, and the pictures of them. */
 const OPENED = ["C1", "D3"];
 /** The row whose plan holds the pictures themselves: what is built is seen before the yes. */
@@ -561,7 +578,8 @@ const NOT_NEEDED = reason("not needed"),
   TOLD = /^told:\s*\S/i,
   PUT_OFF = reason("(?:not needed|later|refused)");
 /** What an ask lands in, by number; nothing when it was put off or refused, whatever its reason names. */
-const landing = (cells) => (PUT_OFF.test(cells[3] ?? "") ? [] : (cells[3]?.match(/\b[LTP]\d{3,}\b/g) ?? []));
+const landing = (cells, kinds = /\b[LTP]\d{3,}\b/g) =>
+  PUT_OFF.test(cells[3] ?? "") ? [] : (cells[3]?.match(kinds) ?? []);
 /** The lines the checklist of a piece must have: the asks that land in it or in the plan it comes from, its features and rules, the places. */
 function linesOf({ piece, from }, docs, files, list) {
   const mine = list.map((no) => files.get(no)).filter(Boolean),
@@ -580,6 +598,14 @@ function linesOf({ piece, from }, docs, files, list) {
 }
 /** What a box names: in backticks, or as a link. */
 const refsOf = (text) => [...text.matchAll(/`([^`]+)`|\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? m[2]);
+/** A link as it works from the folder it stands in; a path from the root stays as it is. */
+const beside = (folder, path) => (/^\.\.?\//.test(path) ? join(folder, path).replaceAll("\\", "/") : path);
+/** Many boxes quote the same file. */
+const tidyOnes = new Map();
+const tidied = (text) => {
+  if (!tidyOnes.has(text)) tidyOnes.set(text, tidy(text));
+  return tidyOnes.get(text);
+};
 /** Why a box holds no proof that opens, or null. `open` gives the text of a file of the judged version, or null. A page that is `drawn` is a picture. */
 export function dead(text, open, drawn) {
   const refs = refsOf(text),
@@ -591,14 +617,14 @@ export function dead(text, open, drawn) {
   for (const ref of refs) {
     if (/^https?:/.test(ref)) continue;
     const [, path, line] = ref.match(/^(.*?)(?::(\d+)(?:-\d+)?)?(?:#.*)?$/),
-      file = /^\.\.?\//.test(path) ? join(SHEETS, path).replaceAll("\\", "/") : path;
+      file = beside(SHEETS, path);
     if (file.startsWith(`${SHEETS}/`) || file.startsWith(`${LINE}/`) || file === ASKS)
       return `${file} proves nothing about itself`;
     const found = open(file);
     if (found === null) return `${file} is not there`;
     if (line && Number(line) > found.split("\n").length) return `${file} has no line ${line}`;
     if (line || new RegExp(`\\.(?:${PICTURE})$`, "i").test(file) || (drawn && /\.html$/i.test(file))) good++;
-    opened.push([file, said.length ? tidy(found) : ""]);
+    opened.push([file, said.length ? tidied(found) : ""]);
   }
   for (const words of said) {
     if (!opened.some(([, t]) => t.includes(words))) {
@@ -665,25 +691,38 @@ function unseen(text, open) {
     ? null
     : "it says neither what was measured, such as 8 rows at 1280×720, nor which picture shows it";
 }
+/** `none` for these files alone, with the quotes that stand beside them. */
+const proven = (text, refs, open) =>
+  none([...refs.map((ref) => `\`${ref}\``), ...(text.match(/["“][^"“”]*["”]/g) ?? [])].join(" "), refs, open);
 /** Why a box does not show that somebody tried an ask, or null: a picture, or its row in the sheet of tests. */
 function untried(text, open) {
   const refs = refsOf(text).filter((ref) =>
-      new RegExp(`\\.(?:${PICTURE})$|(?:^|/)docs/tests\\.md(?::|$)`, "i").test(ref),
-    ),
-    quoted = text.match(/["“][^"“”]*["”]/g) ?? [],
-    named = refs.map((ref) => `\`${ref}\``);
-  return refs.length && !none([...named, ...quoted].join(" "), refs, open)
+    new RegExp(`\\.(?:${PICTURE})$|(?:^|/)docs/tests\\.md(?::|$)`, "i").test(ref),
+  );
+  return refs.length && !proven(text, refs, open)
     ? null
     : 'nobody opened it: a picture, or the row of docs/tests.md "in quotes" that says what was done and seen';
 }
-/** What a version of the repository opens. */
+/** What a version of the repository opens. `load` fetches many files at once. */
 const opener = (root, ref, docs) => {
-  const known = new Map(docs);
-  return (path) => {
-    if (!known.has(path)) known.set(path, texts(root, [`${ref}:${path}`])[0]);
-    return known.get(path);
+  const known = new Map(docs),
+    load = (paths) => {
+      // A link that leaves the repository opens nothing.
+      const fresh = [...new Set(paths)].filter((path) => !known.has(path) && !path.startsWith("../"));
+      texts(
+        root,
+        fresh.map((path) => `${ref}:${path}`),
+      ).forEach((text, i) => known.set(fresh[i], text));
+    };
+  const open = (path) => {
+    load([path]);
+    return known.get(path) ?? null;
   };
+  return Object.assign(open, { load });
 };
+/** Every number an ask or a row of the reference may land in. */
+const numbers = (docs, files, others) =>
+  new Set([...files.keys(), ...others, ...rules(docs).keys(), ...rows(docs.get("docs/product.md"), "P").keys()]);
 /** Whether the yes to a plan was given to this line. A row that someone wrote under its number is their own, and counts. */
 const askedOf = (state, no, cells) => (SINCE[no] ?? 1) <= state.sheet || (!!cells && cells[1] !== PLACES[no]);
 /** What the checklist of a piece lacks, as far as the piece has come, and what is said of it. */
@@ -692,7 +731,7 @@ function lacking({ data, state }, { docs, files, others, open, out }) {
     list = listOf(state),
     stage = stageOf(state),
     path = sheetOf(id),
-    known = new Set([...files.keys(), ...others, ...rows(docs.get("docs/product.md"), "P").keys()]),
+    known = numbers(docs, files, others),
     faults = [],
     notes = [];
   if (!docs.get(ASKS)?.trim()) faults.push(`${ASKS} is missing: each thing the owner asked for is a row in it`);
@@ -779,6 +818,279 @@ function lacking({ data, state }, { docs, files, others, open, out }) {
     notes.push(`${id}: no ask of the owner in ${ASKS} lands in it, so nothing shows who wanted it`);
   return { faults, notes };
 }
+/** The boxes of a row of the reference: its place in the code, its test, what the reviewer worked out. It lands where an ask does. */
+const [PLACE, TEST, WORKED] = [4, 5, 6];
+const LANDS_IN = /\b[LTPR]\d{3,}\b/g;
+/** The word alone keeps a row open, with its number or without: it is taken out when the answer is there. */
+const QUESTION = /(?<!\p{L})(?:questions?|(?:ال)?(?:سؤال|[أا]سئلة))(?!\p{L})/iu;
+/** The files of the reference the work is held to: one, or one for each chapter beside it. */
+const ofReference = (path) => path === `${REFERENCE}.md` || (path.startsWith(`${REFERENCE}/`) && path.endsWith(".md"));
+/** Its tables, known by their head "Lands in": other tables may stand in the same folder. */
+const TABLES = /(?:^[ \t]*\|.*\n?)+/gm;
+const everyTable = (text) => (text ?? "").replace(/\r\n?/g, "\n").match(TABLES) ?? [],
+  // As it is read on the page: bold or not.
+  headOf = (table) => table.trimStart().split("\n", 1)[0].replace(/[*_`]/g, "");
+const tablesOf = (text) => everyTable(text).filter((t) => /\|\s*lands in\s*\|/i.test(headOf(t)));
+/** The other lines with a bar in them, whether or not they begin with one: a page shows both as a table. */
+const BARRED = /(?:^.*\|.*\n?)+/gm;
+/** The number of a row as people write it too: in bold, in a link, with a dash. */
+const numberIn = (cell) => {
+  const found = cell.replace(/\]\(\S*\)/g, "").match(/^[^\p{L}\p{N}]*B[^\p{L}\p{N}]{0,2}(\d+)\p{L}?[^\p{L}\p{N}]*$/iu);
+  return found && `B${found[1]}`;
+};
+/** Whether a table has heads of the reference: "Lands in", also nearly right, since no other table has it, or two of the rest. */
+const isAlike = (head) => {
+  const heads = cellsOf(head.replace(/[*_`]/g, ""));
+  return (
+    heads.some((x) => /^lands?\W*in$/i.test(x)) ||
+    heads.filter((x) =>
+      /^(?:place|says(?:, in short)?|in the application|test and its result|reviewer worked out)$/i.test(x),
+    ).length > 1
+  );
+};
+/** The line under the heads of a table. */
+const RULED = /^[\s|:-]*-[\s|:-]*$/;
+/**
+ * The tables of one file: those that are followed, the rows that nobody would follow though they are the reference's, and
+ * the tables that are something else, such as a list of parts. A row is the reference's
+ * - in lines without heads: a blank line cut them off, whatever number they have;
+ * - under two of its heads, when it has a number or names a rule, a feature, a task or a piece that is there;
+ * - under any other heads, when it has a number that no row that is followed has, and names one of those.
+ */
+function shaped(text, all, known) {
+  const tables = tablesOf(text),
+    lost = [],
+    left = [];
+  let rest = (text ?? "").replace(/\r\n?/g, "\n");
+  for (const t of tables) rest = rest.replace(t, () => "\n");
+  for (const block of rest.match(BARRED) ?? []) {
+    const lines = block
+        .replace(/^[ \t>]+/gm, "")
+        .trim()
+        .split("\n"),
+      line = lines.findIndex((l) => RULED.test(l)),
+      head = line > 0 ? lines[line - 1] : "",
+      // A sentence with a bar in it is no row.
+      body = head
+        ? lines.slice(line + 1).map(cellsOf)
+        : lines.filter((l) => (l.startsWith("|") && !RULED.test(l)) || numberIn(cellsOf(l)[0])).map(cellsOf),
+      alike = isAlike(head),
+      names = (cells) => (cells.join(" ").match(LANDS_IN) ?? []).some((x) => known.has(x)),
+      ours = body.filter((cells) => {
+        const no = numberIn(cells[0]);
+        if (!head) return cells.some(Boolean);
+        return alike ? no || names(cells) : no && !all.has(no) && names(cells);
+      });
+    lost.push(...ours);
+    left.push(body.filter((cells) => !ours.includes(cells)));
+  }
+  return { tables, lost, left };
+}
+/** Its rows by number, each with the file it stands in. */
+function referred(docs) {
+  const all = new Map();
+  for (const [path, text] of docs)
+    if (ofReference(path))
+      for (const [no, found] of rows(tablesOf(text).join(""), "B"))
+        all.set(no, [...(all.get(no) ?? []), ...found.map((cells) => ({ path, cells }))]);
+  return all;
+}
+/** Stations 1 to 5 alone are a piece too: the plan that the batches come from. It builds nothing itself. */
+const onlyPlan = (data, s) => planned(data.way) && PLAN.every((n) => s.closed[n]) && !(6 in s.work);
+/** Whether a piece still has to answer for the rows that name it: not a plan, a short change, one that is finished, nor one whose plan got its yes before the check read them. */
+const answering = (p) =>
+  !!p?.state &&
+  p.data.way !== "short" &&
+  !p.state.closed[8] &&
+  !(p.state.agreed && p.state.sheet < 4) &&
+  !onlyPlan(p.data, p.state);
+/**
+ * Whether a row is a piece's to close, by what it lands in. Where a piece is named the row is that piece's; the same rule may
+ * be built by more than one. Where nobody answers for the piece that is named, the row is everybody's who builds its rule: it
+ * is not lost between them.
+ */
+function taker({ piece: id, from }, state, files, line) {
+  const list = listOf(state),
+    mine = list.map((no) => files.get(no)).filter(Boolean),
+    own = new Set([...list, ...mine.flatMap((t) => [...t.features, ...t.rules])]);
+  return (to) =>
+    to.includes(id) ||
+    (!to.some((x) => PIECE.test(x) && x !== from && answering(line[x])) && to.some((x) => own.has(x)));
+}
+/** The rows a piece must close. One that stands there twice is its own when either is. */
+const followed = (data, state, all, files, line) => {
+  const mine = taker(data, state, files, line);
+  return new Map([...all].filter(([, found]) => found.some(({ cells }) => mine(landing(cells, LANDS_IN)))));
+};
+/** Nobody ran it, said in quotes and with nothing beside it: a message of the application may begin with the same words. */
+const NOT_RUN =
+  /^(?:(?:(?:it )?(?:has |was |did )?not (?:yet )?(?:been )?(?:run|done|needed|seen)(?: yet)?|not yet|to be (?:run|done|tested)|later|todo|tbd)[.!]?$|not (?:yet run|run yet)\b)/i;
+/** Why a box does not say what came out, or null. Whether that is right is for the reader to judge. */
+function empty(text, named) {
+  if (!text) return "empty";
+  if (NOT_NEEDED.test(text) || NOT_SEEN.test(text) || UNSEEN.test(bare(text)))
+    return 'a row that needs none, or waits, says so under "Lands in"';
+  // What is in quotes was seen, whatever it is. Outside them the name of the test, a link, the number of a row and a day are no result.
+  const rest = text.replace(/`[^`]*`|\]\([^)]*\)/g, " "),
+    seen = [...rest.matchAll(/["“«]([^"“”«»]*)["”»]/g)].map((m) => m[1].trim());
+  // Nor is a dash, the number of a rule or a row, or that nobody ran it, when it stands in them.
+  return seen.some(
+    (x) =>
+      /[\p{L}\p{N}]/u.test(x) &&
+      !UNSEEN.test(x) &&
+      !NOT_RUN.test(x) &&
+      !x.split(/[\s,;]+/).every((no) => !no || named.has(no)),
+  ) || /[\d٠-٩]/.test(rest.replace(/["“«][^"“”«»]*["”»]|\b[A-Z]\d+\b|\b\d{4}-\d\d-\d\d\b/g, " "))
+    ? null
+    : "it does not say what came out: a figure, or what was seen in quotes, a day or a code too, beside the name of the test";
+}
+/** The files a row names, by their path from the root and with their line. */
+const placesOf = ({ path, cells }) =>
+  refsOf(box(cells, PLACE))
+    .filter((ref) => /^[^:#]*[\p{L}\p{N}_-]\.[a-z]\w*(?::\d+(?:-\d+)?)?(?:#.*)?$/iu.test(ref))
+    .map((ref) => beside(dirname(path), ref));
+/** Why a row names no place in the application that opens, or null. A paper is none. */
+function placeless(row, open) {
+  const text = box(row.cells, PLACE),
+    refs = placesOf(row),
+    code = refs.filter((ref) => !/^docs\/|\.md(?:[:#]|$)/i.test(ref));
+  if (!refs.length) return text ? dead(text, open) : "empty";
+  return code.length ? proven(text, code, open) : "a paper is no place in the application";
+}
+/** How a note begins that the steps of the line tell too, and not only the check. */
+const UNTAKEN = "Nothing follows it. ";
+/** What the rows of the reference lack: each lands somewhere, and those of this piece are filled as far as it has come. */
+function unfollowed({ data, state }, { docs, files, others, line, open, asking }) {
+  const faults = [],
+    notes = [];
+  // Asked of a plan that got its yes since the check reads them, and of no older one.
+  if (state.sheet < 4) return { faults, notes };
+  const all = referred(docs),
+    stage = stageOf(state),
+    mine = followed(data, state, all, files, line),
+    mineToo = taker(data, state, files, line),
+    known = numbers(docs, files, others),
+    named = new Set([...known, ...all.keys()]),
+    // With the yes to a plan the whole reference is read. After it a chapter may be taken in for the next piece: only what is
+    // this one's holds it then, and the rest is told.
+    whole = asking || stage < 6,
+    ours = (cells) => mineToo(cells.join(" ").match(LANDS_IN) ?? []),
+    late = (list, say) => {
+      const held = whole ? list : list.filter(ours),
+        rest = list.filter((x) => !held.includes(x));
+      if (held.length) faults.push(say(held.map((c) => c[0])));
+      if (rest.length) notes.push(`For the next piece. ${say(rest.map((c) => c[0]))}`);
+    };
+  for (const [path, text] of docs) {
+    if (!ofReference(path)) continue;
+    const { tables, lost, left } = shaped(text, all, known);
+    late(
+      lost,
+      (nos) =>
+        `${path}: ${nos.join(", ")} stands in a table without the head "Lands in", so nothing follows it. A blank line ends a table. A list that is no part of the reference stands in another folder`,
+    );
+    // The place of a cell is what it is known by: a bar inside one, or the heads in another order, move them all.
+    late(
+      tables.flatMap((t) => {
+        const [head, ...body] = t.trim().split("\n").map(cellsOf),
+          fourth = /^[*_`]*lands in[*_`]*$/i.test(head[3] ?? "");
+        return body.slice(1).filter((cells) => cells[0] && (!fourth || cells.length > head.length));
+      }),
+      (nos) =>
+        `${path}: the cells of ${nos.join(", ")} do not stand under their heads: "Lands in" is the fourth, and a bar inside a cell is written \\|`,
+    );
+    // Whatever else names what this piece builds is shown, so that nobody takes it for a row that is followed.
+    for (const cells of left.flat().filter(ours))
+      notes.push(
+        `${UNTAKEN}${path}: "${cells.filter(Boolean).slice(0, 3).join(" | ")}" names what ${data.piece} builds`,
+      );
+    late(
+      tables
+        .flatMap((t) => t.trim().split("\n").slice(1))
+        .map(cellsOf)
+        .filter(([no]) => !/^(?:B\d+|:?-+:?)$/.test(no)),
+      (nos) =>
+        `${path}: ${nos.map((no) => `"${no}"`).join(", ")} is no number of a row: write B014, and no sign beside it`,
+    );
+  }
+  if (stage >= 7)
+    open.load([...mine.values()].flatMap(([row]) => placesOf(row).map((ref) => ref.replace(/[:#].*/, ""))));
+  const waiting = [],
+    nowhere = [];
+  for (const [no, found] of all) {
+    const [row] = found,
+      { path, cells } = row,
+      say = (why) => faults.push(`${path}, ${no}: ${why}`),
+      lands = box(cells, 3),
+      to = landing(cells, LANDS_IN),
+      off = PUT_OFF.test(lands),
+      asks = !off && QUESTION.test(lands),
+      astray = !off && !asks && to.every((x) => x === data.from);
+    if (!whole && !mine.has(no)) {
+      if (asks) waiting.push(no);
+      // A cell that was forgotten moves the others: what this piece builds stands in the row, and not under "Lands in".
+      else if (astray && ours(cells)) say(`it names what ${data.piece} builds, and not under "Lands in"`);
+      else if (astray) nowhere.push(no);
+      continue;
+    }
+    // Another piece had it when this one's plan got its yes, and answers for it no more: it is told, and does not stop a piece that was reviewed.
+    const pieces = [...new Set(found.flatMap(({ cells }) => landing(cells, LANDS_IN)))].filter(
+        (x) => PIECE.test(x) && x !== data.from,
+      ),
+      strangers = pieces.filter((x) => x !== data.piece);
+    if (
+      !whole &&
+      !pieces.includes(data.piece) &&
+      !state.rows?.includes(no) &&
+      strangers.some((x) => line[x]?.state && onlyPlan(line[x].data, line[x].state))
+    ) {
+      notes.push(
+        `${no} of the reference names ${strangers.join(", ")}, which builds nothing itself: say which batch closes it`,
+      );
+      continue;
+    }
+    const lost = to.filter((x) => !known.has(x));
+    if (found.length > 1) say("it stands there more than once: each row has a number of its own");
+    if (lost.length) say(`it lands in ${lost.join(", ")}, which is nowhere`);
+    else if (asks && !/[\d٠-٩]/.test(lands.replace(LANDS_IN, "")))
+      say('it is a question without its number in docs/system.md: "question 3". Once it is answered the word goes');
+    else if (astray)
+      say('it lands nowhere: name its rule, feature or piece, or say "question 3", "later: why" or "not needed: why"');
+    // It names only pieces that nobody asks, and no rule or feature that another could have it by. One that is filled was done.
+    else if (
+      whole &&
+      !asks &&
+      !off &&
+      !mine.has(no) &&
+      to.every((x) => PIECE.test(x) && line[x]?.state && !answering(line[x])) &&
+      (!box(cells, PLACE) || empty(box(cells, TEST), named) || empty(box(cells, WORKED), named))
+    )
+      say(
+        `nobody answers for it: ${to.join(", ")} is finished, a plan, a short change or from before the check read these rows. Name its rule, or the piece that builds it`,
+      );
+    if (asks && !mine.has(no)) waiting.push(no);
+    if (stage < 7) continue;
+    if (asks)
+      say('it is still a question: it gets its answer before the piece is finished, and then the word "question" goes');
+    const gap = (name, why) =>
+      why &&
+      say(
+        `"${name}": ${why}${strangers.length ? `. If ${strangers.join(", ")} filled it, take the main version in first` : ""}`,
+      );
+    gap("In the application", placeless(row, open));
+    gap("Test and its result", empty(box(cells, TEST), named));
+    if (stage === 8) gap("Reviewer worked out", empty(box(cells, WORKED), named));
+  }
+  // Only the person puts a line off: what was in the plan leaves it by a new yes.
+  const missing = (stage >= 7 ? (state.rows ?? []) : []).filter((no) => !mine.has(no));
+  if (missing.length)
+    faults.push(
+      `${missing.join(", ")} of the reference stood in the plan that got the yes and is not in it now: bring it back, or show the owner why it goes and get a new yes, start 6 --why "…" and yes 6`,
+    );
+  if (nowhere.length) notes.push(`${UNTAKEN}${nowhere.join(", ")} of the reference: nothing readable under "Lands in"`);
+  if (waiting.length) notes.push(`Rows of the reference that are still a question: ${waiting.join(", ")}`);
+  return { faults, notes };
+}
 /** Whether a piece changes a page: one that changes none has nothing to look at. */
 const looksAt = (state, sheet) => !NOT_NEEDED.test(box(sheet.get(SHOTS)?.[0], PLAN_BOX)) || state.views?.length > 0;
 /** Who filled which box shows in the commits: a box of the reviewer or the coordinator comes after what it is about, by itself. */
@@ -855,7 +1167,7 @@ function walked(root, { data, state }, was, papers) {
   )
     return { faults: [], notes: [] };
   if (data.way === "short") return replied({ data, state }, papers);
-  const all = [lacking({ data, state }, papers)];
+  const all = [lacking({ data, state }, papers), unfollowed({ data, state }, papers)];
   if (from && !squashed) all.push(hands(root, from, head, data, state));
   return { faults: all.flatMap((r) => r.faults), notes: all.flatMap((r) => r.notes) };
 }
@@ -874,7 +1186,7 @@ function replied({ data: { piece: id }, state }, { docs, out }) {
   for (const n of [7, 8].filter((n) => state.closed[n] && state.said[n]))
     for (const no of mine) {
       const said = answers(state.said[n], no),
-        say = (why) => faults.push(`${no} of ${ASKS} lands in ${id}, and the note of pass ${n} ${why}`);
+        say = (why) => faults.push(`${step(n)}: ${no} of ${ASKS} lands in ${id}, and the note of pass ${n} ${why}`);
       if (NOT_SEEN.test(said)) {
         if (out) say("says that it was not seen: what goes out by itself is opened and tried first");
         else notes.push(`For the owner, not seen. ${id}, ${no}: ${said}`);
@@ -1489,13 +1801,22 @@ function check(root, base, head, config, { squashed, joins } = {}) {
     excused = (path) => then && (after.get(path) ?? null) === (then.get(path) ?? null);
   for (const p of Object.values(was))
     if (!is[p.id] && p.state && !excused(p.path)) wrong.push(`${p.path} was taken away: the log of a piece stays`);
-  // What was asked, and what was looked at, is not made to vanish.
-  for (const [f, text] of before) {
-    if (f !== ASKS && !f.startsWith(`${SHEETS}/`)) continue;
-    const kept = sheetRows(after.get(f)),
-      older = then && sheetRows(then.get(f)),
-      lost = [...sheetRows(text).keys()].filter((no) => !kept.has(no) && (!older || older.has(no)));
-    if (lost.length) wrong.push(`${f}: ${lost.join(", ")} was taken away. A row stays, and says why it is not needed`);
+  // What was asked, and what was looked at, is not made to vanish. A row of the reference may move to the file of its chapter.
+  const stays = (name, rowsIn) => {
+    const kept = rowsIn(after),
+      older = then && rowsIn(then),
+      lost = [...rowsIn(before).keys()].filter((no) => !kept.has(no) && (!older || older.has(no)));
+    if (lost.length)
+      wrong.push(`${name}: ${lost.join(", ")} was taken away. A row stays, and says why it is not needed`);
+  };
+  for (const f of before.keys())
+    if (f === ASKS || f.startsWith(`${SHEETS}/`)) stays(f, (docs) => sheetRows(docs.get(f)));
+  stays(REFERENCE, referred);
+  const now = referred(after);
+  for (const [no, [old]] of referred(before)) {
+    const gone = [PLACE, TEST, WORKED].some((n) => box(old.cells, n) && now.has(no) && !box(now.get(no)[0].cells, n));
+    if (gone)
+      notes.push(`${no} of the reference had its place and result on the main version, and a box of it is empty now`);
   }
   for (const p of Object.values(is)) {
     const old = was[p.id];
@@ -1564,7 +1885,7 @@ function check(root, base, head, config, { squashed, joins } = {}) {
   }
   const files = tasks(after),
     old = tasks(before),
-    walk = { docs: after, files, others: new Set(Object.keys(is)), open: opener(root, head, after) },
+    walk = { docs: after, files, others: new Set(Object.keys(is)), line: is, open: opener(root, head, after) },
     sheets = { ...walk, before, from, head, squashed, out: releases(config) };
   // What was repaired or taken back on the live branch alone would be mixed in here with nobody having tried it so.
   const ahead = config.main ? changed(root, head, base, paths) : [];
@@ -1662,23 +1983,72 @@ const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|
 
 const NO =
   /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|مش موافق|غير موافق|refuse|refused|reject|rejected|no|not)(?![\p{L}\d])/iu;
+/** A yes that missed its form, with nothing beside the decisions: it opens nothing, and is no no. */
+const NEARLY =
+  /^[^\p{L}\d]*(?:موافق[ةه]?|approved?|yes)(?:[\s:,.#`*]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|for|and|و|\d+))+[\s,.!`*👍🙏✅❤]*$/iu;
+/** A no to the decisions it names and to nothing else. */
+const REFUSED =
+  /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|refused?|reject(?:ed)?|no)(?:[\s:,.`*]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|and|و))+(?: for #\d+)?[\s,.!`*]*$/iu;
+/** What takes nothing back: thanks and a yes to the plan, the words of another that are quoted, what a mail program adds. */
+const THANKS =
+    /^(?:(?:موافق[ةه]?|تمام|شكرا|جزيلا|تسلم|[اإ]يدك|ماشي|على|الخط[ةه]|yes|ok|okay|approved?|agreed|thanks|thank|you|great|done|go|ahead|to|the|plan)(?![\p{L}\d])|[\s.,،!'"*_`-]|[👍👌👏🙏✅❤🌹🎉💯]|\p{Emoji_Modifier}|[:;]-?\))*$/iu,
+  ADDED =
+    /^\s*(?:>(?!\s*\d)|on .{1,200} wrote:\s*$|(?:sent from my|(?:مرسل|[أا]رسلت) من(?: جهاز)?(?: الـ?)?) ?(?:iphone|ipad|phone|android|galaxy|samsung)\.?\s*$|(?:get|sent from) outlook for (?:ios|android)(?:<\S*>)?\s*$)/iu;
+const kind = (line) => ADDED.test(line) || THANKS.test(line.replace(/[\u064b-\u0652\ufe0f]/g, ""));
+const DECISION = /L\d+-D\d+/gi;
 /**
  * The decisions the owner said yes to. Claude's work on GitHub carries the owner's name too, with the application it came
  * through beside it, so a comment counts only when it was written by hand. One that was edited does not count: others may edit it.
  */
 export function yeses(comments, decisions, owners) {
   const mine = owners.map((o) => o.toLowerCase()),
+    // True for a yes. For a no, where it was written, and its words.
     answers = new Map(),
-    notes = [];
-  let refused = false;
-  const time = (c) => c.submitted_at ?? c.created_at ?? "";
-  for (const c of [...comments].sort((a, b) => (time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : 0))) {
-    const owner = mine.includes(c.user?.login?.toLowerCase());
-    for (const raw of (c.body ?? "").replace(MARKS, "").split("\n")) {
-      const code = raw
+    notes = [],
+    lines = (c) => (c.body ?? "").replace(MARKS, "").split("\n");
+  // The last no that names no decision of now, and the last words by hand, for the yeses from the conversation.
+  let refused = null,
+    spoke = null;
+  // An issue is dated by its title. A comment that was rewritten says it since then.
+  const time = (c) => (c.issue ? c.created_at : (c.submitted_at ?? c.updated_at ?? c.created_at)) ?? "",
+    given = (line) =>
+      line
         .trim()
         .match(/^(?:موافق|موافقة|approve|approved|yes)[\s:]+(L\d+-D\d+(?:-[0-9a-f]{6})?)[.\s]*$/i)?.[1]
-        .toLowerCase();
+        .toLowerCase(),
+    idsOf = (line) => (line.match(DECISION) ?? []).map((id) => id.toUpperCase());
+  // Its own printed lines may be copied along with the yes under them.
+  const bare = (line) => tidy(line.replace(/^[\s>*•-]+|`/g, "")),
+    printed = new Set([WAITS, ...decisions.map((d) => asking(d).split("\n")[0])].map(bare));
+  /**
+   * What a line of the owner's takes back: the decisions it names alone, "all" of them, or "none" that was opened by hand. A yes
+   * has one form. A no has any, and so has a condition, and no list of words holds them all. So whatever the owner writes by
+   * hand beside a yes or after it holds back every yes until a new one, except thanks, and a plain no to what it names.
+   */
+  const against = (c, line) => {
+    if (c.state === "CHANGES_REQUESTED") return "all";
+    if (given(line) || printed.has(bare(line))) return null;
+    const ids = idsOf(line),
+      no = NO.test(line);
+    // Through an application it is Claude's work, which speaks of decisions too: a clear no counts all the same.
+    if (c.performed_via_github_app) return no ? (ids.length ? ids : "none") : null;
+    if (NEARLY.test(line)) return null;
+    if (ids.length && REFUSED.test(line) && ids.every((id) => decisions.some((d) => d.id === id))) return ids;
+    if (!ids.length && kind(line)) return null;
+    // GitHub does not say of a review how it was written: a long one that names no decision is Claude's.
+    if (c.performed_via_github_app === null || ids.length || c.body.trim().length <= 60) return "all";
+    return no ? "none" : null;
+  };
+  // Comments come in their order. Beside an issue of the same second nothing says which was first: the no counts.
+  const last = (c) => lines(c).some((l) => against(c, l));
+  for (const c of [...comments].sort((a, b) =>
+    time(a) < time(b) ? -1 : time(a) > time(b) ? 1 : a.issue || b.issue ? last(a) - last(b) : 0,
+  )) {
+    const owner = mine.includes(c.user?.login?.toLowerCase()),
+      // What stands above a yes is about it as well.
+      [yes, rest] = [lines(c).filter(given), lines(c).filter((l) => !given(l))];
+    for (const raw of [...yes, ...rest]) {
+      const code = given(raw);
       if (code) {
         const d = decisions.find((x) => token(x).toLowerCase() === code);
         if (!d) continue;
@@ -1687,27 +2057,32 @@ export function yeses(comments, decisions, owners) {
           : c.performed_via_github_app !== null
             ? `it came through the application "${c.performed_via_github_app?.slug ?? "unknown"}" and not from the owner's hand`
             : c.created_at !== c.updated_at
-              ? "it was edited: the yes is written again as a new comment"
+              ? "it was edited: the yes is given again, as a new one"
               : null;
         if (bad) notes.push(`A yes to ${d.id} does not count: ${bad}`);
         else answers.set(d.id, true);
         continue;
       }
-      // A yes has one form. A no has any: what the owner wrote by hand about a decision holds a yes from the conversation back.
-      const no = NO.test(raw),
-        ids = raw.match(/L\d+-D\d+/gi) ?? [];
-      if (!owner || !(no || (ids.length && !c.performed_via_github_app))) continue;
-      const about = ids.map((id) => decisions.find((x) => x.id.toLowerCase() === id.toLowerCase()));
+      const about = owner ? against(c, raw) : null;
+      if (!about) continue;
+      // An answer from an issue says so: its title may have been meant for something else.
+      const said = `${c.issue ? ` in issue #${c.issue}` : ""}: "${tidy(raw).slice(0, 80)}"`,
+        ids = idsOf(raw);
+      if (about === "all") {
+        spoke = { at: time(c), said };
+        for (const [id, was] of answers) if (was === true) answers.set(id, said);
+      }
       // It names none, or one that was withdrawn or renumbered since.
-      if (!about.length || about.includes(undefined)) refused = true;
-      for (const d of about) if (d && (no || d.says)) answers.set(d.id, false);
+      if (ids.length ? ids.some((id) => !decisions.some((d) => d.id === id)) : NO.test(raw)) refused = said;
+      for (const d of decisions) if (ids.includes(d.id)) answers.set(d.id, said);
     }
   }
   for (const d of decisions) {
     if (!d.says || answers.has(d.id)) continue;
-    if (refused) {
+    const held = refused ?? (spoke && d.agreed && spoke.at > d.agreed ? spoke.said : null);
+    if (held !== null) {
       notes.push(
-        `${d.id} waits for the owner's own comment: the owner wrote a no on the pull request that names no decision of now`,
+        `${d.id} waits for the owner's own yes on the pull request: this stands under the owner's name, about no decision of now${held}`,
       );
       continue;
     }
@@ -1716,7 +2091,11 @@ export function yeses(comments, decisions, owners) {
       `${d.id} (${KINDS[d.kind]}: ${d.what}) stands on a yes from the conversation, as Claude wrote it down: "${d.says}". The check cannot know that the owner said it. If it was not said, the owner answers on the pull request: refuse ${token(d)}`,
     );
   }
-  for (const [id, yes] of answers) if (!yes) notes.push(`The owner wrote about ${id} by hand, and it is no yes`);
+  for (const [id, yes] of answers)
+    if (yes !== true)
+      notes.push(
+        `${id} waits for a new yes: the owner wrote beside the one before, after it or about it, and it is no yes${yes}`,
+      );
   return { waiting: decisions.filter((d) => answers.get(d.id) !== true), notes };
 }
 
@@ -1873,12 +2252,14 @@ name: hadi-gate
 on:
   ${event}: { types: [opened, reopened, synchronize, edited, ready_for_review] }
   issue_comment: { types: [created, edited, deleted] }
+  # The owner's yes by the ready link: a new issue that says it in its title.
+  issues: { types: [opened, edited, deleted, transferred] }
   push: { branches: ["**"] }
-concurrency: { group: "hadi-gate-\${{ github.event.pull_request.number || github.event.issue.number || (github.ref_name == ${is} && github.sha) || github.ref }}", cancel-in-progress: true }
+concurrency: { group: "hadi-gate-\${{ github.event.pull_request.number || github.event.issue.number || (github.ref_name == ${is} && github.sha) || github.ref }}\${{ github.event_name == 'issues' && github.run_id || '' }}", cancel-in-progress: true }
 permissions: { contents: read, issues: read, pull-requests: read, statuses: write }
 jobs:
   gate:
-    if: github.event_name != 'issue_comment' || github.event.issue.pull_request
+    if: "(github.event_name != 'issue_comment' || github.event.issue.pull_request) && (github.event_name != 'issues' || contains(github.event.issue.title, '-D') || contains(github.event.changes.title.from, '-D'))"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1897,6 +2278,7 @@ jobs:
       # The branch that brings the check in, or renews it, is looked at once the main version knows how.
       - if: github.event_name == 'push' && github.ref_name != ${is}
         run: "! grep -qs ${PUSHES} ${SELF} || node ${SELF} ci"
+        env: { GITHUB_TOKEN: "\${{ github.token }}" }
 `;
 const exists = (root, ref) => quiet(() => git(root, ["rev-parse", "--verify", "-q", ref])) !== null;
 /** Asked once: no step moves a branch between two questions. */
@@ -1931,6 +2313,13 @@ const settings = (text) => {
     stop(`${CONFIG}: "checks" are names of checks as GitHub shows them`);
   if (c.checks?.some((n) => [RUN, RESULT].includes(n)))
     stop(`${CONFIG}: "checks" names the gates themselves. Name the application's own: its tests, its build`);
+  if (
+    c.shared !== undefined &&
+    !(/^[0-9a-f]{40}$/.test(c.shared?.from ?? "") && [undefined, true].includes(c.shared.first))
+  )
+    stop(
+      `${CONFIG}: "shared" holds "from", the commit of Hadi it began with, and "first": true in the one application that takes a new version first`,
+    );
   if (c.reader !== undefined && !(typeof c.reader === "string" && /^[a-z_][a-z0-9_$]*$/.test(c.reader)))
     stop(`${CONFIG}: "reader" is the name of one role of the database, in small letters`);
   if (EVERYONE.test(c.reader ?? ""))
@@ -1977,7 +2366,7 @@ function words(argv) {
   return { plain, options };
 }
 const KNOWN = {
-  init: "owner go-on merge-releases public main papers checks reader stop",
+  init: "owner go-on merge-releases public main papers checks reader shared stop",
   new: "way from fault seen",
   start: "why piece",
   ask: "piece",
@@ -2004,6 +2393,12 @@ const need = (options, name, otherwise) => {
   return options[name] === undefined && otherwise !== undefined ? otherwise : stop(`--${name} is missing`);
 };
 
+/** The commit of Hadi that stands in this folder, or null: in a package, or as the one file in an application, it is not known. */
+const ours = (folder) =>
+  quiet(() => {
+    git(folder, ["ls-files", "--error-unmatch", "hadi-gate-shared.mjs"]);
+    return git(folder, ["rev-parse", "HEAD"]).trim();
+  });
 function init(root, options) {
   const text = here(root, CONFIG),
     had = text === null ? null : settings(text);
@@ -2022,7 +2417,22 @@ function init(root, options) {
     ),
     branch =
       live ?? (quiet(() => joined(root)) ?? git(root, ["branch", "--show-current"]).trim()).replace(/^origin\//, "");
-  const reader = kept("reader", had?.reader);
+  const reader = kept("reader", had?.reader),
+    self = fileURLToPath(import.meta.url),
+    // Kept once for all applications. "first" takes a version of the check at once, the others two days after the yes to it.
+    shared =
+      options.shared === undefined
+        ? had?.shared
+        : options.shared !== "no" && {
+            ...(options.shared === "first"
+              ? { first: true }
+              : options.shared !== true && stop('--shared stands alone, or is "first" or "no"')),
+            // From a copy of Hadi it is that commit, from the application itself the one that stood there.
+            from:
+              ours(dirname(self)) ??
+              had?.shared?.from ??
+              stop("run init from a copy of Hadi's repository: the file that finds the shared check lies there"),
+          };
   const config = {
     owners,
     goOn: on("go-on", had?.goOn),
@@ -2032,12 +2442,15 @@ function init(root, options) {
     ...(named && { papers: named }),
     ...(checks && { checks }),
     ...(reader && { reader }),
+    ...(shared && { shared }),
   };
   const all = `${JSON.stringify(config, null, 2)}\n`;
   settings(all);
   write(root, CONFIG, all);
-  const self = fileURLToPath(import.meta.url);
-  if (resolve(self) !== resolve(root, SELF)) copyFileSync(self, join(root, SELF));
+  // Kept once for all applications, the file here only finds the check. It lies beside this one in Hadi's folder, and not
+  // where the check runs from here: then the one in the application stays as it is.
+  const from = shared ? join(dirname(self), "hadi-gate-shared.mjs") : self;
+  if (existsSync(from) && resolve(from) !== resolve(root, SELF)) copyFileSync(from, join(root, SELF));
   write(
     root,
     FLOW,
@@ -2051,6 +2464,13 @@ function init(root, options) {
     `Written: ${GUARD.join(", ")}${on("stop") ? `, and the stop before code in ${CLAUDE}` : ""}.`,
     `It works from the merge of this into ${branch} on. A change to one of the three afterwards goes the short way and waits for the owner's yes.`,
     `The refusal is a lock only when the repository's rules ask for the check "hadi-gate" from GitHub Actions. Where the plan has no such rule for a private repository, merge with "node ${SELF} merge <number>" and in no other way.`,
+    ...(shared &&
+    options.shared &&
+    !quiet(() => git(dirname(self), ["merge-base", "--is-ancestor", shared.from, "origin/main"]) + "yes")
+      ? [
+          `This copy of Hadi stands at ${shared.from.slice(0, 7)}, which is not on its main version: fetch it and run init again.`,
+        ]
+      : []),
     ...(releases(config) && !checks ? [`Still to be said, or "merge" refuses: ${CHECKS}.`] : []),
   ].join("\n");
 }
@@ -2096,8 +2516,7 @@ function current(root, options, station) {
     .filter((d) => {
       const s = replay(d);
       if (station > 8) return s.closed[8] && !s.closed[station];
-      // Stations 1 to 5 alone are a piece too: the plan that the batches come from.
-      return s.open || !(s.closed[8] || (planned(d.way) && PLAN.every((n) => s.closed[n]) && !(6 in s.work)));
+      return s.open || !(s.closed[8] || onlyPlan(d, s));
     });
   if (open.length === 1) return open[0];
   return stop(
@@ -2121,6 +2540,8 @@ const where = (data, s) => {
   const at = s.open ? `${named(s.open)} is open${s.waiting ? ", the owner is waited for" : ""}` : "no station is open";
   return `${data.piece} ${data.name}: ${at}. Passed: ${Object.keys(s.closed).join(", ") || "none"}.`;
 };
+const WAITS =
+  "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line of each. One comment may hold them all:";
 const asking = (d) => `  ${d.id} (${KINDS[d.kind]}): ${tidy(d.what)}\n    موافق ${token(d)}`;
 
 /** The papers of the working folder that the steps of a piece stand on. */
@@ -2172,23 +2593,34 @@ function checklist(root, o) {
   write(root, path, written(data, docs.get(path), fresh));
   return `${path}: added ${fresh.map(([no]) => no).join(", ")}. Fill "${HEAD[PLAN_BOX]}" before the yes to the plan.`;
 }
-/** The checklist as it was saved must be as full as the step asks. It gives the pages and views its plan shows. */
-function sheetHere(root, data, state, o) {
-  if (unsaved(root, [SHEETS, ASKS])) stop(`commit ${SHEETS} and ${ASKS} first`);
+/** The checklist as it was saved must be as full as the step asks. It gives what its plan shows: the pages and views, and the rows of the reference. */
+function sheetHere(root, data, state, o, asking) {
   const docs = papers(root, "HEAD"),
+    lines = [...desk(root), ...docs].filter(([f, text]) => ofReference(f) && text?.trim()).map(([f]) => f),
+    needed = [SHEETS, ASKS, ...new Set(lines)];
+  if (unsaved(root, needed)) stop(`commit ${needed.join(", ")} first`);
+  const files = tasks(docs),
+    line = pieces(docs),
     from = quiet(() => git(root, ["merge-base", need(o, "base", null) ?? main(root), "HEAD"]).trim()),
     before = from ? papers(root, from) : new Map(),
     was = quiet(() => pieces(before)[data.piece]?.state);
-  const { faults } = walked(root, { data, state }, was, {
-    ...{ docs, files: tasks(docs), others: new Set(ids(root)), open: opener(root, "HEAD", docs) },
-    ...{ before, from, head: "HEAD", out: releases(own(root)) },
+  const { faults, notes } = walked(root, { data, state }, was, {
+    ...{ docs, files, others: new Set(ids(root)), line, open: opener(root, "HEAD", docs) },
+    ...{ before, from, head: "HEAD", out: releases(own(root)), asking },
   });
   if (faults.length)
     stop(
       `${data.way === "short" ? "the asks are not answered" : "the checklist is not ready"}:\n${faults.map((f) => `- ${f}`).join("\n")}`,
     );
-  const plan = box(sheetRows(docs.get(sheetOf(data.piece))).get(SHOTS)?.[0], PLAN_BOX);
-  return NOT_NEEDED.test(plan) ? [] : shots(plan).map((s) => s.name);
+  const plan = box(sheetRows(docs.get(sheetOf(data.piece))).get(SHOTS)?.[0], PLAN_BOX),
+    held = [...followed(data, state, referred(docs), files, line).keys()];
+  return {
+    shown: { views: NOT_NEEDED.test(plan) ? [] : shots(plan).map((s) => s.name), ...(held.length && { rows: held }) },
+    told: notes
+      .filter((n) => n.startsWith(UNTAKEN))
+      .map((n) => `\nNote: ${tidy(n)}.`)
+      .join(""),
+  };
 }
 /** What the yes to a plan is given to: the saved tasks of the batch, each fit to be built and checked. */
 function listed(root, data, o) {
@@ -2341,17 +2773,18 @@ function renumber(root, id) {
   );
   rmSync(join(root, `${LINE}/${id}.json`));
   const sheet = here(root, sheetOf(id)),
-    asks = here(root, ASKS),
     own = new RegExp(`\\b${id}\\b`, "g");
   if (sheet !== null) {
     write(root, sheetOf(piece), sheet.replace(id, piece));
     rmSync(join(root, sheetOf(id)));
   }
-  // The asks this branch wrote for the piece go with it, not those of the piece that has the number on the main version.
-  if (asks !== null) {
-    const theirs = new Set(shared(root).flatMap((b) => (read(root, b, ASKS) ?? "").split("\n")));
-    const mine = asks.split("\n").map((l) => (theirs.has(l) ? l : l.replace(own, piece)));
-    write(root, ASKS, mine.join("\n"));
+  // What this branch wrote for the piece goes with it, the asks and the rows of the reference, not what stands there for the
+  // piece that has the number on the main version.
+  const linesIn = (docs) => [...docs].filter(([f]) => f === ASKS || ofReference(f)),
+    theirs = new Set(shared(root).flatMap((b) => linesIn(papers(root, b)).flatMap(([, text]) => text.split("\n"))));
+  for (const [path, text] of linesIn(desk(root))) {
+    const mine = text.split("\n").map((l) => (theirs.has(l) ? l : l.replace(own, piece)));
+    write(root, path, mine.join("\n"));
   }
   return `${id} is ${piece} now. A decision the owner said yes to has a new line, and needs that yes again.`;
 }
@@ -2373,6 +2806,19 @@ function takeBack(root, version) {
       ? "Commit it, then check."
       : `${base} never stood so, or it was taken back from there: the check asks for a piece and a review, as for any change. Open one before you commit it.`,
   ].join("\n");
+}
+/** How many rows of the reference the yes took in: one that is written in another shape is not among them, and nothing else says so. */
+function held(root, taken = []) {
+  const docs = [...desk(root)].filter(([path]) => ofReference(path));
+  if (!docs.length) return "";
+  const all = referred(docs),
+    left = docs.flatMap(([path, text]) =>
+      shaped(text, all, new Set())
+        .left.map((body) => body.map(([first]) => numberIn(first)).filter(Boolean))
+        .filter((nos) => nos.length)
+        .map((nos) => `${path} (${nos.slice(0, 3).join(", ")} …)`),
+    );
+  return `\nRows of the reference that this piece must close: ${taken.length}${taken.length ? `, ${taken.join(", ")}` : ""}. Hold that against the reference: a row in another shape is not seen.${left.length ? ` Not taken for rows of it: ${left.join("; ")}.` : ""}`;
 }
 /** The files a review answers for. */
 function covered(root, options) {
@@ -2400,17 +2846,19 @@ async function run(root, argv) {
         faults = command === "task" ? telling(after, files, done, after.tasks.length - 1) : left(after, files, taken);
       if (faults.length) stop(faults.join("\n"));
     }
+    let told = "";
     if (["yes 6", "pass 7", "pass 8"].includes(`${command} ${n}`)) {
-      const views = sheetHere(root, data, after, options);
-      if (command === "yes") Object.assign(data.log.at(-1), { views });
+      const seen = sheetHere(root, data, after, options, command === "yes");
+      told = seen.told;
+      if (command === "yes") Object.assign(data.log.at(-1), seen.shown);
     }
     save(root, data);
-    if (command === "yes" && after.list && n === 6)
-      return `${where(data, after)}\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.`;
-    if (command === "pass" && n === 8) return where(data, after) + covered(root, options);
-    if (command !== "decide") return where(data, after);
+    if (command === "yes" && n === 6)
+      return `${where(data, after)}${after.list ? `\nThe yes is to ${after.list.join(", ")}${options.later ? `. Not in this batch: ${need(options, "later")}` : ""}.` : ""}${held(root, data.log.at(-1).rows)}${told}`;
+    if (command === "pass" && n === 8) return where(data, after) + covered(root, options) + told;
+    if (command !== "decide") return where(data, after) + told;
     const d = after.decisions.at(-1);
-    return `It waits for the owner. ${CHAT.includes(d.kind) ? `Their yes in the conversation is enough: agree ${d.id} --says "<their words>". Or on` : "On"} the pull request, written by hand on the GitHub site, a comment with the second line alone:\n${asking(d)}`;
+    return `It waits for the owner. ${CHAT.includes(d.kind) ? `Their yes in the conversation is enough: agree ${d.id} --says "<their words>". Or on` : "On"} the pull request, written by hand on the GitHub site, a comment with the second line alone, or the ready link that "check --pr <number>" prints:\n${asking(d)}`;
   }
   if (command === "init") return init(root, options);
   if (command === "new") return open(root, plain, options, at);
@@ -2462,11 +2910,120 @@ function unready(text) {
       ]
     : [];
 }
+/** A yes in the title of an issue: `approve L002-D1-3fa9c2 for #7`. */
+const PRESSED = /^(?:approve|موافق)((?: L\d+-D\d+-[0-9a-f]{6})+) for #\d+$/i;
+const plain = (title) => tidy((title ?? "").replace(MARKS, ""));
+const decides = (title) => plain(title).match(DECISION) !== null;
+/** The pull requests a title names beside a decision. Without a decision it is an issue like any other. */
+const aboutPulls = (title) =>
+  decides(title) ? [...plain(title).matchAll(/#(\d{1,9})(?!\d)/g)].map(([, n]) => Number(n)) : [];
+const refused = (e, status) => e.message.includes(`answered ${status} to`) || e.message.includes(`HTTP ${status}`);
+/**
+ * The answers the owner gave through the ready link: it opens a new issue that is filled in, and one press makes it. It says
+ * all in its title, since GitHub writes down that a title was changed and not that a text was. A yes has the one form of the
+ * link. Any other title of the owner's about a decision is read as a comment with those words, from the day it got them, and
+ * stays when the title is changed: others may change it. One that Claude opened is work.
+ */
+async function pressed(root, prs, since, decisions, owners, seen) {
+  const all = new Map(),
+    answers = [],
+    // What is no answer at all is always said; a press that came to nothing only while something waits.
+    notes = [],
+    missed = [];
+  for (const owner of owners)
+    try {
+      const of = new URLSearchParams({ creator: owner, state: "all", ...(since && { since }) });
+      for (const i of await pages(root, `/repos/${repo(root)}/issues?${of}`)) all.set(i.number, i);
+    } catch (e) {
+      // A repository without issues holds none. Anything else is no answer, and a refusal may stand there.
+      if (refused(e, 422)) notes.push(`GitHub knows no "${owner}", named in ${CONFIG}: nothing is theirs`);
+      else if (!refused(e, 410)) throw e;
+    }
+  // GitHub's list is some seconds behind the event, and ahead of one that is judged late.
+  if (seen?.gone) all.delete(seen.number);
+  else if (seen) {
+    const listed = all.get(seen.number);
+    all.set(seen.number, listed?.updated_at > seen.updated_at ? { ...listed, was: seen.was } : seen);
+  }
+  // A yes is for the pull request it names. A no is for the decision it names, whatever numbers stand beside it. When that one was
+  // written anew since, it is for its piece.
+  const speaks = (title) => {
+    const about = aboutPulls(title),
+      ids = title.toUpperCase().match(DECISION) ?? [],
+      here = about.some((n) => prs.includes(n));
+    if (PRESSED.test(title)) return here;
+    const pieceOf = (id) => id.split("-")[0];
+    return decisions.some(
+      (d) => ids.includes(d.id) || ((here || !about.length) && ids.some((id) => pieceOf(id) === pieceOf(d.id))),
+    );
+  };
+  for (const i of all.values()) {
+    const title = plain(i.title),
+      codes = title.match(PRESSED)?.[1].trim().split(" "),
+      claude = i.performed_via_github_app;
+    if (i.pull_request || (!codes && claude)) continue;
+    // What it said before may have been a no.
+    if (!speaks(title) && i.updated_at === i.created_at && i.was === undefined) continue;
+    let events;
+    try {
+      events = await pages(root, `/repos/${repo(root)}/issues/${i.number}/events`);
+    } catch (e) {
+      // Taken away since.
+      if (!refused(e, 404) && !refused(e, 410)) throw e;
+      continue;
+    }
+    const renames = events.filter((e) => e.event === "renamed"),
+      moved = events.some((e) => e.event === "transferred"),
+      { user, performed_via_github_app, created_at } = i,
+      by = { user, performed_via_github_app, issue: i.number };
+    if (codes && speaks(title)) {
+      const changed = renames.length || moved || i.was !== undefined;
+      answers.push({
+        ...{ ...by, created_at, updated_at: changed ? null : created_at },
+        body: codes.map((c) => `approve ${c}`).join("\n"),
+      });
+      if (!codes.some((c) => decisions.some((d) => token(d).toLowerCase() === c.toLowerCase())))
+        missed.push(`Issue #${i.number} is no yes to a decision of now: open the link again, as it is printed here`);
+    }
+    if (claude) continue;
+    const titles = [
+      [renames[0]?.rename?.from ?? i.was ?? i.title, created_at],
+      ...renames.map((e) => [e.rename?.to ?? i.title, e.created_at]),
+      // GitHub's list of what happened to it is some seconds behind.
+      ...(i.was === undefined ? [] : [[i.title, i.updated_at]]),
+    ];
+    for (const [words, at] of titles.map(([t, at]) => [plain(t), at ?? i.updated_at ?? created_at])) {
+      if (PRESSED.test(words) || !speaks(words)) continue;
+      answers.push({ ...by, created_at: at, body: words });
+      if (!NO.test(words))
+        notes.push(
+          `Issue #${i.number} of the owner's names a decision and is no yes${NEARLY.test(words) ? " in the form of the link" : ": it counts as a no from the day it was written"}: "${words}"`,
+        );
+    }
+  }
+  return { answers, notes, missed };
+}
+/** The links that ask for it, so many decisions in one that its title and its address stay short enough. */
+function links(root, n, waiting) {
+  const at = `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo(root)}`,
+    some = 8;
+  return Array.from({ length: Math.ceil(waiting.length / some) }, (_, i) => {
+    const part = waiting.slice(i * some, (i + 1) * some),
+      words = part.map((d) => `- ${d.id} (${KINDS[d.kind]}): ${tidy(d.what)}`).join("\n"),
+      say = (what) =>
+        `${at}/issues/new?${new URLSearchParams({
+          title: `approve ${part.map(token).join(" ")} for #${n}`,
+          body: `${what}\n\n${at}/pull/${n}\n\nTo take it back afterwards, write so as a comment on that pull request. A remark here changes nothing.`,
+        })}`;
+    // An address that is too long opens nothing.
+    return say(words).length < 6000 ? say(words) : say("What it opens is written on the pull request.");
+  });
+}
 /**
  * The whole judgement: the change, and the owner's comments on the pull requests it is in. `prs` is null where there is none
  * to ask.
  */
-async function judge(root, base, head, config, prs, squashed) {
+async function judge(root, base, head, config, prs, squashed, seen) {
   const {
       wrong,
       open,
@@ -2483,14 +3040,29 @@ async function judge(root, base, head, config, prs, squashed) {
     for (const n of prs ?? [])
       for (const where of [`issues/${n}/comments`, `pulls/${n}/reviews`, `pulls/${n}/comments`])
         comments.push(...(await pages(root, `/repos/${repo(root)}/${where}`)));
+  let asks = false,
+    asIssue = { notes: [], missed: [] };
+  if (decisions.length && prs?.length) {
+    const pulls = [];
+    for (const n of prs) pulls.push(await api(root, "GET", `/repos/${repo(root)}/pulls/${n}`));
+    // The link is for one that waits, in a repository that takes issues.
+    asks = pulls.length === 1 && pulls[0].state === "open" && pulls[0].base.repo.has_issues !== false;
+    // Nobody answers about a pull request before it is there.
+    const since = pulls.map((p) => p.created_at).sort()[0];
+    asIssue = await pressed(root, prs, since, decisions, config.owners, seen);
+    comments.push(...asIssue.answers);
+  }
   const { waiting, notes } = yeses(comments, decisions, config.owners);
-  notes.push(...odds);
+  notes.push(...asIssue.notes, ...(waiting.length ? asIssue.missed : []), ...odds);
   const text = [
     ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),
     ...(waiting.length
       ? [
-          "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line of each. One comment may hold them all:",
+          WAITS,
           ...waiting.map(asking),
+          ...(asks
+            ? ["Or one press of the owner's on this page, which is filled in already:", ...links(root, prs[0], waiting)]
+            : []),
         ]
       : []),
     ...(!faults.length && !waiting.length
@@ -2507,7 +3079,7 @@ async function judge(root, base, head, config, prs, squashed) {
     ...notes.map((n) => `Note: ${tidy(n)}.`),
     ...(!faults.length && !waiting.length && code ? [BLIND] : []),
   ].join("\n");
-  return { faults, waiting, back, opened, text };
+  return { faults, waiting, back, opened, text, asked: decisions.length > 0 };
 }
 const BLIND =
   "What this cannot know: whether what is written is true, whether the owner really gave the yeses of stations 1 to 6, and whether who reviewed is someone else than who built.";
@@ -2527,7 +3099,7 @@ function underway(root, base, head, config, joins) {
   ].join("\n");
 }
 /** Brings a pull request and what it goes into here, and judges it by the settings of the main version. */
-async function judgePull(root, n, pr) {
+async function judgePull(root, n, pr, seen) {
   git(root, [
     "fetch",
     "-q",
@@ -2536,7 +3108,15 @@ async function judgePull(root, n, pr) {
     `+refs/pull/${n}/head:refs/hadi/head`,
     `+refs/heads/${pr.base.ref}:refs/hadi/base`,
   ]);
-  return judge(root, "refs/hadi/base", sha(pr.head.sha), settings(read(root, "refs/hadi/base", CONFIG)), [n]);
+  return judge(
+    root,
+    "refs/hadi/base",
+    sha(pr.head.sha),
+    settings(read(root, "refs/hadi/base", CONFIG)),
+    [n],
+    false,
+    seen,
+  );
 }
 /** The main version by the settings of the main version itself, `text`: a change that names another one is judged by the old. */
 const liveOf = (text, otherwise) => saved(text).main ?? otherwise;
@@ -2709,8 +3289,52 @@ async function ci(root) {
       `${past ? "This reached the main version past the gates.\n\n" : ""}${text}\n\n${report(root, after, config)}`,
     );
   }
-  const n = Number(event.pull_request?.number ?? event.issue?.number) || stop("the event names no pull request"),
+  const issue = process.env.GITHUB_EVENT_NAME === "issues" ? event.issue : undefined;
+  if (issue) {
+    // Anybody may open an issue in a public repository: only the owner's is looked at, and a wrong one is no failure.
+    const owners = quiet(() => own(root).owners);
+    if (owners && !owners.some((o) => o.toLowerCase() === issue.user?.login?.toLowerCase()))
+      return "This issue is not the owner's.";
+    if (event.action === "edited" && !event.changes?.title) return "The title of this issue is as it was.";
+  }
+  if (!issue) return out(await result(root, Number(event.pull_request?.number ?? event.issue?.number)));
+  const seen = {
+      ...issue,
+      gone: ["deleted", "transferred"].includes(event.action),
+      // Known here before GitHub's list of what happened to the issue holds it.
+      was: event.changes?.title?.from,
+    },
+    // A title that names another one now has left the one it named before.
+    titles = [event.changes?.title?.from, issue.title],
+    about = new Set(titles.flatMap(aboutPulls)),
+    // A no may name the decision alone, or other numbers beside it: each that is open is asked whether it is the one.
+    no = (title) => decides(title) && !PRESSED.test(plain(title)),
+    said = [];
+  if (titles.some(no) && !issue.performed_via_github_app)
+    for (const pr of await pages(root, `${at}/pulls?state=open`)) about.add(pr.number);
+  let fault;
+  for (const n of about)
+    try {
+      said.push(await result(root, n, seen));
+    } catch (e) {
+      // The others are judged all the same.
+      fault = e;
+    }
+  if (fault) throw fault;
+  return out(said.join("\n\n") || "This issue is about no decision.");
+}
+const pause = () => new Promise((done) => setTimeout(done, Number(process.env.HADI_GATE_PAUSE ?? 3000)));
+/** Judges a pull request and writes the result on its version. `seen` is the issue that asked for it, when one did. */
+async function result(root, n, seen) {
+  if (!n) stop("the event names no pull request");
+  const at = `/repos/${repo(root)}`;
+  let pr;
+  try {
     pr = await api(root, "GET", `${at}/pulls/${n}`);
+  } catch (e) {
+    if (!seen || !refused(e, 404)) throw e;
+    return `This issue names #${n}, and that is no pull request.`;
+  }
   if (pr.state !== "open") return `#${n} is ${pr.state}.`;
   // The result belongs to a version, not to a pull request: one that goes elsewhere must not open the way into the main version.
   // Settings that cannot be read are told by the judgement.
@@ -2721,16 +3345,39 @@ async function ci(root) {
       state,
       context: RESULT,
       description: tidy(description).slice(0, 140),
-      target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo(root)}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
+      target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo(root)}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}${
+        // Which version of the shared check judged: a session that cannot ask Hadi's repository reads it here.
+        process.env.HADI_GATE_VERSION ? `#hadi-gate=${process.env.HADI_GATE_VERSION}` : ""
+      }`,
     });
+  // The file that found the shared check asks which results stand, when this breaks off on another pull request.
+  const judged = () => process.env.HADI_GATE_JUDGED && appendFileSync(process.env.HADI_GATE_JUDGED, `${n}\n`);
   try {
-    const { faults, waiting, text } = await judgePull(root, n, pr);
-    if (faults.length) await mark("failure", `${faults.length} to put right: ${faults[0]}`);
-    else if (waiting.length) await mark("pending", `Waits for the owner's yes: ${waiting.map((d) => d.id).join(", ")}`);
-    else await mark("success", "Every gate is closed");
-    return out(text);
+    // Two answers may be judged at the same time, and the older run may write last. So each looks again after it wrote.
+    let was,
+      text = "";
+    for (let i = 0; i < 4; i++) {
+      // GitHub shows an answer some seconds late. A second look that fails is taken once more before it is a fault.
+      if (i) await pause();
+      const look = () => judgePull(root, n, pr, seen),
+        now = await (i ? look().catch(() => pause().then(look)) : look()),
+        { faults, waiting } = now,
+        is = faults.length
+          ? ["failure", `${faults.length} to put right: ${faults[0]}`]
+          : waiting.length
+            ? ["pending", `Waits for the owner's yes: ${waiting.map((d) => d.id).join(", ")}`]
+            : ["success", "Every gate is closed"];
+      text = now.text;
+      if (was === String(is)) break;
+      await mark(...is);
+      was = String(is);
+      if (!now.asked) break;
+    }
+    judged();
+    return text;
   } catch (e) {
     await mark("error", "The check itself failed: see its page");
+    judged();
     throw e;
   }
 }

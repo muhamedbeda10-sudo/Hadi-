@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The first step after the checkout in a job that tests the main version after a merge: did the same files pass on the pull request already?
-// Copy it into the application, beside its workflows ("When tests run" in the skill build-line).
+// Copy it into the application, beside its workflows ("Which checks run, and when" in the skill build-line).
 //   node .github/hadi-tested.mjs "<check>" "<another check>"
 // writes passed=yes to $GITHUB_OUTPUT when each of these checks passed on the pull request and the merge changed no file of it.
 // It only reads: contents, checks and pull-requests, with GH_TOKEN. Whatever is not certain is passed=no, and everything runs.

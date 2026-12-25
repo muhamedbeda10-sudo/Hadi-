@@ -13,7 +13,7 @@ Part of the skill `hadi`: read `SKILL.md` first. The five steps hold ten station
 | | 6 The build, its plan | The plan of the system, the list of tasks | Someone who wrote neither read both. **Then the card, and the owner's yes,** below |
 | 3 Built, tried | 6 The build | Working batches, each whole from entry to result | The application's own checks pass |
 | | 7 The tests | What was run and what it showed | No failure that the batch made |
-| 4 Read by another | 8 The review | Faults found and repaired | Nothing left that stops work, loses data or shows a wrong figure |
+| 4 Read by another | 8 The review | Faults found and repaired | Nothing left that does harm (`reader.md`) |
 | 5 Released | 9 The release | In use, with a version to go back to | Seen working before, and the deployment ended well |
 | | 10 The remarks | The next list, and what goes back to Hadi | Each remark has an answer |
 
@@ -115,11 +115,11 @@ First the plan of the system with `plan-system`: what is left of the technical d
 - The test sheet of the batch, `docs/tests.md`: each step with what must be seen, run on the place for trying, and what was seen written beside it. Pressed twice, refused, and the other system silent are steps in it.
 - The list of remarks with the pages open, `checklist.md`. Empty, failed, one row, too many, two people on one record, no connection.
 - `npx --no -- hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no -- hadi-check --save` once, so only new faults are told.
-- After a failure run again only what failed, then the whole once at the end.
+- After a failure run again only what failed. The full round is once, at the end (`tests-run.md` of `build-line`).
 
 ## 8. The review
 
-Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak; what grows without a limit; what is left behind when the program is stopped in the middle. Then: was a layer jumped, or another part's table written. The tasks were reviewed one by one as they were built; here the batch is read as a whole, for what falls between them. Tests that passed are no reason to skip this station. **The check of a whole piece changes no code.** It ends in one table, `sheet.md`: each ask, each line of the product page, each rule and each connected place, with what the reader opened. Each numbered case of the owner's file stands in `docs/tests.md`: passed, failed or not tested. Repairs come after, and what they touched is checked and tested again. Repair what matters, and stop at good: 80 to 90 percent is enough once the work was seen running and the checks are green, an open row of the reference apart. What is left goes into the list, each line with what it does to the work.
+Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak; what grows without a limit; what is left behind when the program is stopped in the middle. Then: was a layer jumped, or another part's table written. The tasks were reviewed one by one as they were built; here the batch is read as a whole, for what falls between them. Tests that passed are no reason to skip this station. **The check of a whole piece changes no code.** It ends in one table, `sheet.md`: each ask, each line of the product page, each rule and each connected place, with what the reader opened. Each numbered case of the owner's file stands in `docs/tests.md`: passed, failed or not tested. Repairs come after, and only they are read and tested again. Repair what does harm (`reader.md`), and stop at good: 80 to 90 percent is enough once the work was seen running and the checks are green, an open row of the reference apart. What is left goes into the list, each line with what it does to the work.
 
 ## 9. The release
 

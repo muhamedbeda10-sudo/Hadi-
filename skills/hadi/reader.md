@@ -25,22 +25,40 @@ Part of the skill `hadi`. For whoever reads a change they did not build, small o
 | The version before, writing on the database of the new one | It is the way back |
 
 4. **The page,** where one changed, on a desk and a phone with touch on, light and dark. What a program can measure is in the report of `hadi-measure` that you are given (`checklist.md`), or run it: its faults need no second measure, and a line it calls clean is still looked at. The person's own remarks first, one by one. Then the lines of S01 to S24 the page can touch: rows in sight, nothing cut or sideways, one form for dates, units and what is not known, a figure that explains itself, the words of the floor, 44 px on a phone, a question before what cannot be undone. What each asks exactly: `checklist.md`.
-5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not run again when it passed on this very version, on the repository or by the builder: look at how many ran and how many were skipped.
+5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run: it runs once, after you. Look at which tests ran for this change, how many, and how many were skipped.
 6. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit, one layer or part that writes what belongs to another.
 
 ## The answer
 
 First the verdict: `may be released`, or `must change`. Then one table, the dearest first:
 
-| No. | Stops or list | Where | What I did and what I saw | What was right instead |
+| No. | Harm or later | Where | What I did and what I saw | What was right instead |
 |---|---|---|---|---|
 
-- **Stops:** an ask that is missing or misunderstood, a page or a task that no longer works, whoever asked for it or not, data lost or doubled, a wrong figure, someone who may do what they may not, no way back, and a remark of the person or a line of S01 to S24 that this change broke, or that is broken on a page it built. `release.md` has the whole list. What stood wrong before the change, and what is only better otherwise, is for the list.
+- **Harm** holds the release. Go through the seven first: a line that meets one of them does harm, though it is small or has a way round. Say which:
+  1. something the person asked for is missing, misunderstood or without proof (a test that passes without the rule proves nothing), or a row of the reference that belongs to this piece is open;
+  2. data is lost, doubled, or changed without anyone wanting it;
+  3. a figure or a state ("done", "late") is wrong, or cannot be read;
+  4. somebody sees or does what they may not, or one of the five has no yes;
+  5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for: a search that no longer finds a code, an old record that does not open;
+  6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
+  7. a remark of the person, or a line of S01 to S24, that this change broke, or that is broken on a page it built.
+- **Later:** all the rest is harmless, however much of it there is: what could be nicer, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission, a new test that could be sharper, and what stood wrong before the change. It is not repaired now and holds nothing up. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, L012 |`, and the report says how many there are and the dearest one. Whoever changes that page next looks at its rows first. What stood wrong before and does one of the seven is no later: it is told at once and becomes a piece of its own.
+- **In doubt:** where a calculation, saved data or a permission is touched it is harm, everywhere else later.
 - Each line was seen happening, or says "only read".
 - After it one line for each ask, by its number, with what you did and saw, `done` or `missing`, and its picture where a page changed; and one for what you could not see. For a small change this is the sheet the release stands on.
 - Nothing found is an answer too: then say what you tried.
 
-**A second reading** is of what was repaired and what it touches, by the numbers of the first. A repair is where the next fault comes from: try that hardest, and look for the brothers of each fault that was found. A third is needed only when the second found something that stops.
+## One full reading, then only the repair
+
+1. **One full reading, to its end.** Do not stop at the first fault: what you do not say now costs a round of its own.
+2. **One repair** of all that does harm, in one go.
+3. **You read that repair and nothing else:** the difference since your reading, and each point you had named, tried again. A repair is where the next fault comes from: try that hardest, and look for the brothers of each fault that was found. **Where it touches a calculation, saved data or a permission** also try each place that uses the same thing, and rows from before. What you see now and what is harmless goes to the list.
+4. Harm in the repair is repaired and read in the same way. **When the second repair brings harm too, no further reading helps:** the way it was solved is wrong. Go back to step 2 of the change, with the cause.
+
+- **Nobody reads the whole again** because time has passed or to be safe. Another full reading is for another thing: a new ask, or another way of solving it.
+- **The main version was taken in after the reading:** lay its files beside those of this change, `git diff --name-only <base> <main>` and the same for the change. No file stands in both, and nothing that one of them changes (a table, a rule, a permission, a shared part, a style) is used by the other: nothing is read again, and the full round of the checks answers for it. Otherwise that file is read and its page opened. What was found is the note.
+- **What it costs is known.** Of 40 pieces looked at, one had five full readings in 66 minutes; the second found nothing that does harm, and the piece could have gone out 41 minutes earlier. The fourth found a figure that lost three pixels under one kind of scroll bar: such a thing is now met later, and repaired when it is seen.
 
 ## A whole piece
 

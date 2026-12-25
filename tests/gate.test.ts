@@ -708,6 +708,102 @@ describe("what waits for the owner's own yes", () => {
     expect(open(said(), said({ body: `رفض ${token(d)}` }))).toBe(1);
     expect(open(said({ body: `رفض ${token(d)}` }), said())).toBe(0);
   });
+  it("a later no in any words takes the yes back, and Claude's words about its work do not", () => {
+    const code = token(d),
+      claude = { performed_via_github_app: { slug: "claude" } },
+      remark = { performed_via_github_app: undefined };
+    for (const body of [
+      // What the owner writes by hand needs no word of a list.
+      ...["مش دلوقتي", "لاء", "nope", "please stop", "I changed my mind", "Is there a copy?", "yes but not today"],
+      ...["مرفوضة", "رافض", "بلاش", "إلغاء", "أوقف", "متعملش", "مش عايز", "غيرت رأيي", "stop", "cancel"].map(
+        (no) => `${no} ${code}`,
+      ),
+      ...[`don't do ${code}`, `I refuse ${code}`, `${code}: no`, `${code} لا`, `approve all but ${d.id}`],
+      ...[`${d.id} is what?`, "لا", "لأ استنى", "رفض", "refuse", "no, stop", "Stop!", "بلاش دلوقتي", "Seen.\nno"],
+      ...[`${said().body}\nno`, `${said().body}\nno: ${d.id}`],
+    ])
+      expect([body, open(said(), said({ body }))]).toEqual([body, 1]);
+    for (const more of [
+      { body: `Built as ${d.id} says`, ...claude },
+      { body: "No row is left. Stop.", ...claude },
+      { body: "Stop the machine", user: { login: "someone" } },
+      { body: "شكرا" },
+      { body: "Thank you!" },
+      { body: "yes to the plan" },
+      { body: "Get Outlook for iOS<https://aka.ms/o0ukef>\nمرسل من الـ iPhone\nSent from my iPhone" },
+      { body: `> approve ${code}\n\nموافق على الخطة` },
+      { body: `${d.id} (deleting data): ${d.what}\n    ${said().body}` },
+      { body: `> ${d.id} (deleting data): ${d.what}\n>   approve ${code}\n\nتسلم ايدك 👍🏽 :)` },
+      { body: `${said().body}\n\nشكرًا 👍\n\nSent from my phone` },
+      // A yes that missed its form is neither.
+      { body: `approve ${d.id} for #7` },
+      // A long remark on the code is Claude's, though GitHub does not say so.
+      { body: `No fault was found in the way the rows are counted, and the page keeps its place.`, ...remark },
+    ])
+      expect([more, open(said(), said(more))]).toEqual([more, 0]);
+    // A condition under the yes, a remark that says no, and a comment that was rewritten later.
+    for (const more of [
+      { body: `${said().body}\n${d.id} only if under 100` },
+      { body: `${said().body}\n${d.id}: no` },
+      { body: `بس خد نسخة الأول\n${said().body}` },
+      { body: `${said().body}\nبشرط تاخد نسخة الأول` },
+      { body: `${said().body}\nPlease wait until Friday` },
+      ...[
+        "👎",
+        "❌",
+        "???",
+        "ok ❌",
+        "×",
+        ":(",
+        "-- stop",
+        "Sent from my phone. Do not delete yet",
+        "sent from my phone by mistake",
+        "مرسل من الموبايل بالغلط",
+        "> 90 days only",
+      ].map((body) => ({ body })),
+      ...["مينفعش", "👎", "أنا مش موافق", "Please don't"].map((body) => ({ body, ...remark })),
+      { body: "", state: "CHANGES_REQUESTED", ...remark },
+      ...["لا", "stop", "No, do not merge this", `${d.id} is wrong`].map((body) => ({ body, ...remark })),
+    ])
+      expect([more, open(said(), said(more))]).toEqual([more, 1]);
+    const day = (n: number) => `2026-01-0${n}T00:00:00Z`,
+      yes = said({ created_at: day(2), updated_at: day(2) });
+    expect(open(yes, said({ body: "stop", created_at: day(1), updated_at: day(3) }))).toBe(1);
+    expect(open(yes, said({ body: "stop", created_at: day(1), updated_at: day(1) }))).toBe(0);
+    // A yes from the conversation is held back by what is written after it, and by a clear no at any time.
+    const cost = { ...d, kind: "cost", says: "take it", agreed: day(2) },
+      by = (body: string, n: number) =>
+        yeses([said({ body, created_at: day(n), updated_at: day(n) })], [cost], ["the-owner"]).waiting.length;
+    const long = said({
+      body: `No, do not take this server, it is far too dear for us. ${"Ask me later. ".repeat(4)}`,
+      ...remark,
+    });
+    expect(yeses([long], [cost], ["the-owner"]).waiting.length).toBe(1);
+    expect([by("مش دلوقتي", 3), by("Which server?", 3), by("Which server?", 1), by("no", 1), by("شكرا", 3)]).toEqual([
+      ...[1, 1, 0, 1, 0],
+    ]);
+    // A plain no is for the decision it names alone. With other words, or a number that is not there, it is for all.
+    const e = { ...d, id: "L002-D2" },
+      both = [said(), said({ body: `approve ${token(e)}` })],
+      waits = (body: string) =>
+        yeses([...both, said({ body })], [d, e], ["the-owner"]).waiting.map((x: { id: string }) => x.id);
+    expect(waits(`Reject ${code} for #7.`)).toEqual([d.id]);
+    expect([waits(`refuse ${code}`), waits("رفض L002-D2"), waits(`رفض ${d.id} و ${e.id}`)]).toEqual([
+      ...[[d.id], [e.id], [d.id, e.id]],
+    ]);
+    for (const all of [
+      `رفض ${d.id} و D2`,
+      `وقف كله لحد ما اراجع ${e.id}`,
+      "refuse L02-D1",
+      "no: L009-D1",
+      "رفض #12",
+      "no 2",
+      `refuse ${d.id}, 2`,
+    ])
+      expect([all, waits(all)]).toEqual([all, [d.id, e.id]]);
+    // A new yes stands after any.
+    expect(open(said(), said({ body: "stop" }), said())).toBe(0);
+  });
 });
 
 /** A GitHub that holds one pull request, for the check to talk to. */
@@ -718,6 +814,8 @@ async function hub(state: {
   statuses: any[];
   runs: object[];
   merged: object[];
+  issues?: any[];
+  onStatus?: () => void;
 }) {
   const server: Server = createServer((q, r) => {
     let body = "";
@@ -725,14 +823,26 @@ async function hub(state: {
     q.on("end", () => {
       const path = q.url!.split("?")[0]!.replace("/repos/team/store", "");
       const answer = (x: unknown) => r.end(JSON.stringify(x));
-      if (q.method === "POST" && path.startsWith("/statuses/"))
-        return (state.statuses.unshift({ ...JSON.parse(body), creator: { login: "github-actions[bot]" } }), answer({}));
+      if (q.method === "POST" && path.startsWith("/statuses/")) {
+        state.statuses.unshift({ ...JSON.parse(body), creator: { login: "github-actions[bot]" } });
+        state.onStatus?.();
+        return answer({});
+      }
       if (q.method === "PUT") return (state.merged.push(JSON.parse(body)), answer({ merged: true, sha: "abc" }));
       if (path === "/pulls/7") return answer(state.pr);
       if (path === "/issues/7/comments") {
         const page = Number(new URL(q.url!, "http://x").searchParams.get("page"));
         return answer(state.comments.slice((page - 1) * 100, page * 100));
       }
+      if (path === "/issues") {
+        const by = new URL(q.url!, "http://x").searchParams.get("creator");
+        if (by === "nobody-now") return ((r.statusCode = 422), answer({}));
+        return answer((state.issues ?? []).filter((i) => i.user.login === by));
+      }
+      const events = path.match(/^\/issues\/(\d+)\/events$/)?.[1];
+      const fails = { "/pulls/3": 502, "/issues/13/events": 410 }[path];
+      if (fails) return ((r.statusCode = fails), answer({}));
+      if (events) return answer(state.issues!.find((i) => i.number === Number(events)).events);
       if (/^\/pulls\/7\/(?:reviews|comments)$/.test(path)) return answer(path.endsWith("reviews") ? state.reviews : []);
       if (path.endsWith("/pulls")) return answer([{ number: 7 }]);
       if (path.endsWith("/statuses")) return answer(state.statuses);
@@ -778,6 +888,8 @@ async function asked(more: string[] = [], files: Record<string, string> = {}) {
     statuses: [] as any[],
     runs: [] as object[],
     merged: [] as object[],
+    issues: [] as any[],
+    onStatus: undefined as (() => void) | undefined,
   };
   const url = await hub(state);
   const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: url };
@@ -806,6 +918,32 @@ describe.concurrent("a yes from the conversation", () => {
     expect(out).toContain('R001 said "Three open issues at most, 3 pass, 4 refused" and says "Four open');
     expect(out).toContain("refuse L002-D1-");
     expect(out).not.toContain("Waits for");
+  }, 60_000);
+  it("is held back by any title of the owner's about it that is no yes", async () => {
+    const a = app({ init: ["--owner", "the-owner"] });
+    await a.start();
+    a.branch("b");
+    await a.line(["new", "Server", "--way", "short"], ["decide", "cost", "A bigger server"]);
+    await a.line(["agree", "L002-D1", "--says", "take it"]);
+    a.save();
+    const pr = { state: "open", head: { sha: "x" }, base: { ref: "main", repo: { default_branch: "main" } } };
+    const state = { comments: [], reviews: [], pr, statuses: [], runs: [], merged: [], issues: [] as any[] };
+    const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: await hub(state) };
+    expect((await a.run(["check", "--pr", "7"], key)).out).not.toContain("Waits for");
+    for (const title of ["approve L002-D1 only if it costs less, for #7", "approved? no: L002-D1 #7"]) {
+      state.issues = [{ ...comment(""), number: 21, title, events: [] }];
+      const { out } = await a.run(["check", "--pr", "7"], key);
+      expect(out).toContain("Waits for the owner's own yes");
+      expect(out).toContain(
+        "L002-D1 waits for a new yes: the owner wrote beside the one before, after it or about it, and it is no yes in issue #21",
+      );
+    }
+    // Written again under another number after the no, it still waits.
+    state.issues[0].title = "refuse L002-D1";
+    await a.line(["withdraw", "L002-D1", "--why", "worded anew"], ["decide", "cost", "A server"]);
+    await a.line(["agree", "L002-D2", "--says", "take it"]);
+    a.save();
+    expect((await a.run(["check", "--pr", "7"], key)).out).toContain('in issue #21: "refuse L002-D1"');
   }, 60_000);
   it("opens nothing else", async () => {
     const a = app();
@@ -906,6 +1044,215 @@ describe.concurrent("on GitHub", () => {
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
   }, 60_000);
+  it("takes the owner's press on the ready link, and no other", async () => {
+    const { a, head, state, key, ci, yes } = await asked();
+    const code = yes.body.split(" ")[1]!;
+    a.git("checkout", "-q", "b");
+    const { out } = await a.run(["check", "--pr", "7"], { ...key, GITHUB_SERVER_URL: "https://github.example" });
+    const link = new URL(out.match(/https:\/\/github\.example\/team\/store\/issues\/new\S+/)![0]);
+    const title = link.searchParams.get("title")!;
+    expect(title).toBe(`approve ${code} for #7`);
+    expect(link.searchParams.get("body")).toContain("L002-D1 (deleting data): drop column parts.old_code");
+    expect(link.searchParams.get("body")).toContain("https://github.example/team/store/pull/7");
+
+    let number = 20;
+    /** An issue as GitHub makes it out of that page. */
+    const issue = (more = {}) => ({ ...comment(""), number: ++number, title, events: [], ...more });
+    const claude = { performed_via_github_app: { slug: "claude" } },
+      other = { user: { login: "someone" } };
+    const judged = async (...issues: any[]) => {
+      state.issues = issues;
+      await ci("pull_request_target", { pull_request: { number: 7 } });
+      return state.statuses[0].state;
+    };
+    for (const more of [
+      claude,
+      other,
+      { performed_via_github_app: undefined },
+      { events: [{ event: "closed" }, { event: "renamed" }] },
+      { events: [{ event: "transferred" }] },
+      { pull_request: {} },
+      { title: title.replace("#7", "#8") },
+      { title: `Please ${title}` },
+      { title: title.replace(/-\w{6} /, "-000000 ") },
+      { title: `approve L002-D1 for #7` },
+    ])
+      expect([more, await judged(issue(more))]).toEqual([more, "pending"]);
+    // A remark below it, a label or closing it changes nothing about what was pressed.
+    const own = issue({ updated_at: "2026-01-09T00:00:00Z", events: [{ event: "closed" }, { event: "labeled" }] });
+    expect(await judged(own)).toBe("success");
+    // A no that comes later stands, by either road.
+    expect(
+      await judged(own, issue({ title: title.replace("approve", "refuse"), created_at: "2026-01-02T00:00:00Z" })),
+    ).toBe("pending");
+    state.comments = [
+      comment(`refuse ${code}`, { created_at: "2026-01-02T00:00:00Z", updated_at: "2026-01-02T00:00:00Z" }),
+    ];
+    expect(await judged(own)).toBe("pending");
+    state.comments = [];
+    // A yes has one form, a no any that a comment has.
+    const later = { created_at: "2026-01-02T00:00:00Z" };
+    for (const no of [
+      `refuse L002-D1 for #7`,
+      `refuse ${code} for #7 too dear`,
+      `refuse ${code}, for #7.`,
+      `\u200fرفض ${code} for #7`,
+      `مش موافق ${code} #7`,
+      `no: ${code}, see #3 and #7`,
+      `refuse ${code} for #7, see #3`,
+      `refuse L002\u200f-D1 for #\u200f7`,
+    ])
+      expect([no, await judged(own, issue({ ...later, title: no }))]).toEqual([no, "pending"]);
+    // Changed into a no after a second yes, it is dated by the change. In the same second the no is the later one.
+    const changed = { event: "renamed", created_at: "2026-01-03T00:00:00Z" };
+    state.comments = [comment(`Seen.\nrefuse ${code}`)];
+    expect(await judged(own)).toBe("pending");
+    state.comments = [];
+    // Work that Claude writes down about it is no answer of the owner's.
+    expect(await judged(own, issue({ ...later, ...claude, title: `No copy of old_code yet (${code}, #7)` }))).toBe(
+      "success",
+    );
+    expect(await judged(issue({ title: `refuse ${code} for #7`, events: [changed] }), issue(later))).toBe("pending");
+    expect(await judged(issue({ title: `refuse ${code} for #7` }), own)).toBe("pending");
+    // The owner reads why a press does not count.
+    state.issues = [issue({ title: title.replace(/-\w{6} /, "-000000 ") })];
+    expect((await a.run(["check", "--pr", "7"], key)).out).toMatch(/Issue #\d+ is no yes to a decision of now/);
+
+    // The link is for a pull request that waits, in a repository that takes issues.
+    for (const pr of [
+      { state: "closed" },
+      { base: { ...state.pr.base, repo: { ...state.pr.base.repo, has_issues: false } } },
+    ]) {
+      const was = state.pr;
+      Object.assign(state, { pr: { ...was, ...pr } });
+      expect((await a.run(["check", "--pr", "7"], key)).out).not.toContain("issues/new");
+      state.pr = was;
+    }
+
+    // The press itself is judged at once, also before GitHub's own list knows of it.
+    await judged();
+    state.issues = [];
+    const press = async (i: any) => {
+      const list = state.issues;
+      // The events are asked for by number, the list does not hold it yet.
+      state.issues = [{ ...i, user: { login: "not in the list" } }];
+      const r = await ci("issues", { action: "opened", issue: i });
+      state.issues = list;
+      return r;
+    };
+    const before = state.statuses.length;
+    expect((await press(issue({ title: "The printer is broken for #7 days" }))).out).toContain("about no decision");
+    // Anybody may open one in a public repository: it is no failure, and nothing is asked for it.
+    expect(await press(issue({ ...other, title: title.replace("#7", "#999") }))).toMatchObject({
+      code: 0,
+      out: expect.stringContaining("not the owner's"),
+    });
+    expect(await press(issue({ title: title.replace("#7", "#999") }))).toMatchObject({
+      code: 0,
+      out: expect.stringContaining("no pull request"),
+    });
+    expect(state.statuses.length).toBe(before);
+    await press(issue(claude));
+    expect(state.statuses[0].state).toBe("pending");
+    expect((await press(issue(other))).code).toBe(0);
+    expect(state.statuses.length).toBe(before + 1);
+    await press(issue());
+    expect(state.statuses[0].state).toBe("success");
+    // Taken away or made into something else, it is judged again.
+    const was = issue();
+    state.issues = [was];
+    await ci("issues", { action: "deleted", issue: was });
+    expect(state.statuses[0].state).toBe("pending");
+    const no = { ...was, title: `refuse ${code} for #7`, events: [changed] };
+    state.issues = [no];
+    await ci("issues", { action: "edited", issue: no, changes: { title: { from: was.title } } });
+    expect(state.statuses[0].state).toBe("pending");
+    // A title that names another pull request now leaves this one, and one changed into a yes is none, before GitHub's list says so.
+    state.issues = [{ ...was, title: title.replace("#7", "#8") }];
+    state.statuses.unshift({ context: "hadi-gate", state: "success" });
+    await ci("issues", { action: "edited", issue: state.issues[0], changes: { title: { from: title } } });
+    expect(state.statuses[0].state).toBe("pending");
+    state.issues = [was];
+    await ci("issues", { action: "edited", issue: was, changes: { title: { from: "The printer" } } });
+    expect(state.statuses[0].state).toBe("pending");
+    expect((await ci("issues", { action: "edited", issue: was, changes: { body: { from: "" } } })).out).toContain(
+      "as it was",
+    );
+    // Changed into a no after a yes, judged by the event before GitHub lists the change; one that cannot be read stops no other.
+    const refusal = { ...was, title: `no: ${code}, see #3 and #\u200f7`, updated_at: "2026-01-03T00:00:00Z" };
+    state.issues = [refusal];
+    state.comments = [comment(`approve ${code}`, { ...later, updated_at: later.created_at })];
+    state.statuses.unshift({ context: "hadi-gate", state: "success" });
+    // It says whose result stands, for the file that found the shared check.
+    const stands = join(a.root, "../judged");
+    Object.assign(key, { HADI_GATE_JUDGED: stands });
+    expect(
+      (await ci("issues", { action: "edited", issue: refusal, changes: { title: { from: "The printer" } } })).code,
+    ).toBe(2);
+    expect(readFileSync(stands, "utf8")).toBe("7\n");
+    Object.assign(key, { HADI_GATE_JUDGED: "" });
+    expect(state.statuses[0].state).toBe("pending");
+    // The run of the opening that comes late goes by what GitHub says now.
+    await ci("issues", { action: "opened", issue: was });
+    expect(state.statuses[0].state).toBe("success");
+    state.issues = [{ ...refusal, events: [changed] }];
+    await ci("issues", { action: "opened", issue: was });
+    expect(state.statuses[0].state).toBe("pending");
+    // One that was taken away meanwhile is no fault. Words that are no answer are said.
+    state.issues = [{ ...was, number: 13 }, issue({ title: `Stop ${code} for #7` })];
+    expect(await judged(...state.issues)).toBe("success");
+    state.comments = [];
+    // Whatever else names it is a no, with the number of the pull request or without, and stays when the title is changed.
+    state.issues = [was, issue({ ...later, title: `Is ${code} on a copy? See #7` })];
+    expect(await judged(...state.issues)).toBe("pending");
+    expect((await a.run(["check", "--pr", "7"], key)).out).toContain("it counts as a no from the day it was written");
+    for (const no of [`Stop ${code}`, "بلاش L002-D1", `refuse ${code}, see #3`, "رفض L002-D1 زي ما قلت في #15"])
+      expect([no, await judged(was, issue({ ...later, title: no }))]).toEqual([no, "pending"]);
+    const said = (from: string, to: string) =>
+      issue({
+        ...{ ...later, title: to, updated_at: "2026-01-05T00:00:00Z" },
+        events: [{ event: "renamed", created_at: "2026-01-05T00:00:00Z", rename: { from, to } }],
+      });
+    for (const to of ["Colours", title])
+      expect([to, await judged(was, said(`refuse ${code} for #7`, to))]).toEqual([to, "pending"]);
+    // It is dated by the day it was written: the yes that came after it stands.
+    const again = issue({ created_at: "2026-01-03T00:00:00Z" });
+    expect(await judged(said(`refuse ${code} for #7`, "Colours"), again)).toBe("success");
+    // An issue about nothing of this, and a yes that missed its form, take nothing back.
+    expect(
+      await judged(was, said("The printer", "Colours"), issue({ ...later, title: `approve L002-D1 for #7` })),
+    ).toBe("success");
+    // One that names another pull request and a decision that is not here is not about this one.
+    expect(await judged(was, issue({ ...later, title: "no: L002-D9 for #8" }))).toBe("success");
+    // The press of a no without the number, or with another, is judged at once.
+    for (const words of [`refuse ${code}`, `refuse ${code}, see #999`]) {
+      const bare = issue({ ...later, title: words });
+      state.issues = [was, bare];
+      state.statuses.unshift({ context: "hadi-gate", state: "success" });
+      await ci("issues", { action: "opened", issue: bare });
+      expect([words, state.statuses[0].state]).toEqual([words, "pending"]);
+    }
+    // A no that comes while a yes is being judged: whoever writes last looks again.
+    state.issues = [was];
+    state.onStatus = () => {
+      state.issues = [was, issue({ ...later, title: `refuse ${code} for #7` })];
+      state.onStatus = undefined;
+    };
+    await ci("pull_request_target", { pull_request: { number: 7 } });
+    expect(state.statuses.slice(0, 2).map((s: any) => s.state)).toEqual(["pending", "success"]);
+    expect(await judged(issue())).toBe("success");
+    expect((await a.run(["merge", "7"], key)).code).toBe(0);
+    expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
+  }, 300_000);
+  it("takes the yes of one owner when GitHub no longer knows the name of another", async () => {
+    const { a, state, key, yes } = await asked(["--owner", "the-owner,nobody-now"]);
+    state.comments = [yes];
+    a.git("checkout", "-q", "b");
+    expect(await a.run(["check", "--pr", "7"], key)).toMatchObject({
+      code: 0,
+      out: expect.stringContaining('knows no "nobody-now"'),
+    });
+  }, 60_000);
   it("asks through gh outside GitHub Actions, also where a token is set", async () => {
     const a = app();
     a.write({
@@ -930,7 +1277,7 @@ describe.concurrent("on GitHub", () => {
     expect(state.merged).toEqual([]);
     state.comments = [yes];
     state.reviews = [{ ...yes, body: "refuse L002-D1", submitted_at: "2026-01-02T00:00:00Z" }];
-    expect((await a.run(["merge", "7"], key)).out).toContain("The owner wrote about L002-D1 by hand");
+    expect((await a.run(["merge", "7"], key)).out).toContain("L002-D1 waits for a new yes");
     state.reviews = [];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
   }, 60_000);
@@ -1190,6 +1537,8 @@ describe.concurrent("on GitHub", () => {
     expect(flow()).toContain('ref: "${{ github.event.repository.default_branch }}"');
     expect(flow()).not.toMatch(/\bhead\b/);
     expect(flow()).toContain("cancel-in-progress");
+    // Without quotes, " #" begins a remark and the rest of the line is gone.
+    for (const line of flow().split("\n")) if (/ #/.test(line)) expect(line).toMatch(/^\s*(?:#|[\w-]+: ".*"$)/);
     const word = flow().match(/grep -qs (\S+)/)![1]!;
     expect(readFileSync(join(a.root, ".github/hadi-gate.mjs"), "utf8")).toContain(word);
     await a.line(["init", "--public"]);

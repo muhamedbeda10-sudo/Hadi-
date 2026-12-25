@@ -58,7 +58,7 @@ export const task = (no: string, more: Task = {}) => {
 /** A file of code by its number. */
 export const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 /** An application with its main version on a "GitHub" of its own, and the gates in it. */
-export function app({ init = ["--owner", "the-owner"], plan = true } = {}) {
+export function app({ init = ["--owner", "the-owner"], plan = true, hadi = TOOL } = {}) {
   const home = mkdtempSync(join(tmpdir(), "hadi gate "));
   clean.push(() => rmSync(home, { recursive: true, force: true }));
   const root = join(home, "app"),
@@ -91,9 +91,9 @@ export function app({ init = ["--owner", "the-owner"], plan = true } = {}) {
     git("commit", "-qm", "change", "--allow-empty");
     return git("rev-parse", "HEAD");
   };
-  const run = (args: string[], more: Record<string, string> = {}, input = "") =>
+  const run = (args: string[], more: Record<string, string> = {}, input = "", tool = hadi) =>
     new Promise<{ code: number | null; out: string }>((done) => {
-      const p = spawn(process.execPath, [TOOL, ...args], { cwd: root, env: { ...env, ...more } });
+      const p = spawn(process.execPath, [tool, ...args], { cwd: root, env: { ...env, ...more } });
       p.stdin.end(input);
       let out = "";
       p.stdout.on("data", (d) => (out += d));
@@ -113,7 +113,7 @@ export function app({ init = ["--owner", "the-owner"], plan = true } = {}) {
   const publish = () => git("push", "-q", "origin", "HEAD:main");
   const branch = (name: string) => git("checkout", "-q", "-b", name);
   const start = async () => {
-    const kind = JSON.stringify([init, plan]);
+    const kind = JSON.stringify([init, plan, hadi]);
     const kept = started.get(kind);
     if (!kept) return started.set(kind, first()).get(kind);
     cpSync(await kept, home, { recursive: true });
@@ -245,6 +245,7 @@ export const ci = (a: App, name: string, event: object, more: Record<string, str
     GITHUB_API_URL: "http://127.0.0.1:1",
     GITHUB_EVENT_NAME: name,
     GITHUB_EVENT_PATH: f,
+    HADI_GATE_PAUSE: "0",
   };
   return a.run(["ci"], { ...env, ...more });
 };
