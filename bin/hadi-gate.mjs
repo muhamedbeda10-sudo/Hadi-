@@ -54,7 +54,7 @@ const KINDS = {
 /** What a yes from the conversation opens too. It can be taken back, or is paid by the owner's own hand. */
 const CHAT = ["cost", "calculation"];
 /** The ways of the files from before, and what each needed: a yes to its plan, or none. */
-const WAYS = { new: true, existing: true, page: true, repair: false, short: false, change: false };
+const WAYS = { new: true, existing: true, page: true, repair: false, short: false };
 const MINUTE = 6e4,
   DAY = 864e5;
 const MONTH = 30 * DAY;
@@ -77,7 +77,7 @@ const tidy = (text) =>
  * piece stood there too. Such a file stays as it is: its yes to the plan counts, and its review for the code it was given to.
  */
 export function replay(piece) {
-  const s = { agreed: false, byRule: 0, decisions: [], mark: null, whole: false, reviews: 0 },
+  const s = { agreed: false, station: null, byRule: 0, decisions: [], mark: null, whole: false, reviews: 0 },
     // Stations of the plan that were gone back to and not closed again.
     again = new Set();
   if (!PIECE.test(piece.piece ?? "")) stop("its number is not like L001");
@@ -87,10 +87,6 @@ export function replay(piece) {
   let last = time(piece.opened, "opened");
   const why = (e, key) => (typeof e[key] === "string" && e[key].trim() ? e[key] : stop(`"${key}" is empty`));
   const steps = {
-    plan: (e) => {
-      why(e, "says");
-      s.agreed = true;
-    },
     decide: (e) => {
       if (!Object.hasOwn(KINDS, e.kind)) stop(`the kind is one of ${Object.keys(KINDS).join(", ")}`);
       if (e.id !== `${piece.piece}-D${s.decisions.length + 1}`) stop("the numbers of its decisions do not follow");
@@ -105,8 +101,9 @@ export function replay(piece) {
         stop(`${KINDS[d.kind]} needs the owner's own comment on GitHub: a yes from the conversation does not open it`);
       Object.assign(d, { says: why(e, "says"), agreed: e.at });
     },
-    // The steps from before.
+    // The steps from before. The yes to a plan is still written as one, so that the version before reads it too.
     start: (e) => {
+      s.station = e.station;
       if (e.station < 6 && s.agreed) again.add(e.station);
       // What was reviewed before the way back is reviewed again.
       if (e.station < 9) s.mark = null;
@@ -122,6 +119,7 @@ export function replay(piece) {
     },
     task: (e) => reviewed(e, false),
     pass: (e) => {
+      s.station = null;
       if (e.station === 8) reviewed(e, true);
     },
     ask: () => {},
@@ -374,7 +372,7 @@ export const told = ({ commit, by, note, asks, small, plan, repair }) => {
   return [
     `${HEADING} ${calm(by)}, at ${commit.slice(0, 7)}`,
     calm(note),
-    ...(repair ? [`To be repaired first: ${calm(repair)}`] : []),
+    ...(repair ? [`${NONE.test(repair) ? "The harm found before" : "To be repaired first"}: ${calm(repair)}`] : []),
     ...(Object.keys(asks).length
       ? [
           Object.entries(asks)
@@ -408,32 +406,8 @@ export function answered(comments, { owners, inside }) {
   return { found: found.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), notes };
 }
 
-/** Looks and nothing else: no figure is reckoned there, nothing is saved, nobody is let in. */
-const LOOKS = /\.(?:css|scss|sass|less|png|jpe?g|webp|gif|avif|ico|woff2?|ttf|otf)$/i,
-  PAGE = /\.[jt]sx$/i,
-  /** A test that was not there before. In a folder of pages a framework may take it for a page. */
-  PROBE = /^(?!(?:.*\/)?pages\/).*\.(?:test|spec)\.[cm]?[jt]sx?$/i,
-  /** Such a test takes others out. */
-  SILENT = /\b(?:only|skip|skipIf|runIf|todo|fails|fixme)\b/;
-/** A page without its class names and its words, as they stand between two tags. The digits stay: a figure that is written there is a figure. */
-const bones = (text) => {
-  const digits = (t) => t.replace(/[^\p{Nd}]+/gu, " ").trim();
-  return text
-    .replace(/\s+className=(?:"[^"{}\n]*"|'[^'{}\n]*')/g, "")
-    .replace(
-      /(\s(?:title|placeholder|alt|aria-label)=)(?:"([^"{}\n]*)"|'([^'{}\n]*)')/g,
-      (_, name, a, b) => `${name}"${digits(a ?? b)}"`,
-    )
-    .replace(/(?<=[^\s=])>([^<>{}()'"`=+*;|&\\]*)(?=<\/|\s<[a-z])/gi, (_, words) => `>${digits(words)}`);
-};
-/** Whether a file changed since it was read in nothing that could touch a calculation, saved data or a permission. All that is not known for certain could. */
-function slight(root, was, is, file) {
-  if (LOOKS.test(file)) return true;
-  const [a, b] = texts(root, /\n/.test(file) ? [] : [`${was}:${file}`, `${is}:${file}`]);
-  if (b === null || b === undefined) return false;
-  if (a === null) return PROBE.test(file) && !SILENT.test(b);
-  return PAGE.test(file) && bones(a) === bones(b);
-}
+/** Looks and nothing else: no figure is reckoned there, nothing is saved, nobody is let in. What a page says stands beside what it reckons, so a page is no such file. */
+const LOOKS = /\.(?:css|scss|sass|less|png|jpe?g|webp|gif|avif|ico|woff2?|ttf|otf)$/i;
 /** What a change does to each file, without the numbers of the lines, so that a newer main version leaves it as it is. */
 function parts(root, base, head) {
   const all = new Map();
@@ -456,51 +430,77 @@ function parts(root, base, head) {
 }
 const some = (files, n = 5) => `${files.slice(0, n).join(", ")}${files.length > n ? ", …" : ""}`;
 
-/** Why the last answer does not stand for the change as it is now. */
-function outrun(root, base, head, last) {
-  const at = last.commit.slice(0, 7);
-  if (!exists(root, `${last.commit}^{commit}`))
-    return { faults: [`it was read at ${at}, which is not here any more: read it again`], notes: [] };
-  const [then, now] = [last.commit, head].map((c) => parts(root, base, c)),
-    since = [...new Set([...then.keys(), ...now.keys()])].filter((f) => then.get(f) !== now.get(f)),
-    touching = since.filter((f) => !slight(root, last.commit, head, f));
-  if (last.repair && !since.length)
-    return { faults: [`the reader found what does harm, and nothing is changed since: ${last.repair}`], notes: [] };
-  return {
-    faults: touching.length
+/** The files a change does something else to than it did at the commit that was read. */
+function since(root, base, was, is) {
+  const [then, now] = [was, is].map((c) => parts(root, base, c));
+  return [...new Set([...then.keys(), ...now.keys()])].filter((f) => then.get(f) !== now.get(f));
+}
+const held = (root, commit) => exists(root, `${commit}^{commit}`);
+/** A reader who takes a harm back says why: it was none. */
+const NONE = /^none:\s*\S/i;
+/** The harm a reader found that is still open. A newer answer closes it, about code that is not the same any more. */
+function harm(root, base, found) {
+  let open = null;
+  for (const r of found)
+    if (r.repair) open = NONE.test(r.repair) ? null : r;
+    else if (
+      open &&
+      (!held(root, open.commit) || !held(root, r.commit) || since(root, base, open.commit, r.commit).length)
+    )
+      open = null;
+  return open;
+}
+/** Why the answers do not stand for the change as it is now. */
+function outrun(root, base, head, found) {
+  const last = found.at(-1),
+    at = last.commit.slice(0, 7),
+    open = harm(root, base, found),
+    faults = open
       ? [
-          `changed since it was read at ${at}, and it may touch a calculation, data or a permission: ${some(touching)}. What changed is read once more, that alone, and said with review`,
+          `the reader found what does harm: ${open.repair}. Once it is repaired, that alone is read, and said with review <pull request> --by "…" --note "…"`,
         ]
-      : [],
+      : [];
+  if (!held(root, last.commit))
+    return { faults: [...faults, `it was read at ${at}, which is not here any more: read it again`], notes: [] };
+  const files = since(root, base, last.commit, head),
+    touching = files.filter((f) => !LOOKS.test(f));
+  if (touching.length)
+    faults.push(
+      `changed since it was read at ${at}, and it may touch a calculation, data or a permission: ${some(touching)}. What changed is read once more, that alone, and said with review`,
+    );
+  return {
+    faults,
     notes:
-      since.length > touching.length
-        ? [`Not read again, looks and words alone: ${some(since.filter((f) => !touching.includes(f)))}`]
+      files.length > touching.length
+        ? [`Not read again, looks alone: ${some(files.filter((f) => LOOKS.test(f)))}`]
         : [],
   };
 }
 
 const PUT_OFF = /^(?:not needed|later|refused):\s*\S.{4,}/i;
-/** The asks of the owner that land in this change, by number: in one of these pull requests, a file of docs/line, or a task it closes. */
+/**
+ * The asks of the owner by number: those that land in this change, in one of these pull requests, a file of docs/line, or a task
+ * it closes, and those that were put off.
+ */
 function landed(docs, ids, prs) {
-  const own = new Set(ids);
-  return [...rows(docs.get(ASKS), "A")]
-    .filter(([, all]) =>
-      all.some(([, , , to = ""]) => {
-        if (PUT_OFF.test(to)) return false;
-        return (
-          [...to.matchAll(/#(\d+)/g)].some(([, n]) => prs.includes(Number(n))) ||
-          (to.match(/\b[LT]\d{3,}\b/g) ?? []).some((id) => own.has(id))
-        );
-      }),
-    )
-    .map(([no]) => no);
+  const own = new Set(ids),
+    asks = [...rows(docs.get(ASKS), "A")],
+    later = ([, , , to = ""]) => PUT_OFF.test(to),
+    comes = ([, , , to = ""]) =>
+      [...to.matchAll(/#(\d+)/g)].some(([, n]) => prs.includes(Number(n))) ||
+      (to.match(/\b[LT]\d{3,}\b/g) ?? []).some((id) => own.has(id));
+  return {
+    due: asks.filter(([, all]) => all.some((row) => !later(row) && comes(row))).map(([no]) => no),
+    later: asks.filter(([, all]) => all.every(later)).map(([no]) => no),
+  };
 }
 /** What the answers together leave out: an ask nobody spoke of, and whether the change had to have a drawing. */
 function unsaid(found, { asks, planned, small, line }) {
   const faults = [],
     said = Object.assign({}, ...found.map((r) => r.asks)),
-    silent = asks.filter((no) => !said[no]),
-    missing = asks.filter((no) => said[no] === "missing"),
+    silent = asks.due.filter((no) => !said[no]),
+    // Also when its row lands elsewhere now, or is gone.
+    missing = Object.keys(said).filter((no) => said[no] === "missing" && !asks.later.includes(no)),
     plan = found.findLast((r) => r.plan)?.plan;
   if (silent.length)
     faults.push(
@@ -508,7 +508,7 @@ function unsaid(found, { asks, planned, small, line }) {
     );
   if (missing.length)
     faults.push(
-      `the reader says that ${missing.join(", ")} of ${ASKS} is missing: build it, or say in its row why it comes later`,
+      `the reader says that ${missing.join(", ")} of ${ASKS} is missing: build it, or say in its row "later: why". Another answer says when it is done`,
     );
   if (plan && !line[plan]?.state?.planned)
     faults.push(`its plan is said to be ${plan}, and ${LINE}/${plan}.json holds no yes of the owner's to a plan`);
@@ -1029,7 +1029,8 @@ function check(root, base, head, config) {
   }
   const mark = code.length ? codeMark(root, base, head) : null,
     planned = moved.filter((id) => is[id].state.planned),
-    small = moved.filter((id) => !WAYS[is[id].data.way] && is[id].data.way !== "change"),
+    // A file that holds decisions alone says nothing of how large the work is.
+    small = moved.filter((id) => !WAYS[is[id].data.way] && is[id].data.log.some((e) => !Object.hasOwn(STEPS, e.do))),
     // Reviewed the way it was done until 25 December 2026, for this very code. The review of one task never sent it out to people.
     reviewed = [...planned, ...small].find((id) => {
       const s = is[id].state;
@@ -1590,7 +1591,7 @@ const next = (root) => {
   return `L${String(last + 1).padStart(3, "0")}`;
 };
 /** The file of this change: the one named, else the one this branch added or went on with. Without one the first step makes it. */
-function current(root, options, name) {
+function current(root, options) {
   if (options.piece) return load(root, need(options, "piece"));
   const base = quiet(() => git(root, ["merge-base", joined(root), "HEAD"]).trim()),
     mine = ids(root).filter((id) => {
@@ -1599,11 +1600,13 @@ function current(root, options, name) {
     });
   if (mine.length > 1) stop(`this branch went on with ${mine.join(", ")}: say which with --piece`);
   if (mine.length) return load(root, mine[0]);
-  return {
-    ...{ piece: next(root), name: name ?? (git(root, ["branch", "--show-current"]).trim() || "A change") },
-    ...{ way: "change", opened: new Date().toISOString(), log: [] },
-  };
+  return fresh(root);
 }
+/** A new file. The version of the check before this one has to read it, where an application goes back to that. */
+const fresh = (root) => ({
+  ...{ piece: next(root), name: git(root, ["branch", "--show-current"]).trim() || "A change" },
+  ...{ way: "short", opened: new Date().toISOString(), log: [] },
+});
 /** What of these paths is not committed yet. */
 const unsaved = (root, paths) => git(root, ["status", "--porcelain", "--untracked-files=all", "--", ...paths]).trim();
 
@@ -1629,7 +1632,7 @@ const STEPS = {
       old = tasks(base),
       faults = [...tasks(desk(root))].flatMap(([no, t]) => (t.done || old.get(no)?.text === t.text ? [] : unfit(t)));
     if (faults.length) stop(`the plan is not ready for the yes:\n${faults.map((f) => `- ${f}`).join("\n")}`);
-    return { what: tidy(plain[0]) || data.name, says: need(o, "says") };
+    return { do: "yes", station: 6, by: "owner", what: tidy(plain[0]) || data.name, says: need(o, "says") };
   },
   decide: ({ plain, data }) => ({
     id: `${data.piece}-D${replay(data).decisions.length + 1}`,
@@ -1750,10 +1753,14 @@ async function review(root, n, o) {
     // One that says an ask is missing is written all the same: it is the answer.
     lacks = unsaid([...found, answer], {
       ...judged,
-      asks: judged.asks?.([n]) ?? [],
+      asks: judged.asks?.([n]) ?? { due: [], later: [] },
       small: judged.small?.length,
       planned: judged.planned?.length,
     }).filter((f) => !/is missing: build it/.test(f));
+  if (!repair && harm(root, "refs/hadi/base", [...found, answer]))
+    lacks.push(
+      'the harm found before is still open, and nothing is changed since. If it was none, say --repair "none: <why>"',
+    );
   if (lacks.length) stop(`the answer is not whole:\n${lacks.map((f) => `- ${f}`).join("\n")}`);
   await api(root, "POST", `/repos/${repo(root)}/issues/${n}/comments`, { body: told(answer) });
   return `Written on #${n}, about ${commit.slice(0, 7)} with ${judged.code} file${judged.code === 1 ? "" : "s"} of code.`;
@@ -1768,8 +1775,15 @@ async function run(root, argv) {
   const number = (what) => Number(String(plain[0] ?? "").replace("#", "")) || stop(`${what} which pull request?`);
   if (Object.hasOwn(STEPS, command)) {
     const about = ["agree", "withdraw"].includes(command) && plain[0]?.match(/^(L\d{3,})-D\d+$/)?.[1],
-      data = about ? load(root, about) : current(root, options, command === "plan" ? tidy(plain[0]) || null : null);
-    data.log.push({ at: new Date().toISOString(), do: command, ...STEPS[command]({ root, plain, o: options, data }) });
+      add = (step) => data.log.push({ at: new Date().toISOString(), ...step });
+    let data = about ? load(root, about) : current(root, options);
+    if (command === "plan" && replay(data).station !== 6) {
+      // A file from before that stands at another station takes no yes to a plan: it gets one of its own.
+      if (data.log.some((e) => e.do === "start")) data = fresh(root);
+      if (!data.log.length) data.name = tidy(plain[0]) || data.name;
+      add({ do: "start", station: 6 });
+    }
+    add({ do: command, ...STEPS[command]({ root, plain, o: options, data }) });
     const after = replay(data);
     save(root, data);
     const path = `${LINE}/${data.piece}.json`;
@@ -1963,9 +1977,9 @@ async function judge(root, base, head, config, prs, seen) {
       );
     else {
       // After the merge its commits are on the pull request alone.
-      if (!exists(root, `${last.commit}^{commit}`))
+      if (!said.found.every((r) => held(root, r.commit)))
         for (const n of prs) quiet(() => fetched(root, `+refs/pull/${n}/head:refs/hadi/read`));
-      const stands = outrun(root, base, head, last);
+      const stands = outrun(root, base, head, said.found);
       faults.unshift(
         ...stands.faults,
         ...unsaid(said.found, {

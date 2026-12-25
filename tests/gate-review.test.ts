@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PAPERS, answer, asked, batch, code, task, written } from "./gate-app";
+import { PAPERS, answer, asked, batch, code, older, planning, task, written } from "./gate-app";
+// @ts-expect-error a script without types
+import { replay as before } from "./gate-before.mjs";
 
 const ROWS = "# Asks\n| No. | Asked | Date | Lands in |\n|---|---|---|---|\n";
 /** An application with an open pull request 7, and a way to look at it as it stands. */
@@ -53,20 +56,19 @@ describe.concurrent("one reading of all that goes out", () => {
       push(files);
       return says();
     };
-    const slight: Record<string, string>[] = [
+    const looks: Record<string, string>[] = [
       { "docs/notes.md": "x\n", "README.md": "x\n", "docs/shots/a.png": "x" },
       { "src/look.css": "p { color: red }\n", "public/logo.webp": "x" },
-      { "src/page.tsx": page("All the parts", "a wide") },
-      { "src/new.test.ts": 'it("adds", () => {});\n' },
     ];
-    for (const files of slight) expect([files, await again(files)]).toEqual([files, expect.stringMatching(/^0 /)]);
+    for (const files of looks) expect([files, await again(files)]).toEqual([files, expect.stringMatching(/^0 /)]);
     const touching: Record<string, string>[] = [
       { "src/page.tsx": page("Parts", "a", "a - b") },
-      { "src/page.tsx": page("Parts of 5") },
+      // What stands between two tags may be a word, or decide who sees what: nobody can tell without reading.
+      { "src/page.tsx": page("All the parts") },
+      { "src/page.tsx": page("Parts", "a wide") },
       { "src/t1.ts": "export const t1 = 2;\n" },
       { "src/logo.svg": "<svg onload='x()'/>" },
-      { "src/new.test.ts": 'it.only("adds", () => {});\n' },
-      { "pages/new.test.ts": 'it("adds", () => {});\n' },
+      { "src/new.test.ts": 'it("adds", () => {});\n' },
       { "src/limits.json": "{}\n" },
       { "docs/system.md": PAPERS["docs/system.md"].replace("Waste is 5", "Waste is 6") },
     ];
@@ -119,14 +121,40 @@ describe.concurrent("one reading of all that goes out", () => {
     state.pr = { ...state.pr, base: { ref: "main", repo: { default_branch: "main", private: true } as never } };
     expect(await says()).toMatch(/^0/);
   }, 60_000);
-  it("that found harm holds until something is changed, and a repair of the look is not read again", async () => {
+  it("that found harm holds until a newer one, about code that was changed", async () => {
     const { push, says, review } = await opened({ ...code(1), "src/a.css": "p { width: 1px }\n" });
-    await review(...SMALL, "--repair", "The page is -->cut<!-- on a phone @someone");
-    expect(await says()).toContain("the reader found what does harm, and nothing is changed since: The page is -->cut");
+    const HARM = "the reader found what does harm: ";
+    await review(...SMALL, "--repair", "The total -->counts<!-- returns twice @someone");
+    expect(await says()).toContain(`${HARM}The total -->counts`);
     push({ "docs/notes.md": "x\n" });
-    expect(await says()).toMatch(/^1/);
+    expect(await review("--note", "Fine now")).toContain("still open, and nothing is changed since");
+    // Another colour repairs no total, and is no answer.
     push({ "src/a.css": "p { width: 100% }\n" });
-    expect(await says()).toMatch(/^0[\s\S]*Not read again, looks and words alone: src\/a\.css/);
+    expect(await says()).toMatch(
+      /^1[\s\S]*the reader found what does harm[\s\S]*Not read again, looks alone: src\/a\.css/,
+    );
+    push({ "src/t1.ts": "export const t1 = 3;\n" });
+    expect(await says()).toContain(HARM);
+    expect(await review("--note", "The repair alone")).toContain("Written on #7");
+    expect(await says()).toMatch(/^0/);
+    // One that was none is taken back with the reason.
+    await review("--note", "Again", "--repair", "The list is cut");
+    expect(await says()).toContain(`${HARM}The list is cut`);
+    expect(await review("--note", "Seen wrong", "--repair", "none: it scrolls")).toContain("Written on #7");
+    expect(await says()).toMatch(/^0/);
+  }, 60_000);
+  it("does not let main's repair be taken back unread", async () => {
+    const { a, push, says, review } = await opened({ "src/page.tsx": page("Parts", "a", "a - b") });
+    a.land("HEAD");
+    push({ "src/page.tsx": page("All parts", "a", "a - b") });
+    await review(...SMALL);
+    a.git("checkout", "-q", "-B", "main", "origin/main");
+    a.save({ "src/page.tsx": page("Parts", "a", "a + b") });
+    a.publish();
+    a.git("checkout", "-q", "work");
+    a.git("merge", "-q", "--no-edit", "-X", "ours", "main");
+    push({ "src/page.tsx": page("All parts", "a", "a - b") });
+    expect(await says()).toMatch(/^1[\s\S]*changed since it was read[\s\S]*src\/page\.tsx/);
   }, 60_000);
   it("speaks of each ask of the owner that lands in it", async () => {
     const asks = (...rows: string[]) => ({
@@ -142,13 +170,25 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await review(...SMALL, "--asks", "A001 done, A004 missing")).toContain("Written on #7");
     expect(await says()).toContain("the reader says that A004 of docs/asks.md is missing");
     push(code(2));
+    await review("--note", "The repair alone");
+    // It is not done by taking its row away, nor by sending it elsewhere. Put off with a reason, it holds nothing up.
+    for (const to of [
+      ["#7", "#77", "later: next week"],
+      ["#7", "#77", "later: next week", "#77"],
+    ]) {
+      push(asks(...to));
+      expect(await says()).toContain("the reader says that A004 of docs/asks.md is missing");
+    }
+    push(asks("#7", "#77", "later: next week", "later: the export comes first"));
+    expect(await says()).toMatch(/^0/);
+    push(asks("#7", "#77", "later: next week, not #7", "T009"));
     await review("--note", "The repair alone", "--asks", "A004: done");
     expect(await says()).toMatch(/^0/);
     // One that was written into it afterwards, one that lands nowhere, and one that is gone.
     push(asks("#7", "#7", "later: next week", "T009", ""));
     expect(await says()).toContain("does not speak of A002");
     expect(await says()).toContain("A005 lands nowhere");
-    expect(state.read).toHaveLength(2);
+    expect(state.read).toHaveLength(3);
   }, 60_000);
   it("large work stands on the owner's yes to its drawing, and several releases may stand on one", async () => {
     const { a, push, says, review } = await opened({ ...code(1), ...task("T001", { state: "planned", checked: "" }) });
@@ -167,6 +207,29 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await review(...SMALL, "--plan", "L002")).toContain("not both");
     expect(await review(...READ, "--plan", "L002")).toContain("Written on #7");
     expect(await says()).toMatch(/^0/);
+  }, 60_000);
+  it("writes what the version before reads, for where an application goes back to that", async () => {
+    const { a, push, says, review } = await opened({});
+    const read = (id: string) => before(JSON.parse(readFileSync(join(a.root, `docs/line/${id}.json`), "utf8")));
+    await a.line(["decide", "cost", "a second server"]);
+    await a.line(["agree", "L002-D1", "--says", "take it"]);
+    expect(read("L002")).toMatchObject({ agreed: false, decisions: [{ says: "take it" }] });
+    // Decisions alone say nothing of the size.
+    push(code(1));
+    expect(await review(...READ)).toContain("it counts as large work");
+    await a.line(["plan", "Orders", "--says", "go"]);
+    await a.line(["plan", "Orders and returns", "--says", "go on"]);
+    await a.line(["decide", "delete", "the old list"]);
+    await a.line(["withdraw", "L002-D2", "--why", "it stays"]);
+    expect(read("L002")).toMatchObject({ agreed: true, decisions: [{}, { withdrawn: true }] });
+    push();
+    await review(...READ);
+    expect(await says()).toMatch(/^0/);
+    // One from before, in the middle of its plan, is left as it is.
+    a.git("checkout", "-q", "-B", "half", "origin/main");
+    a.save(older("L002", [1, 2, 3, 4, 5].flatMap(planning).slice(0, 9)));
+    expect(await a.line(["plan", "Parts", "--says", "go"])).toContain("L003.json");
+    expect([read("L002").agreed, read("L003").agreed]).toEqual([false, true]);
   }, 60_000);
   it("is not held up by a file from before that is half way", async () => {
     const { a, says, push, review } = await opened({});
