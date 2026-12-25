@@ -1617,6 +1617,20 @@ describe("a table over the whole window", () => {
     expect(wrap()).not.toHaveAttribute("data-whole");
     expect(document.querySelector("[inert]")).toBeNull();
   });
+  it("in a dialog, Escape puts the table back and leaves the dialog open", async () => {
+    const close = vi.fn();
+    show(
+      <H.Dialog open title="Choose" onClose={close}>
+        <T full />
+      </H.Dialog>,
+    );
+    await userEvent.click(screen.getByText("Full screen"));
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(close).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(close).toHaveBeenCalledTimes(1);
+  });
   it("keeps the way back while it loads, and gives the page back when it goes", async () => {
     const { rerender, unmount } = show(<T full />);
     const again = (ui: ReactElement) =>
@@ -1633,6 +1647,69 @@ describe("a table over the whole window", () => {
     expect(screen.getByText("Back to the page")).toBeInTheDocument();
     unmount();
     expect(document.documentElement.style.overflow).toBe("");
+  });
+});
+describe("a table that stands open under a row of a long one", () => {
+  afterEach(() => vi.restoreAllMocks());
+  // jsdom lays nothing out: every element is one row high, and the box that scrolls 600 pixels.
+  const sizes = () => {
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(600);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 44));
+  };
+  const list = (n: number, k: string): Row[] =>
+    Array.from({ length: n }, (_, i) => ({ id: `${k}${i}`, name: `${k}${i}`, n: i, line: "A" }));
+  const T = ({ inner, full }: { inner: number; full?: boolean }) => (
+    <H.DataTable
+      fill
+      full={full}
+      label="Outer"
+      rows={list(90, "R")}
+      rowKey={(r) => r.id}
+      columns={columns}
+      expand={() => (
+        <H.DataTable full={full} label="Inner" rows={list(inner, "N")} rowKey={(r) => r.id} columns={columns} />
+      )}
+    />
+  );
+  it("keeps the arrow keys to its own rows", async () => {
+    sizes();
+    show(<T inner={4} />);
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    const cell = screen.getByText("N3").closest<HTMLElement>("th")!;
+    cell.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(cell).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(screen.getByText("N2").closest("th")).toHaveFocus();
+  });
+  it("is not taken for rows of the long one when the density changes", async () => {
+    sizes();
+    const at = (density: H.HadiConfig["density"]) => (
+      <H.HadiProvider theme="light" density={density}>
+        <T inner={120} />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(at("compact"));
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    rerender(at("comfortable"));
+    expect(screen.getByText("N119")).toBeInTheDocument();
+  });
+  it("fills the window over it, and Escape leaves one at a time", async () => {
+    sizes();
+    show(<T inner={4} full />);
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    await userEvent.click(screen.getAllByText("Full screen")[0]!);
+    await userEvent.click(screen.getByText("Full screen"));
+    const whole = () => document.querySelectorAll("[data-whole]").length;
+    expect(whole()).toBe(2);
+    await userEvent.keyboard("{Escape}");
+    expect(whole()).toBe(1);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await userEvent.keyboard("{Escape}");
+    expect(whole()).toBe(0);
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(document.querySelector("[inert]")).toBeNull();
   });
 });
 describe("the rows a table shows", () => {

@@ -286,9 +286,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     cards.current?.getBoundingClientRect().top ??
     0;
   const fillWindow = (on: boolean) => {
-    const row = firstInSight([
-      ...(scroller.current?.querySelectorAll("tbody>[data-row]") ?? cards.current?.children ?? []),
-    ]);
+    const row = firstInSight(cards.current ? [...cards.current.children] : rowsDrawn(scroller.current));
     inView.current = row && {
       row,
       off: p.fill ? row.getBoundingClientRect().top - linesFrom() : 0,
@@ -369,7 +367,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   // Once for each size of rows, from the first that are drawn.
   useLayoutEffect(() => {
     if (!virtual || usual.current.of === rowHeight) return;
-    const seen = [...(scroller.current?.querySelectorAll<HTMLElement>("tbody>[data-row]") ?? [])],
+    const seen = rowsDrawn(scroller.current),
       sizes = seen.map((el) => el.getBoundingClientRect().height / z);
     if (!sizes.some(Boolean)) return;
     tall.current = new Map(seen.map((el, n) => [lineKey(lines[Number(el.dataset.index)]!), sizes[n]!]));
@@ -381,11 +379,20 @@ export function DataTable<T>(p: DataTableProps<T>) {
     if (!asked || answered.current === asked) return;
     const cell = asCards
       ? cards.current?.children[asked.i]?.querySelector<HTMLElement>(".hd-card-head")
-      : cellAt(scroller.current?.querySelector(`tbody>[data-row][data-index="${asked.i}"]`), asked.col);
+      : cellAt(
+          rowsDrawn(scroller.current).find((el) => el.dataset.index === `${asked.i}`),
+          asked.col,
+        );
     if (!cell) return;
     answered.current = asked;
-    if (asked.far) cell.scrollIntoView?.({ block: "center" });
     enter(cell);
+    // A long list has just been drawn anew: the rows before this one get their heights in the next frames.
+    const settle = (frames: number) => {
+      if (!cell.isConnected) return;
+      cell.scrollIntoView?.({ block: "center" });
+      if (frames) requestAnimationFrame(() => settle(frames - 1));
+    };
+    if (asked.far) settle(6);
   });
   const drawn = virtual ? v.getVirtualItems().filter((d) => d.index < lines.length) : [];
   // `gap` is the height of the rows left out before this one.
@@ -499,7 +506,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     }
     const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0,
       n = Number(row.dataset.index) + by;
-    if (by && virtual && !sibling(row, by) && lines[n]) {
+    // Not from a table that stands open under a row: its rows are not of this list.
+    if (by && virtual && row.closest("table") === e.currentTarget && !sibling(row, by) && lines[n]) {
       // The next row is not drawn: the list goes there first.
       e.preventDefault();
       goTo(n, columnOf(row, i));
@@ -1266,6 +1274,11 @@ const Gap = ({ span, size }: { span: number; size: number }) => (
     <td colSpan={span} style={{ blockSize: size, padding: 0, border: 0 }} />
   </tr>
 );
+/** The rows of a table that are drawn, without those of a table that stands open under one of them. */
+const rowsDrawn = (box: Element | null) =>
+  [...(box?.querySelector("table")?.tBodies[0]?.children ?? [])].filter(
+    (el): el is HTMLElement => el instanceof HTMLElement && el.hasAttribute("data-row"),
+  );
 /** The next row, past what is open under this one. Rows left out in between are not jumped over. */
 const sibling = (row: Element, by: 1 | -1) => {
   const step = (r: Element) => (by > 0 ? r.nextElementSibling : r.previousElementSibling);

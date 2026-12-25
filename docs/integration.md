@@ -95,7 +95,7 @@ const [shown, setShown] = useState<string[]>([]);
 <Kpis items={kpis(rows.filter((r) => shown.includes(r.id)))} />
 ```
 
-- `full` adds the button; without it nothing changes. It fills the window of the browser, under menus, dialogs, messages and the side panel, which stands beside it; the browser's own full screen (F11) is something else. What the page holds round the table is out of reach until it is back, so what narrows the rows there and is needed meanwhile belongs in `toolbar`. None of the table's parents may have a `transform` or a `filter` in css.
+- `full` adds the button; without it nothing changes. It fills the window of the browser, under menus, dialogs, messages and the side panel, which stands beside it; the browser's own full screen (F11) is something else. What the page holds round the table is out of reach until it is back, so what narrows the rows there and is needed meanwhile belongs in `toolbar`. None of the table's parents may have a `transform` or a `filter` in css. A window of the application's own opens over it when its place in the page is empty before, or made then, and its `z-index` is above `--hd-z-panel` by more than 7; Hadi's need nothing.
 - `onShown` is called when the rows, or their order, change, not on each drawing. The keys are of all the rows that pass, on other pages and in closed groups too; with `server`, of the page alone, so figures over all of them come from the server. For a long list keep the keys in a `Set`.
 
 ## What a person set, on their account
