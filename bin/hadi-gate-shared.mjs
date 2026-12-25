@@ -118,13 +118,13 @@ const said = (title) => {
       .replace(/\s+/g, " ")
       .trim(),
     yes = t.match(/^(?:approve|موافق) hadi-gate ([0-9a-f]{40})$/i)?.[1];
-  if (yes) return { yes: true, commit: yes.toLowerCase() };
+  if (yes) return { yes: true, commits: [yes.toLowerCase()] };
   if (!/hadi-gate/i.test(t)) return null;
-  const no = t.match(/(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/i)?.[0].toLowerCase();
-  if (no && !/^[^\p{L}\d]*(?:approve|موافق)[\s:]+hadi-gate[\s:#]+[0-9a-f]+[^\p{L}\d]*$/iu.test(t))
-    return { yes: false, commit: no };
+  const no = [...t.matchAll(/(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/gi)].map(([c]) => c.toLowerCase()),
+    nearly = /^[^\p{L}\d]*(?:approve|موافق)[\s:]+hadi-gate[\s:#]+[0-9a-f]+[^\p{L}\d]*$/iu.test(t);
+  if (no.length && !nearly) return { yes: false, commits: no };
   console.error(
-    `Note: "${t.slice(0, 80)}" in Hadi's repository ${no ? "is no yes: open the link again" : "takes nothing back: it names no commit"}.`,
+    `Note: "${t.slice(0, 80)}" in Hadi's repository ${nearly ? "is no yes: open the link again" : "takes nothing back: it names no commit"}.`,
   );
   return null;
 };
@@ -142,11 +142,11 @@ export async function chosen(issues, owners, first, now, madeWith) {
     if (i.performed_via_github_app !== null || !i.created_at) continue;
     const it = said(await madeWith(i));
     if (!it) continue;
-    if (!it.yes) refused.push(it.commit);
-    else if (!refused.some((r) => it.commit.startsWith(r))) {
+    if (!it.yes) refused.push(...it.commits);
+    else if (!refused.some((r) => it.commits[0].startsWith(r))) {
       const from = Date.parse(i.created_at) + (first ? 0 : WAIT);
-      if (now >= from) return { commit: it.commit, issue: i.number };
-      soon = `${it.commit.slice(0, 7)} has the owner's yes and runs here from ${new Date(from).toISOString().slice(0, 16).replace("T", " ")} UTC on`;
+      if (now >= from) return { commit: it.commits[0], issue: i.number };
+      soon = `${it.commits[0].slice(0, 7)} has the owner's yes and runs here from ${new Date(from).toISOString().slice(0, 16).replace("T", " ")} UTC on`;
     }
   }
   return { soon };
@@ -351,8 +351,8 @@ async function closed(root, why, judged) {
         : []
       : [event.pull_request?.number ?? event.issue?.number].filter(Boolean),
     decides = issue && [event.changes?.title?.from, issue.title].some((t) => /L\d+-D\d+/i.test(t ?? ""));
-  // A decision without its pull request may be about any that is open.
-  if (!about.length && decides && !issue.performed_via_github_app && owners.includes(issue.user?.login?.toLowerCase()))
+  // A no that names a decision may be about any that is open.
+  if (decides && !issue.performed_via_github_app && owners.includes(issue.user?.login?.toLowerCase()))
     about.push(...(await pages(`${repo}/pulls?state=open`)).map((pr) => pr.number));
   // A pull request that got its result before the check broke off on the next one keeps it.
   for (const n of new Set(about.map(String)))

@@ -710,8 +710,11 @@ describe("what waits for the owner's own yes", () => {
   });
   it("a later no in any words takes the yes back, and Claude's words about its work do not", () => {
     const code = token(d),
-      claude = { performed_via_github_app: { slug: "claude" } };
+      claude = { performed_via_github_app: { slug: "claude" } },
+      remark = { performed_via_github_app: undefined };
     for (const body of [
+      // What the owner writes by hand needs no word of a list.
+      ...["مش دلوقتي", "لاء", "nope", "please stop", "I changed my mind", "Is there a copy?", "yes but not today"],
       ...["مرفوضة", "رافض", "بلاش", "إلغاء", "أوقف", "متعملش", "مش عايز", "غيرت رأيي", "stop", "cancel"].map(
         (no) => `${no} ${code}`,
       ),
@@ -725,13 +728,35 @@ describe("what waits for the owner's own yes", () => {
       { body: "No row is left. Stop.", ...claude },
       { body: "Stop the machine", user: { login: "someone" } },
       { body: "شكرا" },
-      { body: "Note: it looks right" },
-      { body: "nothing else" },
+      { body: "Thank you!" },
+      { body: "yes to the plan" },
+      { body: `> approve ${code}\n\nموافق على الخطة` },
+      { body: `${said().body}\nGo on tonight` },
       // A yes that missed its form is neither.
       { body: `approve ${d.id} for #7` },
-      { body: `${d.id} is the old column\n${said().body}\n${d.id} had 40 rows` },
+      { body: `${d.id} is the old column\n${said().body}` },
+      // A long remark on the code is Claude's, though GitHub does not say so.
+      { body: `No fault was found in the way the rows are counted, and the page keeps its place.`, ...remark },
     ])
       expect([more, open(said(), said(more))]).toEqual([more, 0]);
+    // A condition under the yes, a remark that says no, and a comment that was rewritten later.
+    for (const more of [
+      { body: `${said().body}\n${d.id} only if under 100` },
+      { body: `${said().body}\n${d.id}: no` },
+      ...["لا", "stop", "No, do not merge this", `${d.id} is wrong`].map((body) => ({ body, ...remark })),
+    ])
+      expect([more, open(said(), said(more))]).toEqual([more, 1]);
+    const day = (n: number) => `2026-01-0${n}T00:00:00Z`,
+      yes = said({ created_at: day(2), updated_at: day(2) });
+    expect(open(yes, said({ body: "stop", created_at: day(1), updated_at: day(3) }))).toBe(1);
+    expect(open(yes, said({ body: "stop", created_at: day(1), updated_at: day(1) }))).toBe(0);
+    // A yes from the conversation is held back by what is written after it, and by a clear no at any time.
+    const cost = { ...d, kind: "cost", says: "take it", agreed: day(2) },
+      by = (body: string, n: number) =>
+        yeses([said({ body, created_at: day(n), updated_at: day(n) })], [cost], ["the-owner"]).waiting.length;
+    expect([by("مش دلوقتي", 3), by("Which server?", 3), by("Which server?", 1), by("stop", 1), by("شكرا", 3)]).toEqual([
+      ...[1, 1, 0, 1, 0],
+    ]);
     // A no to another decision is none to this one, and a new yes stands after any.
     expect(open(said(), said({ body: "no: L009-D1" }))).toBe(0);
     expect(open(said(), said({ body: "stop" }), said())).toBe(0);
@@ -866,8 +891,16 @@ describe.concurrent("a yes from the conversation", () => {
       state.issues = [{ ...comment(""), number: 21, title, events: [] }];
       const { out } = await a.run(["check", "--pr", "7"], key);
       expect(out).toContain("Waits for the owner's own yes");
-      expect(out).toContain("The owner wrote about L002-D1 by hand in issue #21, and it is no yes");
+      expect(out).toContain(
+        "L002-D1 waits for a new yes: the owner wrote after the one before, or about it, and it is no yes in issue #21",
+      );
     }
+    // Written again under another number after the no, it still waits.
+    state.issues[0].title = "refuse L002-D1";
+    await a.line(["withdraw", "L002-D1", "--why", "worded anew"], ["decide", "cost", "A server"]);
+    await a.line(["agree", "L002-D2", "--says", "take it"]);
+    a.save();
+    expect((await a.run(["check", "--pr", "7"], key)).out).toContain('in issue #21: "refuse L002-D1"');
   }, 60_000);
   it("opens nothing else", async () => {
     const a = app();
@@ -1129,8 +1162,8 @@ describe.concurrent("on GitHub", () => {
     // Whatever else names it is a no, with the number of the pull request or without, and stays when the title is changed.
     state.issues = [was, issue({ ...later, title: `Is ${code} on a copy? See #7` })];
     expect(await judged(...state.issues)).toBe("pending");
-    expect((await a.run(["check", "--pr", "7"], key)).out).toContain("so it holds it back");
-    for (const no of [`Stop ${code}`, "بلاش L002-D1"])
+    expect((await a.run(["check", "--pr", "7"], key)).out).toContain("it counts as a no from the day it was written");
+    for (const no of [`Stop ${code}`, "بلاش L002-D1", `refuse ${code}, see #3`, "رفض L002-D1 زي ما قلت في #15"])
       expect([no, await judged(was, issue({ ...later, title: no }))]).toEqual([no, "pending"]);
     const said = (from: string, to: string) =>
       issue({
@@ -1146,11 +1179,16 @@ describe.concurrent("on GitHub", () => {
     expect(
       await judged(was, said("The printer", "Colours"), issue({ ...later, title: `approve L002-D1 for #7` })),
     ).toBe("success");
-    // The press of a no without the number is judged at once.
-    const bare = issue({ ...later, title: `refuse ${code}` });
-    state.issues = [was, bare];
-    await ci("issues", { action: "opened", issue: bare });
-    expect(state.statuses[0].state).toBe("pending");
+    // One that names another pull request and a decision that is not here is not about this one.
+    expect(await judged(was, issue({ ...later, title: "no: L002-D9 for #8" }))).toBe("success");
+    // The press of a no without the number, or with another, is judged at once.
+    for (const words of [`refuse ${code}`, `refuse ${code}, see #999`]) {
+      const bare = issue({ ...later, title: words });
+      state.issues = [was, bare];
+      state.statuses.unshift({ context: "hadi-gate", state: "success" });
+      await ci("issues", { action: "opened", issue: bare });
+      expect([words, state.statuses[0].state]).toEqual([words, "pending"]);
+    }
     // A no that comes while a yes is being judged: whoever writes last looks again.
     state.issues = [was];
     state.onStatus = () => {
@@ -1196,7 +1234,7 @@ describe.concurrent("on GitHub", () => {
     expect(state.merged).toEqual([]);
     state.comments = [yes];
     state.reviews = [{ ...yes, body: "refuse L002-D1", submitted_at: "2026-01-02T00:00:00Z" }];
-    expect((await a.run(["merge", "7"], key)).out).toContain("The owner wrote about L002-D1 by hand");
+    expect((await a.run(["merge", "7"], key)).out).toContain("L002-D1 waits for a new yes");
     state.reviews = [];
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
   }, 60_000);
