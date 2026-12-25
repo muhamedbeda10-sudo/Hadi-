@@ -1,5 +1,5 @@
 # The checks of an application, and its release. An example to copy to .github/workflows/ and fill in: the groups, the steps, the release.
-# "Which checks run, and when" (tests-run.md of the skill build-line) says why. Beside it in .github/: hadi-touched.mjs, hadi-touched.json, hadi-tested.mjs.
+# "Which checks run, and when" (tests-run.md of the skill build-line) and checks-github.md beside it say why. Beside it in .github/: hadi-touched.mjs, hadi-touched.json, hadi-tested.mjs.
 #   a draft            Own checks: the groups of what it touched, on every push
 #   marked ready       All checks: everything, once, on the version that goes out
 #   merged, same files nothing again: built and released

@@ -36,7 +36,7 @@ Question: none. (Or: the question, the recommended answer, the answer and its da
 
 ## 2. The states
 
-Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words and only its yes is awaited: `gates.md`); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
+Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words and only its yes is awaited, `gates.md`: that is ready to build and not to go out, and stands in a release of its own); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
 
 **Who plans does not build.** A release is built in a new conversation, which opens this page whole, then the list and the first task, and starts from the files alone. What it cannot find there goes back as a question.
 
@@ -47,12 +47,12 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 3. **Prove.** The checks of what was touched, then do the task as each kind of person. No test is skipped or loosened to get through. Commit, and begin the next. Nobody reviews a task by itself.
 4. **When the last task is in,** try the whole release on the temporary version (`release.md`), and measure its pages (`checklist.md`).
 5. **One reading of the whole release** by `reader.md`, by someone who built none of it. Mark the pull request ready at the same moment, so that the full round of the checks runs beside it (`tests-run.md`). Wait for both, then one repair, read again as `reader.md` says. Remarks that are left do not hold the release; an open row of the reference is no such remark.
-6. **Finish.** The full round is green on the version as it is after the repair: release it by `release.md`, mark the tasks done, and start the next release from the fresh main version.
+6. **Finish.** The full round is green on the version as it is after the repair, and each of the five in it has its yes: release it by `release.md`, mark the tasks done, and start the next release from the fresh main version.
 
 ### Releases side by side
 
 - **At the same time** only what touches other files, tables and rules. Write down for each what it touches before starting, and compare. What two need (the menu, a shared function, a change to one table) goes out first, as a small release of its own. In doubt, one after the other. Two or three to begin with.
-- **Each has its own** branch, conversation, version to try and reader. The numbers of asks, rules and tasks are given out before they separate. Small tasks go to one builder, one after the other: in a trial three took as long, at over four times the use.
+- **Each has its own** branch, conversation, version to try and reader. The numbers of asks, rules and tasks are given out before they separate, and where two wrote in one paper the rows of both stay. Small tasks go to one builder, one after the other: in a trial three took as long, at over four times the use.
 - **One release at a time adds a change to the database,** and the next takes the fresh main version before it adds its own.
 - **They go out one after the other** (`release.md`): each takes in the main version when its turn has come. What is read again: "After the answer" in `reader.md`.
 
