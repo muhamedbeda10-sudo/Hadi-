@@ -5,7 +5,7 @@ Part of the skill `build-line`. For a fault, small change or not. Repairing one 
 1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
 2. **Make it happen again.** Then look for the cause, and say how you know.
 3. **Say what it touched:** which records are wrong already. Repairing them is a step of its own, with a yes.
-4. **Repair the cause.** The text of its pull request says `Repairs #12`, the release that brought it, or `Repairs: not known`: that is how the faults after a release are counted. When there is more than one real way take the best one, and name the other in the report with what it costs. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
+4. **Repair the cause.** The text of its pull request says `Repairs #12`, the release that brought it, where that is known: that is how the faults after a release are counted. When there is more than one real way take the best one, and name the other in the report with what it costs. If the floor is stopped, go back to the version before first (`release.md` of `hadi`), and a quick repair may follow; write the task for the real one at once.
 5. **A test that failed before and passes now.** Then try the case itself: a test can be wrong too.
 6. **Learn,** as below.
 

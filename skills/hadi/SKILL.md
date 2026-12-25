@@ -99,8 +99,9 @@ Read this page whole, then each page when its step comes:
 
 | | Say |
 |---|---|
-| 2 | Only where one of the five is there: `decide`, as soon as it is known |
-| 4 | The reader's answer: `review <number> --by "<role, model>" --asks "A001 done, A002 done" --note "<what was read and found>" --small "<why it needs no drawing>"`, with `--harm "<what>"` when something does harm |
+| 1 | The draft pull request is the piece of work. A repair says `Repairs #12` in its text, the release that brought the fault |
+| 2 | Only where one of the five is there: `decide`, as soon as it is known. Large work: `plan`, with the owner's yes |
+| 4 | The reader's answer: `review <number> --by "<role, model>" --asks "A001 done, A002 done" --note "<what was read and found>" --small "<why it needs no drawing>"`, with `--repair "<what>"` when something does harm |
 | 5 | Mark the pull request ready: the full round runs. Green: `merge <number>`, and no other way to merge |
 
 Nothing else is told to it. **An older check,** one that does not know `review`, still asks for its own steps: they stand in `git show 3577708:skills/hadi/gates.md` of the Hadi repository. Give it the shortest true words, and do no more work for it than this page asks.

@@ -20,7 +20,7 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 | Leave out what must be there; send nonsense, a very long text, `<b>x</b>`, `=1+1` | Kept, shown, exported |
 | The connection cut, or the program stopped in the middle | Half a record |
 | Rows from before the change, one that has none of the new fields, and an address of a page that someone kept | Empty, "null", a crash |
-| **Everywhere the thing appears:** other pages, the search and the filters, the export and the print, the reports, permissions, the history, alerts, work in the background, links to other systems | What was there before must know it, and one figure is one rule |
+| **Everywhere the thing appears:** other pages, the search and the filters, the export, the print (from a dark screen too), the reports, permissions, the history, alerts, work in the background, links to other systems | What was there before must know it, and one figure is one rule |
 | What was built again or switched off: each function it had, and all that hung on it | Lost in silence |
 | The version before, writing on the database of the new one | It is the way back |
 
@@ -65,4 +65,4 @@ What this costs is known and was chosen by the owner on 25 December 2026: a smal
 
 ## Which model
 
-Tried once, on one small change with 14 faults in it: the strongest and the middle one found all of them, the lightest missed a file with two columns exchanged. So a middle one reads a small change, the strongest reads calculations, stock, money, permissions and large work, and the lightest does not read. In a trial with 19 planted faults one whole reader found 17 or 19 of them.
+Tried once, on one small change with 14 faults in it: the strongest and the middle one found all of them, the lightest missed a file with two columns exchanged. So a middle one reads a small change, the strongest reads calculations, stock, money, permissions and large work, and the lightest does not read. In a trial with 19 planted faults one whole reader found 17 or 19 of them. Two readers of one release are not used: what the second adds was mostly the look.

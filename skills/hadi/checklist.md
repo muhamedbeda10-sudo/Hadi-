@@ -26,7 +26,7 @@ or with a file in the place of the pages that signs in and names the views, the 
 
 With them come the errors of the page, a picture of each view on a desk and on a phone, and `measures.md` beside the pictures. All of it is committed, so that GitHub shows each picture beside the one before it. Made-up rows alone: a picture with real rows or names never goes on GitHub.
 
-What it finds is repaired, or the text of the pull request says in a line why it is no fault here. **What it calls clean nobody looks at again.** Read its first and its last lines: a sign-in that failed is a page too, and what it says it did not measure belongs to the reader.
+What it finds is repaired, or the text of the pull request says in a line why it is no fault here, such as the refusal a view was opened to show, which stands under "Log". **What it calls clean nobody looks at again.** Read its first and its last lines: a sign-in that failed is a page too, and what it says it did not measure belongs to the reader.
 
 ## The one who looks
 
