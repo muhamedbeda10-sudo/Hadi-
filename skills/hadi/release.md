@@ -1,6 +1,6 @@
 # The trial and the release
 
-Part of the skill `hadi`: read `SKILL.md` first. Steps 3 and 5 for every application and every change. **Every check comes before the release:** nothing is left to be found out on the running version.
+Part of the skill `hadi`: read `small.md` first. Steps 3 and 5 in full: for large work, and for what is not as usual in a small one. **Every check comes before the release:** nothing is left to be found out on the running version.
 
 - **The application has its own page of this,** `docs/release.md`: how it is tried, how to go back, how the end of a deployment is seen. Read it first and keep to it, and correct it when something in it changed. Missing: it is written by `release-page.md`.
 - **What the release stands on is looked at once, before the build:** below, "The settings of the release".
@@ -52,7 +52,7 @@ Nothing has reached the people: they go on with the version they have.
 
 1. Find the cause, repair it, and leave a test that would have caught it.
 2. Try again what failed and what the repair touched. Whether the repair is read again: "After the answer" in `reader.md`.
-3. Then the full round of the checks, once. A fault that shows only there is repaired like any other. Only when all of it is well does it go out.
+3. Then the reader, and beside them the full round of the checks. A fault that shows only there is repaired like any other. Only when all of it is well does it go out.
 
 The owner is not disturbed for this; one line in the report says it. They are asked when the repair needs one of the five, or when the same check failed three times and the cause is not known: then it stays unreleased, with nothing small held up beside it, and they are told what was seen and what is recommended. A fault that the running version has already is told at once and becomes an ask of its own.
 
@@ -87,7 +87,7 @@ One of these is enough:
 
 It goes out by itself. What was tried is what runs.
 
-- **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back. The next takes the main version in when its turn has come, and its full round begins only then: begun earlier it has to run again.
+- **One at a time.** The next does not go out until the deployment of the one before ended well, so that it is clear what to take back. The next takes the main version in when its turn has come, and goes to its reader and its full round only then: begun earlier the round has to run again.
 - **The deployment is a job of its own,** after the one that builds and stores what goes out. When the server is silent only that job is started again, and it takes what is stored: nothing is built or tested a second time.
 - **A server that is silent for some minutes does not end a release.** The call is tried again for about ten minutes, not two or three. In one release four tries in four and a half minutes all ran out, and one 40 seconds later went through. A call that got no answer may still have been heard: the version that runs says whether it was. Where a deployment ends work that is running, whether any runs is asked again before each call.
 - **The job ends when the running version answers with the number of the new one,** not when the server has taken the request. Where that address cannot be reached from the job, making it so is in the page's "الناقص".
@@ -95,6 +95,6 @@ It goes out by itself. What was tried is what runs.
 - The way back is ready before: the version by its name, the steps, who can do them, and what will count as broken.
 - A change that stops the application for a moment, or changes the database, waits for a quiet hour. The rest goes out at once.
 - **After it only the deployment itself is looked at:** did it end well, is the new version the one that runs, does the site answer, and say that it is ready where it can (`plan-system`). Claude does not open the pages of the running version to check them, and needs no account there for it: all of that was done before. When the deployment failed or the site does not answer, go back. A line in the application's own instructions, or in an older page, that asks Claude to open the running version or to read its log after a release is taken out, and holds nothing back.
-- **The message to the owner:** each thing they asked for and how it was seen working, what they asked for that is not in it and when it comes, what else was released, where to look and what they should see, what was not tried, and the version to go back to. Where `hadi-gate` opened new tables for reading by the owner's standing yes (`--reader`), each table by its name, and in words what stands in it when that is prices or people.
+- **The message to the owner:** each thing they asked for and how it was seen working, what they asked for that is not in it and when it comes, what else was released, where to look and what they should see, what was not tried, and the version to go back to.
 
 **The running version is broken,** by the deployment or by what people report: `back.md`, before all other work.

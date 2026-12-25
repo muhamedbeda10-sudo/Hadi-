@@ -1,0 +1,54 @@
+# A small change, whole
+
+The one page for a change that starts without a question. It names what else is opened, and when.
+
+**Small** is the repair of a fault, the words, and a button, a field or a column that was asked for, in the look the page has. **Not small:** a new page or one divided anew, a calculation, a rule, a permission: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too: one picture first, before and after with made-up rows, and it goes out after the owner's yes. When small work turns out to touch one of these, that part waits and the rest goes on.
+
+**Only with the owner's yes, each for itself** (`gates.md`, before you ask): deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. Bringing a figure back to its agreed rule, or refusing what never was a value, is a repair.
+
+## 1. Asked
+
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`.
+- Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
+
+```md
+| No. | Asked | Date | Lands in |
+|---|---|---|---|
+| A001 | Refuse a fourth open issue | 2026-01-02 | #12 |
+| A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
+```
+
+- It lands in the pull request of the release that brings it, a draft from its first ask on; or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back. A row that was merged is never taken away.
+- **In a public repository** nothing holds a name, a code, a real figure, a quotation or the address of a place for trying: not the files, the pictures, the pull request or its comments. What was committed once stays readable.
+
+## 2. Understood
+
+One line that says it. Open details you answer yourself from the record, the code and the data, and say them at the end as "assumed". An ask that can be read in two ways with two results: ask the conversation that has the owner's words. Something better seen beside it is one line in the report, and is not built.
+
+## 3. Built, and tried
+
+- **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`).
+- **Everywhere the thing appears:** the page, other pages with the same figure, the search and the filters, the export, the print, permissions at the server, the history, alerts, links to other systems.
+- **What the browser sends is not believed:** who someone is and what they may comes from the server's own sign-in, never from the address or the form.
+- **The worst day:** pressed twice, two at once, no answer, half done, empty, too many, a very long name, `<b>x</b>`, `=1+1`, a limit just under, on and over it, someone who may not, and **rows from before the change.**
+- The tests of what was touched, and no others. Each new rule has a test that fails without it.
+- **Try it on the temporary version, never on the real data:** each ask first, in the owner's own words; then the task from its beginning to saving and opening again; then the list above. No temporary version yet, a setting that reaches outside or a change to the database: `trial.md` first.
+- **A page changed:** `node <hadi>/bin/hadi-measure.mjs <address> <pages> --pictures docs/shots`. Repair what it finds; nobody looks at that again.
+- The version before still works on the same data: a change to the database only adds. A new setting, key or address is tried before the build (`release.md`).
+- **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. What the library has no shape for goes to Hadi, not into one application.
+
+The pull request says in a few lines what was built, which skills were opened, how it was tried, what could not be tried, and the version to go back to.
+
+## 4. Read by another
+
+One reader who built none of it, whatever the size, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, and what does harm.
+
+What does harm is repaired in one go, a commit for each ask, with a test, and the full round runs again. The repair is read again only where it touches a calculation, saved data or a permission. The rest is a row `later` in `docs/asks.md`, which goes in with the next release.
+
+## 5. Released
+
+**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. **What is urgent** (a wrong figure, a lost record, a task that cannot be done) goes alone, as soon as it is ready.
+
+It goes out by itself when: every ask is there; the reader has nothing open that does harm; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each yes it needs is there. One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
+
+**The report,** in short Egyptian Arabic, the result first: each ask and that it works, a picture where a page changed, what was assumed, what was not tried, what waits for the owner, the version to go back to. Only what was seen is said. A decision gets its line in `docs/hadi.md`.

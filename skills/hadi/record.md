@@ -1,6 +1,6 @@
 # The record
 
-Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` in `SKILL.md`. `docs/line/` is written by `hadi-gate`, and `docs/shots/` by `hadi-measure`.
+Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` in `small.md`. `docs/shots/` is written by `hadi-measure`.
 
 The product page, `docs/product.md`:
 
@@ -33,7 +33,7 @@ Hadi <version>. Waiting for: .
 Open releases, each with the commit of Hadi it began with: #12, <commit>.
 Newest seen: <version of hadi-ui>. <Only while it is not taken yet: what was done, and when the rest comes.>
 Faults looked at: <the last number of `faults.md` that was looked for here, once there is one>
-Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md. Asks: docs/asks.md. Reference, where there is one: docs/reference.md. The line: docs/line/.
+Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md. Asks: docs/asks.md. Reference, where there is one: docs/reference.md.
 
 ## The working day
 | Who | When, where | Looks first for | Then does |

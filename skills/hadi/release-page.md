@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`, beside `release.md`. Written once for each application, and corrected when something in it changes.
 
-One page, in the owner's language, a real answer in every line. What is not known is written so, with who can tell. Prices are read on the host's own site that day. It is kept as `docs/release.md`; in a public repository without addresses, accounts and the values of settings. Where releases go out by themselves `hadi-gate` notes that it is missing or has a line with no answer, and does not refuse: keeping to it is the duty of who releases.
+One page, in the owner's language, a real answer in every line. What is not known is written so, with who can tell. Prices are read on the host's own site that day. It is kept as `docs/release.md`; in a public repository without addresses, accounts and the values of settings.
 
 ```md
 # التجربة والنشر: <اسم التطبيق>

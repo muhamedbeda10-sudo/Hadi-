@@ -9,8 +9,6 @@ Give a whole plan to be built at once and the details are guessed. Cut into smal
 
 A **release** is what people receive: the smallest thing that is useful by itself, one page or a part of one. A **task** is one problem inside it. A release is one branch, one draft pull request and one reading, and goes out as soon as it is ready: the next one never waits in it. In one application two were gathered into one, and every fault in either held up both. The small asks that come meanwhile go out beside it, together: "What goes out together" in `release.md` of `hadi`.
 
-A small change needs no task file. Write one when the work takes more than one sitting, or when another conversation will carry it on.
-
 ## 1. Cut the work
 
 - One task, one problem, one part of the system where possible. When a task grows a second problem, cut it in two.
@@ -20,33 +18,23 @@ A small change needs no task file. Write one when the work takes more than one s
 - **A new setting, key or address** is the first task of the release that needs it, tried and read before the build ("The settings of the release" in `release.md` of `hadi`).
 - The core first: the good path, the refusals, and the protections of `docs/system.md`. Reports and comforts come after.
 
-Each task is a file, `docs/tasks/T001-short-name.md`, and a line in `docs/tasks/README.md`: number, name, state, what it waits for. Numbers are never used twice. Whoever opens the list knows where the work stands.
+The plan is one page, `docs/tasks/README.md`: the list, and under it a few lines for each task that is not done yet. Numbers are never used twice. A task that is done keeps its row and loses its lines: the code, the tests and GitHub hold the rest. An application that has a file for each task keeps those, and writes its next plan so.
 
 ```md
-# T006 · Issue a part to the line
-State: ready. After: T002, T004. Feature: P004. Rules: R003, R007. Release: 2.
+| No. | Task | Release | State | After | Feature, rules |
+|---|---|---|---|---|---|
+| T006 | Issue a part to the line | 2 | ready | T002, T004 | P004, R003, R007 |
 
-## What
-## Why now
-## How
-Data, rules, action, screen: what changes in each. A change to the tables changes the drawing in `docs/system.md`.
-## Calls
-Only when something outside calls it: the address, what is sent, what comes back, each refusal, who may.
-## Done when
-- A fourth open issue is refused, and the person is told why.
-## Test
-- The rule at its edge: the test `three pass, a fourth is refused`. The words the person sees: the browser test `refused issue`.
-## Checked by
-ok: a conversation that did not write it, date. (Or: must change, and what.)
-## Questions
-None. (Or: the question, the recommended answer, the answer and its date.)
-## Built
-Only what differs from the plan, and why.
+## T006 · Issue a part to the line
+How: what changes in the data, the rules, the action and the screen; for a call from outside its address, each refusal and who may.
+Done when:
+- A fourth open issue is refused, and the person is told why. Tests: `three pass, a fourth is refused`, and in the browser `refused issue`.
+Question: none. (Or: the question, the recommended answer, the answer and its date.)
 ```
 
-"Done when" is written so that anyone can see it true or false, the refusals too. Before writing it go through the table in `reader.md` of `hadi` (limits, twice, nobody, old rows, every place it appears): what is not thought of here is found by the reader, a round later. "Test" names for each of its lines the test that shows it, or what is tried by hand and why no test can. "Checked by" says who read the task before the yes and did not write it, with "ok" first; empty, "nobody" and "must change" are no check. Together the tasks of a feature cover every line of its "done when" in `docs/product.md`: check it both ways.
+"Done when" is written so that anyone can see it true or false, the refusals too. Before writing it go through the table in `reader.md` of `hadi` (limits, twice, nobody, old rows, every place it appears): what is not thought of here is found by the reader, a round later. Each of its lines names the test that shows it, or what is tried by hand and why no test can. Together the tasks of a feature cover every line of its "done when" in `docs/product.md`: check it both ways.
 
-**Ask before the first task, not in the middle of the third.** Write the plan of every task, go through each by `questions.md` of the `hadi` skill (who, how much, not as usual, refused, afterwards), and answer it; what only the owner knows is gathered, each with your recommended answer. Nothing goes to them yet. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page land in a task, does each rule, does each row of the reference land where it says, does each rule the person gave stand in the files and does no file say the opposite, can each "Done when" be seen true or false, what is missing. They also look for what no task has: an ask of the person; a place the thing appears in (the list in `reader.md`); a function of something that is built again, or what hung on something that is switched off; a view (a tab, a dialog, the phone) without its picture; the drawing of the data as it will be. What they find is put right first. Then one card in the form of `owner.md` of `hadi`: the drawing, what is hard to undo or costs money at the top, and the questions. Its answers go into the tasks, and into `docs/system.md` when they are rules. It gets **one yes for the plan and the list together,** which opens none of the five: each of those has its own. Save the plans by themselves, before any code. Where the application has `hadi-gate` the plans are committed first and `plan` is said to them (`gates.md`).
+**Ask before the first task, not in the middle of the third.** Write the plan of every task, go through each by `questions.md` of the `hadi` skill (who, how much, not as usual, refused, afterwards), and answer it; what only the owner knows is gathered, each with your recommended answer. Nothing goes to them yet. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page land in a task, does each rule, does each row of the reference land where it says, does each rule the person gave stand in the files and does no file say the opposite, can each "Done when" be seen true or false, what is missing. They also look for what no task has: an ask of the person; a place the thing appears in (the list in `reader.md`); a function of something that is built again, or what hung on something that is switched off; a view (a tab, a dialog, the phone) without its picture; the drawing of the data as it will be. What they find is put right first. Then one card in the form of `owner.md` of `hadi`: the drawing, what is hard to undo or costs money at the top, and the questions. Its answers go into the tasks, and into `docs/system.md` when they are rules. It gets **one yes for the plan and the list together,** which opens none of the five: each of those has its own. The plan is committed by itself, before any code, with who read it.
 
 ## 2. The states
 
@@ -68,8 +56,8 @@ Only a ready task is started.
 2. **Build** from the bottom up: the database, the store, the rules, the action, the screen. Each rule gets a test from its worked example with the exact result, the refusal too. Each worked example of a reference is a test too (`reference.md` of `hadi`). A change that makes a rule or decision untrue changes `docs/system.md` with it.
 3. **Prove.** The checks of what was touched, then run it and do the task as each kind of person. Passing tests are not the same as working. No test is skipped or loosened to get through. Then the task is committed, and the next one begins. Nobody reviews a task by itself.
 4. **When the last task of the release is in,** try the whole of it on the temporary version (`release.md` of `hadi`), and measure its pages (`checklist.md`).
-5. **One reading of the whole release** by `reader.md` of `hadi`, by someone who built none of it. Then one repair of what does harm, read again only where it touches a calculation, saved data or a permission. **80 to 90 percent is good to go:** remarks that are left do not hold it; an open row of the reference is no such remark.
-6. **Finish.** Mark the pull request ready, wait for the full round of the checks to be green (`tests-run.md`), and release it by `release.md`. When the round is red read why, repair, and send again. Mark the tasks done in the list, take the branch away, and start the next release from the fresh main version.
+5. **One reading of the whole release** by `reader.md` of `hadi`, by someone who built none of it. Mark the pull request ready at the same moment: the full round of the checks runs beside it (`tests-run.md`). Then one repair of what does harm, read again only where it touches a calculation, saved data or a permission. **80 to 90 percent is good to go:** remarks that are left do not hold it; an open row of the reference is no such remark.
+6. **Finish.** When the full round is green on the version as it is after the repair, release it by `release.md`. When the round is red read why, repair, and send again. Mark the tasks done in the list, take the branch away, and start the next release from the fresh main version.
 
 ### Releases side by side
 

@@ -38,7 +38,7 @@ In large work step 2 thinks the whole through before the owner sees it: the prob
 
 The system serves a business: whoever opens it should understand it and be able to decide. The flow decides whether it does, and the look cannot repair it. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree. Each fault leaves behind something that would have caught it, and the whole is looked over at set times before it breaks.
 
-The skill `hadi` holds the five steps in full, `plan-system` plans what stands behind the pages, `build-line` takes large work from task to task, and `hadi-gate` refuses a release without its reading, its checks or the owner's yes: "The gates, checked" in `docs/integration.md`. The library, the look and the skills are the tools.
+The skill `hadi` holds the five steps in full, `plan-system` plans what stands behind the pages, and `build-line` takes large work from task to task. The library, the look and the skills are the tools.
 
 ## Applying Hadi to an application that exists
 

@@ -11,7 +11,6 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
 - **The assistant, one look for it:** beside the page, with its sources, and nothing changed without a press.
 - **`npx --no -- hadi-check`** tells when a change to an application leaves these rules.
-- **`hadi-gate`** refuses a merge that nobody read who did not build it, in which an ask was forgotten, whose checks did not all pass, or that lacks the owner's yes where one is needed. It writes no papers and takes its times from GitHub.
 - **`hadi-measure`** opens the pages, measures nine remarks about the look, and keeps a picture of each view on a desk and on a phone.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.

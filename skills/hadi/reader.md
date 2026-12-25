@@ -9,6 +9,15 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 ## In this order
 
 1. **The owner's words, before the code.** What did they ask for, and what would they see when it is there? Which ask has no row in `docs/asks.md`? A figure is worked out from the reference, or from the rule and its example, before you see how the code does it.
+
+   **Their yes.** Is there a delete, a permission, a cost, a changed calculation or rule, a step with no way back, or a new look in the change? For each open the question and the owner's own answer where they stand, and hold them against what the change really does, by `gates.md`. What you cannot open has no yes. **Search for what nobody told you,** and hold each find against a yes:
+
+   ```
+   git diff -U0 origin/main...HEAD | grep -niE '^(\+\+\+|[-+].*(drop |truncate|delete from|deletemany|\.delete\(|remove\(|unlink|grant |revoke|policy|role|owner to|security definer|permission|: write))'
+   git diff origin/main...HEAD -- docs/system.md .github
+   ```
+
+   The second shows a rule that reads differently and a check that changed. The words are a start: other names for a delete or a permission in this application are searched for too.
 2. **The change, whole:** the difference from the version before, every file, tests and papers too. What was right before and is no longer? In large work look above all between the tasks: what one wrote and another reads, a layer that was jumped, another part's table written.
 3. **Try it, do not only read it.** Do each ask as the owner would. Then break it, straight at the server and not only on the page:
 
@@ -24,9 +33,9 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 | What was built again or switched off: each function it had, and all that hung on it | Lost in silence |
 | The version before, writing on the database of the new one | It is the way back |
 
-4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to (its date goes into `--small`), then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
+4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to, then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
 5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run. Look at which ran, how many, and how many were skipped.
-6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. What such a search gives away is easily passed over in the rest of the reading. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, it takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart, a long list, a screen drawn by hand or an assistant whose skill (`SKILL.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
+6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. What such a search gives away is easily passed over in the rest of the reading. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, it takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart or an assistant whose skill (`small.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
 7. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
 
 Read to the end. Do not stop at the first fault: what you do not say now is found by the people who work with it.
@@ -59,7 +68,7 @@ One answer for the release, short, with no table to fill in:
 **You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
 
 - **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
-- **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. `hadi-gate` does not see all of these: whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
+- **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
 - **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
 

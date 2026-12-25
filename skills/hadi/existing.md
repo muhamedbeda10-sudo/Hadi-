@@ -32,7 +32,7 @@ The parts. All of them are taken unless the request names some. What the card sh
 | The style | Which of two or three; what each colour means here; the density |
 | The assistant | What it may see, what it may propose, and what it never does |
 | The phone and the floor | Which tasks are done standing up |
-| After the release | Who reads the remarks; `hadi-check` in the application's checks; `hadi-gate`, and whose yes counts |
+| After the release | Who reads the remarks; `hadi-check` in the application's checks |
 
 Where it is to follow a specification, a book or a workbook, that is taken line by line (`reference.md`), and each line is held against what the application does today. A difference goes on the card before it is a task.
 

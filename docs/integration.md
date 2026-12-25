@@ -159,6 +159,8 @@ It looks for colours of your own, left and right, windows of the browser, a miss
 
 ## The gates, checked
 
+**For an application that runs it already.** Hadi's rules ask for `hadi-gate` no longer (25 December 2026), and it is put into no other application. Where it runs, its own steps hold until it is switched off there by the owner's word.
+
 `hadi-gate` stands in the application's repository on GitHub and refuses a change to the code that nobody read, or that lacks the owner's yes where one is needed. It needs Node and git, and `gh` signed in to write and read on the pull request, nothing else, so it serves an application that does not use the library too.
 
 ```sh
