@@ -1,6 +1,6 @@
 # The reader of a release
 
-Part of the skill `hadi`. One person reads each release, of any size, once, and did not build any of it. **This page is all of the method you need.** Work held to a specification or a workbook adds "The review" in `reference.md`.
+Part of the skill `hadi`. One person reads each release, of any size, once, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
 **You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the version (a commit, and the one before it), what they remarked before (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, and what the programs left: the runs of the checks, and `docs/shots/` with the pictures and the measures. Something missing: ask for it. You are not given the builder's explanation.
 
@@ -26,7 +26,8 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
 4. **The page,** where one changed: the pictures first, then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
 5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run. Look at which ran, how many, and how many were skipped.
-6. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
+6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a file, an export or an outside address, `security-review`. A calculation, stock, money or large work, `code-review`, medium or high. The first release of a system, `finecomb`, once. A chart, a long list, a screen drawn by hand or an assistant whose skill (`SKILL.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
+7. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
 
 Read to the end. Do not stop at the first fault: what you do not say now is found by the people who work with it.
 
@@ -44,7 +45,7 @@ One answer for the release, short, with no table to fill in:
 1. something the owner asked for is missing or misunderstood, a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
-4. somebody sees or does what they may not, or one of the five has no yes;
+4. somebody sees or does what they may not, or one of the five, or a new look ("Small or large" in `SKILL.md`), has no yes of the owner's;
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
 6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.

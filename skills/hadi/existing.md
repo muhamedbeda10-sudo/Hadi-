@@ -7,7 +7,7 @@ Part of the skill `hadi`: read `SKILL.md` first.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
 3. **Take all of it,** unless the request names parts. Each part that is taken is done in full, and the card shows the state of each.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
-5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. What is only look, words or a fault goes on meanwhile.
+5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile, and a new look once its picture has a yes.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
 7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
@@ -18,7 +18,7 @@ Part of the skill `hadi`: read `SKILL.md` first.
 
 Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 
-What is only look, words or a fault goes in small releases of its own beside this work, and waits for nothing.
+Words and faults go in small releases of their own beside this work, and wait for nothing.
 
 The parts. All of them are taken unless the request names some. What the card shows of each, with your recommendation:
 

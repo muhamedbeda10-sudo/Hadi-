@@ -27,12 +27,12 @@ Decisions, and why:
 Every change in every application, new or old, small or large, goes through the same five steps:
 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
-2. **Understood.** Small work: one line that says what was understood, and it goes on. Large work: a drawing and a card for the owner first. Where the limit is: "Small or large" in the skill `hadi`.
+2. **Understood.** Small work: one line that says what was understood, and it goes on. A new look: a picture, and it goes out after the owner's answer. Large work: a drawing and a card for the owner first. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
 4. **Read by another,** once, who did not build it and holds it against the owner's words.
 5. **Released,** by itself, with a version to go back to, and the owner is told what went out.
 
-Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked for the card, and for five things with a yes each: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
+Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked for the card, for the picture of a new look, and for five things with a yes each: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
 
 In large work step 2 thinks the whole through before the owner sees it: the problem and the working day; the scope; the things, figures and rules with worked examples; how the work is divided, the pages, the story of each, the shape and the style; the main pages with real data; the plan of what stands behind them. A specification, a book of rules or a workbook is taken line by line, and each line is followed to its place and its test. Who may, how much, what is refused and with which words: every detail has its answer before the building starts, and then it goes on without stopping.
 
@@ -46,7 +46,7 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
 3. **Take all of it,** unless the request names parts. Each part that is taken is done in full, and the card shows the state of each.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
-5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. What is only look, words or a fault goes on meanwhile.
+5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile, and a new look once its picture has a yes.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
 7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
@@ -185,7 +185,7 @@ Colours, corners, lines, shadows and letters. Each application chooses its own, 
 3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
 4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
 5. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
-6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it.
+6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it, after the owner's yes to the picture.
 
 ```tsx
 // look.ts, the one place
