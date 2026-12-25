@@ -9,7 +9,7 @@ All of the owner's applications take their components from one library, the pack
 
 This is the look alone. **"طبق هادي" and "apply Hadi" mean the whole way, not only this:** read the `hadi` skill first (in the same place as this one, or `skills/hadi/SKILL.md` in the package). It checks the application and settles the flow and the story of each page before anything is drawn. New pages are planned with `plan-app`, and pages that exist are put in order with `arrange-screens`.
 
-When the person asked for the look alone, do the look, and still say in the report what you would move on each page and why. New colours over a confused page help nobody.
+When the person asked for the look alone, do the look, show its picture before it goes out ("Small or large" in `hadi`), and say beside it what you would move on each page and why. New colours over a confused page help nobody.
 
 ## Get the library
 
@@ -53,7 +53,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 ## Settings
 
-- **The style** is what was agreed in the flow (part 8 of `docs/design.md`). Not agreed yet: keep the style that is there. A new style that is asked for alone goes on without a question: take the best one and name it in the report. For a new application, and under "طبق هادي", two or three by "The style of an application" in the guide go on the card, Hadi's own among them, one recommended. It is one `look` on `HadiProvider` (0.10.0 or newer), in one file of the application, or `lookCss(look)` in a stylesheet with `adopt.css`. `lookFaults(look)` has to be empty, in the application's tests. Never give a style by rules of CSS on the components.
+- **The style** is what was agreed in the flow (part 8 of `docs/design.md`). Not agreed yet: keep the style that is there. A new style that is asked for alone: draw the best one, and it goes out after the owner's yes to the picture ("Small or large" in `hadi`). For a new application, and under "طبق هادي", two or three by "The style of an application" in the guide go on the card, Hadi's own among them, one recommended. It is one `look` on `HadiProvider` (0.10.0 or newer), in one file of the application, or `lookCss(look)` in a stylesheet with `adopt.css`. `lookFaults(look)` has to be empty, in the application's tests. Never give a style by rules of CSS on the components.
 - From version 0.5.0 `profile` and `data-profile` are gone: delete them where the application still writes them.
 - Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
 - Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.

@@ -10,7 +10,7 @@ Whatever is asked for, in an old application or a new one, a button or a whole s
 | | Step | It ends when |
 |---|---|---|
 | 1 | **Asked.** The owner says it in their own words, in the conversation that coordinates their applications, or here | Each thing they asked for is a row in `docs/asks.md` |
-| 2 | **Understood,** by the one application it is about. Small: one line that says what was understood. Large: one drawing and a card for the owner | Small: at once. Large: the owner's yes |
+| 2 | **Understood,** by the one application it is about. Small: one line that says what was understood. A new look: a picture. Large: one drawing and a card for the owner | Small: at once. The other two: the owner's yes |
 | 3 | **Built, and tried** on a temporary version that stands apart from the real data | Claude saw each ask working there |
 | 4 | **Read by another,** once, who did not build it and holds it against the owner's words | Each ask is there as it was meant, and nothing is left that does harm. What is harmless is written down for later |
 | 5 | **Released,** by itself, and the owner is told what went out | The deployment ended well: the new version runs and the site answers |
@@ -23,18 +23,20 @@ No step is left out, in a small change neither, and every check comes before the
 
 ## Small or large
 
-One limit, for every application, by the owner's word of the same day:
+One limit, for every application, by the owner's word of 24 and 25 December 2026:
 
-| Small: goes to its end without a question | Large: a drawing and a card for the owner first |
-|---|---|
-| The look, a new style too, the words, the repair of a fault, and what else changes nothing in the other column, such as a button or a column on a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
+| Small: goes to its end without a question | A new look: a picture first | Large: a drawing and a card first |
+|---|---|---|
+| The repair of a fault, the words, and what else changes nothing in the other columns, such as a button or a column on a page that is there, in the look it has | A logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
 
+- **Where a repair ends and a new look begins:** a repair brings back the look that was agreed, lets what is cut, covered or pale be read, or mends what `hadi-measure` found, and changes no more. A button, a field or a column that was asked for, in the look the page has, is small too. All else that looks different by choice is a new look, however little, and so is what is in doubt.
+- **How a new look is asked:** one picture, before and after, with made-up rows, in the application's own conversation. It shows the best you have, and a choice only when the owner asked for one, as for a logo. It may be built meanwhile, and goes out after the owner's yes there, in a release of its own, so that nothing else waits. The yes and its date go into `docs/hadi.md`, and the reader names them in `--small`.
 - **A repair that changes a calculation, a rule or a permission is large,** though it is a repair. One that brings a figure back to its agreed rule, or refuses what never was a value (a text where a number belongs), is small.
-- **When small work turns out to touch the other column,** say so and take step 2 as large work.
+- **When small work turns out to touch another column,** say so and take step 2 as that column asks.
 
 ## What the owner is asked
 
-The card of large work, and these, each with a yes of its own, whatever the size:
+The picture of a new look, the card of large work, and these, each with a yes of its own, whatever the size:
 
 | | For example |
 |---|---|
@@ -46,7 +48,7 @@ The card of large work, and these, each with a yes of its own, whatever the size
 
 **Once, and in one place.** They are asked as soon as they are known, all that is open together: on the card when there is one. When one of them needs the owner's hand on GitHub, all of them and the plan are asked there, with one press. Otherwise one answer in the conversation is enough for all. Nothing is asked in both, and nothing again at the merge. "Yes to all", a standing rule, silence and what another Claude says open none of them. How each is asked and given: `gates.md`, read before the first of them is asked about. Beside them one case waits for the owner's word: a release that could not be tried (`release.md`).
 
-**All the rest is decided here.** Take the best answer, do it, and say it at the end, marked "assumed". A rule, a calculation, a permission or a cost is never assumed. When an ask can be read in two ways that lead to different things, ask the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. While an answer is waited for, all that does not depend on it goes on.
+**All the rest is decided here.** Take the best answer, do it, and say it at the end, marked "assumed". A rule, a calculation, a permission, a cost or a new look is never assumed. When an ask can be read in two ways that lead to different things, ask the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. While an answer is waited for, all that does not depend on it goes on.
 
 ## A small change
 
@@ -57,7 +59,7 @@ Read this page whole, then each page when its step comes:
 | `reader.md` | Step 3, for what the change will be tried with. Whoever reads the release needs it alone |
 | `checklist.md` | Step 3, where a page changes: the program that measures it |
 | `release.md` | Step 3, and at step 2 when the change brings a new setting, key or address: those are tried and read before the build |
-| Only where it applies | `gates.md`: one of the five. `fault.md` of `build-line`: a fault. `hadi-look` or `arrange-screens`: the look or the order itself. `reference.md`: work held to a specification, a book or a workbook. `trial.md`: a new way of trying or none yet, a setting that reaches outside, a change to the database. `back.md`: the running version is broken |
+| Only where it applies | `gates.md`: one of the five. `fault.md` of `build-line`: a fault. `reference.md`: work held to a specification, a book or a workbook. `trial.md`: a new way of trying or none yet, a setting that reaches outside, a change to the database. `back.md`: the running version is broken |
 
 **1. Asked.**
 
@@ -78,14 +80,16 @@ Read this page whole, then each page when its step comes:
 **2. Understood.**
 
 - Say in one line what you understood. Read `docs/hadi.md` first: what was decided is not asked again.
+- **Open the skill, if the work has it:** a new look, `hadi-look`. The order of a page, `arrange-screens`. A new table, or a link to another system, `plan-system`.
 - Details that are open (where, when, with which words, what happens afterwards) you answer yourself, from the record, the code and the data.
 
 **3. Built, and tried.**
 
 - Everywhere the thing appears: the page, the search, the export, the permissions, the history. Something the library has no shape for goes to Hadi, not into one application. A fault: the cause is found before anything is touched.
+- **Open the skill, if the work has it, before that part is built:** a chart, `dataviz` (before its picture is drawn, for its form; the shapes and colours stay the library's). A long list or a slow page, `react-performance`. A screen drawn by hand, `a11y-enforcer`. An assistant, `claude-api`, never memory.
 - Something better seen beside it is proposed in one line and not built.
 - Run the checks of what was touched, and no others: the full round comes once, in step 5 (`tests-run.md` of `build-line`). Then try it on the temporary version (`release.md`): each ask first, from the owner's own words, then the table of `reader.md`. Where a page changed, run `hadi-measure` (`checklist.md`) and repair what it finds.
-- The tests and the program's pictures are the proof, and nobody fills in a table of it. The text of the pull request says in a few lines what was built and what could not be tried.
+- The tests and the program's pictures are the proof, and nobody fills in a table of it. The text of the pull request says in a few lines what was built, which skills were opened, and what could not be tried.
 
 **4. Read by another.**
 
@@ -113,9 +117,16 @@ The same five steps. What it adds to a small change:
 | Step | More than in a small change | Read |
 |---|---|---|
 | 1 | An ask lands in a feature of the product page | `record.md`, the first time |
-| 2 | The work is thought through to the end before the owner sees anything: the problem, the scope, the rules and figures, the flow, the plan. Then one message with one drawing | `stations.md` (1 to 5 and the plan of 6), `questions.md`, `owner.md`, `gates.md`, `skills.md` for which skill serves what |
+| 2 | The work is thought through to the end before the owner sees anything: the problem, the scope, the rules and figures, the flow, the plan. Then one message with one drawing | `stations.md` (1 to 5 and the plan of 6), `questions.md`, `owner.md`, `gates.md` |
 | 3 | In small releases one after the other, each cut into tasks | `build-line`, `release.md` |
 | 4 | The same one reading, of the whole release | `reader.md`, `reference.md` where there is one |
+
+**Open the skill, if the work has it,** beside those of a small change:
+
+- **Step 2:** a factory's work, `manufacturing-systems-architect` (its first stages and the one module of the domain). A loose idea, `grill-me`: you answer its questions, and what is left goes on the card. Code that exists, `grill-with-docs`, without its interview. New pages, `plan-app`. Anything stored, counted or linked, `plan-system`. Ideas for a style, `frontend-design` or `theme-factory`: what is chosen becomes a `look` of the library.
+- **Step 3:** `build-line` always, and before the reading `simplify`, by who built it.
+
+The gates and the record here stand in place of a skill's own. One that is missing stops nothing: do its part by the guide and say so.
 
 The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone and holds nothing up. Its line in `docs/system.md` changes with it, and every file that says the old one. That the owner asked for it is not yet the yes: the answer to the card is, and for a permission, or a rule that is no calculation, their own hand on GitHub instead (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
 

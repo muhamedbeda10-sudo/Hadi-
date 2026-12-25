@@ -70,7 +70,7 @@ One of these is enough:
 - no version to go back to, a way back that was never tried, or a change to the database that the version before cannot live with;
 - no way to see whether the deployment ended well, or for Claude to go back by itself;
 - a temporary version that was not proved to stand apart from the real data;
-- one of the five that wait for a clear yes (`gates.md`), or large work, that does not have it.
+- one of the five that wait for a clear yes (`gates.md`), a new look (an urgent version of the library apart), or large work, that does not have it.
 
 ## The release
 

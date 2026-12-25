@@ -6,6 +6,10 @@
 
 **Only a serious fault goes out at once:** one that loses or falsifies a record, shows a wrong figure, or opens a permission. That is what **Urgent** means in `CHANGELOG.md`, and a gate that lets such a thing through is one of them.
 
+## A new look in the library
+
+What looks different by choice, on any page of an application, is shown to the owner first: before and after from the gallery, light and dark, and it goes out after their yes. A repair of a fault does not wait for it ("Small or large" in `skills/hadi/SKILL.md`). "How to move over" says of such a change "shown to the owner" with the date, since an application reads that paragraph, and does not ask again. What is urgent waits for no picture: the owner sees it with the result.
+
 ## Before
 
 The commands and their order stand in `CHANGING.md`. The change is reviewed by someone who did not write it. The branch is pushed, and `main` moves to it when `check` and `react-18` are green on that very commit. On `main` they are not run a second time on the same commit: the run finds the first one and goes on to the tag and the release. A run started again by hand does all of it.

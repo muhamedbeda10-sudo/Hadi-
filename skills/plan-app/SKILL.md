@@ -143,7 +143,7 @@ The table of shapes stands in the guide under the same heading: at the side with
 3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
 4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
 5. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
-6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it.
+6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it, after the owner's yes to the picture.
 <!-- /guide -->
 
 **Then the shape of each part.** Choose it from "Which shape for what" in the guide of `hadi-ui`, and where things open from "Where things open". Never draw a new shape for something that has one. If nothing fits, say what is missing, so it is added to the library and not to one application.
