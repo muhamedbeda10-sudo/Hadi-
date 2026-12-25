@@ -1043,7 +1043,7 @@ export function corePages(l: L): Leaf[] {
                   header: l("Date promised", "التسليم المتفق عليه"),
                   value: (r) => r.due,
                   kind: "date",
-                  width: 118,
+                  width: 140,
                   sortable: false,
                 },
               ]}
