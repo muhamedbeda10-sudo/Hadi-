@@ -29,7 +29,7 @@ This repository is the only copy: the owner's account holds one skill, `hadi`, w
 
 **The rules are today's text, from the next piece on;** a piece under way is finished first. Each application takes what is new by itself and asks nobody whether to. The library is a change of its own, tried on every page it changes; where a page looks different by choice in it, the owner sees a picture first, unless "How to move over" says that they were shown it or it is urgent.
 
-"طبق هادي" is never the look alone: check the application first, take every part unless the request names some, propose in each, and settle the flow and the stories before the look. The ready file is `packed/hadi-ui-<version>.tgz`: copy the newest into the application's `vendor/` folder and install it from there. The application's own rules (its CLAUDE.md, its review and release steps) stand above these; none of them takes away what has to be there before one of the five, and a line in them from before 25 December 2026 that asks for a yes to one gives way to the owner's standing yes (`skills/hadi/gates.md`).
+"طبق هادي" is never the look alone: check the application first, take every part unless the request names some, propose in each, and settle the flow and the stories before the look. The ready file is `packed/hadi-ui-<version>.tgz`: copy the newest into the application's `vendor/` folder and install it from there. The application's own rules (its CLAUDE.md, its review and release steps) stand above these; none of them takes away what has to be there before one of the five, and a line in them of 25 December 2026 or before that asks for a yes to one gives way to the owner's standing yes (`skills/hadi/gates.md`).
 
 ## "Change Hadi"
 
