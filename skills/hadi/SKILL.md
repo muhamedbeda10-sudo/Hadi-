@@ -48,7 +48,7 @@ The picture of a new look, the card of large work, and the five of `gates.md`, e
 | 3 | Small releases one after the other, each cut into tasks | `build-line`, `release.md` |
 | 4 | The same one reading, of the whole release | `reader.md`, `reference.md` where there is one |
 
-**Open the skill, if the work has it,** beside those of a small change: new pages, `plan-app`. Anything stored, counted or linked, `plan-system`. The build, `build-line` always, and before the reading `simplify`, by who built it. One that is missing stops nothing: do its part by the guide and say so.
+**Open the skill, if the work has it,** beside those of a small change: new pages, `plan-app`. Anything stored, counted or linked, `plan-system`. The build, `build-line` always, and before the reading `simplify` (a skill of the session, not of Hadi), by who built it. One that is missing stops nothing: do its part by the guide and say so.
 
 **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, what happens to what was recorded, and every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone. Every file that says the old one changes with it. That the owner asked for it is not yet the yes: their written answer to its own question is (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
 
@@ -57,6 +57,7 @@ The picture of a new look, the card of large work, and the five of `gates.md`, e
 | A new application or module. To build an old one again, repair it first: what it does today must be known | `stations.md` |
 | "طبق هادي", or work on the whole of an application that exists | `existing.md`, then `stations.md` |
 | Many faults, wrong records, code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | `repair.md`, then `stations.md`. Each clear fault in it is a small change |
+| One message with many things in it | Each by its own size, on a branch of its own, one standing on the other in the order they go out: a wrong figure first, then what is ready, then the large. What needs one of the five goes alone (`together.md`) |
 | One new page or feature in an application that has its record | "One page, one feature" in `stations.md` |
 
 Records at risk and wrong figures are said at once and repaired before anything else, each with the yes it needs: a new look on wrong figures only makes them believed. New colours over a confused flow are not Hadi.

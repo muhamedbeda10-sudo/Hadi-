@@ -18,7 +18,7 @@ Steps 3 to 5 go round once for each release.
 
 **Stations 1 to 5 stop for nobody.** Each is worked out to its end, with what you assumed marked so. The owner is asked once, when all is ready, with the card of `owner.md`. What the answer changes is worked back into its station.
 
-**Nothing is built on what is only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the new rules and figures. A permission, a cost and a change to what is in use already are of the five, and each gets its own (`gates.md`).
+**Nothing is built on what you only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the new rules and figures. A permission, a cost and a change to what is in use already are of the five, and each gets its own (`gates.md`).
 
 ## How to think
 
@@ -32,7 +32,7 @@ Most of the effort goes to stations 3 and 4: an hour there saves days of buildin
 
 ## One page, one feature
 
-In an application whose `docs/hadi.md`, product page and rules are there; a page of design that is missing is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
+In an application whose `docs/hadi.md`, product page and rules are there; what else is missing (the design, the tasks) is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
 
 1. **One task** in `docs/tasks/README.md`, in the shape of `build-line`, with the table of `questions.md` answered in it. The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`. Held to a specification or a workbook: `reference.md` first.
 2. **One picture** of the page and of each view of it, with rows that look like the real ones, beside how it is today.

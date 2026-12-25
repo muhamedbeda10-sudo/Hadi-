@@ -16,7 +16,7 @@ The card of large work and a new look wait for the owner too (the last lines of 
 
 - **It says exactly what will happen,** so that a word answers it: which rows or tables and how many, which copy was brought back and opened; who will see or do what; the old and the new result side by side; the price; and what cannot be taken back. With it stands your recommendation.
 - **Each of the five has its own question and its own answer.** They may stand in one message, numbered, all that is open together. "Yes to all" opens none of them; "yes to 1 and 3" opens those two.
-- **It is asked with the plan and not at the merge.** What only becomes known later is asked then, and not guessed to have it early. Meanwhile all goes on that does not depend on it, up to the step itself.
+- **It is asked with the plan and not at the merge.** What only becomes known later is asked then, and not guessed to have it early. Meanwhile all goes on that does not depend on it. What the owner asked for in their own words may be built on its branch too, as they said it, and waits there: it is not merged, run on real data or done before its yes. What you only assumed is not built.
 - What is left to the owner is an answer. Claude does the steps, and never hands over "put this there". A step it cannot do, such as a setting at the host, goes to the conversation that coordinates, with the place and the exact value; a secret is never written in a conversation or a file. Only a key that nobody else can make stays with their own hand.
 
 ## The yes
