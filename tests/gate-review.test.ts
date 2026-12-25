@@ -122,7 +122,7 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await says()).toMatch(/^0/);
   }, 60_000);
   it("that found harm holds until a newer one, about code that was changed", async () => {
-    const { push, says, review } = await opened({ ...code(1), "src/a.css": "p { width: 1px }\n" });
+    const { a, state, push, says, review } = await opened({ ...code(1), "src/a.css": "p { width: 1px }\n" });
     const HARM = "the reader found what does harm: ";
     await review(...SMALL, "--repair", "The total -->counts<!-- returns twice @someone");
     expect(await says()).toContain(`${HARM}The total -->counts`);
@@ -141,6 +141,26 @@ describe.concurrent("one reading of all that goes out", () => {
     await review("--note", "Again", "--repair", "The list is cut");
     expect(await says()).toContain(`${HARM}The list is cut`);
     expect(await review("--note", "Seen wrong", "--repair", "none: it scrolls")).toContain("Written on #7");
+    expect(await says()).toMatch(/^0/);
+    // Each holds by itself, and the last one is taken back alone.
+    await review("--note", "Again", "--repair", "HARM-A");
+    await review("--note", "And", "--repair", "HARM-B");
+    expect(await says()).toContain(`${HARM}HARM-A; and: HARM-B`);
+    await review("--note", "Seen wrong", "--repair", "none: B is right");
+    expect(await says()).toContain(`${HARM}HARM-A.`);
+    // Neither an answer about the code of before nor an edit makes it go.
+    const older = a.git("rev-parse", "HEAD~2"),
+      kept = state.read.length;
+    state.read.push(written(answer(older)));
+    expect(await says()).toContain(`${HARM}HARM-A.`);
+    state.read.length = kept;
+    state.read = state.read.map((c: any) =>
+      c.body.includes("HARM-A") ? { ...c, updated_at: "2036-01-01T09:00:00Z" } : c,
+    );
+    expect(await says()).toContain(`${HARM}HARM-A.`);
+    push({ "src/t1.ts": "export const t1 = 4;\n" });
+    expect(await says()).toContain(`${HARM}HARM-A.`);
+    await review("--note", "The repair alone");
     expect(await says()).toMatch(/^0/);
   }, 60_000);
   it("does not let main's repair be taken back unread", async () => {
@@ -228,6 +248,12 @@ describe.concurrent("one reading of all that goes out", () => {
     // One from before, in the middle of its plan, is left as it is.
     a.git("checkout", "-q", "-B", "half", "origin/main");
     a.save(older("L002", [1, 2, 3, 4, 5].flatMap(planning).slice(0, 9)));
+    expect(await a.line(["plan", "Parts", "--says", "go"])).toContain("L003.json");
+    expect([read("L002").agreed, read("L003").agreed]).toEqual([false, true]);
+    // Nor one that was only opened: its way has stations before the plan.
+    a.git("clean", "-fdq");
+    a.git("checkout", "-q", "-B", "opened", "origin/main");
+    a.save(older("L002", [], { way: "existing" }));
     expect(await a.line(["plan", "Parts", "--says", "go"])).toContain("L003.json");
     expect([read("L002").agreed, read("L003").agreed]).toEqual([false, true]);
   }, 60_000);

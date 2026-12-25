@@ -6,7 +6,7 @@
 //   review 12 --by "…" --note "…"         the reader's answer on pull request 12, about the commit that is here
 //        --asks "A001 done, A002 missing" each ask of the owner's that lands in it
 //        --small "<why>" | --plan L002    why it needs no drawing, or the plan the owner said yes to
-//        --repair "<what>"                what does harm: it holds the change until the code is changed
+//        --repair "<what>"                what does harm: it holds the change until its repair is read
 //   plan "<name>" --says "…"              the owner's yes to the drawing of large work, in their words
 //   decide <kind> "<what>"                delete, noway, permission, rule: waits for the owner's own comment; cost, calculation: or for agree
 //   agree <decision> --says "…"           the owner's yes in the conversation, in their words: for cost and calculation only
@@ -362,6 +362,8 @@ const bare = (line) => tidy(line.replace(/^[\s>*•-]+|`/g, ""));
 const HEADING = "**Read by someone who did not build it:**",
   /** What the program reads stands at the end, where nobody sees it. */
   ANSWER = /<!-- hadi-review (\{.*\}) -->\s*$/;
+/** A reader who takes a harm back says why: it was none. */
+const NONE = /^none:\s*\S/i;
 /** The comment of an answer: for people first, and the same for the program. A name after an @ calls nobody. */
 export const told = ({ commit, by, note, asks, small, plan, repair }) => {
   const calm = (t) => t.replace(/@(?=\w)/g, "@\u200b").replaceAll("<", "&lt;"),
@@ -385,9 +387,12 @@ export const told = ({ commit, by, note, asks, small, plan, repair }) => {
     `<!-- hadi-review ${data} -->`,
   ].join("\n\n");
 };
-/** The answers among the comments of a pull request, the oldest first. One that was edited, or from outside, is none. */
+/**
+ * The answers among the comments of a pull request, the oldest first. One that was edited, or from outside, is none. The harm
+ * that an edited one still names holds all the same: it stands in `all`.
+ */
 export function answered(comments, { owners, inside }) {
-  const found = [],
+  const all = [],
     notes = [];
   for (const c of comments) {
     const data = c.body?.startsWith(HEADING) && quiet(() => JSON.parse(c.body.match(ANSWER)[1]));
@@ -398,12 +403,16 @@ export function answered(comments, { owners, inside }) {
         ["OWNER", "MEMBER", "COLLABORATOR"].includes(c.author_association) ||
         owners.some((o) => o.toLowerCase() === from.toLowerCase());
     if (!theirs) notes.push(`An answer of a reader does not count: ${from} does not work in this repository`);
-    else if (c.created_at !== c.updated_at)
-      notes.push("An answer of a reader does not count: it was edited. It is given again, as a new one");
-    else if (/^[0-9a-f]{40,64}$/.test(data.commit ?? "") && data.by)
-      found.push({ ...data, asks: data.asks ?? {}, at: c.created_at, comment: c });
+    else {
+      const edited = c.created_at !== c.updated_at;
+      if (edited) notes.push("An answer of a reader does not count: it was edited. It is given again, as a new one");
+      if (edited && (!data.repair || NONE.test(data.repair))) continue;
+      if (/^[0-9a-f]{40,64}$/.test(data.commit ?? "") && data.by)
+        all.push({ ...data, asks: data.asks ?? {}, at: c.created_at, comment: c, edited });
+    }
   }
-  return { found: found.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)), notes };
+  all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  return { all, found: all.filter((r) => !r.edited), notes };
 }
 
 /** Looks and nothing else: no figure is reckoned there, nothing is saved, nobody is let in. What a page says stands beside what it reckons, so a page is no such file. */
@@ -436,28 +445,31 @@ function since(root, base, was, is) {
   return [...new Set([...then.keys(), ...now.keys()])].filter((f) => then.get(f) !== now.get(f));
 }
 const held = (root, commit) => exists(root, `${commit}^{commit}`);
-/** A reader who takes a harm back says why: it was none. */
-const NONE = /^none:\s*\S/i;
-/** The harm a reader found that is still open. A newer answer closes it, about code that is not the same any more. */
-function harm(root, base, found) {
-  let open = null;
-  for (const r of found)
-    if (r.repair) open = NONE.test(r.repair) ? null : r;
-    else if (
-      open &&
-      (!held(root, open.commit) || !held(root, r.commit) || since(root, base, open.commit, r.commit).length)
-    )
-      open = null;
-  return open;
+/**
+ * The harms readers found that are still open. A newer answer closes those whose code is not the same any more, unless it is
+ * about a commit from before the harm. "none:" takes back the last one, and no other.
+ */
+function harms(root, base, answers) {
+  let open = [];
+  const stays = (h, r) =>
+    held(root, h.commit) &&
+    held(root, r.commit) &&
+    (quiet(() => git(root, ["merge-base", "--is-ancestor", r.commit, h.commit])) !== null ||
+      !since(root, base, h.commit, r.commit).length);
+  for (const r of answers)
+    if (!r.repair) open = open.filter((h) => stays(h, r));
+    else if (NONE.test(r.repair)) open.pop();
+    else open.push(r);
+  return open.map((h) => h.repair);
 }
 /** Why the answers do not stand for the change as it is now. */
-function outrun(root, base, head, found) {
+function outrun(root, base, head, { all, found }) {
   const last = found.at(-1),
     at = last.commit.slice(0, 7),
-    open = harm(root, base, found),
-    faults = open
+    open = harms(root, base, all),
+    faults = open.length
       ? [
-          `the reader found what does harm: ${open.repair}. Once it is repaired, that alone is read, and said with review <pull request> --by "…" --note "…"`,
+          `the reader found what does harm: ${open.join("; and: ")}. Once it is repaired, that alone is read, and said with review <pull request> --by "…" --note "…"`,
         ]
       : [];
   if (!held(root, last.commit))
@@ -1712,9 +1724,9 @@ async function talk(root, prs, config) {
     inside &&= !!p.base.repo.private;
     comments.push(...(await pages(root, `/repos/${repo(root)}/issues/${n}/comments`)));
   }
-  const { found, notes } = answered(comments, { owners: config.owners, inside }),
+  const { all, found, notes } = answered(comments, { owners: config.owners, inside }),
     theirs = new Set(found.map((r) => r.comment));
-  return { pulls, found, notes, comments: comments.filter((c) => !theirs.has(c)) };
+  return { pulls, all, found, notes, comments: comments.filter((c) => !theirs.has(c)) };
 }
 /** The reader's answer. It is a comment, so no commit follows it and no test runs a second time for it. */
 async function review(root, n, o) {
@@ -1749,7 +1761,7 @@ async function review(root, n, o) {
       ...(repair && { repair }),
     },
     judged = check(root, "refs/hadi/base", commit, config),
-    { found } = await talk(root, [n], config),
+    { all, found } = await talk(root, [n], config),
     // One that says an ask is missing is written all the same: it is the answer.
     lacks = unsaid([...found, answer], {
       ...judged,
@@ -1757,9 +1769,10 @@ async function review(root, n, o) {
       small: judged.small?.length,
       planned: judged.planned?.length,
     }).filter((f) => !/is missing: build it/.test(f));
-  if (!repair && harm(root, "refs/hadi/base", [...found, answer]))
+  const open = repair ? [] : harms(root, "refs/hadi/base", [...all, answer]);
+  if (open.length)
     lacks.push(
-      'the harm found before is still open, and nothing is changed since. If it was none, say --repair "none: <why>"',
+      `a harm found before is still open, and nothing is changed since: ${open.join("; and: ")}. If the last one was none, say --repair "none: <why>"`,
     );
   if (lacks.length) stop(`the answer is not whole:\n${lacks.map((f) => `- ${f}`).join("\n")}`);
   await api(root, "POST", `/repos/${repo(root)}/issues/${n}/comments`, { body: told(answer) });
@@ -1778,8 +1791,8 @@ async function run(root, argv) {
       add = (step) => data.log.push({ at: new Date().toISOString(), ...step });
     let data = about ? load(root, about) : current(root, options);
     if (command === "plan" && replay(data).station !== 6) {
-      // A file from before that stands at another station takes no yes to a plan: it gets one of its own.
-      if (data.log.some((e) => e.do === "start")) data = fresh(root);
+      // A file from before that has other stations ahead of its plan, or behind it, gets one of its own beside it.
+      if (WAYS[data.way] || data.log.some((e) => !Object.hasOwn(STEPS, e.do))) data = fresh(root);
       if (!data.log.length) data.name = tidy(plain[0]) || data.name;
       add({ do: "start", station: 6 });
     }
@@ -1962,7 +1975,7 @@ async function judge(root, base, head, config, prs, seen) {
     { pulls, ...said } =
       (unread || decisions.length) && prs?.length
         ? await talk(root, prs, config)
-        : { pulls: [], found: [], notes: [], comments: [] };
+        : { pulls: [], all: [], found: [], notes: [], comments: [] };
   if (behind)
     faults.unshift(
       `the code goes back to ${behind.at}, and the main version went on meanwhile: merge it in here and it passes as a going back`,
@@ -1977,9 +1990,9 @@ async function judge(root, base, head, config, prs, seen) {
       );
     else {
       // After the merge its commits are on the pull request alone.
-      if (!said.found.every((r) => held(root, r.commit)))
+      if (!said.all.every((r) => held(root, r.commit)))
         for (const n of prs) quiet(() => fetched(root, `+refs/pull/${n}/head:refs/hadi/read`));
-      const stands = outrun(root, base, head, said.found);
+      const stands = outrun(root, base, head, said);
       faults.unshift(
         ...stands.faults,
         ...unsaid(said.found, {
