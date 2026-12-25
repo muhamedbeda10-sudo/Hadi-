@@ -32,11 +32,11 @@ Question: none. (Or: the question, the recommended answer, the answer and its da
 
 "Done when" can be seen true or false by anyone, the refusals too, and each of its lines names the test that shows it, or what is tried by hand and why no test can. Go through the table in `reader.md` of `hadi` before writing it: what is not thought of here is found by the reader, a round later. Together the tasks of a feature cover every line of its "done when" in `docs/product.md`.
 
-**Ask before the first task, not in the middle of the third.** Go through every task by `questions.md` of `hadi`. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page, each rule and each row of the reference land in a task; does each rule the person gave stand in the files, and does no file say the opposite; what has no task: an ask, a place the thing appears in, a function of something that is built again, what hung on something that is switched off, a view without its picture? What they find is put right first. Then one card (`owner.md` of `hadi`). It gets **one yes for the plan and the list together,** which opens none of the five: each of those has its own. The plan is committed by itself, before any code, with who read it.
+**Ask before the first task, not in the middle of the third.** Go through every task by `questions.md` of `hadi`. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page, each rule and each row of the reference land in a task; does each rule the person gave stand in the files, and does no file say the opposite; what has no task: an ask, a place the thing appears in, a function of something that is built again, what hung on something that is switched off, a view without its picture? What they find is put right first. Then one card (`owner.md` of `hadi`). It gets **one yes for the plan and the list together,** and for each of the five that stands on the card as a line (`gates.md` of `hadi`). The plan is committed by itself, before any code, with who read it.
 
 ## 2. The states
 
-Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words and only its yes is awaited, `gates.md`: that is ready to build and not to go out, and stands in a release of its own; a task of a later release that needs it waits until it is merged); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
+Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words, or needed by the agreed plan and settled by `gates.md`, marked "assumed": a change to one that is in use stands in a release of its own, and a task of a later release that needs it waits until it is merged); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
 
 **Who plans does not build.** A release is built in a new conversation, which opens this page whole, then the list and the first task, and starts from the files alone. What it cannot find there goes back as a question.
 
@@ -47,7 +47,7 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 3. **Prove.** The checks of what was touched, then do the task as each kind of person. No test is skipped or loosened to get through. Commit, and begin the next. Nobody reviews a task by itself.
 4. **When the last task is in,** try the whole release on the temporary version (`release.md`), and measure its pages (`checklist.md`).
 5. **One reading of the whole release** by `reader.md`, by someone who built none of it. Mark the pull request ready at the same moment, so that the full round of the checks runs beside it (`tests-run.md`). Wait for both, then one repair, read again as `reader.md` says. Remarks that are left do not hold the release; an open row of the reference is no such remark.
-6. **Finish.** The full round is green on the version as it is after the repair, and each of the five in it has its yes: release it by `release.md`, mark the tasks done, and start the next release from the fresh main version.
+6. **Finish.** The full round is green on the version as it is after the repair, and each of the five in it has what `gates.md` wants before it: release it by `release.md`, mark the tasks done, and start the next release from the fresh main version.
 
 ### Releases side by side
 
@@ -56,11 +56,11 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 - **One release at a time adds a change to the database,** and the next takes the fresh main version before it adds its own.
 - **They go out one after the other** (`release.md`): each takes in the main version when its turn has come. What is read again: "After the answer" in `reader.md`.
 
-**What is never cut to be faster:** the trial of the very version that goes out, the reader who did not build it, the full round of the checks, the way back, and the five that wait for a yes. Where each merge goes straight to the people who use it, half a page waits on its branch or behind a switch.
+**What is never cut to be faster:** the trial of the very version that goes out, the reader who did not build it, the full round of the checks, the way back, and what `gates.md` wants before each of the five. Where each merge goes straight to the people who use it, half a page waits on its branch or behind a switch.
 
 ## 4. The line runs by itself
 
-After the plan is agreed, go from task to task without asking. What the answers do not cover and is one of the five, or a page or a look that was not on the card, is a question on that task with your recommendation: mark it waiting, ask (`gates.md` of `hadi`), and take the next ready one. All else is yours, marked "assumed" in the text of the pull request and said in the report. A remark from the person is taken in without stopping: into the task at hand, or as a new line in the list.
+After the plan is agreed, go from task to task without asking. A page or a look that was not on the card is a question on that task with your recommendation: mark it waiting, ask (`gates.md` of `hadi`), and take the next ready one. One of the five that the plan turns out to need goes by `gates.md`, without a question. All else is yours, marked "assumed" in the text of the pull request and said in the report. A remark from the person is taken in without stopping: into the task at hand, or as a new line in the list.
 
 Stop only when nothing is ready, or when the same check failed three times and the cause is not known: say what was found and what you recommend. The state is always in the files, so that a new conversation carries on from the list.
 

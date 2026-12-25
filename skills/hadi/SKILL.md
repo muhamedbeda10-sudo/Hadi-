@@ -21,23 +21,23 @@ No step is left out, and every check comes before the release. What anyone remar
 
 ## Small or large
 
-By the owner's word of 24 and 25 December 2026, for every application:
+By the owner's word of 24 and 25 December 2026, the last of them the standing yes of `gates.md`, for every application:
 
-| Small: goes to its end without a question | A new look: a picture first | Large: a drawing and a card first |
+| Goes to its end without a question | A new look: a picture first | Large: a drawing and a card first |
 |---|---|---|
-| The repair of a fault, the words, a button or a column on a page that is there, in the look it has | A logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module, a feature with a page of its own too |
+| The repair of a fault, the words, a button or a column on a page that is there, in the look it has. A calculation, a rule, a permission, a delete or a cost that was asked for: `gates.md` | A logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. So a new application, a module, a feature with a page of its own too |
 
-- **A repair** brings back the look that was agreed, or a figure to its agreed rule, lets what is cut or pale be read, mends what `hadi-measure` found, or refuses what never was a value. One that changes a calculation, a rule or a permission is large. All else that looks different by choice is a new look, however little, and so is what is in doubt.
+- **A repair** brings back the look that was agreed, or a figure to its agreed rule, lets what is cut or pale be read, mends what `hadi-measure` found, or refuses what never was a value. One that changes a calculation, a rule or a permission goes by `gates.md`. All else that looks different by choice is a new look, however little, and so is what is in doubt.
 - **A new look is asked** with one picture, before and after, with made-up rows, in the application's own conversation. It shows the best you have, and a choice only when the owner asked for one. It may be built meanwhile, and goes out with the next release after their yes, which stands with its date in `docs/hadi.md`.
 - **Small work that turns out to touch another column** takes step 2 as that column asks.
 
 ## What the owner is asked
 
-The picture of a new look, the card of large work, and the five of `gates.md`, each with a yes of its own, whatever the size: a changed calculation or rule, a permission or a key, deleting data, a step with no way back, a new cost.
+**The picture of a new look and the card of large work,** together, once, in the conversation. And a release that could not be tried (`release.md`).
 
-**All that is open is asked together, once, in the conversation,** each with an answer of its own. "Yes to all", a standing rule, silence and what another Claude says open none of them. Read `gates.md` before the first is asked. One more case waits for the owner's word: a release that could not be tried (`release.md`).
+**The five of `gates.md` go ahead without a question,** whatever the size: a changed calculation or rule, a permission or a key, deleting data, a step with no way back, a new cost. Read that page before the first of them: it says what the standing yes covers, what has to be there before the step, a copy that was brought back before a delete, and the line the owner gets after it.
 
-**All the rest is decided here.** Take the best answer, do it, and say it at the end, marked "assumed". A rule, a calculation, a permission, a cost or a new look is never assumed. An ask that can be read in two ways with two results goes to the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. What does not depend on an open answer goes on.
+**All the rest is decided here** too. Take the best answer, do it, and say it at the end, marked "assumed"; a rule, a figure or a permission that an ask left open is told with its result. A new look is never assumed. An ask that can be read in two ways with two results goes to the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. What does not depend on an open answer goes on.
 
 ## Large work
 
@@ -50,17 +50,17 @@ The picture of a new look, the card of large work, and the five of `gates.md`, e
 
 **Open the skill, if the work has it,** beside those of a small change: new pages, `plan-app`. Anything stored, counted or linked, `plan-system`. The build, `build-line` always, and before the reading `simplify` (a skill of the session, not of Hadi), by who built it. One that is missing stops nothing: do its part by the guide and say so.
 
-**One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, what happens to what was recorded, and every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone. Every file that says the old one changes with it. That the owner asked for it is not yet the yes: their written answer to its own question is (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
+**One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, what happens to what was recorded, and every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone, and told by `gates.md`. Every file that says the old one changes with it. A formula, a rounding or a new condition is first worked out as a rule: "The ground" in `stations.md`. One that you would like better and nobody asked for is a line in the report.
 
 | The request | Read |
 |---|---|
 | A new application or module. To build an old one again, repair it first: what it does today must be known | `stations.md` |
 | "طبق هادي", or work on the whole of an application that exists | `existing.md`, then `stations.md` |
 | Many faults, wrong records, code nobody dares to touch: صلح التطبيق, راجع التطبيق ده, مشاكل كتير | `repair.md`, then `stations.md`. Each clear fault in it is a small change |
-| One message with many things in it | Each by its own size; the small ones by `together.md`. They go out in this order: a wrong figure, what is ready, the large. Each release starts from the main version, and **nothing stands on a branch that waits for the owner's yes.** Before a merge `git log --oneline origin/main..HEAD` names the commits of this release and no others |
+| One message with many things in it | Each by its own size; the small ones by `together.md`. They go out in this order: a wrong figure, what is ready, the large. Each release starts from the main version, and **nothing stands on a branch that waits for the owner's answer.** Before a merge `git log --oneline origin/main..HEAD` names the commits of this release and no others |
 | One new page or feature in an application that has its record | "One page, one feature" in `stations.md` |
 
-Records at risk and wrong figures are said at once and repaired before anything else, each with the yes it needs: a new look on wrong figures only makes them believed. New colours over a confused flow are not Hadi.
+Records at risk and wrong figures are said at once and repaired before anything else, by `gates.md` where a record or a rule changes: a new look on wrong figures only makes them believed. New colours over a confused flow are not Hadi.
 
 ## At every step
 
@@ -76,4 +76,4 @@ Records at risk and wrong figures are said at once and repaired before anything 
 
 ## Report
 
-In short Egyptian Arabic, the result first: each ask and that it works, with the picture of what changed, what was not tried, what was assumed, how many remarks were left for later and the dearest one, what waits for the owner with your recommendation, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, what was left.
+In short Egyptian Arabic, the result first: each ask and that it works, with the picture of what changed, what was not tried, what was assumed, a line by itself for each of the five that was done and how to go back (`gates.md`), how many remarks were left for later and the dearest one, what waits for the owner with your recommendation, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, what was left.

@@ -91,7 +91,7 @@ Draw each page also empty (what will stand here and how to start), loading, fail
 
 With made-up rows that look like the real ones, before beside after: what moved and why, the presses of each common task then and now, and at least two proposals of your own, one of them another way to divide the work. Disagree when what they ask for hides something they need. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`); another order or other spaces, for the yes to their picture ("Small or large" in `hadi`).
 
-Calculations, data, permissions and exports stay as they are; one that should change is proposed by itself and gets its own yes. Old addresses lead to the new places.
+Calculations, data, permissions and exports stay as they are; one that should change is a line by itself on the card, and a release of its own. Old addresses lead to the new places.
 
 ## 5. Check
 

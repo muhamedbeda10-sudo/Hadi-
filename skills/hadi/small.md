@@ -2,9 +2,9 @@
 
 The one page for a change that starts without a question. It names what else is opened, and when.
 
-**Small** is the repair of a fault, the words, and a button, a field or a column that was asked for, in the look the page has. **Not small:** a new page or one divided anew, a calculation, a rule, a permission: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too: one picture first, before and after with made-up rows, and it goes out after the owner's yes. When small work turns out to touch one of these, that part waits and the rest goes on.
+**Small** is the repair of a fault, the words, and a button, a field or a column that was asked for, in the look the page has. **Not small:** a new page or one divided anew: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too: one picture first, before and after with made-up rows, and it goes out after the owner's yes. When small work turns out to touch one of these, that part waits and the rest goes on.
 
-**Only with the owner's yes, each for itself** (`gates.md`, before you ask): deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. **Also these:** a key or an access, records that are corrected, a message sent to people, history rewritten, a rounding or a limit. Bringing a figure back to its agreed rule, or refusing what never was a value, is a repair.
+**Without a question too, but never without `gates.md`,** which is read before you build it: deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. **Also these:** a key or an access, records that are corrected, a message sent to people, history rewritten, a rounding or a limit. That page says what has to be there first (before a delete a copy that was brought back and opened), and the line the owner gets after it. Bringing a figure back to its agreed rule, or refusing what never was a value, is a repair.
 
 ## 1. Asked
 
@@ -24,7 +24,7 @@ The one page for a change that starts without a question. It names what else is 
 
 ## 2. Understood
 
-One line that says it. Open details you answer yourself from the record, the code and the data, and say them at the end as "assumed". An ask that can be read in two ways with two results: ask the conversation that has the owner's words. Something better seen beside it is one line in the report, and is not built.
+One line that says it. Open details you answer yourself from the record, the code and the data, and say them at the end as "assumed"; which rows a delete takes is never one of them (`gates.md`). An ask that can be read in two ways with two results: ask the conversation that has the owner's words. Something better seen beside it is one line in the report, and is not built.
 
 ## 3. Built, and tried
 
@@ -38,7 +38,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 - The version before still works on the same data: a change to the database only adds. A new setting, key or address is tried before the build (`release.md`).
 - **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. Something slow, `speed.md`. What the library has no shape for goes to Hadi, not into one application.
 
-The pull request says in a few lines what was built, which skills were opened, how it was tried, what could not be tried, and the version to go back to. A decision has its line in `docs/hadi.md`. All of it is in before the pull request is marked ready. The same check failed three times and the cause is not known: stop, and say so.
+The pull request says in a few lines what was built, each of the five in it by name, which skills were opened, how it was tried, what could not be tried, and the version to go back to. A decision has its line in `docs/hadi.md`. All of it is in before the pull request is marked ready. The same check failed three times and the cause is not known: stop, and say so.
 
 ## 4. Read by another
 
@@ -48,8 +48,8 @@ One reader who built none of it, whatever the size, with `reader.md` and what it
 
 ## 5. Released
 
-**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. Several open at once: `together.md`. **Alone:** what is urgent (a wrong figure, a lost record, a task that cannot be done), as soon as it is ready; what needs one of the five; what changes the database or stops the application for a moment, in a quiet hour; what changes the release itself.
+**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. Several open at once: `together.md`. **Alone:** what is urgent (a wrong figure, a lost record, a task that cannot be done), as soon as it is ready; each of the five (`gates.md`); what changes the database or stops the application for a moment, in a quiet hour; what changes the release itself.
 
-It goes out by itself when: every ask is there; the reader has nothing open that does harm, and each file this release changed since the commit they read is one that needs no reading or was read again; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each yes it needs is there. One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
+It goes out by itself when: every ask is there; the reader has nothing open that does harm, and each file this release changed since the commit they read is one that needs no reading or was read again; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each of the five in it has what `gates.md` wants before it, and a new look has the owner's yes. One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
-**The report,** in short Egyptian Arabic, the result first: each ask and that it works, a picture where a page changed, what was assumed, what was not tried, what waits for the owner, the version to go back to. Only what was seen is said.
+**The report,** in short Egyptian Arabic, the result first: each ask and that it works, a picture where a page changed, what was assumed, a line by itself for each of the five that was done with how to go back, what was not tried, what waits for the owner, the version to go back to. Only what was seen is said.
