@@ -252,7 +252,7 @@ Also takes: `Omit<InputHTMLAttributes<HTMLInputElement>, "value" \| "onChange" \
 
 ### Select
 
-Under eight choices.
+Under eight choices in a form. In a bar of filters use `Combobox` with `look="filter"`.
 
 - **Interaction:** As in the browser.
 - **States:** `disabled` for the whole or for one choice.
@@ -363,26 +363,28 @@ Drop or choose files. Refuses a wrong type or size with the reason, and shows sm
 
 ### Combobox
 
-One choice out of many, found by typing. For under eight choices use `Select`. One of many, found by typing.
+One choice out of many. From nine lines on it is found by typing. One of several or of many. `look="filter"` for a filter in a bar, with `all` for the line that stands for none.
 
-- **Interaction:** Type, arrows, Enter, Escape. Arabic letter forms and marks do not matter.
-- **States:** Says when nothing is found.
-- **Small screens:** Fits the window.
-- **Accessibility:** Role `combobox` with a list box.
+- **Interaction:** Arrows, a letter, Enter, Escape. From nine lines on there is a search, where Arabic letter forms and marks do not matter.
+- **States:** A filter that is on is coloured and has a cross that takes it off. `count` beside a choice is the application's own figure: the rows it would leave with every other filter as it is, and without this one. Says when nothing is found.
+- **Small screens:** A sheet from the foot of a phone, which stands on the keyboard. A tap beside it only closes it. The search does not take the focus there by itself.
+- **Accessibility:** The search has the role `combobox` with a list box. What is chosen is in the spoken name of a filter.
 
 | Prop | Type | | |
 |---|---|---|---|
 | `value` | `string \| null` | needed |  |
 | `onChange` | `(value: string \| null) => void` | needed |  |
 | `placeholder` | `string` |  |  |
+| `look` | `"field" \| "filter"` |  | `field` is a control in a form. `filter` is a button in a bar: coloured while it is on, with a cross that takes it off. |
+| `all` | `string` |  | The first line of the list, which stands for no choice: "All lines". It gives `null`. |
 
 ### MultiSelect
 
 Several choices with their counts, and "Choose all". A choice applies at once. Several of many: filters.
 
-- **Interaction:** As `Combobox`; a choice applies at once.
-- **States:** Counts beside the choices when given.
-- **Small screens:** Fits the window.
+- **Interaction:** As `Combobox`; a choice applies at once, and the list stays open.
+- **States:** As `Combobox`.
+- **Small screens:** As `Combobox`, with a button that closes the sheet.
 - **Accessibility:** The chosen ones are in the spoken name.
 
 | Prop | Type | | |

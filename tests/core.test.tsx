@@ -154,6 +154,102 @@ describe("button and field", () => {
     expect(f).toHaveBeenCalledWith("2");
   });
 });
+describe("a list to choose from", () => {
+  const stages = [
+    { value: "cut", label: "Cutting", count: 12 },
+    { value: "raw", label: "Raw", count: 5 },
+    { value: "steel", label: "Raw steel", count: 0 },
+    { value: "sheet", label: "Raw sheet metal", count: 3 },
+  ];
+  const Stage = (p: { f: (v: string | null) => void; all?: string; start?: string | null; options?: H.Option[] }) => {
+    const [v, s] = useState(p.start ?? null);
+    return (
+      <H.Combobox
+        look="filter"
+        label="Stage"
+        all={p.all}
+        value={v}
+        onChange={(x) => (s(x), p.f(x))}
+        options={p.options ?? stages}
+      />
+    );
+  };
+  it("a filter that is on has a cross that takes it off, and the focus stays on its button", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} all="All stages" />);
+    expect(screen.queryByRole("button", { name: "Clear: Stage" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Stage: All stages" }));
+    await userEvent.click(screen.getByRole("option", { name: /Cutting/ }));
+    expect(f).toHaveBeenLastCalledWith("cut");
+    await userEvent.click(screen.getByRole("button", { name: "Clear: Stage" }));
+    expect(f).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole("button", { name: "Stage: All stages" })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Clear: Stage" })).toBeNull();
+  });
+  it("the line for all takes the choice off, and the choice that is on stays when it is pressed again", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} all="All stages" start="cut" />);
+    await userEvent.click(screen.getByRole("button", { name: "Stage: Cutting" }));
+    await userEvent.click(screen.getByRole("option", { name: /Cutting/ }));
+    expect(f).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Stage: Cutting" }));
+    await userEvent.click(screen.getByRole("option", { name: "All stages" }));
+    expect(f).toHaveBeenLastCalledWith(null);
+  });
+  it("without a line for all a second press takes the choice off, as before", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} start="cut" />);
+    await userEvent.click(screen.getByRole("button", { name: "Stage: Cutting" }));
+    await userEvent.click(screen.getByRole("option", { name: /Cutting/ }));
+    expect(f).toHaveBeenLastCalledWith(null);
+  });
+  it("a space in the middle of a name goes on with the name, and chooses nothing", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} />);
+    screen.getByRole("button", { name: "Stage" }).focus();
+    await userEvent.keyboard("raw s");
+    expect(f).not.toHaveBeenCalled();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    await userEvent.keyboard("h{Enter}");
+    expect(f.mock.calls).toEqual([["sheet"]]);
+  });
+  it("a long list has a search, where a space is a letter too", async () => {
+    const f = vi.fn();
+    const parts = Array.from({ length: 12 }, (_, i) => ({
+      value: `${i}`,
+      label: i === 7 ? "Side plate" : `Side ${i}`,
+    }));
+    show(<Stage f={f} options={parts} />);
+    screen.getByRole("button", { name: "Stage" }).focus();
+    await userEvent.keyboard("side pl");
+    expect(screen.getByRole("combobox")).toHaveValue("side pl");
+    expect(f).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    expect(f.mock.calls).toEqual([["7"]]);
+  });
+  it("the counts are those the page gives, a nought too, also when they change while the list is open", async () => {
+    const f = vi.fn(),
+      view = show(<Stage f={f} all="All stages" />);
+    await userEvent.click(screen.getByRole("button", { name: "Stage: All stages" }));
+    const said = () => screen.getAllByRole("option").map((o) => o.textContent);
+    expect(said()).toEqual(["All stages", "Cutting12", "Raw5", "Raw steel0", "Raw sheet metal3"]);
+    view.rerender(
+      <H.HadiProvider theme="light">
+        <H.ToastProvider>
+          <Stage f={f} all="All stages" options={stages.map((o) => ({ ...o, count: 1 }))} />
+        </H.ToastProvider>
+      </H.HadiProvider>,
+    );
+    expect(said()).toEqual(["All stages", "Cutting1", "Raw1", "Raw steel1", "Raw sheet metal1"]);
+  });
+  it("a choice that is no longer in the list is said by its value, and can be taken off", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} all="All stages" start="gone" />);
+    expect(screen.getByRole("button", { name: "Stage: gone" })).toHaveTextContent("gone");
+    await userEvent.click(screen.getByRole("button", { name: "Clear: Stage" }));
+    expect(f).toHaveBeenLastCalledWith(null);
+  });
+});
 describe("dates and repeated lines", () => {
   it("the calendar goes to the ends of a week, by the week of the language", async () => {
     const f = vi.fn();

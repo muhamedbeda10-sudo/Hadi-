@@ -487,6 +487,56 @@ export function corePages(l: L): Leaf[] {
           ),
         },
         {
+          name: 'Combobox look="filter", MultiSelect',
+          note: l(
+            "A filter that is on is coloured, and its cross takes it off. From nine lines on there is a search. On a phone the list is a sheet from the foot.",
+            "الفلتر المختار ملوّن، وعلامته تلغيه. البحث يظهر من تسعة اختيارات. وعلى الموبايل تفتح القائمة من أسفل الشاشة.",
+          ),
+          node: (
+            <div className="hd-row">
+              <Hold start={"weld" as string | null}>
+                {(v, s) => (
+                  <H.Combobox
+                    look="filter"
+                    steady
+                    label={l("Stage", "المرحلة")}
+                    all={l("All stages", "كل المراحل")}
+                    value={v}
+                    onChange={s}
+                    options={[
+                      { value: "cut", label: l("Cutting", "القص"), count: 12, tone: "info" },
+                      { value: "weld", label: l("Welding", "اللحام"), count: 7, tone: "warning" },
+                      {
+                        value: "raw",
+                        label: l("Raw material on order", "خامات تحت التوريد"),
+                        count: 0,
+                        tone: "danger",
+                      },
+                      { value: "done", label: l("Ready to ship", "جاهز للشحن"), count: 31, tone: "success" },
+                    ]}
+                  />
+                )}
+              </Hold>
+              <Hold start={null as string | null}>
+                {(v, s) => (
+                  <H.Combobox
+                    look="filter"
+                    steady
+                    label={l("Bought from", "جهة الشراء")}
+                    all={l("All suppliers", "كل الموردين")}
+                    options={many}
+                    value={v}
+                    onChange={s}
+                  />
+                )}
+              </Hold>
+              <Hold start={["a"]}>
+                {(v, s) => <H.MultiSelect label={l("Line", "الخط")} options={opts} value={v} onChange={s} />}
+              </Hold>
+            </div>
+          ),
+        },
+        {
           name: "Combobox, MultiSelect",
           node: (
             <div className="hd-cols">

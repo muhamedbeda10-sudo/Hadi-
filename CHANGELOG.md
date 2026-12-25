@@ -4,11 +4,14 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## For the version after the next
 
-For the library, on a touch screen only; with a mouse nothing changes:
+For the library. A figure, a permission and what is stored stay as they were:
 
-- **Small controls take a finger over 44px, and over 32px in a row of a table.** Taller to see: the button that shows a password (32px before), the switch between views (`Segmented`), the arrows in the list of columns and the links of the settings page. Pressed beyond what is drawn, with the look as it was: the cross of a search, the button of a banner, "Try again" after a failed save, "choose files", the buttons under an answer, the cross of a chip, the sign that opens an explanation, and the ticks and details of a row.
+- **The list to choose from is one list everywhere.** `Combobox` and `MultiSelect` open as a sheet from the foot of a phone, which stands on the keyboard and lets no tap through to the page. Up to eight lines have no search any more; a letter leads to the line that begins with it, and also opens the list from its button. What was typed is marked in the names.
+- **A filter for one choice:** `look="filter"` of `Combobox`. While it is on it is coloured, in the application's own colour, and a cross takes it off; `all` names the first line, "All lines", which gives `null`. `MultiSelect` in a bar has the same colour and cross.
+- **Two options for both:** `tone` of a choice puts a dot of that colour before its name, and `steady` makes the button of a filter as wide as its longest choice, so the bar does not move.
+- **On a touch screen small controls take a finger over 44px, and over 32px in a row of a table.** Taller to see: the button that shows a password (32px before), the switch between views (`Segmented`), the arrows in the list of columns and the links of the settings page. Pressed beyond what is drawn, with the look as it was: the cross of a search, the button of a banner, "Try again" after a failed save, "choose files", the buttons under an answer, the cross of a chip, the sign that opens an explanation, and the ticks and details of a row.
 
-**How to move over:** nothing has to be changed. An application that put in a taller size of its own for one of these takes it out.
+**How to move over:** nothing has to be changed. An application that put in a taller size of its own for one of these takes it out. A list of the application's own for its filters gives way to `Combobox` with `look="filter"`. `count` stays the application's own figure: count the rows with every other filter as it is, and without this one, or the figures are wrong as soon as one filter is on. The link "Forgot the password?" on `SignInPage` comes from the application: on a phone give it a height of 44px there.
 
 ## Not in a version yet
 

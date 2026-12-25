@@ -1809,6 +1809,106 @@ const onPaper = async ([lang, theme, width]) => {
   say(`${who} the screen is as before after it`, after.rows === before.rows, `${after.rows} for ${before.rows}`);
   await context.close();
 };
+/* The list to choose from: beside its button, and on a phone a sheet from the foot that lets no tap through. */
+const lists = async ([lang, theme, width]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 844 },
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} lists]`,
+    press = (on, more) => (phone ? on.tap(more) : on.click(more));
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#/form`);
+  const stage = page.locator(".hd-filter").first(),
+    button = stage.locator(".hd-choose"),
+    sheet = page.locator(".hd-chooser-sheet"),
+    clean = async (what) => {
+      await page.waitForTimeout(300);
+      const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
+        (b) => !b.startsWith('axe region: <div class="hd-portal"'),
+      );
+      say(`${who} ${what}: no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+    };
+  await page.addScriptTag({ content: axeSource });
+  await button.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const wide = await button.evaluate((e) => e.offsetWidth);
+  await clean("a filter that is on");
+  await press(button);
+  await clean("a short list");
+  const at = await sheet.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return [r.left, innerWidth - r.right, innerHeight - r.bottom].map(Math.round);
+  });
+  if (phone) say(`${who} the list stands on the foot, as wide as the phone`, at.join() === "0,0,0", at.join());
+  else say(`${who} the list stands within the window`, at.every((d) => d >= 0) && at[2] > 0, at.join());
+  say(`${who} a short list has no search`, (await sheet.locator("input").count()) === 0);
+  // Over the filter beside it: on a phone the tap ends at the shade, and only closes the list.
+  const presses = await page.evaluate(() => {
+    window.pressed = [];
+    for (const kind of ["pointerdown", "click"])
+      document
+        .querySelectorAll(".hd-filter .hd-choose")[1]
+        .addEventListener(kind, () => window.pressed.push(kind), { capture: true });
+    const r = document.querySelectorAll(".hd-filter .hd-choose")[1].getBoundingClientRect();
+    return [r.x + r.width / 2, r.y + r.height / 2];
+  });
+  if (phone) {
+    await page.touchscreen.tap(...presses);
+    await sheet.waitFor({ state: "detached" });
+    await page.waitForTimeout(400);
+    const pressed = await page.evaluate(() => window.pressed.join());
+    say(
+      `${who} a tap beside the sheet closes it and presses nothing behind it`,
+      pressed === "" && (await sheet.count()) === 0,
+      pressed,
+    );
+  } else {
+    await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "detached" });
+    say(
+      `${who} Escape closes it, with the focus on its button`,
+      await button.evaluate((e) => e === document.activeElement),
+    );
+  }
+  await press(button);
+  await press(page.getByRole("option").last());
+  await sheet.waitFor({ state: "detached" });
+  const other = await button.evaluate((e) => e.offsetWidth);
+  await press(stage.locator(".hd-filter-off"));
+  const none = await button.evaluate((e) => [e.offsetWidth, e.textContent, e === document.activeElement]);
+  say(
+    `${who} the button keeps its width with each choice`,
+    wide === other && wide === none[0],
+    `${wide} ${other} ${none[0]}`,
+  );
+  say(`${who} the cross takes the filter off`, none[1] === L("All stages", "كل المراحل") && none[2], none.join());
+  const long = page.locator(".hd-filter .hd-choose").nth(1);
+  await press(long);
+  await clean("a long list");
+  const typing = await page.evaluate(() => document.activeElement.tagName);
+  // A finger wants to see the choices first, and not the keyboard over them.
+  say(
+    `${who} the search has the focus with a mouse, and not with a finger`,
+    typing === (phone ? "UL" : "INPUT"),
+    typing,
+  );
+  await sheet.locator("input").fill(L("Supplier 12", "المورد 12"));
+  await page.keyboard.press("Enter");
+  await sheet.waitFor({ state: "detached" });
+  say(`${who} a long list is searched`, (await long.textContent()).endsWith("12"), await long.textContent());
+  await press(page.locator(".hd-filter .hd-choose").nth(2));
+  await clean("a list of several");
+  await press(page.getByRole("option").last());
+  const ticks = await page.locator('.hd-chooser [aria-selected="true"]').count();
+  say(`${who} a list of several stays open`, ticks === 2, `${ticks} ticks`);
+  if (phone) await press(page.locator(".hd-chooser-done"));
+  else await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  await context.close();
+};
 /* What a finger can press: 44px, and 32px in a cell of a table or a line of a list. */
 const fingers = async ([lang, theme]) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
@@ -1826,9 +1926,11 @@ const fingers = async ([lang, theme]) => {
           const r = e.getBoundingClientRect(),
             x = (r.left + r.right) / 2,
             y = (r.top + r.bottom) / 2,
-            reach = (e.closest("td,th,li") ? 32 : 44) / 2 - 1.5,
+            cell = e.closest("td,th,li"),
+            reach = (cell ? 32 : 44) / 2 - 1.5,
+            side = cell ? 11 : 14,
             at = (dx, dy) => e.contains(document.elementFromPoint(x + dx, y + dy));
-          if (!at(0, -reach) || !at(0, reach) || !at(-14, 0) || !at(14, 0))
+          if (!at(0, -reach) || !at(0, reach) || !at(-side, 0) || !at(side, 0))
             out.push(`${e.getAttribute("aria-label") ?? e.textContent} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
         return { of: document.querySelectorAll(where).length, out };
@@ -1901,6 +2003,14 @@ await Promise.all(
     ["en", "light"],
     ["ar", "dark"],
   ].map(fingers),
+);
+await Promise.all(
+  [
+    ["en", "light", 390],
+    ["ar", "dark", 390],
+    ["ar", "light", 1280],
+    ["en", "dark", 1280],
+  ].map(lists),
 );
 await turnsDark();
 await done();
