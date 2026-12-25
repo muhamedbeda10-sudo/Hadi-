@@ -1,0 +1,1 @@
+{ "nothing": ["*.md"], "pages": ["pages/", "shared/"], "server": ["server/", "shared/"] }

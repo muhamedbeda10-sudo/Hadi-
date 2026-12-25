@@ -1,0 +1,59 @@
+# The checks of an application, and its release. An example to copy to .github/workflows/ and fill in: the groups, the steps, the release.
+# "Which checks run, and when" (tests-run.md of the skill build-line) says why. Beside it in .github/: hadi-touched.mjs, hadi-touched.json, hadi-tested.mjs.
+#   a draft            Own checks: the groups of what it touched, on every push
+#   marked ready       All checks: everything, once, on the version that goes out
+#   merged, same files nothing again: built and released
+name: Checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  push:
+    branches: [proof/touched]
+  workflow_dispatch:
+
+# A newer push, or marking it ready, ends the round that is under way. A run on the main version is never ended.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # Two names, so that a round that left something out is never taken for the full one
+    name: ${{ github.event.pull_request.draft && 'Own checks' || 'All checks' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, checks: read, pull-requests: read } # the last two for hadi-tested, only to read
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 } # hadi-touched compares with the version before
+      - name: Did the same files pass on the pull request already?
+        id: tested
+        if: github.event_name == 'push'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: node .github/hadi-tested.mjs "All checks"
+      - name: Which checks does this change need?
+        id: touched
+        if: steps.tested.outputs.passed != 'yes'
+        run: node .github/hadi-touched.mjs
+      - uses: actions/setup-node@v4
+        if: steps.tested.outputs.passed != 'yes'
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+        if: steps.tested.outputs.passed != 'yes'
+      - name: Pages
+        if: steps.touched.outputs.pages == 'yes'
+        run: npm run test:pages
+      - name: Server
+        if: steps.touched.outputs.server == 'yes'
+        run: npm run test:server
+
+  release:
+    name: Release
+    needs: checks
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/proof/touched'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: { group: release, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Build it, release it, and wait until the running version answers with its number (release.md of the skill hadi)"
