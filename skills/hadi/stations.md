@@ -18,7 +18,7 @@ Steps 3 to 5 go round once for each release.
 
 **Stations 1 to 5 stop for nobody.** Each is worked out to its end, with what you assumed marked so. The owner is asked once, when all is ready, with the card of `owner.md`. What the answer changes is worked back into its station.
 
-**Nothing is built on what you only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the new rules and figures. A permission, a cost and a change to what is in use already are of the five, and each gets its own (`gates.md`).
+**Nothing is built on what you only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the new rules and figures. A permission, a cost and a change to what is in use already, a first limit on it too, are of the five, and each gets its own (`gates.md`).
 
 ## How to think
 
