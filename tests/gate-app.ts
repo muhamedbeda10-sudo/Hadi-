@@ -91,9 +91,9 @@ export function app({ init = ["--owner", "the-owner"], plan = true } = {}) {
     git("commit", "-qm", "change", "--allow-empty");
     return git("rev-parse", "HEAD");
   };
-  const run = (args: string[], more: Record<string, string> = {}, input = "") =>
+  const run = (args: string[], more: Record<string, string> = {}, input = "", tool = TOOL) =>
     new Promise<{ code: number | null; out: string }>((done) => {
-      const p = spawn(process.execPath, [TOOL, ...args], { cwd: root, env: { ...env, ...more } });
+      const p = spawn(process.execPath, [tool, ...args], { cwd: root, env: { ...env, ...more } });
       p.stdin.end(input);
       let out = "";
       p.stdout.on("data", (d) => (out += d));

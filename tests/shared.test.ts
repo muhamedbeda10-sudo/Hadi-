@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -122,17 +122,10 @@ const hadi = {
   written: [] as { state: string; description: string; at: string }[],
   asked: 0,
   url: "",
-  files: {
-    [A]: FILES.A,
-    [B]: FILES.B,
-    [BROKEN]: FILES.BROKEN,
-    [FORK]: FILES.FORK,
-  } as Record<string, string>,
 };
 const server = createServer((q, r) => {
   const u = new URL(q.url!, "http://x"),
-    answer = (x: unknown) => r.end(JSON.stringify(x)),
-    commit = u.href.match(/[0-9a-f]{40}/)?.[0] ?? "";
+    answer = (x: unknown) => r.end(JSON.stringify(x));
   hadi.asked++;
   if (hadi.fails) return (hadi.fails--, r.writeHead(502).end());
   if (hadi.down)
@@ -156,19 +149,14 @@ const server = createServer((q, r) => {
     if (u.pathname.endsWith("/commits/c1/statuses")) return answer(hadi.statuses);
     if (u.pathname.endsWith("/statuses")) return answer([]);
   }
-  // The program itself comes as a file, from another address that every session reaches.
-  const file = hadi.files[commit] ?? (commit === HEAD ? hadi.files[A] : undefined);
-  if (u.pathname === `/muhamedbeda10-sudo/Hadi-/${commit}/bin/hadi-gate.mjs` && file) return r.end(file);
   if (hadi.closed || (hadi.keyRefused && q.headers.authorization)) return r.writeHead(403).end("{}");
   if (u.pathname.endsWith("/issues")) {
     const page = Number(u.searchParams.get("page")),
       by = hadi.issues.filter((i) => i.user.login === u.searchParams.get("creator"));
     return answer(by.slice((page - 1) * 100, page * 100).map(({ events: _, ...i }) => i));
   }
-  if (u.pathname.endsWith("/contents/bin/hadi-gate.mjs") && file) return r.end(file);
   const events = u.pathname.match(/\/issues\/(\d+)\/events$/)?.[1];
   if (events) return answer(hadi.issues.find((i) => i.number === Number(events))!.events);
-  if (u.pathname.includes("/compare/")) return answer({ status: commit === FORK ? "diverged" : "ahead" });
   r.writeHead(404).end("{}");
 });
 beforeAll(async () => {
@@ -178,31 +166,17 @@ beforeAll(async () => {
 afterAll(() => void server.close());
 
 /** Runs the file the application holds. */
-const own = (a: App, args: string[], more: Record<string, string> = {}) =>
-  new Promise<{ code: number | null; out: string }>((done) => {
-    // Outside GitHub Actions `gh` asks. This one asks the stand-in.
-    const bin = join(a.root, "../bin");
-    mkdirSync(bin, { recursive: true });
-    writeFileSync(join(bin, "gh"), '#!/bin/sh\nexec curl -fsS "$GITHUB_API_URL/$2"\n', { mode: 0o755 });
-    const p = spawn(process.execPath, [join(a.root, ".github/hadi-gate.mjs"), ...args], {
-      cwd: a.root,
-      env: {
-        ...{ PATH: `${bin}:${process.env.PATH}`, HOME: a.root, GITHUB_REPOSITORY: "team/store" },
-        ...{
-          GITHUB_API_URL: hadi.url,
-          HADI_GATE_FILES: hadi.url,
-          HADI_GATE_GIT: `file://${store}`,
-          HADI_GATE_PAUSE: "0",
-          ...more,
-        },
-      },
-    });
-    p.stdin.end("{}");
-    let out = "";
-    p.stdout.on("data", (d) => (out += d));
-    p.stderr.on("data", (d) => (out += d));
-    p.on("close", (code) => done({ code, out }));
-  });
+const own = (a: App, args: string[], more: Record<string, string> = {}) => {
+  // Outside GitHub Actions `gh` asks. This one asks the stand-in.
+  const bin = join(a.root, "../bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, "gh"), '#!/bin/sh\nexec curl -fsS "$GITHUB_API_URL/$2"\n', { mode: 0o755 });
+  const env = {
+    ...{ PATH: `${bin}:${process.env.PATH}`, GITHUB_API_URL: hadi.url },
+    ...{ HADI_GATE_GIT: `file://${store}`, HADI_GATE_PAUSE: "0", ...more },
+  };
+  return a.run(args, env, "{}", join(a.root, ".github/hadi-gate.mjs"));
+};
 
 describe("the file an application keeps in the place of the check", () => {
   const settings = (a: App) => JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")) as object,
@@ -235,10 +209,15 @@ describe("the file an application keeps in the place of the check", () => {
     expect((await own(a, ["check"], RUN)).out).toContain("no piece");
     // The check that was found breaks off before it wrote.
     hadi.issues.push(yes(BROKEN, 1));
-    const event7 = join(a.root, "../seven.json");
-    writeFileSync(event7, JSON.stringify({ issue: { user: { login: "the-owner" }, title: "no L001-D1 for #6, #7" } }));
-    expect((await own(a, ["ci"], { ...RUN, GITHUB_EVENT_NAME: "issues", GITHUB_EVENT_PATH: event7 })).code).toBe(2);
-    expect(hadi.written).toMatchObject([{ state: "error", at: "c6" }]);
+    const event = join(a.root, "../event.json"),
+      ci = async (name: string, what: object) => {
+        hadi.written = [];
+        writeFileSync(event, JSON.stringify(what));
+        const { code } = await own(a, ["ci"], { ...RUN, GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: event });
+        return [code, ...hadi.written.map((w) => `${w.at} ${w.state}`)];
+      };
+    const user = { login: "the-owner" };
+    expect(await ci("issues", { issue: { user, title: "no L001-D1 for #6, #7" } })).toEqual([2, "c6 error"]);
     hadi.issues.pop();
     // A commit that is not Hadi's own.
     hadi.issues.push(yes(FORK, 1));
@@ -255,17 +234,9 @@ describe("the file an application keeps in the place of the check", () => {
     hadi.closed = true;
     hadi.statuses = [report(B)];
     // A green result from before does not stand for what was not judged, and a stranger's issue writes nothing.
-    const event = join(a.root, "../event.json"),
-      ci = async (name: string, what: object) => {
-        hadi.written = [];
-        writeFileSync(event, JSON.stringify(what));
-        const { code } = await own(a, ["ci"], { ...RUN, GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: event });
-        return [code, ...hadi.written.map((w) => `${w.at} ${w.state}`)];
-      };
     expect(await ci("pull_request_target", { pull_request: { number: 7 } })).toEqual([2, "c7 error"]);
     expect(hadi.written[0]!.description).toContain("answered 403");
     expect(await ci("pull_request_target", { pull_request: { number: 8 } })).toEqual([2]);
-    const user = { login: "the-owner" };
     expect(await ci("issues", { issue: { user, title: "no L001-D1 for #3 and #7" } })).toEqual([2, "c7 error"]);
     expect(await ci("issues", { issue: { user, title: "Colour is wrong since #7" } })).toEqual([2]);
     expect(await ci("issues", { issue: { user: { login: "x" }, title: "no L001-D1 for #7" } })).toEqual([2]);
@@ -335,6 +306,10 @@ describe("the file an application keeps in the place of the check", () => {
     expect(hadi.asked).toBe(before);
     rmSync(join(a.root, ".git/hadi-gate"), { recursive: true });
     expect((await own(a, ["hook"], { HADI_GATE_GIT: "http://127.0.0.1:9" })).code).toBe(1);
+    // Nor does it wait for one who gave no answer a moment ago.
+    before = hadi.asked;
+    expect(await own(a, ["hook"])).toMatchObject({ code: 1, out: expect.stringContaining("a moment ago") });
+    expect(hadi.asked).toBe(before);
     hadi.closed = false;
   }, 60_000);
   it("stays when the settings change, goes back to a check of its own, and names no third way", async () => {

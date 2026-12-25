@@ -13,7 +13,16 @@
 // is judged. A session of Claude's often reaches the application's repository and not Hadi's issues: there the version is the
 // one that GitHub's run wrote beside its last result. What a session finds opens nothing by itself.
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -57,24 +66,23 @@ async function get(url, options, tries = 3) {
 function told(program, args) {
   try {
     return execFileSync(program, args, {
-      encoding: "utf8",
-      maxBuffer: 2 ** 28,
-      timeout: 120_000,
-      stdio: ["ignore", "pipe", "pipe"],
+      ...{ encoding: "utf8", maxBuffer: 2 ** 28, timeout: 60_000, stdio: ["ignore", "pipe", "pipe"] },
+      // Nobody sits there to be asked for a password.
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
     });
   } catch (e) {
     return refuse(`${program} gave no answer: ${(e.stderr || e.message).trim().split("\n")[0].slice(0, 200)}`);
   }
 }
-/** Hadi's repository, or the application's own. `form` is "raw" for a file as it is, `body` is what is written there. */
-async function ask(path, { form = "json", body } = {}) {
+/** Hadi's repository, or the application's own. `body` is what is written there. */
+async function ask(path, body) {
   // Outside GitHub Actions `gh` asks: it knows how one is signed in there, and the way out through a proxy.
   if (!onGitHub()) return JSON.parse(told("gh", ["api", `repos/${path}`]));
   const token = process.env.GITHUB_TOKEN,
     of = (key) =>
       get(`${process.env.GITHUB_API_URL || "https://api.github.com"}/repos/${path}`, {
         headers: {
-          accept: `application/vnd.github.${form === "raw" ? "raw+json" : "v3+json"}`,
+          accept: "application/vnd.github+json",
           "user-agent": "hadi-gate",
           ...(key && { authorization: `Bearer ${key}` }),
         },
@@ -83,7 +91,7 @@ async function ask(path, { form = "json", body } = {}) {
   let answer = await of(token);
   // Hadi is public: where the key of the application is not taken for it, it is asked without one.
   if (token && [401, 403, 404].includes(answer.status) && path.startsWith(HADI)) answer = await of();
-  if (answer.ok) return form === "raw" ? answer.text : JSON.parse(answer.text || "null");
+  if (answer.ok) return JSON.parse(answer.text || "null");
   const again = Number(answer.headers.get("x-ratelimit-reset"));
   return refuse(
     `GitHub answered ${answer.status} for ${path}${
@@ -134,45 +142,53 @@ export async function chosen(issues, owners, first, now, madeWith) {
   }
   return { soon };
 }
-/** Hadi's main version kept beside the check, for a session: its commits, and a file of one when it is asked for. */
+/** Another step may have come first with the same: then that one stays. */
+function settle(part, place) {
+  try {
+    renameSync(part, place);
+  } catch (e) {
+    if (!existsSync(place)) throw e;
+    rmSync(part, { recursive: true, force: true });
+  }
+}
+/** Hadi's main version, kept in the folder of git: its commits, and a file of one when it is asked for. */
 const copyOf = (store) => join(store, "hadi.git");
+/** Brings it to today. Hadi is public: whatever key this place has for the application is not sent along. */
+async function renew(store, tries = 3) {
+  const copy = copyOf(store),
+    part = `${copy}.${process.pid}`,
+    open = ["-c", "http.https://github.com/.extraheader="],
+    from = `${process.env.HADI_GATE_GIT || "https://github.com"}/${HADI}.git`;
+  try {
+    if (existsSync(copy)) told("git", [...open, "-C", copy, "fetch", "-q", "origin", "+main:main"]);
+    else {
+      mkdirSync(store, { recursive: true });
+      const only = ["--bare", "--filter=blob:none", "--single-branch", "--branch", "main"];
+      told("git", [...open, "clone", "-q", ...only, from, part]);
+      settle(part, copy);
+    }
+  } catch (e) {
+    rmSync(part, { recursive: true, force: true });
+    if (!onGitHub() || tries === 1) throw e;
+    await pause(8 / tries);
+    await renew(store, tries - 1);
+  }
+}
 /**
  * Whether a commit is on Hadi's main version. Anyone's own copy of the repository answers under the same address, so no
  * commit runs before this was asked.
  */
 async function onMain(store, commit) {
-  if (onGitHub()) {
-    const { status } = await ask(`${HADI}/compare/${commit}...main?per_page=1`).catch((e) => {
-      if (/ 404\b/.test(e.message)) return {};
-      throw e;
-    });
-    return ["ahead", "identical"].includes(status);
-  }
-  const copy = copyOf(store),
-    holds = () => {
-      try {
-        execFileSync("git", ["-C", copy, "merge-base", "--is-ancestor", commit, "main"], { stdio: "ignore" });
-        return true;
-      } catch {
-        return false;
-      }
-    };
-  if (existsSync(copy)) {
-    if (holds()) return true;
-    told("git", ["-C", copy, "fetch", "-q", "origin", "+main:main"]);
-    return holds();
-  }
-  const part = `${copy}.${process.pid}`,
-    from = `${process.env.HADI_GATE_GIT || "https://github.com"}/${HADI}.git`;
-  mkdirSync(store, { recursive: true });
-  told("git", ["clone", "-q", "--bare", "--filter=blob:none", "--single-branch", "--branch", "main", from, part]);
-  try {
-    renameSync(part, copy);
-  } catch (e) {
-    // Another step came first with the same copy.
-    if (!existsSync(copy)) throw e;
-    rmSync(part, { recursive: true, force: true });
-  }
+  const holds = () => {
+    try {
+      execFileSync("git", ["-C", copyOf(store), "merge-base", "--is-ancestor", commit, "main"], { stdio: "ignore" });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (existsSync(copyOf(store)) && holds()) return true;
+  await renew(store);
   return holds();
 }
 async function approved({ owners, shared }, store) {
@@ -205,7 +221,7 @@ async function approved({ owners, shared }, store) {
 const repository = (root) => {
   let from = "";
   try {
-    from = execFileSync("git", ["remote", "get-url", "origin"], { cwd: root, encoding: "utf8", stdio: "pipe" });
+    from = told("git", ["-C", root, "remote", "get-url", "origin"]);
   } catch {
     // It is told below.
   }
@@ -232,37 +248,27 @@ async function reported(root, { shared }, store) {
 /** The check of that commit, kept in the folder of git, where no commit of the application carries it along. */
 async function fetched(store, commit) {
   const folder = join(store, commit),
-    file = join(folder, "hadi-gate.mjs");
+    file = join(folder, "hadi-gate.mjs"),
+    part = `${file}.${process.pid}`;
   if (existsSync(file)) return file;
-  let text;
-  if (onGitHub())
-    try {
-      text = await ask(`${HADI}/contents/${FILE}?ref=${commit}`, { form: "raw" });
-    } catch (e) {
-      if (!(e instanceof Refusal)) throw e;
-      const from = `${process.env.HADI_GATE_FILES || "https://raw.githubusercontent.com"}/${HADI}/${commit}/${FILE}`,
-        answer = await get(from, { headers: { "user-agent": "hadi-gate" } });
-      text = answer.ok ? answer.text : refuse(`the check of ${commit} did not come (${answer.status})`);
-    }
-  else if (await onMain(store, commit)) text = told("git", ["-C", copyOf(store), "show", `${commit}:${FILE}`]);
-  else refuse(`${commit} is not on the main version of Hadi`);
+  if (!(await onMain(store, commit))) refuse(`${commit} is not on the main version of Hadi`);
+  const text = told("git", [
+    "-c",
+    "http.https://github.com/.extraheader=",
+    "-C",
+    copyOf(store),
+    "show",
+    `${commit}:${FILE}`,
+  ]);
   if (!text.startsWith("#!/usr/bin/env node")) refuse(`what came for ${commit} is not the check`);
   mkdirSync(folder, { recursive: true });
   // Two steps at the same time: neither reads half a file.
-  writeFileSync(`${file}.${process.pid}`, text);
-  try {
-    renameSync(`${file}.${process.pid}`, file);
-  } catch (e) {
-    // On Windows the step that came first may hold it open. It is the same commit.
-    if (!existsSync(file)) throw e;
-  }
+  writeFileSync(part, text);
+  settle(part, file);
   return file;
 }
 async function find(root, command) {
-  const store = join(
-      resolve(root, execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: root, encoding: "utf8" }).trim()),
-      "hadi-gate",
-    ),
+  const store = join(resolve(root, told("git", ["-C", root, "rev-parse", "--git-common-dir"]).trim()), "hadi-gate"),
     last = join(store, "last.json");
   let config, known;
   try {
@@ -282,6 +288,14 @@ async function find(root, command) {
   // What only writes the record opens nothing: it runs on the version of the last hour, and on the last one when nobody answers.
   const writes = !JUDGES.includes(command);
   if (writes && known && (command === "hook" || Date.now() - known.at < HOUR)) return run(known.commit);
+  if (command === "hook") {
+    // Before each file somebody writes: where Hadi does not answer, that is not waited for each time.
+    const tried = join(store, "tried");
+    if (existsSync(tried) && Date.now() - statSync(tried).mtimeMs < HOUR / 6)
+      refuse("Hadi gave no answer a moment ago");
+    mkdirSync(store, { recursive: true });
+    writeFileSync(tried, "");
+  }
   let commit;
   try {
     commit = await approved(config, store);
@@ -334,10 +348,8 @@ async function closed(root, why, judged) {
       const pr = await ask(`${repo}/pulls/${n}`);
       if (pr.state !== "open" || pr.base.ref !== (config.main ?? pr.base.repo.default_branch)) continue;
       await ask(`${repo}/statuses/${pr.head.sha}`, {
-        body: {
-          ...{ state: "error", context: RESULT, description: why.slice(0, 140) },
-          target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
-        },
+        ...{ state: "error", context: RESULT, description: why.slice(0, 140) },
+        target_url: `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID ?? ""}`,
       });
     } catch (e) {
       console.error(`The result of #${n} could not be written: ${e.message}`);

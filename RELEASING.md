@@ -24,7 +24,7 @@ An application takes what is new by itself, at its next job, and reads nothing b
 
 Applications set up with `init --shared` run the commit of `hadi-gate` that the owner said yes to, and no other. So a release alone changes nothing for them.
 
-1. The version is on `main` and released, and `bin/hadi-gate.mjs` or a file it needs changed in it. Where nothing of it changed, there is nothing to ask.
+1. The commit is on `main` and its two checks are green, with a number of its own or without, and `bin/hadi-gate.mjs` changed in it. Where nothing of it changed, there is nothing to ask.
 2. It serves the pieces that are under way: a record written by the version before it passes, tried on one, and the version before it reads what this one writes, for the day it is taken back. It is one file: what needs another workflow or a second file beside it reaches the applications only with a change in each.
 3. The owner gets one message: what changes for them and for the applications, which version it goes back to, and the link, to be opened in the browser. Nobody else presses it, and no session opens such an issue, for a trial neither:
 

@@ -707,18 +707,16 @@ function untried(text, open) {
 const opener = (root, ref, docs) => {
   const known = new Map(docs),
     load = (paths) => {
-      const fresh = [...new Set(paths)].filter((path) => !known.has(path));
       // A link that leaves the repository opens nothing.
-      for (const path of fresh.filter((path) => path.startsWith("../"))) known.set(path, null);
-      const inside = fresh.filter((path) => !known.has(path));
+      const fresh = [...new Set(paths)].filter((path) => !known.has(path) && !path.startsWith("../"));
       texts(
         root,
-        inside.map((path) => `${ref}:${path}`),
-      ).forEach((text, i) => known.set(inside[i], text));
+        fresh.map((path) => `${ref}:${path}`),
+      ).forEach((text, i) => known.set(fresh[i], text));
     };
   const open = (path) => {
     load([path]);
-    return known.get(path);
+    return known.get(path) ?? null;
   };
   return Object.assign(open, { load });
 };
@@ -840,18 +838,16 @@ const numberIn = (cell) => {
   const found = cell.match(/^[^\p{L}\p{N}]*B[^\p{L}\p{N}]{0,2}(\d+)\p{L}?(?:\]\(.*\)|[^\p{L}\p{N}])*$/iu);
   return found && `B${found[1]}`;
 };
-/** How many heads of the reference a table has. "Lands in" nearly right counts for two: no other table has it. */
-const likeness = (head) =>
-  cellsOf(head.replace(/[*_`]/g, "")).reduce(
-    (n, x) =>
-      n +
-      (/^lands?\W*in$/i.test(x)
-        ? 2
-        : Number(
-            /^(?:place|says(?:, in short)?|in the application|test and its result|reviewer worked out)$/i.test(x),
-          )),
-    0,
+/** Whether a table has heads of the reference: "Lands in", also nearly right, since no other table has it, or two of the rest. */
+const isAlike = (head) => {
+  const heads = cellsOf(head.replace(/[*_`]/g, ""));
+  return (
+    heads.some((x) => /^lands?\W*in$/i.test(x)) ||
+    heads.filter((x) =>
+      /^(?:place|says(?:, in short)?|in the application|test and its result|reviewer worked out)$/i.test(x),
+    ).length > 1
   );
+};
 /** The line under the heads of a table. */
 const RULED = /^[\s|:-]*-[\s|:-]*$/;
 /**
@@ -878,7 +874,7 @@ function shaped(text, all, known) {
       body = head
         ? lines.slice(line + 1).map(cellsOf)
         : lines.filter((l) => (l.startsWith("|") && !RULED.test(l)) || numberIn(cellsOf(l)[0])).map(cellsOf),
-      alike = likeness(head) > 1,
+      alike = isAlike(head),
       names = (cells) => (cells.join(" ").match(LANDS_IN) ?? []).some((x) => known.has(x)),
       ours = body.filter((cells) => {
         const no = numberIn(cells[0]);
@@ -1011,7 +1007,7 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
     late(
       tables
         .flatMap((t) => t.trim().split("\n").slice(1))
-        .map((l) => l.trim().split("|").slice(1).map(tidy))
+        .map(cellsOf)
         .filter(([no]) => !/^(?:B\d+|:?-+:?)$/.test(no)),
       (nos) =>
         `${path}: ${nos.map((no) => `"${no}"`).join(", ")} is no number of a row: write B014, and no sign beside it`,
@@ -1022,16 +1018,19 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
   const waiting = [],
     nowhere = [];
   for (const [no, found] of all) {
+    const [row] = found,
+      { path, cells } = row,
+      say = (why) => faults.push(`${path}, ${no}: ${why}`),
+      lands = box(cells, 3),
+      to = landing(cells, LANDS_IN),
+      off = PUT_OFF.test(lands),
+      asks = !off && QUESTION.test(lands),
+      astray = !off && !asks && to.every((x) => x === data.from);
     if (!whole && !mine.has(no)) {
-      const lands = box(found[0].cells, 3);
-      if (PUT_OFF.test(lands)) continue;
-      if (QUESTION.test(lands)) waiting.push(no);
+      if (asks) waiting.push(no);
       // A cell that was forgotten moves the others: what this piece builds stands in the row, and not under "Lands in".
-      else if (landing(found[0].cells, LANDS_IN).every((x) => x === data.from)) {
-        if (ours(found[0].cells))
-          faults.push(`${found[0].path}, ${no}: it names what ${data.piece} builds, and not under "Lands in"`);
-        else nowhere.push(no);
-      }
+      else if (astray && ours(cells)) say(`it names what ${data.piece} builds, and not under "Lands in"`);
+      else if (astray) nowhere.push(no);
       continue;
     }
     // Another piece had it when this one's plan got its yes, and answers for it no more: it is told, and does not stop a piece that was reviewed.
@@ -1041,7 +1040,6 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
       strangers = pieces.filter((x) => x !== data.piece);
     if (
       !whole &&
-      strangers.length &&
       !pieces.includes(data.piece) &&
       !state.rows?.includes(no) &&
       strangers.some((x) => line[x]?.state && onlyPlan(line[x].data, line[x].state))
@@ -1051,19 +1049,12 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
       );
       continue;
     }
-    const [row] = found,
-      { path, cells } = row,
-      say = (why) => faults.push(`${path}, ${no}: ${why}`),
-      lands = box(cells, 3),
-      to = landing(cells, LANDS_IN),
-      lost = to.filter((x) => !known.has(x)),
-      off = PUT_OFF.test(lands),
-      asks = !off && QUESTION.test(lands);
+    const lost = to.filter((x) => !known.has(x));
     if (found.length > 1) say("it stands there more than once: each row has a number of its own");
     if (lost.length) say(`it lands in ${lost.join(", ")}, which is nowhere`);
     else if (asks && !/[\d٠-٩]/.test(lands.replace(LANDS_IN, "")))
       say('it is a question without its number in docs/system.md: "question 3". Once it is answered the word goes');
-    else if (to.every((x) => x === data.from) && !asks && !off)
+    else if (astray)
       say('it lands nowhere: name its rule, feature or piece, or say "question 3", "later: why" or "not needed: why"');
     // It names only pieces that nobody asks, and no rule or feature that another could have it by. One that is filled was done.
     else if (
@@ -1998,8 +1989,8 @@ const NO =
  */
 export function yeses(comments, decisions, owners) {
   const mine = owners.map((o) => o.toLowerCase()),
+    // True for a yes. For a no, where it was written.
     answers = new Map(),
-    held = new Map(),
     notes = [],
     lines = (c) => (c.body ?? "").replace(MARKS, "").split("\n");
   let refused = null;
@@ -2038,11 +2029,7 @@ export function yeses(comments, decisions, owners) {
       const about = ids.map((id) => decisions.find((x) => x.id.toLowerCase() === id.toLowerCase()));
       // It names none, or one that was withdrawn or renumbered since.
       if (!about.length || about.includes(undefined)) refused = where(c);
-      for (const d of about)
-        if (d && (no || d.says)) {
-          answers.set(d.id, false);
-          held.set(d.id, where(c));
-        }
+      for (const d of about) if (d && (no || d.says)) answers.set(d.id, where(c));
     }
   }
   for (const d of decisions) {
@@ -2059,7 +2046,7 @@ export function yeses(comments, decisions, owners) {
     );
   }
   for (const [id, yes] of answers)
-    if (!yes) notes.push(`The owner wrote about ${id} by hand${held.get(id)}, and it is no yes`);
+    if (yes !== true) notes.push(`The owner wrote about ${id} by hand${yes}, and it is no yes`);
   return { waiting: decisions.filter((d) => answers.get(d.id) !== true), notes };
 }
 
@@ -2357,12 +2344,12 @@ const need = (options, name, otherwise) => {
   return options[name] === undefined && otherwise !== undefined ? otherwise : stop(`--${name} is missing`);
 };
 
-/** The commit of Hadi that stands in this folder. In a package, or as the one file in an application, it is not known. */
+/** The commit of Hadi that stands in this folder, or null: in a package, or as the one file in an application, it is not known. */
 const ours = (folder) =>
   quiet(() => {
     git(folder, ["ls-files", "--error-unmatch", "hadi-gate-shared.mjs"]);
     return git(folder, ["rev-parse", "HEAD"]).trim();
-  }) ?? stop("run init from a copy of Hadi's repository: the file that finds the shared check lies there");
+  });
 function init(root, options) {
   const text = here(root, CONFIG),
     had = text === null ? null : settings(text);
@@ -2392,7 +2379,10 @@ function init(root, options) {
               ? { first: true }
               : options.shared !== true && stop('--shared stands alone, or is "first" or "no"')),
             // From a copy of Hadi it is that commit, from the application itself the one that stood there.
-            from: quiet(() => ours(dirname(self))) ?? had?.shared?.from ?? ours(dirname(self)),
+            from:
+              ours(dirname(self)) ??
+              had?.shared?.from ??
+              stop("run init from a copy of Hadi's repository: the file that finds the shared check lies there"),
           };
   const config = {
     owners,
@@ -2411,9 +2401,7 @@ function init(root, options) {
   // Kept once for all applications, the file here only finds the check. It lies beside this one in Hadi's folder, and not
   // where the check runs from here: then the one in the application stays as it is.
   const from = shared ? join(dirname(self), "hadi-gate-shared.mjs") : self;
-  if (existsSync(from)) {
-    if (resolve(from) !== resolve(root, SELF)) copyFileSync(from, join(root, SELF));
-  }
+  if (existsSync(from) && resolve(from) !== resolve(root, SELF)) copyFileSync(from, join(root, SELF));
   write(
     root,
     FLOW,
