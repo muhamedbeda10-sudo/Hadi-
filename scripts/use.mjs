@@ -1945,6 +1945,8 @@ const thousands = async ([lang, theme, width]) => {
     drawing = (n) => L(`Drawing ${n}`, `الرسمة ${n}`),
     /** What a person sees and what is said to one who does not. */
     state = async () => {
+      // The sheet of a phone slides in: until it stands, its last lines are under the foot of the window.
+      await sheet.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
       await page.waitForTimeout(120);
       return list.evaluate((ul) => {
         const box = ul.getBoundingClientRect(),
