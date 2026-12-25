@@ -23,18 +23,19 @@ It goes into the application, `scripts/speed.mjs`, with a line for each thing so
 // node scripts/speed.mjs http://localhost:3000
 import { chromium } from "playwright";
 const base = process.argv[2];
-const rows = (p) => p.waitForFunction(() => document.querySelector("tbody tr"));
+const rows = (p) => p.waitForFunction(() => /\d{4}/.test(document.querySelector("tbody tr")?.textContent));
 // What somebody waits for: where they stand, what they press, and what is true in the page when they can go on.
+// Name what only a real row has, here the number of an order: a row that says "Loading" or "Nothing found" is a tr too.
 const waits = {
   "Open the orders": [
     (p) => p.goto("about:blank"),
     (p) => p.goto(base + "/orders", { waitUntil: "commit" }),
-    () => document.querySelector("tbody tr"),
+    () => /\d{4}/.test(document.querySelector("tbody tr")?.textContent),
   ],
   "Search the orders": [
     async (p) => { await p.goto(base + "/orders"); await rows(p); await p.getByRole("searchbox").fill("1042"); },
     (p) => p.getByRole("button", { name: "Search" }).click({ noWaitAfter: true }),
-    () => document.querySelectorAll("tbody tr").length === 1,
+    () => { const r = document.querySelectorAll("tbody tr"); return r.length === 1 && r[0].textContent.includes("1042"); },
   ],
 };
 const browser = await chromium.launch();
