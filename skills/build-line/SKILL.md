@@ -36,7 +36,7 @@ Question: none. (Or: the question, the recommended answer, the answer and its da
 
 ## 2. The states
 
-Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words and only its yes is awaited, `gates.md`: that is ready to build and not to go out, and stands in a release of its own); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
+Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words and only its yes is awaited, `gates.md`: that is ready to build and not to go out, and stands in a release of its own; a task of a later release that needs it waits until it is merged); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
 
 **Who plans does not build.** A release is built in a new conversation, which opens this page whole, then the list and the first task, and starts from the files alone. What it cannot find there goes back as a question.
 
