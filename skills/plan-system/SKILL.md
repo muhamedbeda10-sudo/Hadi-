@@ -14,7 +14,7 @@ It writes one file in the application, `docs/system.md`. **In an application tha
 - **Nothing is assumed in silence.** What you filled in is marked "assumed". A rule, a calculation, a permission or a cost that is only assumed is not built on: it stands on the card, with your recommended answer.
 - **Every detail gets its answer** by `questions.md` of `hadi`. More than one way is shown where it changes speed, safety, cost or upkeep, in plain words.
 - **Look for gaps between the answers:** two rules that disagree, a part that does another's work, a case no rule covers. Each is a line of the card, not a silent repair.
-- **Agreed is not proposed.** The state of each rule and decision begins with that word: assumed, proposed, agreed, or replaced by another number. Only the owner makes a rule agreed, by a yes to it, to the card a new rule stands on (a rule on what is in use already, a first one too, needs its own), or by giving the reference to follow (`reference.md` of `hadi`).
+- **Agreed is not proposed.** The state of each rule and decision begins with that word: assumed, proposed, agreed, or replaced by another number. Only the owner makes a rule agreed, by asking for it, by a yes to the card it stands on, or by giving the reference to follow (`reference.md` of `hadi`). What you settled yourself under their standing yes (`gates.md` of `hadi`) stays "assumed", with its date, until they said something of it.
 - **The file lives.** Work that changes a rule or a decision changes its line, with the date. A replaced line stays and names what replaced it.
 
 ## The order
@@ -41,7 +41,7 @@ One line for each that is hard to undo. D001: what, why, what else was looked at
 
 - Chosen from what the owner already runs and can keep alive, what this kind of work needs, and what this product needs (phone, offline, heavy calculation, many people at once). Two or three that fit in one table, one recommended. A new technology needs a reason from the work.
 - The exact version, from the maker's own site today, and how a thing is done well from the maker's own documents.
-- What costs money, or changes who may do what, waits for a yes.
+- What costs money, or changes who may do what, is a line of its own on the card, with its price or who may what before and after.
 
 ### 3. The parts
 
@@ -188,4 +188,4 @@ Add to the application's `CLAUDE.md` a few lines that say which file of `docs/` 
 
 ## Report
 
-In short Egyptian Arabic: what the system must never get wrong and what protects it, the decisions that wait for a yes with your recommendation, and what is still assumed.
+In short Egyptian Arabic: what the system must never get wrong and what protects it, the decisions that stand on the card with your recommendation, and what is still assumed.

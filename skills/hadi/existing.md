@@ -9,7 +9,7 @@ Part of the skill `hadi`: read `SKILL.md` first.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile, and a new look once its picture has a yes.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
-7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own release.
+7. **Keep calculations apart from the look.** One that should change is a line by itself on the card: what is wrong, the old and new results on real rows, where it is used. Each has its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
 9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
@@ -25,7 +25,7 @@ The parts. All of them are taken unless the request names some. What the card sh
 | Part | What is settled there |
 |---|---|
 | The flow and the story of each page | How the work on each is divided; what is shown and what is left out; which pages stay, join or go; their order; what stands first on each |
-| Calculations and rules | Each change by itself, with a yes of its own on old and new results |
+| Calculations and rules | Each change by itself, with its old and new results |
 | The shape: where the pages stand, what is always in sight | Which of two or three shapes; the entries and their order; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |

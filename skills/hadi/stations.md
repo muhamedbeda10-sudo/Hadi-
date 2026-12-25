@@ -18,7 +18,7 @@ Steps 3 to 5 go round once for each release.
 
 **Stations 1 to 5 stop for nobody.** Each is worked out to its end, with what you assumed marked so. The owner is asked once, when all is ready, with the card of `owner.md`. What the answer changes is worked back into its station.
 
-**Nothing is built on what you only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the new rules and figures. A permission, a cost and a change to what is in use already, a first limit on it too, are of the five, and each gets its own (`gates.md`).
+**Nothing is built on what you only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to them. A permission, a cost and a change to what is in use already, a first limit on it too, are of the five: `gates.md` says what has to be there before each.
 
 ## How to think
 
@@ -32,12 +32,12 @@ Most of the effort goes to stations 3 and 4: an hour there saves days of buildin
 
 ## One page, one feature
 
-In an application whose `docs/hadi.md`, product page and rules are there; what else is missing (the design, the tasks) is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
+In an application whose `docs/hadi.md`, product page and rules are there; what else is missing (the design, the tasks) is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, by `gates.md`.
 
 1. **One task** in `docs/tasks/README.md`, in the shape of `build-line`, with the table of `questions.md` answered in it. The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`. Held to a specification or a workbook: `reference.md` first.
 2. **One picture** of the page and of each view of it, with rows that look like the real ones, beside how it is today.
 3. **Someone who wrote none of it** reads the task and the picture before the yes.
-4. **One yes,** to the task and the picture together (`owner.md`); a permission, a cost and whatever else of the five stands on it each gets its own, in written words (`gates.md`). Then it is built, tried, read and released as a small change is, without a second yes to the same thing.
+4. **One yes,** to the task and the picture together (`owner.md`), and to each of the five that stands on them as a line. Then it is built, tried, read and released as a small change is, without a second yes to the same thing.
 
 ## 1. The idea
 
@@ -59,7 +59,7 @@ One line for each feature in `docs/product.md` (`record.md`), with a number that
 - **Who may see and do what,** kept on the server.
 - **The data:** where each thing comes from, how late, who is right when two sources differ, what happens when two people change one record, what is kept for ever.
 
-**A calculation or a rule that should change** is proposed, never slipped in with the look. For each: what is wrong and how you know; the old and the new result side by side on real rows, and how many change; every page, export, message and earlier report that uses it; what happens to what was recorded. A yes for each one (`gates.md`), and a release of its own, so that it can go back without the rest.
+**A calculation or a rule that should change** is never slipped in with the look. One the owner asked for is done, one that is your own idea stands on the card as a proposal. For each: what is wrong and how you know; the old and the new result side by side on real rows, and how many change; every page, export, message and earlier report that uses it; what happens to what was recorded. Each by `gates.md`, and in a release of its own, so that it can go back without the rest.
 
 ## 4. The flow
 
@@ -78,7 +78,7 @@ The recommended shape and style, the longest names, a bad day and not a tidy one
 
 ## 6. The build
 
-The plan of the system with `plan-system`, then the tasks with `build-line`, which runs by itself and stops only for the five. Small releases, each useful by itself, the riskiest or most used first; old and new may live side by side. Changes to the database only add, until the old way is no longer used. What the library has no shape for goes to Hadi, not into one application.
+The plan of the system with `plan-system`, then the tasks with `build-line`, which runs by itself. Small releases, each useful by itself, the riskiest or most used first; old and new may live side by side. Changes to the database only add, until the old way is no longer used. What the library has no shape for goes to Hadi, not into one application.
 
 ## 7. The tests
 

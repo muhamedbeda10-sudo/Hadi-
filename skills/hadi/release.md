@@ -41,7 +41,7 @@ Part 3 of `small.md`, and in large work all of this, by Claude:
 
 **What shows only in the real place is named before the release:** a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it waits for their word.
 
-**When the trial finds a fault** nothing has reached the people. Find the cause, repair it, leave a test that would have caught it, and try again what failed and what the repair touched. One line in the report says it. The owner is asked only when the repair needs one of the five, or the same check failed three times and the cause is not known. A fault that the running version has already is told at once and becomes an ask of its own.
+**When the trial finds a fault** nothing has reached the people. Find the cause, repair it, leave a test that would have caught it, and try again what failed and what the repair touched. One line in the report says it. The owner is asked only when the same check failed three times and the cause is not known. A fault that the running version has already is told at once and becomes an ask of its own.
 
 ## What stops a release
 
@@ -51,7 +51,7 @@ One of these is enough:
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, or a temporary version that was not proved to stand apart from the real data;
 - no reading by someone who did not build it, something that does harm still open (the seven of `reader.md`; all else stops nothing), or a file changed after it that had to be read again and was not;
-- one of the five without its yes (`gates.md`), or a new look or large work without its own (an urgent version of the library apart);
+- one of the five without what `gates.md` wants before it, or a new look or large work without the owner's yes (an urgent version of the library apart);
 - a change about something that shows only in the real place and could not be tried;
 - a line of "The settings of the release" without a result;
 - no version to go back to, a way back that was never tried, a change to the database that the version before cannot live with, or no way for Claude to see how the deployment ended and to go back, or do step 3 of `back.md`, by itself.
@@ -67,6 +67,6 @@ It goes out by itself. What was tried is what runs.
 - The way back is ready before: the version by its name, the steps, and what will count as broken.
 - What stops the application for a moment, or changes the database, waits for a quiet hour. The rest goes out at once.
 - **After it only the deployment itself is looked at:** did it end well, is the new version the one that runs, does the site answer. Claude does not open the pages of the running version to check them, and needs no account there for it; an older line in the application's own instructions that asks for it is taken out. When the deployment failed or the site does not answer, go back.
-- **The message to the owner:** each thing they asked for and how it was seen working, what they asked for that is not in it and when it comes, what else was released, where to look, what was not tried, and the version to go back to.
+- **The message to the owner:** each thing they asked for and how it was seen working, what they asked for that is not in it and when it comes, what else was released, a line by itself for each of the five (`gates.md`), where to look, what was not tried, and the version to go back to.
 
 **The running version is broken,** by the deployment or by what people report: `back.md`, before all other work.
