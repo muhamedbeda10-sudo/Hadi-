@@ -1,7 +1,7 @@
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { REVIEWED, SHORT, app, batch, cells, ci, code, fill, planned, task, type App } from "./gate-app";
+import { app, batch, ci, code, goOn, passed, type App } from "./gate-app";
 
 const MAIN = ["--owner", "the-owner", "--main", "live"];
 /** An application whose work is joined on `main`, the default branch, by plain commits, and goes out from `live`. */
@@ -27,38 +27,21 @@ const EVENT = { repository: { default_branch: "main" } };
 describe.concurrent("a live branch of its own", () => {
   it("gets pieces that were joined by plain commits, one after the other, release after release", async () => {
     const a = await twoBranches();
-    await batch(a, code(1));
+    batch(a, code(1), "L002", "origin/live");
     await a.passes();
     expect((await a.run(["check"])).out).toMatch(/The version to go back to is [0-9a-f]{7}/);
     // A second one before the release: its review covers all that goes out.
-    await batch(a, code(2), "T002", "L003");
+    batch(a, code(2), "L003", "origin/live");
     await a.passes();
     release(a);
     expect((await a.run(["check"])).out).toContain("No code is changed");
-    await batch(a, code(3), "T003", "L004");
+    batch(a, code(3), "L004", "origin/live");
     await a.passes();
-  }, 90_000);
-  it("refuses code nobody reviewed, and a piece that is not finished though a later review covers its code", async () => {
-    const a = await twoBranches();
-    await batch(a, code(1));
-    a.save(code(9));
-    await a.refused("the code was changed after its review");
-    a.git("reset", "-q", "--hard", "HEAD~1");
-    // T002 is built and told, its batch neither tested nor reviewed; a short change after it is.
-    await planned(a, task("T002", { state: "planned" }), "L003");
-    a.save({ ...code(2), ...task("T002") });
-    await a.line(["task", "T002", "--piece", "L003"]);
-    a.save();
-    await a.line(["new", "Small", "--way", "short"], ["start", "6", "--piece", "L004"]);
-    a.save(code(4));
-    await a.line(...[...SHORT.slice(1), REVIEWED].map((x) => [...x, "--piece", "L004"]));
-    a.save();
-    await a.refused("L003 is not finished: what goes to live was tested and reviewed as a whole");
   }, 90_000);
   it("judges what goes into it, and shows what stands on the way there without turning red", async () => {
     const a = await twoBranches();
     const before = a.git("rev-parse", "HEAD");
-    await planned(a, task("T001", { state: "planned" }));
+    a.save({ "db/1.sql": "drop table parts;\n" });
     const after = a.save(code(1));
     a.publish();
     const push = (name: string, from: string, to: string) => {
@@ -68,30 +51,10 @@ describe.concurrent("a live branch of its own", () => {
     const way = await push("main", before, after);
     expect(way.out).toContain("Still open before the merge");
     expect(way.code).toBe(0);
-    // Code may lie where work is joined before its piece does: that is said, and is red anywhere else and on the way out.
+    expect(way.out).toContain("Whether somebody read it is asked on the pull request");
     a.git("checkout", "-q", "main");
-    a.git("reset", "-q", "--hard", before);
-    const bare = a.save(code(2));
-    a.git("push", "-q", "-f", "origin", "main");
-    const joined = await push("main", before, bare);
-    expect(joined).toMatchObject({ code: 0, out: expect.stringContaining("no piece in docs/line/ is open") });
-    expect(joined.out).toContain("Nothing is wrong so far");
-    // Whatever that branch is called: GitHub names it in the event.
-    a.git("push", "-q", "-f", "origin", `${bare}:refs/heads/dev`, `+${before}:main`);
-    a.git("fetch", "-q");
-    a.git("checkout", "-q", "live");
-    const dev = { ref: "refs/heads/dev", before, after: bare, repository: { default_branch: "dev" } };
-    expect((await ci(a, "push", dev)).code).toBe(0);
-    a.git("push", "-q", "-f", "origin", `${bare}:main`);
-    a.git("fetch", "-q");
-    // Nor for a branch that begins there and brings papers alone. One that brings such code itself is red.
-    a.git("checkout", "-q", "main");
-    expect((await push("notes", before, a.save({ "docs/notes.md": "A note.\n" }))).code).toBe(0);
-    a.git("checkout", "-q", "main");
-    expect((await push("side", before, a.save(code(3)))).code).toBe(1);
-    a.git("checkout", "-q", "main");
-    await a.refused("no piece in docs/line/ is open");
     a.save({ "docs/line/L001.json": "{" });
+    a.publish();
     expect((await push("main", before, a.git("rev-parse", "main"))).code).toBe(1);
     // A push that names another main version is still a push to the one it was.
     a.save({ ".github/hadi-gate.json": '{ "owners": ["the-owner"], "main": "other" }\n' });
@@ -100,9 +63,9 @@ describe.concurrent("a live branch of its own", () => {
   }, 90_000);
   it("goes back to what it was, with the papers or without them", async () => {
     const a = await twoBranches();
-    await batch(a, { ...code(1), "db/1.sql": "create table parts ();\n" });
+    batch(a, { ...code(1), "db/1.sql": "create table parts ();\n" }, "L002", "origin/live");
     release(a);
-    await batch(a, { ...code(2), "db/1.sql": "" }, "T002", "L003");
+    batch(a, { ...code(2), "db/1.sql": "" }, "L003", "origin/live");
     release(a);
     const [was, now] = [a.git("rev-parse", "origin/live~1"), a.git("rev-parse", "origin/live")];
     a.git("checkout", "-q", "-B", "back", "origin/live");
@@ -120,30 +83,19 @@ describe.concurrent("a live branch of its own", () => {
     expect(r.code).toBe(0);
     // Half a way back is a change like any other, and so is one that takes the gates along.
     a.save(code(7));
-    await a.refused("no piece");
+    await a.refused("whether somebody read it");
     a.git("reset", "-q", "--hard", "HEAD~1");
     a.git("rm", "-q", ".github/hadi-gate.json");
     a.save();
     await a.refused("the check itself is changed");
   }, 90_000);
-  it("wants each page opened, and lets another line say that it was not seen", async () => {
+  it("says what the page of the release leaves open", async () => {
     const a = await twoBranches();
-    await planned(a, task("T001", { state: "planned" }));
-    a.save({ ...code(1), ...task("T001") });
-    await a.line(["task", "T001"], ...SHORT.slice(1, 3));
-    cells(a, 3, "not seen: no phone at hand", "L002", (no) => no === "C1");
-    fill(a, 3, '`docs/tests.md` "Issue: seen"');
-    expect((await a.run(SHORT[3]!)).out).toContain('C1, "Builder\'s proof": what goes out by itself is opened');
-    cells(a, 3, '`docs/tests.md` "Issue: seen"', "L002", (no) => no === "C1");
-    cells(a, 3, "not seen: nobody was there at night", "L002", (no) => no === "C3");
-    a.save();
-    // With no answer in the page of the release, or with some.
+    a.save(code(1));
     const road = async (text?: string) => {
       if (text) a.save({ "docs/release.md": text });
       return (await a.run(["check"])).out;
     };
-    await a.line(SHORT[3]!);
-    a.save();
     expect(await road()).toContain("docs/release.md is missing");
     expect(
       await road("# Release\n- Where: <the host>\n- Who:\n- الخطوات، وكلود يقدر؟\n| A | |\n|---|---|\n| B | yes |\n"),
@@ -175,7 +127,7 @@ describe.concurrent("what goes back", () => {
     a.git("checkout", "-q", "-b", "behind", at[1]!);
     a.git("rm", "-q", "src/t2.ts");
     a.save();
-    await a.refused("no piece");
+    await a.refused("whether somebody read it");
     a.git("checkout", "-q", "-B", "behind", at[1]!);
     a.save({ "README.md": "x\n" });
     expect((await a.run(["check"])).out).not.toContain("goes back");
@@ -185,7 +137,7 @@ describe.concurrent("what goes back", () => {
       a.git("checkout", "-q", "-B", "again", "origin/main");
       a.git("checkout", "-q", at[n]!, "--", "src");
       a.save();
-      await a.refused("no piece");
+      await a.refused("whether somebody read it");
     }
   }, 60_000);
   it("brings nothing along that was not there: what is no code is judged all the same", async () => {
@@ -206,11 +158,7 @@ describe.concurrent("what is broken", () => {
     a.land("HEAD");
     const good = a.git("rev-parse", "HEAD");
     a.branch("b");
-    await a.line(["new", "Two", "--way", "short"], ["start", "6"]);
-    a.save(code(2));
-    await a.line(...SHORT.slice(1));
-    expect((await a.run(REVIEWED)).out).toContain("answers for 1 file of code: src/t2.ts");
-    a.save();
+    batch(a, code(2), "L001");
     a.git("checkout", "-q", "-B", "main", "origin/main");
     a.git("merge", "-q", "--squash", "b");
     a.save();
@@ -233,7 +181,7 @@ describe.concurrent("what is broken", () => {
     a.branch("undone");
     a.git("checkout", "-q", undo, "--", "src/t2.ts", "docs/line");
     a.save();
-    await a.refused("no piece");
+    await a.refused("whether somebody read it");
     expect((await a.run(["renumber", "L001"])).code).toBe(0);
     a.save();
     await a.refused("L002.json is L001, which the main version had");
@@ -243,15 +191,12 @@ describe.concurrent("what is broken", () => {
     a.git("checkout", "-q", log, "--", "docs/line");
     a.git("checkout", "-q", undo, "--", "docs");
     a.save();
-    await a.refused("no piece");
+    await a.refused("whether somebody read it");
     // The papers alone come again, and the fault is counted.
     a.git("rm", "-q", "src/t2.ts");
     a.save();
     await a.passes();
-    await a.line(["new", "Repair", "--way", "short", "--fault", "L001"], ["start", "6", "--piece", "L002"]);
-    a.save(code(2));
-    await a.line(...[...SHORT.slice(1), REVIEWED].map((x) => [...x, "--piece", "L002"]));
-    a.save();
+    batch(a, code(2));
     await a.passes();
   }, 60_000);
   it("is taken back by one command that leaves the papers", async () => {
@@ -275,9 +220,8 @@ describe.concurrent("what is broken", () => {
     a.land("HEAD");
     // The branch it came from still has its review, and so has one cut before.
     a.git("checkout", "-q", "b");
-    await a.refused("L001: its review was for what is on the main version already, or was taken back there");
-    await a.line(["start", "8", "--why", "again", "--piece", "L001"], REVIEWED);
-    a.save();
+    await a.refused("whether somebody read it");
+    goOn(a, "L001", [passed(a)]);
     await a.passes();
     a.git("checkout", "-q", "-B", "forward", "origin/main");
     expect((await a.run(["back", "b"])).out).toContain("the check asks for a piece");
@@ -302,75 +246,18 @@ describe.concurrent("what is broken", () => {
   }, 60_000);
 });
 
-describe.concurrent("a merge that goes straight out", () => {
-  it("holds a task of a batch that is not finished, unless it is out of sight", async () => {
-    const a = app({ init: ["--owner", "the-owner", "--merge-releases"] });
-    await a.start();
-    a.branch("b");
-    await planned(a, { ...task("T001", { state: "planned" }), ...task("T002", { state: "planned" }) });
-    a.save({ ...code(1), ...task("T001") });
-    await a.line(["task", "T001"]);
-    a.save();
-    await a.refused("L002: T001 would reach the people before its batch was tested and reviewed as a whole");
-    // Two on one branch, and said afterwards.
-    a.save({ ...code(2), ...task("T002") });
-    await a.line(["task", "T002", "--hidden", "behind the switch new-list"]);
-    a.save();
-    await a.refused("L002: T001 would reach");
-    await a.line(["task", "T001", "--hidden", "behind the switch new-issue"]);
-    a.save();
-    await a.passes();
-    expect((await a.run(["check"])).out).toContain("out of sight: behind the switch new-issue");
-  }, 60_000);
-  it("says that a short change is large", async () => {
-    const a = app({ plan: false });
-    await a.start();
-    a.branch("b");
-    await a.line(["new", "Many", "--way", "short"], ["start", "6"]);
-    a.save(Object.assign({ "docs/hadi.md": "# Hadi\n" }, ...Array.from({ length: 21 }, (_, n) => code(n))));
-    await a.line(...SHORT.slice(1), REVIEWED);
-    a.save();
-    await a.passes();
-    expect((await a.run(["check"])).out).toContain("a short change of 21 files of code");
-  }, 60_000);
-});
-
 describe.concurrent("the live branch and the way to it", () => {
   it("holds a release that lacks what was done on the live branch alone", async () => {
     const a = await twoBranches();
-    await batch(a, code(1));
+    batch(a, code(1), "L002", "origin/live");
     release(a);
     a.git("checkout", "-q", "-B", "back", "origin/live");
     a.git("revert", "-m", "1", "--no-edit", "HEAD");
     a.git("push", "-q", "origin", "back:live");
     a.git("checkout", "-q", "main");
     a.git("fetch", "-q");
-    await batch(a, code(2), "T002", "L003");
+    batch(a, code(2), "L003", "origin/live");
     await a.refused("live holds changes to the code that are not here (src/t1.ts): merge it in first");
-  }, 90_000);
-  it("takes numbers that neither of them has, and counts what went live as released", async () => {
-    const a = await twoBranches();
-    await batch(a, code(1));
-    a.publish();
-    expect((await a.run(["report"])).out).toMatch(/L002 Batch \|.*not yet/);
-    release(a);
-    expect((await a.run(["report"])).out).toMatch(/L002 Batch \|.*\| \d{4}-\d\d-\d\d \| 0 so far/);
-    // A repair that went straight to the live branch.
-    a.git("checkout", "-q", "-b", "urgent", "origin/live");
-    await a.line(["new", "Urgent", "--way", "short"]);
-    a.save();
-    a.git("push", "-q", "origin", "urgent:live");
-    a.git("fetch", "-q");
-    a.git("checkout", "-q", "main");
-    expect((await a.run(["new", "Next", "--way", "short"])).out).toContain("L004");
-    // The number was taken on both sides before anyone knew.
-    a.git("mv", "-f", "docs/line/L004.json", "docs/line/L003.json", "-k");
-    writeFileSync(
-      join(a.root, "docs/line/L003.json"),
-      readFileSync(join(a.root, "docs/line/L004.json"), "utf8").replaceAll("L004", "L003"),
-    );
-    rmSync(join(a.root, "docs/line/L004.json"));
-    expect((await a.run(["renumber", "L003"])).out).toContain("L003 is L004 now");
   }, 90_000);
   it("is reviewed against the main version in use when a change names another", async () => {
     const a = app({ plan: false });
@@ -379,58 +266,13 @@ describe.concurrent("the live branch and the way to it", () => {
     a.save(code(1));
     a.land("HEAD");
     a.branch("b");
-    await a.line(["init", "--main", "live"], ["new", "Live", "--way", "short"], ["start", "6"]);
+    await a.line(["init", "--main", "live"]);
     a.save();
-    await a.line(...SHORT.slice(1), REVIEWED);
-    a.save();
+    goOn(a, "L001", [passed(a)], { way: "short" });
     const { out } = await a.run(["check", "--base", "origin/main"]);
     expect(out).toContain("the check itself is changed");
-    expect(out).not.toContain("changed after its review");
+    expect(out).not.toContain("whether somebody read it");
     expect((await a.run(["check", "--base", "origin/nowhere"])).code).toBe(2);
-  }, 60_000);
-});
-
-it("the remarks of the checklist are those of the program", () => {
-  const rows = (text: string, all: RegExp) => [...text.matchAll(all)].map((m) => m[1]);
-  const listed = rows(readFileSync("skills/hadi/checklist.md", "utf8"), /^\| (S\d+) \|/gm);
-  expect(listed.length).toBeGreaterThan(20);
-  expect(rows(readFileSync("bin/hadi-gate.mjs", "utf8"), /^  (S\d+): "/gm)).toEqual(listed);
-});
-
-describe.concurrent("the asks of a short change", () => {
-  it("are answered by their number, by who built it and by who reviewed it", async () => {
-    const a = app({ plan: false, init: ["--owner", "the-owner", "--merge-releases"] });
-    await a.start();
-    a.branch("b");
-    await a.line(["new", "Twice", "--way", "short"], ["start", "6"]);
-    a.save({
-      ...code(1),
-      "docs/hadi.md": "# Hadi in Store\n",
-      "docs/asks.md":
-        "# Asks\n| No. | Asked | Date | Lands in |\n|---|---|---|---|\n| A011 | Save once | 2026-01-01 | L001 |\n| A012 | Print | 2026-01-01 | L001 |\n| A013 | Other | 2026-01-01 | later: next week |\n",
-    });
-    await a.line(...SHORT.slice(1, 3));
-    const pass = async (n: string, note: string) => (await a.run(["pass", n, "--note", note])).out;
-    expect(await pass("7", "ran")).toContain("A011 of docs/asks.md lands in L001");
-    expect(await pass("7", "A011, A012: pressed Save twice")).not.toContain("A012 of");
-    expect(await pass("7", "A011: done. A012: ok")).toMatch(/A011 of[\s\S]*A012 of/);
-    expect(await pass("7", "A011: not seen: no phone here; A012: one page was printed")).toContain("was not seen");
-    for (const words of ["ما اتشافش: مفيش موبايل هنا", "لم يُشاهد: مفيش طابعة هنا", "not seen, no phone was here"])
-      expect(await pass("7", `A011: ${words}; A012: one page was printed`)).toContain('write "not seen: why"');
-    const seen = "A011: pressed Save twice, one row; A012: one page was printed";
-    const again = "A011: opened it on a phone, one row; A012: one page was printed";
-    await a.line(["pass", "7", "--note", seen], ["start", "8"]);
-    expect(await pass("8", "nothing left")).toContain("the note of pass 8 does not say");
-    await a.line(["pass", "8", "--note", again]);
-    a.save();
-    await a.passes();
-    expect((await a.run(["check"])).out).toContain("L001, A012: the reviewer's words are those of the builder");
-    expect((await a.run(["check"])).out).not.toContain("L001, A011:");
-    // An ask that was written into it afterwards has no answer.
-    a.save({
-      "docs/asks.md": readFileSync(join(a.root, "docs/asks.md"), "utf8").replace("later: next week", "L001"),
-    });
-    await a.refused("A013 of docs/asks.md lands in L001, and the note of pass 7");
   }, 60_000);
 });
 
@@ -457,22 +299,17 @@ describe.concurrent("the settings", () => {
     a.branch("b");
     const log = { "decisions/log.csv": "1,ok\n" };
     a.save(log);
-    await a.refused("no piece");
+    await a.refused("whether somebody read it");
     await a.line(["init", "--papers", "decisions/*.csv, notes/**/*.txt"]);
     a.save();
-    await a.refused("no piece", "the check itself is changed");
+    await a.refused("whether somebody read it", "the check itself is changed");
     a.git("push", "-q", "origin", "HEAD:main");
     a.git("fetch", "-q");
     a.save({ "decisions/log.csv": "1,ok\n2,no\n", "notes/a/b.txt": "x\n" });
     await a.passes();
     a.save({ "decisions/deep/x.csv": "1\n" });
-    await a.refused("no piece");
+    await a.refused("whether somebody read it");
     for (const wide of ["*.csv", "**/*.ts", ".github/x.yml", "../a.csv", "src/*", ":(top)a.csv"])
       expect((await a.run(["init", "--papers", wide])).out).toContain('"papers" are files such as');
-    const hook = (path: string) =>
-      a.run(["hook"], {}, JSON.stringify({ tool_input: { file_path: join(a.root, path) } }));
-    expect((await hook("decisions/new.csv")).code).toBe(0);
-    expect((await hook("notes/new.txt")).code).toBe(0);
-    expect((await hook("decisions/deep/new.csv")).code).toBe(2);
   }, 60_000);
 });

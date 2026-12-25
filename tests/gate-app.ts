@@ -1,9 +1,12 @@
 // An application in a folder of its own with hadi-gate in it, for the tests of hadi-gate.
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, expect } from "vitest";
+// @ts-expect-error a script without types
+import { codeMark, told } from "../bin/hadi-gate.mjs";
 
 export const clean: (() => void)[] = [];
 afterAll(() => {
@@ -26,35 +29,10 @@ export const PAPERS = {
   "docs/design.md": "# Design sheet: Store\n",
   "docs/tests.md": "# Tests\n1. Issue: seen.\n",
 };
-type Task = {
-  state?: string;
-  after?: string;
-  feature?: string;
-  rules?: string;
-  batch?: number;
-  until?: string;
-  test?: string;
-  checked?: string;
-  review?: string;
-};
 /** The file of a task, whole unless it says otherwise. */
-export const task = (no: string, more: Task = {}) => {
-  const t = {
-    state: "done",
-    after: "none",
-    feature: "P001",
-    rules: "R001",
-    batch: 1,
-    until: "- A fourth is refused.",
-    test: "- a fourth is refused",
-    checked: "ok: another conversation, 2026-01-02",
-    review: "Nothing left.",
-    ...more,
-  };
-  return {
-    [`docs/tasks/${no}-issue.md`]: `# ${no} · Issue\nState: ${t.state}. After: ${t.after}. Feature: ${t.feature}. Rules: ${t.rules}. Batch: ${t.batch}.\n\n## What\nIssue\n\n## Done when\n${t.until}\n\n## Test\n${t.test}\n\n## Checked by\n${t.checked}\n\n## Built\nThe page.\n\n## Review\n${t.review}\n`,
-  };
-};
+export const task = (no: string, { state = "done", rules = "R001", checked = "ok: another conversation" } = {}) => ({
+  [`docs/tasks/${no}-issue.md`]: `# ${no} · Issue\nState: ${state}. Rules: ${rules}. Batch: 1.\n\n## Done when\nA fourth is refused.\n\n## Test\na fourth is refused\n\n## Checked by\n${checked}\n`,
+});
 /** A file of code by its number. */
 export const code = (n: number) => ({ [`src/t${n}.ts`]: `export const t${n} = ${n};\n` });
 /** An application with its main version on a "GitHub" of its own, and the gates in it. */
@@ -126,9 +104,7 @@ export function app({ init = ["--owner", "the-owner"], plan = true, hadi = TOOL 
     await line(["init", ...init]);
     if (plan) {
       write(PAPERS);
-      await line(["new", "The plan", "--way", "new"]);
-      for (const n of ["1", "2", "3", "4", "5"])
-        await line(["start", n], ["ask", n], ["yes", n, "--by", "owner", "--says", "yes"]);
+      write(older("L001", [1, 2, 3, 4, 5].flatMap(planning), { name: "The plan" }));
     }
     save();
     publish();
@@ -160,79 +136,36 @@ export const comment = (body: string, more = {}) => ({
   updated_at: "2026-01-01T00:00:00Z",
   ...more,
 });
-/** The steps of a short change up to its review. */
-export const SHORT = [
-  ["start", "6"],
-  ["pass", "6", "--note", "built"],
-  ["start", "7"],
-  ["pass", "7", "--note", "ran"],
-  ["start", "8"],
+/** A file of docs/line as it was written until 25 December 2026, when each step stood there. */
+export const older = (piece: string, steps: object[], more = {}) => {
+  const at = new Date().toISOString(),
+    log = steps.map((x) => ({ at, ...x }));
+  return {
+    [`docs/line/${piece}.json`]: `${JSON.stringify({ piece, name: "Batch", way: "new", opened: at, ...more, log }, null, 2)}\n`,
+  };
+};
+export const planning = (station: number) => [
+  { do: "start", station },
+  { do: "yes", station, by: "owner", says: "yes" },
 ];
-export const REVIEWED = ["pass", "8", "--note", "nothing left"];
-export const YES = ["yes", "6", "--by", "owner", "--says", "agreed"];
-/** Opens a batch and its build. */
-export const opened = (a: App, piece = "L002") =>
-  a.line(["new", "Batch", "--way", "new", "--from", "L001"], ["start", "6", "--piece", piece]);
-/** Opens a batch with its tasks and gets the yes to them. */
-export const planned = async (a: App, files: Record<string, string>, piece = "L002") => {
-  await opened(a, piece);
+export const AGREED = { do: "yes", station: 6, by: "owner", says: "agreed", sheet: 3, tasks: ["T001"] };
+/** Goes on with such a file, or opens it. */
+export const goOn = (a: App, piece: string, steps: object[], more = {}) => {
+  const file = join(a.root, `docs/line/${piece}.json`);
+  if (!existsSync(file)) return a.save(older(piece, steps, more));
+  const data = JSON.parse(readFileSync(file, "utf8")),
+    at = new Date().toISOString();
+  data.log.push(...steps.map((x) => ({ at, ...x })));
+  return a.save({ [`docs/line/${piece}.json`]: `${JSON.stringify(data, null, 2)}\n` });
+};
+/** The review as it was written then, for the code that is here. */
+export const passed = (a: App, base = "origin/main") => ({
+  ...{ do: "pass", station: 8, note: "nothing left", mark: codeMark(a.root, base, "HEAD") },
+});
+/** Code with its plan agreed and reviewed that way, in a file that no question to GitHub is needed for. */
+export const batch = (a: App, files: Record<string, string>, piece = "L002", base = "origin/main") => {
   a.save(files);
-  await sheet(a, Object.keys(files)[0]!.match(/T\d+/)![0], piece);
-  await a.line([...YES, "--piece", piece]);
-  return a.save();
-};
-/** Writes a column of the checklist in the rows chosen by their number and by what stands in the box. */
-export const cells = (
-  a: App,
-  column: number,
-  text: string,
-  piece: string,
-  kept: (no: string, was: string) => boolean,
-) => {
-  const file = join(a.root, `docs/checks/${piece}.md`);
-  const rows = readFileSync(file, "utf8")
-    .split("\n")
-    .map((l) => {
-      const all = l.split("|");
-      if (/^\| [A-Z]\d+ /.test(l) && kept(all[1]!.trim(), all[column + 1]!.trim())) all[column + 1] = ` ${text} `;
-      return all.join("|");
-    });
-  writeFileSync(file, rows.join("\n"));
-};
-export const row = (a: App, no: string, column: number, text: string, piece = "L002") =>
-  cells(a, column, text, piece, (n) => n === no);
-/** Fills a column where it is empty, in a commit of its own. */
-export const fill = (a: App, column: number, text: string, piece = "L002", only = /./) => {
-  cells(a, column, text, piece, (no, was) => only.test(no) && !was);
-  return a.save();
-};
-/** The checklist of a piece as the yes to its plan asks for it. */
-export const sheet = async (a: App, plan = "T001", piece = "L002") => {
-  await a.line(["checklist", "--piece", piece]);
-  cells(a, 2, "not needed: no page, nothing old", piece, (no, was) => /^(?:D3|C1[01])$/.test(no) && !was);
-  fill(a, 2, plan, piece);
-};
-export const PROOF = '`docs/tests.md` "Issue: seen"';
-export const SEEN = "8 rows at 1280×720";
-/** The end of a batch whose tasks are all in. */
-export const closing = async (a: App, piece = "L002") => {
-  const say = (...steps: string[][]) => a.line(...steps.map((s) => [...s, "--piece", piece]));
-  await say(...SHORT.slice(1, 3));
-  fill(a, 3, PROOF, piece, /^[^S]/);
-  fill(a, 3, SEEN, piece);
-  await say(...SHORT.slice(3));
-  fill(a, 4, PROOF, piece, /^[^S]/);
-  fill(a, 4, SEEN, piece);
-  fill(a, 5, "told: shown and agreed", piece, /^A/);
-  await say(REVIEWED);
-  return a.save();
-};
-/** A batch of one task taken to the end of its review. */
-export const batch = async (a: App, code: Record<string, string>, no = "T001", piece = "L002") => {
-  await planned(a, task(no, { state: "planned" }), piece);
-  a.save({ ...code, ...task(no) });
-  await a.line(["task", no, "--piece", piece]);
-  return closing(a, piece);
+  return goOn(a, piece, [AGREED, { do: "start", station: 8 }, passed(a, base)]);
 };
 /** Runs the check as GitHub Actions does on an event. */
 export const ci = (a: App, name: string, event: object, more: Record<string, string> = {}) => {
@@ -249,3 +182,113 @@ export const ci = (a: App, name: string, event: object, more: Record<string, str
   };
   return a.run(["ci"], { ...env, ...more });
 };
+/** The answer of a reader, as the program writes it. */
+export const answer = (commit: string, more = {}): string =>
+  told({ commit, by: "a reader", note: "Read whole, nothing left", asks: {}, small: "one column", ...more });
+/** A comment as Claude's work comes to GitHub. */
+export const written = (body: string, more = {}) => {
+  const at = new Date().toISOString();
+  return {
+    ...{ body, user: { login: "the-owner" }, author_association: "OWNER", created_at: at, updated_at: at },
+    ...{ performed_via_github_app: { slug: "claude" }, ...more },
+  };
+};
+/** A GitHub that holds one pull request, for the check to talk to. */
+export type Hub = {
+  /** What readers answered through the program. */
+  read: object[];
+  comments: object[];
+  reviews: object[];
+  pr: object;
+  statuses: any[];
+  runs: object[];
+  merged: object[];
+  issues?: any[];
+  closed: object[];
+  commits: object[];
+  onStatus?: () => void;
+};
+export async function hub(state: Hub) {
+  const server: Server = createServer((q, r) => {
+    let body = "";
+    q.on("data", (d) => (body += d));
+    q.on("end", () => {
+      const path = q.url!.split("?")[0]!.replace("/repos/team/store", "");
+      const answer = (x: unknown) => r.end(JSON.stringify(x));
+      if (q.method === "POST" && path.startsWith("/statuses/")) {
+        state.statuses.unshift({ ...JSON.parse(body), creator: { login: "github-actions[bot]" } });
+        state.onStatus?.();
+        return answer({});
+      }
+      if (q.method === "PUT") return (state.merged.push(JSON.parse(body)), answer({ merged: true, sha: "abc" }));
+      if (path === "/pulls/7") return answer(state.pr);
+      if (path === "/issues/7/comments") {
+        const page = Number(new URL(q.url!, "http://x").searchParams.get("page"));
+        if (q.method === "POST") return (state.read.push(written(JSON.parse(body).body)), answer({}));
+        return answer([...state.read, ...state.comments].slice((page - 1) * 100, page * 100));
+      }
+      if (path === "/pulls/7/commits") return answer(state.commits);
+      if (path === "/pulls" && q.url!.includes("state=closed")) return answer(state.closed);
+      if (path === "/issues") {
+        const by = new URL(q.url!, "http://x").searchParams.get("creator");
+        if (by === "nobody-now") return ((r.statusCode = 422), answer({}));
+        return answer((state.issues ?? []).filter((i) => i.user.login === by));
+      }
+      const events = path.match(/^\/issues\/(\d+)\/events$/)?.[1];
+      const fails = { "/pulls/3": 502, "/issues/13/events": 410 }[path];
+      if (fails) return ((r.statusCode = fails), answer({}));
+      if (events) return answer(state.issues!.find((i) => i.number === Number(events)).events);
+      if (/^\/pulls\/7\/(?:reviews|comments)$/.test(path)) return answer(path.endsWith("reviews") ? state.reviews : []);
+      if (path.endsWith("/pulls")) return answer([{ number: 7 }]);
+      if (path.endsWith("/statuses")) return answer(state.statuses);
+      if (path.endsWith("/check-runs")) return answer({ check_runs: state.runs });
+      r.statusCode = 404;
+      answer({});
+    });
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  clean.push(() => server.close());
+  return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+}
+/** A check as GitHub keeps it. */
+export const run = (id: number, name: string, conclusion: string | null) => ({
+  id,
+  name,
+  conclusion,
+  status: conclusion ? "completed" : "in_progress",
+});
+/** An application with an open pull request that drops a column and says so. */
+export async function asked(more: string[] = [], files: Record<string, string> = {}) {
+  const a = app({ init: ["--owner", "the-owner", ...more] });
+  await a.start();
+  a.git("push", "-q", "origin", "main:live");
+  a.branch("b");
+  const told = await a.line(["decide", "delete", "drop column parts.old_code, copied on the 3rd"]);
+  const head = a.save({ "db/001.sql": "alter table parts drop column old_code;\n", ...files, ...task("T001") });
+  a.git("push", "-q", "origin", "HEAD:refs/pull/7/head");
+  a.git("checkout", "-q", "main");
+  const pr = {
+    state: "open",
+    draft: false,
+    head: { sha: head },
+    base: { ref: "main", repo: { default_branch: "main" } },
+    created_at: "2025-12-31T00:00:00Z",
+  };
+  const state = {
+    read: [written(answer(head))] as object[],
+    comments: [] as object[],
+    reviews: [] as object[],
+    pr,
+    statuses: [] as any[],
+    runs: [] as object[],
+    merged: [] as object[],
+    closed: [] as object[],
+    commits: [] as object[],
+    issues: [] as any[],
+    onStatus: undefined as (() => void) | undefined,
+  };
+  const url = await hub(state);
+  const key = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t", GITHUB_API_URL: url };
+  const yes = comment(told.trim().split("\n").at(-1)!.trim());
+  return { a, head, state, key, ci: (name: string, event: object) => ci(a, name, event, key), yes };
+}
