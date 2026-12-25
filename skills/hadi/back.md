@@ -8,4 +8,4 @@ Broken means: it does not open, a main task does not end, a record is lost or do
 2. See that the deployment ended well and that who reported it can work again, and tell the owner: what happened, since when, whom it touched.
 3. **Where going back would lose what people recorded,** do not go back. Switch the faulty part off, if that can be undone, and ask the owner at once.
 4. Records that came out wrong are listed and not touched. Correcting them has its own yes.
-5. Make the fault happen on the temporary version, repair it, and take the whole road again. Say what the trial lacked that let it through, and add that to the trial: it is the only net.
+5. Make the fault happen on the temporary version, repair it, and take the whole road again. Say what the trial lacked that let it through, and add that to the trial: it is the only net. What went back with it and was sound is the next small release, its rows in `docs/asks.md` with the new number, read and tested as any other. It does not wait for the repair.

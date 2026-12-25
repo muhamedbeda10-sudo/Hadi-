@@ -7,7 +7,7 @@ description: "Build an agreed plan as small releases on a line: plan, build, try
 
 Give a whole plan to be built at once and the details are guessed. Cut into small releases, each useful by itself, it can run from the first to the last without anyone standing over it. This skill is steps 3 to 5 of the `hadi` skill for large work. It needs what came before: the features agreed in `docs/product.md`, the pages in `docs/design.md`, the rules and decisions in `docs/system.md`.
 
-A **release** is what people receive: the smallest thing that is useful by itself, one page or a part of one. A **task** is one problem inside it. A release is one branch, one draft pull request and one reading, and goes out as soon as it is ready: the next one never waits in it. In one application two were gathered into one, and every fault in either held up both.
+A **release** is what people receive: the smallest thing that is useful by itself, one page or a part of one. A **task** is one problem inside it. A release is one branch, one draft pull request and one reading, and goes out as soon as it is ready: the next one never waits in it. In one application two were gathered into one, and every fault in either held up both. The small asks that come meanwhile go out beside it, together: "What goes out together" in `release.md` of `hadi`.
 
 A small change needs no task file. Write one when the work takes more than one sitting, or when another conversation will carry it on.
 
@@ -78,7 +78,7 @@ Releases that do not hang together do not wait for each other: building one goes
 - **What may run at the same time:** what touches other files, other tables and other rules. Write down for each what it touches **before** starting, and compare. What two of them need (the menu, the words, a shared function, a change to one table) goes out first, as a small release of its own. When in doubt, one after the other: a clash costs more than the wait.
 - **Each has its own** branch, conversation, version to try and reader. The numbers of asks, rules and tasks are given out before they separate, and where two wrote in one paper the rows of both stay. Small tasks go to one builder, one after the other: in a trial three took as long, at over four times the use. Large ones were not measured.
 - **Changes to the database have one order.** One release at a time adds one, and the next takes the fresh main version before it adds its own.
-- **The releases go out one after the other** (`release.md` of `hadi`): each first takes in the main version as it is by then, and the full round runs on what comes out of that. What is read again: "After the answer" in `reader.md`.
+- **The releases go out one after the other** (`release.md` of `hadi`): each takes in the main version when its turn has come, and the full round runs on what comes out of that. What is read again: "After the answer" in `reader.md`.
 - **No more than can be read.** Two or three to begin with (advice, not measured).
 
 **What is never cut to be faster:** the trial of the very version that goes out, the reader who did not build it, the full round of the checks, the way back, and the five that wait for a yes.

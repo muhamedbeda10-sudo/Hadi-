@@ -26,7 +26,7 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
 4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to (its date goes into `--small`), then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
 5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run. Look at which ran, how many, and how many were skipped.
-6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a file, an export or an outside address, `security-review`. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart, a long list, a screen drawn by hand or an assistant whose skill (`SKILL.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
+6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. What such a search gives away is easily passed over in the rest of the reading. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, it takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart, a long list, a screen drawn by hand or an assistant whose skill (`SKILL.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
 7. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
 
 Read to the end. Do not stop at the first fault: what you do not say now is found by the people who work with it.
@@ -50,7 +50,7 @@ One answer for the release, short, with no table to fill in:
 6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
 
-**All the rest is later:** what could be nicer, a small fault of the look, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, #12 |`, and whoever changes that page next looks there first. **In doubt** it is harm where a calculation, saved data or a permission is touched, and later everywhere else. What stood wrong before the change and does one of the seven is told at once and becomes a release of its own.
+**All the rest is later:** what could be nicer, a small fault of the look, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, #12 |`, and whoever changes that page next looks there first. **In doubt** it is harm where a calculation, saved data or a permission is touched, and later everywhere else. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.
 
 ## After the answer
 
@@ -60,6 +60,7 @@ One answer for the release, short, with no table to fill in:
 
 - **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. `hadi-gate` does not see all of these: whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
+- **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
 
 What this costs is known and was chosen by the owner on 25 December 2026: a small fault of the look can go out and is repaired after it.

@@ -18,7 +18,7 @@ Part of the skill `hadi`: read `SKILL.md` first.
 
 Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 
-Words and faults go in small releases of their own beside this work, and wait for nothing.
+Words and faults go out beside this work, and do not wait for it.
 
 The parts. All of them are taken unless the request names some. What the card shows of each, with your recommendation:
 

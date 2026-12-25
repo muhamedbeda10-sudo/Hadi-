@@ -58,6 +58,6 @@ Only the lines the change can touch. The first release that puts an application 
 - **Use the whole screen, and keep it calm.** The space goes to the work. The gaps between groups stay, and an empty corner is not filled for its own sake.
 - **This list, and what was agreed for an application.** What stands in its `docs/design.md` or `docs/hadi.md` holds. Of two remarks that differ the later one holds.
 
-A figure or a record that is wrong holds the release, and so does what cannot be read or reached (`reader.md`). A smaller fault goes out and is repaired after it. What stood wrong before is not mixed into the change: it becomes a release of its own.
+A figure or a record that is wrong holds the release, and so does what cannot be read or reached (`reader.md`). A smaller fault goes out and is repaired after it. What stood wrong before is not mixed into the change: it becomes an ask of its own.
 
 **The list changes when the owner says so.** For every application it is changed here. For one application it stands under "Its own remarks" in its `docs/hadi.md`, and is looked at with this list.
