@@ -1868,6 +1868,8 @@ const lists = async ([lang, theme, width]) => {
   } else {
     await page.keyboard.press("Escape");
     await sheet.waitFor({ state: "detached" });
+    // The focus comes back a moment after the list is gone.
+    await page.waitForTimeout(150);
     say(
       `${who} Escape closes it, with the focus on its button`,
       await button.evaluate((e) => e === document.activeElement),
