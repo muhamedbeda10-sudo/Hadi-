@@ -121,9 +121,11 @@ const said = (title) => {
   if (yes) return { yes: true, commits: [yes.toLowerCase()] };
   if (!/hadi-gate/i.test(t)) return null;
   // The version it is to go back to is not one that is refused.
-  const no = [...t.split(/\bback to\b|[اأإن]رجع/i)[0].matchAll(/(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/gi)].map(
-      ([c]) => c.toLowerCase(),
-    ),
+  const no = [
+      ...t
+        .replace(/(?:back to|[اأإن]رجع (?:ل|لـ|[اإ]لى)) ?(?:hadi-gate )?[0-9a-f]{7,40}/gi, "")
+        .matchAll(/(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/gi),
+    ].map(([c]) => c.toLowerCase()),
     nearly = /^[^\p{L}\d]*(?:approve|موافق)[\s:]+hadi-gate[\s:#]+[0-9a-f]+[^\p{L}\d]*$/iu.test(t);
   if (no.length && !nearly) return { yes: false, commits: no };
   console.error(

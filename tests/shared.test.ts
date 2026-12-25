@@ -94,7 +94,15 @@ describe("which version of the shared check runs", () => {
       expect([words, await runs([yes(A), yes(B), said(words.replace("X", B), 5)])]).toEqual([words, A]);
     expect(await runs([yes(A), yes(B), said(`refuse hadi-gate ${B} and the one of 20261224`, 5)])).toBe(A);
     expect(await runs([yes(A), yes(B), said(`refuse hadi-gate ${A} and ${B}`, 5)])).toBeUndefined();
-    expect(await runs([yes(A), yes(B), said(`refuse hadi-gate ${B}, go back to ${A}`, 5)])).toBe(A);
+    for (const words of [
+      ...[`refuse hadi-gate ${B}, go back to ${A}`, `go back to ${A}, refuse hadi-gate ${B}`],
+      ...[
+        `Go back to the version before hadi-gate ${B}`,
+        `hadi-gate ارجع عن ${B}`,
+        `refuse hadi-gate ${B}, rollback to ${A}`,
+      ],
+    ])
+      expect([words, await runs([yes(A), yes(B), said(words, 5)])]).toEqual([words, A]);
     // A yes that missed its form, and an issue about something else, take nothing back.
     for (const words of [`approve hadi-gate ${B.slice(0, 9)}`, `approve hadi-gate: ${B}.`, `Colour of ${B}`])
       expect([words, await runs([yes(A), yes(B), said(words, 5)])]).toEqual([words, B]);

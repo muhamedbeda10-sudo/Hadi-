@@ -732,6 +732,7 @@ describe("what waits for the owner's own yes", () => {
       { body: "yes to the plan" },
       { body: `> approve ${code}\n\nموافق على الخطة` },
       { body: `${d.id} (deleting data): ${d.what}\n    ${said().body}` },
+      { body: `> ${d.id} (deleting data): ${d.what}\n>   approve ${code}\n\nتسلم ايدك 👍🏽 :)` },
       { body: `${said().body}\n\nشكرًا 👍\n\nSent from my phone` },
       // A yes that missed its form is neither.
       { body: `approve ${d.id} for #7` },
@@ -746,8 +747,19 @@ describe("what waits for the owner's own yes", () => {
       { body: `بس خد نسخة الأول\n${said().body}` },
       { body: `${said().body}\nبشرط تاخد نسخة الأول` },
       { body: `${said().body}\nPlease wait until Friday` },
-      ...["👎", "❌", "???", "ok ❌"].map((body) => ({ body })),
-      { body: "مينفعش", ...remark },
+      ...[
+        "👎",
+        "❌",
+        "???",
+        "ok ❌",
+        "×",
+        ":(",
+        "-- stop",
+        "Sent from my phone. Do not delete yet",
+        "> 90 days only",
+      ].map((body) => ({ body })),
+      ...["مينفعش", "👎", "أنا مش موافق", "Please don't"].map((body) => ({ body, ...remark })),
+      { body: "", state: "CHANGES_REQUESTED", ...remark },
       ...["لا", "stop", "No, do not merge this", `${d.id} is wrong`].map((body) => ({ body, ...remark })),
     ])
       expect([more, open(said(), said(more))]).toEqual([more, 1]);
@@ -764,11 +776,20 @@ describe("what waits for the owner's own yes", () => {
       ...remark,
     });
     expect(yeses([long], [cost], ["the-owner"]).waiting.length).toBe(1);
-    expect([by("مش دلوقتي", 3), by("Which server?", 3), by("Which server?", 1), by("stop", 1), by("شكرا", 3)]).toEqual([
+    expect([by("مش دلوقتي", 3), by("Which server?", 3), by("Which server?", 1), by("no", 1), by("شكرا", 3)]).toEqual([
       ...[1, 1, 0, 1, 0],
     ]);
-    // A no to another decision is none to this one, and a new yes stands after any.
-    expect(open(said(), said({ body: "no: L009-D1" }))).toBe(0);
+    // A plain no is for the decision it names alone. With other words, or a number that is not there, it is for all.
+    const e = { ...d, id: "L002-D2" },
+      both = [said(), said({ body: `approve ${token(e)}` })],
+      waits = (body: string) =>
+        yeses([...both, said({ body })], [d, e], ["the-owner"]).waiting.map((x: { id: string }) => x.id);
+    expect([waits(`refuse ${code}`), waits("رفض L002-D2"), waits(`رفض ${d.id} و ${e.id}`)]).toEqual([
+      ...[[d.id], [e.id], [d.id, e.id]],
+    ]);
+    for (const all of [`رفض ${d.id} و D2`, `وقف كله لحد ما اراجع ${e.id}`, "refuse L02-D1", "no: L009-D1"])
+      expect([all, waits(all)]).toEqual([all, [d.id, e.id]]);
+    // A new yes stands after any.
     expect(open(said(), said({ body: "stop" }), said())).toBe(0);
   });
 });

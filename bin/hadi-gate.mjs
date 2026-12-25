@@ -1983,20 +1983,18 @@ const bounded = (words) => new RegExp(`(?<![\\w.-])${words.replace(/[.*+?^${}()|
 
 const NO =
   /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|مش موافق|غير موافق|refuse|refused|reject|rejected|no|not)(?![\p{L}\d])/iu;
-/** How the owner says it besides, where GitHub does not tell whether they wrote it or Claude: in a review, in a remark on a line. */
-const HALT =
-  /^[^\p{L}\d]*(?:لأ|لاء|مش|رافضة?|مرفوضة|غير موافقة|[اإ]رفض|بلاش|[اأإ]لغ(?:ي|ى|اء|يها|يه)?|[اأ]?وقف|وقّف|م(?:ا ?)?ت\p{L}+ش|غي[ّ]?رت|استن[ىا]|ممنوع|مينفعش|لسه|اصبر|nope|stop|please (?:stop|do|wait)|cancel|do not|don['’]?t|never|wait|hold|revoke|undo|withdraw|i (?:refuse|reject|changed|do not|don['’]?t))(?![\p{L}\d])/iu;
 /** A yes that missed its form, with nothing beside the decisions: it opens nothing, and is no no. */
 const NEARLY =
-  /^[^\p{L}\d]*(?:موافقة?|approved?|yes)(?:[\s:,.#]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|for|and|و|\d+))+[\s,.]*$/iu;
-/** What takes nothing back: thanks, a yes to the plan, the words of another that are quoted, what a mail program adds. */
-const POLITE =
-    /^(?:[^\p{L}\d]*(?:موافقة?|تمام|شكرا|جزيلا|تسلم|ماشي|على|الخطة|الخطه|yes|ok|okay|approved?|agreed|thanks|thank|you|great|done|go|ahead|to|the|plan)(?![\p{L}\d]))*[^\p{L}\d]*$/iu,
-  // A sign or a question mark alone may be a no.
-  SIGNS = /[?؟]|(?![👍👌🙏✅❤🌹🎉💯])[\p{So}\p{Extended_Pictographic}]/u,
-  ADDED = /^\s*(?:>|--|sent from |get outlook |on .{1,200} wrote:\s*$)/i;
-const kind = (line) =>
-  ADDED.test(line) || (POLITE.test(line.replace(/[\u064b-\u0652]/g, "")) && !SIGNS.test(line.replace(/\ufe0f/g, "")));
+  /^[^\p{L}\d]*(?:موافق[ةه]?|approved?|yes)(?:[\s:,.#`*]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|for|and|و|\d+))+[\s,.!`*👍🙏✅❤]*$/iu;
+/** A no to the decisions it names and to nothing else. */
+const REFUSED =
+  /^[^\p{L}\d]*(?:رفض|مرفوض|[أا]رفض|لا|refused?|rejected?|no)(?:[\s:,.#`*]+(?:L\d+-D\d+(?:-[0-9a-f]{1,6})?|for|and|و|\d+))+[\s,.!`*]*$/iu;
+/** What takes nothing back: thanks and a yes to the plan, the words of another that are quoted, what a mail program adds. */
+const THANKS =
+    /^(?:(?:موافق[ةه]?|تمام|شكرا|جزيلا|تسلم|[اإ]يدك|ماشي|على|الخط[ةه]|yes|ok|okay|approved?|agreed|thanks|thank|you|great|done|go|ahead|to|the|plan)(?![\p{L}\d])|[\s.,،!'"*_`-]|[👍👌👏🙏✅❤🌹🎉💯]|\p{Emoji_Modifier}|[:;]-?\))*$/iu,
+  ADDED =
+    /^\s*(?:>(?!\s*\d)|sent from my [\p{L}\d ]{1,20}\.?\s*$|مرسل من [^.,]{1,25}$|get outlook for \w+\s*$|on .{1,200} wrote:\s*$)/iu;
+const kind = (line) => ADDED.test(line) || THANKS.test(line.replace(/[\u064b-\u0652\ufe0f]/g, ""));
 const DECISION = /L\d+-D\d+/gi;
 /**
  * The decisions the owner said yes to. Claude's work on GitHub carries the owner's name too, with the application it came
@@ -2019,32 +2017,26 @@ export function yeses(comments, decisions, owners) {
         .match(/^(?:موافق|موافقة|approve|approved|yes)[\s:]+(L\d+-D\d+(?:-[0-9a-f]{6})?)[.\s]*$/i)?.[1]
         .toLowerCase(),
     idsOf = (line) => (line.match(DECISION) ?? []).map((id) => id.toUpperCase());
+  // Its own printed lines may be copied along with the yes under them.
+  const bare = (line) => tidy(line.replace(/^[\s>*•-]+|`/g, "")),
+    printed = new Set([WAITS, ...decisions.map((d) => asking(d).split("\n")[0])].map(bare));
   /**
-   * What a line of the owner's takes back: the decisions it names, "all" of them, or nothing that was opened by hand. A yes has
-   * one form. A no has any, and so has a condition, and no list of words holds them all. So whatever the owner writes by hand
-   * beside a yes or after it holds it back until a new one, except thanks. Only where the hand does not show are the words
-   * looked at.
+   * What a line of the owner's takes back: the decisions it names alone, "all" of them, or "none" that was opened by hand. A yes
+   * has one form. A no has any, and so has a condition, and no list of words holds them all. So whatever the owner writes by
+   * hand beside a yes or after it holds back every yes until a new one, except thanks, and a plain no to what it names.
    */
   const against = (c, line) => {
-    // Its own printed line may be copied along with the yes under it.
-    if (
-      given(line) ||
-      decisions.some((d) =>
-        asking(d)
-          .split("\n")
-          .some((l) => tidy(l) === tidy(line)),
-      )
-    )
-      return null;
+    if (c.state === "CHANGES_REQUESTED") return "all";
+    if (given(line) || printed.has(bare(line))) return null;
     const ids = idsOf(line),
       no = NO.test(line);
     // Through an application it is Claude's work, which speaks of decisions too: a clear no counts all the same.
     if (c.performed_via_github_app) return no ? (ids.length ? ids : "none") : null;
-    if (ids.length) return NEARLY.test(line) ? null : ids;
-    if (kind(line)) return null;
-    if (c.performed_via_github_app === null) return "all";
-    // GitHub does not say of a review how it was written: a long one is Claude's.
-    if (c.body.trim().length <= 60 && (no || HALT.test(line))) return "all";
+    if (NEARLY.test(line)) return null;
+    if (REFUSED.test(line) && ids.every((id) => decisions.some((d) => d.id === id))) return ids;
+    if (!ids.length && kind(line)) return null;
+    // GitHub does not say of a review how it was written: a long one that names no decision is Claude's.
+    if (c.performed_via_github_app === null || ids.length || c.body.trim().length <= 60) return "all";
     return no ? "none" : null;
   };
   // Comments come in their order. Beside an issue of the same second nothing says which was first: the no counts.
@@ -2075,14 +2067,13 @@ export function yeses(comments, decisions, owners) {
       if (!about) continue;
       // An answer from an issue says so: its title may have been meant for something else.
       const said = `${c.issue ? ` in issue #${c.issue}` : ""}: "${tidy(raw).slice(0, 80)}"`,
-        ids = Array.isArray(about) ? about : [];
+        ids = idsOf(raw);
       if (about === "all") {
         spoke = { at: time(c), said };
         for (const [id, was] of answers) if (was === true) answers.set(id, said);
       }
       // It names none, or one that was withdrawn or renumbered since.
-      if (ids.length ? ids.some((id) => !decisions.some((d) => d.id === id)) : NO.test(raw) || HALT.test(raw))
-        refused = said;
+      if (ids.length ? ids.some((id) => !decisions.some((d) => d.id === id)) : NO.test(raw)) refused = said;
       for (const d of decisions) if (ids.includes(d.id)) answers.set(d.id, said);
     }
   }
@@ -2549,6 +2540,8 @@ const where = (data, s) => {
   const at = s.open ? `${named(s.open)} is open${s.waiting ? ", the owner is waited for" : ""}` : "no station is open";
   return `${data.piece} ${data.name}: ${at}. Passed: ${Object.keys(s.closed).join(", ") || "none"}.`;
 };
+const WAITS =
+  "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line of each. One comment may hold them all:";
 const asking = (d) => `  ${d.id} (${KINDS[d.kind]}): ${tidy(d.what)}\n    موافق ${token(d)}`;
 
 /** The papers of the working folder that the steps of a piece stand on. */
@@ -3002,7 +2995,7 @@ async function pressed(root, prs, since, decisions, owners, seen) {
     for (const [words, at] of titles.map(([t, at]) => [plain(t), at ?? i.updated_at ?? created_at])) {
       if (PRESSED.test(words) || !speaks(words)) continue;
       answers.push({ ...by, created_at: at, body: words });
-      if (!NO.test(words) && !HALT.test(words))
+      if (!NO.test(words))
         notes.push(
           `Issue #${i.number} of the owner's names a decision and is no yes${NEARLY.test(words) ? " in the form of the link" : ": it counts as a no from the day it was written"}: "${words}"`,
         );
@@ -3065,7 +3058,7 @@ async function judge(root, base, head, config, prs, squashed, seen) {
     ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),
     ...(waiting.length
       ? [
-          "Waits for the owner's own yes. A comment on the pull request, by hand, with the second line of each. One comment may hold them all:",
+          WAITS,
           ...waiting.map(asking),
           ...(asks
             ? ["Or one press of the owner's on this page, which is filled in already:", ...links(root, prs[0], waiting)]
