@@ -215,7 +215,11 @@ export function Chart({ title, labels, series, kind = "bars", unit, target, heig
             ))}
           </svg>
           {at !== null && (
-            <div className={cx("hd-tip hd-plot-tip")} aria-hidden style={{ left: `${(mid(at) / W) * 100}%` }}>
+            <div
+              className={cx("hd-tip hd-plot-tip")}
+              aria-hidden
+              style={{ left: `${(mid(at) / W) * 100}%`, translate: `${(-mid(at) / W) * 100}% -30%` }}
+            >
               <b>{labels[at]}</b>
               {series.map((s) => (
                 <span key={s.name}>

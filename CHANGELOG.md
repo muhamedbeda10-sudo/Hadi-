@@ -14,6 +14,7 @@ For the library. Nothing in it is urgent, and a figure, a permission and what is
 - **A message lies over no line of the side menu of a phone:** it stands at the foot, and the menu ends above it.
 - **A long word in a column's head goes on on the second line** on a touch screen, where the button beside it takes more room.
 - **A row that is closed after the phone was turned stays in view, with the focus.** The list changes between cards and table then, and the place was lost.
+- **In a chart,** the words of the first and the last point stay inside its block, and the marks of its key are printed with their colours.
 - **The assistant:** a question in Arabic is written from the right in an English page, and the other way round. `note={false}` leaves no empty line. In the narrow side menu its button is a sign with its whole name under it.
 
 **How to move over:** nothing has to be changed. An application that put in css of its own for one of these takes it out: a hidden `.hd-grip` on touch, `scroll-padding` on `.hd-scroll`, another place for `.hd-toasts` over the menu, or a table made to fill the window. One that passes a whole set of `strings` of its own adds `full` ("Full screen") and `unfull` ("Back to the page"). Rows of a table in the page now carry `data-index`: a test that looks for that name finds more.

@@ -1671,6 +1671,26 @@ const wholeTable = async ([lang, theme, width]) => {
     });
     say(`${who} a message lies over no line of the side menu`, over.clear, JSON.stringify(over));
   }
+  // The words of a point stay in the block of their chart, at both of its ends.
+  await go("chart");
+  const out = [];
+  for (const chart of await page.locator(".hd-chart:has(.hd-hit)").all())
+    for (const hit of [chart.locator(".hd-hit").first(), chart.locator(".hd-hit").last()]) {
+      await hit.focus();
+      const past = await chart.evaluate((c) => {
+        const b = c.getBoundingClientRect(),
+          tip = c.querySelector(".hd-plot-tip").getBoundingClientRect();
+        return Math.round(Math.max(b.left - tip.left, tip.right - b.right));
+      });
+      if (past > 0) out.push(past);
+    }
+  say(`${who} the words of a point stay in their chart`, !out.length, `${out} px outside`);
+  await page.emulateMedia({ media: "print" });
+  const ink = await page
+    .locator(".hd-legend i")
+    .first()
+    .evaluate((e) => getComputedStyle(e).printColorAdjust);
+  say(`${who} the marks of a chart's key are printed`, ink === "exact", ink);
   await context.close();
 };
 const onPaper = async ([lang, theme, width]) => {
