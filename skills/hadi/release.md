@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`: read `small.md` first. Steps 3 and 5 in full: for large work, and for what is not as usual in a small one. **Every check comes before the release:** nothing is left to be found out on the running version.
 
-**The application has its own page of this,** `docs/release.md`: how it is tried, how to go back, how the end of a deployment is seen. Read it first, keep to it, and correct it when something in it changed. Missing: it is written by `release-page.md`.
+**The application has its own page of this,** `docs/release.md`: how it is tried, how to go back, how the end of a deployment is seen. Read it first, keep to it, and correct it when something in it changed. Missing: it is written by `release-page.md`. How it is started, tried and broken, step by step, stands in its tryout sheet where it has one (`tryout.md`).
 
 ## The settings of the release
 

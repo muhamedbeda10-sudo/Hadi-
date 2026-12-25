@@ -18,6 +18,7 @@ After each fault, each finding of a review that could come back, and each correc
 | This piece of code | A test |
 | A pattern that a program can see | An automatic check. Plant the fault once and see the check catch it, then take the fault out |
 | This application | A rule in `docs/system.md`, or a line in the application's `CLAUDE.md` |
+| A way of trying that would have shown it | A row under "Break it" in the tryout sheet, where there is one (`tryout.md` of `hadi`) |
 | A way of working that is told again and again here | A skill of the application's own, below |
 | Every application | A line under "For Hadi itself" in `docs/hadi.md`, brought to Hadi with the next release. A fault the others may have too becomes a row of `faults.md` there, and each looks for it once. Where a conversation coordinates the applications it looks in the others at once, and the row is for the rest and for those that come later |
 
