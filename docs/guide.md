@@ -29,16 +29,16 @@ Every change in every application, new or old, small or large, goes through the 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
 2. **Understood.** Small work: one line that says what was understood, and it goes on. Large work: a drawing and a card for the owner first. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
-4. **Read by another,** who did not build it and holds it against the owner's words.
+4. **Read by another,** once, who did not build it and holds it against the owner's words.
 5. **Released,** by itself, with a version to go back to, and the owner is told what went out.
 
 Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked for the card, and for five things with a yes each: deleting data, a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
 
-In large work step 2 thinks the whole through before the owner sees it: the problem and the working day; the scope; the things, figures and rules with worked examples; how the work is divided, the pages, the story of each, the shape and the style; the main pages with real data; the plan of what stands behind them. A specification, a book of rules or a workbook is taken line by line, and each line is followed to its place, its test and its review. Who may, how much, what is refused and with which words: every detail has its answer before the building starts, and then it goes on without stopping.
+In large work step 2 thinks the whole through before the owner sees it: the problem and the working day; the scope; the things, figures and rules with worked examples; how the work is divided, the pages, the story of each, the shape and the style; the main pages with real data; the plan of what stands behind them. A specification, a book of rules or a workbook is taken line by line, and each line is followed to its place and its test. Who may, how much, what is refused and with which words: every detail has its answer before the building starts, and then it goes on without stopping.
 
 The system serves a business: whoever opens it should understand it and be able to decide. The flow decides whether it does, and the look cannot repair it. A new application has a first day: opening figures that were counted, and the old way beside it until the two agree. Each fault leaves behind something that would have caught it, and the whole is looked over at set times before it breaks.
 
-The skill `hadi` holds the five steps in full, `plan-system` plans what stands behind the pages, `build-line` takes large work from task to task, and `hadi-gate` keeps the steps and measures them: "The gates, checked" in `docs/integration.md`. The library, the look and the skills are the tools.
+The skill `hadi` holds the five steps in full, `plan-system` plans what stands behind the pages, `build-line` takes large work from task to task, and `hadi-gate` refuses a release without its reading, its checks or the owner's yes: "The gates, checked" in `docs/integration.md`. The library, the look and the skills are the tools.
 
 ## Applying Hadi to an application that exists
 
@@ -48,9 +48,9 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. What is only look, words or a fault goes on meanwhile.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
-7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own batch.
+7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
-9. **Build in batches,** each with a version to go back to, so the work of the floor does not stop.
+9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
 11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
 
@@ -66,7 +66,7 @@ An application comes in with faults, wrong records or code nobody dares to touch
 6. **The repair list, by danger.** First what loses or falsifies records, or lets in who may not. Then what stops the work or shows a wrong figure. Then what will break: age, no copies, no checks. Then what slows people. The look and the order last. Inside each, what meets most people most often. For each fault: what was seen and where, what it does to the work, how it is known, the repair and what it costs. The owner is told the list. Faults are repaired in its order without waiting; one whose repair changes a calculation, a rule or a permission gets its card first.
 7. **Repair, renew or leave.** Repairing in place is the rule. A part is built again only when that costs less than repairing it and what it does today is written down; one part at a time, old and new side by side, never the whole at once. Who examines the old one writes down what it does and by which rules; who builds the new one works from those papers and does not open the old code. Where the two give different results, each difference is written with the rule that decides it before any code is changed.
 8. **Hold what works.** Before touching a part list its functions, and fix what it gives today in tests from real cases, the odd results too: an odd one may be a rule nobody wrote, and changing a rule needs a yes.
-9. **One repair at a time.** The cause, a test that failed before, a batch of its own, a way back. Nothing new and no new look in the same batch.
+9. **One repair at a time.** The cause, a test that failed before, a release of its own, a way back. Nothing new and no new look in the same release.
 10. **Wrong records are a repair of their own.** Show the rows, how many, before and after, and which reports already went out with them. After a yes, and on a copy first, correct them by a new line and not over the old one. Then put in what stops it from coming back.
 11. **Hand it back.** Try each complaint of the first step with who made it. Compare the figures of the same days, old and new. Go through the list of functions. Say what was left and why.
 12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
@@ -185,7 +185,7 @@ Colours, corners, lines, shadows and letters. Each application chooses its own, 
 3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
 4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
 5. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
-6. It is settled before the first page is built. An application that exists changes its style in a batch of its own, with nothing else in it.
+6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it.
 
 ```tsx
 // look.ts, the one place

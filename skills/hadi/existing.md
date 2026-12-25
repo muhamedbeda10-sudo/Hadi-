@@ -9,16 +9,16 @@ Part of the skill `hadi`: read `SKILL.md` first.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. What is only look, words or a fault goes on meanwhile.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
-7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own batch.
+7. **Keep calculations apart from the look.** One that should change is proposed by itself: what is wrong, the old and new results on real rows, where it is used. Each has its own yes and its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
-9. **Build in batches,** each with a version to go back to, so the work of the floor does not stop.
+9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
 11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
 <!-- /guide -->
 
 Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 
-What is only look, words or a fault goes in small pieces of its own beside this one, and waits for nothing.
+What is only look, words or a fault goes in small releases of its own beside this work, and waits for nothing.
 
 The parts. All of them are taken unless the request names some. What the card shows of each, with your recommendation:
 
@@ -36,4 +36,4 @@ The parts. All of them are taken unless the request names some. What the card sh
 
 Where it is to follow a specification, a book or a workbook, that is taken line by line (`reference.md`), and each line is held against what the application does today. A difference goes on the card before it is a task.
 
-When it comes in for repair, the twelve steps, which stations each kind of repair passes, and how records and figures are examined are in `repair.md`.
+When it comes in for repair, the twelve steps, what each kind of repair goes through, and how records and figures are examined are in `repair.md`.

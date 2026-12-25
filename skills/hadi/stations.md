@@ -1,6 +1,6 @@
 # Large work: the stations inside the five steps
 
-Part of the skill `hadi`: read `SKILL.md` first. The five steps hold ten stations, by the numbers `hadi-gate` and the record know them under:
+Part of the skill `hadi`: read `SKILL.md` first. The five steps hold ten stations. They are the order of the thinking: nobody writes down when one begins or ends.
 
 | Step | Station | Goes out | It is closed when |
 |---|---|---|---|
@@ -11,15 +11,15 @@ Part of the skill `hadi`: read `SKILL.md` first. The five steps hold ten station
 | | 4 The flow | How the work is divided, the pages, their order, the story of each, what comes first and what is left out, the presses of the common tasks: `docs/design.md`; the shape and the style | Two or three ways were drawn, and one is recommended |
 | | 5 The model | The main pages in that style with real data, on a desk and a phone | Every page and view has its picture |
 | | 6 The build, its plan | The plan of the system, the list of tasks | Someone who wrote neither read both. **Then the card, and the owner's yes,** below |
-| 3 Built, tried | 6 The build | Working batches, each whole from entry to result | The application's own checks pass |
-| | 7 The tests | What was run and what it showed | No failure that the batch made |
-| 4 Read by another | 8 The review | Faults found and repaired | Nothing left that does harm (`reader.md`) |
+| 3 Built, tried | 6 The build | Small releases, each whole from entry to result | The checks of what was touched pass |
+| | 7 The tests | The trial, the pictures and the measures | No failure that the release made |
+| 4 Read by another | 8 The review | One answer for the whole release | Nothing left that does harm (`reader.md`) |
 | 5 Released | 9 The release | In use, with a version to go back to | Seen working before, and the deployment ended well |
 | | 10 The remarks | The next list, and what goes back to Hadi | Each remark has an answer |
 
-Steps 3 to 5 go round once for each batch.
+Steps 3 to 5 go round once for each release.
 
-**Stations 1 to 5 stop for nobody.** Each is worked out to its end and written down, with what you assumed marked so. The owner is asked once, when all of it is ready, with the card of `owner.md`: the drawing, the ways that were left aside, the rules that are new, and the questions only they can answer. What their answer changes is worked back into the station it belongs to. Where the application has `hadi-gate`, each of the five is passed as it ends, `yes 3 --by rule --says "<what was decided>"`, and the plan with `yes 6 --by owner` (`gates.md`).
+**Stations 1 to 5 stop for nobody.** Each is worked out to its end and written down, with what you assumed marked so. The owner is asked once, when all of it is ready, with the card of `owner.md`: the drawing, the ways that were left aside, the rules that are new, and the questions only they can answer. What their answer changes is worked back into the station it belongs to. Where the application has `hadi-gate`, their yes is told to it once, with `plan` (`gates.md`).
 
 **Nothing is built on what is only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the rules and the figures. A permission, a cost and a change to what is in use already are of the five, and each gets its own (`gates.md`).
 
@@ -36,14 +36,14 @@ Most of the effort is step 2: an hour there saves days of building. The heart of
 
 ## One page, one feature
 
-The way `page`, in an application that runs and has its record. "Has its record" means that `docs/hadi.md`, the product page and the rules are there; a page of design that is missing is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
+In an application that runs and has its record. "Has its record" means that `docs/hadi.md`, the product page and the rules are there; a page of design that is missing is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
 
-1. **One task file,** in the shape of `build-line`, with the table of `questions.md` answered in it. Held to a specification, a book or a workbook: its lines are taken in first, and worked out again in the review (`reference.md`). The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`.
+1. **One task file,** in the shape of `build-line`, with the table of `questions.md` answered in it. Held to a specification, a book or a workbook: its lines are taken in first (`reference.md`). The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`.
 2. **One picture** of the page with rows that look like the real ones (made up, where the picture goes into the repository), and one of each view of it, beside how it is today.
-3. **One reader** who wrote none of it reads the task and the picture before the yes, and the change after it was built.
-4. **One yes,** to the task and the picture together (`owner.md`). Then it is built, tried by its "Test", read and released, without a second yes to the same thing.
+3. **Someone who wrote none of it** reads the task and the picture before the yes.
+4. **One yes,** to the task and the picture together (`owner.md`). Then it is built, tried, read and released as a small change is, without a second yes to the same thing.
 
-Where the application has `hadi-gate`: `new "<name>" --way page`, `start 6`, commit the task, `checklist`, fill "In the plan" and commit it, `yes 6`, then `task`, `pass 6`, and stations 7 and 8 with their columns of the sheet (`sheet.md`). More than one task is a batch, and goes the way of one.
+More than one task: `build-line`.
 
 ## 1. The idea
 
@@ -75,7 +75,7 @@ Write it as the product page, `docs/product.md` (its shape is in `record.md`). O
 - **Who may see and do what,** kept on the server.
 - **The data:** where each thing comes from, how late, who is right when two sources differ, what happens when two people change one record, what is kept for ever.
 
-**A calculation or a rule that should change** is proposed, never slipped in with the look. For each one show: what is wrong and how you know; the old and the new result side by side on real rows, and how many rows change; every page, export, message and earlier report that uses it; what happens to what was already recorded. Get a yes for each one (`gates.md`). Build it in a batch of its own, so that it can go back without the rest.
+**A calculation or a rule that should change** is proposed, never slipped in with the look. For each one show: what is wrong and how you know; the old and the new result side by side on real rows, and how many rows change; every page, export, message and earlier report that uses it; what happens to what was already recorded. Get a yes for each one (`gates.md`). Build it in a release of its own, so that it can go back without the rest.
 
 ## 4. The flow
 
@@ -96,40 +96,36 @@ What goes on the card, or stands behind it:
 
 ## 5. The model
 
-The shape and the style that are recommended, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. The main pages, with what is a guess; the plan of a batch shows its every page and view. Real rows come from a paper or a file of the person's; before there are any, say that the rows are made up. Say whether a new model is thrown away or becomes the first pages.
+The shape and the style that are recommended, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. The main pages, with what is a guess; the plan shows every page and view. Real rows come from a paper or a file of the person's; before there are any, say that the rows are made up. Say whether a new model is thrown away or becomes the first pages.
 
 ## 6. The build
 
-First the plan of the system with `plan-system`: what is left of the technical decisions, the folders and parts, the final drawing of the data, and for each record of quantity, money or approval what protects it from being lost, doubled or guessed. Then cut the batch with `build-line` and let it run: it stops only for the five.
+First the plan of the system with `plan-system`: what is left of the technical decisions, the folders and parts, the final drawing of the data, and for each record of quantity, money or approval what protects it from being lost, doubled or guessed. Then cut the work with `build-line` and let it run: it stops only for the five.
 
-- Batches of one to three pages, each useful by itself. The riskiest or most used first. Old and new may live side by side.
-- Each batch has its own branch or version, and a line in the record that says how to go back.
+- Small releases one after the other, each useful by itself: one page, or a part of one. The riskiest or most used first. Old and new may live side by side.
 - Changes to the database only add, until the old way is no longer used.
 - Something the library has no shape for goes to Hadi, not into one application.
 
 ## 7. The tests
 
-- The figures against the worked examples of station 3.
-- The common tasks from opening to saving, with the keyboard, on the desk and on the phone, counting the presses.
+- The figures against the worked examples of station 3, as tests.
+- The common tasks from opening to saving, as browser tests, on the desk and on the phone. What is empty, failed, one row, too many, two people on one record, no connection. Pressed twice, refused, and the other system silent are steps in them. What only a hand can try stands in `docs/tests.md` ("The tests" in `build-line`).
 - The list of functions, one by one.
-- The test sheet of the batch, `docs/tests.md`: each step with what must be seen, run on the place for trying, and what was seen written beside it. Pressed twice, refused, and the other system silent are steps in it.
-- The list of remarks with the pages open, `checklist.md`. Empty, failed, one row, too many, two people on one record, no connection.
+- The pages measured: `checklist.md`.
 - `npx --no -- hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no -- hadi-check --save` once, so only new faults are told.
-- After a failure run again only what failed. The full round is once, at the end (`tests-run.md` of `build-line`).
+- The full round is once, at the end (`tests-run.md` of `build-line`).
 
 ## 8. The review
 
-Read the change as someone who did not write it. In order: can it lose or overwrite data; is a figure wrong at an edge; what happens when a call fails half way or two people save at once; what became of old rows and old addresses; is anything checked only on the screen that the server must check; what of a person or a key could leak; what grows without a limit; what is left behind when the program is stopped in the middle. Then: was a layer jumped, or another part's table written. The tasks were reviewed one by one as they were built; here the batch is read as a whole, for what falls between them. Tests that passed are no reason to skip this station. **The check of a whole piece changes no code.** It ends in one table, `sheet.md`: each ask, each line of the product page, each rule and each connected place, with what the reader opened. Each numbered case of the owner's file stands in `docs/tests.md`: passed, failed or not tested. Repairs come after, and only they are read and tested again. Repair what does harm (`reader.md`), and stop at good: 80 to 90 percent is enough once the work was seen running and the checks are green, an open row of the reference apart. What is left goes into the list, each line with what it does to the work.
+One person who built none of it reads the whole release, once, by `reader.md`. No task was reviewed by itself before, so what falls between the tasks is looked for here. Tests that passed are no reason to skip it. Repair what does harm, and stop at good: 80 to 90 percent is enough once the work was seen running and the checks are green, an open row of the reference apart. What is left goes into the list, each line with what it does to the work.
 
 ## 9. The release
 
-- `release.md`, from the first batch on.
-- Before: checks pass, the change to the database tried on a copy of the real structure and run before the new code, the settings compared by name and the new ones in place, what only the real place shows named, the version to go back to named, a quiet hour.
-- After: only whether the deployment ended well. What makes you go back is set before.
+- `release.md`, from the first release on.
 - **The first day of a new application,** or of a part that replaces a paper: the opening figures are counted and agreed, the lists (items, people, machines) are brought in and checked, one person on each shift can use it, and the old way runs beside it for a number of days that was set. The two are compared each day. The old way stops on a day that was named, when they agree.
 
 ## 10. The remarks
 
-`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. A fault goes by `fault.md` of `build-line`: the symptom first, the cause shown, a test that failed before. **The line learns:** each fault, and each correction from the person, leaves behind one thing that would have caught it: a test, an automatic check, a rule in the application, or a line for Hadi itself. What would suit every application is proposed for Hadi. Look again at the figure of station 1: did it move? And look at the line itself, `node .github/hadi-gate.mjs report`: the station that took longest, the one the work came back to, and the faults of the first month. Say one thing to change in the way of working. One piece alone proves nothing; from the second on they are compared.
+`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. A fault goes by `fault.md` of `build-line`: the symptom first, the cause shown, a test that failed before. **The line learns:** each fault, and each correction from the person, leaves behind one thing that would have caught it: a test, an automatic check, a rule in the application, or a line for Hadi itself. What would suit every application is proposed for Hadi. Look again at the figure of station 1: did it move? And look at the way itself, `node .github/hadi-gate.mjs report`: where the time went, and the faults of the first month. Say one thing to change. One release alone proves nothing; from the second on they are compared.
 
 **The regular look,** like the maintenance of a machine: once a quarter, or as agreed. Versions whose support is ending, a copy brought back and opened, differences with the count or the other system, what failed and what was slow, keys about to end, people who left and still have an account, pages nobody opens. It ends in a short list, by danger, or in "nothing to do".

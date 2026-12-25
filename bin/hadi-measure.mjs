@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Opens an application in a browser and measures what can be measured of the list S01 to S24 (skills/hadi/checklist.md).
+// Opens an application in a browser and measures the nine remarks a program can measure (skills/hadi/checklist.md).
 //   node <the Hadi folder>/bin/hadi-measure.mjs http://localhost:3000 / /orders /stock
-//   node <the Hadi folder>/bin/hadi-measure.mjs http://localhost:3000 scripts/measure.mjs --shots docs/shots
+//   node <the Hadi folder>/bin/hadi-measure.mjs http://localhost:3000 scripts/measure.mjs --pictures docs/shots
+// --pictures keeps two pictures of each view, on a desk and on a phone, under names that stay, and what was found in measures.md beside
+// them: committed, GitHub shows each beside the one before. --shots <folder> keeps every window, look and language, to look at here.
 // The second form is for an application with a sign-in, a dark look, two languages or views behind a press. The file says how:
 //   export const pages = { Orders: "/orders", "Orders, late": async (page) => { await page.goto("/orders"); await page.click("text=Late") } };
 //   export const themes = ["light", "dark"], langs = ["en", "ar"];
@@ -10,7 +12,7 @@
 // not a reading (POST and the like, a message over an open line) is held back, so a field that saves by itself changes nothing. What the file's own steps
 // press is theirs. Run it on the temporary version, with rows like the real ones.
 // It needs Playwright (or playwright-core with Chrome), from the application's folder or this one.
-import { existsSync, mkdirSync, realpathSync } from "node:fs";
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -23,6 +25,8 @@ const SIZES = {
   "1280×720": { width: 1280, height: 720, rows: 7 },
   "1890×930": { width: 1890, height: 930, rows: 13 },
 };
+/** The two windows whose pictures stay in the repository. */
+const KEPT = { "1280×720": "desk", "390×844": "phone" };
 const WIDTHS = Array.from({ length: 24 }, (_, i) => 320 + i * 40);
 const MEASURED = {
   S02: "the head and the total of a table (its tfoot) stay in sight, and it runs to the foot of the window",
@@ -585,8 +589,15 @@ function watch() {
   }).observe({ type: "layout-shift", buffered: true });
 }
 
+const plainName = (title) => title.replace(/[^\p{L}\d]+/gu, "-").replace(/^-|-$/g, "") || "home";
+/** The name of a view's picture. Two views that would share one get a number, in the order they are named. */
+export function called(title, pages) {
+  const same = pages.map(([t]) => t).filter((t) => plainName(t).toLowerCase() === plainName(title).toLowerCase());
+  return plainName(title) + (same.indexOf(title) > 0 ? `-${same.indexOf(title) + 1}` : "");
+}
+
 /** Opens every page in every window and gives what was found: Map of "S06 what" to where. */
-export async function measure(browser, address, plan, { shots, late = 400 } = {}) {
+export async function measure(browser, address, plan, { shots, pictures, late = 400 } = {}) {
   const pages = Object.entries(plan.pages),
     themes = plan.themes ?? ["light"],
     langs = plan.langs ?? [""];
@@ -661,6 +672,8 @@ export async function measure(browser, address, plan, { shots, late = 400 } = {}
         );
         await page.waitForTimeout(150);
         if (shots) await page.screenshot({ path: join(shots, `${where.replace(/[^\p{L}\d×]+/gu, "-")}.png`) });
+        if (pictures && KEPT[size] && plain && lang === langs[0])
+          await page.screenshot({ path: join(pictures, `${called(title, pages)}-${KEPT[size]}.png`) });
         const [moved, pressed] = await page.evaluate(() => [
           window.__moved.filter(([, , , at]) => !window.__fonts.some((f) => Math.abs(f - at) < 150)),
           window.__pressed,
@@ -793,7 +806,7 @@ export function told({ found, views, seen, ran, unseen }) {
   const clean = Object.keys(MEASURED).filter((no) => !by[no] && ran.has(no));
   if (views) lines.push("", `Measured and nothing found: ${clean.join(" ") || "none"}`);
   if (unseen.size) lines.push("", "Not measured:", ...[...unseen].map(([u, where]) => `- ${u} ${at(where)}`));
-  lines.push("", `Still by eye or by hand: ${LEFT}, and S02 S06 S08 S15 S23 S24 for what a measure does not see.`);
+  lines.push("", `For the reader, once: ${LEFT}, and what stands under "Not measured".`);
   return lines.join("\n");
 }
 
@@ -821,12 +834,16 @@ async function chromium() {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2),
-    at = args.indexOf("--shots"),
-    shots = at < 0 ? null : resolve(args.splice(at, 2)[1] ?? "shots"),
+    folder = (flag) => {
+      const at = args.indexOf(flag);
+      return at < 0 ? null : resolve(args.splice(at, 2)[1] ?? "docs/shots");
+    },
+    shots = folder("--shots"),
+    pictures = folder("--pictures"),
     [address, ...rest] = args;
   if (!/^https?:/.test(address ?? "") || !rest.length) {
     console.error(
-      "node hadi-measure.mjs http://localhost:3000 <pages, such as / /orders, or a file .mjs> [--shots <folder>]",
+      "node hadi-measure.mjs http://localhost:3000 <pages, such as / /orders, or a file .mjs> [--pictures <folder>] [--shots <folder>]",
     );
     process.exit(2);
   }
@@ -838,11 +855,12 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const plan = file
     ? await import(pathToFileURL(resolve(rest[0])))
     : { pages: Object.fromEntries(rest.map((p) => [p, p])) };
-  if (shots) mkdirSync(shots, { recursive: true });
+  for (const to of [shots, pictures]) if (to) mkdirSync(to, { recursive: true });
   const browser = await chromium();
   try {
-    const result = await measure(browser, address, plan, { shots });
+    const result = await measure(browser, address, plan, { shots, pictures });
     console.log(told(result));
+    if (pictures) writeFileSync(join(pictures, "measures.md"), `# What was measured\n\n${told(result)}\n`);
     const closed = [...result.found.keys()].some((k) => k.startsWith("Not opened"));
     process.exitCode = closed ? 2 : result.found.size ? 1 : 0;
   } finally {
