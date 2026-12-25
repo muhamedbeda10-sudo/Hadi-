@@ -509,6 +509,7 @@ function Business({ l, page }: { l: L; page: string }) {
     };
   return (
     <H.AppShell
+      menu="always-narrow"
       title={names[page as "summary"] ?? names.summary}
       brand={<Mark icon={<Users />} name={l("Seatly", "سيتلي")} />}
       mark={<Mark icon={<Users />} />}
@@ -521,7 +522,14 @@ function Business({ l, page }: { l: L; page: string }) {
           count: 3,
           current: page === "approvals",
         },
-        { href: to("settings"), label: names.settings, icon: <Settings />, current: page === "settings", group: "2" },
+        {
+          href: to("settings"),
+          label: l("Settings of the company", "إعدادات الشركة"),
+          short: names.settings,
+          icon: <Settings />,
+          current: page === "settings",
+          group: "2",
+        },
       ]}
     >
       {page === "approvals" ? <Approve l={l} /> : page === "settings" ? <Prefs l={l} /> : <Summary l={l} />}

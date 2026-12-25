@@ -60,6 +60,47 @@ describe("the frame", () => {
     expect(within(bar).getByRole("button", { name: "Assistant" })).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelector(".hd-side")).toHaveAttribute("data-narrow");
   });
+  it("widens by its button and keeps that, unless it is always narrow", async () => {
+    const u = userEvent.setup(),
+      frame = (menu?: H.AppShellProps["menu"]) => (
+        <H.AppShell
+          brand="Plant"
+          title="Today"
+          menu={menu}
+          items={[
+            { href: "#a", label: "Orders", icon: <i /> },
+            { href: "#b", label: "Order readiness", short: "Ready", icon: <i /> },
+          ]}
+        >
+          x
+        </H.AppShell>
+      ),
+      side = () => document.querySelector(".hd-side")!,
+      first = show(frame());
+    await u.click(screen.getByRole("button", { name: "Make the menu wide" }));
+    expect(side()).not.toHaveAttribute("data-narrow");
+    expect(localStorage.getItem("hadi.menu.narrow")).toBe("false");
+    first.unmount();
+
+    // Somebody widened it before: the choice is not read, and stays for whoever takes the button back.
+    const read = vi.spyOn(Storage.prototype, "getItem"),
+      second = show(frame("always-narrow"));
+    expect(side()).toHaveAttribute("data-narrow");
+    expect(within(side() as HTMLElement).queryByRole("button")).toBeNull();
+    expect(read.mock.calls.flat()).not.toContain("hadi.menu.narrow");
+    read.mockRestore();
+    expect(localStorage.getItem("hadi.menu.narrow")).toBe("false");
+    expect(screen.getByRole("link", { name: "Orders" })).toBeInTheDocument();
+    await u.tab();
+    await u.tab();
+    await u.tab();
+    expect(screen.getByRole("link", { name: "Ready" })).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Order readiness");
+    second.unmount();
+
+    show(frame());
+    expect(side()).not.toHaveAttribute("data-narrow");
+  });
   it("with the pages on top shows the day and the pages in the one bar", () => {
     show(
       <H.AppShell

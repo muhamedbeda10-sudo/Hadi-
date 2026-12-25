@@ -54,6 +54,7 @@ Words shown on hover and focus. Never the only place something is said. A few wo
 | Prop | Type | | |
 |---|---|---|---|
 | `words` | `ReactNode` | needed |  |
+| `side` | `"end"` |  | `end` stands beside it, for signs one under the other. Default: over it. |
 | `children` | `ReactElement` | needed |  |
 
 ### Dialog
@@ -698,7 +699,7 @@ Who changed what, when, and the value before and after. For an activity list and
 
 The frame of an application: the pages in a menu at the side with one thin bar on top for what every page shares, or the pages on top in that bar. The menu is a drawer on a tablet and may be a bar at the foot of a phone. The frame of an application, when the shape that was chosen has a menu: at the side, on top, or at the foot of a phone.
 
-- **Interaction:** The menu starts narrow and can be widened; the choice is kept. Ctrl+K searches.
+- **Interaction:** The menu starts narrow and can be widened; the choice is kept. With `menu="always-narrow"` nothing widens it. Ctrl+K searches.
 - **States:** A count shows only when work waits. `banner` stands over everything, `panel` beside the page.
 - **Small screens:** Under 1024px a drawer, or a bar at the foot with `bottomBar`; the bar keeps its signs.
 - **Accessibility:** Skip link, landmarks, the open page is marked.
@@ -709,7 +710,7 @@ The frame of an application: the pages in a menu at the side with one thin bar o
 | `mark` | `ReactNode` |  | The logo alone, for the narrow menu. |
 | `items` | `NavItem[]` | needed |  |
 | `nav` | `"side" \| "top"` |  | Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. |
-| `menu` | `"narrow" \| "wide"` |  | How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. |
+| `menu` | `"narrow" \| "wide" \| "always-narrow"` |  | How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. |
 | `children` | `ReactNode` | needed |  |
 | `start` | `ReactNode` |  | At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. |
 | `onSearch` | `() => void` |  | Opens the command palette, from the top bar. |

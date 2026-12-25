@@ -14,7 +14,7 @@ import { cx, useMedia, useOverPage, useShortcut, useStored } from "../foundation
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
-import { Popover } from "./overlay";
+import { Popover, Tooltip } from "./overlay";
 
 export interface NavItem {
   href: string;
@@ -37,8 +37,8 @@ export interface AppShellProps {
   items: NavItem[];
   /** Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. */
   nav?: "side" | "top";
-  /** How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. */
-  menu?: "narrow" | "wide";
+  /** How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. */
+  menu?: "narrow" | "wide" | "always-narrow";
   children: ReactNode;
   /** At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. */
   start?: ReactNode;
@@ -84,7 +84,8 @@ export function AppShell({
   bottomBar,
 }: AppShellProps) {
   const { t, portal, dir } = useHadi();
-  const [narrow, setNarrow] = useStored("menu.narrow", menu === "narrow"),
+  const fixed = menu === "always-narrow";
+  const [narrow, setNarrow] = useStored(fixed ? undefined : "menu.narrow", menu !== "wide"),
     [drawer, setDrawer] = useState(false);
   const overPage = useOverPage(drawer),
     small = useMedia("(max-width: 1023px)"),
@@ -106,22 +107,36 @@ export function AppShell({
   const list = (inDrawer = false, slim = false) =>
     groups(items).map((g, i) => (
       <ul key={i}>
-        {g.map((n) => (
-          <li key={n.href}>
-            <Link
-              href={n.href}
-              aria-current={n.current ? "page" : undefined}
-              title={slim && n.short ? n.label : undefined}
-              onClick={inDrawer ? () => setDrawer(false) : undefined}
-            >
-              {n.icon}
-              <span>{slim ? (n.short ?? n.label) : n.label}</span>
-              {n.count === null
-                ? !slim && <b className="hd-count-wait" aria-hidden />
-                : !!n.count && <b className={slim ? "hd-count" : undefined}>{n.count > 999 ? "999+" : n.count}</b>}
-            </Link>
-          </li>
-        ))}
+        {g.map((n) => {
+          // A menu that never widens says the whole name to the keyboard too, not only to a mouse.
+          // The words hang on the line, because an application's own link may not hand on a ref.
+          const told = slim && fixed && !!n.short,
+            whole = slim && n.short ? n.label : undefined;
+          const line = (
+            <li key={n.href}>
+              <Link
+                href={n.href}
+                aria-current={n.current ? "page" : undefined}
+                title={told ? undefined : whole}
+                aria-description={told ? whole : undefined}
+                onClick={inDrawer ? () => setDrawer(false) : undefined}
+              >
+                {n.icon}
+                <span>{slim ? (n.short ?? n.label) : n.label}</span>
+                {n.count === null
+                  ? !slim && <b className="hd-count-wait" aria-hidden />
+                  : !!n.count && <b className={slim ? "hd-count" : undefined}>{n.count > 999 ? "999+" : n.count}</b>}
+              </Link>
+            </li>
+          );
+          return told ? (
+            <Tooltip key={n.href} words={n.label} side="end">
+              {line}
+            </Tooltip>
+          ) : (
+            line
+          );
+        })}
       </ul>
     ));
   const Close = dir === "rtl" ? PanelLeftOpen : PanelLeftClose,
@@ -227,7 +242,7 @@ export function AppShell({
           </nav>
           <div className="hd-side-foot">
             {foot}
-            {narrow && <IconButton label={t.wide} icon={<Open />} onClick={() => setNarrow(false)} />}
+            {narrow && !fixed && <IconButton label={t.wide} icon={<Open />} onClick={() => setNarrow(false)} />}
           </div>
         </header>
       )}

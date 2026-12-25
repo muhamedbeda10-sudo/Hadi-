@@ -22,15 +22,29 @@ import { Button, IconButton } from "./button";
 import { showOver } from "./whole";
 
 /** Words shown on hover and focus. Never the only place something is said. */
-export function Tooltip({ words, children }: { words: ReactNode; children: ReactElement }) {
-  const { portal } = useHadi();
+export function Tooltip({
+  words,
+  side,
+  children,
+}: {
+  words: ReactNode;
+  /** `end` stands beside it, for signs one under the other. Default: over it. */
+  side?: "end";
+  children: ReactElement;
+}) {
+  const { portal, dir } = useHadi();
   return (
     <Tip.Root>
       <Tip.Trigger asChild onFocus={(e) => givingBack.now && e.preventDefault()}>
         {children}
       </Tip.Trigger>
       <Tip.Portal container={portal}>
-        <Tip.Content className="hd-tip" sideOffset={6} collisionPadding={8}>
+        <Tip.Content
+          className="hd-tip"
+          side={side && (dir === "rtl" ? "left" : "right")}
+          sideOffset={6}
+          collisionPadding={8}
+        >
           {words}
         </Tip.Content>
       </Tip.Portal>

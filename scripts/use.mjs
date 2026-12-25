@@ -2015,6 +2015,65 @@ await Promise.all(
     ["en", "dark", 1280],
   ].map(lists),
 );
+/* The menu that is always narrow: no button, the kept choice is left alone, a short name is told whole. */
+const narrowMenu = async ([lang, theme]) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 768 }, reducedMotion: "reduce" }),
+    page = await context.newPage(),
+    who = `[${lang} ${theme} narrow menu]`,
+    go = async (to) => {
+      await page.goto("about:blank");
+      await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#/demo-${to}`);
+      await page.locator(".hd-side").waitFor();
+    },
+    side = () =>
+      page.locator(".hd-side").evaluate((e) => ({ wide: e.offsetWidth, buttons: e.querySelectorAll("button").length }));
+  await context.addInitScript(axeSource);
+  page.setDefaultTimeout(4000);
+  await go("planning-today");
+  await page.locator(".hd-side-foot > .hd-btn").click();
+  const widened = await side();
+  await go("business-summary");
+  const fixed = await side();
+  say(
+    `${who} stays narrow after another was widened`,
+    widened.wide > 200 && fixed.wide === 88 && !fixed.buttons,
+    JSON.stringify([widened, fixed]),
+  );
+  const last = page.locator(".hd-side a").last(),
+    tip = page.locator(".hd-tip:not(.hd-plot-tip)"),
+    beside = async (how) => {
+      await tip.waitFor();
+      const words = await tip.textContent(),
+        [a, b] = [await tip.boundingBox(), await last.boundingBox()],
+        clear = lang === "ar" ? a.x + a.width <= b.x : a.x >= b.x + b.width;
+      say(
+        `${who} the whole name on ${how}, beside the sign`,
+        clear && words.includes(lang === "ar" ? "إعدادات الشركة" : "Settings of the company"),
+        `${words} ${JSON.stringify([a, b])}`,
+      );
+    };
+  await last.hover();
+  await beside("hover");
+  await page.mouse.move(640, 400, { steps: 8 });
+  await tip.waitFor({ state: "detached" });
+  await page.locator(".hd-side a").nth(1).focus();
+  await page.keyboard.press("Tab");
+  await beside("focus");
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
+    (b) => !b.startsWith('axe region: <div class="hd-portal"'),
+  );
+  say(`${who} no faults`, !bad.length, bad.join(" | ").slice(0, 500));
+  await page.screenshot({ path: join(out, `use-narrow-menu-${lang}-${theme}.png`) });
+  await go("planning-today");
+  say(`${who} the kept choice is as it was`, (await side()).wide > 200);
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light"],
+    ["ar", "dark"],
+  ].map(narrowMenu),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);

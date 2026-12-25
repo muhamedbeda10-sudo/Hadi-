@@ -259,7 +259,7 @@ export const behaviour = {
   ],
   AppShell: [
     "The frame of an application, when the shape that was chosen has a menu: at the side, on top, or at the foot of a phone.",
-    "The menu starts narrow and can be widened; the choice is kept. Ctrl+K searches.",
+    'The menu starts narrow and can be widened; the choice is kept. With `menu="always-narrow"` nothing widens it. Ctrl+K searches.',
     "A count shows only when work waits. `banner` stands over everything, `panel` beside the page.",
     "Under 1024px a drawer, or a bar at the foot with `bottomBar`; the bar keeps its signs.",
     "Skip link, landmarks, the open page is marked.",
