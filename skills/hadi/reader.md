@@ -55,7 +55,7 @@ One answer for the release, short, with no table to fill in:
 1. something the owner asked for is missing or misunderstood, a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
-4. somebody sees or does what they may not, or one of the five, a new look or large work ("Small or large" in `SKILL.md`) has no yes of the owner's (an urgent version of the library apart);
+4. somebody sees or does what they may not, or one of the five has no yes of the owner's, or a new look or large work ("Small or large" in `SKILL.md`) has none (there an urgent version of the library apart);
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
 6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
