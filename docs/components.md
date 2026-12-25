@@ -853,9 +853,9 @@ What happened that this person should know. The bell counts only what is unread.
 
 The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. Any list with columns.
 
-- **Interaction:** Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell.
+- **Interaction:** Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, Ctrl+C copies a cell. With `name` a person keeps views of it; `pageFilters` puts the page's own search, line or day into them, and a view saved without those leaves the page as it stands.
 - **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say.
-- **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row. Paper gets every row, the heads on each page and the total once, at the end. Call `window.print()` from the press itself: in an effect it is too early, and only the rows in view are printed.
+- **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row, with the totals under them; with `fill` they scroll in their frame. `expand` opens in the card as it does under a row; while one is open the list keeps its shape when the phone is turned. A head that does not fit takes a second line, and past that ends in dots and says all of it on hover. A pinned column takes the ticks and the arrows before it along. Paper gets every row, the heads on each page and the total once, at the end. Call `window.print()` from the press itself: in an effect it is too early, and only the rows in view are printed.
 - **Accessibility:** A real table; the sort and the counts are said. A file it writes cannot carry a formula. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight, on another page or in a closed group. The tick in the head takes the rows in view; the tick of a group takes all of its rows, closed or not.
 
 | Prop | Type | | |
@@ -868,6 +868,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `name` | `string` |  | Remembers the person's layout and views in this browser under this name. |
 | `state` | `TableState` |  | Controlled state. With `server`, sort, filter and page are the application's work. |
 | `onState` | `(state: TableState) => void` |  |  |
+| `pageFilters` | `{ value: PageFilters; onPick: (kept: PageFilters) => void; }` |  | The page's own filters, so that a saved view holds them beside the table's. `onPick` gets what was kept when a person picks a view: set all of them from it at once, and hold each to what the page knows today, since a view may be older than the page. A view that was saved without them leaves the page as it stands. |
 | `server` | `{ total: number; pageSize: number; choices?: Record<string, string[]>; totals?: Record<string, ReactNode>; }` |  | Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters; `totals` holds the foot by the column's id, worked out over all the rows that pass the filters. A column without one shows no total. |
 | `pageSize` | `number` |  | Rows a page when the table pages by itself. Default: all of them, on one page. |
 | `loading` | `boolean` |  |  |
@@ -878,7 +879,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `onOpen` | `(row: T) => void` |  | Opens a row, such as in the side panel. |
 | `openKey` | `string \| null` |  |  |
 | `groupBy` | `Grouping<T>` |  | Puts the rows under a row for each group, which opens and closes. Sorting and filters go on working on the rows: groups follow each other by their first row. A column with `total`, but not the first, shows it for each group too. All groups stand on one page: `pageSize` is left aside, so give a long list `fill`. With `server` the groups are made of the page's rows alone, so they come sorted by group, and no count or total is shown. |
-| `expand` | `(row: T) => ReactNode` |  | More about a row, under it. |
+| `expand` | `(row: T) => ReactNode` |  | More about a row, under it, on a phone's card too. |
 | `rowTone` | `(row: T) => "danger" \| "warning" \| undefined` |  | Colours a row's edge. |
 | `toolbar` | `ReactNode` |  | At the start of the bar over the table: search and filters. |
 | `note` | `ReactNode` |  | One quiet line at the foot: what the order is, what overlaps. |

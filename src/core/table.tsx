@@ -70,9 +70,13 @@ export interface TableState {
   page: number;
 }
 export const emptyState: TableState = { sort: [], filters: {}, hidden: {}, order: [], widths: {}, page: 1 };
+/** What the page itself narrows its rows by, such as its search, its line and its day. Plain values only: a view is kept as JSON. */
+export type PageFilters = Record<string, string | number | boolean | null | readonly string[]>;
 interface View {
   name: string;
   state: TableState;
+  /** Not there in a view saved before the page handed over its filters. */
+  page?: PageFilters;
 }
 
 /** Rows that stand under the group they belong to, such as orders under their product. */
@@ -98,6 +102,8 @@ export interface DataTableProps<T> {
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;
   onState?: (state: TableState) => void;
+  /** The page's own filters, so that a saved view holds them beside the table's. `onPick` gets what was kept when a person picks a view: set all of them from it at once, and hold each to what the page knows today, since a view may be older than the page. A view that was saved without them leaves the page as it stands. */
+  pageFilters?: { value: PageFilters; onPick: (kept: PageFilters) => void };
   /** Rows arrive sorted, filtered and paged. `total` is the count of all of them; `choices` fills the column filters; `totals` holds the foot by the column's id, worked out over all the rows that pass the filters. A column without one shows no total. */
   server?: {
     total: number;
@@ -119,7 +125,7 @@ export interface DataTableProps<T> {
   openKey?: string | null;
   /** Puts the rows under a row for each group, which opens and closes. Sorting and filters go on working on the rows: groups follow each other by their first row. A column with `total`, but not the first, shows it for each group too. All groups stand on one page: `pageSize` is left aside, so give a long list `fill`. With `server` the groups are made of the page's rows alone, so they come sorted by group, and no count or total is shown. */
   groupBy?: Grouping<T>;
-  /** More about a row, under it. */
+  /** More about a row, under it, on a phone's card too. */
   expand?: (row: T) => ReactNode;
   /** Colours a row's edge. */
   rowTone?: (row: T) => "danger" | "warning" | undefined;
@@ -178,19 +184,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const phone = useMedia("(max-width: 640px)"),
     id = useId(),
     scroller = useRef<HTMLDivElement | null>(null),
+    cards = useRef<HTMLUListElement>(null),
     collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), []);
-
-  const asCards = phone && p.phone === "cards",
-    zoom = useZoom({ name: p.name && `table.${p.name}`, on: p.zoom !== false && !asCards }),
-    z = zoom.zoom,
-    { box } = zoom;
-  const inBox = useCallback(
-    (n: HTMLDivElement | null) => {
-      scroller.current = n;
-      box(n);
-    },
-    [box],
-  );
 
   const place = (c: Column<T>) => {
     const i = state.order.indexOf(c.id);
@@ -251,6 +246,21 @@ export function DataTable<T>(p: DataTableProps<T>) {
     });
   }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
 
+  // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
+  const wantsCards = phone && p.phone === "cards",
+    held = opened.size > 0 && lines.some((l) => !l.g && opened.has(p.rowKey(l.r))),
+    [asCards, setAsCards] = useState(wantsCards);
+  if (!held && asCards !== wantsCards) setAsCards(wantsCards);
+  const zoom = useZoom({ name: p.name && `table.${p.name}`, on: p.zoom !== false && !asCards }),
+    z = zoom.zoom,
+    { box } = zoom;
+  const inBox = useCallback(
+    (n: HTMLDivElement | null) => {
+      scroller.current = n;
+      box(n);
+    },
+    [box],
+  );
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
   const virtual = lines.length > VIRTUAL && !!p.fill,
     wrap = useRef<HTMLDivElement>(null),
@@ -300,7 +310,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       : lines.map((l, i) => ({ l, i, gap: 0 }));
   const after = virtual && !printing ? (v.getTotalSize() - (drawn.at(-1)?.end ?? 0)) / z : 0;
   useEffect(() => {
-    scroller.current?.scrollTo?.({ top: 0 });
+    (cards.current ?? scroller.current)?.scrollTo?.({ top: 0 });
   }, [page]);
 
   // With a server the rows of other pages are not here: each chosen one is kept as it was last seen.
@@ -388,6 +398,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
         ? format.date(c.value(r) as string)
         : (c.value(r) ?? "—"));
 
+  const nameOf = (c: Column<T>) => (c.group ? `${c.group}${t.comma}${c.header}` : c.header);
+
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
     const cell = (e.target as HTMLElement).closest<HTMLElement>("td,tbody th");
@@ -424,6 +436,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const span = shown.length + (p.bulk ? 1 : 0) + (p.expand ? 1 : 0),
     leads = (p.bulk ? 40 : 0) + (p.expand ? 40 : 0);
   let edge = leads;
+  // What stands before a pinned column stays with it: other cells would show through there.
+  const pinLeads = !phone && shown.some((c) => c.pinned),
+    leadPin = (from: number) => (pinLeads ? { "data-pin": true, style: { insetInlineStart: from } } : undefined),
+    openPin = leadPin(0),
+    tickPin = leadPin(p.expand ? 40 : 0);
   const pin = new Map<string, number>();
   for (const c of shown)
     if (c.pinned) {
@@ -432,6 +449,21 @@ export function DataTable<T>(p: DataTableProps<T>) {
     }
   const stick = (c: Column<T>) => (pin.has(c.id) && !phone ? { insetInlineStart: pin.get(c.id) } : undefined),
     twoHeads = shown.some((c) => c.group);
+  /** Opens what `expand` says about a row: `more` is the id it stands under. */
+  const opener = (r: T, more: string) => {
+    const k = p.rowKey(r),
+      is = opened.has(k);
+    return (
+      <IconButton
+        tip={false}
+        label={`${t.details}: ${textOf(shown[0]!.value(r))}`}
+        aria-expanded={is}
+        aria-controls={is ? more : undefined}
+        icon={is ? <ChevronDown /> : dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
+        onClick={() => setOpened(toggle(opened, k))}
+      />
+    );
+  };
   const bar = (p.toolbar || p.name || p.onExport || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
@@ -441,7 +473,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         </Button>
       )}
       <div className="hd-end hd-row">
-        <Views name={p.name} state={state} onPick={(s) => set(s)} />
+        <Views name={p.name} state={state} page={p.pageFilters} onPick={(s) => set(s)} />
         <Popover
           label={t.columns}
           align="end"
@@ -551,7 +583,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
     if (own !== undefined) return typeof own === "number" ? format.number(own) : own;
     return c.total === "sum" && p.server ? null : addUp(c, passed);
   };
-  const totals = none || asCards ? [] : shown.map(totalOf);
+  const totals = none ? [] : shown.map(totalOf);
+  const totalLines = (of: (c: Column<T>, i: number) => ReactNode) => {
+    const has = shown.map((c, i) => [c, of(c, i)] as const).filter(([, n]) => n !== null && n !== undefined);
+    return (
+      has.length > 0 && (
+        <dl>
+          {has.map(([c, n]) => (
+            <div key={c.id}>
+              <dt>{nameOf(c)}</dt>
+              <dd>{n}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    );
+  };
   // The name of a group takes the columns up to the first that has a total, and of pinned columns no more than those.
   const nameTo = (!phone && pin.size) || shown.length,
     nameEnd = shown.findIndex((c, i) => i > 0 && (c.total || i >= nameTo)),
@@ -603,8 +650,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const groupRow = (g: Group<T>, i: number) => (
     <tr className="hd-group" aria-rowindex={virtual ? i + 2 : undefined} data-row>
-      {p.expand && <td className="hd-lead" tabIndex={-1} />}
-      {p.bulk && <td className="hd-lead">{groupBox(g)}</td>}
+      {p.expand && <td className="hd-lead" tabIndex={-1} {...openPin} />}
+      {p.bulk && (
+        <td className="hd-lead" {...tickPin}>
+          {groupBox(g)}
+        </td>
+      )}
       <th
         scope="row"
         colSpan={nameSpan}
@@ -641,8 +692,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
       </span>
       {none ||
         (asCards ? (
-          <ul className="hd-cards" aria-label={p.label}>
-            {lines.map((l) => {
+          <ul className="hd-cards" aria-label={p.label} ref={cards} tabIndex={p.fill ? 0 : undefined}>
+            {lines.map((l, i) => {
               if (l.g)
                 return (
                   <li key={lineKey(l)} className="hd-group">
@@ -650,12 +701,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       {p.bulk && groupBox(l.g)}
                       {groupName(l.g)}
                     </div>
+                    {totalLines((c) => groupTotals?.get(l.g!.key)?.get(c.id))}
                   </li>
                 );
-              const { r } = l;
+              const { r } = l,
+                is = !!p.expand && opened.has(p.rowKey(r)),
+                more = `${id}-${i}`;
               return (
                 <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
                   <div className="hd-card-head">
+                    {p.expand && opener(r, more)}
                     {p.bulk && (
                       <input
                         type="checkbox"
@@ -675,11 +730,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   <dl>
                     {shown.slice(1).map((c) => (
                       <div key={c.id}>
-                        <dt>{c.group ? `${c.group}${t.comma}${c.header}` : c.header}</dt>
+                        <dt>{nameOf(c)}</dt>
                         <dd>{face(c, r)}</dd>
                       </div>
                     ))}
                   </dl>
+                  {is && (
+                    <div className="hd-card-more" id={more}>
+                      {p.expand!(r)}
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -710,18 +770,26 @@ export function DataTable<T>(p: DataTableProps<T>) {
               <thead className={twoHeads ? "hd-heads" : undefined}>
                 {twoHeads && (
                   <tr className="hd-groups">
-                    {p.expand && <td />}
-                    {p.bulk && <td />}
+                    {p.expand && <td {...openPin} />}
+                    {p.bulk && <td {...tickPin} />}
                     {shown
                       .reduce<{ g: string; n: number; first: Column<T> }[]>((a, c) => {
                         const last = a.at(-1);
-                        if (last && last.g === (c.group ?? "") && last.g) last.n++;
+                        // A group with a pinned column in it goes in two: that part stays with the column.
+                        if (last && last.g === (c.group ?? "") && last.g && pin.has(last.first.id) === pin.has(c.id))
+                          last.n++;
                         else a.push({ g: c.group ?? "", n: 1, first: c });
                         return a;
                       }, [])
                       .map((g) =>
                         g.g ? (
-                          <th key={g.first.id} colSpan={g.n} scope="colgroup">
+                          <th
+                            key={g.first.id}
+                            colSpan={g.n}
+                            scope="colgroup"
+                            data-pin={pin.has(g.first.id) || undefined}
+                            style={stick(g.first)}
+                          >
                             {g.g}
                           </th>
                         ) : (
@@ -732,12 +800,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 )}
                 <tr>
                   {p.expand && (
-                    <th scope="col" className="hd-lead">
+                    <th scope="col" className="hd-lead" {...openPin}>
                       <span className="hd-sr">{t.details}</span>
                     </th>
                   )}
                   {p.bulk && (
-                    <th scope="col" className="hd-lead">
+                    <th scope="col" className="hd-lead" {...tickPin}>
                       {tickBox(t.selectAll, () => here, someHere, allHere)}
                     </th>
                   )}
@@ -757,7 +825,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       >
                         <div className="hd-th">
                           {c.sortable === false ? (
-                            <span className="hd-clip">{c.header}</span>
+                            <span className="hd-clip" title={c.header}>
+                              {c.header}
+                            </span>
                           ) : (
                             <button
                               type="button"
@@ -873,19 +943,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         data-row
                       >
                         {p.expand && (
-                          <td className="hd-lead">
-                            <IconButton
-                              tip={false}
-                              label={`${t.details}: ${textOf(shown[0]!.value(r))}`}
-                              aria-expanded={is}
-                              aria-controls={is ? more : undefined}
-                              icon={is ? <ChevronDown /> : dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
-                              onClick={() => setOpened(toggle(opened, k))}
-                            />
+                          <td className="hd-lead" {...openPin}>
+                            {opener(r, more)}
                           </td>
                         )}
                         {p.bulk && (
-                          <td className="hd-lead">
+                          <td className="hd-lead" {...tickPin}>
                             <input
                               type="checkbox"
                               className="hd-box"
@@ -937,8 +1000,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
               {totals.some((f) => f !== null && f !== undefined) && (
                 <tfoot>
                   <tr>
-                    {p.expand && <td />}
-                    {p.bulk && <td />}
+                    {p.expand && <td {...openPin} />}
+                    {p.bulk && <td {...tickPin} />}
                     {shown.map((c, i) => (
                       <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)}>
                         {totals[i]}
@@ -950,6 +1013,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
             </table>
           </div>
         ))}
+      {asCards && totals.some((n) => n !== null && n !== undefined) && (
+        <section
+          tabIndex={p.fill ? 0 : undefined}
+          className="hd-cards-total"
+          aria-label={`${t.total}${t.comma}${p.label}`}
+        >
+          <strong>{t.total}</strong>
+          {totalLines((_, i) => totals[i])}
+        </section>
+      )}
       {foot}
     </div>
   );
@@ -1081,7 +1154,17 @@ function HeadMenu<T>({
     </div>
   );
 }
-function Views({ name, state, onPick }: { name?: string; state: TableState; onPick: (state: TableState) => void }) {
+function Views({
+  name,
+  state,
+  page,
+  onPick,
+}: {
+  name?: string;
+  state: TableState;
+  page: DataTableProps<unknown>["pageFilters"];
+  onPick: (state: TableState) => void;
+}) {
   const { t } = useHadi();
   const [views, setViews] = useStored<View[]>(name && `views.${name}`, []),
     [text, setText] = useState("");
@@ -1089,7 +1172,8 @@ function Views({ name, state, onPick }: { name?: string; state: TableState; onPi
   const save = () => {
     const n = text.trim();
     if (n) {
-      setViews([...views.filter((v) => v.name !== n), { name: n, state: { ...state, page: 1 } }]);
+      const view: View = { name: n, state: { ...state, page: 1 }, ...(page && { page: page.value }) };
+      setViews([...views.filter((v) => v.name !== n), view]);
       setText("");
     }
   };
@@ -1111,6 +1195,7 @@ function Views({ name, state, onPick }: { name?: string; state: TableState; onPi
                 variant="quiet"
                 className="hd-grow"
                 onClick={() => {
+                  if (v.page) page?.onPick(v.page);
                   onPick(v.state);
                   close();
                 }}

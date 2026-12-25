@@ -1011,6 +1011,46 @@ export function corePages(l: L): Leaf[] {
           node: <Grouped l={l} />,
         },
         {
+          name: l("Long heads", "رؤوس طويلة"),
+          note: l(
+            "A head that does not fit takes a second line. Past that it ends in dots, and says all of it on hover.",
+            "الرأس الذي لا يكفيه العرض يأخذ سطرًا ثانيًا، وما زاد ينتهي بنقاط ويظهر كاملًا عند الوقوف عليه.",
+          ),
+          wide: true,
+          node: (
+            <H.DataTable
+              label={l("Orders with long heads", "أوامر برؤوس طويلة")}
+              rows={rows(l, 4)}
+              rowKey={(r) => r.id}
+              columns={[
+                { id: "id", header: l("Order", "الأمر"), value: (r) => r.id, width: 120, pinned: true },
+                { id: "item", header: l("Item", "الصنف"), value: (r) => r.item, width: 170 },
+                ...[
+                  l("Quantity ordered", "الكمية المطلوبة"),
+                  l("Delivered to date", "المسلم حتى اليوم"),
+                  l("Quantity left to deliver to the customer", "الكمية الباقية للتسليم إلى العميل"),
+                ].map((header, i): H.Column<Row> => ({
+                  id: `q${i}`,
+                  header,
+                  value: (r) => [r.qty, Math.floor(r.qty / 3), r.qty - Math.floor(r.qty / 3)][i],
+                  kind: "number",
+                  width: 112,
+                  sortable: i !== 1,
+                  total: "sum",
+                })),
+                {
+                  id: "due",
+                  header: l("Date promised", "التسليم المتفق عليه"),
+                  value: (r) => r.due,
+                  kind: "date",
+                  width: 140,
+                  sortable: false,
+                },
+              ]}
+            />
+          ),
+        },
+        {
           name: l("With pages and rows that open", "بصفحات وصفوف تفتح"),
           wide: true,
           node: (

@@ -236,6 +236,14 @@ function MaterialsPage({ l }: { l: L }) {
           periods={months}
           onExplain={(m, i) => setOpen({ m, i })}
           onOpen={(m) => setOpen({ m, i: 1 })}
+          name="gallery-materials"
+          pageFilters={{
+            value: { tab, find },
+            onPick: (kept) => {
+              setTab(kept.tab === "short" || kept.tab === "ask" ? kept.tab : "all");
+              setFind(String(kept.find ?? ""));
+            },
+          }}
           openKey={open && `${open.m.code}|${open.m.unit}`}
           toolbar={
             <H.SearchInput

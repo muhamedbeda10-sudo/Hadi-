@@ -110,6 +110,7 @@ addEventListener("pagehide", send);
 - **`write` is called at every step of a drag.** Keep the value for `read` at once and send it a little later. In `saveSettings` use a request that outlives the page (`keepalive`), and say so when it fails.
 - **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>` and `menu.narrow`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
 - What was kept in the browser before is not moved over.
+- **A saved view holds the table's layout, and the page's own filters where the page hands them over:** `pageFilters={{ value: { line, day }, onPick: (kept) => { setLine(…); setDay(…); } }}`. Plain values only (a day as text, not as a `Date`), since a view is kept as JSON. A view can be older than the page: hold each value to what the page knows today. Views saved before have none, and leave the page's filters as they stand.
 - One table alone: `state` and `onState` hand over its layout, without its views and its size.
 
 ## An application with screens of its own

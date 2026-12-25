@@ -15,7 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusPath, givingBack, keepPath, useMedia, useOverPage } from "../foundation/hooks";
+import { cx, focusPath, giveBack, givingBack, keepPath, useMedia, useOverPage } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 
@@ -115,10 +115,14 @@ export interface ConfirmOptions {
 export function useConfirm(): [(o: ConfirmOptions) => Promise<boolean>, ReactNode] {
   const { t } = useHadi();
   const [ask, setAsk] = useState<(ConfirmOptions & { n: number; done: (yes: boolean) => void }) | null>(null),
-    [open, setOpen] = useState(false);
+    [open, setOpen] = useState(false),
+    waits = useRef<(yes: boolean) => void>(undefined);
   const confirm = useCallback(
     (o: ConfirmOptions) =>
       new Promise<boolean>((done) => {
+        // A question that another one takes the place of was not agreed to. Nobody waits for it for ever.
+        waits.current?.(false);
+        waits.current = done;
         setAsk((last) => ({ ...o, done, n: (last?.n ?? 0) + 1 }));
         setOpen(true);
       }),
@@ -315,11 +319,26 @@ export function Menu({
   align?: "start" | "end";
 }) {
   const { portal } = useHadi();
+  const beside = useRef(false);
   return (
-    <Drop.Root modal={false}>
+    <Drop.Root modal={false} onOpenChange={(on) => void (on && (beside.current = false))}>
       <Drop.Trigger asChild>{trigger}</Drop.Trigger>
       <Drop.Portal container={portal}>
-        <Drop.Content className="hd-float hd-menu" align={align} sideOffset={4} collisionPadding={8}>
+        <Drop.Content
+          className="hd-float hd-menu"
+          align={align}
+          sideOffset={4}
+          collisionPadding={8}
+          onInteractOutside={() => void (beside.current = true)}
+          onCloseAutoFocus={(e) => {
+            const button = document.getElementById((e.target as Element).getAttribute("aria-labelledby") ?? "");
+            // Who pressed beside the menu is done with it. Something opened by one of its lines has the focus by now.
+            if (beside.current || !button || (document.activeElement && document.activeElement !== document.body))
+              return;
+            e.preventDefault();
+            giveBack(button);
+          }}
+        >
           {entries(items, Drop.Item, Drop.Separator)}
         </Drop.Content>
       </Drop.Portal>
@@ -330,11 +349,19 @@ export function Menu({
 /** The same list on a right click, or the keyboard's menu key. Every action must also exist somewhere visible. */
 export function ContextMenu({ items, children }: { items: MenuEntry[]; children: ReactElement }) {
   const { portal } = useHadi();
+  const from = useRef<HTMLElement[]>([]);
   return (
     <Ctx.Root modal={false}>
-      <Ctx.Trigger asChild>{children}</Ctx.Trigger>
+      <Ctx.Trigger
+        asChild
+        // A long press on glass opens it without the second of these, the menu key without the first.
+        onPointerDown={(e) => void (from.current = focusPath(e.target as Element))}
+        onContextMenu={(e) => void (from.current = focusPath(e.target as Element))}
+      >
+        {children}
+      </Ctx.Trigger>
       <Ctx.Portal container={portal}>
-        <Ctx.Content className="hd-float hd-menu" collisionPadding={8}>
+        <Ctx.Content ref={(el) => keepPath(el, from.current)} className="hd-float hd-menu" collisionPadding={8}>
           {entries(items, Ctx.Item, Ctx.Separator)}
         </Ctx.Content>
       </Ctx.Portal>
@@ -358,22 +385,27 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     head = useRef<HTMLHeadingElement>(null),
     panel = useRef<HTMLElement>(null),
     close = useRef(onClose),
+    before = useRef<HTMLElement[]>([]),
     small = useMedia("(max-width: 900px)");
   useEffect(() => {
     close.current = onClose;
   });
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    // A question asked here goes back to the title while the panel stands, and to the row when its answer closed the panel.
-    keepPath(panel.current, [head.current!, ...focusPath()]);
     return () => {
       requestAnimationFrame(() => {
-        if (before?.isConnected && (document.activeElement === document.body || !document.activeElement))
-          before.focus({ preventScroll: true });
+        const to = before.current[0];
+        if (to?.isConnected && (document.activeElement === document.body || !document.activeElement)) giveBack(to);
       });
     };
   }, []);
   useEffect(() => {
+    // The row that was opened, now or in an open panel: the focus goes back to it. From a menu that is the button of the menu, and from a question asked in here the row as it was.
+    const path = focusPath().filter(
+      (el) => !panel.current?.contains(el) && !el.closest(".hd-dialog,.hd-drawer,.hd-float"),
+    );
+    if (path.length) before.current = path;
+    // A question asked in here goes back to the title while the panel stands, and to the row when its answer closed the panel.
+    keepPath(panel.current, [head.current!, ...before.current]);
     if (!quiet) head.current?.focus({ preventScroll: !small });
   }, [panelKey, small, quiet]);
   useEffect(() => {
