@@ -21,6 +21,8 @@ const store = mkdtempSync(join(tmpdir(), "hadi store ")),
     FORK: '#!/usr/bin/env node\nconsole.log("somebody\'s own copy")',
   };
 execFileSync("git", ["clone", "-q", "--bare", "file://" + process.cwd(), repo], { stdio: "pipe" });
+// As GitHub does. The checkout of the tests may hold its last commit alone, and git then asks for the rest without end.
+execFileSync("git", ["-C", repo, "config", "uploadpack.allowFilter", "true"]);
 const inHadi = (args: string[], input = "") =>
     execFileSync("git", ["-C", repo, "-c", "user.name=a", "-c", "user.email=a@example.com", ...args], {
       ...{ encoding: "utf8", input, stdio: "pipe" },

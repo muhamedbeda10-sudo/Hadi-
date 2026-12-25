@@ -193,14 +193,10 @@ async function renew(store, tries = 3) {
  * commit runs before this was asked.
  */
 async function onMain(store, commit) {
-  const holds = () => {
-    try {
-      execFileSync("git", ["-C", copyOf(store), "merge-base", "--is-ancestor", commit, "main"], { stdio: "ignore" });
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const holds = () =>
+    told("git", ["-C", copyOf(store), "rev-list", "main"])
+      .split("\n")
+      .includes(commit);
   if (existsSync(copyOf(store)) && holds()) return true;
   await renew(store);
   return holds();
