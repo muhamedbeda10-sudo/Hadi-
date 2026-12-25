@@ -1923,6 +1923,154 @@ const lists = async ([lang, theme, width]) => {
   await sheet.waitFor({ state: "detached" });
   await context.close();
 };
+/* Thousands of choices, of which those in view are drawn: all that a short list does goes on. */
+const thousands = async ([lang, theme, width]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 844 },
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} thousands]`,
+    press = (on) => (phone ? on.tap() : on.click());
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#/form`);
+  await page.addScriptTag({ content: axeSource });
+  const one = page.locator('[data-try="thousands"] .hd-choose').first(),
+    several = page.locator('[data-try="thousands"] .hd-choose').nth(1),
+    sheet = page.locator(".hd-chooser-sheet"),
+    find = sheet.locator("input"),
+    list = sheet.locator(".hd-options"),
+    drawing = (n) => L(`Drawing ${n}`, `الرسمة ${n}`),
+    /** What a person sees and what is said to one who does not. */
+    state = async () => {
+      await page.waitForTimeout(120);
+      return list.evaluate((ul) => {
+        const box = ul.getBoundingClientRect(),
+          said = document.getElementById(ul.getAttribute("aria-activedescendant")),
+          r = said?.getBoundingClientRect();
+        // A hole is higher than the space under the line for "all".
+        const line = (y) => document.elementFromPoint(box.left + box.width / 2, y)?.closest('[role="option"]');
+        let empty = 0;
+        for (let y = box.top + 14; y < box.bottom - 24; y += 12) if (!line(y) && !line(y + 10)) empty++;
+        return {
+          at: Number(said?.getAttribute("aria-posinset")),
+          of: Number(said?.getAttribute("aria-setsize")),
+          words: said?.querySelector(".hd-grow").textContent,
+          seen: !!r && r.top >= box.top - 1 && r.bottom <= box.bottom + 1,
+          drawn: ul.querySelectorAll('[role="option"]').length,
+          ticks: ul.querySelectorAll('[aria-selected="true"]').length,
+          wide: Math.round(box.width),
+          long: ul.scrollHeight,
+          empty,
+        };
+      });
+    },
+    good = (s, at) => s.at === at && s.seen && !s.empty && s.drawn < 60,
+    tell = (what, ok, s) => say(`${who} ${what}`, ok, JSON.stringify(s));
+  await one.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await press(one);
+  const first = await state();
+  tell("opens on the choice that is on, and says which of how many", good(first, 2001) && first.of === 3001, first);
+  tell("the choice that is on is ticked", first.ticks === 1 && first.words.startsWith(drawing(2000)), first);
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
+    (b) => !b.startsWith('axe region: <div class="hd-portal"'),
+  );
+  say(`${who} no faults while open`, !bad.length, bad.join(" | ").slice(0, 400));
+  await page.screenshot({ path: join(out, `use-thousands-${lang}-${theme}-${width}.png`) });
+  for (const [key, times, at] of [
+    ["ArrowDown", 30, 2031],
+    ["ArrowUp", 45, 1986],
+    ["PageDown", 3, 2010],
+    ["End", 1, 3001],
+    ["ArrowDown", 1, 3001],
+    ["Home", 1, 1],
+    ["ArrowDown", 2, 3],
+  ]) {
+    for (let i = 0; i < times; i++) await page.keyboard.press(key);
+    const s = await state();
+    tell(`${key} ${times}: the line is in view, with the list about it`, good(s, at) && s.wide === first.wide, s);
+  }
+  // Scrolled away from it by hand: the line that is said is still there, and an arrow comes back to it.
+  let holes = 0,
+    widths = new Set();
+  for (const part of [0.2, 0.5, 0.500001, 0.83, 1, 0.4]) {
+    await list.evaluate((ul, part) => (ul.scrollTop = (ul.scrollHeight - ul.clientHeight) * part), part);
+    const s = await state();
+    holes += s.empty;
+    widths.add(s.wide);
+    if (s.at !== 3 || s.seen) holes += 100;
+  }
+  say(
+    `${who} no holes and one width wherever it is scrolled to`,
+    !holes && widths.size === 1,
+    `${holes} ${[...widths]}`,
+  );
+  await page.keyboard.press("ArrowDown");
+  tell("an arrow comes back to the line", good(await state(), 4), await state());
+  // Letters go to the search, on a phone from the list itself.
+  // Playwright has no keys for Arabic letters: it puts them in a field only.
+  if (lang === "ar") await find.focus();
+  await page.keyboard.type(L("Drawing 299", "الرسمة 299"));
+  const typed = [await find.inputValue(), await state()];
+  tell(
+    "letters are searched, and the first that is found is in view",
+    typed[0] === L("Drawing 299", "الرسمة 299") && typed[1].seen && typed[1].drawn === 11,
+    typed,
+  );
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await sheet.waitFor({ state: "detached" });
+  say(`${who} the last that is found is taken`, (await one.textContent()) === drawing(2999), await one.textContent());
+  await press(several);
+  await list.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  const end = await state();
+  await page.keyboard.press("Home");
+  const start = await state();
+  tell("a tick stays on a line that was not drawn meanwhile", end.ticks >= 1 && start.ticks >= 1 && good(start, 1), [
+    end,
+    start,
+  ]);
+  const said = () => several.textContent();
+  say(`${who} both are counted`, /2/.test(await said()), await said());
+  await press(sheet.getByRole("button", { name: L("Choose all", "اختيار الكل") }));
+  const all = await state();
+  say(
+    `${who} "all" takes those that are not drawn too`,
+    all.ticks === all.drawn && /3[,٬]?000/.test(await said()),
+    `${await said()} ${all.ticks} of ${all.drawn}`,
+  );
+  await page.keyboard.press("Tab");
+  await press(sheet.getByRole("button", { name: L("Clear", "مسح"), exact: true }));
+  const none = await state();
+  say(
+    `${who} "clear" takes them all off`,
+    none.ticks === 0 && !/\d/.test(await said()),
+    `${await said()} ${none.ticks}`,
+  );
+  if (phone) {
+    const foot = await sheet.evaluate((e) => [
+      innerWidth - e.offsetWidth,
+      Math.round(innerHeight - e.getBoundingClientRect().bottom),
+    ]);
+    say(`${who} the sheet stands on the foot, as wide as the phone`, foot.join() === "0,0", foot.join());
+    await list.evaluate((ul) => (ul.scrollTop = 40000));
+    await page.waitForTimeout(150);
+    const y = await list.evaluate((ul) => ul.getBoundingClientRect().top + 120);
+    const words = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).closest("li").querySelector(".hd-grow").textContent,
+      [195, y],
+    );
+    await page.touchscreen.tap(195, y);
+    await page.waitForTimeout(100);
+    say(`${who} a tap far down takes the line under it`, (await said()).endsWith(words), `${words}: ${await said()}`);
+  }
+  await context.close();
+};
 /* What a finger can press: 44px, and 32px in a cell of a table or a line of a list. */
 const fingers = async ([lang, theme]) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
@@ -2012,6 +2160,14 @@ await Promise.all(
     ["en", "dark", 390],
     ["ar", "light", 390],
   ].map(wholeTable),
+);
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 390],
+    ["en", "dark", 390],
+  ].map(thousands),
 );
 await Promise.all(
   [

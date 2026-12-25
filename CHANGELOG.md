@@ -8,7 +8,9 @@ For the library. A figure, a permission and what is stored stay as they were:
 
 - **The menu in the head of a column opens three to eight times faster** where the column holds thousands of different values: with 9,000 of them in about 0.1 seconds in place of 0.3 to 0.7, and on a computer four times slower in about half a second in place of 1.5 to 4.4. The values stand in the same order as before, compared in four languages with Arabic words, numbers and mixed codes.
 
-**How to move over:** nothing to do.
+- **`Combobox` and `MultiSelect` open at once with thousands of choices.** Past 200 lines only those in view are drawn: 9,000 open in about 0.03 seconds in place of 1.3, and on a computer four times slower in 0.2 in place of 7; a letter in the search takes about as long. Arrows, Home, End, letters, the search, ticks, "Choose all" and "Clear" work as before, and a screen reader is told which line of how many it is on. While somebody types, the list goes back to its first line, also when it was scrolled away.
+
+**How to move over:** nothing to do in the application. A test of its own that looks for a line far down a list of more than 200 types it in the search first: it is not in the page until it is in view. The search of the browser (Ctrl+F) does not find it either.
 
 ## For the version after the next
 

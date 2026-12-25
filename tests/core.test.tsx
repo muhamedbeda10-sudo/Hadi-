@@ -227,6 +227,36 @@ describe("a list to choose from", () => {
     await userEvent.keyboard("{Enter}");
     expect(f.mock.calls).toEqual([["7"]]);
   });
+  it("of thousands the lines about the choice are drawn, each with its place among all, and all can be reached", async () => {
+    const f = vi.fn(),
+      parts = Array.from({ length: 5000 }, (_, i) => ({ value: `${i + 1}`, label: `Part ${i + 1}` })),
+      Parts = () => {
+        const [v, s] = useState(["3000"]);
+        return <H.MultiSelect label="Parts" options={parts} value={v} onChange={(x) => (s(x), f(x))} />;
+      },
+      said = () => document.getElementById(screen.getByRole("listbox").getAttribute("aria-activedescendant")!)!;
+    show(<Parts />);
+    await userEvent.click(screen.getByRole("button", { name: "Parts: Part 3000" }));
+    expect(screen.getAllByRole("option").length).toBeLessThan(60);
+    expect(said()).toHaveTextContent("Part 3000");
+    expect(said()).toHaveAttribute("aria-posinset", "3000");
+    expect(said()).toHaveAttribute("aria-setsize", "5000");
+    expect(said()).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{End}{Enter}{Home}{Enter}");
+    expect(f).toHaveBeenLastCalledWith(["3000", "5000", "1"]);
+    await userEvent.click(screen.getByRole("button", { name: "Choose all" }));
+    expect(f.mock.lastCall![0]).toHaveLength(5000);
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(f).toHaveBeenLastCalledWith([]);
+  });
+  it("up to two hundred lines are all drawn", async () => {
+    show(
+      <Stage f={() => {}} options={Array.from({ length: 200 }, (_, i) => ({ value: `${i}`, label: `Part ${i}` }))} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Stage" }));
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+    expect(screen.getAllByRole("option")[0]).not.toHaveAttribute("aria-setsize");
+  });
   it("a list that grows short while its search is typed in goes on by the keyboard", async () => {
     const f = vi.fn(),
       parts = Array.from({ length: 12 }, (_, i) => ({ value: `${i}`, label: `Side ${i}` })),

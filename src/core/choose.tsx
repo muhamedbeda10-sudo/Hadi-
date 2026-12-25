@@ -1,8 +1,11 @@
+import { defaultRangeExtractor, type Range, useVirtualizer } from "@tanstack/react-virtual";
 import * as Pop from "@radix-ui/react-popover";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import {
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -26,7 +29,9 @@ export const fold = (s: string) =>
     .replace(/ة/g, "ه");
 
 /** From here on a choice is found faster by typing than by reading. */
-const MANY = 8;
+const MANY = 8,
+  /** Past here only the lines in view are drawn. */
+  ALL_DRAWN = 200;
 
 interface Common {
   label: string;
@@ -144,6 +149,151 @@ function lit(name: string, text: string): ReactNode {
 /** A key that writes a letter. */
 const writes = (e: KeyboardEvent) => e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey;
 
+/** A choice, or with `null` the line that stands for none. */
+type Item = Omit<Option, "value"> & { value: string | null };
+const itemKey = (o: Item) => o.value ?? "\u0000";
+/** The lines whose names are longest: letters are not equally wide, so more than one. */
+const longest = (of: Item[]) => [...of].sort((a, b) => b.label.length - a.label.length).slice(0, 8);
+
+/** The lines of a chooser. A list of thousands draws those in view alone, and stands as long and as wide as it would with all of them. */
+function Lines({
+  list,
+  id,
+  label,
+  many,
+  focusable,
+  found,
+  at,
+  asked,
+  isOn,
+  face,
+  onAt,
+  onPick,
+  onKey,
+}: {
+  list: RefObject<HTMLUListElement | null>;
+  id: string;
+  label: string;
+  many?: boolean;
+  focusable: boolean;
+  found: Item[];
+  at: number;
+  /** The line to bring in view: a new object for each time. */
+  asked: { i: number };
+  isOn: (value: string | null) => boolean;
+  face: (o: Item) => ReactNode;
+  onAt: (i: number) => void;
+  onPick: (o: Item) => void;
+  onKey: (e: KeyboardEvent) => void;
+}) {
+  const { t } = useHadi();
+  const some = found.length > ALL_DRAWN;
+  // The height of a line is read from some of them, before anything is painted: it differs with the density and with a finger.
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    if (!some || height) return;
+    const seen = [...list.current!.querySelectorAll<HTMLElement>(':scope>[role="option"]')].map(
+      (el) => el.offsetHeight,
+    );
+    setHeight(Math.min(...seen) || 36);
+  }, [some, height, list]);
+  const v = useVirtualizer<HTMLUListElement, HTMLLIElement>({
+    count: found.length,
+    enabled: some && height > 0,
+    getScrollElement: () => list.current,
+    getItemKey: useCallback((i: number) => (found[i] ? itemKey(found[i]) : i), [found]),
+    estimateSize: () => height,
+    // A long name takes more lines, and the line for "all" stands apart from the rest.
+    measureElement: (el) =>
+      el.getBoundingClientRect().height + (el.dataset.apart ? parseFloat(getComputedStyle(el).marginBlockEnd) || 0 : 0),
+    // The line that is said stays drawn wherever the list is scrolled to, or a screen reader would lose it.
+    rangeExtractor: useCallback(
+      (range: Range) =>
+        [...new Set([...defaultRangeExtractor(range), ...(at < range.count ? [at] : [])])].sort((a, b) => a - b),
+      [at],
+    ),
+    overscan: 10,
+  });
+  const near = some && height ? v.getVirtualItems().filter((d) => d.index < found.length) : [],
+    // Until the list has a height, and where nothing is laid out, as in a test: those about the line that is said.
+    from = some && !near.length ? Math.max(0, at - 10) : 0,
+    drawn = near.length
+      ? near.map((d, n) => ({ o: found[d.index]!, i: d.index, gap: d.start - (near[n - 1]?.end ?? 0) }))
+      : found.slice(from, some ? from + 21 : undefined).map((o, n) => ({ o, i: from + n, gap: 0 })),
+    after = near.length ? v.getTotalSize() - near.at(-1)!.end : 0;
+  useLayoutEffect(() => {
+    const show = () =>
+      list.current?.querySelector(`:scope>[data-index="${asked.i}"]`)?.scrollIntoView?.({ block: "nearest" });
+    show();
+    if (!some) return;
+    // The lines about it are drawn and measured in the next frames.
+    let frames = 4,
+      next = requestAnimationFrame(function again() {
+        show();
+        if (--frames) next = requestAnimationFrame(again);
+      });
+    return () => cancelAnimationFrame(next);
+  }, [asked, some, height, list]);
+  const widest = useMemo(
+    () => (some ? [...longest(found), ...longest(found.filter((o) => isOn(o.value)))] : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a choice made while it is open does not make the list wider under the pointer
+    [some, found],
+  );
+  const gap = (size: number, key: string) =>
+    size > 0.5 && <li key={key} role="presentation" aria-hidden style={{ blockSize: size }} />;
+  return (
+    <ul
+      ref={list}
+      id={id}
+      role="listbox"
+      aria-label={label}
+      aria-multiselectable={many || undefined}
+      aria-activedescendant={found[at] ? `${id}-${at}` : undefined}
+      className="hd-options"
+      data-some={some || undefined}
+      tabIndex={focusable ? 0 : -1}
+      onKeyDown={onKey}
+    >
+      {drawn.flatMap(({ o, i, gap: before }) => [
+        gap(before, `before ${itemKey(o)}`),
+        <li
+          key={itemKey(o)}
+          ref={some && height ? v.measureElement : undefined}
+          id={`${id}-${i}`}
+          role="option"
+          aria-selected={isOn(o.value)}
+          aria-disabled={o.disabled || undefined}
+          // What is not drawn is counted too.
+          aria-setsize={some ? found.length : undefined}
+          aria-posinset={some ? i + 1 : undefined}
+          data-index={i}
+          data-at={i === at || undefined}
+          data-apart={(o.value === null && found.length > 1) || undefined}
+          onPointerMove={() => i !== at && onAt(i)}
+          onClick={() => onPick(o)}
+        >
+          {face(o)}
+        </li>,
+      ])}
+      {gap(after, "after")}
+      {widest.length > 0 && (
+        <li role="presentation" aria-hidden className="hd-widest">
+          {widest.map((o, n) => (
+            <div key={n} data-on={isOn(o.value) || undefined}>
+              {face(o)}
+            </div>
+          ))}
+        </li>
+      )}
+      {found.length === 0 && (
+        <li className="hd-muted hd-none" role="presentation">
+          {t.noResults}
+        </li>
+      )}
+    </ul>
+  );
+}
+
 function Chooser({
   label,
   options,
@@ -182,13 +332,14 @@ function Chooser({
   const finger = useMedia("(pointer: coarse)");
   const [open, setOpen] = useState(false),
     [text, setText] = useState(""),
-    [at, setAt] = useState(0);
+    [at, setAt] = useState(0),
+    [asked, setAsked] = useState({ i: 0 });
   const button = useRef<HTMLButtonElement>(null),
     find = useRef<HTMLInputElement>(null),
     list = useRef<HTMLUListElement>(null),
     typed = useRef({ word: "", until: 0 }),
     listId = useId();
-  const lines = useMemo<(Omit<Option, "value"> & { value: string | null })[]>(
+  const lines = useMemo<Item[]>(
       () => (all === undefined ? options : [{ value: null, label: all }, ...options]),
       [all, options],
     ),
@@ -209,20 +360,20 @@ function Chooser({
   }, [open, long]);
   const isOn = (v: string | null) => (v === null ? chosen.length === 0 : chosen.includes(v));
   useKeys(open);
+  const reach = (i: number) => {
+    setAt(i);
+    setAsked({ i });
+  };
   const show = (to: boolean, first = "") => {
     setOpen(to);
     setText(long ? first : "");
     typed.current = { word: first, until: Date.now() + 700 };
     const begins = first ? lines.findIndex((o) => fold(o.label).startsWith(fold(first))) : -1,
       now = lines.findIndex((o) => isOn(o.value));
-    setAt(first && long ? 0 : Math.max(0, begins >= 0 ? begins : now));
+    reach(first && long ? 0 : Math.max(0, begins >= 0 ? begins : now));
   };
   const close = () => show(false);
-  const move = (to: number) => {
-    const n = Math.max(0, Math.min(found.length - 1, to));
-    setAt(n);
-    list.current?.children[n]?.scrollIntoView?.({ block: "nearest" });
-  };
+  const move = (to: number) => reach(Math.max(0, Math.min(found.length - 1, to)));
   /** Without a search a letter leads to the next line that begins with it. */
   const letter = (key: string) => {
     const now = Date.now(),
@@ -233,7 +384,7 @@ function Chooser({
     const there = found.findIndex((_, i) => fold(found[(from + i) % found.length]!.label).startsWith(fold(next)));
     if (there >= 0) move((from + there) % found.length);
   };
-  const pick = (o: (typeof found)[number] | undefined) => o && !o.disabled && onPick(o.value, close);
+  const pick = (o: Item | undefined) => o && !o.disabled && onPick(o.value, close);
   const key = (e: KeyboardEvent) => {
     if (e.nativeEvent.isComposing) return;
     const typing = e.target === find.current,
@@ -322,7 +473,7 @@ function Chooser({
             e.preventDefault();
             // A finger wants to see the choices first, and not the keyboard over them.
             (long && !finger ? find.current : list.current)?.focus({ preventScroll: true });
-            list.current?.children[at]?.scrollIntoView?.({ block: "nearest" });
+            setAsked({ i: at });
           }}
         >
           {/* Under the sheet of a phone: a tap beside it closes it, and reaches neither the page nor a row the chooser stands in. */}
@@ -356,48 +507,35 @@ function Chooser({
                   value={text}
                   onChange={(e) => {
                     setText(e.target.value);
-                    setAt(0);
+                    reach(0);
                   }}
                   onKeyDown={key}
                 />
               </div>
             )}
-            <ul
-              ref={list}
+            <Lines
+              list={list}
               id={listId}
-              role="listbox"
-              aria-label={label}
-              aria-multiselectable={many || undefined}
-              aria-activedescendant={now}
-              className="hd-options"
-              tabIndex={long ? -1 : 0}
-              onKeyDown={key}
-            >
-              {found.map((o, i) => (
-                <li
-                  key={o.value ?? "\u0000"}
-                  id={`${listId}-${i}`}
-                  role="option"
-                  aria-selected={isOn(o.value)}
-                  aria-disabled={o.disabled || undefined}
-                  data-at={i === at || undefined}
-                  data-apart={(o.value === null && found.length > 1) || undefined}
-                  onPointerMove={() => i !== at && setAt(i)}
-                  onClick={() => pick(o)}
-                >
+              label={label}
+              many={many}
+              focusable={!long}
+              found={found}
+              at={at}
+              asked={asked}
+              isOn={isOn}
+              face={(o) => (
+                <>
                   {many && <i className="hd-tick" aria-hidden />}
                   {o.tone && <i className="hd-dot" data-tone={o.tone} aria-hidden />}
                   <span className="hd-grow">{lit(o.label, long ? text.trim() : "")}</span>
                   {counted && o.count !== undefined && <span className="hd-muted">{format.number(o.count)}</span>}
                   {!many && <Check aria-hidden />}
-                </li>
-              ))}
-              {found.length === 0 && (
-                <li className="hd-muted hd-none" role="presentation">
-                  {t.noResults}
-                </li>
+                </>
               )}
-            </ul>
+              onAt={setAt}
+              onPick={pick}
+              onKey={key}
+            />
             {many && (
               <div className="hd-chooser-end">
                 <Button
