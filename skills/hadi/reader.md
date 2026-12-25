@@ -10,14 +10,15 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
 1. **The owner's words, before the code.** What did they ask for, and what would they see when it is there? Which ask has no row in `docs/asks.md`? A figure is worked out from the reference, or from the rule and its example, before you see how the code does it.
 
-   **Their yes.** Is there a delete, a permission, a cost, a changed calculation or rule, a step with no way back, or a new look in the change? For each open the question and the owner's own answer where they stand, and hold them against what the change really does, by `gates.md`. What the builder hands you of these words is not the original. Open the message itself, where it stands, under the owner's name and with its time. If you cannot, answer "yes not seen": the release waits until someone who did not build it has opened it. **Search for what nobody told you,** and hold each find against a yes:
+   **Their yes.** Is there a delete, a permission, a cost, a changed calculation or rule, a step with no way back, or a new look in the change? For each open the question and the owner's own answer where they stand, and hold them against what the change really does, by `gates.md`. What the builder hands you of these words is not the original. They give you only its link or number: open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`), and it counts when its author is the owner and not a session that quotes them. For a look or the card of large work the owner's press on that card is enough. If you cannot open it, answer "yes not seen": the release waits until someone who did not build it has opened it. **Search for what nobody told you,** and look at each find: what is one of the five needs its yes, the rest needs nothing:
 
    ```
-   git diff -U0 --no-renames origin/main...HEAD | grep -niE '^(--- a|\+\+\+ b|[-+].*(\bdrop\b|truncate|delete|destroy|\.del\(|remove|unlink|\brm(sync)?\b|purge|grant|revoke|policy|role|admin|owner to|row level|security|permission|write))'
+   git diff --name-status --no-renames origin/main...HEAD
+   git diff -U0 --no-renames --src-prefix=a/ --dst-prefix=b/ origin/main...HEAD | grep -niE '^(--- a|\+\+\+ b|[-+].*(\bdrop\b|truncate|delete|destroy|\.del\(|remove|unlink|\brm(sync)?\b|purge|grant|revoke|policy|role|admin|owner to|row level|security|permission|write))'
    git diff origin/main...HEAD -- docs/system.md docs/system docs/design.md .github
    ```
 
-   The second shows a rule that reads differently and a check that changed. The words are a start: other names for a delete or a permission in this application are searched for too.
+   The first shows a file that is gone, the third a rule that reads differently and a check that changed. The words are a start: other names for a delete or a permission in this application, and changes to many rows at once, are searched for too.
 2. **The change, whole:** the difference from the version before, every file, tests and papers too. What was right before and is no longer? In large work look above all between the tasks: what one wrote and another reads, a layer that was jumped, another part's table written.
 3. **Try it, do not only read it.** Do each ask as the owner would. Then break it, straight at the server and not only on the page:
 
@@ -44,7 +45,7 @@ Read to the end. Do not stop at the first fault: what you do not say now is foun
 
 One answer for the release, short, with no table to fill in:
 
-- **The commit that was read, and the verdict:** `may be released`, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
+- **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
 - **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
 - **Later,** the rest, a line each. **What you could not see,** and why.

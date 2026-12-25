@@ -41,7 +41,7 @@ In an application that runs and has its record. "Has its record" means that `doc
 1. **One task** in `docs/tasks/README.md`, in the shape of `build-line`, with the table of `questions.md` answered in it. Held to a specification, a book or a workbook: its lines are taken in first (`reference.md`). The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`.
 2. **One picture** of the page with rows that look like the real ones (made up, where the picture goes into the repository), and one of each view of it, beside how it is today.
 3. **Someone who wrote none of it** reads the task and the picture before the yes.
-4. **One yes,** to the task and the picture together (`owner.md`). Then it is built, tried, read and released as a small change is, without a second yes to the same thing.
+4. **One yes,** to the task and the picture together (`owner.md`); a permission, a cost and whatever else of the five stands on it each gets its own, in written words (`gates.md`). Then it is built, tried, read and released as a small change is, without a second yes to the same thing.
 
 More than one task: `build-line`.
 
