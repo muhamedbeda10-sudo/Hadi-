@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`. One person reads each release, of any size, once, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
-**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the picture of a new look with the owner's yes, the version (a commit, and the one before it), what they remarked before (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, and what the programs left: the runs of the checks, and `docs/shots/` with the pictures and the measures. Something missing: ask for it. You are not given the builder's explanation.
+**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the picture of a new look, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation.
 
 **You change nothing** of what you read. Work on a copy of your own, with made-up rows.
 
@@ -27,7 +27,7 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 | Each limit: just under, on it, just over | The word of the person decides which side |
 | Each action as every kind of person, and as nobody | A hidden button protects nothing |
 | The same action twice, and two people on one record | Doubled stock, a lost answer |
-| Leave out what must be there; send nonsense, a very long text, `<b>x</b>`, `=1+1` | Kept, shown, exported |
+| Leave out what must be there; nonsense, a very long text, `<b>x</b>`, `=1+1` | Kept, shown, exported |
 | The connection cut, or the program stopped in the middle | Half a record |
 | Rows from before the change, one that has none of the new fields, and an address of a page that someone kept | Empty, "null", a crash |
 | **Everywhere the thing appears:** other pages, the search and the filters, the export, the print (from a dark screen too), the reports, permissions, the history, alerts, work in the background, links to other systems | What was there before must know it, and one figure is one rule |
@@ -36,10 +36,10 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
 4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to, then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
 5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run. Look at which ran, how many, and how many were skipped.
-6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. What such a search gives away is easily passed over in the rest of the reading. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, it takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart or an assistant whose skill (`small.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
+6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, it takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart or an assistant whose skill (`small.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
 7. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
 
-Read to the end. Do not stop at the first fault: what you do not say now is found by the people who work with it.
+Read to the end, and do not stop at the first fault.
 
 ## The answer
 
@@ -68,12 +68,12 @@ One answer for the release, short, with no table to fill in:
 
 **You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/` and `docs/design.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
 
-- **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
+- **When such a repair brings harm again** the way it was solved is wrong: back to step 2 of the change, with the cause.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
 - **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
 
-What this costs is known and was chosen by the owner on 25 December 2026: a small fault of the look can go out and is repaired after it.
+A small fault of the look can go out so, and is repaired after it: the owner chose that on 25 December 2026.
 
 ## Which model
 

@@ -186,7 +186,7 @@ function library(app, hadi, found) {
       `\nHow to move over, the oldest first${seen ? ` (up to ${seen} it was told before: CHANGELOG.md has it)` : ""}:`,
     ...moves.map((v) => `\n${v.version}: ${v.move}`),
     existsSync(join(app, ".github/hadi-gate.mjs"))
-      ? `\nhadi-gate stays as it is here: go by "Work under way" in skills/hadi/gates.md until the owner has it switched off.`
+      ? `\nhadi-gate stays as it is here: go by skills/hadi/old-check.md until the owner has it switched off.`
       : "",
   ]
     .filter(Boolean)

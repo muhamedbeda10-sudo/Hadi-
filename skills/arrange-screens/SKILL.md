@@ -5,73 +5,28 @@ description: "Rearrange or review an app's screens so the important thing comes 
 
 # Arrange screens
 
-A new look does not make a screen easy to read. What does is deciding what the person came for, putting it first, and moving the rest out of the way. This skill is about that decision and about the space. For the look itself in an application that uses Hadi, use the `hadi-look` skill. For a new application, module or page, or an application with no design sheet (`docs/design.md`), use the `plan-app` skill first. This is the station of the flow in the `hadi` skill, which holds the whole way.
+A new look does not make a screen easy to read. Deciding what the person came for, putting it first and moving the rest out of the way does. For the look itself: `hadi-look`. For a new application, module or page, or an application with no `docs/design.md`: `plan-app` first.
 
 ## 1. Understand the day before drawing
 
-The rules below are general; what matters in this application is not. Find it from the application itself: its screens, its data, its documents, and what the person says about their day. Answer these:
+From the application itself, its data, its documents and what the person says about their day, with real rows and real counts: who opens it, when, and what do they do next? Which question does each screen answer, and which screens answer the same one? What is decided there, and what only glanced at? What goes wrong most often, and where do they see it today?
 
-- Who opens it, when, and what do they do next?
-- Which question does each screen answer? Write it in one sentence.
-- What does the person decide or do there, and what do they only glance at?
-- Which screens answer the same question?
-- What goes wrong most often, and where do they see it today?
+Then walk the three to five tasks done most often, from opening the application to the last save: count the presses, and note where the person waits, searches, types something the application already knows, or leaves for Excel. Those places are what to fix.
 
-Use real rows and real counts. A layout judged on three tidy rows fails on two hundred. Ask the person only what the application cannot tell you.
-
-Then walk the three to five tasks done most often, from opening the application to the last save. For each, count the presses and note every place the person waits, searches, types something the application already knows, or leaves for another program such as Excel. Those places are what to fix, and they show it better than looking at one page at a time.
-
-Write the findings as a short table before proposing anything: what is wrong, where it was seen, the fix, and how much it saves. Order it by how often the task happens times what each case costs. If the list is long, propose the first five and say what is left for later.
+Write a short table before proposing anything: what is wrong, where it was seen, the fix, what it saves. Order it by how often the task happens times what each case costs. Propose the first five; the rest is for later.
 
 ## 2. Arrange
 
-1. **What answers the question stands first.** Down the page: what needs action now, then the work itself, then what explains it. Anything else goes to a side panel, a hover or another page.
-2. **Few pages, each one job of the day.** Merge screens that answer one question. Name a page by the job, not by the table behind it.
-3. **Up to four figures or steps at the top.** Each says what is missing and opens it, and the first one to do is marked.
-4. **Exceptions, not everything.** "63 of 247 rows need a look", and the rest behind one press that says how many.
-5. **A row that needs something says why, in words,** and its answer is a button in the same row.
-6. **Group the work by where it is held up** or by who acts next, not by number.
-7. **One main action on a page.**
-8. **Details open beside the list,** which stays usable. A dialog is for one decision or a short form.
-9. **Unknown is a dash, never 0,** and a figure opens the rows behind it.
+**The division first.** Moving blocks about does not repair a page whose work is divided in the wrong way: "What to show, and what to leave out" and "Finding the division" in step 6 of `plan-app`. For each page write its decision, the way it is divided today, two other ways tried on real rows, and which place each piece of information gets and why.
 
-### What to show, and what to leave out
+**The story,** the same on every page: where we stand, what needs a look, the work, why, what to do. The headings and the figures, read from the top, are sentences a supervisor would say aloud.
 
-Moving blocks about does not repair a page whose work is divided in the wrong way. Look at the division first:
-
-<!-- guide: What to show, and what to leave out -->
-1. **Start from the business and the person.** What is gained or lost here, who opens the page, and what do they decide on it? Write the decision as one sentence. It chooses what stands on the page, not the data that happens to exist.
-2. **Look for the division that does half of the thinking.** The same rows can be divided by where they are stuck, by who acts next, by why they need a look, by what is lost if they wait, by what one answer settles together, or by what should be here and is not. Try at least three on real rows, and take the one where the name of the group already says what to do. At least one is a way the person did not ask for and does not have today.
-3. **Give every piece of information one of four places, with its reason.** In sight: it changes the decision. Counted: it is fine or finished, one line with a number that opens it. One press away: it explains or proves. Not here: it changes nothing on this page, and it is said where it went.
-4. **The system concludes, the person judges.** Do not put two figures side by side and leave the comparing to the reader. Say what is off, by how much and why, in words, and say what the system is not sure of.
-5. **Point at the exact place.** Not only that an order is late, but which part of it, at which step, holds it.
-6. **Show what is missing too.** A list of what came never shows what did not come. Where something is expected, the page holds the expected against the arrived.
-7. **The answer stands beside the question.** A row that asks for something carries its one or two likely answers as buttons, named by the answer: "The reading is right", "Fix".
-8. **Simple means that nobody has to work out how to read it,** not that there is little on it. A full page with one question is simple. An empty one that sends the person to three others is not.
-9. **Try it on someone who did not build it.** With real rows and no explaining, they say what is wrong, what they would do first and why. What they have to ask about is what the page does not say yet.
-<!-- /guide -->
-
-To find a better division, ask these of the work and of the data:
-
-<!-- guide: Finding the division -->
-1. What does the person do right after reading a row? Rows with the same next step belong together.
-2. Is there one call, one visit or one signature that settles many rows? Forty late items may be four calls.
-3. What holds this, and what would free it?
-4. What is lost if it waits until tomorrow, and what cannot be made good tomorrow?
-5. What should be here by now, and is not?
-6. Which rows does an experienced person pass over without reading, and which make them stop? Ask how they know: that is the rule the page should apply for everyone.
-7. What do they keep outside the application: a second list, a coloured pen, a paper on the wall? That is a division they made already.
-8. What does the end of this work start somewhere else? Carry on what is known, so that it is not typed again.
-9. What would someone on their first day ask the one beside them? The page should say it.
-<!-- /guide -->
-
-For each page write its decision, the way it is divided today, two other ways tried on real rows, and which place each piece of information gets and why. Where the page is divided anew the card shows it: what each division makes easy, what it hides, what would be done with the first row. A division that worked in another application is a thought to learn from, not a layout to copy.
-
-### The story
-
-Every page tells its story in the same order: where we stand, what needs a look, the work, why, what to do. A part with nothing to say is left out. Read only the headings and the figures from the top down: they should make sentences a supervisor would say aloud.
-
-Moving or hiding never loses a function. Keep a list of every function and where it went, and give it to the person.
+- Up to four figures or steps at the top; each says what is missing and opens it.
+- Exceptions, not everything: "63 of 247 rows need a look", and the rest behind one press that says how many.
+- A row that needs something says why, in words, and its answer is a button in the same row.
+- One main action on a page. Details open beside the list, which stays usable; a dialog is for one decision or a short form.
+- Unknown is a dash, never 0.
+- **Moving or hiding never loses a function.** Keep a list of every function and where it went, and give it to the person.
 
 ### What comes first
 
@@ -98,41 +53,27 @@ Moving or hiding never loses a function. Keep a list of every function and where
 
 ### Figures and charts
 
-- A figure stands beside what it is judged against: the target, yesterday, or what is left. Alone it says nothing.
-- A figure says what it counts and how it is worked out when the mouse rests on it, and a press opens the rows behind it. The same figure is the same number on every page; two counts that differ get two names.
-- Before adding a figure, ask what the person does when it is bad. If nothing, it belongs in a report, not on a daily page.
-- Actual, plan and difference look the same on every page, chart and file: actual solid and dark, plan an empty outline, the difference a figure with its sign in green or red. Keep green and red for the difference. Know which side is good (less is better for scrap and stops), and hold a day or a month still running to the plan up to now, not to the whole of it.
-- One value is a figure, a change over time is a line, a comparison of a few things is bars, and anything people look up or act on row by row is a table. A chart's title says the finding: "Line B made half its plan", not "Production by line".
-- Bars start at 0. Two charts meant to be compared share one scale, and one chart never has two.
-- Say how old the data is where it is not live, and mark figures that are incomplete or not confirmed.
+- A figure stands beside what it is judged against, says what it counts and how it is worked out when the mouse rests on it, and opens its rows. If nothing is done when it is bad, it belongs in a report.
+- Actual solid and dark, plan an empty outline, the difference with its sign in green or red, the same on every page, chart and file. Know which side is good, and hold a day still running to the plan up to now.
+- One value is a figure, a change over time a line, a comparison of a few things bars, what people act on row by row a table. A chart's title says the finding. Bars start at 0; one chart never has two scales.
+- Say how old the data is where it is not live, and mark what is incomplete.
 
 ### Typing data in
 
-- Fields follow the order of the paper or the source the person types from.
-- Fill in what is known (the day, the shift, the last machine) and let it be changed. Pick from a list where the choices are known.
-- The keyboard is enough from the first field to the next record.
+- Fields follow the order of the paper. What is known is filled in and can be changed; known choices are a list. The keyboard is enough from the first field to the next record.
 - Say what is wrong beside the field, while typing. Warn about an unusual value and let it through; block only what cannot be true.
 - Undo is better than a question before each step. What was typed is never lost by a mistake, a closed window or a dropped connection.
 
 ### Moving around
 
-- Going back returns to the same place: same filters, same row, same scroll. The day and the shift go along from page to page.
+- Going back returns to the same place: filters, row, scroll. The day and the shift go along. The address holds the view, so a link opens what the sender saw.
 - Anything with a number can be found from one search box on every page.
-- The address holds the view, so a link opens what the sender saw.
-- The menu is the order of the day, up to seven entries. Where it stands was agreed for this application ("The shape of an application" in the guide): keep it, or propose another with what it saves. The search, the notifications and the assistant stand together in one bar on top. A control that changes nothing on a page is not shown there, and the menu does not move when its counts arrive.
-- An action on many rows at once says how many and what before it runs.
+- The menu keeps the place that was agreed for this application, and does not move when its counts arrive. A control that changes nothing on a page is not shown there.
+- An action on many rows says how many and what before it runs.
 
-### States
+### States, words, phone
 
-Draw each page also empty, loading, with an error, with one row and with too many. Empty says what will stand here and how to start. An error says what happened and what to do.
-
-### Words
-
-Use the words people say on the floor, one word for one thing everywhere. A button names its result. Explanations sit on a hover, not as text on the page.
-
-### Phone
-
-The phone is not the desk page made narrow. On the floor people check one thing or record one thing, standing up, sometimes in gloves: show that first, with controls at least 44px high, and leave wide comparison tables to the desk.
+Draw each page also empty (what will stand here and how to start), loading, failed (what happened and what to do), with one row and with too many. The words of the floor, one for one thing; a button names its result. The phone is not the desk page made narrow: the one thing people check or record standing up comes first, with controls of 44px, and wide tables stay on the desk.
 
 ## 3. Use the space
 
@@ -148,20 +89,17 @@ The phone is not the desk page made narrow. On the floor people check one thing 
 
 ## 4. Show it before building it
 
-Rearranging changes how someone works every day, so show the new pages with made-up rows that look like the real ones, before beside after, and say what moved and why, how many presses each common task takes now and then, and at least two proposals of your own, one of them another way to divide the work. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`). Another order or other spaces on a page that is there wait for the yes to their picture ("Small or large" in `hadi`). Words and repairs go on without one. Point out what you would not change, and disagree when what they ask for hides something they need.
+With made-up rows that look like the real ones, before beside after: what moved and why, the presses of each common task then and now, and at least two proposals of your own, one of them another way to divide the work. Disagree when what they ask for hides something they need. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`); another order or other spaces, for the yes to their picture ("Small or large" in `hadi`).
 
-Then build all of it without stopping: a new page after the yes, another order meanwhile, to go out after it. Calculations, data, permissions and exports stay as they are; one that should change is proposed by itself, with the old and new results on real rows, and gets its own yes. Old addresses lead to the new places.
+Calculations, data, permissions and exports stay as they are; one that should change is proposed by itself and gets its own yes. Old addresses lead to the new places.
 
 ## 5. Check
 
-- Look at the four widths of section 3, at the top of each page and at its foot, with the longest real data.
-- Go through the list of functions one by one: each is still there and works.
-- Do the common tasks from section 1 from start to end and count the presses, before and after. If a frequent task got longer, the arrangement is wrong, however clean it looks.
-- Look at each page for five seconds and say what needs doing now. If that is not clear, something else is standing first. Better, let someone who does not know the page say it, and what they would do and why.
+The four widths of section 3, at the top and the foot, with the longest real data. The list of functions, one by one. The common tasks from start to end: if a frequent one got longer, the arrangement is wrong. Five seconds on each page, better by someone who does not know it: what needs doing now?
 
 ## 6. Review before handing over
 
-Ask these ten of each page and each common task (after Nielsen's heuristics). They also work alone, when the person asks only for a review.
+Ask these ten of each page and each common task. They also work alone, when only a review was asked for.
 
 <!-- guide: Review before handing over -->
 1. Does the person see what is happening: loading, saved, how old the data is?
@@ -176,6 +114,6 @@ Ask these ten of each page and each common task (after Nielsen's heuristics). Th
 10. Can a new person do the first task without being told how?
 <!-- /guide -->
 
-Write each failure as a row: the page, what is wrong, the fix, and one of three weights: stops the work, slows it, looks wrong. Fix the first kind before handing over. Report only what was seen on the running application; a guess from the code is marked as one. "Nothing found" is a fine answer.
+Each failure is a row: the page, what is wrong, the fix, and its weight: stops the work, slows it, looks wrong. The first kind is repaired before handing over. Report only what was seen on the running application. "Nothing found" is a fine answer.
 
 Report in short Egyptian Arabic: what moved and where, what was tested and what was not.

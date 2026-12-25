@@ -1,0 +1,17 @@
+# Where it runs, and the way in
+
+Part 8 of `plan-system`. Read for a new application, and when the host, a key, the copies, the automatic checks or the `README.md` are made or changed.
+
+- **A place to try,** apart from the real one, from the first day, with its own data (`release.md` of `hadi`). Where there is none yet, making it is the first task, and until then `trial.md` of `hadi` says what may be done.
+- **The host:** those that fit in one small table: price a month, what it does for us, what we look after ourselves, near the people who use it. The smallest size that runs, grown by a measure. What the application is built from stands in the repository. Its settings as a table: the setting, its value or who holds it, why.
+- **Changes to the database** run before the new code, and if they fail the release stops.
+- **The program answers two questions about itself:** is it up, and is it ready (the database answers and is at the right version). The release waits for the second.
+- **Copies:** how often, where, and the day one was last brought back.
+- **The key of the host** reaches one project and no other, and ends after 30 days; the place for trying has a key of its own, so that the key used all day cannot touch the real data. The person makes each key and puts it into the tool; it is never written in a conversation, a file or the repository. Say before it is made what it can reach, and get a yes for that key. Where the host has none narrower than the whole account, say so and show the ways, never take the wide one in silence.
+- **Deleting is a step by itself.** Whatever the key allows, nothing at the host is deleted (a database, a copy, a disk, a service, a project) as part of other work. Name the thing, where it is, what is lost with it and which copy was brought back and opened, and wait for a yes for that one.
+- **The main version is protected:** nothing reaches it except through a branch whose checks are green, and its history is not rewritten. **The repository of an application is never made public to get this.** Where the free plan does not offer it to private ones the person picks: the paid plan, a new cost with its yes, or whoever merges, Claude too, first looks that every check of that very version ended green, a rule that stands in the application's `CLAUDE.md` and holds by habit and not by a lock.
+- **The automatic checks** run on every branch, in four kinds: how it is written; the rules, each with its worked example; the store against a real database, thrown away afterwards; the whole application started from nothing, asked if it is ready.
+
+## The way in
+
+The application's `README.md`, so that a new person or conversation has it running in ten minutes, tried from an empty folder: what it is, the versions, one command each to start it, to test it and to bring the database up to date, the names of the settings and where each value comes from, and which file to read for what. An account for each kind of person and made-up rows that look like a real week, made by a script, in the place for trying only; in a public repository only where the accounts are kept.

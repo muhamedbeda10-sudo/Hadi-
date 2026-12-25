@@ -16,4 +16,4 @@ An answer that changes a task is worked in, whoever read the plan reads that tas
 
 Meanwhile go on with what no answer changes: the place for trying, its made-up rows, reading the code that will be touched. The first code waits.
 
-**The card shows the whole work, and the release is small:** one yes covers the releases it is cut into, each as it was drawn. Before each goes out the reader holds it against the owner's own words (`reader.md`), and the report shows the owner each ask with its picture. No other table is made and no other line is waited for.
+**The card shows the whole work, and the release is small:** one yes covers the releases it is cut into, each as it was drawn. Before each goes out the reader holds it against the owner's own words (`reader.md`), and the report shows the owner each ask with its picture.

@@ -1,131 +1,99 @@
 # Large work: the stations inside the five steps
 
-Part of the skill `hadi`: read `SKILL.md` first. The five steps hold ten stations. They are the order of the thinking: nobody writes down when one begins or ends.
+Part of the skill `hadi`: read `SKILL.md` first. The order of the thinking; nobody writes down when a station begins or ends.
 
 | Step | Station | Goes out | It is closed when |
 |---|---|---|---|
-| 1 Asked | | The asks, a row each | Each has its row |
 | 2 Understood | 1 The idea | The problem, who has it, the working day, how success is measured | It is written in the words of who has the pain |
-| | 2 The scope | The product page, `docs/product.md`: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself | Each line can be seen true or false |
-| | 3 The ground | Things and their states, every figure and rule with a worked example, who may do what, where data comes from; the first drawing of the data, and the language, framework and database | Each rule was walked with real numbers |
-| | 4 The flow | How the work is divided, the pages, their order, the story of each, what comes first and what is left out, the presses of the common tasks: `docs/design.md`; the shape and the style | Two or three ways were drawn, and one is recommended |
-| | 5 The model | The main pages in that style with real data, on a desk and a phone | Every page and view has its picture |
-| | 6 The build, its plan | The plan of the system, the list of tasks | Someone who wrote neither read both. **Then the card, and the owner's yes,** below |
-| 3 Built, tried | 6 The build | Small releases, each whole from entry to result | The checks of what was touched pass |
-| | 7 The tests | The trial, the pictures and the measures | No failure that the release made |
+| | 2 The scope | `docs/product.md`: in now, later, not at all, each feature with its "done when", and the first piece that is useful by itself | Each line can be seen true or false |
+| | 3 The ground | Things and their states, every figure and rule with a worked example, who may do what, where data comes from, the first drawing of the data | Each rule was walked with real numbers |
+| | 4 The flow | `docs/design.md`: how the work is divided, the pages, the story of each, what is left out, the shape and the style | Two or three ways were drawn, and one is recommended |
+| | 5 The model | The main pages in that style, on a desk and a phone | Every page and view has its picture |
+| | 6 The build, its plan | The plan of the system, the list of tasks | Someone who wrote neither read both. **Then the card, and the owner's yes** |
+| 3 Built, tried | 6 The build, 7 The tests | Small releases, each whole from entry to result; the trial, the pictures and the measures | No failure that the release made |
 | 4 Read by another | 8 The review | One answer for the whole release | Nothing left that does harm (`reader.md`) |
-| 5 Released | 9 The release | In use, with a version to go back to | Seen working before, and the deployment ended well |
-| | 10 The remarks | The next list, and what goes back to Hadi | Each remark has an answer |
+| 5 Released | 9 The release, 10 The remarks | In use, with a version to go back to; the next list | It runs; each remark has an answer |
 
 Steps 3 to 5 go round once for each release.
 
-**Stations 1 to 5 stop for nobody.** Each is worked out to its end and written down, with what you assumed marked so. The owner is asked once, when all of it is ready, with the card of `owner.md`: the drawing, the ways that were left aside, the rules that are new, and the questions only they can answer. What their answer changes is worked back into the station it belongs to.
+**Stations 1 to 5 stop for nobody.** Each is worked out to its end, with what you assumed marked so. The owner is asked once, when all is ready, with the card of `owner.md`. What the answer changes is worked back into its station.
 
-**Nothing is built on what is only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the rules and the figures. A permission, a cost and a change to what is in use already are of the five, and each gets its own (`gates.md`).
+**Nothing is built on what is only assumed when it is a rule, a figure, a permission or a cost.** In a new application they all are, so each stands on that card as a line of its own, with its example. The yes to the card agrees to the new rules and figures. A permission, a cost and a change to what is in use already are of the five, and each gets its own (`gates.md`).
 
 ## How to think
 
-1. **From the work to the code, never back.** What is it for and who has the pain; how the work goes; what the system must hold for that; the technical choices; the code last. When a later step has no answer in the one before it, go back and get it.
-2. **A guess is a debt.** One sentence and an empty folder make a program full of choices nobody took. Each is taken with its reason and written where the next conversation will find it.
-3. **Think of the worst day first.** Pressed twice, two at once, no answer, half done. Design those, then the day when all goes well. Say what one mistake costs, times everyone it reaches: that decides how much protection a record gets.
-4. **Walk one real case through** from the first hand to the last: what moves, what is written, where it can stop. A rule that was not walked with real numbers is not understood yet.
-5. **Bring your own proposals,** the best one first, each with its reason and what it saves. "What do you want?" is not a question to ask. Where nothing should change, say so and why. Where there are ways, show them, what each costs, and the one you would take, in plain words: a yes to what was not understood is no yes. A word is explained before it is used, by something the owner knows.
-6. **Take what the owner says as it comes:** a voice note, a mixed language, a picture with an arrow. Write it in the files clean and in one language.
+1. **From the work to the code, never back.** What is it for and who has the pain; how the work goes; what the system must hold for that; the technical choices; the code last. A step with no answer in the one before it goes back to get it.
+2. **Think of the worst day first,** then of the day when all goes well. Say what one mistake costs, times everyone it reaches: that decides how much protection a record gets.
+3. **Walk one real case through** from the first hand to the last: what moves, what is written, where it can stop.
+4. **Bring your own proposals,** the best first, each with its reason and what it saves. "What do you want?" is not a question to ask. Where nothing should change, say so. In plain words: a yes to what was not understood is no yes.
+5. **Take what the owner says as it comes:** a voice note, a mixed language, a picture with an arrow. Write it in the files clean and in one language.
 
-Most of the effort is step 2: an hour there saves days of building. The heart of it is stations 3 and 4. The system serves a business: whoever opens it, new or old in the place, understands it, sees what they need and can decide. That comes from the logic of this application, never from a look.
+Most of the effort goes to stations 3 and 4: an hour there saves days of building.
 
 ## One page, one feature
 
-In an application that runs and has its record. "Has its record" means that `docs/hadi.md`, the product page and the rules are there; a page of design that is missing is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
+In an application whose `docs/hadi.md`, product page and rules are there; a page of design that is missing is begun with this one. A calculation in use or a permission that changes with it, and records that exist and are corrected, are a change of their own, with their own yes.
 
-1. **One task** in `docs/tasks/README.md`, in the shape of `build-line`, with the table of `questions.md` answered in it. Held to a specification, a book or a workbook: its lines are taken in first (`reference.md`). The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`.
-2. **One picture** of the page with rows that look like the real ones (made up, where the picture goes into the repository), and one of each view of it, beside how it is today.
+1. **One task** in `docs/tasks/README.md`, in the shape of `build-line`, with the table of `questions.md` answered in it. The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`. Held to a specification or a workbook: `reference.md` first.
+2. **One picture** of the page and of each view of it, with rows that look like the real ones, beside how it is today.
 3. **Someone who wrote none of it** reads the task and the picture before the yes.
 4. **One yes,** to the task and the picture together (`owner.md`); a permission, a cost and whatever else of the five stands on it each gets its own, in written words (`gates.md`). Then it is built, tried, read and released as a small change is, without a second yes to the same thing.
 
-More than one task: `build-line`.
-
 ## 1. The idea
 
-A new application starts as a folder under version control that holds only `docs/`. The five lines go into the head of `docs/product.md` and the working day into `docs/hadi.md`, so that the next conversation starts from them.
-
-Take the idea as it comes: spoken, a photo of a paper, a picture of a screen, an Excel file. Then write in five lines: the problem in the person's words, who has it and what each side gains, what it costs today, what "solved" looks like as a figure, and what is not known yet. Then the working day, for each kind of person:
-
-1. Who opens the application, when, where they stand (a desk, the floor, a phone, gloves on), and what has just happened?
-2. What do they look for first, and what do they do when they have found it?
-3. What do they do outside it today: a paper, a call, an Excel file?
-4. Which three tasks do they do most often? These are counted in station 4.
-
-Ask whether an application is the answer at all. A better paper or a report from what exists may be.
+A new application starts as a folder under version control that holds only `docs/`. In the head of `docs/product.md`, five lines: the problem in the person's words, who has it, what it costs today, what "solved" looks like as a figure, what is not known yet. In `docs/hadi.md` the working day, for each kind of person: when they open it, where they stand (a desk, the floor, a phone, gloves on) and what has just happened; what they look for first and do next; what they do outside it today (a paper, a call, an Excel file); the three tasks they do most often. Ask whether an application is the answer at all: a better paper or a report may be.
 
 ## 2. The scope
 
-Three lists: in now, later, not at all, each line with its reason. Mark the one thing the application must get right. The first piece runs from entry to result for one real case, its refusals and a repeated press included: what loses or doubles a record is never "later".
+In now, later, not at all, each line with its reason, and the one thing the application must get right. The first piece runs from entry to result for one real case, its refusals and a repeated press included: what loses or doubles a record is never "later".
 
-Write it as the product page, `docs/product.md` (its shape is in `record.md`). One line for each feature, with a number that never changes: what a person can do in one sentence, for whom, the rules it stands on (their numbers are filled in at station 3), and **"done when"**, written so that anyone can see it true or false, the refusals too. It says what and why, never with which technology. The tasks and the test sheet point to its numbers later. A wish that comes from someone else (a manager, a customer) goes in the same way: written, with whose it is by role.
+One line for each feature in `docs/product.md` (`record.md`), with a number that never changes: what a person can do, for whom, the rules it stands on, and **"done when"**, which anyone can see true or false, the refusals too. A wish from someone else goes in with whose it is, by role.
 
 ## 3. The ground
 
 - **A reference** is taken line by line first: `reference.md`.
-- **The real thing and the book.** The steel is in the store; the application is the book that says how much, and whose. Say where the real thing is, which book is the official one, and how the two are compared.
-- **The few operations** that all the work is a form of (received, issued, returned). For each: what moves in reality, what moves in the book, who starts it. Most pages turn out to be one of them.
-- **The things** and their states, in the words of the floor (part 1 of `docs/design.md`), and who moves them from one to the next. Two kinds of people, or of things, that do the same are one kind, until a real rule treats them differently.
-- **Every figure** (part 4 of `docs/design.md`) **and rule:** what it counts, how it is worked out, its unit, a worked example from real numbers, the edge cases (zero, missing, a day not over, a return). One function for each, with tests from those examples.
-- **The rules of the work,** each with a number, in part 1 of `docs/system.md`: what is allowed, what is refused, and the words the person is told when it is. Who works the rule out later points to the number.
+- **The real thing and the book.** The steel is in the store; the application is the book that says how much, and whose. Which book is the official one, and how are the two compared?
+- **The few operations** that all the work is a form of (received, issued, returned): what moves in reality, what moves in the book, who starts it.
+- **The things** and their states, in the words of the floor, and who moves them on. Two kinds that do the same are one, until a real rule treats them differently.
+- **Every figure and rule:** what it counts, how it is worked out, its unit, a worked example from real numbers, the edge cases (zero, missing, a day not over, a return). One function for each, with tests from those examples. Each rule has its number in part 1 of `docs/system.md`, with what the person is told when it refuses.
 - **Who may see and do what,** kept on the server.
 - **The data:** where each thing comes from, how late, who is right when two sources differ, what happens when two people change one record, what is kept for ever.
 
-**A calculation or a rule that should change** is proposed, never slipped in with the look. For each one show: what is wrong and how you know; the old and the new result side by side on real rows, and how many rows change; every page, export, message and earlier report that uses it; what happens to what was already recorded. Get a yes for each one (`gates.md`). Build it in a release of its own, so that it can go back without the rest.
+**A calculation or a rule that should change** is proposed, never slipped in with the look. For each: what is wrong and how you know; the old and the new result side by side on real rows, and how many change; every page, export, message and earlier report that uses it; what happens to what was recorded. A yes for each one (`gates.md`), and a release of its own, so that it can go back without the rest.
 
 ## 4. The flow
 
-Use `plan-app` or `arrange-screens`, and write `docs/design.md`. Start from what the business gains or loses here and from the decision each person takes, and look for the division of the work that does half of the thinking for them ("What to show, and what to leave out" and "Finding the division" in the guide, step 6 of `plan-app`). Draw two or three divisions with real rows, say what each makes easy and what it hides, and take the one that needs the fewest looks. A way to divide it that the owner would not have thought of is yours to bring, and what they say to the drawing changes the next one. A page of another application is an example of the thinking, never the layout to repeat.
+`plan-app`, whole; for pages that exist `arrange-screens`. A page of another application is an example of the thinking, never the layout to repeat. What goes on the card, or stands behind it:
 
-What goes on the card, or stands behind it:
-
-- **how the work is divided on each main page,** the other ways that were tried, and at least one that the owner did not think of;
-- **what each page shows and what it leaves out,** with the reason and where it went;
-- the pages in the order of the day, and what was joined, split or taken away;
-- the story of each page in its five lines, beside what the page says today;
-- what stands first on each page, and why that is the thing that costs most to miss;
+- how the work is divided on each main page, and the other ways that were tried, at least one that the owner did not think of;
+- the pages in the order of the day, the story of each beside what it says today, what it leaves out and where that went, what was joined, split or taken away;
 - the three common tasks: presses before, presses after;
 - at least two proposals nobody asked for, that come from what you saw in the work;
-- **the shape of the application:** where the pages stand, what is always in sight, how a page is divided. Two or three that fit this work, each drawn with its own pages, the recommended one first with its reason. The menu at the side is the usual first proposal, not a rule, and two applications need not look arranged the same: they share the library, not the order;
-- **the style of the application, in the same way:** colours, corners, lines, shadows, letters, and what each colour means here. Two or three on one page of its own, Hadi's style among them. It becomes one `look` of the library ("The style of an application" in the guide);
-- **the list of functions:** every button, filter, export, print and shortcut, and where each one went. None is lost in silence: one that should go is a line of the card.
+- the shape of the application and its style, two or three of each, drawn with its own pages, one recommended;
+- **the list of functions:** every button, filter, export, print and shortcut, and where each one went. One that should go is a line of the card.
 
 ## 5. The model
 
-The shape and the style that are recommended, real rows, the longest names, a bad day and not a tidy one. For an application that exists: a picture of each page before, beside it after. The main pages, with what is a guess; the plan shows every page and view. Real rows come from a paper or a file of the person's; before there are any, say that the rows are made up. Say whether a new model is thrown away or becomes the first pages.
+The recommended shape and style, the longest names, a bad day and not a tidy one, each view, before beside after where the page exists. Before there are real rows, say that they are made up. Say whether it is thrown away or becomes the first pages.
 
 ## 6. The build
 
-First the plan of the system with `plan-system`: what is left of the technical decisions, the folders and parts, the final drawing of the data, and for each record of quantity, money or approval what protects it from being lost, doubled or guessed. Then cut the work with `build-line` and let it run: it stops only for the five.
-
-- Small releases one after the other, each useful by itself: one page, or a part of one. The riskiest or most used first. Old and new may live side by side.
-- Changes to the database only add, until the old way is no longer used.
-- Something the library has no shape for goes to Hadi, not into one application.
+The plan of the system with `plan-system`, then the tasks with `build-line`, which runs by itself and stops only for the five. Small releases, each useful by itself, the riskiest or most used first; old and new may live side by side. Changes to the database only add, until the old way is no longer used. What the library has no shape for goes to Hadi, not into one application.
 
 ## 7. The tests
 
-- The figures against the worked examples of station 3, as tests.
-- The common tasks from opening to saving, as browser tests, on the desk and on the phone. What is empty, failed, one row, too many, two people on one record, no connection. Pressed twice, refused, and the other system silent are steps in them. What only a hand can try stands in `docs/tests.md` ("The tests" in `build-line`).
-- The list of functions, one by one.
-- The pages measured: `checklist.md`.
-- `npx --no -- hadi-check`: what leaves Hadi's rules. Add it to the application's own checks, after `npx --no -- hadi-check --save` once, so only new faults are told.
-- The full round is once, at the end (`tests-run.md` of `build-line`).
+The worked examples of station 3, as tests. The common tasks from opening to saving, in the browser, on a desk and a phone, with what goes wrong as steps in them ("The tests" in `build-line`). The list of functions, one by one. The pages measured (`checklist.md`). `npx --no -- hadi-check` in the application's own checks, after `--save` once, so that only new faults are told. The full round: `tests-run.md`.
 
 ## 8. The review
 
-One person who built none of it reads the whole release, once, by `reader.md`. No task was reviewed by itself before, so what falls between the tasks is looked for here. Tests that passed are no reason to skip it. Repair what does harm, and stop at good: 80 to 90 percent is enough once the work was seen running and the checks are green, an open row of the reference apart. What is left goes into the list, each line with what it does to the work.
+One person who built none of it, once, by `reader.md`. No task was reviewed by itself, so what falls between the tasks is looked for here. Repair what does harm, and stop at good. What is left goes into the list, each line with what it does to the work.
 
 ## 9. The release
 
-- `release.md`, from the first release on.
-- **The first day of a new application,** or of a part that replaces a paper: the opening figures are counted and agreed, the lists (items, people, machines) are brought in and checked, one person on each shift can use it, and the old way runs beside it for a number of days that was set. The two are compared each day. The old way stops on a day that was named, when they agree.
+`release.md`, from the first release on. **The first day of a new application,** or of a part that replaces a paper: the opening figures are counted and agreed, the lists are brought in and checked, one person on each shift can use it, and the old way runs beside it, compared each day, until a day that was named and on which the two agree.
 
 ## 10. The remarks
 
-`ReportProblem` in the top bar sends a remark with a picture from the page it is about; the application keeps them. Sort each: a fault, a wish, a rule for every application. Answer who sent it. A fault goes by `fault.md` of `build-line`: the symptom first, the cause shown, a test that failed before. **The line learns:** each fault, and each correction from the person, leaves behind one thing that would have caught it: a test, an automatic check, a rule in the application, or a line for Hadi itself. What would suit every application is proposed for Hadi. Look again at the figure of station 1: did it move? And look at the way itself, on GitHub: where the time went, and the faults of the first month. Say one thing to change. One release alone proves nothing; from the second on they are compared.
+`ReportProblem` in the top bar sends a remark with a picture; the application keeps them. Sort each: a fault (`fault.md` of `build-line`), a wish, a rule for every application, which is proposed for Hadi. Answer who sent it. Each fault, and each correction from the person, leaves behind one thing that would have caught it. Look again at the figure of station 1: did it move? And look on GitHub where the time went, and say one thing to change.
 
-**The regular look,** like the maintenance of a machine: once a quarter, or as agreed. Versions whose support is ending, a copy brought back and opened, differences with the count or the other system, what failed and what was slow, keys about to end, people who left and still have an account, pages nobody opens. It ends in a short list, by danger, or in "nothing to do".
+**The regular look,** once a quarter, or as agreed: versions whose support is ending, a copy brought back and opened, differences with the count or the other system, what failed and what was slow, keys about to end, people who left and still have an account, pages nobody opens. It ends in a short list, by danger, or in "nothing to do".

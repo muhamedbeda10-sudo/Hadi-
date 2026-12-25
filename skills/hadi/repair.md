@@ -17,7 +17,7 @@ Part of the skill `hadi`: read `SKILL.md` first. For an application with faults,
 12. **Then improve.** Now the other parts of Hadi, as for any application that exists.
 <!-- /guide -->
 
-Which repairs go out alone and which together: "What goes out together" in `release.md`.
+Which repairs go out alone and which together: `together.md`.
 
 | The repair | Goes through |
 |---|---|

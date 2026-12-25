@@ -8,7 +8,7 @@ The one page for a change that starts without a question. It names what else is 
 
 ## 1. Asked
 
-- **Is there a `.github/hadi-gate.mjs`?** Then "Work under way" in `gates.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
+- **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
 - Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
@@ -48,7 +48,7 @@ One reader who built none of it, whatever the size, with `reader.md` and what it
 
 ## 5. Released
 
-**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. **Alone:** what is urgent (a wrong figure, a lost record, a task that cannot be done), as soon as it is ready; what needs one of the five; what changes the database or stops the application for a moment, in a quiet hour; what changes the release itself.
+**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. Several open at once: `together.md`. **Alone:** what is urgent (a wrong figure, a lost record, a task that cannot be done), as soon as it is ready; what needs one of the five; what changes the database or stops the application for a moment, in a quiet hour; what changes the release itself.
 
 It goes out by itself when: every ask is there; the reader has nothing open that does harm, and each file this release changed since the commit they read is one that needs no reading or was read again; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each yes it needs is there. One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
