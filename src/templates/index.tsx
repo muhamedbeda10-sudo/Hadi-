@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Button } from "../core/button";
 import { Field, FileUpload, Textarea, TextInput } from "../core/field";
 import { ColumnMatch, type MatchField, Wizard } from "../core/flow";
@@ -7,7 +7,7 @@ import { Beside, SidePanel } from "../core/overlay";
 import { type Change, Facts, Figure, Figures, History, Notice, Section, type Step, Steps } from "../core/show";
 import { DataTable } from "../core/table";
 import type { Noun } from "../foundation/format";
-import { cx, useMedia } from "../foundation/hooks";
+import { cx, useFootRoom, useMedia } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 
 /** The page's ground and margins. Every template stands in it. */
@@ -123,6 +123,8 @@ export function PlanningWorkspace({
   onSave?: () => void;
   onDrop?: () => void;
 }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useFootRoom(bar, changes > 0);
   return (
     <Page>
       <PageHead title={title} actions={actions} />
@@ -130,7 +132,7 @@ export function PlanningWorkspace({
       {schedule}
       {load}
       {changes > 0 && (
-        <div className="hd-savebar" role="region" aria-label={words.changed(changes)}>
+        <div className="hd-savebar" ref={bar} role="region" aria-label={words.changed(changes)}>
           <strong className="hd-grow">{words.changed(changes)}</strong>
           <Button onClick={onDrop}>{words.drop}</Button>
           <Button variant="main" onClick={onSave}>
@@ -355,13 +357,15 @@ export function InspectionWorkspace({
   /** How many checks are left or failed. */ summary: ReactNode;
   actions: ReactNode;
 }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useFootRoom(bar);
   return (
     <Page>
       <PageHead named title={title} sub={sub} />
       <Facts items={facts} />
       {checks}
       {evidence}
-      <div className="hd-savebar">
+      <div className="hd-savebar" ref={bar}>
         <div className="hd-grow">{summary}</div>
         {actions}
       </div>

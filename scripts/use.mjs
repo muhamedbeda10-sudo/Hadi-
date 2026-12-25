@@ -1024,6 +1024,68 @@ const pressesTwice = async ([lang, theme, width]) => {
     const other = await twiceOn();
     say(`${who} another ${kind} in the same place takes nothing`, `${other}` === "1", `${other}`);
   }
+  // A row with a press and a double press of its own: the first opens a panel over the spot, the second opens something else.
+  for (const kind of ["hd-panel", "hd-dialog"]) {
+    await go("overlays");
+    await page.evaluate((kind) => {
+      window.pressed = [];
+      const root = document.querySelector(".hd-root"),
+        row = document.createElement("div");
+      row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
+      row.addEventListener("dblclick", () => window.pressed.push("twice"));
+      row.addEventListener("click", () => {
+        window.pressed.push("once");
+        const over = document.createElement("div");
+        over.className = kind;
+        over.style.cssText =
+          "position:fixed;inset:auto;margin:0;translate:none;transform:none;animation:none;left:100px;top:300px;width:120px;height:60px;z-index:900;pointer-events:auto";
+        over.innerHTML = '<button type="button" style="width:100%;height:100%">delete</button>';
+        over.addEventListener("click", () => window.pressed.push("delete"));
+        over.addEventListener("dblclick", () => window.pressed.push("delete twice"));
+        root.append(over);
+      });
+      root.append(row);
+    }, kind);
+    const both = `${await twiceOn()}`,
+      want = kind === "hd-panel" ? "once,twice" : "once";
+    say(
+      `${who} a row keeps its own double press when the first opens a ${kind.slice(3)}, and the ${kind.slice(3)} gets nothing: ${want}`,
+      both === want,
+      both,
+    );
+  }
+  // The panel came late, after the browser told the double press by itself: a third press makes no second one of it. And a row that the first press draws anew still has its double press.
+  for (const [name, late] of [
+    ["a panel that comes late", 180],
+    ["a row drawn anew", 0],
+  ]) {
+    await go("overlays");
+    await page.evaluate((late) => {
+      window.pressed = [];
+      const root = document.querySelector(".hd-root"),
+        row = document.createElement("div");
+      row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
+      row.innerHTML = '<span style="display:block;height:100%">row</span>';
+      row.addEventListener("dblclick", () => window.pressed.push("twice"));
+      row.addEventListener("click", () => {
+        if (!late) row.innerHTML = '<b style="display:block;height:100%">row</b>';
+        if (root.querySelector("#late")) return;
+        const over = document.createElement("div");
+        over.id = "late";
+        over.className = "hd-panel";
+        over.style.cssText = "position:fixed;inset:auto;left:100px;top:300px;width:120px;height:60px;z-index:900";
+        setTimeout(() => root.append(over), late);
+        if (!late) root.append(over);
+      });
+      root.append(row);
+    }, late);
+    for (let i = 0; i < 3; i++) {
+      await press(160, 330, i + 1);
+      await page.waitForTimeout(90);
+    }
+    const times = await page.evaluate(() => window.pressed.length);
+    say(`${who} ${name}: one double press, not two`, times === 1, `${times}`);
+  }
   await spot("hd-dialog", "button", 'role="alertdialog"');
   const second = await twiceOn(420);
   say(`${who} a second question in the window of the first is not answered`, `${second}` === "1", `${second}`);
@@ -1096,6 +1158,301 @@ const pressesTwice = async ([lang, theme, width]) => {
     const picked = await page.evaluate(() => window.pressed);
     say(`${who} a line of a right-click menu can be pressed at once`, picked[0] === 1, `${picked}`);
   }
+  await context.close();
+};
+/** Figures that can be read wrong: a total that is not shown, a cell that shows through another, rows that are not on the paper. And what stands above the menu at the foot when its names are long. */
+const tables = async ([lang, theme, width]) => {
+  const L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width}] tables,`,
+    phone = width < 600;
+  const context = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 768 },
+    hasTouch: phone,
+    isMobile: phone,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(4000);
+  const go = async (p) => {
+      await page.goto("about:blank");
+      await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/${p}`);
+      await page.evaluate(() => document.fonts.ready);
+    },
+    shot = (name) => page.screenshot({ path: join(out, `use-${name}-${lang}-${theme}-${width}.png`) });
+  await go("table");
+  const label = L("Orders by product", "الأوامر حسب المنتج");
+  if (phone) {
+    const cards = page.getByRole("list", { name: label });
+    await cards.scrollIntoViewIfNeeded();
+    const seen = await cards.evaluate((ul) => {
+      // A code without a space, as many are.
+      ul.querySelector("li:not(:first-child) dd").textContent = "LONG_CODE_WITHOUT_ANY_SPACE_0123456789_0123456789";
+      const wrap = ul.closest(".hd-table-wrap"),
+        at = (e) => e.getBoundingClientRect(),
+        figures = (e) => [...e.querySelectorAll("dd")].map((d) => d.textContent.trim()),
+        total = wrap.querySelector(".hd-cards-total");
+      return {
+        wide: ul.scrollWidth - ul.clientWidth,
+        scrolls: ul.scrollHeight > ul.clientHeight + 100,
+        foot: at(wrap.querySelector(".hd-table-foot")).bottom <= at(wrap).bottom + 1,
+        list: ul.clientHeight,
+        total: total ? figures(total) : [],
+        groups: [...ul.children].filter((li) => li.querySelector("[aria-expanded]") && figures(li).length === 6).length,
+      };
+    });
+    const over = await cards.evaluate((ul) => {
+      // Words that do not break by themselves, beside a figure.
+      const [one, two] = ul.querySelector("li:not(:first-child) dl").querySelectorAll("dd");
+      one.innerHTML = '<span class="hd-status">Waiting for the supplier of the material</span>';
+      return one.firstChild.getBoundingClientRect().width - one.clientWidth + (two ? 0 : 999);
+    });
+    say(`${who} a long state does not lie over the figure beside it`, over <= 1, `${over} px`);
+    say(`${who} a long word stays in its card`, seen.wide <= 0, `${seen.wide} px too wide`);
+    say(
+      `${who} the cards scroll in their frame, with the foot in view`,
+      seen.scrolls && seen.foot && seen.list > 150,
+      JSON.stringify(seen),
+    );
+    // The same figures as the table has on a wide screen, reckoned here from the list itself.
+    const orders = Array.from({ length: 240 }, (_, i) => ({ qty: 10 + ((i * 7) % 90), i })),
+      cut = orders.reduce((n, o) => n + o.qty - (o.i % 4), 0),
+      weld = orders.reduce((n, o) => n + Math.max(0, o.qty - (o.i % 6) * 2), 0),
+      due = [cut, weld, cut, weld, cut, weld].map((n) => n.toLocaleString("en"));
+    say(`${who} the cards show the totals`, `${seen.total}` === `${due}`, `${seen.total} for ${due}`);
+    say(`${who} each group of cards shows its totals`, seen.groups === 30, `${seen.groups} of 30`);
+    await shot("cards");
+    // What stands under a row opens in its card, with its own look and in its own width.
+    const card = page
+      .getByRole("list", { name: L("Orders in pages", "الأوامر بصفحات"), exact: true })
+      .getByRole("listitem")
+      .first();
+    await card.locator(".hd-card-head button").tap();
+    const more = await card.evaluate((li) => {
+      const m = li.querySelector(".hd-card-more"),
+        b = li.querySelector(".hd-card-head button").getBoundingClientRect(),
+        facts = m?.querySelector("dl"),
+        like = document.createElement("div");
+      if (!m) return { there: false };
+      // The same facts outside of a card.
+      like.append(facts.cloneNode(true));
+      document.querySelector(".hd-root").append(like);
+      const look = (e) =>
+        ["fontSize", "display", "gridTemplateColumns", "gap", "marginTop"].map((k) => getComputedStyle(e)[k]);
+      like.style.cssText = `inline-size:${facts.offsetWidth}px;font-size:${getComputedStyle(m).fontSize}`;
+      const same = `${look(facts)}` === `${look(like.firstChild)}`;
+      like.remove();
+      // Something wide scrolls inside of the details, and widens neither the card nor the page.
+      const box = document.createElement("div");
+      box.style.cssText = "inline-size:700px;block-size:10px";
+      m.append(box);
+      const wide = Math.max(li.offsetWidth, document.documentElement.scrollWidth) - innerWidth,
+        inside = m.scrollWidth > m.clientWidth + 100;
+      box.remove();
+      return { there: true, same, wide, inside, press: Math.min(b.width, b.height) };
+    });
+    say(
+      `${who} a card opens what stands under its row`,
+      more.there && more.same && more.wide <= 0 && more.inside && more.press >= 44,
+      JSON.stringify(more),
+    );
+    await shot("card-open");
+    // The phone is turned with words typed there: they stay, and so does the place for the next ones.
+    await card.evaluate((li) => {
+      const field = document.createElement("textarea");
+      field.className = "typed";
+      li.querySelector(".hd-card-more").append(field);
+    });
+    const typed = page.locator(".typed");
+    await typed.fill("not saved yet");
+    const turned = [];
+    for (const size of [
+      { width: 844, height: 390 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(150);
+      turned.push(
+        (await typed.count()) === 1 &&
+          (await typed.inputValue()) === "not saved yet" &&
+          (await typed.evaluate(
+            (e) => e === document.activeElement && document.documentElement.scrollWidth <= innerWidth,
+          )),
+      );
+      if (size.width > 600) await shot("card-turned");
+    }
+    say(`${who} what is typed in a card stays when the phone is turned`, turned.every(Boolean), `${turned}`);
+    // Long names in the menu at the foot take two lines or more.
+    await go("demo/quality/inspection");
+    await page.evaluate(() => {
+      for (const s of document.querySelectorAll(".hd-bottom a span"))
+        s.textContent = "Materials that wait for an answer from the supplier and from the buyer";
+    });
+    await page.waitForTimeout(100);
+    const bar = await page.evaluate(() => {
+      const top = document.querySelector(".hd-bottom").getBoundingClientRect(),
+        save = document.querySelector(".hd-savebar").getBoundingClientRect();
+      return { menu: top.height, over: Math.round(save.bottom - top.top) };
+    });
+    say(
+      `${who} the bar for saving stands above a menu with long names`,
+      bar.menu > 60 && bar.over <= 0,
+      JSON.stringify(bar),
+    );
+    await shot("long-menu");
+    await page.emulateMedia({ media: "print" });
+    const paper = await page.evaluate(() => {
+      const bar = document.querySelector(".hd-savebar"),
+        at = (e) => e.getBoundingClientRect().height;
+      return { words: at(bar.querySelector(".hd-grow")), buttons: [...bar.querySelectorAll("button")].map(at) };
+    });
+    await page.emulateMedia({ media: null });
+    say(
+      `${who} on paper the bar for saving is its words alone`,
+      paper.words > 0 && !paper.buttons.some((h) => h),
+      JSON.stringify(paper),
+    );
+    // With Tab, a field does not come to stand behind the bar.
+    const hidden = [];
+    await page.evaluate(() => {
+      const box = document.createElement("div");
+      box.innerHTML = '<input class="hd-input" style="display:block;margin-block:9px">'.repeat(40);
+      document.querySelector(".hd-savebar").before(box);
+      scrollTo(0, 0);
+      box.firstElementChild.focus();
+    });
+    for (let i = 0; i < 39; i++) {
+      await page.keyboard.press("Tab");
+      const bad = await page.evaluate(() => {
+        const el = document.activeElement,
+          r = el.getBoundingClientRect(),
+          top = document.querySelector(".hd-savebar").getBoundingClientRect().top;
+        return !el.closest(".hd-main") || el.closest(".hd-savebar") || r.bottom <= top + 1
+          ? null
+          : `field ${[...el.parentElement.children].indexOf(el) + 1}`;
+      });
+      if (bad) hidden.push(bad);
+    }
+    say(`${who} what has the focus is not behind the bar for saving`, !hidden.length, hidden.join(", "));
+  } else {
+    const wrap = page.locator(".hd-table-wrap", { has: page.getByRole("grid", { name: label }) }).last(),
+      table = (await wrap.count()) ? wrap : page.locator(".hd-table-wrap").nth(1);
+    await table.scrollIntoViewIfNeeded();
+    const through = await table.evaluate(async (el) => {
+      const s = el.querySelector(".hd-scroll");
+      // Narrow, so that figures come to lie where the ticks were.
+      el.style.maxInlineSize = "480px";
+      s.scrollLeft = (getComputedStyle(s).direction === "rtl" ? -1 : 1) * 260;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const out = [s.scrollLeft === 0 ? "did not scroll" : ""].filter(Boolean);
+      for (const row of el.querySelectorAll("thead tr,tbody tr[data-row],tfoot tr")) {
+        const lead = row.firstElementChild,
+          r = lead.getBoundingClientRect(),
+          box = s.getBoundingClientRect(),
+          rtl = getComputedStyle(s).direction === "rtl",
+          x = rtl ? box.right - 20 : box.left + 20,
+          y = r.top + r.height / 2;
+        if (y < box.top || y > box.bottom - 4 || y > innerHeight - 4 || y < 0) continue;
+        const hit = document.elementFromPoint(x, y)?.closest("td,th");
+        if (hit?.parentElement === row && hit !== lead) out.push(`${row.parentElement.tagName}: ${hit.textContent}`);
+        const clear = getComputedStyle(lead).backgroundColor;
+        if (/, 0\)|transparent/.test(clear)) out.push(`${row.parentElement.tagName}: no ground`);
+      }
+      return out;
+    });
+    // The ring of what has the focus, in a list whose edge cuts what goes over it.
+    await go("demo/business/approvals");
+    await page.locator(".hd-queue button").first().focus();
+    await page.keyboard.press("Tab");
+    const ring = await page.evaluate(() => {
+      const s = getComputedStyle(document.activeElement);
+      return document.activeElement.closest(".hd-queue")
+        ? parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth)
+        : 99;
+    });
+    say(`${who} the ring in a list of requests is whole`, ring <= 0, `${ring} px over the edge`);
+    // Who presses beside a menu is done with it: its button does not take the focus.
+    await go("buttons");
+    await page
+      .getByRole("button", { name: L("Actions", "إجراءات"), exact: true })
+      .first()
+      .click();
+    await page.getByRole("menuitem").first().waitFor();
+    await page.mouse.click(width - 8, 760);
+    await page.waitForTimeout(200);
+    const on = await page.evaluate(() => document.activeElement.tagName);
+    say(`${who} a press beside a menu leaves the focus alone`, on !== "BUTTON", on);
+    say(`${who} nothing shows through before a pinned column`, !through.length, through.slice(0, 5).join(" | "));
+    await shot("pinned");
+    // A long head: whole on two lines, and past that dots that can be seen. The lines of the figures end where the figures do.
+    await go("table");
+    const long = page.getByRole("region", { name: L("Orders with long heads", "أوامر برؤوس طويلة") });
+    const heads = await long.evaluate((box) => {
+      const all = [...box.querySelectorAll(".hd-th .hd-clip")],
+        at = (e) => {
+          const r = document.createRange();
+          r.selectNodeContents(e);
+          return r.getBoundingClientRect();
+        },
+        rtl = getComputedStyle(box).direction === "rtl",
+        end = (r) => (rtl ? r.left : r.right),
+        one = parseFloat(getComputedStyle(all[0]).lineHeight),
+        // A number's head of two words, in a column too narrow for both.
+        figures = all[2],
+        cell = box.querySelectorAll("tbody tr td")[1];
+      box.querySelectorAll("col")[2].style.width = "76px";
+      const two = {
+        lines: Math.round(figures.clientHeight / one),
+        cut: figures.scrollHeight > figures.clientHeight + 1 || figures.scrollWidth > figures.clientWidth + 1,
+        off: Math.abs(end(at(figures)) - end(at(cell))),
+      };
+      figures.textContent = "one two three four five six seven eight nine ten eleven twelve";
+      return { ...two, most: Math.round(figures.clientHeight / one), title: figures.closest("[title]")?.title ?? "" };
+    });
+    say(
+      `${who} a long head is whole on two lines, over its figures, and never takes three`,
+      heads.lines === 2 && !heads.cut && heads.off < 2 && heads.most === 2 && heads.title.length > 5,
+      JSON.stringify(heads),
+    );
+    await shot("heads");
+  }
+  await context.close();
+};
+/** A saved view of a page with filters of its own: the tab and the search come back with it. */
+const savedView = async ([lang, theme, width]) => {
+  const L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width}] a saved view,`,
+    phone = width < 600,
+    context = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: phone, isMobile: phone }),
+    page = await context.newPage();
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/demo/planning/materials`);
+  const search = page.getByRole("searchbox", { name: L("Search materials", "بحث في المواد") }),
+    tab = (en, ar) => page.getByRole("tab", { name: new RegExp(L(en, ar)) }),
+    rows = () => page.locator("tr[data-row]").count(),
+    views = page.getByRole("button", { name: L("Views", "العروض المحفوظة"), exact: true });
+  await tab("Short", "ناقص").click();
+  await search.fill("MAT-0");
+  await page.waitForTimeout(100);
+  const was = await rows();
+  await views.click();
+  await page.getByRole("dialog").getByRole("textbox").fill("Mine");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await tab("All materials", "كل المواد").click();
+  await search.fill("");
+  await page.waitForTimeout(100);
+  const all = await rows();
+  // As it is after the page was opened anew, too.
+  await page.reload();
+  await views.click();
+  await page.getByRole("button", { name: "Mine", exact: true }).click();
+  await page.waitForTimeout(150);
+  const now = [await rows(), await search.inputValue(), await tab("Short", "ناقص").getAttribute("aria-selected")];
+  say(
+    `${who} brings the page's tab and search back`,
+    was > 0 && was < all && `${now}` === `${[was, "MAT-0", "true"]}`,
+    `${was} of ${all}, then ${now}`,
+  );
   await context.close();
 };
 /** A long list on paper: only the rows in view were there, with the total of all of them under the last. */
@@ -1192,6 +1549,22 @@ const onPaper = async ([lang, theme, width]) => {
   say(`${who} the total stands once, at the end`, paper.foot === "table-row-group", paper.foot);
   say(`${who} the heads are there on each page`, paper.head === "contents", paper.head);
   say(`${who} one list does not lie over the next`, !paper.over);
+  // The heads of figures end where the figures do, one that sorts and one that does not.
+  const ends = await print(() =>
+    page.evaluate((rtl) => {
+      const t = document.querySelector(".hd-table:has(thead .hd-th>.hd-clip)"),
+        end = (e) => {
+          const r = document.createRange();
+          r.selectNodeContents(e);
+          return rtl ? r.getBoundingClientRect().left : r.getBoundingClientRect().right;
+        },
+        row = t.querySelector("tbody tr").children;
+      return [...t.querySelectorAll("thead th")].flatMap((h, i) =>
+        h.dataset.kind === "number" ? [Math.round(end(h.querySelector(".hd-clip")) - end(row[i]))] : [],
+      );
+    }, lang === "ar"),
+  );
+  say(`${who} heads stand over their figures`, ends.length === 3 && ends.every((d) => Math.abs(d) < 2), `${ends}`);
   say(`${who} the screen is as before after it`, after.rows === before.rows, `${after.rows} for ${before.rows}`);
   await context.close();
 };
@@ -1201,6 +1574,20 @@ await Promise.all(
     ["ar", "dark", 390],
     ["en", "dark", 1366],
   ].map(pressesTwice),
+);
+await Promise.all(
+  [
+    ["en", "light", 390],
+    ["ar", "dark", 390],
+    ["en", "dark", 1000],
+    ["ar", "light", 1000],
+  ].map(tables),
+);
+await Promise.all(
+  [
+    ["en", "light", 390],
+    ["ar", "dark", 1280],
+  ].map(savedView),
 );
 await Promise.all(
   [

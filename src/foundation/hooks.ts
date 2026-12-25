@@ -113,10 +113,16 @@ const pathOf = new WeakMap<Element, HTMLElement[]>();
 export const keepPath = (el: Element | null, path: HTMLElement[]) => void (el && pathOf.set(el, path));
 /** True while the focus is given back, so that the words of an icon do not open over the page by themselves and take the next Escape. */
 export const givingBack = { now: false };
+/** Gives the focus to `el`, back from what was over it. */
+export const giveBack = (el: HTMLElement) => {
+  givingBack.now = true;
+  el.focus({ preventScroll: true });
+  givingBack.now = false;
+};
 /** What has the focus now, and what stands round it, the nearest first. A menu or a small panel goes on with the button that opened it, a window or a side panel with what it would go back to itself. */
-export const focusPath = () => {
+export const focusPath = (from?: Element) => {
   const path: HTMLElement[] = [];
-  let at: Element | null = typeof document === "undefined" ? null : document.activeElement;
+  let at: Element | null = from ?? (typeof document === "undefined" ? null : document.activeElement);
   while (at && at !== document.body) {
     if (at instanceof HTMLElement && (at.tabIndex >= 0 || at.hasAttribute("tabindex"))) path.push(at);
     path.push(...(pathOf.get(at) ?? []));
@@ -149,9 +155,7 @@ export function useOverPage(open: boolean) {
       const free = () => !document.activeElement || document.activeElement === document.body;
       // The application, or a window that opened next, may have given it a place already. The way back is kept then: a second question needs it.
       if (!free()) return;
-      givingBack.now = true;
-      for (const el of back.to) if (free()) el.focus({ preventScroll: true });
-      givingBack.now = false;
+      for (const el of back.to) if (free()) giveBack(el);
       back.to = [];
     },
     onInteractOutside: (e: Event) => {
@@ -159,6 +163,26 @@ export function useOverPage(open: boolean) {
       if ((e.target as Element | null)?.closest?.(".hd-toast")) e.preventDefault();
     },
   };
+}
+
+/** Keeps the place of a bar at the foot free when the page scrolls by itself: a field reached with Tab stood behind it. */
+export function useFootRoom(ref: RefObject<HTMLElement | null>, on = true) {
+  useEffect(() => {
+    const bar = ref.current;
+    if (!on || !bar || typeof ResizeObserver === "undefined") return;
+    const page = document.documentElement,
+      menu = () => bar.closest(".hd-root")?.querySelector<HTMLElement>(".hd-bottom"),
+      see = new ResizeObserver(() => {
+        page.style.scrollPaddingBlockEnd = `${bar.offsetHeight + (menu()?.offsetHeight ?? 0) + 12}px`;
+      }),
+      foot = menu();
+    see.observe(bar);
+    if (foot) see.observe(foot);
+    return () => {
+      see.disconnect();
+      page.style.scrollPaddingBlockEnd = "";
+    };
+  }, [ref, on]);
 }
 
 /** Whether it can be seen on the screen: not hidden, and not in a closed section of no height. */

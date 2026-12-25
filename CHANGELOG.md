@@ -2,7 +2,23 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.17.7 (2026-12-25)
+
+For the library. Nothing in it is urgent, and a figure, a permission and what is stored stay as they were:
+
+- **Cards on a phone show the totals** of the list under them, and of each group in its card: the figures the table shows on a wide screen. They were missing without a word. Long words break inside their card, and with `fill` the cards scroll in their frame with the foot in view. On a low screen at least 200 pixels of them stay, and the page scrolls.
+- **A row with a double press of its own has it again** when the first press opens a side panel over that spot. Since 0.17.4 the second press was lost there. The panel still gets nothing of it. Where the first press opens a dialog or a question, the second stays lost, as it should.
+- **Nothing shows through before a pinned column.** The ticks and the arrows stay with it when the table is scrolled sideways, and so does its part of the upper line of heads.
+- **The menu at the foot of a phone may have long names.** The bar for saving, messages and pages that fill the window stand above it at whatever height it has, and a field reached with Tab does not stand behind the bar.
+- **A question asked while another is open answers the first with no.** Whoever waited for it waited for ever.
+- **The focus goes back to the right place:** to the row a panel shows now, not to the first one; to what was pressed, after a right-click menu. It opens no words of an icon by itself.
+- **A column's head takes a second line** where one is not enough, as at 1280 pixels. Past two it ends in dots as before and says all of it on hover. On paper it is whole.
+- **A saved view can hold the page's own filters,** such as its search, its line and its day: a new prop, `pageFilters`, of `DataTable`. Without it nothing changes. Views already saved work as they did and leave the page's filters as they stand; to have them in it, a person saves the view again under the same name.
+- **What stands under a row (`expand`) opens on a phone's card too.** With `phone="cards"` there was no way to it. While a row is open the list stays as it is, cards or table, when the phone is turned, so that what was typed there is not lost; it changes once the row is closed.
+- **On paper** the bar for saving shows its words without its buttons, and stands where it belongs.
+- **The ring of the focus is whole** on the rows of a list of requests.
+
+**How to move over:** an application that heard the double press of a row before Hadi did, with a listener of its own on the window, takes that out: both would act. Try every row or card that has both a single and a double press, by mouse and by touch. One that added up totals under its cards by itself, or moved the ticks beside a pinned column in its css, takes that out. One that passes a whole set of `strings` of its own adds `total` ("Total"). A test that looks for a figure on a phone may find it twice now, in a card and in the total. A page with filters of its own beside a table with `name` hands them over with `pageFilters` (`docs/integration.md`, "What a person set, on their account"), and holds each value it gets back to what it knows today. One that has both `expand` and `phone="cards"`, and shows the same details on a phone in another way, takes one of the two out. One that cut its heads or wrapped them in its own css takes that out; look at tables with narrow columns once.
 
 The way of working, in force since it stands on the main version:
 
@@ -22,7 +38,7 @@ The way of working, in force since it stands on the main version:
   - **A change runs its own checks, and the full round once.** A draft runs the groups of checks its files belong to, marked ready it runs all, and after a merge that changed no file nothing runs again: `tests-run.md` of `build-line`, `checks.example.yml` beside it, and the new `bin/hadi-touched.mjs`. Tried on GitHub in a public repository with an invented application: drafts that touched one group, none, and a file in no list; marked ready, also while the run of the draft still went on; merged with the same files, and merged after the main version had moved; and an older run that came to its end after a newer one, which released nothing and ended red. **How to move over:** an application changes its workflow in a piece of its own when it next works on its checks, and `--checks` of `hadi-gate` then names the full round. Until then its workflow goes on as before.
 - **An image that the main version builds anew is not the one that was tested** where a part has no fixed version, and **a release started again must not put an old version over a newer one:** `skills/build-line/tests-run.md`. Both were found by a reader in a real workflow; no harm from them was seen.
 
-`hadi-gate`, on the main version since 25 December 2026. The library is as in 0.17.6, so there is nothing to take for it. No check that stands in an application changes by it, and none is renewed before the owner says so:
+`hadi-gate`, on the main version since 25 December 2026. Taking this version of the library does not renew it: the check in an application stays as it is until the owner says so. It brings:
 
 - **It asks for one answer and for the owner's yeses, and for no papers.** `review 12 --by … --note … --asks "A001 done"` writes the reader's answer on the pull request with the commit that was read, and says whether the work is small or of a plan; `--repair` holds it until the code is changed. A file changed after it asks for a new reading only when it may touch a calculation, saved data or a permission: styles, pictures, papers other than `docs/system.md`, new tests and the fixed words of a page do not. `plan "…" --says "…"` holds the yes to large work, and `decide`, `agree` and `withdraw` are as they were. `new`, `start`, `ask`, `yes`, `skip`, `pass`, `task` and `checklist` write nothing any more. Older logs, yeses and reviews stand. `merge` now refuses when none of the application's own checks ran, unless `--checks no` was said.
 - **The owner's yes by a ready link:** `check --pr <number>` prints the address of a new issue on GitHub that is filled in, and one press gives the yes that had to be typed before. It is counted by the conditions of the comment, and an issue whose title was changed does not count. It stops what comes through Claude's connection to GitHub; it cannot see who sits at a browser that is signed in as the owner.

@@ -90,6 +90,19 @@ export function AppShell({
     small = useMedia("(max-width: 1023px)"),
     phone = useMedia("(max-width: 640px)"),
     bar = phone && bottomBar;
+  // What stands above the menu at the foot asks for its height: long names take two lines, and a phone has a line of its own under it.
+  const bottom = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bottom.current,
+      root = el?.closest<HTMLElement>(".hd-root");
+    if (!el || !root || typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(() => root.style.setProperty("--hd-bottom-size", `${el.offsetHeight}px`));
+    see.observe(el);
+    return () => {
+      see.disconnect();
+      root.style.removeProperty("--hd-bottom-size");
+    };
+  }, [bar]);
   const list = (inDrawer = false, slim = false) =>
     groups(items).map((g, i) => (
       <ul key={i}>
@@ -246,7 +259,7 @@ export function AppShell({
       </div>
       {panel}
       {bar && (
-        <nav className="hd-bottom" aria-label={t.menu}>
+        <nav className="hd-bottom" aria-label={t.menu} ref={bottom}>
           {items.slice(0, 5).map((n) => (
             <Link key={n.href} href={n.href} aria-current={n.current ? "page" : undefined}>
               {n.icon}

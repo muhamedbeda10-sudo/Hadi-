@@ -390,6 +390,159 @@ describe("windows", () => {
       await waitFor(() => expect(screen.getByRole("button", { name: "Tools" })).toHaveFocus());
     });
   });
+  it("a question that another takes the place of is answered no, and the second waits for its own answer", async () => {
+    const said: string[] = [];
+    const T = () => {
+      const [ask, node] = H.useConfirm(),
+        put = (name: string) => void ask({ title: name, confirm: "Yes" }).then((yes) => said.push(`${name} ${yes}`));
+      return (
+        <>
+          {node}
+          <button type="button" onClick={() => (put("first"), put("second"))}>
+            go
+          </button>
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("go"));
+    await waitFor(() => expect(said).toEqual(["first false"]));
+    expect(screen.getByRole("alertdialog", { name: "second" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await waitFor(() => expect(said).toEqual(["first false", "second true"]));
+  });
+  it("the focus goes back to the row a panel shows now, not to the first one, and opens no words", async () => {
+    const T = () => {
+      const [on, setOn] = useState<string | null>(null);
+      return (
+        <>
+          {["A", "B"].map((n) => (
+            <H.IconButton key={n} label={n} icon="x" onClick={() => setOn(n)} />
+          ))}
+          {on && (
+            <H.SidePanel title={`Order ${on}`} panelKey={on} onClose={() => setOn(null)}>
+              x
+            </H.SidePanel>
+          )}
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByRole("button", { name: "A" }));
+    await userEvent.click(screen.getByRole("button", { name: "B" }));
+    expect(screen.getByRole("heading", { name: "Order B" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "B" })).toHaveFocus());
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+  it("a panel moved on from a question in it goes back to the row, not to nothing", async () => {
+    const T = () => {
+      const [ask, node] = H.useConfirm(),
+        [on, setOn] = useState<string | null>(null);
+      return (
+        <>
+          {node}
+          <button type="button" onClick={() => setOn("A")}>
+            row
+          </button>
+          {on && (
+            <H.SidePanel title={`Order ${on}`} panelKey={on} onClose={() => setOn(null)}>
+              <button type="button" onClick={async () => (await ask({ title: "Sure?", confirm: "Yes" })) && setOn("B")}>
+                finish
+              </button>
+            </H.SidePanel>
+          )}
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("row"));
+    await userEvent.click(screen.getByText("finish"));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    expect(await screen.findByRole("heading", { name: "Order B" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByText("row")).toHaveFocus());
+  });
+  it("a panel opened from a line of a menu goes back to the button of that menu", async () => {
+    const T = () => {
+      const [on, setOn] = useState(false);
+      return (
+        <>
+          <H.Menu
+            trigger={<H.IconButton label="More" icon="x" />}
+            items={[{ label: "Open", onSelect: () => setOn(true) }]}
+          />
+          {on && (
+            <H.SidePanel title="Order" onClose={() => setOn(false)}>
+              x
+            </H.SidePanel>
+          )}
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await userEvent.click(await screen.findByRole("menuitem"));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Order" })).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "More" })).toHaveFocus());
+  });
+  it("a question in a panel that was open from the start goes back to its title", async () => {
+    const T = () => {
+      const [ask, node] = H.useConfirm(),
+        [has, setHas] = useState(true);
+      return (
+        <>
+          {node}
+          <H.SidePanel title="Order" onClose={() => {}}>
+            {has && (
+              <button
+                type="button"
+                onClick={async () => (await ask({ title: "Sure?", confirm: "Yes" })) && setHas(false)}
+              >
+                remove
+              </button>
+            )}
+          </H.SidePanel>
+        </>
+      );
+    };
+    show(<T />);
+    await userEvent.click(screen.getByText("remove"));
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Order" })).toHaveFocus());
+  });
+  it("a menu closed gives the focus back to its icon and opens no words", async () => {
+    show(<H.Menu trigger={<H.IconButton label="More" icon="x" />} items={[{ label: "Copy", onSelect: () => {} }]} />);
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    await screen.findByRole("menuitem");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menuitem")).toBeNull());
+    await waitFor(() => expect(screen.getByRole("button", { name: "More" })).toHaveFocus());
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+  it("a question asked from a right-click menu gives the focus back to the row that was pressed", async () => {
+    const T = () => {
+      const [ask, node] = H.useConfirm();
+      return (
+        <>
+          {node}
+          <H.ContextMenu items={[{ label: "Delete", onSelect: () => void ask({ title: "Sure?", confirm: "Yes" }) }]}>
+            <div>
+              <button type="button">row 1</button>
+              <button type="button">row 2</button>
+            </div>
+          </H.ContextMenu>
+        </>
+      );
+    };
+    show(<T />);
+    fireEvent.contextMenu(screen.getByText("row 2"));
+    await userEvent.click(await screen.findByRole("menuitem"));
+    await screen.findByRole("alertdialog");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByText("row 2")).toHaveFocus());
+  });
   it("a side panel takes the focus to its title and Escape closes it", async () => {
     const f = vi.fn();
     show(
@@ -801,7 +954,194 @@ describe("table", () => {
     expect(csv).not.toMatch(/(^|[,\n]|")=HYPER/);
   });
 });
-describe("a table on paper", () => {
+describe("a table on a phone and on paper", () => {
+  it("the name of a group stays with its pinned column, apart from the rest of the group", () => {
+    const of = (id: string, pinned?: boolean): H.Column<Row> => ({
+      id,
+      header: id,
+      group: "G",
+      value: (r) => r.name,
+      pinned,
+    });
+    show(<H.DataTable label="Orders" rows={rows} rowKey={(r) => r.id} columns={[of("a", true), of("b"), of("c")]} />);
+    const heads = screen.getAllByRole("columnheader", { name: "G" });
+    expect(heads.map((h) => [h.getAttribute("colspan"), h.hasAttribute("data-pin")])).toEqual([
+      ["1", true],
+      ["2", false],
+    ]);
+  });
+  const narrow = (f: () => void) => {
+    const was = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...was(q), matches: q.includes("max-width") })) as typeof was;
+    try {
+      f();
+    } finally {
+      window.matchMedia = was;
+    }
+  };
+  it("cards show the totals of the whole list and of each group", () =>
+    narrow(() => {
+      show(
+        <H.DataTable
+          label="Orders"
+          rows={rows}
+          rowKey={(r) => r.id}
+          columns={columns}
+          groupBy={{ key: (r) => r.line }}
+          phone="cards"
+        />,
+      );
+      expect(within(screen.getByRole("region", { name: "Total, Orders" })).getByText("12")).toBeInTheDocument();
+      const [first] = within(screen.getByRole("list", { name: "Orders" })).getAllByRole("listitem");
+      expect(first).toHaveTextContent(/A.*Count12/);
+    }));
+  it("cards show the totals a server sends, and none where it sends none", () =>
+    narrow(() => {
+      const server = { total: 90, state: { page: 0, sort: null, filters: {} }, onChange: () => {} };
+      const T = ({ totals }: { totals?: Record<string, number> }) => (
+        <H.DataTable
+          label="Orders"
+          rows={rows}
+          rowKey={(r) => r.id}
+          columns={columns}
+          server={{ ...server, totals } as never}
+          phone="cards"
+        />
+      );
+      const first = show(<T totals={{ n: 4321 }} />);
+      expect(screen.getByRole("region", { name: "Total, Orders" })).toHaveTextContent("4,321");
+      first.unmount();
+      show(<T />);
+      expect(screen.queryByRole("region", { name: /Total/ })).toBeNull();
+    }));
+  it("cards open what stands under a row, and keep what is typed in it while others open", async () => {
+    const was = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...was(q), matches: q.includes("max-width") })) as typeof was;
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={rows}
+        rowKey={(r) => r.id}
+        columns={columns}
+        phone="cards"
+        expand={(r) => <input aria-label={`Remark ${r.id}`} />}
+      />,
+    );
+    const press = (name: string) => screen.getByRole("button", { name: `Details: ${name}` });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(press("Tank")).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(press("Tank"));
+    expect(document.getElementById(press("Tank").getAttribute("aria-controls")!)).toContainElement(
+      screen.getByRole("textbox", { name: "Remark a" }),
+    );
+    await userEvent.type(screen.getByRole("textbox"), "late");
+    await userEvent.click(press("Cabinet"));
+    expect(screen.getByRole("textbox", { name: "Remark a" })).toHaveValue("late");
+    await userEvent.click(press("Tank"));
+    expect(screen.queryByRole("textbox", { name: "Remark a" })).toBeNull();
+    window.matchMedia = was;
+  });
+  it("a list keeps its shape while a row is open, so what is typed there outlives a turn of the phone", async () => {
+    const was = window.matchMedia,
+      heard = new Set<() => void>();
+    let narrow = true;
+    window.matchMedia = ((q: string) => ({
+      ...was(q),
+      matches: narrow && q.includes("max-width"),
+      addEventListener: (_: string, f: () => void) => heard.add(f),
+      removeEventListener: (_: string, f: () => void) => heard.delete(f),
+    })) as unknown as typeof was;
+    const turn = (to: boolean) =>
+        act(() => {
+          narrow = to;
+          for (const f of [...heard]) f();
+        }),
+      details = () => screen.getByRole("button", { name: "Details: Tank" });
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={rows}
+        rowKey={(r) => r.id}
+        columns={columns}
+        phone="cards"
+        expand={(r) => <input aria-label={`Remark ${r.id}`} />}
+      />,
+    );
+    // Upright, then on its side; and the other way round.
+    for (const first of [true, false]) {
+      turn(first);
+      const table = () => screen.queryByRole("table") !== null;
+      expect(table()).toBe(!first);
+      await userEvent.click(details());
+      const field = screen.getByRole("textbox", { name: "Remark a" });
+      await userEvent.type(field, "late");
+      turn(!first);
+      expect(screen.getByRole("textbox", { name: "Remark a" })).toBe(field);
+      expect(field).toHaveValue("late");
+      expect(field).toHaveFocus();
+      // Closed, it takes the shape of the screen.
+      await userEvent.click(details());
+      expect(table()).toBe(first);
+    }
+    window.matchMedia = was;
+  });
+  it("a saved view holds the page's own filters, and one saved before them leaves the page alone", async () => {
+    const old = { name: "Old", state: { ...H.emptyState, sort: [{ id: "name", desc: false }] } },
+      kept = new Map<string, unknown>([["views.x", [old]]]),
+      store: H.HadiStore = {
+        read: (k) => kept.get(k),
+        write: (k, v) => void kept.set(k, JSON.parse(JSON.stringify(v))),
+      };
+    const Page = ({ on = true }: { on?: boolean }) => {
+      const [line, setLine] = useState("A");
+      return (
+        <>
+          <button type="button" onClick={() => setLine("B")}>
+            Line B
+          </button>
+          <p>Shows {line}</p>
+          <H.DataTable
+            label="Orders"
+            name="x"
+            rows={rows}
+            rowKey={(r) => r.id}
+            columns={columns}
+            pageFilters={on ? { value: { line }, onPick: (v) => setLine(String(v.line)) } : undefined}
+          />
+        </>
+      );
+    };
+    const { rerender } = render(
+      <H.HadiProvider store={store}>
+        <Page />
+      </H.HadiProvider>,
+    );
+    const pick = async (name: string) => {
+      await userEvent.click(screen.getByRole("button", { name: "Views" }));
+      await userEvent.click(screen.getByRole("button", { name }));
+    };
+    await userEvent.click(screen.getByRole("button", { name: "Views" }));
+    await userEvent.type(screen.getByRole("textbox", { name: /view/i }), "Mine{Enter}");
+    await userEvent.keyboard("{Escape}");
+    // The old view is kept word for word, the new one has one thing more.
+    expect(kept.get("views.x")).toEqual([old, { name: "Mine", state: H.emptyState, page: { line: "A" } }]);
+    await userEvent.click(screen.getByRole("button", { name: "Line B" }));
+    await pick("Old");
+    expect(screen.getByText("Shows B")).toBeInTheDocument();
+    expect(kept.get("table.x")).toMatchObject({ sort: [{ id: "name", desc: false }] });
+    await pick("Mine");
+    expect(screen.getByText("Shows A")).toBeInTheDocument();
+    expect(kept.get("table.x")).toMatchObject({ sort: [] });
+    // A page that hands nothing over takes a view with filters as it takes any other.
+    rerender(
+      <H.HadiProvider store={store}>
+        <Page on={false} />
+      </H.HadiProvider>,
+    );
+    await pick("Old");
+    await pick("Mine");
+    expect(kept.get("table.x")).toMatchObject({ sort: [] });
+  });
   it("paper gets every row of a long list, and the screen only those in view", () => {
     const many = Array.from({ length: 300 }, (_, i) => ({ id: `r${i}`, name: `Tank ${i}`, n: i, line: "A" }));
     show(<H.DataTable fill label="Orders" rows={many} rowKey={(r) => r.id} columns={columns} />);

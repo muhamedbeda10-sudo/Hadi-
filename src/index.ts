@@ -68,6 +68,7 @@ export {
   type DataTableProps,
   emptyState,
   type Sort,
+  type PageFilters,
   type TableState,
   toCsv,
 } from "./core/table";

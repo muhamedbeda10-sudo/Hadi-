@@ -3,7 +3,9 @@ const OVER = ".hd-dialog,.hd-drawer,.hd-scrim,.hd-float,.hd-panel,.hd-assistant,
 /** How long after a press, and how far from it, the next one still belongs to it, and how long a row of them does. */
 const SOON = 500,
   ROW = 1000,
-  NEAR = 30;
+  NEAR = 30,
+  /** Less than the height of the lowest row: two presses on two rows are no double press of the first. */
+  SPOT = 16;
 const EVENTS = [
   "pointerdown",
   "pointerup",
@@ -27,10 +29,15 @@ interface Press {
   y: number;
   over: Element | null;
   on: Element | null;
+  /** What it fell on and all round it: the first press may draw the row anew. */ path: Element[];
+  /** The browser told a double press already. */ told?: boolean;
 }
 let users = 0,
   last: Press | null = null,
-  held = false;
+  held = false,
+  /** What the first press fell on, while a panel took its place, where the second began, and the press made for the row here. */
+  row: { path: Element[]; x: number; y: number } | null = null,
+  own: Event | null = null;
 
 /** What lay under the first press is not what lies there now. */
 const changed = (was: Press, now: Element | null) => {
@@ -41,6 +48,7 @@ const changed = (was: Press, now: Element | null) => {
 
 /** The second press of a double one belongs to the window the first was made in. When that window is gone, or another came over it, the second press does nothing: it would fall on what lies there now, unread. */
 const hear = (e: Event) => {
+  if (e === own) return;
   if (e.type === "contextmenu") {
     // A right press, or a long one: the menu opens at the pointer, and its first line is wanted at once.
     last = null;
@@ -59,6 +67,16 @@ const hear = (e: Event) => {
       // Without a place it is a press made by a program, a test for one.
       (x > 0 || y > 0) &&
       changed(last, here);
+    // A panel is a part of the page and leaves the row it was opened from to be used. A window that asks something first does not.
+    row =
+      held &&
+      !last!.over &&
+      !last!.told &&
+      last!.at === last!.first &&
+      here?.matches(".hd-panel") &&
+      Math.hypot(x - last!.x, y - last!.y) < SPOT
+        ? { path: last!.path, x, y }
+        : null;
     // A third press goes on from the one before.
     last = held
       ? { ...last!, at }
@@ -69,6 +87,7 @@ const hear = (e: Event) => {
           y,
           over: here,
           on: target instanceof Element ? (target.closest("button") ?? target) : null,
+          path: e.composedPath().filter((el): el is Element => el instanceof Element),
         };
   }
   // Enter, a reader for the blind and `click()` have no press behind them.
@@ -79,6 +98,29 @@ const hear = (e: Event) => {
     if (e.cancelable) e.preventDefault();
     e.stopImmediatePropagation();
   }
+  // A row can have a double press of its own. The panel that the first press opened has nothing of the second, and the row still has it. On glass the click does not come: what was held back is the touch before it.
+  if ((e.type === "click" || e.type === "touchend") && row) {
+    const { clientX = 0, clientY = 0 } =
+        e.type === "click" ? (e as MouseEvent) : ((e as TouchEvent).changedTouches[0] ?? {}),
+      to = row.path.find((el) => el.isConnected),
+      // A finger that moved on was scrolling.
+      stayed = Math.hypot(clientX - row.x, clientY - row.y) < 10;
+    row = null;
+    if (to && stayed) {
+      own = new MouseEvent("dblclick", {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        detail: 2,
+        clientX,
+        clientY,
+        view: window,
+      });
+      to.dispatchEvent(own);
+      own = null;
+    }
+  }
+  if (e.type === "dblclick" && !held && last) last.told = true;
   // The time counts from the end of a press: one may be held for long.
   if (e.type === "click" && last) {
     last.at = e.timeStamp;
@@ -93,7 +135,7 @@ export const guardPresses = () => {
   return () => {
     if (--users) return;
     for (const name of EVENTS) window.removeEventListener(name, hear, how);
-    last = null;
+    last = row = null;
     held = false;
   };
 };
