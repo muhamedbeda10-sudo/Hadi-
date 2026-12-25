@@ -39,7 +39,7 @@ Part 3 of `small.md`, and in large work all of this, by Claude:
 | The database | The change runs on a filled copy, and the version before still works after it |
 | The checks | Those of what was touched each time, all of them once, on the version that goes out (`tests-run.md` of `build-line`) |
 
-**What shows only in the real place is named before the release:** a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it waits for their word. One of the five that was tried as `gates.md` has it, on a copy or on made-up rows, counts as tried for its rows and figures; a printer, a scanner or another system in it still waits.
+**What shows only in the real place is named before the release:** a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it waits for their word. One of the five that was tried as `gates.md` has it, on a copy or on made-up rows, counts as tried; only a printer, a scanner or a link to another system that the change itself builds or alters still waits.
 
 **When the trial finds a fault** nothing has reached the people. Find the cause, repair it, leave a test that would have caught it, and try again what failed and what the repair touched. One line in the report says it. The owner is asked only when the same check failed three times and the cause is not known. A fault that the running version has already is told at once and becomes an ask of its own.
 
@@ -52,7 +52,7 @@ One of these is enough:
 - a page or view that was changed and was not opened and tried on the temporary version, or a temporary version that was not proved to stand apart from the real data;
 - no reading by someone who did not build it, something that does harm still open (the seven of `reader.md`; all else stops nothing), or a file changed after it that had to be read again and was not;
 - one of the five without what `gates.md` wants before it, or a new look or large work without the owner's yes (an urgent version of the library apart);
-- a change about something that shows only in the real place and could not be tried (the rows and figures of one of the five, tried as `gates.md` has it, apart);
+- a change about something that shows only in the real place and could not be tried (one of the five, tried as `gates.md` has it, apart, but not such a printer, scanner or link);
 - a line of "The settings of the release" without a result;
 - no version to go back to (a step with no way back that has what `gates.md` wants apart), a way back that was never tried, a change to the database that the version before cannot live with, or no way for Claude to see how the deployment ended and to go back, or do step 3 of `back.md`, by itself.
 
