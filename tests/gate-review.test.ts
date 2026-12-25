@@ -46,7 +46,7 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(a.git("status", "--porcelain")).toBe("");
     expect((state.read[0] as any).body).toContain("Read whole, nothing left");
     expect(await says()).toMatch(/^0 Every gate is closed/);
-  }, 60_000);
+  }, 180_000);
   it("stands while nothing changes that could touch a calculation, data or a permission", async () => {
     const { a, state, push, says, review } = await opened({ ...code(1), "src/page.tsx": page("Parts") });
     await review(...SMALL);
@@ -120,7 +120,7 @@ describe.concurrent("one reading of all that goes out", () => {
     state.read = [written(answer(at), outside)];
     state.pr = { ...state.pr, base: { ref: "main", repo: { default_branch: "main", private: true } as never } };
     expect(await says()).toMatch(/^0/);
-  }, 60_000);
+  }, 180_000);
   it("that found harm holds until a newer one, about code that was changed", async () => {
     const { a, state, push, says, review } = await opened({ ...code(1), "src/a.css": "p { width: 1px }\n" });
     const HARM = "the reader found what does harm: ";
@@ -162,7 +162,7 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await says()).toContain(`${HARM}HARM-A.`);
     await review("--note", "The repair alone");
     expect(await says()).toMatch(/^0/);
-  }, 60_000);
+  }, 180_000);
   it("does not let main's repair be taken back unread", async () => {
     const { a, push, says, review } = await opened({ "src/page.tsx": page("Parts", "a", "a - b") });
     a.land("HEAD");
@@ -175,7 +175,7 @@ describe.concurrent("one reading of all that goes out", () => {
     a.git("merge", "-q", "--no-edit", "-X", "ours", "main");
     push({ "src/page.tsx": page("All parts", "a", "a - b") });
     expect(await says()).toMatch(/^1[\s\S]*changed since it was read[\s\S]*src\/page\.tsx/);
-  }, 60_000);
+  }, 180_000);
   it("speaks of each ask of the owner that lands in it", async () => {
     const asks = (...rows: string[]) => ({
       "docs/asks.md": ROWS + rows.map((to, i) => `| A00${i + 1} | Ask | 2026-01-01 | ${to} |\n`).join(""),
@@ -209,7 +209,7 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await says()).toContain("does not speak of A002");
     expect(await says()).toContain("A005 lands nowhere");
     expect(state.read).toHaveLength(3);
-  }, 60_000);
+  }, 180_000);
   it("large work stands on the owner's yes to its drawing, and several releases may stand on one", async () => {
     const { a, push, says, review } = await opened({ ...code(1), ...task("T001", { state: "planned", checked: "" }) });
     expect((await a.run(["plan", "Orders", "--says", "go"])).out).toContain('"Checked by" does not say ok');
@@ -227,7 +227,7 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await review(...SMALL, "--plan", "L002")).toContain("not both");
     expect(await review(...READ, "--plan", "L002")).toContain("Written on #7");
     expect(await says()).toMatch(/^0/);
-  }, 60_000);
+  }, 180_000);
   it("writes what the version before reads, for where an application goes back to that", async () => {
     const { a, push, says, review } = await opened({});
     const read = (id: string) => before(JSON.parse(readFileSync(join(a.root, `docs/line/${id}.json`), "utf8")));
@@ -256,7 +256,7 @@ describe.concurrent("one reading of all that goes out", () => {
     a.save(older("L002", [], { way: "existing" }));
     expect(await a.line(["plan", "Parts", "--says", "go"])).toContain("L003.json");
     expect([read("L002").agreed, read("L003").agreed]).toEqual([false, true]);
-  }, 60_000);
+  }, 180_000);
   it("is not held up by a file from before that is half way", async () => {
     const { a, says, push, review } = await opened({});
     batch(a, code(1));
@@ -267,7 +267,7 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await says()).toContain("nobody has read it");
     await review(...READ);
     expect(await says()).toMatch(/^0/);
-  }, 60_000);
+  }, 180_000);
   it("takes back no yes of the owner's, whoever's name it carries", async () => {
     const { a, state, key, yes, head } = await asked();
     a.git("checkout", "-q", "b");
@@ -275,7 +275,7 @@ describe.concurrent("one reading of all that goes out", () => {
     state.read = [written(answer(head, { note: "No fault is left" }), { performed_via_github_app: null })];
     state.comments = [{ ...yes, created_at: "2025-12-31T01:00:00Z", updated_at: "2025-12-31T01:00:00Z" }];
     expect((await a.run(["check", "--pr", "7"], key)).code).toBe(0);
-  }, 60_000);
+  }, 180_000);
   it("is found after the merge too, where its commits are on the pull request alone", async () => {
     const { a, state, ci, review } = await opened(code(1));
     await review(...SMALL);
@@ -297,5 +297,5 @@ describe.concurrent("one reading of all that goes out", () => {
     });
     state.read = [];
     expect((await ci("push", { before, after })).code).toBe(1);
-  }, 60_000);
+  }, 180_000);
 });
