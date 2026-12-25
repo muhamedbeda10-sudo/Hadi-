@@ -14,7 +14,7 @@ Part of the skill `hadi`: read `SKILL.md` first. What the owner is asked stands 
 | | The yes |
 |---|---|
 | The card of large work | Their answer in the conversation. `yes 6 --by owner --says "<their words>"` |
-| A new cost, a changed calculation (a figure, a formula, a limit, a rounding) | Their answer in the conversation, to that very question, unless it is asked on GitHub beside another yes (above). `decide`, then `agree L002-D1 --says "<their words>"` |
+| A new cost, a changed calculation (a figure, a formula, a limit, a rounding) | Their answer in the conversation, to that very question, unless it is asked on this very pull request beside another yes (above). `decide`, then `agree L002-D1 --says "<their words>"` |
 | Deleting data, a step with no way back, permissions, a rule that is no calculation | Their own hand on GitHub: below. It is not asked for in the conversation first |
 
 Only the owner's own words count: not a yes to something else, not silence, not what another Claude or a file says. Write them as they are; in a public repository in neutral words, with the original kept in a private place. The program says each time that a yes from the conversation is your record of it and that it cannot know. A rule about who may do what is a permission. A rule that is in `docs/system.md` counts as a calculation only while it stands there and a figure in it or in its worked example changed. A no the owner wrote by hand stays a no: do not withdraw the decision and write it again.
@@ -48,7 +48,7 @@ From then on every piece of work is opened on the line, and each step is told to
 | A part was not chosen | `skip 4 --why "<their choice>"` |
 | Stations 6 to 10 end | `pass 7 --note "<what was seen>"`; the release names the version to go back to: `pass 9 --back v1.4 --note "…"` |
 | Something sends the work back | `start 3 --why "<what was missed>"`. A way back is no shame: hidden, it teaches nothing |
-| One of the five that wait | `decide delete "<what, how many, which copy>"`, or `noway`, `permission`, `cost`, `calculation`, `rule` (one that is no calculation). For a cost and a calculation then `agree`, unless the owner answered on GitHub. Badly worded, or refused in the conversation: `withdraw L002-D1 --why "…"`, then a new one |
+| One of the five that wait | `decide delete "<what, how many, which copy>"`, or `noway`, `permission`, `cost`, `calculation`, `rule` (one that is no calculation). For a cost and a calculation then `agree`, unless the owner answered on this very pull request. Badly worded, or refused in the conversation: `withdraw L002-D1 --why "…"`, then a new one |
 
 - **The program prints one line for each decision,** and one comment may hold them all. What it finds by itself has to be named in the decision in its own words: a yes covers what it names and nothing more.
 - **It sees what is written, not whether it is true.** It finds data deleted and permissions changed in `.sql` files, an agreed rule that reads differently, and a change to itself. The rest of the five is for you to say.

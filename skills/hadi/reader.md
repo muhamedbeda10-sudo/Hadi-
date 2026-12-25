@@ -57,7 +57,7 @@ First the verdict: `may be released`, or `must change`. Then one table, the dear
 4. Harm in the repair is repaired and read in the same way. **When the second repair brings harm too, no further reading helps:** the way it was solved is wrong. Go back to step 2 of the change, with the cause.
 
 - **Nobody reads the whole again** because time has passed or to be safe. Another full reading is for another thing: a new ask, or another way of solving it.
-- **The main version was taken in after the reading:** lay its files beside those of this change, `git diff --name-only <base> <main>` and the same for the change. No file stands in both, and none of its files is used by a file of this change or the other way round: nothing is read again, and the full round of the checks answers for it. Otherwise that file is read and its page opened. What was found is the note.
+- **The main version was taken in after the reading:** lay its files beside those of this change, `git diff --name-only <base> <main>` and the same for the change. No file stands in both, and nothing that one of them changes (a table, a rule, a permission, a shared part, a style) is used by the other: nothing is read again, and the full round of the checks answers for it. Otherwise that file is read and its page opened. What was found is the note.
 - **What it costs is known.** Of 40 pieces looked at, one had five full readings in 66 minutes; the second found nothing that does harm, and the piece could have gone out 41 minutes earlier. The fourth found a figure that lost three pixels under one kind of scroll bar: such a thing is now met later, and repaired when it is seen.
 
 ## A whole piece
