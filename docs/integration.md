@@ -105,7 +105,7 @@ One figure is explained with `Explained`, or with `how` on a `Figure`. An applic
 ```ts
 const cell = target.closest("[data-column]"),
   column = cell?.getAttribute("data-column"),
-  row = cell?.closest("[data-key]")?.getAttribute("data-key"); // none on a head or a total
+  row = cell?.closest("[data-key],table")?.getAttribute("data-key"); // none on a head or a total
 ```
 
 - `data-column` stands on the heads, cells, totals and phone cards of `DataTable` and `TreeTable`, and `data-key` on their rows and cards. For anything else, such as a state, put a mark of your own round it, made from its code and not from its words: `<span data-about="state:late"><Status …/></span>`.

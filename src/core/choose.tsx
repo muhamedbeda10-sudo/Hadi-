@@ -1,6 +1,15 @@
 import * as Pop from "@radix-ui/react-popover";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { cx, useMedia } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button } from "./button";
@@ -191,6 +200,13 @@ function Chooser({
         wanted ? lines.filter((o) => fold(o.label).includes(wanted) || fold(o.value ?? "").includes(wanted)) : lines,
       [lines, wanted],
     );
+  // The search goes when the list grows short while it is open: whoever typed in it goes on in the list.
+  const searched = useRef(false);
+  useLayoutEffect(() => {
+    if (open && searched.current && !long && document.activeElement === document.body)
+      list.current?.focus({ preventScroll: true });
+    searched.current = open && long;
+  }, [open, long]);
   const isOn = (v: string | null) => (v === null ? chosen.length === 0 : chosen.includes(v));
   useKeys(open);
   const show = (to: boolean, first = "") => {
@@ -309,8 +325,15 @@ function Chooser({
             list.current?.children[at]?.scrollIntoView?.({ block: "nearest" });
           }}
         >
-          {/* Under the sheet of a phone: a tap beside it closes it, and does not reach the page. */}
-          <div className="hd-chooser-shade" aria-hidden onClick={close} />
+          {/* Under the sheet of a phone: a tap beside it closes it, and reaches neither the page nor a row the chooser stands in. */}
+          <div
+            className="hd-chooser-shade"
+            aria-hidden
+            onClick={(e) => {
+              e.stopPropagation();
+              close();
+            }}
+          />
           <div className="hd-chooser-sheet">
             <p className="hd-chooser-name" aria-hidden>
               {label}

@@ -1837,6 +1837,17 @@ const lists = async ([lang, theme, width]) => {
   await button.evaluate((e) => e.scrollIntoView({ block: "center" }));
   const wide = await button.evaluate((e) => e.offsetWidth);
   await clean("a filter that is on");
+  const filled = await stage.evaluate((e) => {
+    const field = document.createElement("div");
+    field.className = "hd-field";
+    field.style.inlineSize = "340px";
+    field.append(e.cloneNode(true));
+    e.closest(".hd-root").append(field);
+    const wide = field.firstChild.offsetWidth;
+    field.remove();
+    return wide;
+  });
+  say(`${who} a filter in a field is as wide as the field`, filled === 340, `${filled}`);
   await press(button);
   await clean("a short list");
   const at = await sheet.evaluate((e) => {

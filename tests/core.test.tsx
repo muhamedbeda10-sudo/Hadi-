@@ -227,6 +227,39 @@ describe("a list to choose from", () => {
     await userEvent.keyboard("{Enter}");
     expect(f.mock.calls).toEqual([["7"]]);
   });
+  it("a list that grows short while its search is typed in goes on by the keyboard", async () => {
+    const f = vi.fn(),
+      parts = Array.from({ length: 12 }, (_, i) => ({ value: `${i}`, label: `Side ${i}` })),
+      page = (options: H.Option[]) => (
+        <H.HadiProvider theme="light">
+          <H.ToastProvider>
+            <Stage f={f} options={options} />
+          </H.ToastProvider>
+        </H.HadiProvider>
+      ),
+      view = render(page(parts));
+    await userEvent.click(screen.getByRole("button", { name: "Stage" }));
+    expect(screen.getByRole("combobox")).toHaveFocus();
+    view.rerender(page(parts.slice(0, 5)));
+    expect(screen.getByRole("listbox")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(f.mock.calls).toEqual([["1"]]);
+  });
+  it("a tap beside the sheet closes it, and does not press the row it stands in", async () => {
+    const row = vi.fn(),
+      f = vi.fn();
+    show(
+      <div onClick={row}>
+        <Stage f={f} />
+      </div>,
+    );
+    screen.getByRole("button", { name: "Stage" }).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    fireEvent.click(document.querySelector(".hd-chooser-shade")!);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(row).not.toHaveBeenCalled();
+    expect(f).not.toHaveBeenCalled();
+  });
   it("the counts are those the page gives, a nought too, also when they change while the list is open", async () => {
     const f = vi.fn(),
       view = show(<Stage f={f} all="All stages" />);
