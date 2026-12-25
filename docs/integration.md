@@ -98,6 +98,22 @@ const [shown, setShown] = useState<string[]>([]);
 - `full` adds the button; without it nothing changes. It fills the window of the browser, under menus, dialogs, messages and the side panel, which stands beside it; the browser's own full screen (F11) is something else. What the page holds round the table is out of reach until it is back, so what narrows the rows there and is needed meanwhile belongs in `toolbar`. None of the table's parents may have a `transform` or a `filter` in css. A window of the application's own opens over it when its place in the page is empty before, or made then, and its `z-index` is above `--hd-z-panel` by more than 7; Hadi's need nothing.
 - `onShown` is called when the rows, or their order, change, not on each drawing. The keys are of all the rows that pass, on other pages and in closed groups too; with `server`, of the page alone, so figures over all of them come from the server. For a long list keep the keys in a `Set`.
 
+## A layer that explains
+
+One figure is explained with `Explained`, or with `how` on a `Figure`. An application that explains everything on its pages listens once on the page, and finds what the pointer rests on by marks:
+
+```ts
+const cell = target.closest("[data-column]"),
+  column = cell?.getAttribute("data-column"),
+  row = cell?.closest("[data-key]")?.getAttribute("data-key"); // none on a head or a total
+```
+
+- `data-column` stands on the heads, cells, totals and phone cards of `DataTable` and `TreeTable`, and `data-key` on their rows and cards. For anything else, such as a state, put a mark of your own round it, made from its code and not from its words: `<span data-about="state:late"><Status …/></span>`.
+- Keep the key and the column, not the element: a long list takes rows out of the page while it scrolls.
+- `headTitle={false}` on a table takes the browser's own words off its heads. They say a name whole that was cut, so the card has to say it.
+- Escape closes the layer alone when one listener, added on `window` in the capture phase as the application starts, calls `preventDefault()` and `stopImmediatePropagation()` while the layer is open. Draw it in `useHadi().portal`: the rest of the page is out of reach while a table fills the window.
+- It is never the only place something is said, and it opens by the keyboard too.
+
 ## What a person set, on their account
 
 Widths, order, hidden columns, sorting, filters, saved views, sizes and the narrow menu are kept in the browser. To have them follow the person to another computer, give the provider a `store`:

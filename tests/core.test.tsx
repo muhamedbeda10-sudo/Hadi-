@@ -1091,6 +1091,39 @@ describe("a table on a phone and on paper", () => {
       const [first] = within(screen.getByRole("list", { name: "Orders" })).getAllByRole("listitem");
       expect(first).toHaveTextContent(/A.*Count12/);
     }));
+  it("every row and column says its name in the page, moved, hidden or on a card", () => {
+    const marks = (all: Iterable<Element>) => [...all].map((e) => e.getAttribute("data-column")),
+      table = (p: Partial<H.DataTableProps<(typeof rows)[number]>> = {}) => (
+        <H.DataTable
+          label="Orders"
+          rows={rows}
+          rowKey={(r) => r.id}
+          columns={columns}
+          state={{ ...H.emptyState, order: columns.map((c) => c.id).reverse() }}
+          {...p}
+        />
+      ),
+      moved = columns.map((c) => c.id).reverse(),
+      wide = show(table());
+    expect(marks(document.querySelectorAll("thead th"))).toEqual(moved);
+    const drawn = [...document.querySelectorAll("tbody tr")];
+    expect(drawn.map((r) => r.getAttribute("data-key"))).toEqual(rows.map((r) => r.id));
+    for (const r of drawn) expect(marks(r.children)).toEqual(moved);
+    expect(marks(document.querySelectorAll("tfoot td"))).toEqual(moved);
+    expect(document.querySelectorAll("thead [title]")).toHaveLength(columns.length);
+    wide.unmount();
+
+    const quiet = show(table({ headTitle: false }));
+    expect(document.querySelectorAll("thead [title]")).toHaveLength(0);
+    quiet.unmount();
+
+    narrow(() => {
+      show(table({ phone: "cards" }));
+      const cards = [...document.querySelectorAll(".hd-cards > li")];
+      expect(cards.map((r) => r.getAttribute("data-key"))).toEqual(rows.map((r) => r.id));
+      for (const r of cards) expect(marks(r.querySelectorAll("[data-column]"))).toEqual(moved);
+    });
+  });
   it("cards show the totals a server sends, and none where it sends none", () =>
     narrow(() => {
       const server = { total: 90, state: { page: 0, sort: null, filters: {} }, onChange: () => {} };

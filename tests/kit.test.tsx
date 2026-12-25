@@ -356,7 +356,11 @@ describe("records", () => {
       />,
     );
     const count = (n: string) => screen.queryAllByText(n).length;
-    const before = count("Bolt");
+    const before = count("Bolt"),
+      keys = [...document.querySelectorAll("tbody tr")].map((r) => r.getAttribute("data-key"));
+    // The same part in two places has one key, and each cell its column.
+    expect(keys.filter((k) => k === "frame")).toHaveLength(2);
+    expect(document.querySelectorAll('tbody [data-column="name"]')).toHaveLength(keys.length);
     await u.click(screen.getAllByRole("button", { name: /Frame/ })[0]!);
     expect(count("Bolt")).not.toBe(before);
     expect(Math.abs(count("Bolt") - before)).toBe(1);

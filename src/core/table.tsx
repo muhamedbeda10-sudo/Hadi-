@@ -147,6 +147,8 @@ export interface DataTableProps<T> {
   /** Gets the keys of the rows that pass the filters, in the order they stand in, each time those change: for figures of the page's own over the same rows. Rows on other pages and in closed groups are among them. With `server` they are the rows of the page. It is not called while the table loads or shows an error. */
   onShown?: (keys: string[]) => void;
   onExport?: (rows: T[], columns: Column<T>[]) => void;
+  /** The browser's own words on hover over a head, which say a name whole that was cut. Set to false only where the application shows a card of its own there, and says the name in it. */
+  headTitle?: boolean;
   /** Smaller and larger, at the foot of the table: the buttons, Ctrl and the wheel, or two fingers. Kept under `name`. On by default; set to false for a table of a few rows inside something else. */
   zoom?: boolean;
 }
@@ -722,7 +724,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       has.length > 0 && (
         <dl>
           {has.map(([c, n]) => (
-            <div key={c.id}>
+            <div key={c.id} data-column={c.id}>
               <dt>{nameOf(c)}</dt>
               <dd>{n}</dd>
             </div>
@@ -801,7 +803,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
         {groupName(g)}
       </th>
       {shown.slice(nameSpan).map((c) => (
-        <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)} tabIndex={-1}>
+        <td
+          key={c.id}
+          data-column={c.id}
+          data-kind={c.kind}
+          data-pin={pin.has(c.id) || undefined}
+          style={stick(c)}
+          tabIndex={-1}
+        >
           {groupTotals?.get(g.key)?.get(c.id)}
         </td>
       ))}
@@ -841,7 +850,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 is = !!p.expand && opened.has(p.rowKey(r)),
                 more = `${id}-${i}`;
               return (
-                <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
+                <li key={p.rowKey(r)} data-key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
                   <div className="hd-card-head">
                     {p.expand && opener(r, more)}
                     {p.bulk && (
@@ -853,7 +862,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         onChange={() => setChosen(toggle(chosen, p.rowKey(r)))}
                       />
                     )}
-                    <div className="hd-grow">{face(shown[0]!, r)}</div>
+                    <div className="hd-grow" data-column={shown[0]!.id}>
+                      {face(shown[0]!, r)}
+                    </div>
                     {p.onOpen && (
                       <Button variant="quiet" onClick={() => p.onOpen!(r)}>
                         {t.details}
@@ -862,7 +873,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   </div>
                   <dl>
                     {shown.slice(1).map((c) => (
-                      <div key={c.id}>
+                      <div key={c.id} data-column={c.id}>
                         <dt>{nameOf(c)}</dt>
                         <dd>{face(c, r)}</dd>
                       </div>
@@ -949,12 +960,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     </th>
                   )}
                   {shown.map((c) => {
-                    const s = state.sort.find((x) => x.id === c.id),
+                    const headTitle = p.headTitle === false ? undefined : c.header,
+                      s = state.sort.find((x) => x.id === c.id),
                       on = (state.filters[c.id]?.length ?? 0) > 0;
                     return (
                       <th
                         key={c.id}
                         scope="col"
+                        data-column={c.id}
                         data-kind={c.kind}
                         data-pin={pin.has(c.id) || undefined}
                         style={stick(c)}
@@ -964,14 +977,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       >
                         <div className="hd-th">
                           {c.sortable === false ? (
-                            <span className="hd-clip" title={c.header}>
+                            <span className="hd-clip" title={headTitle}>
                               {c.header}
                             </span>
                           ) : (
                             <button
                               type="button"
                               className="hd-th-sort"
-                              title={c.header}
+                              title={headTitle}
                               onClick={(e) => sortBy(c, e.shiftKey)}
                             >
                               <span className="hd-clip">{c.header}</span>
@@ -1067,6 +1080,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         data-tone={p.rowTone?.(r)}
                         aria-rowindex={virtual ? i + 2 : undefined}
                         data-row
+                        data-key={k}
                         data-index={i}
                         ref={is ? undefined : sized}
                       >
@@ -1093,6 +1107,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             <Cell
                               key={c.id}
                               scope={j === 0 ? "row" : undefined}
+                              data-column={c.id}
                               data-kind={c.kind}
                               data-pin={pin.has(c.id) || undefined}
                               style={stick(c)}
@@ -1126,7 +1141,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     {p.expand && <td {...openPin} />}
                     {p.bulk && <td {...tickPin} />}
                     {shown.map((c, i) => (
-                      <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)}>
+                      <td
+                        key={c.id}
+                        data-column={c.id}
+                        data-kind={c.kind}
+                        data-pin={pin.has(c.id) || undefined}
+                        style={stick(c)}
+                      >
                         {totals[i]}
                       </td>
                     ))}

@@ -2075,6 +2075,72 @@ await Promise.all(
     ["ar", "dark"],
   ].map(narrowMenu),
 );
+/* A layer of an application's own, as docs/integration.md says it: the marks lead to the thing, in a long list too, and Escape closes the layer alone. */
+const layer = async ([lang, theme]) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 768 }, reducedMotion: "reduce" }),
+    page = await context.newPage(),
+    who = `[${lang} ${theme} a layer of its own]`;
+  page.setDefaultTimeout(4000);
+  await page.addInitScript(() => {
+    window.card = false;
+    addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key !== "Escape" || !window.card) return;
+        window.card = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      },
+      true,
+    );
+    addEventListener("pointermove", (e) => {
+      const cell = e.target.closest?.("[data-column]");
+      window.over = [cell?.closest("[data-key]")?.getAttribute("data-key"), cell?.getAttribute("data-column")];
+    });
+  });
+  await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/demo/planning/materials`);
+  const table = page.locator(".hd-table-wrap").first();
+  await table.locator(".hd-scroll").evaluate((e) => (e.scrollTop = e.scrollHeight / 2));
+  await page.waitForTimeout(250);
+  const spot = await table.locator("tbody tr[data-key]").evaluateAll((all) => {
+    const row = all[Math.floor(all.length / 2)],
+      r = row.children[2].getBoundingClientRect();
+    return { key: row.dataset.key, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, words: row.textContent };
+  });
+  await page.mouse.move(spot.x, spot.y, { steps: 3 });
+  const [key, column] = await page.evaluate(() => window.over);
+  say(
+    `${who} the marks lead to the row and the column`,
+    key === spot.key && !!column && spot.words.includes(key.split("|")[0]),
+    `${key} ${column} ${spot.words.slice(0, 40)}`,
+  );
+  const escape = async (card) => {
+    await page.evaluate((to) => (window.card = to), card);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(120);
+  };
+  await table.locator("tbody .hd-open").nth(5).click();
+  const panel = page.locator(".hd-panel");
+  await panel.waitFor();
+  await escape(true);
+  const stayed = await panel.count();
+  await escape(false);
+  say(`${who} Escape leaves the panel, then closes it`, stayed === 1 && (await panel.count()) === 0, `${stayed}`);
+  const back = page.getByRole("button", { name: lang === "ar" ? "الرجوع إلى الصفحة" : "Back to the page" });
+  await page.getByRole("button", { name: lang === "ar" ? "ملء الشاشة" : "Full screen" }).click();
+  await back.waitFor();
+  await escape(true);
+  const whole = await back.count();
+  await escape(false);
+  say(`${who} and so with a table over the whole window`, whole === 1 && (await back.count()) === 0, `${whole}`);
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light"],
+    ["ar", "dark"],
+  ].map(layer),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
