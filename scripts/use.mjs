@@ -1956,6 +1956,7 @@ const fingers = async ([lang, theme]) => {
   await small("the button that chooses files", ".hd-drop .hd-link");
   await go("assistant");
   await small("the buttons of an answer and of a chip", ".hd-answer-tools .hd-btn,.hd-chip button");
+  await small("the buttons beside send", ".hd-askbox-end .hd-btn");
   await go("table");
   await small("the details and the ticks of the rows", ".hd-table tbody .hd-lead :is(.hd-btn,.hd-box)");
   await page

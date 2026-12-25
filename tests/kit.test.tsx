@@ -374,6 +374,87 @@ describe("a remark from the page", () => {
     expect(send.mock.calls[0]![0]).toMatchObject({ words: "The total is wrong", title: "Orders", picture: null });
   });
 });
+describe("the application's own buttons in the assistant", () => {
+  const T = (p: Partial<H.AssistantProps>) => (
+    <H.Assistant
+      turns={[]}
+      onSend={() => {}}
+      onClose={() => {}}
+      tools={(box) => (
+        <>
+          <button onClick={() => box.add(" two ")}>say</button>
+          <button
+            onClick={() => {
+              box.add("three");
+              box.add("four");
+            }}
+          >
+            say twice
+          </button>
+        </>
+      )}
+      {...p}
+    />
+  );
+  const box = () => screen.getByRole<HTMLTextAreaElement>("textbox");
+  it("put words where the cursor stood, lose nothing that was typed and send nothing", async () => {
+    const sent = vi.fn();
+    show(<T onSend={sent} />);
+    await userEvent.type(box(), "one five");
+    box().setSelectionRange(3, 3);
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("one two five");
+    expect(screen.getByRole("button", { name: "say" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "say twice" }));
+    expect(box()).toHaveValue("one two three four five");
+    expect(sent).not.toHaveBeenCalled();
+  });
+  it("lose no words that were chosen, and go on at the end of a box that was sent or filled by a suggestion", async () => {
+    const sent = vi.fn();
+    show(<T onSend={sent} suggestions={["What is late?"]} />);
+    await userEvent.type(box(), "one");
+    box().setSelectionRange(0, 3);
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("one two");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(sent).toHaveBeenLastCalledWith("one two", []);
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("two");
+    await userEvent.click(screen.getByRole("button", { name: "What is late?" }));
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("What is late? two");
+  });
+  it("take words that arrive while a person types, with the cursor after them", async () => {
+    let add = (_: string) => {};
+    show(
+      <T
+        tools={(b) => {
+          add = b.add;
+          return null;
+        }}
+      />,
+    );
+    await userEvent.type(box(), "one three");
+    box().setSelectionRange(4, 4);
+    act(() => add("two"));
+    expect(box()).toHaveValue("one two three");
+    expect(box()).toHaveFocus();
+    expect(box().selectionStart).toBe(7);
+  });
+  it("stand under an answer that has ended, and not under one being written", () => {
+    const turns: H.Turn[] = [
+      { id: "1", from: "assistant", text: "a", state: "done" },
+      { id: "2", from: "assistant", text: "b", state: "stopped" },
+      { id: "3", from: "assistant", text: "c", state: "writing" },
+    ];
+    show(<T turns={turns} extra={(x) => <button>{`Read ${x.id}`}</button>} />);
+    expect(screen.getAllByRole("button", { name: /^Read/ }).map((b) => b.textContent)).toEqual(["Read 1", "Read 2"]);
+  });
+  it("are not there when the box is closed", () => {
+    show(<T blocked="The month is used up" />);
+    expect(screen.queryByRole("button", { name: "say" })).toBeNull();
+  });
+});
 describe("the words of the assistant", () => {
   const T = (p: Partial<H.AssistantProps>) => (
     <H.Assistant

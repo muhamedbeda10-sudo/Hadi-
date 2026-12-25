@@ -1,4 +1,4 @@
-import { Download, Plus, RefreshCw } from "lucide-react";
+import { Download, Mic, Plus, RefreshCw, Volume2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import * as H from "../src";
 import * as T from "../src/templates";
@@ -161,6 +161,14 @@ export function TryAssistant({
       }}
       onRate={noop}
       accept="image/*,.pdf,.xlsx"
+      tools={(box) => (
+        <H.IconButton
+          label={l("Speak", "تكلم")}
+          icon={<Mic />}
+          onClick={() => box.add(l("Which orders are late?", "ما الأوامر المتأخرة؟"))}
+        />
+      )}
+      extra={() => <H.IconButton label={l("Read it aloud", "اقرأها بصوت")} icon={<Volume2 />} />}
       about={about && seen ? { label: about, onRemove: () => setSeen(false) } : undefined}
       suggestions={
         turns.length

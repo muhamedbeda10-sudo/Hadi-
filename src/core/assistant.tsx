@@ -15,7 +15,17 @@ import {
   ThumbsUp,
   X,
 } from "lucide-react";
-import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cx, useMedia } from "../foundation/hooks";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
@@ -212,6 +222,10 @@ export interface AssistantProps {
   accept?: string;
   /** One line under the box. Default: that it can be wrong. `false` leaves it out, for a page that says so elsewhere. */
   note?: ReactNode;
+  /** Buttons of the application's own beside the send button, such as a microphone. `add` puts words in the box where the cursor stands: nothing typed is lost, nothing is sent, and the focus stays where it is. It goes away with the box, so what listens stops when it unmounts. */
+  tools?: (box: { add: (words: string) => void }) => ReactNode;
+  /** Buttons of the application's own under an answer that has ended, such as "Read it aloud". Also under one that was stopped: see `turn.state`. */
+  extra?: (turn: Turn) => ReactNode;
 }
 
 /** Opens the assistant from the top bar. The same sign and place in every application. */
@@ -271,10 +285,13 @@ export function Answer({
   turn,
   onRetry,
   onRate,
+  extra,
 }: {
   turn: Turn;
   onRetry?: (turn: Turn) => void;
   onRate?: (turn: Turn, good: boolean) => void;
+  /** Buttons of the application's own after these. */
+  extra?: (turn: Turn) => ReactNode;
 }) {
   const { t, format } = useHadi();
   const [rated, setRated] = useState<boolean | null>(null),
@@ -353,6 +370,7 @@ export function Answer({
               />
             </>
           )}
+          {extra?.(turn)}
           {turn.when && (
             <time className="hd-note" dateTime={turn.when}>
               {format.time(turn.when)}
@@ -382,6 +400,8 @@ export function Assistant({
   onRate,
   accept,
   note,
+  tools,
+  extra,
 }: AssistantProps) {
   const { t, format } = useHadi();
   const id = useId(),
@@ -422,10 +442,36 @@ export function Assistant({
     el.style.blockSize = "auto";
     el.style.blockSize = `${Math.min(el.scrollHeight + 2, 180)}px`;
   }, [text]);
+  // Words from `tools`. The place is kept when the box is left: the cursor of a field without the focus is not to be trusted.
+  const words = useRef(""),
+    place = useRef<number | null>(null),
+    moved = useRef(false);
+  useLayoutEffect(() => {
+    words.current = text;
+    if (moved.current && ask.current === document.activeElement)
+      ask.current?.setSelectionRange(place.current, place.current);
+    moved.current = false;
+  }, [text]);
+  const add = useCallback((more: string) => {
+    const now = words.current,
+      el = ask.current,
+      own = more.trim();
+    if (!own || !el) return;
+    const inside = el === document.activeElement && !moved.current ? el.selectionEnd : place.current,
+      at = Math.min(inside ?? now.length, now.length),
+      before = now.slice(0, at),
+      after = now.slice(at),
+      start = `${before}${before && !/\s$/.test(before) ? " " : ""}${own}`;
+    words.current = `${start}${after && !/^\s/.test(after) ? " " : ""}${after}`;
+    place.current = start.length;
+    moved.current = true;
+    setText(words.current);
+  }, []);
   const send = () => {
     if (busy || blocked || (!text.trim() && !files.length)) return;
     onSend(text.trim(), files);
     setText("");
+    place.current = null;
     setFiles([]);
     setAway(false);
     setPast(false);
@@ -446,6 +492,7 @@ export function Assistant({
             dir="auto"
             onClick={() => {
               setText(s);
+              place.current = null;
               ask.current?.focus();
             }}
           >
@@ -538,7 +585,7 @@ export function Assistant({
                 ))}
               </div>
             ) : (
-              <Answer key={x.id} turn={x} onRetry={busy ? undefined : onRetry} onRate={onRate} />
+              <Answer key={x.id} turn={x} onRetry={busy ? undefined : onRetry} onRate={onRate} extra={extra} />
             ),
           )}
           {turns.length > 0 && chips}
@@ -600,6 +647,9 @@ export function Assistant({
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={key}
+              onBlur={(e) => {
+                place.current = e.currentTarget.selectionEnd;
+              }}
             />
             <div className="hd-askbox-end">
               {accept && (
@@ -619,6 +669,7 @@ export function Assistant({
                   />
                 </>
               )}
+              {tools && <div className="hd-askbox-tools">{tools({ add })}</div>}
               {busy && onStop ? (
                 <IconButton className="hd-end" variant="main" label={t.stop} icon={<Square />} onClick={onStop} />
               ) : (

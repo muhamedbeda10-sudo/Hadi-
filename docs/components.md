@@ -1078,13 +1078,14 @@ One answer: what it looked at, the words, what they rest on, and what to do with
 | `turn` | `Turn` | needed |  |
 | `onRetry` | `(turn: Turn) => void` |  |  |
 | `onRate` | `(turn: Turn, good: boolean) => void` |  |  |
+| `extra` | `(turn: Turn) => ReactNode` |  | Buttons of the application's own after these. |
 
 ### Assistant
 
 The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. The conversation beside the page. `AppShell` takes it as `panel`.
 
 - **Interaction:** Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing.
-- **States:** `busy` turns send into stop. `blocked` closes the box with its reason. Reading further up is not disturbed by new words.
+- **States:** `busy` turns send into stop. `blocked` closes the box with its reason. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.
 - **Small screens:** Over the page under 1280px, the whole window on a phone.
 - **Accessibility:** A complementary part with a log; the focus goes to the box and back.
 
@@ -1106,6 +1107,8 @@ The assistant beside the page: the conversation, what it can see, and the box to
 | `onRate` | `(turn: Turn, good: boolean) => void` |  |  |
 | `accept` | `string` |  | Allows files with a question, such as "image/*,.pdf,.xlsx". |
 | `note` | `ReactNode` |  | One line under the box. Default: that it can be wrong. `false` leaves it out, for a page that says so elsewhere. |
+| `tools` | `(box: { add: (words: string) => void; }) => ReactNode` |  | Buttons of the application's own beside the send button, such as a microphone. `add` puts words in the box where the cursor stands: nothing typed is lost, nothing is sent, and the focus stays where it is. It goes away with the box, so what listens stops when it unmounts. |
+| `extra` | `(turn: Turn) => ReactNode` |  | Buttons of the application's own under an answer that has ended, such as "Read it aloud". Also under one that was stopped: see `turn.state`. |
 
 ### Proposal
 

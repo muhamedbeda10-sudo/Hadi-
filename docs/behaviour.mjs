@@ -395,7 +395,7 @@ export const behaviour = {
   Assistant: [
     "The conversation beside the page. `AppShell` takes it as `panel`.",
     "Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing.",
-    "`busy` turns send into stop. `blocked` closes the box with its reason. Reading further up is not disturbed by new words.",
+    "`busy` turns send into stop. `blocked` closes the box with its reason. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.",
     "Over the page under 1280px, the whole window on a phone.",
     "A complementary part with a log; the focus goes to the box and back.",
   ],
