@@ -32,15 +32,33 @@ Part of the skill `hadi`. For whoever reads a change they did not build, small o
 
 First the verdict: `may be released`, or `must change`. Then one table, the dearest first:
 
-| No. | Stops or list | Where | What I did and what I saw | What was right instead |
+| No. | Harm or later | Where | What I did and what I saw | What was right instead |
 |---|---|---|---|---|
 
-- **Stops:** an ask that is missing or misunderstood, a page or a task that no longer works, whoever asked for it or not, data lost or doubled, a wrong figure, someone who may do what they may not, no way back, and a remark of the person or a line of S01 to S24 that this change broke, or that is broken on a page it built. `release.md` has the whole list. What stood wrong before the change, and what is only better otherwise, is for the list.
+- **Harm** holds the release. A line does harm when one of these is true, and says which:
+  1. something the person asked for is missing, misunderstood or without proof, or a row of the reference that belongs to this piece is open;
+  2. data is lost, doubled, or changed without anyone wanting it;
+  3. a figure is wrong, or cannot be read;
+  4. somebody sees or does what they may not, or one of the five has no yes;
+  5. a task that worked before, or that this change is about, cannot be brought to its end, whoever asked for it or not;
+  6. there is no way back, or the end of the release cannot be seen;
+  7. a remark of the person, or a line of S01 to S24, that this change broke, or that is broken on a page it built.
+- **Later:** all the rest is harmless, however much of it there is: what could be nicer, a way round that costs one more press, a case that needs a script to happen, a test that could be sharper, and what stood wrong before the change. It is not repaired now and holds nothing up. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, L012 |`, and the report says how many there are and the dearest one. Whoever changes that page next looks at its rows first. What stood wrong before and does one of the seven is no later: it is told at once and becomes a piece of its own.
+- **In doubt:** where a calculation, saved data or a permission is touched it is harm, everywhere else later.
 - Each line was seen happening, or says "only read".
 - After it one line for each ask, by its number, with what you did and saw, `done` or `missing`, and its picture where a page changed; and one for what you could not see. For a small change this is the sheet the release stands on.
 - Nothing found is an answer too: then say what you tried.
 
-**A second reading** is of what was repaired and what it touches, by the numbers of the first. A repair is where the next fault comes from: try that hardest, and look for the brothers of each fault that was found. A third is needed only when the second found something that stops.
+## One full reading, then only the repair
+
+1. **One full reading, to its end.** Do not stop at the first fault: what you do not say now costs a round of its own.
+2. **One repair** of all that does harm, in one go.
+3. **You read that repair and nothing else:** the difference since your reading, and each point you had named, tried again. A repair is where the next fault comes from: try that hardest, and look for the brothers of each fault that was found. **Where it touches a calculation, saved data or a permission** also try each place that uses the same thing, and rows from before. What you see now and what is harmless goes to the list.
+4. Harm in the repair is repaired and read in the same way. **When the second repair brings harm too, no further reading helps:** the way it was solved is wrong. Go back to step 2 of the change, with the cause.
+
+- **Nobody reads the whole again** because time has passed or to be safe. Another full reading is for another thing: a new ask, or another way of solving it.
+- **The main version was taken in after the reading:** where it touched none of the files of this change nothing is read again, and the full round of the checks answers for it. Where both touched a file, that file is read and its page opened. The compare is one command, `git diff --name-only <base> <main>` beside the same for the change, and its answer is the note.
+- **What it costs is known.** Of 40 pieces looked at, one had five full readings in 66 minutes; the second found nothing that does harm, and the piece could have gone out 41 minutes earlier. The fourth found a figure that lost three pixels under one kind of scroll bar: such a thing is now met later, and repaired when it is seen.
 
 ## A whole piece
 

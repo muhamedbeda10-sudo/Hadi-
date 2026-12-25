@@ -3,8 +3,20 @@
 Part of the skill `hadi`: read `SKILL.md` first. Steps 3 and 5 for every application and every change. **Every check comes before the release:** nothing is left to be found out on the running version.
 
 - **The application has its own page of this,** `docs/release.md`: how it is tried, how to go back, how the end of a deployment is seen. Read it first and keep to it, and correct it when something in it changed. Missing: it is written by `release-page.md`.
-- **A new setting, key or address is looked at on the first day,** and so is the first release from a place. What the release uses: each by what it opens and may do, not by its name in a list, and the version to go back to by fetching it. What is missing goes out as one list while the building goes on, since it often waits for somebody else, and is asked again just before the release.
+- **What the release stands on is looked at once, before the build:** below, "The settings of the release".
 - **Before every build that is to go out** see that the trial's database and the server that deploys answer. It takes a minute. In one small change neither did, and more than half of its time went on the deployment.
+
+## The settings of the release
+
+What a release needs beside the code: the keys, the addresses, what each may do, the names of the image and the application at the host, the workflow, the way back. **They are read and tried once, before the build of the piece that needs them, and not again while nothing of them changed.** In one application they were looked at eight times after the build, five of them by a push made only to look, while the release waited.
+
+1. **All of them in one table,** in `docs/release.md` (`release-page.md`): by name, never by value.
+2. **Each is tried by a call that changes nothing,** since a name in a list proves nothing: the host answers for this very application, the key may deploy, the image can be written, the version to go back to can be fetched, and the address that says which version runs is reached from where the release runs. One run by hand asks them all. What cannot be tried without doing it is named.
+3. **Somebody who did not write them reads the table and the workflow,** once, as any other change (`reader.md`).
+4. What is missing goes out as one list while the building goes on, since it often waits for somebody else.
+5. The commit of that day stands under the table. **Before a release one command says whether anything changed since:** `git diff --quiet <commit> HEAD -- <the files under the table>`. Nothing, and no new setting: nobody looks again, the reader of the change neither. Something: only that line is tried and read.
+
+A change to the release itself is a piece of its own, and goes out before the piece that needs it.
 
 ## The temporary version
 
@@ -28,9 +40,9 @@ The whole application, apart from the real one, built from the very version that
 | What was there before | Old rows open; the other functions of the page, the search, the filters, the export and the print still work |
 | In every state | Empty, loading, failed, one row, too many, a long name |
 | The database | The change runs on a filled copy, and the version before still works after it |
-| The automatic checks | The tests, the reading of the code, the build, once on the version that goes out. All that the repository runs can be run here, the browser tests too, and is run before the push. How many ran and how many were skipped |
+| The automatic checks | The tests, the reading of the code, the build, each time those of what was touched, and all of them once, on the version that goes out (`tests-run.md` of `build-line`). How many ran and how many were skipped |
 
-**What shows only in the real place is named before the release,** since nobody looks for it afterwards: a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it does not go out by itself: it waits for their word. What is tried is what goes out: when other work was joined to it since, the checks run again and the pages both of them touch are opened again.
+**What shows only in the real place is named before the release,** since nobody looks for it afterwards: a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it does not go out by itself: it waits for their word. What is tried is what goes out: when other work was joined to it since, the full round of the checks runs on the joined version, and only a page that both of them touch is opened again.
 
 
 ## When the trial finds a fault
@@ -38,8 +50,8 @@ The whole application, apart from the real one, built from the very version that
 Nothing has reached the people: they go on with the version they have.
 
 1. Find the cause, repair it, and leave a test that would have caught it.
-2. Try again what failed, then the whole once. The reviewer reads what changed.
-3. Only when all of it is well does it go out.
+2. Try again what failed and what the repair touched. The reviewer reads the repair (`reader.md`).
+3. Then the full round of the checks, once. Only when all of it is well does it go out.
 
 The owner is not disturbed for this; one line in the report says it. They are asked when the repair needs one of the five, or when the same check failed three times and the cause is not known: then it stays unreleased, and they are told what was seen and what is recommended. A fault that the running version has already is told at once and becomes a piece of its own.
 
@@ -53,7 +65,7 @@ One of these is enough:
 - a page or view that was changed and was not opened and tried on the temporary version, with a picture from there;
 - a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
 - a change that is itself about something that shows only in the real place and could not be tried (a label printer, a link to another system): it is named at step 2, and waits for the owner's word;
-- no review by someone who did not build it, or a serious remark still open;
+- no review by someone who did not build it, or a remark that does harm still open (`reader.md` says what harm is; all else is written down for later and stops nothing);
 - in large work that has a sheet, with a conversation that coordinates, its line on the sheet that did not come yet, for an hour at most (`owner.md`);
 - no version to go back to, a way back that was never tried, or a change to the database that the version before cannot live with;
 - no way to see whether the deployment ended well, or for Claude to go back by itself;
