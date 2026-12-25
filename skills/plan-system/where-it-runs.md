@@ -14,6 +14,4 @@ Part 8 of `plan-system`. Read for a new application, and when the host, a key, t
 
 ## The way in
 
-How Claude starts, tries and breaks it is the tryout sheet (`tryout.md` of `hadi`). For a person:
-
 The application's `README.md`, so that a new person or conversation has it running in ten minutes, tried from an empty folder: what it is, the versions, one command each to start it, to test it and to bring the database up to date, the names of the settings and where each value comes from, and which file to read for what. An account for each kind of person and made-up rows that look like a real week, made by a script, in the place for trying only; in a public repository only where the accounts are kept.

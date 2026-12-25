@@ -29,8 +29,9 @@ The way of working, in force since it stands on the main version:
 
 - **Three papers that an application keeps, so that no job starts from nothing,** by the owner's word of 25 December 2026. They are tried in one application first; another goes on as before until the first lines of `tryout.md` say otherwise.
   - **The tryout sheet,** a skill of the application itself, `.claude/skills/tryout/SKILL.md`: how it is started apart from the real data, the accounts, its three main tasks, and how to try to break it. `skills/hadi/tryout.md`.
-  - **A number for speed:** measured first, then proposed, then one change after the other until it is reached or three in a row gain nothing. `skills/hadi/speed.md`.
-  - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. Its shape is in `skills/hadi/record.md`. The reader reads a change to it like a change to a permission.
+  - **A number for speed:** measured first, then proposed, then one change after the other until it is reached or three in a row gain nothing. `skills/hadi/speed.md`, with a small program that measures.
+  - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. `skills/hadi/security-page.md`. The reader holds each new "not a worry" against its yes.
+  - Tried once, on an invented application of one page: written, and followed from an empty copy by who wrote it. Writing them showed a wrong total and a way past the sign-in there that nobody had told of. **No real application has them yet.**
   - **How to move over:** nothing to do.
 
 - **Small asks that are ready go out together,** by the owner's word of 25 December 2026, in place of "two are never gathered into one": one branch, one reader who names each ask, one full round of the checks. Each ask is begun when it comes and is a commit of its own, so that one that fails is taken out and the rest goes; what goes out has passed the round itself. What is urgent goes alone, as soon as it is ready, and so does large work. No test, no reading and no yes is left out. `skills/hadi/together.md`. Not tried on an application yet.

@@ -117,7 +117,7 @@ Follow each through the parts, and say who starts it. At each step: what if it s
 
 ### 6. The protections
 
-Go through the list for every record of quantity, money, hours or approval, and for every link to another system. Write which are used and, for each left out, why. A list of phone numbers needs none. From whom it is all protected, and what is no worry: `docs/security.md`, in `record.md` of `hadi`.
+Go through the list for every record of quantity, money, hours or approval, and for every link to another system. Write which are used and, for each left out, why. A list of phone numbers needs none. From whom it is all protected stands in `docs/security.md`, where there is one.
 
 | What goes wrong | What stops it |
 |---|---|

@@ -36,7 +36,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 - **Try it on the temporary version, never on the real data:** each ask first, in the owner's own words; then the task from its beginning to saving and opening again; then the list above. No temporary version yet, a setting that reaches outside or a change to the database: `trial.md` first.
 - **A page changed:** `node <hadi>/bin/hadi-measure.mjs <address> <pages> --pictures docs/shots`. Repair what it finds; nobody looks at that again.
 - The version before still works on the same data: a change to the database only adds. A new setting, key or address is tried before the build (`release.md`).
-- **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. Something is slow, `speed.md`. What the library has no shape for goes to Hadi, not into one application.
+- **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. Something slow, `speed.md`. What the library has no shape for goes to Hadi, not into one application.
 
 The pull request says in a few lines what was built, which skills were opened, how it was tried, what could not be tried, and the version to go back to. A decision has its line in `docs/hadi.md`. All of it is in before the pull request is marked ready. The same check failed three times and the cause is not known: stop, and say so.
 
@@ -44,7 +44,7 @@ The pull request says in a few lines what was built, which skills were opened, h
 
 One reader who built none of it, whatever the size, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, and what does harm.
 
-**Wait for both, the reader and the round, then repair once:** what does harm and what the round found, a commit for each ask, with a test. The full round runs again. The reader looks again at what they named as harm or missing, and at every changed file that can touch a calculation, saved data or a permission: all but styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/`, `docs/design.md` and `docs/security.md`. The rest is a row `later` in `docs/asks.md`, which goes in with the next release.
+**Wait for both, the reader and the round, then repair once:** what does harm and what the round found, a commit for each ask, with a test. The full round runs again. The reader looks again at what they named as harm or missing, and at every changed file that can touch a calculation, saved data or a permission: all but styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/`, `docs/design.md`, `docs/security.md` and `.claude/`. The rest is a row `later` in `docs/asks.md`, which goes in with the next release.
 
 ## 5. Released
 
