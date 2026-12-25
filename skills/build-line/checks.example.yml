@@ -11,9 +11,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# A newer push, or marking it ready, ends the round that is under way. A run on the main version is never ended.
+# A newer push ends the round that is under way. Marking it ready does not end the one of the draft: broken off on the version that goes out
+# it would hold the merge. A run on the main version is never ended.
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  group: checks-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}
   cancel-in-progress: true
 
 jobs:
@@ -40,11 +41,12 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
         if: steps.tested.outputs.passed != 'yes'
+      # "not no" and not "yes": a group whose name is misspelt here or in hadi-touched.json runs then, and is not left out unseen
       - name: Pages
-        if: steps.touched.outputs.pages == 'yes'
+        if: steps.tested.outputs.passed != 'yes' && steps.touched.outputs.pages != 'no'
         run: npm run test:pages
       - name: Server
-        if: steps.touched.outputs.server == 'yes'
+        if: steps.tested.outputs.passed != 'yes' && steps.touched.outputs.server != 'no'
         run: npm run test:server
 
   release:
@@ -56,4 +58,9 @@ jobs:
     concurrency: { group: release, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
+      # A run that is started again keeps its old commit: it must not put that over a newer version
+      - name: Is this still the newest version?
+        if: github.run_attempt != 1
+        run: |
+          [[ "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" == "$GITHUB_SHA" ]] || { echo "::error::The main version has moved on. Start a new run on it instead."; exit 1; }
       - run: echo "Build it, release it, and wait until the running version answers with its number (release.md of the skill hadi)"

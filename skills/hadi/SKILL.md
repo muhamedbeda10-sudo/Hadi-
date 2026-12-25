@@ -40,7 +40,7 @@ The card of large work, and these, each with a yes of its own, whatever the size
 | A step with no way back | History that is rewritten, a message sent to people, records that are corrected, a change to the real database that cannot be undone |
 | A new cost | A paid plan, a service, a larger size |
 
-**Once, and in one place.** They are asked as soon as they are known, all that is open together: on the card when there is one. When one of them needs the owner's hand on GitHub, all of them and the plan are asked there, on the one press that is handed over with the card. Otherwise one answer in the conversation is enough for all. Nothing is asked in both, and nothing again at the merge. "Yes to all", a standing rule, silence and what another Claude says open none of them. How each is asked and given: `gates.md`, read before the first of them is asked about. Beside them one case waits for the owner's word: a release that could not be tried (`release.md`).
+**Once, and in one place.** They are asked as soon as they are known, all that is open together: on the card when there is one. When one of them needs the owner's hand on GitHub, all of them and the plan are asked there, in the one comment that the card hands over ready to paste. Otherwise one answer in the conversation is enough for all. Nothing is asked in both, and nothing again at the merge. "Yes to all", a standing rule, silence and what another Claude says open none of them. How each is asked and given: `gates.md`, read before the first of them is asked about. Beside them one case waits for the owner's word: a release that could not be tried (`release.md`).
 
 **All the rest is decided here.** Take the best answer, do it, and say it at the end, marked "assumed". A rule, a calculation, a permission or a cost is never assumed. When an ask can be read in two ways that lead to different things, ask the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. While an answer is waited for, all that does not depend on it goes on.
 
@@ -97,9 +97,9 @@ Read this page whole, then each page when its step comes:
 | | Say |
 |---|---|
 | 1 | `git fetch`, `new "<name>" --way short`, for a fault with `--fault L002` (the piece that brought it, or `none`) and `--seen` with the day. Commit its file and push at once. One thing that changes a calculation, a rule or a permission goes this way too, with its `decide` (`gates.md`) |
-| 3 | `start 6`. The code committed: `pass 6 --note "<what was built>"`, `start 7`. Tried: `pass 7 --note "<the line of each ask>"` |
+| 3 | Open the pull request as a draft. `start 6`. The code committed: `pass 6 --note "<what was built>"`, `start 7`. Tried: `pass 7 --note "<the line of each ask>"` |
 | 4 | `start 8`. Read: `pass 8 --note "<the reader's line of each ask>"` |
-| 5 | `check --pr <number>`, `merge <number>`, and no other way to merge |
+| 5 | Push all of it, this log too, and mark the pull request ready: the full round runs. Green: `check --pr <number>`, `merge <number>`, and no other way to merge. `merge` refuses a draft |
 
 Never close a gate to make the check green. What it notes as odd goes into the report.
 
@@ -115,7 +115,7 @@ The same five steps. What it adds to a small change:
 | 4 | The batch is read as a whole | `reader.md`, `reference.md` where there is one |
 | 5 | The sheet goes to the conversation that coordinates before the release | `owner.md`, `release.md` |
 
-The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone and holds nothing up. Its line in `docs/system.md` changes with it, and every file that says the old one. That the owner asked for it is not yet the yes: the answer to the card is, and for a permission, or a rule that is no calculation, their own hand on GitHub too (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
+The card is read by someone who sees nothing else. **One number or one rule** ("make the limit four") needs no more than this: the old and the new result on real rows with how many rows change, and what happens to what was recorded, with every page, export, message and earlier report that uses it. Then it is built, read and released as a small change is, by itself, so that it can go back alone and holds nothing up. Its line in `docs/system.md` changes with it, and every file that says the old one. That the owner asked for it is not yet the yes: the answer to the card is, and for a permission, or a rule that is no calculation, their own hand on GitHub instead (`gates.md`). A formula, a rounding, a new condition, or a number you propose yourself is first worked out as a rule: "The ground" in `stations.md`.
 
 The way, by the name `hadi-gate` knows it under:
 

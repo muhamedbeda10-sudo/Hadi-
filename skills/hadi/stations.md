@@ -13,7 +13,7 @@ Part of the skill `hadi`: read `SKILL.md` first. The five steps hold ten station
 | | 6 The build, its plan | The plan of the system, the list of tasks | Someone who wrote neither read both. **Then the card, and the owner's yes,** below |
 | 3 Built, tried | 6 The build | Working batches, each whole from entry to result | The application's own checks pass |
 | | 7 The tests | What was run and what it showed | No failure that the batch made |
-| 4 Read by another | 8 The review | Faults found and repaired | Nothing left that stops work, loses data or shows a wrong figure |
+| 4 Read by another | 8 The review | Faults found and repaired | Nothing left that does harm (`reader.md`) |
 | 5 Released | 9 The release | In use, with a version to go back to | Seen working before, and the deployment ended well |
 | | 10 The remarks | The next list, and what goes back to Hadi | Each remark has an answer |
 

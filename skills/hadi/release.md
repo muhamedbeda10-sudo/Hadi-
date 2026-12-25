@@ -14,7 +14,8 @@ What a release needs beside the code: the keys, the addresses, what each may do,
 2. **Each is tried by a call that changes nothing,** since a name in a list proves nothing: the host answers for this very application, the key may deploy, the image can be written, the version to go back to can be fetched, and the address that says which version runs is reached from where the release runs. One run by hand asks them all. What cannot be tried without doing it is named.
 3. **Somebody who did not write them reads the table and the workflow,** once, as any other change (`reader.md`).
 4. What is missing goes out as one list while the building goes on, since it often waits for somebody else.
-5. The commit of that day stands under the table. **Before a release one command says whether anything changed since:** `git diff --quiet <commit> HEAD -- <the files under the table>`. Nothing, and no new setting: nobody looks again, the reader of the change neither. Something: only that line is tried and read.
+5. The commit of that day stands under the table. **Before a release one command says whether anything changed since:** `git diff --quiet <commit> HEAD -- <the files under the table>`. Nothing, and no new setting: nobody looks again, the reader of the change neither. Something, or a change that somebody made at the host: only that line is tried and read.
+6. **A line without a result, or a key past its last day, stops the release.** That is seen in the table and needs no new look.
 
 A change to the release itself is a piece of its own, and goes out before the piece that needs it.
 
@@ -42,7 +43,7 @@ The whole application, apart from the real one, built from the very version that
 | The database | The change runs on a filled copy, and the version before still works after it |
 | The automatic checks | The tests, the reading of the code, the build, each time those of what was touched, and all of them once, on the version that goes out (`tests-run.md` of `build-line`). How many ran and how many were skipped |
 
-**What shows only in the real place is named before the release,** since nobody looks for it afterwards: a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it does not go out by itself: it waits for their word. What is tried is what goes out: when other work was joined to it since, the full round of the checks runs on the joined version, and only a page that both of them touch is opened again.
+**What shows only in the real place is named before the release,** since nobody looks for it afterwards: a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it does not go out by itself: it waits for their word. What is tried is what goes out: when other work was joined to it since, the full round of the checks runs on the joined version, and only what both of them touch, a file or a page, is read and opened again (`reader.md`).
 
 
 ## When the trial finds a fault
@@ -51,7 +52,7 @@ Nothing has reached the people: they go on with the version they have.
 
 1. Find the cause, repair it, and leave a test that would have caught it.
 2. Try again what failed and what the repair touched. The reviewer reads the repair (`reader.md`).
-3. Then the full round of the checks, once. Only when all of it is well does it go out.
+3. Then the full round of the checks, once. A fault that shows only there is repaired like any other, and the repair is read before the round runs again. Only when all of it is well does it go out.
 
 The owner is not disturbed for this; one line in the report says it. They are asked when the repair needs one of the five, or when the same check failed three times and the cause is not known: then it stays unreleased, and they are told what was seen and what is recommended. A fault that the running version has already is told at once and becomes a piece of its own.
 
@@ -61,6 +62,7 @@ One of these is enough:
 
 - something the person asked for in this piece that is missing, was misunderstood, or has no proof;
 - a row of the reference (`reference.md`) that belongs to this piece and is open;
+- a line of "The settings of the release" without a result, or a key past its last day;
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, with a picture from there;
 - a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
