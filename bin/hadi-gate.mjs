@@ -1044,7 +1044,7 @@ function unfollowed({ data, state }, { docs, files, others, line, open, asking }
       strangers.length &&
       !pieces.includes(data.piece) &&
       !state.rows?.includes(no) &&
-      strangers.some((x) => line[x] && onlyPlan(line[x].data, line[x].state))
+      strangers.some((x) => line[x]?.state && onlyPlan(line[x].data, line[x].state))
     ) {
       notes.push(
         `${no} of the reference names ${strangers.join(", ")}, which builds nothing itself: say which batch closes it`,
@@ -2884,14 +2884,19 @@ const refused = (e, status) => e.message.includes(`answered ${status} to`) || e.
  * link. Any other title of the owner's about a decision is read as a comment with those words; one that Claude opened is work.
  */
 async function pressed(root, prs, since, decisions, owners, seen) {
-  const all = new Map();
+  const all = new Map(),
+    answers = [],
+    // What is no answer at all is always said; a press that came to nothing only while something waits.
+    notes = [],
+    missed = [];
   for (const owner of owners)
     try {
       const of = new URLSearchParams({ creator: owner, state: "all", ...(since && { since }) });
       for (const i of await pages(root, `/repos/${repo(root)}/issues?${of}`)) all.set(i.number, i);
     } catch (e) {
       // A repository without issues holds none. Anything else is no answer, and a refusal may stand there.
-      if (!refused(e, 410)) throw e;
+      if (refused(e, 422)) notes.push(`GitHub knows no "${owner}", named in ${CONFIG}: nothing is theirs`);
+      else if (!refused(e, 410)) throw e;
     }
   // GitHub's list is some seconds behind the event, and ahead of one that is judged late.
   if (seen?.gone) all.delete(seen.number);
@@ -2899,10 +2904,6 @@ async function pressed(root, prs, since, decisions, owners, seen) {
     const listed = all.get(seen.number);
     all.set(seen.number, listed?.updated_at > seen.updated_at ? { ...listed, renamed: seen.renamed } : seen);
   }
-  const answers = [],
-    // What is no answer at all is always said; a press that came to nothing only while something waits.
-    notes = [],
-    missed = [];
   for (const i of all.values()) {
     const title = plain(i.title),
       codes = title.match(PRESSED)?.[1].trim().split(" ");
@@ -3278,6 +3279,8 @@ async function result(root, n, seen) {
         process.env.HADI_GATE_VERSION ? `#hadi-gate=${process.env.HADI_GATE_VERSION}` : ""
       }`,
     });
+  // The file that found the shared check asks which results stand, when this breaks off on another pull request.
+  const judged = () => process.env.HADI_GATE_JUDGED && appendFileSync(process.env.HADI_GATE_JUDGED, `${n}\n`);
   try {
     // Two answers may be judged at the same time, and the older run may write last. So each looks again after it wrote.
     let was,
@@ -3299,9 +3302,11 @@ async function result(root, n, seen) {
       was = String(is);
       if (!now.asked) break;
     }
+    judged();
     return text;
   } catch (e) {
     await mark("error", "The check itself failed: see its page");
+    judged();
     throw e;
   }
 }

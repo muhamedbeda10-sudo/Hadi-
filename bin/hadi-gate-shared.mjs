@@ -13,7 +13,7 @@
 // is judged. A session of Claude's often reaches the application's repository and not Hadi's issues: there the version is the
 // one that GitHub's run wrote beside its last result. What a session finds opens nothing by itself.
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -56,7 +56,12 @@ async function get(url, options, tries = 3) {
 /** What a program of this computer writes, or a refusal in its own words. */
 function told(program, args) {
   try {
-    return execFileSync(program, args, { encoding: "utf8", maxBuffer: 2 ** 28, stdio: ["ignore", "pipe", "pipe"] });
+    return execFileSync(program, args, {
+      encoding: "utf8",
+      maxBuffer: 2 ** 28,
+      timeout: 120_000,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
   } catch (e) {
     return refuse(`${program} gave no answer: ${(e.stderr || e.message).trim().split("\n")[0].slice(0, 200)}`);
   }
@@ -129,7 +134,48 @@ export async function chosen(issues, owners, first, now, madeWith) {
   }
   return { soon };
 }
-async function approved({ owners, shared }) {
+/** Hadi's main version kept beside the check, for a session: its commits, and a file of one when it is asked for. */
+const copyOf = (store) => join(store, "hadi.git");
+/**
+ * Whether a commit is on Hadi's main version. Anyone's own copy of the repository answers under the same address, so no
+ * commit runs before this was asked.
+ */
+async function onMain(store, commit) {
+  if (onGitHub()) {
+    const { status } = await ask(`${HADI}/compare/${commit}...main?per_page=1`).catch((e) => {
+      if (/ 404\b/.test(e.message)) return {};
+      throw e;
+    });
+    return ["ahead", "identical"].includes(status);
+  }
+  const copy = copyOf(store),
+    holds = () => {
+      try {
+        execFileSync("git", ["-C", copy, "merge-base", "--is-ancestor", commit, "main"], { stdio: "ignore" });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+  if (existsSync(copy)) {
+    if (holds()) return true;
+    told("git", ["-C", copy, "fetch", "-q", "origin", "+main:main"]);
+    return holds();
+  }
+  const part = `${copy}.${process.pid}`,
+    from = `${process.env.HADI_GATE_GIT || "https://github.com"}/${HADI}.git`;
+  mkdirSync(store, { recursive: true });
+  told("git", ["clone", "-q", "--bare", "--filter=blob:none", "--single-branch", "--branch", "main", from, part]);
+  try {
+    renameSync(part, copy);
+  } catch (e) {
+    // Another step came first with the same copy.
+    if (!existsSync(copy)) throw e;
+    rmSync(part, { recursive: true, force: true });
+  }
+  return holds();
+}
+async function approved({ owners, shared }, store) {
   const issues = [];
   for (const owner of owners)
     try {
@@ -149,12 +195,7 @@ async function approved({ owners, shared }) {
       : (events.find((e) => e.event === "renamed")?.rename?.from ?? i.title);
   });
   if (!commit) refuse(soon ?? "the owner said yes to no version of the check yet", None);
-  // Anyone's own copy of the repository answers under the same address: the commit has to be on Hadi's main version.
-  const { status } = await ask(`${HADI}/compare/${commit}...main?per_page=1`).catch((e) => {
-    if (/ 404\b/.test(e.message)) return {};
-    throw e;
-  });
-  if (!["ahead", "identical"].includes(status))
+  if (!(await onMain(store, commit)))
     refuse(
       `the yes in issue #${issue} of Hadi names ${commit}, which is not on the main version of Hadi. The version before it runs again after an issue there with the title "refuse hadi-gate ${commit}"`,
       None,
@@ -174,7 +215,7 @@ const repository = (root) => {
   );
 };
 /** The version GitHub's run judged by the last time in this application, or the one it was set up with. */
-async function reported(root, { shared }) {
+async function reported(root, { shared }, store) {
   const repo = process.env.GITHUB_REPOSITORY || repository(root);
   const found = [];
   for (const pr of await ask(`${repo}/pulls?state=all&sort=updated&direction=desc&per_page=5`))
@@ -183,24 +224,28 @@ async function reported(root, { shared }) {
         s.context === RESULT && s.creator?.login === "github-actions[bot]" && s.target_url?.match(NAMES)?.[1];
       if (commit) found.push({ commit, at: s.created_at ?? "" });
     }
-  return found.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))[0]?.commit ?? shared.from;
+  found.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  // Whoever may push a workflow to the application can write such a result: it never leads outside Hadi's main version.
+  for (const { commit } of found) if (await onMain(store, commit)) return commit;
+  return shared.from;
 }
 /** The check of that commit, kept in the folder of git, where no commit of the application carries it along. */
 async function fetched(store, commit) {
   const folder = join(store, commit),
     file = join(folder, "hadi-gate.mjs");
   if (existsSync(file)) return file;
-  const from = `${process.env.HADI_GATE_FILES || "https://raw.githubusercontent.com"}/${HADI}/${commit}/${FILE}`;
   let text;
   if (onGitHub())
     try {
       text = await ask(`${HADI}/contents/${FILE}?ref=${commit}`, { form: "raw" });
     } catch (e) {
       if (!(e instanceof Refusal)) throw e;
-      const answer = await get(from, { headers: { "user-agent": "hadi-gate" } });
+      const from = `${process.env.HADI_GATE_FILES || "https://raw.githubusercontent.com"}/${HADI}/${commit}/${FILE}`,
+        answer = await get(from, { headers: { "user-agent": "hadi-gate" } });
       text = answer.ok ? answer.text : refuse(`the check of ${commit} did not come (${answer.status})`);
     }
-  else text = told("curl", ["-fsSL", "--retry", "2", "--max-time", "30", from]);
+  else if (await onMain(store, commit)) text = told("git", ["-C", copyOf(store), "show", `${commit}:${FILE}`]);
+  else refuse(`${commit} is not on the main version of Hadi`);
   if (!text.startsWith("#!/usr/bin/env node")) refuse(`what came for ${commit} is not the check`);
   mkdirSync(folder, { recursive: true });
   // Two steps at the same time: neither reads half a file.
@@ -239,11 +284,11 @@ async function find(root, command) {
   if (writes && known && (command === "hook" || Date.now() - known.at < HOUR)) return run(known.commit);
   let commit;
   try {
-    commit = await approved(config);
+    commit = await approved(config, store);
   } catch (e) {
     if (!(e instanceof Refusal) || onGitHub() || (e instanceof None && !writes)) throw e;
     try {
-      commit = e instanceof None ? config.shared.from : await reported(root, config);
+      commit = e instanceof None ? config.shared.from : await reported(root, config, store);
     } catch (silent) {
       if (!(silent instanceof Refusal) || !writes) throw silent;
       commit = known?.commit ?? config.shared.from;
@@ -268,7 +313,7 @@ async function find(root, command) {
  * Nothing could be judged: a green result from before must not stand for it. It is written where the check itself would have
  * written its result, and for nobody else: anyone may open an issue in a public repository.
  */
-async function closed(root, why) {
+async function closed(root, why, judged) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${why}\n`);
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")),
     config = JSON.parse(readFileSync(join(root, CONFIG), "utf8")),
@@ -282,8 +327,10 @@ async function closed(root, why) {
         ? [...named(event.changes?.title?.from), ...named(issue.title)]
         : []
       : [event.pull_request?.number ?? event.issue?.number].filter(Boolean);
-  for (const n of new Set(about))
+  // A pull request that got its result before the check broke off on the next one keeps it.
+  for (const n of new Set(about.map(String)))
     try {
+      if (judged.includes(n)) continue;
       const pr = await ask(`${repo}/pulls/${n}`);
       if (pr.state !== "open" || pr.base.ref !== (config.main ?? pr.base.repo.default_branch)) continue;
       await ask(`${repo}/statuses/${pr.head.sha}`, {
@@ -303,20 +350,23 @@ if (
 ) {
   const args = process.argv.slice(2);
   let root;
-  const shut = async (why) => {
+  const shut = async (why, judged = []) => {
     if (onGitHub() && args[0] === "ci" && root)
-      await closed(root, why).catch((e) => console.error(`The result could not be written: ${e.message}`));
+      await closed(root, why, judged).catch((e) => console.error(`The result could not be written: ${e.message}`));
   };
   try {
     root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-    const { commit, file } = await find(root, args[0]);
+    const { commit, file } = await find(root, args[0]),
+      done = `${file}.${process.pid}.judged`;
     process.exitCode =
       spawnSync(process.execPath, [file, ...args], {
         stdio: "inherit",
-        env: { ...process.env, HADI_GATE_VERSION: commit },
+        env: { ...process.env, HADI_GATE_VERSION: commit, HADI_GATE_JUDGED: done },
       }).status ?? (args[0] === "hook" ? 1 : 2);
     // 0 and 1 are its judgements. With anything else it broke off, perhaps before it wrote.
-    if (process.exitCode > 1) await shut("The check itself failed: see its page");
+    const judged = existsSync(done) ? readFileSync(done, "utf8").split("\n") : [];
+    rmSync(done, { force: true });
+    if (process.exitCode > 1) await shut("The check itself failed: see its page", judged);
   } catch (e) {
     const why = `hadi-gate refuses: ${e.message}. Nothing is judged, and nothing is merged.`;
     console.error(e instanceof Refusal ? why : e);

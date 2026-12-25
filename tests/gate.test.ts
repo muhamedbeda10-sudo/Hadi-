@@ -740,6 +740,7 @@ async function hub(state: {
       }
       if (path === "/issues") {
         const by = new URL(q.url!, "http://x").searchParams.get("creator");
+        if (by === "nobody-now") return ((r.statusCode = 422), answer({}));
         return answer((state.issues ?? []).filter((i) => i.user.login === by));
       }
       const events = path.match(/^\/issues\/(\d+)\/events$/)?.[1];
@@ -1078,9 +1079,14 @@ describe.concurrent("on GitHub", () => {
     state.issues = [refusal];
     state.comments = [comment(`approve ${code}`, { ...later, updated_at: later.created_at })];
     state.statuses.unshift({ context: "hadi-gate", state: "success" });
+    // It says whose result stands, for the file that found the shared check.
+    const stands = join(a.root, "../judged");
+    Object.assign(key, { HADI_GATE_JUDGED: stands });
     expect(
       (await ci("issues", { action: "edited", issue: refusal, changes: { title: { from: "The printer" } } })).code,
     ).toBe(2);
+    expect(readFileSync(stands, "utf8")).toBe("7\n");
+    Object.assign(key, { HADI_GATE_JUDGED: "" });
     expect(state.statuses[0].state).toBe("pending");
     // The run of the opening that comes late goes by what GitHub says now.
     await ci("issues", { action: "opened", issue: was });
@@ -1105,6 +1111,15 @@ describe.concurrent("on GitHub", () => {
     expect((await a.run(["merge", "7"], key)).code).toBe(0);
     expect(state.merged).toEqual([{ sha: head, merge_method: "squash" }]);
   }, 300_000);
+  it("takes the yes of one owner when GitHub no longer knows the name of another", async () => {
+    const { a, state, key, yes } = await asked(["--owner", "the-owner,nobody-now"]);
+    state.comments = [yes];
+    a.git("checkout", "-q", "b");
+    expect(await a.run(["check", "--pr", "7"], key)).toMatchObject({
+      code: 0,
+      out: expect.stringContaining('knows no "nobody-now"'),
+    });
+  }, 60_000);
   it("asks through gh outside GitHub Actions, also where a token is set", async () => {
     const a = app();
     a.write({

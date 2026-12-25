@@ -2,18 +2,16 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## 0.18.0 (2026-12-31)
+## Not in a version yet
 
-The check, `hadi-gate`. The library is as in 0.17.6:
+On the main version since 25 December 2026, for `hadi-gate` alone. The library is as in 0.17.6, so no application has anything to take. No check that stands in an application changes by it, and none is renewed before the owner says so:
 
 - **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. A row leaves the piece only by a new yes to the plan. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
 - **The check speaks in the five steps:** what it finds open, and what it asks proof of, carries the name of the step before the number of the station: "step 4, read by another: station 8 (the review) is open".
 - **The owner's yes by a ready link:** `check --pr <number>` prints the address of a new issue on GitHub that is filled in, and one press gives the yes that had to be typed before. It is counted by the conditions of the comment, and an issue whose title was changed does not count. It stops what comes through Claude's connection to GitHub; it cannot see who sits at a browser that is signed in as the owner. The workflow listens to new issues for it, with the permissions it has: `init` writes it anew.
 - **One check for all applications,** when an application chooses it: `init --shared`. The owner's one press in Hadi's repository opens a version for all of them, the first application at once and the others two days later, and one press takes it back. "One check for all applications" in `docs/integration.md`.
 
-**How to move over:** nothing to do for the library.
-
-**How to renew the check:** without `hadi-gate`, nothing to do. With it, and only when the owner says that it is time: a short piece on a branch of its own, `init --shared` from this version (`init --shared first` in the one application that takes a version first, the others two days later), with what is to change beside it in the same `init` (`--checks`, `--reader`), and a `decide permission` that names `hadi-gate` and the new workflow. This once the owner's yes is still the typed comment, since the change is judged by the check that is there. It is the last renewal: from then on a version needs one press in Hadi's repository for all applications and nothing in any of them. Before the first application the version itself needs that press, or its check judges nothing. `init` without `--shared` renews the application's own copy as before.
+**How to renew the check:** without `hadi-gate`, nothing to do. With it, and only when the owner says that it is time: a short piece on a branch of its own, `init --shared` from Hadi's main version (`init --shared first` in the one application that takes a version first, the others two days later), with what is to change beside it in the same `init` (`--checks`, `--reader`), and a `decide permission` that names `hadi-gate` and the new workflow. This once the owner's yes is still the typed comment, since the change is judged by the check that is there. It is the last renewal: from then on a version needs one press in Hadi's repository for all applications and nothing in any of them. Before the first application the version itself needs that press, or its check judges nothing. Without `--shared` `init` renews the application's own copy as before.
 
 ## 0.17.6 (2026-12-24)
 

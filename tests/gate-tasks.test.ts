@@ -962,6 +962,13 @@ describe.concurrent("the checklist, with holes planted in it", () => {
     await a.line([...PASS7, "--piece", "L002"]);
     a.save();
     expect((await a.run(["check"])).out).toContain("B008 of the reference names L003, which builds nothing itself");
+    // A log of another piece that cannot be read is a fault to put right, and does not break the check.
+    const whole = readFileSync(early, "utf8");
+    writeFileSync(early, `<<<<<<< ours\n${whole}`);
+    a.save();
+    expect((await a.run(["check"])).out).toContain("L003.json: it cannot be read");
+    writeFileSync(early, whole);
+    a.save();
     // Nor a piece that had no row at all when it got its yes.
     const own = join(a.root, "docs/line/L002.json"),
       none = JSON.parse(readFileSync(own, "utf8")) as { log: { rows?: string[] }[] };
