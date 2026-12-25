@@ -1524,6 +1524,22 @@ const onPaper = async ([lang, theme, width]) => {
   say(`${who} the total stands once, at the end`, paper.foot === "table-row-group", paper.foot);
   say(`${who} the heads are there on each page`, paper.head === "contents", paper.head);
   say(`${who} one list does not lie over the next`, !paper.over);
+  // The heads of figures end where the figures do, one that sorts and one that does not.
+  const ends = await print(() =>
+    page.evaluate((rtl) => {
+      const t = document.querySelector(".hd-table:has(thead .hd-th>.hd-clip)"),
+        end = (e) => {
+          const r = document.createRange();
+          r.selectNodeContents(e);
+          return rtl ? r.getBoundingClientRect().left : r.getBoundingClientRect().right;
+        },
+        row = t.querySelector("tbody tr").children;
+      return [...t.querySelectorAll("thead th")].flatMap((h, i) =>
+        h.dataset.kind === "number" ? [Math.round(end(h.querySelector(".hd-clip")) - end(row[i]))] : [],
+      );
+    }, lang === "ar"),
+  );
+  say(`${who} heads stand over their figures`, ends.length === 3 && ends.every((d) => Math.abs(d) < 2), `${ends}`);
   say(`${who} the screen is as before after it`, after.rows === before.rows, `${after.rows} for ${before.rows}`);
   await context.close();
 };

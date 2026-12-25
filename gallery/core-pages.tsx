@@ -1035,6 +1035,7 @@ export function corePages(l: L): Leaf[] {
                   value: (r) => [r.qty, Math.floor(r.qty / 3), r.qty - Math.floor(r.qty / 3)][i],
                   kind: "number",
                   width: 112,
+                  sortable: i !== 1,
                   total: "sum",
                 })),
                 {
