@@ -196,6 +196,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     id = useId(),
     scroller = useRef<HTMLDivElement | null>(null),
     cards = useRef<HTMLUListElement>(null),
+    // One for the table: `localeCompare` with options makes a new one for each pair it compares.
     collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), []);
 
   const place = (c: Column<T>) => {
@@ -1014,6 +1015,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                                 server={!!p.server}
                                 value={state.filters[c.id] ?? []}
                                 sorted={s}
+                                collator={collator}
                                 show={(x) =>
                                   x === BLANK
                                     ? "—"
@@ -1327,6 +1329,7 @@ function HeadMenu<T>({
   server,
   value,
   sorted,
+  collator,
   show,
   onSort,
   onFilter,
@@ -1339,6 +1342,7 @@ function HeadMenu<T>({
   server: boolean;
   value: string[];
   sorted?: Sort;
+  collator: Intl.Collator;
   show: (v: string) => string;
   onSort: (desc: boolean) => void;
   onFilter: (value: string[]) => void;
@@ -1354,9 +1358,10 @@ function HeadMenu<T>({
       const v = textOf(c.value(r));
       n.set(v, (n.get(v) ?? 0) + 1);
     }
-    return [...n].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
-  }, [rows, c, choices, server]);
-  const found = all.filter(([v]) => fold(show(v)).includes(fold(text))),
+    return [...n].sort((a, b) => collator.compare(a[0], b[0]));
+  }, [rows, c, choices, server, collator]);
+  const wanted = fold(text),
+    found = wanted ? all.filter(([v]) => fold(show(v)).includes(wanted)) : all,
     on = new Set(value);
   return (
     <div className="hd-headmenu-in">

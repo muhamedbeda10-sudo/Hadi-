@@ -1124,6 +1124,30 @@ describe("a table on a phone and on paper", () => {
       const [first] = within(screen.getByRole("list", { name: "Orders" })).getAllByRole("listitem");
       expect(first).toHaveTextContent(/A.*Count12/);
     }));
+  it("the menu of a head sorts its values with one collator, in the order localeCompare gives", async () => {
+    const names = ["WO-10", "WO-9", "wo-9", "لوح 12", "لوح 3", "أحمد", "احمد", "", "7", "007", "12", "—", "Zoë", "Zoe"],
+      wanted = names
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .join();
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={names.map((name, i) => ({ id: `${i}`, name }))}
+        rowKey={(r) => r.id}
+        columns={[{ id: "name", header: "Name", value: (r) => r.name }]}
+      />,
+    );
+    // With options it makes a collator for each pair: thousands of values held the page for a second.
+    const slow = vi.spyOn(String.prototype, "localeCompare");
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Name" }));
+    const said = [...document.querySelectorAll(".hd-values label")].map((e) => e.textContent!.replace(/1$/, ""));
+    expect(slow).not.toHaveBeenCalled();
+    slow.mockRestore();
+    // What is empty stands under a dash of its own, first.
+    expect(said[0]).toBe("—");
+    expect(said.slice(1).join()).toBe(wanted);
+  });
   it("every row and column says its name in the page, moved, hidden or on a card", () => {
     const marks = (all: Iterable<Element>) => [...all].map((e) => e.getAttribute("data-column")),
       table = (p: Partial<H.DataTableProps<(typeof rows)[number]>> = {}) => (

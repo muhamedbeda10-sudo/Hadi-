@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## For the version after those two
+
+For the library. A figure, a permission and what is stored stay as they were:
+
+- **The menu in the head of a column opens three to eight times faster** where the column holds thousands of different values: with 9,000 of them in about 0.1 seconds in place of 0.3 to 0.7, and on a computer four times slower in about half a second in place of 1.5 to 4.4. The values stand in the same order as before, compared in four languages with Arabic words, numbers and mixed codes.
+
+**How to move over:** nothing to do.
+
 ## For the version after the next
 
 For the library. A figure, a permission and what is stored stay as they were:
