@@ -2,9 +2,9 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.17.7 (2026-12-25)
 
-For the library, waiting on its branch for the weekly release:
+For the library. Nothing in it is urgent, and a figure, a permission and what is stored stay as they were:
 
 - **Cards on a phone show the totals** of the list under them, and of each group in its card: the figures the table shows on a wide screen. They were missing without a word. Long words break inside their card, and with `fill` the cards scroll in their frame with the foot in view. On a low screen at least 200 pixels of them stay, and the page scrolls.
 - **A row with a double press of its own has it again** when the first press opens a side panel over that spot. Since 0.17.4 the second press was lost there. The panel still gets nothing of it. Where the first press opens a dialog or a question, the second stays lost, as it should.
