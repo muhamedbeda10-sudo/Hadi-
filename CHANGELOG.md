@@ -14,7 +14,7 @@ The way of working, in force since it stands on the main version:
   - **Steps written down by hand:** `start`, `pass`, the stations, the three lines after a piece. GitHub holds the times.
   - **Small releases one after the other** in place of batches: the smallest thing that is useful by itself, never two gathered into one.
   - Measured on one invented release with the same code and the same faults, from "the code is tried" to the end of the last reading: 13.7 minutes before and 8.7 after, and less than a third of the use. Both ways found the two planted faults. The old one also found that a slip printed from a dark screen comes out pale, which the new one missed: the reader's page names it now. **No real application has been measured.**
-  - **How to move over:** nothing to do. The next piece takes these pages, and one under way ends as it began. `docs/checks/` and the older rows stay as they are, and nobody writes in them. An application whose `hadi-gate` is older still answers its steps, as `skills/hadi/SKILL.md` says, until its check is renewed.
+  - **How to move over:** nothing to do for the pages: the next piece takes them, and one under way ends as it began. `docs/checks/` and the older rows stay as they are, and nobody writes in them. **An application whose `hadi-gate` is older still has to give it its steps, and in large work the table too,** until its check is renewed (`skills/hadi/SKILL.md`): the whole of the time is saved only then.
 
 `hadi-gate`, on the main version since 25 December 2026. Nothing for the library, and no check that stands in an application changes by it:
 
