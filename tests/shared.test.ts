@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,9 +20,19 @@ const store = mkdtempSync(join(tmpdir(), "hadi store ")),
     UNABLE: '#!/usr/bin/env node\nimport { nothing } from "node:fs";\nnothing();',
     FORK: '#!/usr/bin/env node\nconsole.log("somebody\'s own copy")',
   };
-execFileSync("git", ["clone", "-q", "--bare", "file://" + process.cwd(), repo], { stdio: "pipe" });
-// As GitHub does. The checkout of the tests may hold its last commit alone, and git then asks for the rest without end.
-execFileSync("git", ["-C", repo, "config", "uploadpack.allowFilter", "true"]);
+// One made here: the checkout of the tests may hold its last commit alone.
+const folder = join(store, "copy");
+cpSync("bin", join(folder, "bin"), { recursive: true });
+const git = (...args: string[]) =>
+  execFileSync("git", ["-c", "user.name=a", "-c", "user.email=a@example.com", "-c", "commit.gpgsign=false", ...args], {
+    ...{ cwd: folder, encoding: "utf8", stdio: "pipe" },
+  }).trim();
+git("init", "-q", "-b", "main");
+git("add", "-A");
+git("commit", "-qm", "Hadi");
+const HEAD = git("rev-parse", "HEAD");
+git("clone", "-q", "--bare", folder, repo);
+git("-C", repo, "config", "uploadpack.allowFilter", "true");
 const inHadi = (args: string[], input = "") =>
     execFileSync("git", ["-C", repo, "-c", "user.name=a", "-c", "user.email=a@example.com", ...args], {
       ...{ encoding: "utf8", input, stdio: "pipe" },
@@ -43,7 +53,6 @@ inHadi(["update-ref", "refs/heads/fork", FORK]);
 afterAll(() => rmSync(store, { recursive: true, force: true }));
 
 const HOUR = 3600_000,
-  HEAD = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
   ago = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
 let number = 0;
 /** What the owner opened by hand in Hadi's repository, so many hours ago. */
@@ -197,7 +206,7 @@ const own = (a: App, args: string[], more: Record<string, string> = {}) => {
   writeFileSync(join(bin, "gh"), '#!/bin/sh\nexec curl -fsS "$GITHUB_API_URL/$2"\n', { mode: 0o755 });
   const env = {
     ...{ PATH: `${bin}:${process.env.PATH}`, GITHUB_API_URL: hadi.url },
-    ...{ HADI_GATE_GIT: `file://${store}`, HADI_GATE_PAUSE: "0", ...more },
+    ...{ HADI_GATE_GIT: `file://${store}`, HADI_GATE_PAUSE: "0", GIT_ALLOW_PROTOCOL: "file:http", ...more },
   };
   return a.run(args, env, "{}", join(a.root, ".github/hadi-gate.mjs"));
 };
@@ -206,7 +215,7 @@ describe("the file an application keeps in the place of the check", () => {
   const settings = (a: App) => JSON.parse(readFileSync(join(a.root, ".github/hadi-gate.json"), "utf8")) as object,
     RUN = { GITHUB_ACTIONS: "true", GITHUB_TOKEN: "t" };
   it("on GitHub finds the check by the owner's press, gives its answer on, and refuses where nobody answers", async () => {
-    const a = app({ init: ["--owner", "the-owner", "--shared", "first"] });
+    const a = app({ init: ["--owner", "the-owner", "--shared", "first"], hadi: join(folder, "bin/hadi-gate.mjs") });
     await a.start();
     expect(settings(a)).toMatchObject({ shared: { first: true, from: HEAD } });
     const store = join(a.root, ".git/hadi-gate");
@@ -282,7 +291,7 @@ describe("the file an application keeps in the place of the check", () => {
     ...{ target_url: `https://github.com/team/store/actions/runs/5#hadi-gate=${commit}`, ...more },
   });
   it("in a session without Hadi's repository runs what GitHub's run judged by last", async () => {
-    const a = app({ init: ["--owner", "the-owner", "--shared"] });
+    const a = app({ init: ["--owner", "the-owner", "--shared"], hadi: join(folder, "bin/hadi-gate.mjs") });
     await a.start();
     a.branch("b");
     const last = join(a.root, ".git/hadi-gate/last.json"),
@@ -342,7 +351,7 @@ describe("the file an application keeps in the place of the check", () => {
     hadi.closed = false;
   }, 60_000);
   it("stays when the settings change, goes back to a check of its own, and names no third way", async () => {
-    const a = app({ init: ["--owner", "the-owner", "--shared"] });
+    const a = app({ init: ["--owner", "the-owner", "--shared"], hadi: join(folder, "bin/hadi-gate.mjs") });
     await a.start();
     hadi.issues = [yes(A)];
     const file = join(a.root, ".github/hadi-gate.mjs"),
