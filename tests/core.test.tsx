@@ -1544,3 +1544,142 @@ describe("shortcut", () => {
     expect([plain.mock.calls.length, shifted.mock.calls.length]).toEqual([1, 1]);
   });
 });
+describe("a table over the whole window", () => {
+  const T = (p: Partial<H.DataTableProps<Row>>) => (
+    <div>
+      <button type="button">Behind</button>
+      <H.DataTable label="Parts" rows={rows} rowKey={(r) => r.id} columns={columns} {...p} />
+    </div>
+  );
+  const wrap = () => document.querySelector(".hd-table-wrap")!;
+  it("has no button for it unless the application asks", () => {
+    show(<T name="parts" />);
+    expect(screen.queryByText("Full screen")).toBeNull();
+  });
+  it("fills the window and comes back with its order, its filter, its chosen rows and the same elements", async () => {
+    show(<T full bulk={(r) => <b>{r.length} to move</b>} expand={() => <input aria-label="Remark" />} />);
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    await userEvent.click(screen.getByLabelText("Choose row: Tank"));
+    await userEvent.click(screen.getByLabelText("Details: Tank"));
+    await userEvent.type(screen.getByLabelText("Remark"), "late");
+    const row = screen.getByLabelText("Choose row: Tank").closest("tr"),
+      behind = screen.getByText("Behind");
+    await userEvent.click(screen.getByText("Full screen"));
+    expect(wrap()).toHaveAttribute("data-whole");
+    expect(behind.inert).toBe(true);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await userEvent.click(screen.getByText("Back to the page"));
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(behind.inert).toBe(false);
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(names()).toEqual(["Cabinet", "Radiator", "Tank"]);
+    expect(screen.getByText("1 to move")).toBeInTheDocument();
+    expect(screen.getByLabelText("Remark")).toHaveValue("late");
+    expect(screen.getByLabelText("Choose row: Tank").closest("tr")).toBe(row);
+  });
+  it("Escape closes what is open over it first, then leaves", async () => {
+    show(<T full />);
+    await userEvent.click(screen.getByText("Full screen"));
+    await userEvent.click(screen.getByText("Columns"));
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).toHaveAttribute("data-whole");
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+  });
+  it("lets a side panel be used that opens in a place of the page put out of reach", async () => {
+    const P = () => {
+      const [open, set] = useState(false);
+      return (
+        <>
+          <T full onOpen={() => set(true)} />
+          <aside>
+            <i>Other</i>
+            {open && (
+              <H.SidePanel title="Tank" onClose={() => set(false)}>
+                <button type="button">In the panel</button>
+              </H.SidePanel>
+            )}
+          </aside>
+        </>
+      );
+    };
+    show(<P />);
+    await userEvent.click(screen.getByText("Full screen"));
+    const aside = screen.getByText("Other").parentElement!;
+    expect(aside.inert).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "Tank" }));
+    expect(screen.getByText("In the panel").closest("[inert]")).toBeNull();
+    expect(screen.getByText("Other").inert).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByText("In the panel")).toBeNull();
+    expect(wrap()).toHaveAttribute("data-whole");
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(document.querySelector("[inert]")).toBeNull();
+  });
+  it("keeps the way back while it loads, and gives the page back when it goes", async () => {
+    const { rerender, unmount } = show(<T full />);
+    const again = (ui: ReactElement) =>
+      rerender(
+        <H.HadiProvider theme="light">
+          <H.ToastProvider>{ui}</H.ToastProvider>
+        </H.HadiProvider>,
+      );
+    await userEvent.click(screen.getByText("Full screen"));
+    again(<T full loading />);
+    expect(wrap()).toHaveAttribute("data-whole");
+    expect(screen.getByText("Back to the page")).toBeInTheDocument();
+    again(<T full rows={[]} />);
+    expect(screen.getByText("Back to the page")).toBeInTheDocument();
+    unmount();
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+});
+describe("the rows a table shows", () => {
+  it("are told once for each change, in their order, those of other pages too", async () => {
+    const f = vi.fn();
+    const T = () => {
+      const [keys, set] = useState<string[]>([]),
+        [n, more] = useState(0);
+      return (
+        <>
+          <H.DataTable
+            label="Parts"
+            rows={rows.map((r) => ({ ...r }))}
+            rowKey={(r) => r.id}
+            columns={columns}
+            pageSize={2}
+            onShown={(k) => {
+              f(k);
+              set(k);
+            }}
+          />
+          <output>{keys.join()}</output>
+          <button type="button" onClick={() => more(n + 1)}>
+            Draw again
+          </button>
+        </>
+      );
+    };
+    show(<T />);
+    expect(f.mock.calls).toEqual([[["a", "b", "c"]]]);
+    await userEvent.click(screen.getByText("Draw again"));
+    await userEvent.click(screen.getByText("Next"));
+    expect(f).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(document.querySelector("output")).toHaveTextContent("b,c,a");
+    await userEvent.click(screen.getByLabelText("Filter: Line"));
+    await userEvent.click(screen.getByRole("checkbox", { name: /^A/ }));
+    expect(document.querySelector("output")).toHaveTextContent("c,a");
+  });
+  it("are not told while they load", () => {
+    const f = vi.fn(),
+      T = (p: { loading?: boolean; rows: Row[] }) => (
+        <H.DataTable label="Parts" rowKey={(r: Row) => r.id} columns={columns} onShown={f} {...p} />
+      );
+    const { rerender } = render(<H.HadiProvider theme="light">{<T loading rows={[]} />}</H.HadiProvider>);
+    expect(f).not.toHaveBeenCalled();
+    rerender(<H.HadiProvider theme="light">{<T rows={[]} />}</H.HadiProvider>);
+    expect(f.mock.calls).toEqual([[[]]]);
+  });
+});

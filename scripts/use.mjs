@@ -1456,6 +1456,223 @@ const savedView = async ([lang, theme, width]) => {
   await context.close();
 };
 /** A long list on paper: only the rows in view were there, with the total of all of them under the last. */
+/** Keys, rows of many heights, a finger on a head's edge, the table over the whole window, and a phone that is turned. */
+const wholeTable = async ([lang, theme, width]) => {
+  const L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width}] whole table,`,
+    phone = width < 600,
+    full = L("Full screen", "ملء الشاشة"),
+    back = L("Back to the page", "الرجوع إلى الصفحة");
+  const context = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 768 },
+    hasTouch: phone,
+    isMobile: phone,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(4000);
+  const go = async (p, css = "") => {
+    await page.goto("about:blank");
+    await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/${p}`);
+    await page.evaluate(() => document.fonts.ready);
+    if (css) await page.addStyleTag({ content: css });
+  };
+  /** The table that holds an element: its place, what covers it, and the first row in view. */
+  const see = (table) =>
+    table.evaluate((w) => {
+      const r = w.getBoundingClientRect(),
+        box = w.querySelector(".hd-scroll,.hd-cards"),
+        from =
+          w.querySelector("thead>tr:last-child>*")?.getBoundingClientRect().bottom ?? box.getBoundingClientRect().top,
+        first = [...w.querySelectorAll("tbody>[data-row],.hd-cards>li")].find(
+          (e) => e.getBoundingClientRect().bottom > from + 2,
+        );
+      return {
+        window: r.left === 0 && r.top === 0 && r.right === innerWidth && r.bottom === innerHeight,
+        clear: [
+          [r.left + 2, r.top + 2],
+          [r.right - 2, r.top + 2],
+          [r.left + 2, r.bottom - 2],
+          [r.right - 2, r.bottom - 2],
+        ].every(([x, y]) => w.contains(document.elementFromPoint(x, y))),
+        first: first?.querySelector("th,.hd-grow")?.textContent,
+        sort: w.querySelector("[aria-sort=ascending],[aria-sort=descending]")?.textContent ?? "",
+        foot: w.querySelector(".hd-table-foot .hd-end")?.textContent,
+        page: Math.round(scrollY),
+        reach: document.querySelectorAll("[inert]").length,
+      };
+    });
+  await go("demo/planning/materials");
+  const materials = page.locator(".hd-table-wrap");
+  if (!phone) {
+    // Rows of two lines under heads and, in the other table, over totals.
+    const hidden = async (table, times) => {
+      await table.locator("tbody tr[data-row] td").nth(4).focus();
+      const bad = [];
+      for (const key of ["ArrowDown", "ArrowUp"])
+        for (let i = 0; i < times; i++) {
+          await page.keyboard.press(key);
+          const at = await table.evaluate((w) => {
+            const row = document.activeElement?.closest("tbody>[data-row]"),
+              box = w.querySelector(".hd-scroll"),
+              r = row?.getBoundingClientRect(),
+              top = Math.max(...[...w.querySelectorAll("thead tr>*")].map((e) => e.getBoundingClientRect().bottom)),
+              end =
+                w.querySelector("tfoot td")?.getBoundingClientRect().top ??
+                box.getBoundingClientRect().top + box.clientHeight;
+            return !row ? "lost" : r.top < top - 1 ? "under the heads" : r.bottom > end + 1 ? "behind the foot" : "";
+          });
+          if (at) bad.push(`${key} ${i}: ${at}`);
+          if (at === "lost") return bad;
+        }
+      return bad;
+    };
+    const one = await hidden(materials, 40);
+    say(`${who} the arrow keys keep the row in sight, on rows of two lines`, !one.length, `${one.slice(0, 3)}`);
+    await go("table", ".hd-table tbody tr[data-row][data-index$='3']>*{block-size:110px!important}");
+    const orders = page.locator(".hd-table-wrap").first();
+    const two = await hidden(orders, 40);
+    say(`${who} the arrow keys keep the row, on rows of many heights over totals`, !two.length, `${two.slice(0, 3)}`);
+    await go("demo/planning/materials");
+    const long = [];
+    for (let i = 0; i < 12; i++) {
+      long.push(await materials.locator(".hd-scroll").evaluate((e) => e.scrollHeight));
+      await materials.locator(".hd-scroll").evaluate((e) => (e.scrollTop += 400));
+      await page.waitForTimeout(30);
+    }
+    const drift = Math.max(...long) - Math.min(...long);
+    say(`${who} a long list keeps its length while it scrolls`, drift <= 60, `${drift} px`);
+  }
+  // Over the whole window and back.
+  await go("demo/planning/materials");
+  await materials.locator(".hd-th-sort").nth(1).click();
+  await materials.locator(".hd-scroll").evaluate((e) => (e.scrollTop = 1500));
+  await page.waitForTimeout(100);
+  const was = await see(materials);
+  await page.getByRole("button", { name: full }).click();
+  const now = await see(materials);
+  say(
+    `${who} it fills the window, over all of the page`,
+    now.window && now.clear && now.reach > 0,
+    JSON.stringify(now),
+  );
+  const kept = (a, b) => a.first === b.first && a.sort === b.sort && a.foot === b.foot && a.page === b.page;
+  say(`${who} the row, the order and the count stay`, kept(was, now), JSON.stringify([was, now]));
+  await page.screenshot({ path: join(out, `use-whole-table-${lang}-${theme}-${width}.png`) });
+  await page.getByRole("button", { name: L("Columns", "الأعمدة") }).click();
+  const menu = await page.locator(".hd-columns").evaluate((m) => {
+    const r = m.getBoundingClientRect();
+    return m.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 12));
+  });
+  await page.keyboard.press("Escape");
+  await page.locator(".hd-columns").waitFor({ state: "detached" });
+  say(`${who} its menus open over it, and Escape closes only them`, menu && (await see(materials)).window);
+  await materials.locator("tbody .hd-open").nth(16).click();
+  const panel = await page.locator(".hd-panel").evaluate((e) => {
+    const r = e.getBoundingClientRect(),
+      t = document.querySelector(".hd-table-wrap").getBoundingClientRect();
+    return {
+      over: e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+      tall: r.top === 0 && r.bottom === innerHeight,
+      beside: innerWidth <= 900 || r.right <= t.left || t.right <= r.left,
+      focus: e.contains(document.activeElement),
+    };
+  });
+  say(`${who} the side panel of a row stands beside it`, Object.values(panel).every(Boolean), JSON.stringify(panel));
+  await page.keyboard.press("Escape");
+  await page.locator(".hd-panel").waitFor({ state: "detached" });
+  const still = await see(materials);
+  await page.keyboard.press("Escape");
+  const home = await see(materials);
+  say(
+    `${who} Escape closes the panel, then goes back to the same place`,
+    still.window && !home.window && home.reach === 0 && kept(still, home),
+    JSON.stringify([still, home]),
+  );
+  // A list as long as its page: the page stands where it stood.
+  await go("table");
+  const pages = page
+    .locator(".hd-table-wrap")
+    .filter({ has: page.locator('[aria-label="Orders in pages"],[aria-label="الأوامر بصفحات"]') })
+    .first();
+  await pages.getByRole("button", { name: full }).scrollIntoViewIfNeeded();
+  const before = await see(pages);
+  await pages.getByRole("button", { name: full }).click();
+  const inside = await see(pages);
+  await pages.getByRole("button", { name: back }).click();
+  const after = await see(pages);
+  say(
+    `${who} the page under a short list does not move`,
+    inside.window && inside.page === before.page && kept(before, after),
+    JSON.stringify([before, inside, after]),
+  );
+  if (phone) {
+    // A finger that begins on the edge of a head scrolls, and one that rests there first makes the column wider.
+    const orders = page.locator(".hd-table-wrap").first(),
+      cdp = await context.newCDPSession(page);
+    await orders.scrollIntoViewIfNeeded();
+    const size = () =>
+      orders.evaluate((w) => [
+        w.querySelector("table").offsetWidth,
+        Math.abs(w.querySelector(".hd-scroll").scrollLeft),
+      ]);
+    const swipe = async (by, rest) => {
+      const g = await orders.locator(".hd-grip").first().boundingBox(),
+        x = g.x + g.width / 2,
+        y = g.y + g.height / 2,
+        send = (type, dx) =>
+          cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y }] });
+      await send("touchStart", 0);
+      if (rest) await page.waitForTimeout(rest);
+      for (let i = 1; i <= 8; i++) {
+        await send("touchMove", (by * i) / 8);
+        await page.waitForTimeout(16);
+      }
+      await send("touchEnd");
+      await page.waitForTimeout(150);
+      return size();
+    };
+    const f = lang === "ar" ? -1 : 1,
+      [w0] = await size(),
+      [w1, x1] = await swipe(-60 * f, 0),
+      [w2] = await swipe(40 * f, 500);
+    say(`${who} a swipe from a head's edge scrolls the table`, w1 === w0 && x1 > 10, `${w0} ${w1} ${x1}`);
+    say(`${who} the edge held first makes the column wider`, w2 > w1 + 20, `${w1} ${w2}`);
+    // The last open row is closed after the phone was turned: the cards become a table, and the row stays with the person.
+    await pages.locator(".hd-cards>li").nth(3).locator("button").first().click();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await pages.locator(".hd-cards>li").nth(3).locator("button").first().click();
+    await pages.locator("table").waitFor();
+    const at = await page.evaluate(() => {
+      const a = document.activeElement,
+        r = a.getBoundingClientRect();
+      return { row: a.closest("tr")?.querySelector("th")?.textContent, seen: r.top >= 0 && r.bottom <= innerHeight };
+    });
+    say(
+      `${who} a row closed after turning stays in view with the focus`,
+      at.row === "WO-1003" && at.seen,
+      JSON.stringify(at),
+    );
+    await page.setViewportSize({ width, height: 844 });
+    // The message and the side menu of the page.
+    await go("overlays");
+    await page.getByRole("button", { name: L("Save and show a message", "حفظ وإظهار رسالة") }).click();
+    await page.locator(".hd-toast").waitFor();
+    await page
+      .locator(".hd-smallbar button")
+      .first()
+      .evaluate((b) => b.click());
+    await page.locator(".hd-drawer-menu").waitFor();
+    await page.waitForTimeout(300);
+    const over = await page.evaluate(() => {
+      const t = document.querySelector(".hd-toast").getBoundingClientRect(),
+        m = document.querySelector(".hd-drawer-menu").getBoundingClientRect();
+      return { t: [t.top, t.bottom], m: [m.top, m.bottom], clear: m.bottom <= t.top && t.bottom <= innerHeight };
+    });
+    say(`${who} a message lies over no line of the side menu`, over.clear, JSON.stringify(over));
+  }
+  await context.close();
+};
 const onPaper = async ([lang, theme, width]) => {
   const context = await browser.newContext({ viewport: { width, height: 768 }, reducedMotion: "reduce" }),
     page = await context.newPage(),
@@ -1594,6 +1811,14 @@ await Promise.all(
     ["en", "light", 1366],
     ["ar", "dark", 1000],
   ].map(onPaper),
+);
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["en", "dark", 390],
+    ["ar", "light", 390],
+  ].map(wholeTable),
 );
 await turnsDark();
 await done();

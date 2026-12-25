@@ -210,7 +210,7 @@ export interface AssistantProps {
   onRate?: (turn: Turn, good: boolean) => void;
   /** Allows files with a question, such as "image/*,.pdf,.xlsx". */
   accept?: string;
-  /** One line under the box. Default: that it can be wrong. */
+  /** One line under the box. Default: that it can be wrong. `false` leaves it out, for a page that says so elsewhere. */
   note?: ReactNode;
 }
 
@@ -527,7 +527,8 @@ export function Assistant({
           {turns.map((x) =>
             x.from === "person" ? (
               <div key={x.id} className="hd-question" dir="auto">
-                <span className="hd-sr">{t.you}: </span>
+                {/* `bdi`: the side of the question is that of its own words, not of these. */}
+                <bdi className="hd-sr">{t.you}: </bdi>
                 {x.text}
                 {x.files?.map((f) => (
                   <span key={f} className="hd-chip">
@@ -633,7 +634,7 @@ export function Assistant({
             </div>
           </div>
         )}
-        <p className="hd-note">{note ?? t.canBeWrong}</p>
+        {note !== false && <p className="hd-note">{note ?? t.canBeWrong}</p>}
       </div>
     </aside>
   );

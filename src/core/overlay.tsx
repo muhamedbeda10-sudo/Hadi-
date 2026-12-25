@@ -12,12 +12,14 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cx, focusPath, giveBack, givingBack, keepPath, useMedia, useOverPage } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
+import { showOver } from "./whole";
 
 /** Words shown on hover and focus. Never the only place something is said. */
 export function Tooltip({ words, children }: { words: ReactNode; children: ReactElement }) {
@@ -390,6 +392,8 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   useEffect(() => {
     close.current = onClose;
   });
+  // Before the title takes the focus.
+  useLayoutEffect(() => showOver(panel.current), []);
   useEffect(() => {
     return () => {
       requestAnimationFrame(() => {

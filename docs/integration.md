@@ -87,6 +87,17 @@ A table with `groupBy` makes its groups of the rows of the page: send them sorte
 
 Permissions belong to the server. `allowed(items, rights)` only keeps a menu short.
 
+## A table over the whole window, and figures over what it shows
+
+```tsx
+const [shown, setShown] = useState<string[]>([]);
+<DataTable fill full onShown={setShown} rowKey={(r) => r.id} rows={rows} … />
+<Kpis items={kpis(rows.filter((r) => shown.includes(r.id)))} />
+```
+
+- `full` adds the button; without it nothing changes. It fills the window of the browser, under menus, dialogs, messages and the side panel, which stands beside it; the browser's own full screen (F11) is something else. What the page holds round the table is out of reach until it is back, so what narrows the rows there and is needed meanwhile belongs in `toolbar`. None of the table's parents may have a `transform` or a `filter` in css.
+- `onShown` is called when the rows, or their order, change, not on each drawing. The keys are of all the rows that pass, on other pages and in closed groups too; with `server`, of the page alone, so figures over all of them come from the server. For a long list keep the keys in a `Set`.
+
 ## What a person set, on their account
 
 Widths, order, hidden columns, sorting, filters, saved views, sizes and the narrow menu are kept in the browser. To have them follow the person to another computer, give the provider a `store`:
@@ -145,6 +156,10 @@ Every part is left out where the application does not have it. Your own sticky t
 ## The assistant
 
 The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer a piece at a time by changing the last `Turn`. A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+
+- The words of the empty panel say that it can also do things. For one that only reads, give your own: `strings={{ askAbout: "Ask about what is on this page." }}` on the provider.
+- `note` puts your own words under the box, and `note={false}` none.
+- A frame or a colour of your own round the box goes in your own css on `.hd-askbox`. That name stays. Keep it still under `prefers-reduced-motion: reduce`.
 
 ## Hadi's rules in your own checks
 

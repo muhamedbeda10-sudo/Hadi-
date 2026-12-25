@@ -2,6 +2,22 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+For the library. Nothing in it is urgent, and a figure, a permission and what is stored stay as they were:
+
+- **A table over the whole window, and back:** a new prop, `full`, of `DataTable`, off until an application gives it. A button at the end of the bar over the table opens it, and the same button or Escape puts it back. Filters, order, chosen rows, what is open and the row in view stay as they were. Menus, dialogs and messages open over it, and the side panel of a row stands beside it. On a phone too.
+- **The page can know which rows a table shows:** a new prop, `onShown`, gets their keys when they change, for figures of the page's own over the same rows.
+- **A swipe that begins on the edge of a column's head scrolls the table.** It made the column wider or narrower, without the person asking for it. A finger rests there for a moment first to do that; a mouse and the keyboard do it as before.
+- **A long list keeps its length while it scrolls** when its rows are taller than the standard or of many heights: each row is measured. The list grew under the scroll bar, by 190 pixels in one of 200 rows.
+- **The arrow keys keep the row in sight.** It could stand under the heads, behind the totals or under a pinned column, and in a long list of tall rows the keys stopped working after some rows.
+- **A message lies over no line of the side menu of a phone:** it stands at the foot, and the menu ends above it.
+- **A long word in a column's head goes on on the second line** on a touch screen, where the button beside it takes more room.
+- **A row that is closed after the phone was turned stays in view, with the focus.** The list changes between cards and table then, and the place was lost.
+- **The assistant:** a question in Arabic is written from the right in an English page, and the other way round. `note={false}` leaves no empty line. In the narrow side menu its button is a sign with its whole name under it.
+
+**How to move over:** nothing has to be changed. An application that put in css of its own for one of these takes it out: a hidden `.hd-grip` on touch, `scroll-padding` on `.hd-scroll`, another place for `.hd-toasts` over the menu, or a table made to fill the window. One that passes a whole set of `strings` of its own adds `full` ("Full screen") and `unfull` ("Back to the page"). Rows of a table in the page now carry `data-index`: a test that looks for that name finds more.
+
 ## 0.17.7 (2026-12-25)
 
 For the library. Nothing in it is urgent, and a figure, a permission and what is stored stay as they were:

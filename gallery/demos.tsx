@@ -232,6 +232,7 @@ function MaterialsPage({ l }: { l: L }) {
       table={
         <M.AvailabilityMatrix
           fill
+          full
           materials={shown}
           periods={months}
           onExplain={(m, i) => setOpen({ m, i })}

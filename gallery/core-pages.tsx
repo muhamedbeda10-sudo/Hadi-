@@ -242,8 +242,38 @@ function Grouped({ l }: { l: L }) {
         ]}
         bulk={(r) => <H.Button>{l(`Move ${r.length} orders`, `نقل ${r.length} أمر`)}</H.Button>}
         phone="cards"
+        full
       />
     </div>
+  );
+}
+/** A figure of the page's own, over the rows the table shows. */
+function Paged({ l }: { l: L }) {
+  const { format } = H.useHadi(),
+    list = rows(l, 23),
+    [keys, setKeys] = useState<string[]>([]),
+    qty = new Map(list.map((r) => [r.id, r.qty]));
+  return (
+    <H.DataTable
+      phone="cards"
+      full
+      onShown={setKeys}
+      note={`${l("Quantity in these orders", "الكمية في هذه الأوامر")}: ${format.number(keys.reduce((s, k) => s + (qty.get(k) ?? 0), 0))}`}
+      label={l("Orders in pages", "الأوامر بصفحات")}
+      noun={orderNoun(l)}
+      rows={list}
+      pageSize={5}
+      rowKey={(r) => r.id}
+      columns={orderColumns(l)}
+      expand={(r) => (
+        <H.Facts
+          items={[
+            { label: l("Line", "الخط"), value: r.line },
+            { label: l("Item", "الصنف"), value: r.item },
+          ]}
+        />
+      )}
+    />
   );
 }
 
@@ -985,6 +1015,7 @@ export function corePages(l: L): Leaf[] {
                 label={l("Orders", "الأوامر")}
                 noun={orderNoun(l)}
                 name="gallery-5000"
+                full
                 rows={rows(l, 5000)}
                 rowKey={(r) => r.id}
                 columns={orderColumns(l)}
@@ -1053,25 +1084,7 @@ export function corePages(l: L): Leaf[] {
         {
           name: l("With pages and rows that open", "بصفحات وصفوف تفتح"),
           wide: true,
-          node: (
-            <H.DataTable
-              phone="cards"
-              label={l("Orders in pages", "الأوامر بصفحات")}
-              noun={orderNoun(l)}
-              rows={rows(l, 23)}
-              pageSize={5}
-              rowKey={(r) => r.id}
-              columns={orderColumns(l)}
-              expand={(r) => (
-                <H.Facts
-                  items={[
-                    { label: l("Line", "الخط"), value: r.line },
-                    { label: l("Item", "الصنف"), value: r.item },
-                  ]}
-                />
-              )}
-            />
-          ),
+          node: <Paged l={l} />,
         },
         {
           name: l("Loading, empty, failed", "تحميل، فارغ، خطأ"),

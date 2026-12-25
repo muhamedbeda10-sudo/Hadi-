@@ -374,3 +374,27 @@ describe("a remark from the page", () => {
     expect(send.mock.calls[0]![0]).toMatchObject({ words: "The total is wrong", title: "Orders", picture: null });
   });
 });
+describe("the words of the assistant", () => {
+  const T = (p: Partial<H.AssistantProps>) => (
+    <H.Assistant
+      turns={[{ id: "1", from: "person", text: "ما هي المواد الناقصة؟" }]}
+      onSend={() => {}}
+      onClose={() => {}}
+      {...p}
+    />
+  );
+  it("stand apart from the hidden ones before a question, which would set its side", () => {
+    show(<T />);
+    expect(screen.getByText("You:").tagName).toBe("BDI");
+  });
+  it("say under the box that it can be wrong, unless the application says otherwise", () => {
+    show(<T />);
+    expect(screen.getByText(/can be wrong/)).toBeInTheDocument();
+    show(<T note={false} />);
+    expect(document.querySelectorAll(".hd-assistant-foot")[1]!.children).toHaveLength(1);
+  });
+  it("can be the application's own in an empty panel, as for one that only reads", () => {
+    show(<T turns={[]} />, { strings: { askAbout: "Ask about the stock." } });
+    expect(screen.getByText("Ask about the stock.")).toBeInTheDocument();
+  });
+});

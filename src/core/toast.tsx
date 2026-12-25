@@ -15,7 +15,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useHadi();
   const [toast, setToast] = useState<Shown | null>(null);
   const [held, setHeld] = useState(false);
-  const count = useRef(0);
+  const count = useRef(0),
+    place = useRef<HTMLDivElement>(null);
   const show = useCallback((words: ReactNode, options: ToastOptions = {}) => {
     setHeld(false);
     setToast({ ...options, words, id: ++count.current });
@@ -25,10 +26,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const timer = setTimeout(() => setToast(null), toast.time ?? 8000);
     return () => clearTimeout(timer);
   }, [toast, held]);
+  // How high the message is: the side menu of a phone ends above it.
+  useEffect(() => {
+    const el = place.current,
+      root = el?.closest<HTMLElement>(".hd-root");
+    if (!toast || !el || !root || typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(() => root.style.setProperty("--hd-toast-size", `${el.offsetHeight}px`));
+    see.observe(el);
+    return () => {
+      see.disconnect();
+      root.style.removeProperty("--hd-toast-size");
+    };
+  }, [toast]);
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="hd-toasts" role="status" aria-live="polite">
+      <div className="hd-toasts" ref={place} role="status" aria-live="polite">
         {toast && (
           <div
             key={toast.id}
