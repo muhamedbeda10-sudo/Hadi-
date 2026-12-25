@@ -9,12 +9,24 @@ Kept until the applications renew once, by the owner's word. `hadi-gate`:
 - **It reads the table of the reference,** `docs/reference.md` and the files in `docs/reference/`: each row lands somewhere before the yes to the plan, and the rows of a piece have their place in the application, the result of their test and the result the reviewer worked out before it is finished. A row leaves the piece only by a new yes to the plan. Only plans that get their yes from this version on are asked; an application without such a table notices nothing.
 - **The check speaks in the five steps:** what it finds open, and what it asks proof of, carries the name of the step before the number of the station: "step 4, read by another: station 8 (the review) is open".
 - **The owner's yes by a ready link:** `check --pr <number>` prints the address of a new issue on GitHub that is filled in, and one press gives the yes that had to be typed before. It is counted by the conditions of the comment, and an issue whose title was changed does not count. It stops what comes through Claude's connection to GitHub; it cannot see who sits at a browser that is signed in as the owner. The workflow listens to new issues for it, with the permissions it has: `init` writes it anew.
-
 - **One check for all applications,** when an application chooses it: `init --shared`. The owner's one press in Hadi's repository opens a version for all of them, the first application at once and the others two days later, and one press takes it back. "One check for all applications" in `docs/integration.md`.
 
-## Not in a version yet
+## 0.17.6 (2026-12-24)
 
-The way of working, in force since it stands on the main version:
+**Urgent:** in every version up to 0.17.5 a `DataTable` with `fill` and more than 80 lines (the heads of its groups count) prints only the rows that were on the screen, some twenty or thirty, with the total of all of them right under the last one, as if the list ended there. The rest is empty pages with that total at the foot. Whoever works from the paper misses the other rows. A real application had it on two of its lists. No line of css can bring the rows back: an application that cannot take this version at once has such a list printed from its exported file until it does.
+
+Repaired, all on paper alone:
+
+- **Every row of a long list is printed,** also where the list stands in boxes of a fixed height. Not in a dialog, nor where the list is hidden on the screen and shown only on the wider paper, as beside an open panel on a tablet: there it is as before. What was typed in an open row, the place it was scrolled to and all else on the screen stay as they were, and a list that the application keeps hidden or in a closed section is not printed.
+- **The total stands once, at the end.** The browser repeated the total of the whole list at the foot of each page, where it reads as the total of that page.
+- **The names of the columns are on each page.** From the second page on their place was empty.
+- **A long list does not print over what follows it** on the same page. In two flex boxes of the application, one in the other, what follows may still stand a page too early.
+
+`hadi-gate` is unchanged.
+
+**How to move over:** print one long list of each kind and look at the last page: the last row, then the total. An application that wrote its own css for printing Hadi's tables, or draws a list without `fill` for the sake of the print, can take that out. `window.print()` is called from the press itself, not from an effect: there it comes too early, only the rows in view are on the paper, and React says so in the console. A few hundred rows print at once; 5,000 took up to ten seconds on a page of their own and a minute and a half inside a flex box. Besides, since 0.17.4: try every row or card that has both a single and a double press, see there.
+
+The way of working, in force since it stood on the main version:
 
 - **One way for every change, in five steps:** asked, understood, built and tried, read by another, released. By the owner's word it stands once, at the head of `skills/hadi/SKILL.md`, in place of every second wording of the road: `short.md` and `page.md` are gone, `trial.md` and `back.md` are new and read only where they apply. A small change that touches a page opens about 7,900 words instead of 12,300, another one 6,400. The numbers of the stations stay, as `hadi-gate` knows them.
 - **One limit between small and large.** The look, the words and the repair of a fault go to their end without a question. A new page, a calculation, a rule or a permission, in a repair too, begins with a drawing and a card for the owner.
@@ -68,7 +80,7 @@ Repaired:
 
 `hadi-gate` is unchanged.
 
-**How to move over:** nothing to do. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
+**How to move over:** try every row or card that has both a single and a double press. Where the first press opens a side panel or a window over that spot, the second is lost without a word, `dblclick` too, so what the double press opened does not open any more. This was missing here until 0.17.6; one application had it. Until the library tells such a press by itself, that second thing gets a button of its own, in the panel or on the row. An application that keeps a double press away by itself, with a wait after a question or the lines above, takes that out. A test in a real browser that presses on one spot twice within half a second, first in a window and then on the page under it, waits between the two.
 
 The way of working, in force since it stood on the main version:
 

@@ -43,7 +43,7 @@ A reference can say two things in two places. It can differ from the application
 
 **The piece is not finished while a row that belongs to it is open:** no place in the application, no test, no result of the reviewer, or a question without its answer. In the sheet (`sheet.md`) each rule of a task has its row already: the builder points there to the row of the reference, the path in backticks and the number in quotes behind it, and so does the reviewer after filling their own column: `` `docs/reference.md` "B014" ``. A line that is no rule and no feature gets a row of its own there (E). A short change that touches a line of the reference brings that line up to date.
 
-`hadi-gate` reads the rows, from the version after 0.17.4 on and for plans that got their yes with it:
+`hadi-gate` reads the rows, from 0.18.0 on and for plans that got their yes with it:
 
 - No yes to the plan while a row lands nowhere, or its number is written with a sign or a letter beside it (`B014` and nothing else). The heads of the table stay as they are above: it knows the table by "Lands in".
 - No `pass 7` while a row of the piece is still a question, names no file of the application with its line, or has no result of its test; no `pass 8` and no merge without the reviewer's. A result is a figure, or the words that were seen, in quotes.

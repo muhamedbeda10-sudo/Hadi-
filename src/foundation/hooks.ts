@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { type HadiStore, StoreContext } from "./store";
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -158,6 +159,67 @@ export function useOverPage(open: boolean) {
       if ((e.target as Element | null)?.closest?.(".hd-toast")) e.preventDefault();
     },
   };
+}
+
+/** Whether it can be seen on the screen: not hidden, and not in a closed section of no height. */
+const inSight = (el: HTMLElement | null) => {
+  if (!el?.offsetHeight || el.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) === false)
+    return false;
+  for (let at: Element | null = el; at; at = at.parentElement)
+    if (!at.clientHeight && getComputedStyle(at).overflowY !== "visible") return false;
+  return true;
+};
+const KEEP = "--hd-print-size";
+/** Notes on what shares the height of the window with `el` the height it has now. The css for paper alone reads it: there is no window to share there, and a drawing beside a list would go to nothing. Returns what takes the note away. */
+const keepBeside = (el: HTMLElement) => {
+  const noted: HTMLElement[] = [];
+  for (let at = el; at.parentElement && !at.matches(".hd-root"); at = at.parentElement)
+    if (getComputedStyle(at.parentElement).flexDirection.startsWith("column"))
+      for (const by of at.parentElement.children)
+        if (
+          by !== at &&
+          by instanceof HTMLElement &&
+          !by.matches(".hd-table-wrap") &&
+          by.offsetHeight &&
+          +getComputedStyle(by).flexGrow > 0
+        ) {
+          by.style.setProperty(KEEP, `${by.offsetHeight}px`);
+          noted.push(by);
+        }
+  return () => {
+    for (const by of noted) {
+      by.style.removeProperty(KEEP);
+      if (!by.getAttribute("style")) by.removeAttribute("style");
+    }
+  };
+};
+/** True while the page is put on paper, from before the browser lays it out, for what `ref` holds if it can be seen on the screen. What the application keeps hidden stays so. */
+export function usePrinting(on: boolean, ref: RefObject<HTMLElement | null>) {
+  const [now, setNow] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    let back = () => {};
+    const start = () => {
+        if (!inSight(ref.current)) return;
+        back();
+        back = keepBeside(ref.current!);
+        // At once: the browser takes the page as it stands when this is done.
+        flushSync(() => setNow(true));
+      },
+      end = () => {
+        back();
+        back = () => {};
+        setNow(false);
+      };
+    window.addEventListener("beforeprint", start);
+    window.addEventListener("afterprint", end);
+    return () => {
+      window.removeEventListener("beforeprint", start);
+      window.removeEventListener("afterprint", end);
+      end();
+    };
+  }, [on, ref]);
+  return now;
 }
 
 /** The width of an element in pixels, kept up to date, for drawings whose words must keep their size. */
