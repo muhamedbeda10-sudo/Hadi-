@@ -987,6 +987,7 @@ function check(root, base, head, config) {
     touched = changed(root, base, head, paths),
     code = back ? [] : touched,
     decisions = [],
+    withdrawn = [],
     moved = [];
   // A review from before is for one time. What the main version knows of a piece, or once knew under whatever number, was used there.
   const current = pieces(papers(root, base)),
@@ -1035,7 +1036,9 @@ function check(root, base, head, config) {
     }
     if (p.state.last > Date.now() + 5 * MINUTE) wrong.push(`${p.path}: a time in it has not come yet`);
     moved.push(p.id);
-    decisions.push(...p.state.decisions.slice(old?.state?.decisions.length ?? 0).filter((d) => !d.withdrawn));
+    for (const d of p.state.decisions.slice(old?.state?.decisions.length ?? 0))
+      if (d.withdrawn) withdrawn.push(d.id);
+      else decisions.push(d);
     if (p.state.byRule > (old?.state?.byRule ?? 0) && !config.goOn)
       wrong.push(`${p.id}: a gate was passed by the standing rule, and ${CONFIG} does not say that the owner has one`);
   }
@@ -1103,7 +1106,20 @@ function check(root, base, head, config) {
   return {
     wrong: [...new Set(wrong)],
     open: [...new Set(faults)],
-    ...{ notes, decisions, code: code.length, moved, back, opened, reviewed, planned, small, behind, line: is },
+    ...{
+      notes,
+      decisions,
+      withdrawn,
+      code: code.length,
+      moved,
+      back,
+      opened,
+      reviewed,
+      planned,
+      small,
+      behind,
+      line: is,
+    },
     asks: (prs) => landed(after, [...moved, ...closes], prs),
   };
 }
@@ -1130,8 +1146,9 @@ const DECISION = /L\d+-D\d+/gi;
 /**
  * The decisions the owner said yes to. Claude's work on GitHub carries the owner's name too, with the application it came
  * through beside it, so a comment counts only when it was written by hand. One that was edited does not count: others may edit it.
+ * `withdrawn` are the numbers this change took back: a no to one of them is no word about the others.
  */
-export function yeses(comments, decisions, owners) {
+export function yeses(comments, decisions, owners, withdrawn = []) {
   const mine = owners.map((o) => o.toLowerCase()),
     // True for a yes. For a no, where it was written, and its words.
     answers = new Map(),
@@ -1163,7 +1180,12 @@ export function yeses(comments, decisions, owners) {
     // Through an application it is Claude's work, which speaks of decisions too: a clear no counts all the same.
     if (c.performed_via_github_app) return no ? (ids.length ? ids : "none") : null;
     if (NEARLY.test(line)) return null;
-    if (ids.length && REFUSED.test(line) && ids.every((id) => decisions.some((d) => d.id === id))) return ids;
+    if (
+      ids.length &&
+      REFUSED.test(line) &&
+      ids.every((id) => withdrawn.includes(id) || decisions.some((d) => d.id === id))
+    )
+      return ids;
     if (!ids.length && kind(line)) return null;
     // GitHub does not say of a review how it was written: a long one that names no decision is Claude's.
     if (c.performed_via_github_app === null || ids.length || c.body.trim().length <= 60) return "all";
@@ -1205,6 +1227,11 @@ export function yeses(comments, decisions, owners) {
       // It names none, or one that was withdrawn or renumbered since.
       if (ids.length ? ids.some((id) => !decisions.some((d) => d.id === id)) : NO.test(raw)) refused = said;
       for (const d of decisions) if (ids.includes(d.id)) answers.set(d.id, said);
+      for (const id of withdrawn)
+        if (ids.includes(id))
+          notes.push(
+            `The owner refused ${id}, and it was withdrawn. The reader looks that what it was for is out of this change`,
+          );
     }
   }
   for (const d of decisions) {
@@ -2018,7 +2045,7 @@ async function judge(root, base, head, config, prs, seen) {
     asIssue = await pressed(root, prs, since, decisions, config.owners, seen);
     comments.push(...asIssue.answers);
   }
-  const { waiting, notes } = yeses(comments, decisions, config.owners);
+  const { waiting, notes } = yeses(comments, decisions, config.owners, change.withdrawn);
   notes.push(...asIssue.notes, ...(waiting.length ? asIssue.missed : []), ...odds);
   const text = [
     ...(faults.length ? ["Not to be merged:", ...faults.map((f) => `- ${tidy(f)}`)] : []),

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PAPERS, answer, asked, batch, code, older, planning, task, written } from "./gate-app";
+import { PAPERS, answer, asked, batch, code, comment, older, planning, task, written } from "./gate-app";
 // @ts-expect-error a script without types
 import { replay as before } from "./gate-before.mjs";
 
@@ -209,6 +209,36 @@ describe.concurrent("one reading of all that goes out", () => {
     expect(await says()).toContain("does not speak of A002");
     expect(await says()).toContain("A005 lands nowhere");
     expect(state.read).toHaveLength(3);
+  }, 180_000);
+  it("lets several small asks go out together, and takes one of them out alone", async () => {
+    const asks = (...rows: string[]) => ({
+      "docs/asks.md": ROWS + rows.map((to, i) => `| A00${i + 1} | Ask | 2026-01-01 | ${to} |\n`).join(""),
+    });
+    const { a, push, says, review, state } = await opened({ ...code(1), ...asks("#7", "#7", "#7") });
+    const drop = a.save({ ...code(2), "db/002.sql": "alter table parts drop column size;\n" }),
+      look = a.save({ "src/a.css": "p { color: red }\n" }),
+      line = async (...words: string[]) => (await a.line(["decide", ...words])).trim().split("\n").at(-1)!.trim(),
+      [first, second] = [
+        await line("calculation", "A001: waste"),
+        await line("delete", "A002: drop column parts.size"),
+      ];
+    push();
+    await review(...SMALL, "--asks", "A001 done, A002 done, A003 done");
+    state.comments = [comment(first), comment(second.replace("موافق", "رفض"))];
+    // Each decision is answered by itself.
+    expect(await says()).toMatch(/^1 Waits(?![\s\S]*موافق L002-D1)[\s\S]*موافق L002-D2/);
+    // The look goes out unread, the other is looked at once more; the first keeps its yes.
+    a.git("revert", "--no-edit", look, drop);
+    await a.line(["withdraw", "L002-D2", "--why", "refused"]);
+    push(asks("#7", "later: the next release", "later: the next release"));
+    expect(await says()).toMatch(
+      /^1[\s\S]*it may touch a calculation, data or a permission: db\/002\.sql, src\/t2\.ts\./,
+    );
+    await review("--note", "A002 is out, whole");
+    expect(await says()).toMatch(/^0[\s\S]*The owner refused L002-D2, and it was withdrawn/);
+    // What is asked meanwhile is for the next one.
+    push(asks("#7", "later: the next release", "later: the next release", "#8"));
+    expect(await says()).toMatch(/^0/);
   }, 180_000);
   it("large work stands on the owner's yes to its drawing, and several releases may stand on one", async () => {
     const { a, push, says, review } = await opened({ ...code(1), ...task("T001", { state: "planned", checked: "" }) });

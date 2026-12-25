@@ -701,6 +701,13 @@ describe("what waits for the owner's own yes", () => {
     expect([waits(`refuse ${code}`), waits("رفض L002-D2"), waits(`رفض ${d.id} و ${e.id}`)]).toEqual([
       ...[[d.id], [e.id], [d.id, e.id]],
     ]);
+    // The one it names was taken out of the change: the others keep their yes. What is said beside the no is still for all.
+    const left = (body: string, out = [e.id]) =>
+      yeses([said(), said({ body })], [d], ["the-owner"], out).waiting.map((x: { id: string }) => x.id);
+    expect([left(`رفض ${token(e)}`), left(`refuse ${e.id} for #7`)]).toEqual([[], []]);
+    expect([left(`refuse ${e.id}, too early`), left(`refuse ${e.id}`, []), left(`refuse ${d.id} and ${e.id}`)]).toEqual(
+      [...[[d.id], [d.id], [d.id]]],
+    );
     for (const all of [
       `رفض ${d.id} و D2`,
       `وقف كله لحد ما اراجع ${e.id}`,
