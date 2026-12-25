@@ -74,7 +74,7 @@ Read this page whole, then each page when its step comes:
 | A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
 ```
 
-- "Lands in" is a pull request (#12), a feature (P) or a task (T) until there is one, or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back, with its date. A row that was merged is never taken away.
+- "Lands in" is a pull request (#12), a feature (P) or a task (T) until there is one, or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back, with its date; one that was taken out of a release (`release.md`) goes on by itself. A row that was merged is never taken away.
 - **In a public repository** the file holds only what anyone may read: neutral words, no name of a person, a customer or the company, no item code, no real figure, no quotation. The owner's own words stay in a private place under the same number. The same holds for everything else there: `--says`, `--note`, decisions, `docs/`, the text and the comments of a pull request, pictures; and no address or account of a place for trying. What was committed once stays readable.
 
 **2. Understood.**
