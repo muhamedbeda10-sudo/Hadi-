@@ -1,6 +1,6 @@
 # The reference
 
-Part of the skill `hadi`: read `SKILL.md` first. For an application or a piece that has a paper to be held to: a specification, a book of rules, the instructions of a machine or a customer, a workbook that works the figures out. What it says is not retold from memory and not guessed from the code: it is taken line by line, and each line is followed until someone who did not build it has worked it out again.
+Part of the skill `hadi`: read `SKILL.md` first. For an application or a release that has a paper to be held to: a specification, a book of rules, the instructions of a machine or a customer, a workbook that works the figures out. What it says is not retold from memory and not guessed from the code: it is taken line by line, and each line is followed until someone who did not build it has worked it out again.
 
 ## Taking it in
 
@@ -13,14 +13,14 @@ Part of the skill `hadi`: read `SKILL.md` first. For an application or a piece t
 # The reference of <application>
 <Name>, version or date: . Kept in: . Read whole on: . Not readable: none.
 
-| No. | Place | Says, in short | Lands in | In the application | Test and its result | Reviewer worked out |
-|---|---|---|---|---|---|---|
-| B014 | ch. 3, p. 12, example 2 | Waste is added before rounding | R007, L004 | `src/rules/need.ts:18` | `need, example 2`: 13, as in the book | 13 from the page; 7.2 with 5% also gives 8 in both |
-| B015 | sheet "Rates", C4 | Overtime counts from the ninth hour | question 3 | | | |
-| B016 | ch. 5 | How the paper form is filed | not needed: the form goes away, agreed on 2026-01-02 | | | |
+| No. | Place | Says, in short | Lands in |
+|---|---|---|---|
+| B014 | ch. 3, p. 12, example 2 | Waste is added before rounding | R007, #12 |
+| B015 | sheet "Rates", C4 | Overtime counts from the ninth hour | question 3 |
+| B016 | ch. 5 | How the paper form is filed | not needed: the form goes away, agreed on 2026-01-02 |
 ```
 
-**"Lands in"** names the rule or feature; the piece that builds it is added when it is planned. Otherwise `later: why`, `question` with its number in `docs/system.md`, or `not needed: why`. Only the person puts a line off or leaves it out.
+**"Lands in"** names the rule or feature, and the release that builds it once there is one. It is the only column that is filled later: that a row works is shown by its test, which carries its number (`B014 waste before rounding`). Otherwise `later: why`, `question` with its number in `docs/system.md`, or `not needed: why`. Only the person puts a line off or leaves it out.
 
 ## Where it disagrees
 
@@ -33,26 +33,16 @@ A reference can say two things in two places. It can differ from the application
 
 ## Building and proving
 
-- **Each worked example becomes a test with the exact result,** to the last digit and the unit the reference gives. "About right" is a failure. A rule without an example gets one worked out by hand from the words of the reference, and the row says so. The result stands here; a numbered case that is walked by hand is a row of `docs/tests.md`, and this row points to it.
+- **Each worked example becomes a test with the exact result,** to the last digit and the unit the reference gives. "About right" is a failure. A rule without an example gets one worked out by hand from the words of the reference, and the row says so. What no test can show is a step in `docs/tests.md`.
 - The edges the reference names, and those it leaves open: zero, the limit itself, one above it.
-- The builder fills "In the application" and "Test and its result" when the task is done.
 
 ## The review
 
-**Who did not build it works from the reference, not from the code.** They get the reference, the temporary version, and the rows of this piece without the columns the builder filled. For each row, before they look at the function, the test or the builder's result, they work the result out themselves, by hand or with a calculation of their own that takes nothing from the application: the example, and one more case that is not in the tests. Then they enter the same numbers in the application and write both results in their column. A state, a refusal or a message has nothing to work out: they bring it about there and write what was seen beside what the reference says. A difference is a fault until the words of the reference settle it, whoever turns out to be right. They also open the reference at one place that has no row and ask why.
+**Who did not build it works from the reference, not from the code.** For each row of this release, before they look at the function or the test, they work the result out themselves, by hand or with a calculation of their own that takes nothing from the application: the example, and one more case that is not in the tests. Then they enter the same numbers in the application. A state, a refusal or a message has nothing to work out: they bring it about there and hold it against the words. A difference is a fault until the words of the reference settle it, whoever turns out to be right. They also open the reference at one place that has no row and ask why.
 
-**The piece is not finished while a row that belongs to it is open:** no place in the application, no test, no result of the reviewer, or a question without its answer. In the sheet (`sheet.md`) each rule of a task has its row already: the builder points there to the row of the reference, the path in backticks and the number in quotes behind it, and so does the reviewer after filling their own column: `` `docs/reference.md` "B014" ``. A line that is no rule and no feature gets a row of its own there (E). A short change that touches a line of the reference brings that line up to date.
+Their answer (`reader.md`) names the rows they worked out, `B014 to B021 agree`, and each that did not. **The release does not go out while a row that belongs to it is open:** no test, not worked out by the reader, or a question without its answer. A row leaves the release only by the owner's word. No program holds this: it is the reader's.
 
-`hadi-gate` reads the rows, from the version of 25 December 2026 on and for plans that got their yes with it:
-
-- No yes to the plan while a row lands nowhere, or its number is written with a sign or a letter beside it (`B014` and nothing else). The heads of the table stay as they are above: it knows the table by "Lands in".
-- No `pass 7` while a row of the piece is still a question, names no file of the application with its line, or has no result of its test; no `pass 8` and no merge without the reviewer's. A result is a figure, or the words that were seen, in quotes.
-- A row that was in the plan does not leave the piece in silence. Later, not needed, or in another piece: that is the person's word, and a new yes to the plan, `start 6 --why "…"` and `yes 6`.
-- A row belongs to the piece it names, and where it names none to each piece whose tasks have its rule or feature. A repair has no tasks: name it in the row.
-
-An older version reads none of this: there the reviewer opens every row of the piece before `pass 8`. No version sees a line that never became a row, whether a result is right, or whether the reviewer worked it out or copied it.
-
-Before the last piece is released someone counts: rows in all, closed, later, not needed, open. The numbers go into the report.
+Before the last release someone counts: rows in all, built, later, not needed, open. The numbers go into the report.
 
 ## When the reference changes
 

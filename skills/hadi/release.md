@@ -8,7 +8,7 @@ Part of the skill `hadi`: read `SKILL.md` first. Steps 3 and 5 for every applica
 
 ## The settings of the release
 
-What a release needs beside the code: the keys, the addresses, what each may do, the names of the image and the application at the host, the workflow, the way back. **They are read and tried once, before the build of the piece that needs them, and not again while nothing of them changed.** In one application they were looked at eight times after the build, five of them by a push made only to look, while the release waited.
+What a release needs beside the code: the keys, the addresses, what each may do, the names of the image and the application at the host, the workflow, the way back. **They are read and tried once, before the build of the release that needs them, and not again while nothing of them changed.** In one application they were looked at eight times after the build, five of them by a push made only to look, while the release waited.
 
 1. **All of them in one table,** in `docs/release.md` (`release-page.md`): by name, never by value.
 2. **Each is tried by a call that changes nothing,** since a name in a list proves nothing: the host answers for this very application, the key may deploy, the image can be written, the version to go back to can be fetched, and the address that says which version runs is reached from where the release runs. One run by hand asks them all. What cannot be tried without doing it says so in its line, with the reason: that is a result too.
@@ -17,7 +17,7 @@ What a release needs beside the code: the keys, the addresses, what each may do,
 5. The commit of that day stands under the table. **Before a release one command says whether anything changed since:** `git diff --quiet <commit> HEAD -- <the files under the table>`. Nothing, and no new setting: nobody looks again, the reader of the change neither. Something, or a change that somebody made at the host: only that line is tried and read.
 6. **A line without a result, or a key past its last day, stops the release.** That is seen in the table and needs no new look.
 
-A change to the release itself is a piece of its own, and goes out before the piece that needs it.
+A change to the release itself goes out by itself, before what needs it.
 
 ## The temporary version
 
@@ -32,12 +32,12 @@ The whole application, apart from the real one, built from the very version that
 
 | | What Claude does itself |
 |---|---|
-| **Asked** | First of all, each ask in the owner's own words, and not from the plan made of them: is it there, is it what they meant, was it done right? One line of proof for each |
+| **Asked** | First, each ask in the owner's own words, and not from the plan made of them: is it there, is it what they meant, was it done right? |
 | Opens | Every page that was changed, and those that use the same thing, as each kind of person. No error on the page or in the log |
 | Works | The task from its beginning to saving, then opens it again: is what was saved there, and right? |
 | Refuses | A wrong value, someone without permission (at the server too, not only on the screen), pressed twice, two people on one record, the connection cut |
 | Figures | Each figure and calculation the change touches, held to examples worked out by hand, and the same on every page that shows it |
-| Looks | The list of the owner's remarks, S01 to S24 in `checklist.md`, line by line, each with a picture or a measure |
+| Looks | `hadi-measure` on every page and view that was changed, with its pictures (`checklist.md`) |
 | What was there before | Old rows open; the other functions of the page, the search, the filters, the export and the print still work |
 | In every state | Empty, loading, failed, one row, too many, a long name |
 | The database | The change runs on a filled copy, and the version before still works after it |
@@ -51,24 +51,22 @@ The whole application, apart from the real one, built from the very version that
 Nothing has reached the people: they go on with the version they have.
 
 1. Find the cause, repair it, and leave a test that would have caught it.
-2. Try again what failed and what the repair touched. The reviewer reads the repair (`reader.md`).
-3. Then the full round of the checks, once. A fault that shows only there is repaired like any other, and the repair is read before the round runs again. Only when all of it is well does it go out.
+2. Try again what failed and what the repair touched. Whether the repair is read again: "After the answer" in `reader.md`.
+3. Then the full round of the checks, once. A fault that shows only there is repaired like any other. Only when all of it is well does it go out.
 
-The owner is not disturbed for this; one line in the report says it. They are asked when the repair needs one of the five, or when the same check failed three times and the cause is not known: then it stays unreleased, and they are told what was seen and what is recommended. A fault that the running version has already is told at once and becomes a piece of its own.
+The owner is not disturbed for this; one line in the report says it. They are asked when the repair needs one of the five, or when the same check failed three times and the cause is not known: then it stays unreleased, and they are told what was seen and what is recommended. A fault that the running version has already is told at once and becomes a release of its own.
 
 ## What stops a release
 
 One of these is enough:
 
-- something the person asked for in this piece that is missing, was misunderstood, or has no proof;
-- a row of the reference (`reference.md`) that belongs to this piece and is open;
+- something the owner asked for in this release that is missing or was misunderstood, or an ask the reader did not name;
+- a row of the reference (`reference.md`) that belongs to this release and is open;
 - a line of "The settings of the release" without a result, or a key past its last day;
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
-- a page or view that was changed and was not opened and tried on the temporary version, with a picture from there;
-- a line of the list of remarks (S01 to S24) that the change broke or made worse, or that is broken on a page it built or arranged anew;
+- a page or view that was changed and was not opened and tried on the temporary version;
 - a change that is itself about something that shows only in the real place and could not be tried (a label printer, a link to another system): it is named at step 2, and waits for the owner's word;
-- no review by someone who did not build it, or a remark that does harm still open (`reader.md` says what harm is; all else is written down for later and stops nothing);
-- in large work that has a sheet, with a conversation that coordinates, its line on the sheet that did not come yet, for an hour at most (`owner.md`);
+- no reading by someone who did not build it, or something that does harm still open (the seven of `reader.md`; all else is written down for later and stops nothing);
 - no version to go back to, a way back that was never tried, or a change to the database that the version before cannot live with;
 - no way to see whether the deployment ended well, or for Claude to go back by itself;
 - a temporary version that was not proved to stand apart from the real data;

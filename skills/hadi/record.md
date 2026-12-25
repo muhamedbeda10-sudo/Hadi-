@@ -1,6 +1,6 @@
 # The record
 
-Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` in `SKILL.md`, `docs/checks/` in `sheet.md`. `docs/line/` is written by `hadi-gate`.
+Part of the skill `hadi`: the shape of the two files that hold what was decided. `docs/design.md` has its shape in `plan-app`, `docs/system.md` in `plan-system`, `docs/tasks/` and `docs/tests.md` in `build-line`. `docs/asks.md` in `SKILL.md`. `docs/line/` is written by `hadi-gate`, and `docs/shots/` by `hadi-measure`.
 
 The product page, `docs/product.md`:
 
@@ -29,8 +29,8 @@ A feature that needs more than a line gets its own page, `docs/product/P004-issu
 
 ```md
 # Hadi in <application>
-Hadi <version>. Way: new or existing. Station now: . Waiting for: .
-Open pieces, each with the commit of Hadi it began with: L003, <commit>.
+Hadi <version>. Waiting for: .
+Open releases, each with the commit of Hadi it began with: #12, <commit>.
 Newest seen: <version of hadi-ui>. <Only while it is not taken yet: what was done, and when the rest comes.>
 Faults looked at: <the last number of `faults.md` that was looked for here, once there is one>
 Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: docs/tasks/README.md. Tests: docs/tests.md. Asks: docs/asks.md. Reference, where there is one: docs/reference.md. The line: docs/line/.
@@ -60,9 +60,6 @@ Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: 
 | F001 | | | seen, measured, read | | |
 
 ## Sound, left alone
-
-## Batches
-| Batch | Holds | Go back to |
 
 ## For Hadi itself
 ```
