@@ -148,9 +148,9 @@ The phone is not the desk page made narrow. On the floor people check one thing 
 
 ## 4. Show it before building it
 
-Rearranging changes how someone works every day, so show the new pages with real data, before beside after, and say what moved and why, how many presses each common task takes now and then, and at least two proposals of your own, one of them another way to divide the work. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`). What only straightens a page, its spaces, its words, the order inside a bar, goes on without one. Point out what you would not change, and disagree when what they ask for hides something they need.
+Rearranging changes how someone works every day, so show the new pages with made-up rows that look like the real ones, before beside after, and say what moved and why, how many presses each common task takes now and then, and at least two proposals of your own, one of them another way to divide the work. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`). Another order or other spaces on a page that is there wait for the yes to their picture ("Small or large" in `hadi`). Words and repairs go on without one. Point out what you would not change, and disagree when what they ask for hides something they need.
 
-Then build all of it without stopping. Calculations, data, permissions and exports stay as they are; one that should change is proposed by itself, with the old and new results on real rows, and gets its own yes. Old addresses lead to the new places.
+After the yes build all of it without stopping. Calculations, data, permissions and exports stay as they are; one that should change is proposed by itself, with the old and new results on real rows, and gets its own yes. Old addresses lead to the new places.
 
 ## 5. Check
 

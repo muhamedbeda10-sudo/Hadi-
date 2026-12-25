@@ -13,6 +13,7 @@ Part of the skill `hadi`: read `SKILL.md` first. What the owner is asked stands 
 
 | | The yes |
 |---|---|
+| The picture of a new look | Their answer in the conversation. The program is told nothing but the reader's `--small "new look, yes of <date>"` |
 | The card of large work | Their answer in the conversation. `plan "<name>" --says "<their words>"` |
 | A new cost, a changed calculation (a figure, a formula, a limit, a rounding) | Their answer in the conversation, to that very question, unless it is asked on this very pull request beside another yes (above). `decide`, then `agree L002-D1 --says "<their words>"` |
 | Deleting data, a step with no way back, permissions, a rule that is no calculation | Their own hand on GitHub: below. It is not asked for in the conversation first |

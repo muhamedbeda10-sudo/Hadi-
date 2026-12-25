@@ -1,6 +1,6 @@
 # A fault
 
-Part of the skill `build-line`. For a fault, small change or not. Repairing one asks nobody, unless it changes a calculation, a rule or a permission (`SKILL.md` of `hadi`).
+Part of the skill `build-line`. For a fault, small change or not. Repairing one asks nobody, unless it changes a calculation, a rule, a permission or, by choice, the look (`SKILL.md` of `hadi`).
 
 1. **Take the symptom, not the diagnosis:** what was seen, by whom, when, a picture, the message as it is. "Stock is sometimes under zero" is enough; a guess at the cause leads the search astray.
 2. **Make it happen again.** Then look for the cause, and say how you know.

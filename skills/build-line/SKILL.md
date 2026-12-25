@@ -87,14 +87,14 @@ Where each merge goes straight to the people who use it, half a page is never me
 
 ## 4. The line runs by itself
 
-After the list is agreed, go from one task to the next without asking. When the work meets something the answers do not cover, and it is one of the five, write it as a question on that task with your recommendation, mark the task waiting, ask (`gates.md` of `hadi`), and take the next ready one. All else is yours, marked "assumed" under "Built" and said in the report.
+After the list is agreed, go from one task to the next without asking. When the work meets something the answers do not cover, and it is one of the five, or a look that was not on the card, write it as a question on that task with your recommendation, mark the task waiting, ask (`gates.md` of `hadi`), and take the next ready one. All else is yours, marked "assumed" under "Built" and said in the report.
 
 A remark from the person while it runs is taken in without stopping: into the task at hand when it is about that, otherwise as a new line in the list. Say which.
 
 Stop and ask only when:
 
 - the work shows that an agreed rule, calculation or permission must change;
-- the step deletes data, has no way back, costs money, or makes a page that was not on the card;
+- the step deletes data, has no way back, costs money, or makes a page or a look that was not on the card;
 - the same check failed three times and the cause is not known;
 - nothing is ready.
 

@@ -8,7 +8,7 @@
 
 ## A new look in the library
 
-What looks different by choice, on any page of an application, is shown to the owner first: before and after from the gallery, light and dark, and it goes out after their yes. A repair of a fault does not wait for it ("Small or large" in `skills/hadi/SKILL.md`). `CHANGELOG.md` says of such a change "shown to the owner" with the date, so that no application asks again.
+What looks different by choice, on any page of an application, is shown to the owner first: before and after from the gallery, light and dark, and it goes out after their yes. A repair of a fault does not wait for it ("Small or large" in `skills/hadi/SKILL.md`). "How to move over" says of such a change "shown to the owner" with the date, since an application reads that paragraph, and does not ask again. What is urgent waits for no picture: the owner sees it with the result.
 
 ## Before
 

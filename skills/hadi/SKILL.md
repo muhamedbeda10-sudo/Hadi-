@@ -27,10 +27,10 @@ One limit, for every application, by the owner's word of 24 and 25 December 2026
 
 | Small: goes to its end without a question | A new look: a picture first | Large: a drawing and a card first |
 |---|---|---|
-| The repair of a fault, the words, and what else changes nothing in the other columns, such as a button or a column on a page that is there, in the look it has | A logo, colours, a style, movement, the design or the order of a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
+| The repair of a fault, the words, and what else changes nothing in the other columns, such as a button or a column on a page that is there, in the look it has | A logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. A calculation. A rule. A permission. So a new application, a module and a feature with a page of its own too |
 
-- **Where a repair ends and a new look begins:** a repair brings back the look that was agreed, lets what is cut, covered or pale be read, or mends what `hadi-measure` found, and changes no more. What looks different by choice is a new look, a small one too, and so is what is in doubt.
-- **How a new look is asked:** one picture, before and after, with made-up rows, in the application's own conversation. It shows the best you have, and a choice only when the owner asked for one, as for a logo. It goes out after the owner's yes there, in a release of its own, so that nothing else waits. The yes and its date go into `docs/hadi.md`, and the reader names them in `--small`.
+- **Where a repair ends and a new look begins:** a repair brings back the look that was agreed, lets what is cut, covered or pale be read, or mends what `hadi-measure` found, and changes no more. A button, a field or a column that was asked for, in the look the page has, is small too. All else that looks different by choice is a new look, however little, and so is what is in doubt.
+- **How a new look is asked:** one picture, before and after, with made-up rows, in the application's own conversation. It shows the best you have, and a choice only when the owner asked for one, as for a logo. It may be built meanwhile, and goes out after the owner's yes there, in a release of its own, so that nothing else waits. The yes and its date go into `docs/hadi.md`, and the reader names them in `--small`.
 - **A repair that changes a calculation, a rule or a permission is large,** though it is a repair. One that brings a figure back to its agreed rule, or refuses what never was a value (a text where a number belongs), is small.
 - **When small work turns out to touch another column,** say so and take step 2 as that column asks.
 
@@ -86,7 +86,7 @@ Read this page whole, then each page when its step comes:
 **3. Built, and tried.**
 
 - Everywhere the thing appears: the page, the search, the export, the permissions, the history. Something the library has no shape for goes to Hadi, not into one application. A fault: the cause is found before anything is touched.
-- **Open the skill, if the work has it, before that part is built:** a chart, `dataviz` (for its form; the shapes and colours stay the library's). A long list or a slow page, `react-performance`. A screen drawn by hand, `a11y-enforcer`. An assistant, `claude-api`.
+- **Open the skill, if the work has it, before that part is built:** a chart, `dataviz` (before its picture is drawn, for its form; the shapes and colours stay the library's). A long list or a slow page, `react-performance`. A screen drawn by hand, `a11y-enforcer`. An assistant, `claude-api`, never memory.
 - Something better seen beside it is proposed in one line and not built.
 - Run the checks of what was touched, and no others: the full round comes once, in step 5 (`tests-run.md` of `build-line`). Then try it on the temporary version (`release.md`): each ask first, from the owner's own words, then the table of `reader.md`. Where a page changed, run `hadi-measure` (`checklist.md`) and repair what it finds.
 - The tests and the program's pictures are the proof, and nobody fills in a table of it. The text of the pull request says in a few lines what was built, which skills were opened, and what could not be tried.

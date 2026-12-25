@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`. One person reads each release, of any size, once, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
-**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the version (a commit, and the one before it), what they remarked before (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, and what the programs left: the runs of the checks, and `docs/shots/` with the pictures and the measures. Something missing: ask for it. You are not given the builder's explanation.
+**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the picture of a new look with the owner's yes, the version (a commit, and the one before it), what they remarked before (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, and what the programs left: the runs of the checks, and `docs/shots/` with the pictures and the measures. Something missing: ask for it. You are not given the builder's explanation.
 
 **You change nothing** of what you read. Work on a copy of your own, with made-up rows.
 
@@ -24,9 +24,9 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 | What was built again or switched off: each function it had, and all that hung on it | Lost in silence |
 | The version before, writing on the database of the new one | It is the way back |
 
-4. **The page,** where one changed: the pictures first, then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
+4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to (its date goes into `--small`), then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
 5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run. Look at which ran, how many, and how many were skipped.
-6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a file, an export or an outside address, `security-review`. A calculation, stock, money or large work, `code-review`, medium or high. The first release of a system, `finecomb`, once. A chart, a long list, a screen drawn by hand or an assistant whose skill (`SKILL.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
+6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a file, an export or an outside address, `security-review`. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart, a long list, a screen drawn by hand or an assistant whose skill (`SKILL.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
 7. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
 
 Read to the end. Do not stop at the first fault: what you do not say now is found by the people who work with it.
