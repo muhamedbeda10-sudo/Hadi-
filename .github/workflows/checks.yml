@@ -49,22 +49,30 @@ jobs:
         if: steps.tested.outputs.passed != 'yes' && steps.touched.outputs.server != 'no'
         run: npm run test:server
 
-  release:
-    name: Release
+  # An older run can come to its end after a newer one, and one that is started again keeps its old commit: neither goes over a newer version.
+  # Asked before the release stands in the queue, where it would push out a newer one that waits, and once more when its turn comes.
+  # It ends red, so that nobody takes it for a release.
+  newest:
+    name: Is this the newest version?
     needs: checks
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/proof/touched'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: &newest |
+          NOW=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
+          [[ "$NOW" == "$GITHUB_SHA" ]] && exit 0
+          echo "::error::Not released: the main version is ${NOW:-not known} by now. Its own run releases this one too. When it has none, or that one failed, start one by hand on the main version."
+          exit 1
+
+  release:
+    name: Release
+    needs: newest
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency: { group: release, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
-      # An older run can come to its end after a newer one, and one that is started again keeps its old commit: neither goes over a newer version.
-      # The newer one releases both. When it fails, its repair does.
-      - name: Is this still the newest version?
-        id: newest
-        run: |
-          NOW=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
-          [[ -n "$NOW" ]] || { echo "::error::GitHub does not say which version is the newest"; exit 1; }
-          if [[ "$NOW" == "$GITHUB_SHA" ]]; then echo "yes=yes" >> "$GITHUB_OUTPUT"; else echo "::warning::Not released: the main version has moved on to ${NOW::7}, which holds this one too"; fi
-      - if: steps.newest.outputs.yes == 'yes'
-        run: echo "Build it, release it, and wait until the running version answers with its number (release.md of the skill hadi)"
+      - run: *newest
+      - run: echo "Build it, release it, and wait until the running version answers with its number (release.md of the skill hadi)"
