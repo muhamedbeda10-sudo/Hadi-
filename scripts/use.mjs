@@ -9,6 +9,12 @@ const say = (name, ok, more = "") => {
   if (ok) passed++;
   else failed.push(`${name} ${more}`);
 };
+/** True as soon as it is so, false when it is not within four seconds: for what comes by itself, however slow the machine. */
+const comes = async (so) => {
+  for (const end = Date.now() + 4000; Date.now() < end; await new Promise((r) => setTimeout(r, 30)))
+    if (await so()) return true;
+  return false;
+};
 const person = async ([lang, theme, width]) => {
   const L = (en, ar) => (lang === "ar" ? ar : en),
     who = `[${lang} ${theme} ${width}]`,
@@ -1880,11 +1886,10 @@ const lists = async ([lang, theme, width]) => {
   } else {
     await page.keyboard.press("Escape");
     await sheet.waitFor({ state: "detached" });
-    // The focus comes back a moment after the list is gone.
-    await page.waitForTimeout(150);
+    // The focus comes back a moment after the list is gone, later on a slow machine.
     say(
       `${who} Escape closes it, with the focus on its button`,
-      await button.evaluate((e) => e === document.activeElement),
+      await comes(() => button.evaluate((e) => e === document.activeElement)),
     );
   }
   await press(button);
@@ -2136,14 +2141,16 @@ const layer = async ([lang, theme]) => {
   await escape(true);
   const stayed = await panel.count();
   await escape(false);
-  say(`${who} Escape leaves the panel, then closes it`, stayed === 1 && (await panel.count()) === 0, `${stayed}`);
+  const closed = await comes(async () => (await panel.count()) === 0);
+  say(`${who} Escape leaves the panel, then closes it`, stayed === 1 && closed, `${stayed}`);
   const back = page.getByRole("button", { name: lang === "ar" ? "الرجوع إلى الصفحة" : "Back to the page" });
   await page.getByRole("button", { name: lang === "ar" ? "ملء الشاشة" : "Full screen" }).click();
   await back.waitFor();
   await escape(true);
   const whole = await back.count();
   await escape(false);
-  say(`${who} and so with a table over the whole window`, whole === 1 && (await back.count()) === 0, `${whole}`);
+  const left = await comes(async () => (await back.count()) === 0);
+  say(`${who} and so with a table over the whole window`, whole === 1 && left, `${whole}`);
   await context.close();
 };
 await Promise.all(
