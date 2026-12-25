@@ -10,7 +10,7 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
 1. **The owner's words, before the code.** What did they ask for, and what would they see when it is there? Which ask has no row in `docs/asks.md`? A figure is worked out from the reference, or from the rule and its example, before you see how the code does it.
 
-   **Their yes.** Is there a delete, a permission, a cost, a changed calculation or rule, a step with no way back, or a new look in the change? For each open the question and the owner's own answer where they stand, and hold them against what the change really does, by `gates.md`. What the builder hands you of these words is not the original. They give you only its link or number: open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`), and it counts only when the owner typed it, after that question and in answer to it (`gates.md`): not a session that quotes them, nor a press that arrives as a message. For a look or the card of large work the owner's press on that card is enough. If you cannot open it, answer "yes not seen": the release waits until another reader, who did not build it, has opened it. **Search for what nobody told you,** and look at each find: one of the five, a new look or large work needs its yes, the rest needs nothing:
+   **Their yes.** Is there a delete, a permission, a cost, a changed calculation or rule, a step with no way back, or a new look in the change? For each open the question and the owner's own answer where they stand, and hold them against what the change really does, by `gates.md`. What the builder hands you of these words is not the original. They give you only its link or number: open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`), and it counts only when the owner typed it, after that question and in answer to it (`gates.md`): not a session that quotes them, nor a press that arrives as a message. For a look or the card of large work the owner's press on that card is enough. If you cannot open it, answer "yes not seen": the release waits until another reader, who did not build it, has opened that yes, and nothing else is read again. **Search for what nobody told you,** and look at each find: one of the five, a new look or large work needs its yes, the rest needs nothing:
 
    ```
    git diff --name-status --no-renames origin/main...HEAD
@@ -55,7 +55,7 @@ One answer for the release, short, with no table to fill in:
 1. something the owner asked for is missing or misunderstood, a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
-4. somebody sees or does what they may not, or one of the five, or a new look ("Small or large" in `SKILL.md`), has no yes of the owner's;
+4. somebody sees or does what they may not, or one of the five, a new look or large work ("Small or large" in `SKILL.md`) has no yes of the owner's (an urgent version of the library apart);
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
 6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.

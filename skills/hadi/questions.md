@@ -22,7 +22,7 @@ Details are where a system goes wrong. In large work every detail that someone w
 **Where the answer comes from,** in this order:
 
 1. The record, the code, the data, the papers, and what the owner said before. What is written is never asked again, unless something changed; then say what.
-2. Your own best answer, marked "assumed", one line on the card with what it does. A new rule or figure stands there as a line that the card's yes agrees to; each of the five has its own question (`gates.md`).
+2. Your own best answer, marked "assumed", one line on the card with what it does. A new rule or figure for what is not in use yet stands there as a line that the card's yes agrees to; each of the five has its own question (`gates.md`).
 3. The owner, for what only they know: how the floor works, what a customer demands, which of two sources is right. On the card with the rest, in one go.
 
 **How a question is put.** One plain sentence with a case from this work, two to four answers, the one you recommend first, why, and what another would change; a technical one by what it changes for the owner. "Yes to all" is an answer, though not for the five: say back what it settled. "I do not know" goes on with your recommendation marked "assumed", but never for one of the five, any other rule or figure, or a new look: say how to find it out, and it stays open, and only what needs it waits; "later" leaves it open, and only what needs it waits. Bring at least one question the owner did not think of, and write each answer at once where it belongs.

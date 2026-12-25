@@ -54,7 +54,7 @@ One of these is enough:
 - one of the five without its yes (`gates.md`), or a new look or large work without its own (an urgent version of the library apart);
 - a change about something that shows only in the real place and could not be tried;
 - a line of "The settings of the release" without a result;
-- no version to go back to, a way back that was never tried, a change to the database that the version before cannot live with, or no way for Claude to see how the deployment ended and to go back by itself.
+- no version to go back to, a way back that was never tried, a change to the database that the version before cannot live with, or no way for Claude to see how the deployment ended and to go back, or do step 3 of `back.md`, by itself.
 
 ## The release
 
