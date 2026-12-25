@@ -55,10 +55,10 @@ One answer for the release, short, with no table to fill in:
 
 **One repair of all that does harm,** in one go, by who built it, with a test that would have caught each where there can be one. They try each point again on the temporary version, and look for the brothers of each fault.
 
-**You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them, and what is not clearly harmless counts as touching. An ask that you called missing is looked at again too, that ask alone. Every other repair goes out on its own checks and the full round.
+**You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
 
 - **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
-- **The main version was taken in after the reading:** the same measure. A file that both changed, or that one changes and the other uses, is read again when it touches one of the three. For the rest the full round answers.
+- **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. `hadi-gate` does not see all of these: whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
 - **Nobody reads the whole again** because time has passed or to be safe.
 
 What this costs is known and was chosen by the owner on 25 December 2026: a small fault of the look can go out and is repaired after it.
