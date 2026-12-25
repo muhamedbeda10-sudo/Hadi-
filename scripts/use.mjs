@@ -1256,6 +1256,31 @@ const tables = async ([lang, theme, width]) => {
       JSON.stringify(more),
     );
     await shot("card-open");
+    // The phone is turned with words typed there: they stay, and so does the place for the next ones.
+    await card.evaluate((li) => {
+      const field = document.createElement("textarea");
+      field.className = "typed";
+      li.querySelector(".hd-card-more").append(field);
+    });
+    const typed = page.locator(".typed");
+    await typed.fill("not saved yet");
+    const turned = [];
+    for (const size of [
+      { width: 844, height: 390 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(150);
+      turned.push(
+        (await typed.count()) === 1 &&
+          (await typed.inputValue()) === "not saved yet" &&
+          (await typed.evaluate(
+            (e) => e === document.activeElement && document.documentElement.scrollWidth <= innerWidth,
+          )),
+      );
+      if (size.width > 600) await shot("card-turned");
+    }
+    say(`${who} what is typed in a card stays when the phone is turned`, turned.every(Boolean), `${turned}`);
     // Long names in the menu at the foot take two lines or more.
     await go("demo/quality/inspection");
     await page.evaluate(() => {

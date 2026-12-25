@@ -187,18 +187,6 @@ export function DataTable<T>(p: DataTableProps<T>) {
     cards = useRef<HTMLUListElement>(null),
     collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), []);
 
-  const asCards = phone && p.phone === "cards",
-    zoom = useZoom({ name: p.name && `table.${p.name}`, on: p.zoom !== false && !asCards }),
-    z = zoom.zoom,
-    { box } = zoom;
-  const inBox = useCallback(
-    (n: HTMLDivElement | null) => {
-      scroller.current = n;
-      box(n);
-    },
-    [box],
-  );
-
   const place = (c: Column<T>) => {
     const i = state.order.indexOf(c.id);
     return i < 0 ? state.order.length + p.columns.indexOf(c) : i;
@@ -258,6 +246,21 @@ export function DataTable<T>(p: DataTableProps<T>) {
     });
   }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
 
+  // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
+  const wantsCards = phone && p.phone === "cards",
+    held = opened.size > 0 && lines.some((l) => !l.g && opened.has(p.rowKey(l.r))),
+    [asCards, setAsCards] = useState(wantsCards);
+  if (!held && asCards !== wantsCards) setAsCards(wantsCards);
+  const zoom = useZoom({ name: p.name && `table.${p.name}`, on: p.zoom !== false && !asCards }),
+    z = zoom.zoom,
+    { box } = zoom;
+  const inBox = useCallback(
+    (n: HTMLDivElement | null) => {
+      scroller.current = n;
+      box(n);
+    },
+    [box],
+  );
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
   const virtual = lines.length > VIRTUAL && !!p.fill,
     wrap = useRef<HTMLDivElement>(null),

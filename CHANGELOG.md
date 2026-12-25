@@ -14,7 +14,7 @@ For the library, waiting on its branch for the weekly release:
 - **The focus goes back to the right place:** to the row a panel shows now, not to the first one; to what was pressed, after a right-click menu. It opens no words of an icon by itself.
 - **A column's head takes a second line** where one is not enough, as at 1280 pixels. Past two it ends in dots as before and says all of it on hover. On paper it is whole.
 - **A saved view can hold the page's own filters,** such as its search, its line and its day: a new prop, `pageFilters`, of `DataTable`. Without it nothing changes. Views already saved work as they did and leave the page's filters as they stand; to have them in it, a person saves the view again under the same name.
-- **What stands under a row (`expand`) opens on a phone's card too.** With `phone="cards"` there was no way to it.
+- **What stands under a row (`expand`) opens on a phone's card too.** With `phone="cards"` there was no way to it. While a row is open the list stays as it is, cards or table, when the phone is turned, so that what was typed there is not lost; it changes once the row is closed.
 - **On paper** the bar for saving shows its words without its buttons, and stands where it belongs.
 - **The ring of the focus is whole** on the rows of a list of requests.
 

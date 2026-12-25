@@ -1041,6 +1041,50 @@ describe("a table on a phone and on paper", () => {
     expect(screen.queryByRole("textbox", { name: "Remark a" })).toBeNull();
     window.matchMedia = was;
   });
+  it("a list keeps its shape while a row is open, so what is typed there outlives a turn of the phone", async () => {
+    const was = window.matchMedia,
+      heard = new Set<() => void>();
+    let narrow = true;
+    window.matchMedia = ((q: string) => ({
+      ...was(q),
+      matches: narrow && q.includes("max-width"),
+      addEventListener: (_: string, f: () => void) => heard.add(f),
+      removeEventListener: (_: string, f: () => void) => heard.delete(f),
+    })) as unknown as typeof was;
+    const turn = (to: boolean) =>
+        act(() => {
+          narrow = to;
+          for (const f of [...heard]) f();
+        }),
+      details = () => screen.getByRole("button", { name: "Details: Tank" });
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={rows}
+        rowKey={(r) => r.id}
+        columns={columns}
+        phone="cards"
+        expand={(r) => <input aria-label={`Remark ${r.id}`} />}
+      />,
+    );
+    // Upright, then on its side; and the other way round.
+    for (const first of [true, false]) {
+      turn(first);
+      const table = () => screen.queryByRole("table") !== null;
+      expect(table()).toBe(!first);
+      await userEvent.click(details());
+      const field = screen.getByRole("textbox", { name: "Remark a" });
+      await userEvent.type(field, "late");
+      turn(!first);
+      expect(screen.getByRole("textbox", { name: "Remark a" })).toBe(field);
+      expect(field).toHaveValue("late");
+      expect(field).toHaveFocus();
+      // Closed, it takes the shape of the screen.
+      await userEvent.click(details());
+      expect(table()).toBe(first);
+    }
+    window.matchMedia = was;
+  });
   it("a saved view holds the page's own filters, and one saved before them leaves the page alone", async () => {
     const old = { name: "Old", state: { ...H.emptyState, sort: [{ id: "name", desc: false }] } },
       kept = new Map<string, unknown>([["views.x", [old]]]),
