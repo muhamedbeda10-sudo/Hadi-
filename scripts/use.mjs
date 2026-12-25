@@ -416,6 +416,7 @@ const person = async ([lang, theme, width]) => {
       await go("demo/business/summary");
       await page.locator(".hd-hit").nth(2).hover();
       await clean("chart value");
+      await go("demo/quality/overview");
       await button(L("Make the menu wide", "توسيع القائمة")).click();
       await clean("wide menu");
     }
