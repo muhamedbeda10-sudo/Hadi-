@@ -1631,6 +1631,47 @@ describe("a table over the whole window", () => {
     await userEvent.keyboard("{Escape}");
     expect(close).toHaveBeenCalledTimes(1);
   });
+  it("in a dialog over a side panel, a cell that is being changed takes Escape first", async () => {
+    const close = vi.fn(),
+      save = vi.fn();
+    const cell: H.Column<Row> = {
+      id: "n",
+      header: "Count",
+      value: (r) => r.n,
+      cell: (r) => <H.EditCell label={`Count of ${r.name}`} kind="number" value={r.n} onSave={save} />,
+    };
+    show(
+      <>
+        <H.SidePanel title="Order" onClose={close}>
+          x
+        </H.SidePanel>
+        <H.Dialog open title="Choose" onClose={close}>
+          <T full columns={[columns[0]!, cell]} />
+        </H.Dialog>
+      </>,
+    );
+    await userEvent.click(screen.getByText("Full screen"));
+    await userEvent.click(screen.getByRole("button", { name: /Count of Tank/ }));
+    await userEvent.type(screen.getByRole("textbox", { name: /Count of Tank/ }), "77{Escape}");
+    expect(screen.queryByRole("textbox", { name: /Count of Tank/ })).toBeNull();
+    expect(save).not.toHaveBeenCalled();
+    expect(wrap()).toHaveAttribute("data-whole");
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(close).not.toHaveBeenCalled();
+  });
+  it("puts a lone field beside it out of reach, and leaves an empty place for the application's own windows", async () => {
+    show(
+      <>
+        <input aria-label="Beside" />
+        <div data-testid="place" />
+        <T full />
+      </>,
+    );
+    await userEvent.click(screen.getByText("Full screen"));
+    expect(screen.getByLabelText("Beside").inert).toBe(true);
+    expect(screen.getByTestId("place").inert).toBeFalsy();
+  });
   it("keeps the way back while it loads, and gives the page back when it goes", async () => {
     const { rerender, unmount } = show(<T full />);
     const again = (ui: ReactElement) =>

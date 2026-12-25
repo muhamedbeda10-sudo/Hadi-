@@ -1673,7 +1673,7 @@ const wholeTable = async ([lang, theme, width]) => {
   }
   // The words of a point stay in the block of their chart, at both of its ends.
   await go("chart");
-  const out = [];
+  const outside = [];
   for (const chart of await page.locator(".hd-chart:has(.hd-hit)").all())
     for (const hit of [chart.locator(".hd-hit").first(), chart.locator(".hd-hit").last()]) {
       await hit.focus();
@@ -1682,9 +1682,9 @@ const wholeTable = async ([lang, theme, width]) => {
           tip = c.querySelector(".hd-plot-tip").getBoundingClientRect();
         return Math.round(Math.max(b.left - tip.left, tip.right - b.right));
       });
-      if (past > 0) out.push(past);
+      if (past > 0) outside.push(past);
     }
-  say(`${who} the words of a point stay in their chart`, !out.length, `${out} px outside`);
+  say(`${who} the words of a point stay in their chart`, !outside.length, `${outside} px outside`);
   await page.emulateMedia({ media: "print" });
   const ink = await page
     .locator(".hd-legend i")

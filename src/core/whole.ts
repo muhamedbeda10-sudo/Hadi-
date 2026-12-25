@@ -3,12 +3,20 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 // What stays in reach round a table that fills the window: side panels, messages, and what opens from a button.
 const OVER = ".hd-panel,.hd-portal,.hd-toasts",
   WINDOWS = ".hd-dialog,.hd-drawer,.hd-float,.hd-panel";
-/** The tables that fill the window, the one on top last, each with what it put out of reach: one may stand open under a row of another. */
-const stack: Set<HTMLElement>[] = [];
+/** The tables that fill the window, each with what it put out of reach: one may stand open under a row of another. */
+const stack: { table: HTMLElement; quiet: Set<HTMLElement> }[] = [];
 let scrolled = "";
+/** An element an application may draw its own windows in later. */
+const isPlace = (el: HTMLElement) => !el.hasChildNodes() && el.tabIndex < 0 && el.matches("div,section,aside");
+/** Escape has something to do in a field first: a cell that is being changed, a search with words in it. */
+const inUse = (el: EventTarget | null) =>
+  el instanceof HTMLElement &&
+  (!!el.closest(".hd-editcell[data-open]") ||
+    ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
+      !/^(checkbox|radio)$/.test(el.type) &&
+      el.value !== ""));
 const hush = (el: Element, quiet: Set<HTMLElement>) => {
-  // An empty element may be the place an application draws its own windows in.
-  if (!(el instanceof HTMLElement) || el.inert || !el.hasChildNodes() || el.matches(OVER)) return;
+  if (!(el instanceof HTMLElement) || el.inert || isPlace(el) || el.matches(OVER)) return;
   if (el.querySelector(OVER)) {
     for (const inside of el.children) hush(inside, quiet);
     return;
@@ -19,7 +27,7 @@ const hush = (el: Element, quiet: Set<HTMLElement>) => {
 /** A side panel that opens while a table fills the window, in a place that was put out of reach with the rest of the page: that place comes back, for the panel alone. */
 export const showOver = (panel: HTMLElement | null) => {
   for (let el = panel?.parentElement; el; el = el.parentElement)
-    for (const quiet of stack)
+    for (const { quiet } of stack)
       if (quiet.delete(el)) {
         el.inert = false;
         for (const inside of el.children) hush(inside, quiet);
@@ -44,24 +52,32 @@ export function useWhole(ref: RefObject<HTMLElement | null>, on: boolean, onLeav
   useLayoutEffect(() => {
     const page = document.documentElement,
       table = ref.current,
-      quiet = new Set<HTMLElement>();
+      quiet = new Set<HTMLElement>(),
+      inside = table?.closest(".hd-dialog,.hd-drawer,.hd-panel");
     if (!on || !table) return;
     if (!stack.length) {
       scrolled = page.style.overflow;
       page.style.overflow = "hidden";
     }
-    stack.push(quiet);
+    const mine = { table, quiet };
+    stack.push(mine);
     for (let el: HTMLElement = table; el !== document.body && el.parentElement; el = el.parentElement)
       for (const beside of el.parentElement.children) if (beside !== el) hush(beside, quiet);
     let open = false;
     // Looked at before anything takes the key: what it closes may be gone by the time the key arrives here.
     const before = (e: KeyboardEvent) => {
         if (e.key !== "Escape") return;
-        const windows = [...document.querySelectorAll(WINDOWS)];
-        open = stack.at(-1) !== quiet || windows.some((w) => !w.contains(table));
-        // A table in a dialog or a panel: that one would take the key first, and close with the table in it.
-        if (open || e.isComposing || !windows.length) return;
+        // What stands over the table: all that is open, but what lies under the window the table is in.
+        const over = [...document.querySelectorAll(WINDOWS)].some(
+          (w) =>
+            !w.contains(table) &&
+            (!inside || inside.contains(w) || inside.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING),
+        );
+        open = over || stack.some((other) => other !== mine && table.contains(other.table));
+        // The window the table is in would take the key before anything in it does, and close with the table.
+        if (open || e.isComposing || !inside) return;
         e.preventDefault();
+        if (inUse(e.target)) return;
         e.stopPropagation();
         leave.current();
       },
@@ -71,7 +87,7 @@ export function useWhole(ref: RefObject<HTMLElement | null>, on: boolean, onLeav
     window.addEventListener("keydown", before, true);
     window.addEventListener("keydown", after);
     return () => {
-      stack.splice(stack.indexOf(quiet), 1);
+      stack.splice(stack.indexOf(mine), 1);
       if (!stack.length) page.style.overflow = scrolled;
       for (const el of quiet) el.inert = false;
       window.removeEventListener("keydown", before, true);
