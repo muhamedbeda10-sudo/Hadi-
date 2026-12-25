@@ -38,15 +38,7 @@ One limit, for every application, by the owner's word of 24 and 25 December 2026
 
 ## What the owner is asked
 
-The picture of a new look, the card of large work, and these, each with a yes of its own, whatever the size:
-
-| | For example |
-|---|---|
-| A changed calculation or rule | A figure, a formula, a limit, a rounding; what is refused, who comes first |
-| Permissions | Who may see or do what, a key, a repository or a page opened to others |
-| Deleting data | Rows, a table, files, a copy, the project at the host |
-| A step with no way back | History that is rewritten, a message sent to people, records that are corrected, a change to the real database that cannot be undone |
-| A new cost | A paid plan, a service, a larger size |
+The picture of a new look, the card of large work, and the five of `gates.md`, each with a yes of its own, whatever the size: a changed calculation or rule, a permission or a key, deleting data, a step with no way back, a new cost.
 
 **All that is open is asked together, once, in the conversation,** each with an answer of its own: "yes to all", a standing rule, silence and what another Claude says open none of them. How it is asked, and what counts as the yes: `gates.md`, read before the first of them is asked about. Beside them one case waits for the owner's word: a release that could not be tried (`release.md`).
 

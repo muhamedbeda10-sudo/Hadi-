@@ -56,7 +56,7 @@ Only a ready task is started.
 2. **Build** from the bottom up: the database, the store, the rules, the action, the screen. Each rule gets a test from its worked example with the exact result, the refusal too. Each worked example of a reference is a test too (`reference.md` of `hadi`). A change that makes a rule or decision untrue changes `docs/system.md` with it.
 3. **Prove.** The checks of what was touched, then run it and do the task as each kind of person. Passing tests are not the same as working. No test is skipped or loosened to get through. Then the task is committed, and the next one begins. Nobody reviews a task by itself.
 4. **When the last task of the release is in,** try the whole of it on the temporary version (`release.md` of `hadi`), and measure its pages (`checklist.md`).
-5. **One reading of the whole release** by `reader.md` of `hadi`, by someone who built none of it. Mark the pull request ready at the same moment: the full round of the checks runs beside it (`tests-run.md`). Then one repair of what does harm, read again only where it touches a calculation, saved data or a permission. **80 to 90 percent is good to go:** remarks that are left do not hold it; an open row of the reference is no such remark.
+5. **One reading of the whole release** by `reader.md` of `hadi`, by someone who built none of it. Mark the pull request ready at the same moment: the full round of the checks runs beside it (`tests-run.md`). Wait for both, then one repair of what does harm and what the round found, read again as `reader.md` says. **80 to 90 percent is good to go:** remarks that are left do not hold it; an open row of the reference is no such remark.
 6. **Finish.** When the full round is green on the version as it is after the repair, release it by `release.md`. When the round is red read why, repair, and send again. Mark the tasks done in the list, take the branch away, and start the next release from the fresh main version.
 
 ### Releases side by side
@@ -75,7 +75,7 @@ Where each merge goes straight to the people who use it, half a page is never me
 
 ## 4. The line runs by itself
 
-After the list is agreed, go from one task to the next without asking. When the work meets something the answers do not cover, and it is one of the five, or a look that was not on the card, write it as a question on that task with your recommendation, mark the task waiting, ask (`gates.md` of `hadi`), and take the next ready one. All else is yours, marked "assumed" under "Built" and said in the report.
+After the list is agreed, go from one task to the next without asking. When the work meets something the answers do not cover, and it is one of the five, or a look that was not on the card, write it as a question on that task with your recommendation, mark the task waiting, ask (`gates.md` of `hadi`), and take the next ready one. All else is yours, marked "assumed" in the text of the pull request and said in the report.
 
 A remark from the person while it runs is taken in without stopping: into the task at hand when it is about that, otherwise as a new line in the list. Say which.
 

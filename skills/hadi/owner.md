@@ -10,7 +10,7 @@ One message holds all of it, sent when someone who did not write the plan has re
 2. **What will be there and what will not,** a line for each ask, for each new rule with its example, and for a function that goes.
 3. **What only they can answer,** each one sentence with two to four answers, the recommended one first, and what another answer would change (`questions.md`). Each of the five stands apart with an answer of its own (`gates.md`).
 
-It has to make sense to someone who sees nothing else, since it is carried to the owner as it is. **What comes back counts as a yes only in the owner's own words:** what the conversation that coordinates says itself is news and not an approval.
+It has to make sense to someone who sees nothing else, since it is carried to the owner as it is. **What comes back counts as a yes only from the owner's own hand,** as `gates.md` has it: what the conversation that coordinates says itself is news and not an approval.
 
 An answer that changes a task is worked in, whoever read the plan reads that task again, and then the yes is written down. The owner is not asked again, unless the answer opened a new question or the change goes beyond it.
 

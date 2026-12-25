@@ -4,7 +4,7 @@ Part of the skill `build-line`, for small and large work alike. Nothing is left 
 
 | When | What runs | Where |
 |---|---|---|
-| While it is built, tried, read and repaired | **The change's own checks:** the tests of the files it touched and of what uses them, the reading of the code, and the browser tests of the pages it touched | Here, and on GitHub while the pull request is a draft |
+| While it is built, tried and repaired | **The change's own checks:** the tests of the files it touched and of what uses them, the reading of the code, and the browser tests of the pages it touched | Here, and on GitHub while the pull request is a draft |
 | When the release goes to its reader, at the same moment; again after a repair | **The full round:** all that the repository has, on the very version that goes out | On GitHub, when the pull request is marked ready. What GitHub does not run of it runs here, on the commit that goes out, and the note says how many ran and how many were skipped |
 | After the merge, when it changed no file | Nothing again. It is built, released and asked whether it answers | On the main version |
 

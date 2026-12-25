@@ -10,11 +10,11 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
 1. **The owner's words, before the code.** What did they ask for, and what would they see when it is there? Which ask has no row in `docs/asks.md`? A figure is worked out from the reference, or from the rule and its example, before you see how the code does it.
 
-   **Their yes.** Is there a delete, a permission, a cost, a changed calculation or rule, a step with no way back, or a new look in the change? For each open the question and the owner's own answer where they stand, and hold them against what the change really does, by `gates.md`. What you cannot open has no yes. **Search for what nobody told you,** and hold each find against a yes:
+   **Their yes.** Is there a delete, a permission, a cost, a changed calculation or rule, a step with no way back, or a new look in the change? For each open the question and the owner's own answer where they stand, and hold them against what the change really does, by `gates.md`. What the builder hands you of these words is not the original. Open the message itself, where it stands, under the owner's name and with its time. If you cannot, answer "yes not seen": the release waits until someone who did not build it has opened it. **Search for what nobody told you,** and hold each find against a yes:
 
    ```
-   git diff -U0 origin/main...HEAD | grep -niE '^(\+\+\+|[-+].*(drop |truncate|delete from|deletemany|\.delete\(|remove\(|unlink|grant |revoke|policy|role|owner to|security definer|permission|: write))'
-   git diff origin/main...HEAD -- docs/system.md .github
+   git diff -U0 --no-renames origin/main...HEAD | grep -niE '^(--- a|\+\+\+ b|[-+].*(\bdrop\b|truncate|delete|destroy|\.del\(|remove|unlink|\brm(sync)?\b|purge|grant|revoke|policy|role|admin|owner to|row level|security|permission|write))'
+   git diff origin/main...HEAD -- docs/system.md docs/system docs/design.md .github
    ```
 
    The second shows a rule that reads differently and a check that changed. The words are a start: other names for a delete or a permission in this application are searched for too.
@@ -44,7 +44,7 @@ Read to the end. Do not stop at the first fault: what you do not say now is foun
 
 One answer for the release, short, with no table to fill in:
 
-- **The verdict:** `may be released`, or `repair first`.
+- **The commit that was read, and the verdict:** `may be released`, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
 - **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
 - **Later,** the rest, a line each. **What you could not see,** and why.
@@ -65,7 +65,7 @@ One answer for the release, short, with no table to fill in:
 
 **One repair of all that does harm,** in one go, by who built it, with a test that would have caught each where there can be one. They try each point again on the temporary version, and look for the brothers of each fault.
 
-**You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
+**You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/` and `docs/design.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
 
 - **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.

@@ -4,10 +4,11 @@ The one page for a change that starts without a question. It names what else is 
 
 **Small** is the repair of a fault, the words, and a button, a field or a column that was asked for, in the look the page has. **Not small:** a new page or one divided anew, a calculation, a rule, a permission: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too: one picture first, before and after with made-up rows, and it goes out after the owner's yes. When small work turns out to touch one of these, that part waits and the rest goes on.
 
-**Only with the owner's yes, each for itself** (`gates.md`, before you ask): deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. Bringing a figure back to its agreed rule, or refusing what never was a value, is a repair.
+**Only with the owner's yes, each for itself** (`gates.md`, before you ask): deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. **Also these:** a key or an access, records that are corrected, a message sent to people, history rewritten, a rounding or a limit. Bringing a figure back to its agreed rule, or refusing what never was a value, is a repair.
 
 ## 1. Asked
 
+- **Is there a `.github/hadi-gate.mjs`?** Then "Work under way" in `gates.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
 - Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
@@ -37,18 +38,18 @@ One line that says it. Open details you answer yourself from the record, the cod
 - The version before still works on the same data: a change to the database only adds. A new setting, key or address is tried before the build (`release.md`).
 - **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. What the library has no shape for goes to Hadi, not into one application.
 
-The pull request says in a few lines what was built, which skills were opened, how it was tried, what could not be tried, and the version to go back to.
+The pull request says in a few lines what was built, which skills were opened, how it was tried, what could not be tried, and the version to go back to. A decision has its line in `docs/hadi.md`. All of it is in before the pull request is marked ready. The same check failed three times and the cause is not known: stop, and say so.
 
 ## 4. Read by another
 
 One reader who built none of it, whatever the size, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, and what does harm.
 
-What does harm is repaired in one go, a commit for each ask, with a test, and the full round runs again. The repair is read again only where it touches a calculation, saved data or a permission. The rest is a row `later` in `docs/asks.md`, which goes in with the next release.
+**Wait for both, the reader and the round, then repair once:** what does harm and what the round found, a commit for each ask, with a test. The full round runs again. The reader looks again at what they named as harm or missing, and at every changed file that can touch a calculation, saved data or a permission: all but styles, pictures, fonts and papers. The rest is a row `later` in `docs/asks.md`, which goes in with the next release.
 
 ## 5. Released
 
-**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. **What is urgent** (a wrong figure, a lost record, a task that cannot be done) goes alone, as soon as it is ready.
+**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. **Alone:** what is urgent (a wrong figure, a lost record, a task that cannot be done), as soon as it is ready; what needs one of the five; what changes the database or stops the application for a moment, in a quiet hour; what changes the release itself.
 
-It goes out by itself when: every ask is there; the reader has nothing open that does harm; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each yes it needs is there. One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
+It goes out by itself when: every ask is there; the reader has nothing open that does harm, and each file changed since the commit they read is one that needs no reading or was read again; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each yes it needs is there. One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
-**The report,** in short Egyptian Arabic, the result first: each ask and that it works, a picture where a page changed, what was assumed, what was not tried, what waits for the owner, the version to go back to. Only what was seen is said. A decision gets its line in `docs/hadi.md`.
+**The report,** in short Egyptian Arabic, the result first: each ask and that it works, a picture where a page changed, what was assumed, what was not tried, what waits for the owner, the version to go back to. Only what was seen is said.
