@@ -11,10 +11,7 @@ const isPlace = (el: HTMLElement) => !el.hasChildNodes() && el.tabIndex < 0 && e
 /** Escape has something to do in a field first: a cell that is being changed, a search with words in it. */
 const inUse = (el: EventTarget | null) =>
   el instanceof HTMLElement &&
-  (!!el.closest(".hd-editcell[data-open]") ||
-    ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
-      !/^(checkbox|radio)$/.test(el.type) &&
-      el.value !== ""));
+  !!(el.closest(".hd-editcell[data-open]") || (el.closest(".hd-search") && (el as HTMLInputElement).value));
 const hush = (el: Element, quiet: Set<HTMLElement>) => {
   if (!(el instanceof HTMLElement) || el.inert || isPlace(el) || el.matches(OVER)) return;
   if (el.querySelector(OVER)) {
@@ -67,6 +64,8 @@ export function useWhole(ref: RefObject<HTMLElement | null>, on: boolean, onLeav
     // Looked at before anything takes the key: what it closes may be gone by the time the key arrives here.
     const before = (e: KeyboardEvent) => {
         if (e.key !== "Escape") return;
+        // Another table has just taken it.
+        if ((open = e.defaultPrevented)) return;
         // What stands over the table: all that is open, but what lies under the window the table is in.
         const over = [...document.querySelectorAll(WINDOWS)].some(
           (w) =>

@@ -294,7 +294,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     };
     setRoom(on ? (wrap.current?.offsetHeight ?? 0) : null);
   };
-  useWhole(wrap, whole && !printing, () => fillWindow(false));
+  useWhole(wrap, whole, () => fillWindow(false));
   // The row that was the first in view is so again. A list that is as long as its page stands where it stood, unless another row was reached meanwhile.
   useLayoutEffect(() => {
     const was = inView.current,

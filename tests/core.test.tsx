@@ -1621,10 +1621,12 @@ describe("a table over the whole window", () => {
     const close = vi.fn();
     show(
       <H.Dialog open title="Choose" onClose={close}>
-        <T full />
+        <T full toolbar={<H.TextInput aria-label="Batch" defaultValue="12" />} />
       </H.Dialog>,
     );
     await userEvent.click(screen.getByText("Full screen"));
+    // A field that has no use for the key does not keep it.
+    screen.getByLabelText("Batch").focus();
     await userEvent.keyboard("{Escape}");
     expect(wrap()).not.toHaveAttribute("data-whole");
     expect(close).not.toHaveBeenCalled();
@@ -1751,6 +1753,26 @@ describe("a table that stands open under a row of a long one", () => {
     expect(whole()).toBe(0);
     expect(document.documentElement.style.overflow).toBe("");
     expect(document.querySelector("[inert]")).toBeNull();
+  });
+  it("still goes one at a time after both were printed, with the rest out of reach", async () => {
+    sizes();
+    show(
+      <>
+        <button type="button">Behind</button>
+        <T inner={4} full />
+      </>,
+    );
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    await userEvent.click(screen.getAllByText("Full screen")[0]!);
+    await userEvent.click(screen.getByText("Full screen"));
+    act(() => void window.dispatchEvent(new Event("beforeprint")));
+    act(() => void window.dispatchEvent(new Event("afterprint")));
+    await userEvent.keyboard("{Escape}");
+    expect(document.querySelectorAll("[data-whole]")).toHaveLength(1);
+    expect(screen.getByText("Behind").inert).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(document.querySelectorAll("[data-whole]")).toHaveLength(0);
+    expect(screen.getByText("Behind").inert).toBe(false);
   });
 });
 describe("the rows a table shows", () => {
