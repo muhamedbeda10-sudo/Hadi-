@@ -1809,6 +1809,58 @@ const onPaper = async ([lang, theme, width]) => {
   say(`${who} the screen is as before after it`, after.rows === before.rows, `${after.rows} for ${before.rows}`);
   await context.close();
 };
+/* What a finger can press: 44px, and 32px in a cell of a table or a line of a list. */
+const fingers = async ([lang, theme]) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
+    page = await context.newPage(),
+    who = `[${lang} ${theme} finger]`,
+    go = async (to) => {
+      await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#/${to}`);
+      await page.locator(".hd-root").waitFor();
+    },
+    small = async (what, where) => {
+      const found = await page.evaluate((where) => {
+        const out = [];
+        for (const e of document.querySelectorAll(where)) {
+          e.scrollIntoView({ block: "center", inline: "center" });
+          const r = e.getBoundingClientRect(),
+            x = (r.left + r.right) / 2,
+            y = (r.top + r.bottom) / 2,
+            reach = (e.closest("td,th,li") ? 32 : 44) / 2 - 1.5,
+            at = (dx, dy) => e.contains(document.elementFromPoint(x + dx, y + dy));
+          if (!at(0, -reach) || !at(0, reach) || !at(-14, 0) || !at(14, 0))
+            out.push(`${e.getAttribute("aria-label") ?? e.textContent} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        }
+        return { of: document.querySelectorAll(where).length, out };
+      }, where);
+      say(
+        `${who} a finger reaches ${what}`,
+        found.of > 0 && found.out.length === 0,
+        found.of ? found.out.slice(0, 4).join("; ") : "none on the page",
+      );
+    };
+  await go("demo/planning/signin");
+  await small("the button under the password", ".hd-signin-word>.hd-btn");
+  await go("demo/planning/materials");
+  await page.locator(".hd-search input").first().fill("MAT");
+  await small("the cross of a search", ".hd-search .hd-btn");
+  await go("demo/planning/schedule");
+  await small("a switch of two views", ".hd-segmented>*");
+  await go("flow");
+  await small("the button of a banner and of a failed save", ".hd-banner>.hd-btn,.hd-savestate .hd-link");
+  await go("form");
+  await small("the button that chooses files", ".hd-drop .hd-link");
+  await go("assistant");
+  await small("the buttons of an answer and of a chip", ".hd-answer-tools .hd-btn,.hd-chip button");
+  await go("table");
+  await small("the details and the ticks of the rows", ".hd-table tbody .hd-lead :is(.hd-btn,.hd-box)");
+  await page
+    .getByRole("button", { name: lang === "ar" ? "الأعمدة" : "Columns" })
+    .first()
+    .click();
+  await small("the arrows in the list of columns", ".hd-columns .hd-btn-icon");
+  await context.close();
+};
 await Promise.all(
   [
     ["en", "light", 390],
@@ -1843,6 +1895,12 @@ await Promise.all(
     ["en", "dark", 390],
     ["ar", "light", 390],
   ].map(wholeTable),
+);
+await Promise.all(
+  [
+    ["en", "light"],
+    ["ar", "dark"],
+  ].map(fingers),
 );
 await turnsDark();
 await done();

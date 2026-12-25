@@ -17,6 +17,7 @@
 /* a choice of a few: a soft track with a raised thumb */
 .hd-root .hd-segmented{gap:2px;padding:3px;border-color:var(--hd-border);background:var(--hd-quiet)}
 .hd-root .hd-segmented>*{min-block-size:calc(var(--hd-control) - 8px);border-radius:calc(var(--hd-radius-control) - 3px);background:none;color:var(--hd-soft)}
+@media(pointer:coarse){.hd-root .hd-segmented{overflow:clip visible}.hd-root .hd-segmented>*{min-block-size:calc(max(var(--hd-control),var(--hd-touch)) - 8px)}}
 .hd-root .hd-segmented>*:hover{color:var(--hd-text)}
 .hd-root .hd-segmented>:is([aria-checked="true"],[aria-pressed="true"],[aria-current]){background:var(--hd-surface);color:var(--hd-text);box-shadow:0 0 0 1px var(--hd-edge),var(--m-low)}
 .hd-root .hd-segmented>*:focus-visible{outline-offset:-2px;outline-color:var(--hd-brand)}

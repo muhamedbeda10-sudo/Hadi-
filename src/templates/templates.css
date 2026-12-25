@@ -12,3 +12,4 @@
 @media(max-width:640px){.hd-savebar .hd-btn{flex:1}.hd-savebar>.hd-grow{flex:1 1 100%}}
 @media print{.hd-savebar{position:static!important}.hd-savebar .hd-btn{display:none!important}}
 @media print{.hd-fillpage:has([data-print]){display:block!important;block-size:auto!important}}
+@media(pointer:coarse){.hd-signin-word>.hd-btn{min-block-size:var(--hd-touch)}.hd-settings>nav a{display:flex;align-items:center;min-block-size:var(--hd-touch)}}

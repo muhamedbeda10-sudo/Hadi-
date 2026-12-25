@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## For the version after the next
+
+For the library, on a touch screen only; with a mouse nothing changes:
+
+- **Small controls take a finger over 44px, and over 32px in a row of a table.** Taller to see: the button that shows a password (32px before), the switch between views (`Segmented`), the arrows in the list of columns and the links of the settings page. Pressed beyond what is drawn, with the look as it was: the cross of a search, the button of a banner, "Try again" after a failed save, "choose files", the buttons under an answer, the cross of a chip, the sign that opens an explanation, and the ticks and details of a row.
+
+**How to move over:** nothing has to be changed. An application that put in a taller size of its own for one of these takes it out.
+
 ## Not in a version yet
 
 For the library. Nothing in it is urgent, and a figure, a permission and what is stored stay as they were:
