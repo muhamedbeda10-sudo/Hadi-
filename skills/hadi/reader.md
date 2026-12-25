@@ -61,7 +61,7 @@ One answer for the release, short, with no table to fill in:
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
 4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look or large work ("Small or large" in `SKILL.md`) has no yes of the owner's (there an urgent version of the library apart);
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
-6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
+6. there is no way back (a step that can have none and has what `gates.md` wants apart), the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
 
 **All the rest is later:** what could be nicer, a small fault of the look, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, #12 |`, and whoever changes that page next looks there first. **In doubt** it is harm where a calculation, saved data or a permission is touched, and later everywhere else. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.

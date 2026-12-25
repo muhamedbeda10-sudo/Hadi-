@@ -11,7 +11,7 @@ It writes one file in the application, `docs/system.md`. **In an application tha
 
 ## How a decision is taken
 
-- **Nothing is assumed in silence.** What you filled in is marked "assumed". A rule, a calculation, a permission or a cost that is only assumed is not built on: it stands on the card, with your recommended answer.
+- **Nothing is assumed in silence.** What you filled in is marked "assumed". A rule, a calculation, a permission or a cost that is only assumed is not built on before the card: it stands there, with your recommended answer. What the agreed plan turns out to need after it goes by `gates.md` of `hadi`.
 - **Every detail gets its answer** by `questions.md` of `hadi`. More than one way is shown where it changes speed, safety, cost or upkeep, in plain words.
 - **Look for gaps between the answers:** two rules that disagree, a part that does another's work, a case no rule covers. Each is a line of the card, not a silent repair.
 - **Agreed is not proposed.** The state of each rule and decision begins with that word: assumed, proposed, agreed, or replaced by another number. Only the owner makes a rule agreed, by asking for it, by a yes to the card it stands on, or by giving the reference to follow (`reference.md` of `hadi`). What you settled yourself under their standing yes (`gates.md` of `hadi`) stays "assumed", with its date, until they said something of it.

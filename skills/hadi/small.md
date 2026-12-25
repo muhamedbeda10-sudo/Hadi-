@@ -24,7 +24,7 @@ The one page for a change that starts without a question. It names what else is 
 
 ## 2. Understood
 
-One line that says it. Open details you answer yourself from the record, the code and the data, and say them at the end as "assumed". An ask that can be read in two ways with two results: ask the conversation that has the owner's words. Something better seen beside it is one line in the report, and is not built.
+One line that says it. Open details you answer yourself from the record, the code and the data, and say them at the end as "assumed"; which rows a delete takes is never one of them (`gates.md`). An ask that can be read in two ways with two results: ask the conversation that has the owner's words. Something better seen beside it is one line in the report, and is not built.
 
 ## 3. Built, and tried
 
