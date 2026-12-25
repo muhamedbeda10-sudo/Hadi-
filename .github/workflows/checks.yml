@@ -58,9 +58,13 @@ jobs:
     concurrency: { group: release, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
-      # A run that is started again keeps its old commit: it must not put that over a newer version
+      # An older run can come to its end after a newer one, and one that is started again keeps its old commit: neither goes over a newer version.
+      # The newer one releases both. When it fails, its repair does.
       - name: Is this still the newest version?
-        if: github.run_attempt != 1
+        id: newest
         run: |
-          [[ "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" == "$GITHUB_SHA" ]] || { echo "::error::The main version has moved on. Start a new run on it instead."; exit 1; }
-      - run: echo "Build it, release it, and wait until the running version answers with its number (release.md of the skill hadi)"
+          NOW=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
+          [[ -n "$NOW" ]] || { echo "::error::GitHub does not say which version is the newest"; exit 1; }
+          if [[ "$NOW" == "$GITHUB_SHA" ]]; then echo "yes=yes" >> "$GITHUB_OUTPUT"; else echo "::warning::Not released: the main version has moved on to ${NOW::7}, which holds this one too"; fi
+      - if: steps.newest.outputs.yes == 'yes'
+        run: echo "Build it, release it, and wait until the running version answers with its number (release.md of the skill hadi)"
