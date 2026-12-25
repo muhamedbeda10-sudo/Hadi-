@@ -1,1 +1,1 @@
-{ "name": "trial", "version": "1.0.0", "private": true, "scripts": { "test:pages": "node --test pages/", "test:server": "node --test server/" } }
+{ "name": "trial", "version": "1.0.0", "private": true, "scripts": { "test:pages": "node --test pages/a.test.js", "test:server": "node --test server/a.test.js" } }
