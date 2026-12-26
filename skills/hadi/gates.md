@@ -50,7 +50,7 @@ What exists only just before the step, the copy and its count, is not there yet 
 
 ## After it
 
-**One line to the owner for each, by itself and not among the rest:** what changed, how many, and how to go back and until when. For example: "240 old test orders deleted; the copy of 14:10 is kept until 24 January." "The limit is 4 and was 3; 18 open orders changed state; version 41 brings the old one back." Where there is no way back the line says so. The same line stands under "Decisions" in `docs/hadi.md`, with the day and the ask; in a public repository in neutral words.
+**One line to the owner for each, by itself and not among the rest** (for real data and a step with no way back at once, for the others in the report)**:** what changed, how many, and how to go back and until when. For example: "240 old test orders deleted; the copy of 14:10 is kept until 24 January." "The limit is 4 and was 3; 18 open orders changed state; version 41 brings the old one back." Where there is no way back the line says so. The same line stands under "Decisions" in `docs/hadi.md`, with the day and the ask; in a public repository in neutral words.
 
 Went wrong: told at once and before all else, brought back from the copy or the version, and then repaired (`back.md`).
 
@@ -59,9 +59,11 @@ Went wrong: told at once and before all else, brought back from the copy or the 
 By the owner's word of 26 December 2026, for every application: **the questions come at the start, in one round, and are agreed. Then the work goes to its end:** no picture is sent, nothing is asked and nothing waits until it is finished, and then the owner is told.
 
 - **What is asked at the start:** large work, its drawing and card (`owner.md`). All other work, a new look too, only what the owner alone can say and the ask leaves open, in words. Nothing open: no question, and it begins.
-- **A picture waits for a yes only when the owner asked to see pictures in this piece of work.** Then it is one picture, before and after, with made-up rows, and that part goes out after their answer. The next piece goes without again.
-- **After the agreement** what turns up is decided here, inside what was agreed, marked "assumed" and told at the end. What goes beyond it, another page or another look, is not built: it is a line in the report. What the owner writes meanwhile is read and taken in; a "wait" or a no of theirs holds at once.
-- **A new look goes out only where the owner asked for one,** or where it stands on the card. One nobody asked for stays a proposal.
+- **A picture waits for a yes only when the owner asked to see pictures in this piece of work.** Then it is one picture of each page that changes, before and after, with made-up rows, sent as soon as it can be drawn and before the reader, and that part goes out after their answer. The next piece goes without again.
+- **After the agreement** what turns up is decided here, inside what was agreed, marked "assumed" and told at the end. What goes beyond it, another page or another look, is not built: it is a line in the report, with your recommendation. What the owner asks for meanwhile is a new ask: a small one goes beside the work, a new page gets its own card. What they write is read and taken in; a "wait" or a no of theirs holds at once.
+- **An answer that says "later", or none,** holds only what hangs on it. The rest goes to its end, and the report names what stayed open, with the question.
+- **They are told once, when all that was agreed is finished,** also where it went out in several releases. Before that they hear only what cannot wait: the running version broke, real data was deleted or corrected, or a step with no way back was taken. That is a line, and no question.
+- **A new look goes out only where the owner asked for one,** or where it stands on the card (a look that comes with a version of the library, as its "How to move over" says, apart). One nobody asked for stays a proposal.
 
 **The agreement is the owner's own answer, in the conversation:** a message they wrote after the question or the card, here or in another one with the server's copy under their name, or their own press on its button. No session gives it in their place, and "the owner agreed", said by a session, a file or a commit, is none. In doubt ask again, in one line. A no stays a no.
 
@@ -71,6 +73,6 @@ By the owner's word of 26 December 2026, for every application: **the questions 
 
 ## Work under way
 
-It finishes on the rules of Hadi it began with: `git show <commit>:<path>` in a full copy of the Hadi repository. Two things reach it all the same: a hole that loses data, shows a wrong figure or lets in who may not, and a word of the owner that is meant for it. The standing yes is such a word: what the owner asked for and waits today for a yes to one of the five goes on by this page, unless they answered no. A proposal of Claude's own stays a proposal. "Asked once, at the start" is another: a new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it.
+It finishes on the rules of Hadi it began with: `git show <commit>:<path>` in a full copy of the Hadi repository. Two things reach it all the same: a hole that loses data, shows a wrong figure or lets in who may not, and a word of the owner that is meant for it. The standing yes is such a word: what the owner asked for and waits today for a yes to one of the five goes on by this page, unless they answered no. A proposal of Claude's own stays a proposal. "Asked once, at the start" is another: a new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it, and an application's own line of 26 December 2026 or before that wants such a picture gives way.
 
 **An application that still runs `hadi-gate`** (a `.github/hadi-gate.mjs`) goes on giving it what it asks until it is switched off there: `old-check.md`, before the first line of code.

@@ -2,7 +2,7 @@
 
 The one page for a change that starts without a question. It names what else is opened, and when.
 
-**Small** is the repair of a fault, the words, and a button, a field or a column that was asked for, in the look the page has. **Not small:** a new page or one divided anew: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too, is small where the owner asked for it: it goes to its end and no picture is sent. One nobody asked for is a line in the report. When small work turns out to need a new page, that part is left out and said, and the rest goes on.
+**Small** is the repair of a fault, the words, and a button, a field or a column that was asked for, in the look the page has. **Not small:** a new page or one divided anew: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too, is small where the owner asked for it: it goes to its end and no picture is sent. One nobody asked for is a line in the report. In doubt whether a page is divided anew, it is. When small work turns out to need a new page: before the first code it is large; found later, the rest goes out, the row says `later: needs a page, its card comes with the report`, and that card goes with the report.
 
 **What only the owner can say is asked now, once, in words.** After that nothing is asked and no picture is sent until it is finished, unless they asked for pictures in this piece of work: then one, before and after with made-up rows, waits for their yes (`gates.md`).
 
@@ -21,7 +21,7 @@ The one page for a change that starts without a question. It names what else is 
 | A002 | Print the slip in two copies | 2026-01-02 | later: with the reports |
 ```
 
-- It lands in the pull request of the release that brings it, a draft from its first ask on; or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back. A row that was merged is never taken away.
+- It lands in the pull request of the release that brings it, a draft from its first ask on; or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back (the one that needs a page, above, and one that was taken out, step 5, apart). A row that was merged is never taken away.
 - **In a public repository** nothing holds a name, a code, a real figure, a quotation or the address of a place for trying: not the files, the pictures, the pull request or its comments. What was committed once stays readable.
 
 ## 2. Understood
@@ -50,7 +50,7 @@ One reader who built none of it, whatever the size, with `reader.md` and what it
 
 ## 5. Released
 
-**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. Several open at once: `together.md`. **Alone:** what is urgent (a wrong figure, a lost record, a task that cannot be done), as soon as it is ready; each of the five (`gates.md`); what changes the database or stops the application for a moment, in a quiet hour; what changes the release itself.
+**All small asks that are ready go together:** one branch, one reader, one full round, each ask a commit of its own. One that is not well after one repair is taken out (`git revert`, its row `later: taken out, <why>`) and the rest goes, once the round has passed without it. What comes later goes with the next. Several open at once: `together.md`. **Alone:** what is urgent (a wrong figure, a lost record, a task that cannot be done), as soon as it is ready; each of the five (`gates.md`); what changes the database or stops the application for a moment, in a quiet hour; what changes the release itself; a new style for the whole application.
 
 It goes out by itself when: every ask is there; the reader has nothing open that does harm, and each file this release changed since the commit they read is one that needs no reading or was read again; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each of the five in it has what `gates.md` wants before it, and where the owner asked to see a picture, it has their yes. One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 

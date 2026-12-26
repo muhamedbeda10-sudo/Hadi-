@@ -1,6 +1,6 @@
 ---
 name: "hadi-look"
-description: "Draw a screen with the hadi-ui library: the look of Hadi, one station of the hadi skill. Use for نفس الشكل, الشكل المودرن, restyle, a new screen in an app that has Hadi. For طبق هادي use hadi first."
+description: "Draw a screen with the hadi-ui library: the look of Hadi, one station of the hadi skill. Use for نفس الشكل, الشكل المودرن, restyle, drawing a page with the library. For طبق هادي or a new page use hadi first; its small.md goes before a look asked for alone."
 ---
 
 # Hadi look
@@ -43,7 +43,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 ## Settings
 
-- **The style** is one `look` on `HadiProvider`, in one file of the application, or `lookCss(look)` beside `adopt.css`, never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep what is there. For a new application, and under "طبق هادي", two or three go on the card by "The style of an application"; one asked for alone is agreed in words at the start and goes to its end. An identity that is only one colour is `brand`.
+- **The style** is one `look` on `HadiProvider`, in one file of the application, or `lookCss(look)` beside `adopt.css`, never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep what is there. For a new application, and under "طبق هادي", two or three go on the card by "The style of an application"; one asked for alone is settled in words, and only where the ask leaves it open, and goes to its end. An identity that is only one colour is `brand`.
 - Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
 - Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.
 - A count in the menu that is still loading is `count: null`, so the menu does not move when it arrives.

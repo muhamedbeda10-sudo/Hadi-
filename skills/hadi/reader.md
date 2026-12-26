@@ -12,7 +12,7 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
    **The five.** Is there a delete, a permission, a cost, a changed calculation or rule, or a step with no way back in the change? Nobody is asked for a yes to them any more, so you are the one who looks. For each, by `gates.md`: which ask of the owner's needs it, and is it no wider than that ask? Does the pull request name it? Is there what the table of that page wants before it? Do not take that from the builder's words: see how the copy was made, brought back and counted on the temporary version, work the example out, try the permission as one who may not, look at the price. A no or a "wait" of the owner's about it holds it.
 
-   **Their yes** is needed for the card of large work, and for a picture where the owner asked to see one in this piece of work. Open the card or the picture and the owner's own answer where they stand: you are given only the link or number, and open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`). If you cannot, answer "yes not seen": the release waits until another reader, who did not build it, has opened that yes, and nothing else is read again. A new look without a picture needs none, but it has to belong to an ask of the owner's and be what they asked for: you are the one who sees it before the people do.
+   **Their yes** is needed for the card of large work, and for a picture where the owner asked to see one in this piece of work. Open the card or the picture and the owner's own answer where they stand: you are given only the link or number, and open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`). If you cannot, answer "yes not seen": the release waits until another reader, who did not build it, has opened that yes, and nothing else is read again. A new look without a picture needs none, but it has to belong to an ask of the owner's and be what they asked for (a look that comes with a version of the library, as its "How to move over" says, apart): you are the one who sees it before the people do.
 
    **Search for what nobody told you,** and look at each find: one of the five has to belong to an ask and be named, a new look has to belong to an ask, large work needs its yes, the rest needs nothing:
 
@@ -56,10 +56,10 @@ One answer for the release, short, with no table to fill in:
 
 **Harm** holds the release. It is one of these seven, though it is small or has a way round:
 
-1. something the owner asked for is missing or misunderstood, a test passes without its rule, or a row of the reference that belongs to this release is open;
+1. something the owner asked for is missing or misunderstood (an ask whose row says that it needs a page and its card comes with the report, apart), a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
-4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look belongs to no ask, or large work ("Small or large" in `SKILL.md`) or a picture they asked to see has no yes of the owner's (there an urgent version of the library apart);
+4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look belongs to no ask (a look that comes with a version of the library, as its "How to move over" says, apart), or large work ("Small or large" in `SKILL.md`) or a picture they asked to see has no yes of the owner's (there an urgent version of the library apart);
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
 6. there is no way back (a step that can have none and has what `gates.md` wants apart), the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.

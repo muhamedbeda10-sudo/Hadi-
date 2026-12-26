@@ -46,7 +46,7 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
 3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
-5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
+5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
 7. **Keep calculations apart from the look.** One that should change is a line by itself on the card: what is wrong, the old and new results on real rows, where it is used. Each has its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
@@ -77,7 +77,7 @@ What was tried in one application and is better there belongs to all of them. Ea
 17. **The large screen.** `Wall` for a television in the plant or a meeting, on an address of its own, with the figures of the pages and no others.
 18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
 
-A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. None is put in empty: a map with nothing to hang, or a morning with nothing to say, is left out. The first four need no new data and go out first; the rest follow in the order their pages are worked on. A drawing or a page people have not seen is a new look: its picture comes first.
+A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. None is put in empty: a map with nothing to hang, or a morning with nothing to say, is left out. After the card's yes the first four go out first, since they need no new data; the rest follow in the order their pages are worked on. A drawing or a page people have not seen is a new look: it stands on the card, and no picture is sent after it.
 
 ## Repairing an application
 
@@ -207,7 +207,7 @@ One application may have two: the desk at the side, the floor one step at a time
 
 Colours, corners, lines, shadows and letters. Each application chooses its own, and the components stay those of the library.
 
-1. The style is chosen for each application, together, after its shape. The person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. Hadi's own style is one of them.
+1. The style is chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
 2. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
 3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
 4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.

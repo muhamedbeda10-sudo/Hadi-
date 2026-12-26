@@ -16,13 +16,13 @@ One line means that nothing is new. Otherwise it says all there is to do about i
 
 | The request | Read |
 |---|---|
-| **A small change:** the repair of a fault (اعرف سبب العطل), words, a button, a field or a column that was asked for | `skills/hadi/small.md`, whole. It is all you need, and names what else is opened, and when |
+| **A small change:** the repair of a fault (اعرف سبب العطل), words, a button, a field or a column that was asked for, a new look that was asked for | `skills/hadi/small.md`, whole. It is all you need, and names what else is opened, and when |
 | **Anything else:** a new page, a calculation, a rule, a permission, a new application, "طبق هادي", an application that comes in for repair (صلح التطبيق) | `skills/hadi/SKILL.md`, first |
 | The flow, for a new application, module, feature or page: تطبيق جديد, صمم التطبيق, خطط الشاشات, ميزة جديدة | then `skills/plan-app/SKILL.md` |
 | What stands behind the screens: rules, language and framework, folders, data and its drawing (ERD), a link to another system, stock or money: صمم السيستم, الاستراكشر, لغة البرمجة, الداتابيز, ربط بنظام تاني | then `skills/plan-system/SKILL.md` |
 | Building an agreed plan, or carrying on earlier work: ابدأ التنفيذ, قسم الشغل, كمل لوحدك | `skills/build-line/SKILL.md` |
-| The look alone: same look, modern look, a new screen | `skills/hadi-look/SKILL.md` |
-| The order: رتب الشاشات, الفلو, زحمة, hard to read, empty space, a slow form, a review | `skills/arrange-screens/SKILL.md` |
+| The look alone: same look, modern look | `skills/hadi/small.md`, whole, then `skills/hadi-look/SKILL.md` |
+| The order: رتب الشاشات, الفلو, زحمة, hard to read, empty space, a slow form, a review | `skills/hadi/small.md`, whole (a page divided anew: `skills/hadi/SKILL.md`), then `skills/arrange-screens/SKILL.md` |
 | Reports, figures against a target | "Actual against plan" in `docs/guide.md` |
 
 This repository is the only copy: the owner's account holds one skill, `hadi`, which has no rules of its own and sends here.
