@@ -4,7 +4,7 @@
 
 **Once a week, on Thursday, after the weekly measure of the applications.** All that was gathered goes out together: remarks, rules, texts and components, the texts on `main` as well as a version. The owner's word, 24 December 2026; the first one is 31 December. What is ready before waits on the branch of the next version, with its line in `CHANGELOG.md`. Two sessions that both have a change ready put them into one.
 
-**Only a serious fault goes out at once:** one that loses or falsifies a record, shows a wrong figure, or opens a permission. That is what **Urgent** means in `CHANGELOG.md`, and a gate that lets such a thing through is one of them.
+**Only a serious fault goes out at once:** one that loses or falsifies a record, shows a wrong figure, or opens a permission. That is what **Urgent** means in `CHANGELOG.md`.
 
 ## A new look in the library
 
@@ -21,27 +21,7 @@ The commands and their order stand in `CHANGING.md`. The change is reviewed by s
 An application takes what is new by itself, at its next job, and reads nothing but what `bin/hadi-news.mjs` prints for it. So each version says in `CHANGELOG.md`, each in one paragraph with its lists and code (no empty line inside the code, the text after the bold words):
 
 - **`**How to move over:**`** what the application changes for the library: props, its own css that can go, temporary lines that can go. It is complete: nothing about it stands only in a conversation. "Nothing to do." is an answer.
-- **`**How to renew the check:**`** what is for `hadi-gate`, apart, since the first step does not tell it: the check is renewed when the owner says so.
 - **`**Urgent:**`** only for a release that ends a loss of data or a wrong figure, or closes a permission that stood open: what happens, in which versions, and what an application does today that cannot take it at once. It is in the result for the owner too, in those words. What is only better is never urgent: an application would stop reading the word.
-
-## A version of the check, where applications share it
-
-Applications set up with `init --shared` run the commit of `hadi-gate` that the owner said yes to, and no other. So a release alone changes nothing for them.
-
-1. The commit is on `main` and its two checks are green, with a number of its own or without, and `bin/hadi-gate.mjs` changed in it. Where nothing of it changed, there is nothing to ask.
-2. It serves the pieces that are under way: a record written by the version before it passes, tried on one, and the version before it reads what this one writes, for the day it is taken back. It is one file: what needs another workflow or a second file beside it reaches the applications only with a change in each.
-3. The owner gets one message: what changes for them and for the applications, which version it goes back to, and the link, to be opened in the browser. Nobody else presses it, and no session opens such an issue, for a trial neither:
-
-```
-https://github.com/muhamedbeda10-sudo/Hadi-/issues/new?title=approve+hadi-gate+<the whole commit>
-```
-
-4. The first application runs it at once. Look at its next pull request. Two days later the others have it, by themselves.
-5. When it judges wrongly the owner presses the same link with `refuse` in the place of `approve`. The one before runs again everywhere, from the next run on. What the refused version had made green stays green until then: run the check of every open pull request again before anything is merged.
-
-The very first version: the other applications are set up two days after the owner's yes to it, since none runs there before; and nobody counts on `refuse` until two versions have a yes.
-
-An urgent version waits the two days too. What cannot wait is repaired in the application it is about.
 
 ## The places to update, each time
 

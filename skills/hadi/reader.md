@@ -2,13 +2,27 @@
 
 Part of the skill `hadi`. One person reads each release, of any size, once, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
-**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the picture of a new look with the owner's yes, the version (a commit, and the one before it), what they remarked before (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, and what the programs left: the runs of the checks, and `docs/shots/` with the pictures and the measures. Something missing: ask for it. You are not given the builder's explanation.
+**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the picture of a new look, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation.
 
 **You change nothing** of what you read. Work on a copy of your own, with made-up rows.
 
 ## In this order
 
 1. **The owner's words, before the code.** What did they ask for, and what would they see when it is there? Which ask has no row in `docs/asks.md`? A figure is worked out from the reference, or from the rule and its example, before you see how the code does it.
+
+   **The five.** Is there a delete, a permission, a cost, a changed calculation or rule, or a step with no way back in the change? Nobody is asked for a yes to them any more, so you are the one who looks. For each, by `gates.md`: which ask of the owner's needs it, and is it no wider than that ask? Does the pull request name it? Is there what the table of that page wants before it? Do not take that from the builder's words: see how the copy was made, brought back and counted on the temporary version, work the example out, try the permission as one who may not, look at the price. A no or a "wait" of the owner's about it holds it.
+
+   **Their yes** is still needed for a new look and for the card of large work. Open the picture or the card and the owner's own answer where they stand: you are given only the link or number, and open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`). If you cannot, answer "yes not seen": the release waits until another reader, who did not build it, has opened that yes, and nothing else is read again.
+
+   **Search for what nobody told you,** and look at each find: one of the five has to belong to an ask and be named, a new look or large work needs its yes, the rest needs nothing:
+
+   ```
+   git diff --name-status --no-renames origin/main...HEAD
+   git diff -U0 --no-renames --src-prefix=a/ --dst-prefix=b/ origin/main...HEAD | grep -niE '^(--- a|\+\+\+ b|[-+].*(\bdrop\b|truncate|delete|destroy|\.del\(|remove|unlink|\brm(sync)?\b|purge|grant|revoke|policy|role|admin|owner to|row level|security|permission|write))'
+   git diff origin/main...HEAD -- docs/system.md docs/system docs/design.md .github
+   ```
+
+   The first shows a file that is gone, the third a rule that reads differently and a check that changed. The words are a start: other names for a delete or a permission in this application, and changes to many rows at once, are searched for too.
 2. **The change, whole:** the difference from the version before, every file, tests and papers too. What was right before and is no longer? In large work look above all between the tasks: what one wrote and another reads, a layer that was jumped, another part's table written.
 3. **Try it, do not only read it.** Do each ask as the owner would. Then break it, straight at the server and not only on the page:
 
@@ -17,25 +31,25 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 | Each limit: just under, on it, just over | The word of the person decides which side |
 | Each action as every kind of person, and as nobody | A hidden button protects nothing |
 | The same action twice, and two people on one record | Doubled stock, a lost answer |
-| Leave out what must be there; send nonsense, a very long text, `<b>x</b>`, `=1+1` | Kept, shown, exported |
+| Leave out what must be there; nonsense, a very long text, `<b>x</b>`, `=1+1` | Kept, shown, exported |
 | The connection cut, or the program stopped in the middle | Half a record |
 | Rows from before the change, one that has none of the new fields, and an address of a page that someone kept | Empty, "null", a crash |
 | **Everywhere the thing appears:** other pages, the search and the filters, the export, the print (from a dark screen too), the reports, permissions, the history, alerts, work in the background, links to other systems | What was there before must know it, and one figure is one rule |
 | What was built again or switched off: each function it had, and all that hung on it | Lost in silence |
 | The version before, writing on the database of the new one | It is the way back |
 
-4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to (its date goes into `--small`), then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
+4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to, then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
 5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run. Look at which ran, how many, and how many were skipped.
-6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. What such a search gives away is easily passed over in the rest of the reading. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, it takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart, a long list, a screen drawn by hand or an assistant whose skill (`SKILL.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
+6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, that one goes out first, and never while it waits for an answer of the owner's. Until then `security-review` takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart or an assistant whose skill (`small.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
 7. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
 
-Read to the end. Do not stop at the first fault: what you do not say now is found by the people who work with it.
+Read to the end, and do not stop at the first fault.
 
 ## The answer
 
 One answer for the release, short, with no table to fill in:
 
-- **The verdict:** `may be released`, or `repair first`.
+- **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
 - **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
 - **Later,** the rest, a line each. **What you could not see,** and why.
@@ -45,9 +59,9 @@ One answer for the release, short, with no table to fill in:
 1. something the owner asked for is missing or misunderstood, a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
-4. somebody sees or does what they may not, or one of the five, or a new look ("Small or large" in `SKILL.md`), has no yes of the owner's;
+4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look or large work ("Small or large" in `SKILL.md`) has no yes of the owner's (there an urgent version of the library apart);
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
-6. there is no way back, the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
+6. there is no way back (a step that can have none and has what `gates.md` wants apart), the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
 
 **All the rest is later:** what could be nicer, a small fault of the look, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, #12 |`, and whoever changes that page next looks there first. **In doubt** it is harm where a calculation, saved data or a permission is touched, and later everywhere else. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.
@@ -56,14 +70,14 @@ One answer for the release, short, with no table to fill in:
 
 **One repair of all that does harm,** in one go, by who built it, with a test that would have caught each where there can be one. They try each point again on the temporary version, and look for the brothers of each fault.
 
-**You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
+**You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/` and `docs/design.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
 
-- **When such a repair brings harm again,** no further reading helps: the way it was solved is wrong. Go back to step 2 of the change, with the cause.
-- **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. `hadi-gate` does not see all of these: whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
+- **When such a repair brings harm again** the way it was solved is wrong: back to step 2 of the change, with the cause.
+- **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
 - **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
 
-What this costs is known and was chosen by the owner on 25 December 2026: a small fault of the look can go out and is repaired after it.
+A small fault of the look can go out so, and is repaired after it: the owner chose that on 25 December 2026.
 
 ## Which model
 
