@@ -82,7 +82,7 @@ export const behaviour = {
   SidePanel: [
     "Details of a row while the list stays usable.",
     "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.",
-    "The content shows its own loading.",
+    "The content shows its own loading. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.",
     "Under 900px it takes the page and the list is hidden.",
     "Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.",
   ],

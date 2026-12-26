@@ -126,7 +126,7 @@ Go through the list for every record of quantity, money, hours or approval, and 
 | Something left one place and arrived nowhere | Each move has two sides that sum to zero: out of the store, into the line |
 | One press sent twice, one file imported twice, one scan read twice | The screen makes a key for the operation before sending and keeps it when it tries again. For a file the key is its content, for a paper its number: they may come back a day later. The database holds the key as unique, saved together with the work. The second time gives the first answer and does nothing; the same key with other content is refused. The button that goes quiet is a courtesy, not the protection |
 | Two people take the last piece | Checking and taking are one step inside the database, not a read and then a write |
-| Two people edit one record | The version that was read is sent with the change. If it moved, show both, never overwrite |
+| Two people edit one record | The version is kept with the values when the form opens, and that one is sent with the change, never one that a refresh brought since. If it moved, show both (`Conflict`), never overwrite |
 | The other system is slow or down | Save the change and the message to send in one step. A worker sends the messages later, keeps to the other side's limit, and waits longer after each failure. After a set number of tries it stands on a page where a person sees it. After a fall it goes on from where it stood |
 | The other system calls us | See that it is really them. Write the message down first, then work on it, since it may come twice, late or never |
 | Sent, and no answer came | A third state, "waiting for the answer". Never guess done or failed. What is waiting is held: available = present − held |
