@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useInsertionEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -279,4 +280,27 @@ export function useEvent<A extends unknown[], R>(does: (...a: A) => R): (...a: A
     now.current = does;
   });
   return useCallback((...a: A) => now.current(...a), []);
+}
+
+/** The inner width and height of an element, kept up to date, for a drawing that fills its room. */
+export function useRoom(
+  ref: RefObject<HTMLElement | null>,
+  start: { w: number; h: number },
+  again?: unknown,
+): { w: number; h: number } {
+  const [size, setSize] = useState(start);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const [w, h] = [el.clientWidth, el.clientHeight];
+      if (w) setSize((was) => (was.w === w && was.h === h ? was : { w, h }));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(measure);
+    see.observe(el);
+    return () => see.disconnect();
+  }, [ref, again]);
+  return size;
 }

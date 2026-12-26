@@ -107,6 +107,25 @@ export {
   type TableState,
   toCsv,
 } from "./core/table";
+export { type CardData, OwnDashboard, type ReadyCard } from "./core/mine";
+export { type CardKind, type CardRow, type PlacedCard, rowsOf } from "./core/arranged";
+export {
+  DateDot,
+  type DateLevel,
+  DateLevels,
+  DateRows,
+  type DateRowsProps,
+  DateSpan,
+  DateSquares,
+  DateStart,
+} from "./core/dates";
+export { Facing, type FacingFact, type FacingSide } from "./core/facing";
+export { LinkMap, type LinkMapProps, type MapColumn, type MapPiece, type MapTie } from "./core/links";
+export { type Nearer, TimeSteps, useNearer } from "./core/nearer";
+export { FlowChart, type FlowChartProps, type FlowLink, type FlowNode, type RowId } from "./core/river";
+export { LyingBars, RingChart, type Share } from "./core/shapes";
+export { type Cut, periodName, periodsOf, type Period, type Sight } from "./core/sight";
+export { Wall, type WallPage, type WallProps, type WallRow, WallRows, WallStand } from "./core/wall";
 export { type Talk, Talks, type TalksProps } from "./core/talks";
 export * from "./core/toast";
 export * from "./core/trend";

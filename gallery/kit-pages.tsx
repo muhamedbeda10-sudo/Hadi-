@@ -4,6 +4,7 @@ import * as H from "../src";
 import * as T from "../src/templates";
 import type { Leaf } from "./core-pages";
 import { type L, TODAY } from "./data";
+import { drawPages } from "./draw-page";
 import { helpPage } from "./help-page";
 
 const noop = () => {};
@@ -555,6 +556,7 @@ export function kitPages(l: L): Leaf[] {
       ],
     },
     helpPage(l, group),
+    ...drawPages(l, group),
     {
       id: "assistant",
       title: l("The assistant", "المساعد الذكي"),

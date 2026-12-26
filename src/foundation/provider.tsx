@@ -50,7 +50,7 @@ export interface HadiConfig {
   store?: HadiStore;
 }
 
-interface Ctx extends Required<Pick<HadiConfig, "density" | "locale">> {
+interface Ctx extends Required<Pick<HadiConfig, "density" | "locale" | "digits">> {
   theme: "light" | "dark";
   dir: "ltr" | "rtl";
   t: Strings;
@@ -58,6 +58,7 @@ interface Ctx extends Required<Pick<HadiConfig, "density" | "locale">> {
   link: LinkComponent;
   portal: HTMLElement | null;
   look: AppLook | undefined;
+  brand: Brand | undefined;
   /** By how much wider the words are than usual, for a width in pixels that holds words. */
   wider: number;
 }
@@ -85,8 +86,8 @@ export function HadiProvider({
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const shown = theme === "system" ? (systemDark ? "dark" : "light") : theme;
   const direction = dir ?? (RTL.test(locale) ? "rtl" : "ltr");
-  const outer = useContext(HadiContext)?.look,
-    look = own ?? outer;
+  const outer = useContext(HadiContext),
+    look = own ?? outer?.look;
   const outerStore = useContext(StoreContext),
     store = ownStore ?? outerStore;
   const style = useMemo(() => {
@@ -107,11 +108,13 @@ export function HadiProvider({
       link,
       portal,
       look,
+      brand,
+      digits,
       wider,
       t: { ...(locale.toLowerCase().startsWith("ar") ? STRINGS.ar : STRINGS.en), ...strings },
       format: createFormat(locale, digits),
     }),
-    [shown, density, locale, direction, link, portal, look, wider, strings, digits],
+    [shown, density, locale, direction, link, portal, look, brand, wider, strings, digits],
   );
   useEffect(guardPresses, []);
   // A whole page tells the browser its language and side too, for readers and for the scroll bar.

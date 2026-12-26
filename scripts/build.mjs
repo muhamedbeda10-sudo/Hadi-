@@ -57,6 +57,7 @@ const css = [
   "src/styles/modern.css",
   "src/styles/depth.css",
   "src/styles/smart.css",
+  "src/styles/draw.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n");
@@ -75,6 +76,7 @@ const adopt = [
   "src/styles/modern.css",
   "src/styles/depth.css",
   "src/styles/smart.css",
+  "src/styles/draw.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n")

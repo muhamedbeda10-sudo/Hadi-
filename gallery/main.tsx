@@ -11,6 +11,7 @@ import * as H from "../src";
 import { corePages, type Leaf } from "./core-pages";
 import { Demo, demos } from "./demos";
 import { kitPages } from "./kit-pages";
+import { WallShow } from "./draw-page";
 import { INK } from "./looks";
 import { modulePages } from "./module-pages";
 
@@ -107,7 +108,9 @@ function App() {
       brand={brand}
     >
       <H.ToastProvider>
-        {demo ? (
+        {kind === "wall" ? (
+          <WallShow l={l} />
+        ) : demo ? (
           <>
             <Demo key={`${demo.id}${lang}`} id={demo.id} page={sub} l={l} />
             {!query.has("bare") && (
