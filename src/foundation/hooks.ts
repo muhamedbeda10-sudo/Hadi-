@@ -47,14 +47,25 @@ const inBrowser: HadiStore = {
     }
   },
 };
-/** For a button under which the next record, step or question comes at once, so that the second press of a double one is not taken for what came: `const swap = useSwap()`, `if (swap.late(e)) return` before it acts and `swap.now(e)` when it did. A phone may count each tap as a first one, so the time counts too; the keyboard and a screen reader count none. */
+/** For a button under which the next record, step or question comes at once, so that the second press of a double one is not taken for what came: `const swap = useSwap()`, `if (swap.late(e)) return` before it acts and `swap.now(e)` when it did. A phone may count each tap as a first one, so the time counts too, and so does a page that was too busy to draw what came; the keyboard and a screen reader count no presses. */
 export function useSwap() {
   const [swap] = useState(() => {
-    let at = Number.NEGATIVE_INFINITY;
+    let at = Number.NEGATIVE_INFINITY,
+      drawn = true;
     return {
-      now: (e: { timeStamp: number }) => void (at = e.timeStamp),
-      late: (e: { detail: number; timeStamp: number }) =>
-        e.detail > 0 && e.timeStamp - at < (e.detail > 1 ? 1000 : 350),
+      now: (e: { timeStamp: number }) => {
+        at = e.timeStamp;
+        drawn = false;
+        requestAnimationFrame((frame) => {
+          drawn = true;
+          // Pressed before this frame: nobody saw what they pressed.
+          at = Math.max(at, frame - 350);
+        });
+      },
+      late: (e: { detail: number; timeStamp: number }) => {
+        const after = e.timeStamp - at;
+        return e.detail > 0 && after < (e.detail > 1 ? 1000 : drawn ? 350 : 3000);
+      },
     };
   });
   return swap;

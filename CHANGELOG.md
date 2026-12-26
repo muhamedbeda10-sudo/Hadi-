@@ -41,31 +41,35 @@ The way of working, in force since it stands on the main version:
 
 ## 0.18.1 (2026-12-26)
 
-Two repairs for the library, and nothing else in it. No look, figure or permission is another one.
+Three repairs for the library, and nothing else in it. No look, figure or permission is another one.
 
-**Urgent:** two faults that put a wrong record in place, both seen in the gallery and in tests; no loss was reported.
+**Urgent:** three faults that keep what nobody meant, all seen in a real browser; no loss was reported.
 
 - **A request approved unread.** `ApprovalPage`, in every version up to 0.18.0: the second press of a double one on "Approve", by mouse or finger, approves the next request too, which opens under the same button. A refusal cannot go twice, since the reason is empty again.
+- **An import run unread.** `ImportPage`, and any `Wizard`, in every version from 0.7.0 to 0.18.0: the second press of a double one on "Next", in the last step but one, presses "Import 212 rows" too where that button comes to stand in the same place, and what the check said is not read.
 - **A newer value written over.** `EditCell`, in every version from 0.7.0 to 0.18.0, on a page that takes new data while it stands open (live, every so often, or when the window is come back to). A cell that was opened, and left with nothing written in it, saves the value from before over the one somebody else saved meanwhile. With something written, it is saved over theirs without a word, and a check of the row's version in the application lets it through where `onSave` reads that version from the refreshed row.
-- **Who is not reached:** an application that uses neither name, and a page with `EditCell` whose data never changes while it stands open.
-- **Until this version is taken,** as a small change that is taken out with it: a second decision within half a second is not taken (the page has gone past that request, and it stays in the list), and a new value from outside closes the cell (what was being typed is lost, and nothing is written over).
+- **Who is not reached:** an application that uses none of these names, and a page with `EditCell` whose data never changes while it stands open.
+- **Until this version is taken,** as a small change that is taken out with it: a second press within half a second is not taken on those pages, and a new value from outside closes the cell. What the `key` costs until then: what was being typed is lost, though nothing is written over; after a save by Enter the focus leaves the cell; and where `onSave` shows the new figure before the server has it, the reason of a failed save is not seen in the cell, so the application says it in another place.
   ```tsx
-  const last = useRef(0);
-  <ApprovalPage onDecide={(r, yes, reason) => {
-    if (Date.now() - last.current < 500) return;
-    last.current = Date.now();
-    decide(r, yes, reason); // what stood here before
-  }} … />
+  const last = useRef(-1000);
+  const once = (e: React.MouseEvent) => {
+    if (e.detail && e.timeStamp - last.current < 500) e.stopPropagation();
+    else last.current = e.timeStamp;
+  };
+  <div style={{ display: "contents" }} onClickCapture={once}>
+    <ApprovalPage … /> {/* and the same around an ImportPage or a Wizard */}
+  </div>
   <EditCell key={String(row.quantity)} value={row.quantity} … />
   ```
-- **What is saved already** may be wrong, and only the application's log of changes can show it. For approvals: two by the same person within two seconds, the second for the next request of the list. For cells: a field that one person took from one value to another, and somebody else straight back to the first; and, less surely, one field changed by two people within a few minutes. Such a line is a question for whoever signed it and no proof: nothing is put back without them.
+- **What is saved already** may be wrong, and only the application's log of changes can show it. For approvals: two by the same person within two seconds, the second for the next request of the list. For imports: one started within a second or two of the columns being chosen, where the application notes both. For cells: a field that one person took from one value to another, and somebody else straight back to the first; and, less surely, one field changed by two people within a few minutes. Such a line is a question for whoever signed it and no proof: nothing is put back without them.
 
 What changed in the library:
 
-- **`ApprovalPage`:** the second press of a double one does nothing; Enter and a screen reader work as before. The page does not go back by itself to a request that was answered and that a slow server still lists; whoever wants it opens it from the list.
-- **`EditCell`:** left as it was, it saves nothing. Where `value` changed while somebody typed, it says "Changed to 20 while you were writing", with "Save 12" and "Leave 20"; Enter or leaving the cell is no answer, and Escape leaves theirs. `onSave` is the one of the row as it is then.
+- **`ApprovalPage`:** the second press of a double one does nothing, and neither does one on a request that a busy page had not drawn yet; Enter and a screen reader work as before. Whoever decides by quick presses with the mouse on one spot waits up to a second for the next one. The page does not go back by itself to a request that was answered and that a slow server still lists; whoever wants it opens it from the list.
+- **`Wizard` and `ImportPage`:** the same, for the press that finishes.
+- **`EditCell`:** left as it was, it saves nothing. Where `value` changed while somebody typed, it says "Changed to 20 while you were writing", with "Save 12" and "Leave 20"; Enter or leaving the cell is no answer, and Escape leaves theirs. It does not ask about what the same cell saved itself, nor where 10 comes back as "10.00". `onSave` is the one of the row as it is then.
 
-**How to move over:** nothing to do for most. What was put in place of this version, above, is taken out. An application that passes a whole set of `strings` of its own adds `changedTo`, `putMine` and `leaveTheirs`. A test that decides two requests within a third of a second waits in between.
+**How to move over:** nothing to do for most. What was put in place of this version, above, is taken out. An application in a language other than English and Arabic, or with a whole set of `strings` of its own, adds `changedTo`, `putMine` and `leaveTheirs`. A test that decides two requests, or goes from "Next" to the end of a wizard, within a third of a second waits in between.
 
 ## 0.18.0 (2026-12-26)
 

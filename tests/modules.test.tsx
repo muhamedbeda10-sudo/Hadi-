@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { HadiProvider } from "../src";
+import { HadiProvider, Wizard } from "../src";
 import * as M from "../src/modules/materials";
 import * as N from "../src/modules/nesting";
 import * as P from "../src/modules/procurement";
@@ -197,6 +197,10 @@ it("a refusal needs a reason, an approval does not", async () => {
 });
 it("a double press approves the request that was open, and not the next one unread", () => {
   const f = vi.fn();
+  const frame = vi.spyOn(window, "requestAnimationFrame").mockImplementation((draw) => {
+    draw(0);
+    return 0;
+  });
   function Queue() {
     const [queue, set] = useState(["R1", "R2", "R3"].map((id) => ({ id })));
     return (
@@ -229,6 +233,7 @@ it("a double press approves the request that was open, and not the next one unre
   expect(f).toHaveBeenCalledTimes(1);
   press(1, 1700);
   expect(f.mock.calls).toEqual([["R1"], ["R2"]]);
+  frame.mockRestore();
 });
 it("does not come back to a request that was answered while a slow server still lists it", () => {
   const f = vi.fn();
@@ -251,6 +256,62 @@ it("does not come back to a request that was answered while a slow server still 
   fireEvent.click(screen.getByRole("button", { name: "R1" }));
   fireEvent.click(screen.getByRole("button", { name: "Yes" }));
   expect(f).toHaveBeenCalledTimes(3);
+});
+it("does not take a press on a request that a busy page had not drawn yet", () => {
+  let draw = (_: number) => {};
+  const frame = vi.spyOn(window, "requestAnimationFrame").mockImplementation((f) => {
+    draw = f;
+    return 0;
+  });
+  const f = vi.fn();
+  show(
+    <ApprovalPage
+      title="Q"
+      queue={[{ id: "R1" }, { id: "R2" }]}
+      line={(r) => r.id}
+      detail={() => "d"}
+      empty="none"
+      onDecide={(r) => f(r.id)}
+      words={{ approve: "Yes", refuse: "No", reason: "Reason", needReason: "Say why" }}
+    />,
+  );
+  const press = (at: number) => {
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 });
+    Object.defineProperty(click, "timeStamp", { value: at });
+    fireEvent(screen.getByRole("button", { name: "Yes" }), click);
+  };
+  press(1000);
+  const drawn = draw;
+  press(1600);
+  drawn(1900);
+  press(1800);
+  expect(f.mock.calls).toEqual([["R1"]]);
+  press(1950);
+  expect(f.mock.calls).toEqual([["R1"], ["R2"]]);
+  frame.mockRestore();
+});
+it("a double press on Next does not finish a wizard whose last step nobody read", () => {
+  const finish = vi.fn();
+  function Import() {
+    const [at, setAt] = useState(0);
+    return (
+      <Wizard
+        label="Import"
+        at={at}
+        onStep={setAt}
+        onFinish={finish}
+        finishLabel="Import 212 rows"
+        steps={["Columns", "Check"].map((id) => ({ id, label: id, body: id }))}
+      />
+    );
+  }
+  show(<Import />);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }), { detail: 1 });
+  fireEvent.click(screen.getByRole("button", { name: "Import 212 rows" }), { detail: 2 });
+  expect(finish).not.toHaveBeenCalled();
+  // From the keyboard it is always meant.
+  fireEvent.click(screen.getByRole("button", { name: "Import 212 rows" }));
+  expect(finish).toHaveBeenCalledTimes(1);
 });
 describe("shifts", () => {
   const shifts: Pr.Shift[] = [{ id: "1", name: "Day", planned: 10, made: 5, good: 5, stopMinutes: 0, people: 3 }];
