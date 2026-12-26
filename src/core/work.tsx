@@ -11,9 +11,9 @@ import {
   X,
 } from "lucide-react";
 import * as RD from "@radix-ui/react-dialog";
-import { type CSSProperties, Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { addDays, isoDay } from "../foundation/format";
-import { cx, useOverPage } from "../foundation/hooks";
+import { cx, useOverPage, useSwap } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { Textarea } from "./field";
@@ -472,7 +472,13 @@ export function Comments({
   const { t, format } = useHadi();
   const [text, setText] = useState(""),
     [busy, setBusy] = useState(false),
-    [failed, setFailed] = useState(false);
+    [failed, setFailed] = useState(false),
+    swap = useSwap();
+  const gone = (e: MouseEvent, take: () => void) => {
+    if (swap.late(e)) return;
+    swap.now(e);
+    take();
+  };
   const add = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
@@ -499,7 +505,12 @@ export function Comments({
                   {format.time(c.when)}
                 </time>
                 {c.onDelete && (
-                  <IconButton className="hd-end" label={t.delete} icon={<Trash2 />} onClick={c.onDelete} />
+                  <IconButton
+                    className="hd-end"
+                    label={t.delete}
+                    icon={<Trash2 />}
+                    onClick={(e) => gone(e, c.onDelete!)}
+                  />
                 )}
               </div>
               <p dir="auto">{c.text}</p>
@@ -555,7 +566,13 @@ const kindOf = (p: Paper) =>
 /** Papers and pictures kept with a record. A picture or a PDF opens in `Viewer`, anything else is downloaded. */
 export function Papers({ papers, label }: { papers: Paper[]; label: string }) {
   const { t, format } = useHadi(),
-    [open, setOpen] = useState<string | null>(null);
+    [open, setOpen] = useState<string | null>(null),
+    swap = useSwap();
+  const gone = (e: MouseEvent, take: () => void) => {
+    if (swap.late(e)) return;
+    swap.now(e);
+    take();
+  };
   const seen = papers.filter((p) => kindOf(p) !== "other");
   if (!papers.length) return <p className="hd-muted">{t.noPapers}</p>;
   return (
@@ -583,7 +600,9 @@ export function Papers({ papers, label }: { papers: Paper[]; label: string }) {
                 )}
                 {words.length > 0 && <div className="hd-note">{words.join(" · ")}</div>}
               </div>
-              {p.onDelete && <IconButton label={`${t.delete}: ${p.name}`} icon={<Trash2 />} onClick={p.onDelete} />}
+              {p.onDelete && (
+                <IconButton label={`${t.delete}: ${p.name}`} icon={<Trash2 />} onClick={(e) => gone(e, p.onDelete!)} />
+              )}
             </li>
           );
         })}

@@ -46,7 +46,7 @@ export const behaviour = {
   ],
   Dialog: [
     "One decision or a short form that must end first. For a record use `SidePanel` or a page.",
-    "Escape and the close button leave; with `dirty` they ask first.",
+    "Escape and the close button leave; with `dirty` they ask first. Give each record a `key` where the window goes from one to another.",
     "Put `busy` on its main button while it saves.",
     "Comes up from the foot, buttons full width.",
     "Focus goes in, stays in and comes back, to the nearest place when what opened it is gone.",

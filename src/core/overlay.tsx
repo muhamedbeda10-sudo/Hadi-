@@ -8,6 +8,7 @@ import {
   Fragment,
   type CSSProperties,
   type KeyboardEvent as Keys,
+  type MouseEvent,
   type PointerEvent as Pointer,
   type ReactElement,
   type ReactNode,
@@ -18,7 +19,17 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, focusPath, giveBack, givingBack, keepPath, useMedia, useOverPage, useStored } from "../foundation/hooks";
+import {
+  cx,
+  focusPath,
+  giveBack,
+  givingBack,
+  keepPath,
+  useMedia,
+  useOverPage,
+  useStored,
+  useSwap,
+} from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { liesOver, showOver } from "./whole";
@@ -63,7 +74,7 @@ export interface DialogProps {
   children?: ReactNode;
   /** Buttons, the safe one first. */
   actions?: ReactNode;
-  /** There is typed text: closing asks first. */
+  /** There is typed text: closing asks first. A window that goes from one record to another while it is open needs a `key` for each, or the answer about one is taken for the next. */
   dirty?: boolean;
   wide?: boolean;
   /** `drawer` comes in from the end edge, for a phone menu or a long form. */
@@ -75,10 +86,16 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
   const { portal, t } = useHadi(),
     overPage = useOverPage(open);
   const [asking, setAsking] = useState(false);
-  useEffect(() => {
-    if (!open) setAsking(false);
-  }, [open]);
+  // Asked about what stood here then: with another name it is another form.
+  useEffect(() => setAsking(false), [open, title]);
   const leave = () => (dirty ? setAsking(true) : onClose());
+  // The question and the window's own buttons stand in one place: a double press on "Keep editing" is not one on "Cancel" too.
+  const swap = useSwap(),
+    late = (e: MouseEvent) => {
+      if (!swap.late(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
   return (
     <RD.Root open={open} onOpenChange={(o) => !o && leave()}>
       <RD.Portal container={portal}>
@@ -106,15 +123,25 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
               <span className="hd-grow" role="alert">
                 {t.unsaved}
               </span>
-              <Button onClick={() => setAsking(false)} autoFocus>
+              <Button
+                autoFocus
+                onClick={(e) => {
+                  swap.now(e);
+                  setAsking(false);
+                }}
+              >
                 {t.keep}
               </Button>
-              <Button variant="danger" onClick={onClose}>
+              <Button variant="danger" onClick={(e) => e.detail < 2 && onClose()}>
                 {t.discard}
               </Button>
             </div>
           ) : (
-            actions && <div className="hd-actions">{actions}</div>
+            actions && (
+              <div className="hd-actions" onClickCapture={late}>
+                {actions}
+              </div>
+            )
           )}
         </RD.Content>
       </RD.Portal>
@@ -393,20 +420,33 @@ export interface SidePanelProps {
   onClose: () => void;
   children: ReactNode;
   actions?: ReactNode;
-  /** Change it when another row is opened, so the focus moves to the new title. */ panelKey?: string;
+  /** Change it when another row is opened, so the focus moves to the new title, and with `dirty` an answer about one row does not close the next. */ panelKey?: string;
   /** Leaves the focus where it is, for a panel that is there from the start. */ quiet?: boolean;
   /** From the open row to the one before and the one after it, without going back to the list. `keys` are those of the list in its order: `onShown` of `DataTable` gives them. The table brings the row into view by its `openKey`. */
   steps?: { keys: string[]; now: string; onGo: (key: string) => void };
   /** There is typed text: closing, and going on to another row, asks first. */ dirty?: boolean;
 }
 /** The row that was stepped to last, and which way: the panel of the next row may be another one, and its button takes the focus. */
-let stepped: { key: string; by: 1 | -1; when: number } | null = null;
+let stepped: {
+  key: string;
+  by: 1 | -1;
+  when: number;
+  /** The rows passed on the way, which may be drawn yet: the next press goes on from `key`. */ via: string[];
+} | null = null;
 /** The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. */
 export function SidePanel({ title, sub, onClose, children, actions, panelKey, quiet, steps, dirty }: SidePanelProps) {
   const { t, format, dir } = useHadi();
   const [confirm, question] = useConfirm();
+  const shown = steps?.now ?? panelKey,
+    latest = useRef({ shown, keys: steps?.keys });
+  useLayoutEffect(() => {
+    latest.current = { shown, keys: steps?.keys };
+  });
   const leave = async (go: () => void) => {
-    if (!dirty || (await confirm({ title: t.unsaved, confirm: t.discard, cancel: t.keep, danger: true }))) go();
+    if (!dirty) return go();
+    const yes = await confirm({ title: t.unsaved, confirm: t.discard, cancel: t.keep, danger: true });
+    // Another record may have come in meanwhile: what was typed there was not asked about.
+    if (yes && latest.current.shown === shown) go();
   };
   const close0 = () => void leave(onClose);
   const place = steps ? steps.keys.indexOf(steps.now) : -1,
@@ -415,12 +455,23 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   const step = (by: 1 | -1) => {
     if (!steps) return;
     // Whoever presses fast is further than what is drawn.
-    const from = stepped && Date.now() - stepped.when < 1500 ? steps.keys.indexOf(stepped.key) : place,
+    const going = stepped && Date.now() - stepped.when < 1500 && stepped.via.includes(steps.now) ? stepped : null,
+      from = going ? steps.keys.indexOf(going.key) : place,
       key = steps.keys[(from < 0 ? place : from) + by];
     if (key === undefined) return;
     void leave(() => {
-      stepped = { key, by, when: Date.now() };
-      steps.onGo(key);
+      // It may have left the list while the question stood: then on to the one that is there now.
+      const keys = latest.current.keys ?? [],
+        here = keys.indexOf(steps.now),
+        to = keys.includes(key) ? key : here < 0 ? undefined : keys[here + by];
+      if (to === undefined) return;
+      stepped = {
+        key: to,
+        by,
+        when: Date.now(),
+        via: [...(going?.via ?? []), steps.now, ...(going ? [going.key] : [])],
+      };
+      steps.onGo(to);
     });
   };
   const id = useId(),
