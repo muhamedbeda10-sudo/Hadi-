@@ -543,7 +543,7 @@ describe("what is expected", () => {
           target={{ value: 9, label: "Plan" }}
           series={[
             { name: "Finished", values: [1, 2, null] },
-            { name: "Expected", expected: true, values: [null, 2, 4] },
+            { name: "Expected", expected: true, values: [1, 2, 4] },
             { name: "Last month", values: [1, 1, 1] },
           ]}
         />
@@ -554,11 +554,13 @@ describe("what is expected", () => {
     expect(lines.map((g) => g.hasAttribute("data-expected"))).toEqual([false, true, false]);
     expect(container.querySelectorAll(".hd-legend [data-expected]")).toHaveLength(1);
     // The day that both hold is what happened.
-    expect(lines[1]!.querySelectorAll("circle")).toHaveLength(1);
+    expect(lines[1]!.querySelectorAll("circle")).toHaveLength(2);
     const says = [...container.querySelectorAll(".hd-hit")].map((r) => r.getAttribute("aria-label"));
     expect(says[1]).toContain("Finished 2");
     expect(says[1]).not.toContain("Expected");
     expect(says[2]).toContain("Expected 4");
+    // An earlier day on which it was right is told as well.
+    expect(says[0]).toContain("Expected 1");
   });
   it("is told from what happened on bars too", () => {
     const { container } = render(

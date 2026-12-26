@@ -102,6 +102,15 @@ const news = async (how) => {
   try {
     await page.waitForTimeout(900);
     say(`${who} it stays away where it is held`, (await box.count()) === 0);
+    // The opening logo, which stays in the page unseen where motion is reduced.
+    await page.emulateMedia({ reducedMotion: phone ? "reduce" : "no-preference" });
+    await page.addInitScript(() =>
+      addEventListener("DOMContentLoaded", () => {
+        const logo = document.createElement("div");
+        logo.className = "hd-opens hd-opens-over";
+        document.body.append(logo);
+      }),
+    );
     await page.goto(page.url().replace("?bare", "?bare&news"));
     say(`${who} it comes by itself`, await has(1));
     say(`${who} its button is in view`, await within(".hd-dialog .hd-btn-main"));

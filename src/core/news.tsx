@@ -60,6 +60,9 @@ export function newsSeen(items: News[], seen: Seen, now = today()): Seen {
 /** Something stands over the page already, or takes the person round it. */
 const OVER =
   "dialog[open],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],.hd-lit,.hd-ring-over,.hd-stepbar,.hd-opens";
+/** Only what can be seen: a chat's closed window, or the opening logo where motion is reduced, stays in the page unseen. */
+const covered = () =>
+  [...document.querySelectorAll(OVER)].some((x) => x.checkVisibility?.({ visibilityProperty: true }) ?? true);
 /** The page, without what a search or a filter writes behind its address. */
 const here = () => location.pathname + location.hash.split("?")[0];
 const FIELD =
@@ -99,14 +102,22 @@ export function useNews({ items, since, hold }: NewsOptions): {
   const waits = !open && !hold && left.length > 0;
   useEffect(() => {
     const note = (e: Event) => void (typed.current = { on: here(), field: e.target as Element });
+    // A way to another page: a field that both pages share says nothing there.
+    const go = (e: Event) => {
+      if ((e.target as Element).closest("a[href]")) typed.current.field = null;
+    };
     document.addEventListener("input", note, true);
-    return () => document.removeEventListener("input", note, true);
+    document.addEventListener("click", go, true);
+    return () => {
+      document.removeEventListener("input", note, true);
+      document.removeEventListener("click", go, true);
+    };
   }, []);
   const look = useEvent(() => {
     const { on, field } = typed.current;
     // A field that has the focus is about to be typed in, or a scanner writes there.
     if (on === here() || stillThere(field) || document.activeElement?.matches(FIELD)) return;
-    if (waits && !document.querySelector(OVER)) show(left);
+    if (waits && !covered()) show(left);
   });
   useEffect(() => {
     if (!waits) return;

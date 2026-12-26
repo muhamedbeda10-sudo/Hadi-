@@ -155,6 +155,31 @@ describe("the window of what is new", () => {
     await wait();
     expect(box()).not.toBeNull();
   });
+  it("comes on another page that shares the field, once a link led there", async () => {
+    render(
+      inside(
+        <main>
+          <App />
+          <a href="#/shortages">Shortages</a>
+        </main>,
+      ),
+    );
+    fireEvent.input(screen.getByLabelText("Count"), { target: { value: "4" } });
+    fireEvent.click(screen.getByText("Shortages"));
+    history.replaceState(null, "", "#/shortages");
+    await wait();
+    expect(box()).not.toBeNull();
+  });
+  it("does not wait for a window that nobody can see", async () => {
+    const chat = document.createElement("div");
+    chat.setAttribute("role", "dialog");
+    chat.checkVisibility = () => false;
+    document.body.append(chat);
+    render(inside(<App />));
+    await wait();
+    expect(screen.getByText("Note a")).not.toBeNull();
+    chat.remove();
+  });
   it("does not take what a scanner is about to write", async () => {
     render(inside(<App />));
     screen.getByLabelText("Count").focus();

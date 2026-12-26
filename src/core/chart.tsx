@@ -139,7 +139,13 @@ export function Chart(props: ChartProps) {
     /** The day that a line and what is expected after it share: what happened stands there, and is said once. */
     shared = (s: Series, i: number) => {
       const line = s.expected && as(s) !== "bar" && made[made.indexOf(s) - 1];
-      return !!line && !line.expected && s.values[i] !== null && s.values[i] === line.values[i];
+      return (
+        !!line &&
+        !line.expected &&
+        s.values[i] !== null &&
+        s.values[i] === line.values[i] &&
+        line.values.slice(i + 1).every((v) => v === null)
+      );
     },
     words = (i: number) =>
       `${labels[i]}: ${series
