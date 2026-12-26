@@ -60,7 +60,7 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 
 ## 4. The line runs by itself
 
-After the plan is agreed, go from task to task without asking. A page or a look that was not on the card is a question on that task with your recommendation: mark it waiting, ask (`gates.md` of `hadi`), and take the next ready one. One of the five that the plan turns out to need goes by `gates.md`, without a question. All else is yours, marked "assumed" in the text of the pull request and said in the report. A remark from the person is taken in without stopping: into the task at hand, or as a new line in the list.
+After the plan is agreed, go from task to task without asking. No picture is sent and nothing is asked until the work is finished ("Asked once, at the start" in `gates.md` of `hadi`). A page or a look that was not on the card is not built: it is a line in the report, with your recommendation. One of the five that the plan turns out to need goes by `gates.md`, without a question. All else is yours, marked "assumed" in the text of the pull request and said in the report. A remark from the person is taken in without stopping: into the task at hand, or as a new line in the list.
 
 Stop only when nothing is ready, or when the same check failed three times and the cause is not known: say what was found and what you recommend. The state is always in the files, so that a new conversation carries on from the list.
 

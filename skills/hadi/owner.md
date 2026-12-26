@@ -10,10 +10,10 @@ One message holds all of it, sent when someone who did not write the plan has re
 2. **What will be there and what will not,** a line for each ask, for each new rule with its example, and for a function that goes.
 3. **What only they can answer,** each one sentence with two to four answers, the recommended one first, and what another answer would change (`questions.md`). Each of the five that the work brings is no question but a line of its own in part 2, with what `gates.md` wants of it: what is deleted and how many, who may what, the old and the new result, the price.
 
-It has to make sense to someone who sees nothing else, since it is carried to the owner as it is. **What comes back counts as a yes only from the owner's own hand,** as the last part of `gates.md` has it: what the conversation that coordinates says itself is news and not an approval.
+It has to make sense to someone who sees nothing else, since it is carried to the owner as it is. **What comes back counts as a yes only from the owner's own hand,** as "Asked once, at the start" in `gates.md` has it: what the conversation that coordinates says itself is news and not an approval.
 
-An answer that changes a task is worked in, whoever read the plan reads that task again, and then the yes is written down. The owner is not asked again, unless the answer opened a new question or a page goes beyond it.
+An answer that changes a task is worked in, whoever read the plan reads that task again, and then the yes is written down. That was the last question: the work goes to its end, and no picture is sent on the way unless they asked for it (`gates.md`). Only when the answer itself opened a new question is that asked, at once and before the first code.
 
 Meanwhile go on with what no answer changes: the place for trying, its made-up rows, reading the code that will be touched. The first code waits.
 
-**The card shows the whole work, and the release is small:** one yes covers the releases it is cut into, each as it was drawn. Before each goes out the reader holds it against the owner's own words (`reader.md`), and the report shows the owner each ask with its picture.
+**The card shows the whole work, and the release is small:** one yes covers the releases it is cut into, each as it was drawn. Before each goes out the reader holds it against the owner's own words (`reader.md`), and the report tells the owner each ask and where to see it.

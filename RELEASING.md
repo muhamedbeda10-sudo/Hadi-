@@ -8,7 +8,7 @@
 
 ## A new look in the library
 
-What looks different by choice, on any page of an application, is shown to the owner first: before and after from the gallery, light and dark, and it goes out after their yes. A repair of a fault does not wait for it ("Small or large" in `skills/hadi/SKILL.md`). "How to move over" says of such a change "shown to the owner" with the date, since an application reads that paragraph, and does not ask again. What is urgent waits for no picture: the owner sees it with the result.
+What looks different by choice, on any page of an application, comes from an ask of the owner's, here or in an application. Anything else is off until an application gives it. **It goes out without a picture being sent to them,** by their word of 26 December 2026; only when they asked to see pictures of it does it wait for their yes ("Asked once, at the start" in `skills/hadi/gates.md`). The reader looks at the gallery before and after, light and dark. "How to move over" says what looks different and where, since an application reads that paragraph and tells it in its report.
 
 ## Before
 

@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+The way of working, in force since it stands on the main version:
+
+- **The owner is asked once, at the start,** by their word of 26 December 2026, in every application and in the library. The questions are agreed in one round, for large work with its drawing and card. Then the work goes to its end: no picture is sent, nothing is asked, and they are told when it is finished. It takes the place of the picture of a new look that waited for a yes. "Asked once, at the start" in `skills/hadi/gates.md`:
+  - **A picture waits for a yes only when the owner asked to see pictures in that piece of work.**
+  - **A new look goes out only where the owner asked for one,** or where it stands on the card. What goes beyond the agreement is a line in the report and is not built.
+  - **The reader sees a new look before the people do,** and holds it against the owner's words. The trial copy, the reader, the full round of the checks, the way back and what has to be there before one of the five stay as they were.
+  - Not tried on an application yet.
+
+**How to move over:** nothing to do for the library. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
+
 ## 0.18.0 (2026-12-26)
 
 ### What was better in one application, for all of them
@@ -24,7 +36,7 @@ What the planning application found to be better stands in the library now, and 
 - `Assistant`: a moving frame of colours round the box, still where the person asked for less movement; "Chats" with its search in place of the sign of a clock. The panel has a grip on its edge.
 - A test that looks for one of these, or counts what stands in a `Chart`, is changed.
 
-An application that is to take the new things asks for it with "طبق هادي" and goes by `skills/hadi/existing.md`; what each piece needs is in `docs/integration.md`. One that drew a piece by itself takes the library's in its place, one at a time, and tries what the old one could do. One that passes a whole set of `strings` of its own adds the new ones; the type check names them. New looks are shown to the owner on a page of the application before they go out.
+An application that is to take the new things asks for it with "طبق هادي" and goes by `skills/hadi/existing.md`; what each piece needs is in `docs/integration.md`. One that drew a piece by itself takes the library's in its place, one at a time, and tries what the old one could do. One that passes a whole set of `strings` of its own adds the new ones; the type check names them. What looks different is said in the report, and no picture is sent first.
 
 ### Lists of thousands
 
@@ -74,7 +86,7 @@ The way of working, in force since it stands on the main version:
   - **What has to be there before each.** Before real data is deleted or corrected a copy that was brought back and opened, with its rows counted, kept for 30 days, and a look at it by somebody who does not do the step. For a calculation the old and the new result on real rows; for a permission the narrowest one, tried with somebody who may not; for a cost the price of that day.
   - **The reader looks for them,** also for those nobody named: one that no ask needs, or that lacks its condition, holds the release.
   - **After each one line to the owner by itself:** what changed, how many, how to go back.
-  - **Still shown first:** a new look, and the card of large work. The trial copy, the reader, the full round of the checks and the way back stay. A release that could not be tried still waits for the owner's word.
+  - **Still shown first:** the card of large work (a new look no longer, since 26 December). The trial copy, the reader, the full round of the checks and the way back stay. A release that could not be tried still waits for the owner's word.
   - Not tried on an application yet. **How to move over:** what the owner asked for and waits today for a yes to one of the five goes on by that page, unless they answered no; a proposal of Claude's own stays one. An application's own line of that day or before that asks for such a yes is corrected with its next change. One that still runs `hadi-gate` goes on asking for the owner's comment on GitHub until it is switched off there (`skills/hadi/old-check.md`).
 
 - **Five things taken out, by the owner's word of 25 December 2026.** What was tried, tested once in full, read by one who did not build it and agreed by the owner stays as it was; the papers beside it go:
@@ -89,7 +101,7 @@ The way of working, in force since it stands on the main version:
 
 - **Simpler, by the owner's word of 25 December 2026.** The reader who did not build it, the full round of the checks, the trial apart from the real data, the way back stay. What changes:
   - **`hadi-gate` leaves the rules.** The reader looks for a forgotten ask and a missing yes; the checks and the reading stand on GitHub. The program stays in the package for the applications that run it, and is put into no other. In 165 runs it refused 20, each for papers.
-  - **The owner's yes is their own answer in the conversation,** in place of the press on GitHub. What a session says of it is no yes. Since the evening of that day it is asked for a new look and for large work alone: the first point above.
+  - **The owner's yes is their own answer in the conversation,** in place of the press on GitHub. What a session says of it is no yes. Since the evening of that day it is asked for large work alone, and at the start.
   - **A small change is one page,** `skills/hadi/small.md`. In one trial on an invented application it took 21% less time and 13% less use than the pages before it, with the same result.
   - **The pages of large work are shorter,** by about a third. What only some work needs stands on pages of its own: `together.md` (several small asks at once), `old-check.md` (an application that still runs `hadi-gate`), `where-it-runs.md` of `plan-system` (the host, the keys, the copies) and `checks-github.md` of `build-line` (the workflows). Tried beside the longer ones on one invented request, a page with stock, two permissions, a changed rule and a delete: a program found the same in both, 38 of 38, and a reader who did not know which was which called the result of the shorter pages clearly better. It took no less time, 13.9 minutes against 11.1, and the same use.
   - **The full round of the checks runs beside the reading** and not after it; a repair runs it again.
@@ -99,7 +111,7 @@ The way of working, in force since it stands on the main version:
 
 - **Small asks that are ready go out together,** by the owner's word of 25 December 2026, in place of "two are never gathered into one": one branch, one reader who names each ask, one full round of the checks. Each ask is begun when it comes and is a commit of its own, so that one that fails is taken out and the rest goes; what goes out has passed the round itself. What is urgent goes alone, as soon as it is ready, and so does large work. No test and no reading is left out. `skills/hadi/together.md`. Not tried on an application yet.
 - **Two lines from the first release under the lighter way:** the security reading is opened for a search or a list that shows people or accounts too, and a browser test waits for what has to be seen and not for a number of seconds.
-- **A new look is shown to the owner before it goes out,** in every application and in the library, by the owner's word of 25 December 2026: a logo, colours, a style, movement, a new chart, the design or the order of a page that is there. One picture with made-up rows in the application's own conversation, and it goes out after the answer. Repairs and words go out without a question as before; a new page keeps its drawing and card. Until now the look went out without a question. Where a repair ends: "Small or large" in `skills/hadi/SKILL.md`. **How to move over:** nothing to do; a new look that is not out yet is shown first.
+- **A new look is shown to the owner before it goes out** (no longer, since 26 December: the top of this page), in every application and in the library, by the owner's word of 25 December 2026: a logo, colours, a style, movement, a new chart, the design or the order of a page that is there. One picture with made-up rows in the application's own conversation, and it goes out after the answer. Repairs and words go out without a question as before; a new page keeps its drawing and card. Until now the look went out without a question. Where a repair ends: "Small or large" in `skills/hadi/SKILL.md`. **How to move over:** nothing to do; a new look that is not out yet is shown first.
 - **The skills to open stand in the step that needs them,** and no longer on a page of their own (`skills.md`), which was not opened: a chart opens `dataviz`, a permission, a file or an export `security-review`. The text of the pull request names those that were opened, and the reader opens what is missing. `security-review` did not start in a copy that does not know the main branch of its remote: `reader.md` says the one command.
 
 `hadi-gate`, on the main version since 25 December 2026. Nothing for the library, and no check that stands in an application changes by it:

@@ -7,7 +7,7 @@ description: "Draw a screen with the hadi-ui library: the look of Hadi, one stat
 
 All of the owner's applications take their components from one library, the package `hadi-ui`, so that one change reaches every application; each has the style that was chosen for it. Take things from it and do not redraw them by hand.
 
-This is the look alone. **"طبق هادي" and "apply Hadi" mean the whole way:** the `hadi` skill first. New pages are planned with `plan-app`, pages that exist are put in order with `arrange-screens`. When the person asked for the look alone, do it, show its picture before it goes out ("Small or large" in `hadi`), and say beside it what you would move on each page and why.
+This is the look alone. **"طبق هادي" and "apply Hadi" mean the whole way:** the `hadi` skill first. New pages are planned with `plan-app`, pages that exist are put in order with `arrange-screens`. When the person asked for the look alone, do it to its end without sending a picture, unless they asked to see one ("Small or large" in `hadi`), and say in the report what you would move on each page and why.
 
 ## Get the library
 
@@ -43,7 +43,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 ## Settings
 
-- **The style** is one `look` on `HadiProvider`, in one file of the application, or `lookCss(look)` beside `adopt.css`, never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep what is there. For a new application, and under "طبق هادي", two or three go on the card by "The style of an application"; one asked for alone goes out after the yes to its picture. An identity that is only one colour is `brand`.
+- **The style** is one `look` on `HadiProvider`, in one file of the application, or `lookCss(look)` beside `adopt.css`, never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep what is there. For a new application, and under "طبق هادي", two or three go on the card by "The style of an application"; one asked for alone is agreed in words at the start and goes to its end. An identity that is only one colour is `brand`.
 - Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
 - Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.
 - A count in the menu that is still loading is `count: null`, so the menu does not move when it arrives.

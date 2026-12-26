@@ -51,7 +51,7 @@ One of these is enough:
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, or a temporary version that was not proved to stand apart from the real data;
 - no reading by someone who did not build it, something that does harm still open (the seven of `reader.md`; all else stops nothing), or a file changed after it that had to be read again and was not;
-- one of the five without what `gates.md` wants before it, or a new look or large work without the owner's yes (an urgent version of the library apart);
+- one of the five without what `gates.md` wants before it, or a new look that nobody asked for, or large work or a picture the owner asked to see without their yes (an urgent version of the library apart);
 - a change about something that shows only in the real place and could not be tried (one of the five, tried as `gates.md` has it, apart, but not such a printer, scanner or link);
 - a line of "The settings of the release" without a result;
 - no version to go back to (a step with no way back that has what `gates.md` wants apart), a way back that was never tried, a change to the database that the version before cannot live with, or no way for Claude to see how the deployment ended and to go back, or do step 3 of `back.md`, by itself.
