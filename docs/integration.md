@@ -160,6 +160,52 @@ An application that keeps a layer of its own finds the column in `data-column` o
 - **What it was** is held against what the people worked with before: the files, the plan or the shift before this one. The application keeps the state of each thing when it puts the new one in place, and works out `turn` by a rule that is written down: which state is better than which. Without such a rule leave `turn` out, and the line says only what it was.
 - The star stands in a column of its own: with `onOpen` the whole first cell is a button, and a button holds no other.
 
+## The logo, and the way in
+
+```tsx
+// logo.tsx: the logo in its parts, what lies behind first. The paths and the colours are those of the logo's own file.
+"use client";
+import { Logo, type LogoPart } from "hadi-ui";
+export const parts: LogoPart[] = [
+  { draw: <path d="M4 3h5v26H4z" fill="#0b6e4f" />, dark: <path d="M4 3h5v26H4z" fill="#35a37c" />, to: [-1, 0] },
+  { draw: <path d="M23 3h5v26h-5z" fill="#0b6e4f" />, dark: <path d="M23 3h5v26h-5z" fill="#35a37c" />, to: [1, 0] },
+  { draw: <path d="M9 13h14v4H9z" fill="#d9834a" /> },
+];
+export const PlantLogo = (p: { size?: number; name?: string; opens?: boolean; moves?: "lives" | "works" | "still" }) => (
+  <Logo name="" {...p} parts={parts} box="0 0 32 32" />
+);
+```
+
+```tsx
+// The page before the menu
+<Entrance scene={() => import("hadi-ui/scenes/racks")} logo={<PlantLogo />}>
+  <SignInPage brand={<PlantLogo size={60} opens />} title="Plant" onSignIn={signIn} busy={busy} error={error} />
+</Entrance>
+// While the application asks who is there, and over its first second: once each, in the frame
+{asking && <LogoOpens name="Plant" parts={parts} />}
+<LogoOpens over name="Plant" parts={parts} />
+// The menu
+<AppShell brand={<span className="hd-brand"><PlantLogo size={34} /> Plant</span>} mark={<PlantLogo size={34} name="Plant" />} …>
+```
+
+- **The logo** is taken from its own file, and nothing is drawn after it: each `path` as it is, with its colour. `box` is the file's `viewBox`. `to` says where a part goes when the logo comes apart, across and down from -1 to 1; without it a part stays. Hold the still logo (`moves="still"`) against the file: they are the same picture. `dark` is for a logo that has a version for a dark ground, and without one the colours stay. The icon of the tab stays a file.
+- **Three movements:** `opens` once, when it is first there; standing, calm; and while something is awaited or under the pointer. An application may give its own for each, such as for a word whose letters come down one by one:
+
+  ```tsx
+  <Logo name="Plant" parts={letters} box="0 0 240 48" opens motion={{
+    opens: "letter-in .55s calc(var(--n) * 110ms) ease-out both",
+    lives: "letter-wave 5.5s calc(var(--n) * 120ms) ease-in-out infinite",
+    works: "letter-rise 1.1s calc(var(--n) * 90ms) ease-in-out infinite",
+  }} />
+  ```
+
+  The `@keyframes` stand in the application's css, with names of its own, and are moved in `transform` and `opacity` alone; `var(--n)` is the number of the part. With `motion` every part moves but one that says `stays`; a movement that is left out is Hadi's, along each part's `to`, or a little upwards. The standing and the working movement begin and end with the logo as it is.
+- **Only a picture there is?** `src`, and `darkSrc`: it moves as a whole. An SVG of the logo is better.
+- **`Entrance` goes round the page, not into it.** The scene is a file of its own (about 8 kB as it travels, no package behind it), fetched after the form is there. It takes `brand` or the `look`, light and dark. Where the computer has no graphics card, the network does not bring it, or somebody saves their data, the logo stands in its place; where less movement is asked for, one moment of it stands still; in a tab nobody sees it rests; a computer that cannot keep up gets fewer points and then a still picture. On a phone it is the upper part of the page.
+- **Another page at the door,** such as a first password: give it `<main className="hd-signin"><div className="hd-signin-box">`, the logo first in it, and put the same `Entrance` round it.
+- **Its colours** are worked out from the brand. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
+- **An application with a policy for scripts (CSP)** needs nothing for it: the scene is a file like its others.
+- **Another factory's scene:** `docs/scenes.md`.
 ## What came out since the person was last here
 
 The notes stand in one file of the application, `news.ts` beside its words, the newest first. The release that brings a thing adds its note in the same pull request.

@@ -168,6 +168,8 @@ const groups = {
   work: "People, papers and boards",
   report: "Remarks from who uses it",
   marks: "What changed, and what somebody follows",
+  logo: "The logo that moves",
+  entrance: "The way in",
   news: "What is new in the application",
 };
 let core = `${head}# Components\n\nAll of them are **${ready.core.toLowerCase()}**. \`import { Button } from "hadi-ui"\`.\n\n`,

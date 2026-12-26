@@ -51,7 +51,7 @@ export function newsSeen(items: News[], seen: Seen): Seen {
 }
 
 /** Something stands over the page already, or takes the person round it. */
-const OVER = "[role=dialog],[role=alertdialog],[role=menu],[role=listbox],.hd-lit,.hd-ring-over,.hd-stepbar";
+const OVER = "[role=dialog],[role=alertdialog],[role=menu],[role=listbox],.hd-lit,.hd-ring-over,.hd-stepbar,.hd-opens";
 const here = () => location.pathname + location.hash;
 
 export interface NewsOptions {
@@ -93,18 +93,9 @@ export function useNews({ items, since, hold }: NewsOptions): {
   });
   useEffect(() => {
     if (!waits) return;
-    let timer = setTimeout(look, 600);
-    // A press may have led to another page, or closed what stood over this one.
-    const soon = () => {
-      clearTimeout(timer);
-      timer = setTimeout(look, 600);
-    };
-    const on = ["click", "keyup", "popstate"];
-    for (const e of on) addEventListener(e, soon, true);
-    return () => {
-      clearTimeout(timer);
-      for (const e of on) removeEventListener(e, soon, true);
-    };
+    // Asked again and again: another page was opened, or what stood over this one has gone.
+    const every = setInterval(look, 600);
+    return () => clearInterval(every);
   }, [waits, look]);
   return {
     left,

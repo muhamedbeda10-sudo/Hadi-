@@ -5,6 +5,7 @@ import * as T from "../src/templates";
 import type { Leaf } from "./core-pages";
 import { type L, TODAY } from "./data";
 import { drawPages } from "./draw-page";
+import { CHECKS, DESK, entrancePage } from "./entrance-page";
 import { helpPage } from "./help-page";
 
 const noop = () => {};
@@ -87,17 +88,27 @@ export const talk = (l: L): H.Turn[] => [
     when: "2026-12-22T09:14:00",
   },
 ];
-export function Door({ l, onIn }: { l: L; onIn: () => void }) {
-  const [wrong, setWrong] = useState(false);
+/** `?moment=8` stands at one second of the scene, for the checks in a browser. */
+const second = new URLSearchParams(location.search).get("moment");
+export function Door({ l, onIn, of = "transformers" }: { l: L; onIn: () => void; of?: "transformers" | "racks" }) {
+  const [wrong, setWrong] = useState(false),
+    [name, parts] = of === "racks" ? [l("Quality", "الجودة"), CHECKS] : [l("Plant Desk", "مكتب المصنع"), DESK];
   return (
-    <T.SignInPage
-      title={l("Plant Desk", "مكتب المصنع")}
-      sub={l("Sign in with your work account", "ادخل بحساب العمل")}
-      error={wrong ? l("The name or the password is wrong.", "الاسم أو كلمة المرور غير صحيحة.") : undefined}
-      onSignIn={(_, word) => (word === "hadi" ? onIn() : setWrong(true))}
-      forgot={<H.Link href="#demo-planning-signin">{l("Forgot the password?", "نسيت كلمة المرور؟")}</H.Link>}
-      other={<H.Button icon={<Plus />}>{l("Company account", "حساب الشركة")}</H.Button>}
-    />
+    <H.Entrance
+      scene={() => (of === "racks" ? import("../src/scene/racks") : import("../src/scene/transformers"))}
+      logo={<H.Logo name="" parts={parts} />}
+      moment={second ? Number(second) : undefined}
+    >
+      <T.SignInPage
+        brand={<H.Logo name="" parts={parts} size={60} />}
+        title={name}
+        sub={l("Sign in with your work account", "ادخل بحساب العمل")}
+        error={wrong ? l("The name or the password is wrong.", "الاسم أو كلمة المرور غير صحيحة.") : undefined}
+        onSignIn={(_, word) => (word === "hadi" ? onIn() : setWrong(true))}
+        forgot={<H.Link href="#demo-planning-signin">{l("Forgot the password?", "نسيت كلمة المرور؟")}</H.Link>}
+        other={<H.Button icon={<Plus />}>{l("Company account", "حساب الشركة")}</H.Button>}
+      />
+    </H.Entrance>
   );
 }
 /** An assistant that answers with ready words, to try the panel out. */
@@ -557,6 +568,7 @@ export function kitPages(l: L): Leaf[] {
       ],
     },
     helpPage(l, group),
+    entrancePage(l, group),
     ...drawPages(l, group),
     {
       id: "assistant",

@@ -20,6 +20,9 @@ const entry = {
   index: at("src/index.ts"),
   templates: at("src/templates/index.tsx"),
   ...Object.fromEntries(modules.map((m) => [m, at(`src/modules/${m}.tsx`)])),
+  scene: at("src/scene/index.ts"),
+  "scenes/racks": at("src/scene/racks.ts"),
+  "scenes/transformers": at("src/scene/transformers.ts"),
 };
 await build({
   root,
@@ -65,6 +68,7 @@ const css = [
   "src/styles/depth.css",
   "src/styles/smart.css",
   "src/styles/draw.css",
+  "src/styles/entrance.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n");
@@ -84,6 +88,7 @@ const adopt = [
   "src/styles/depth.css",
   "src/styles/smart.css",
   "src/styles/draw.css",
+  "src/styles/entrance.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n")
