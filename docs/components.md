@@ -2541,8 +2541,8 @@ The star of whoever wants to hear of a thing: in its row, and with its word unde
 
 - **Interaction:** Press, Enter or Space. It says what it will be, and the application keeps it.
 - **States:** On it is filled. `busy` while it is kept.
-- **Small screens:** Always to be seen, 44px square.
-- **Accessibility:** Pressed or not, with the name of the thing.
+- **Small screens:** Always to be seen, 44px square. `means` needs a mouse or the keyboard.
+- **Accessibility:** Pressed or not, with the name of the thing. Another word for `follow` or `following` in `strings` takes `followOne` and `followsOne` with it, so that the word that is seen is the one that is said.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -2550,23 +2550,23 @@ The star of whoever wants to hear of a thing: in its row, and with its word unde
 | `on` | `boolean` | needed |  |
 | `onFollow` | `(on: boolean) => void` | needed | Pressed: whether it is followed from now on. The application keeps it with the account, and tells what changes in `Notifications`. |
 | `long` | `boolean` |  | With its word, for the head of a panel. Without it the star stands alone, for a row: it shows where the hand is, and always where it is on. |
-| `means` | `ReactNode` |  | What following brings here, on hover: “You hear of it when a new plan changes it”. |
+| `means` | `ReactNode` |  | What following brings here, on hover: “You hear of it when a new plan changes it”. A finger does not see it, so what somebody has to know stands on the page. |
 | `busy` | `boolean` |  | It is on its way: no second press. |
 
 ### Was
 
 That a thing stands otherwise than before, such as in the plan or the files before these: a line under its `Status` with what it was, or a sign alone. Nothing where nothing changed. A line under a `Status`: what the thing was before. `alone` beside a name in a long list, where a second line would make some rows higher.
 
-- **Interaction:** None. `says` stands on hover.
+- **Interaction:** None. `says` stands on hover, beside a `state` or a `turn`.
 - **States:** Better, worse, new, or only what it was. Nothing where nothing changed.
-- **Small screens:** The same line in the card.
+- **Small screens:** The same line in the card. `says` needs a mouse: write it out in the panel.
 - **Accessibility:** The arrow is read as words, and the colour never stands alone.
 
 | Prop | Type | | |
 |---|---|---|---|
 | `state` | `string` |  | How it stood before, in the same word that the state has everywhere: “Ready”. Left out for what is new. |
 | `turn` | `"better" \| "worse" \| "new"` |  | What became of it. Only where the application knows which way is better; else it is left out, and the line says what was. |
-| `says` | `string` |  | The whole change in a sentence, on hover: “Its start was 3 Jan, now 10 Jan”. |
+| `says` | `string` |  | The whole change in a sentence, on hover and for a screen reader, beside a `state` or a `turn`: “Its start was 3 Jan, now 10 Jan”. A finger does not see it: in a panel it is written out under the line. |
 | `alone` | `boolean` |  | The sign without the words, beside something in a long list. Its words are then heard and shown on hover. |
 
 ## The logo that moves

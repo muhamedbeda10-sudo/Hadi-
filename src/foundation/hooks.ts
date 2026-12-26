@@ -48,6 +48,13 @@ const inBrowser: HadiStore = {
   },
 };
 const never = () => () => {};
+/** True while what the server sent is taken over, and only then: for what has to be drawn as it was sent. */
+export const useDrawnByServer = () =>
+  useSyncExternalStore(
+    never,
+    () => false,
+    () => true,
+  );
 /** State kept under a name: in the application's `store` where `HadiProvider` has one, else in this browser. Falls back to memory where storage is blocked. */
 export function useStored<T>(key: string | undefined, initial: T): [T, (next: T) => void] {
   const own = useContext(StoreContext),

@@ -69,7 +69,7 @@ One line for each feature in `docs/product.md` (`record.md`), with a number that
 - the pages in the order of the day, the story of each beside what it says today, what it leaves out and where that went, what was joined, split or taken away;
 - the three common tasks: presses before, presses after;
 - at least two proposals nobody asked for, that come from what you saw in the work;
-- the shape of the application and its style, two or three of each, drawn with its own pages, one recommended;
+- for a new application its shape and its style, two or three of each, drawn with its own pages, one recommended; for one that exists what `existing.md` has;
 - **the list of functions:** every button, filter, export, print and shortcut, and where each one went. One that should go is a line of the card.
 
 ## 5. The model
