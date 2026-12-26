@@ -53,7 +53,7 @@ export const behaviour = {
   ],
   useConfirm: [
     "Before something that cannot be undone. If it can be undone, do it and offer `undo` in a message.",
-    "Starts on the safe answer; Escape means no.",
+    "Starts on the safe answer; Escape means no. It answers yes or no and knows no record: name the record in `title`, and act on the one that was asked about, `if (await confirm({ … })) remove(row.id)`, never on what is open when the answer comes.",
     "None.",
     "As `Dialog`.",
     "Role `alertdialog`.",
@@ -82,7 +82,7 @@ export const behaviour = {
   SidePanel: [
     "Details of a row while the list stays usable.",
     "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.",
-    "The content shows its own loading.",
+    "The content shows its own loading. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.",
     "Under 900px it takes the page and the list is hidden.",
     "Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.",
   ],
@@ -353,7 +353,7 @@ export const behaviour = {
     "Any list with columns.",
     "Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. Arrows move between cells, and the cell they reach stands clear of the heads, the totals and the pinned columns; Ctrl+C copies a cell. A finger holds the edge of a head for a moment before it makes the column wider: a swipe from there scrolls. With `full` a button puts the table over the whole window, and the same button or Escape puts it back: filters, order, chosen rows, what is open and the row in view stay. With `name` a person keeps views of it; `pageFilters` puts the page's own search, line or day into them, and a view saved without those leaves the page as it stands.",
     "`loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, each at its own height, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say.",
-    '`phone="scroll"` keeps the first column in place, `cards` makes a card of each row, with the totals under them; with `fill` they scroll in their frame. `expand` opens in the card as it does under a row; while one is open the list keeps its shape when the phone is turned, and once it is closed the list changes and that row stays in view. A head that does not fit takes a second line, and past that ends in dots and says all of it on hover. A pinned column takes the ticks and the arrows before it along. Paper gets every row, the heads on each page and the total once, at the end. Call `window.print()` from the press itself: in an effect it is too early, and only the rows in view are printed.',
+    '`phone="scroll"` keeps the first column in place, `cards` makes a card of each row, with the totals under them. Cards have no heads, so nobody sorts or filters by a column there, though a view kept under `name` still does. A page gives them a place of its own through `state` with `onState`, and then keeps the layout itself. With `fill` they scroll in their frame. `expand` opens in the card as it does under a row; while one is open the list keeps its shape when the phone is turned, and once it is closed the list changes and that row stays in view. A head that does not fit takes a second line, and past that ends in dots and says all of it on hover. A pinned column takes the ticks and the arrows before it along. Paper gets every row, the heads on each page and the total once, at the end. Call `window.print()` from the press itself: in an effect it is too early, and only the rows in view are printed.',
     "A real table; the sort and the counts are said. Heads, cells and cards carry `data-column`, rows and cards `data-key`, for a layer of the application's own that explains them. A file it writes cannot carry a formula. `onShown` gets the keys of the rows that pass the filters, for figures of the page's own over the same rows. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight, on another page or in a closed group. The tick in the head takes the rows in view; the tick of a group takes all of its rows, closed or not.",
   ],
   Against: [

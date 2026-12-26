@@ -322,7 +322,7 @@ expect(lookFaults(look)).toEqual([]);
 
 **A page that prints by itself** calls `window.print()` from the press or from a timer, and not inside an effect: there React cannot draw the page anew before the browser takes it, so a look stays dark on paper and a long table prints only the rows in view.
 
-- **A window or a picture of the application's own over a side panel or a table over the whole window:** Escape closes yours and leaves what lies under it open. The library knows it by `aria-modal="true"`, by `role="dialog"` or `<dialog>` with the focus in it, or because it is fixed over the window and covers all of the panel. A small one that covers a part and says nothing of itself is not known: give it the role and the focus, which a person who hears the page needs too. One that takes Escape and calls `preventDefault()` is always left alone.
+- **A window or a picture of the application's own over a side panel or a table over the whole window:** Escape closes yours and leaves what lies under it open. The library knows it by `aria-modal="true"`, by `role="dialog"` or `<dialog>` with the focus in it, or because it is fixed over the window and covers all of the panel. A small one that covers a part and says nothing of itself is not known: give it the role and the focus, which a person who hears the page needs too. One that takes Escape and calls `preventDefault()` is always left alone there. **Over a `Dialog` that is the only way:** a dialog hears the key first, so yours listens on `window` in the capture phase (`addEventListener("keydown", hear, true)`) and calls `preventDefault()` there. Up to 0.18.0 do the same over a side panel.
 
 ## The frame
 
