@@ -2,7 +2,7 @@ import { ListPlus } from "lucide-react";
 import { useMemo, useState } from "react";
 import * as H from "../src";
 import { TODAY, type L } from "./data";
-import { TryAssistant } from "./kit-pages";
+import { WorksAssistant, WorksRing } from "./works-ai";
 
 type State = "ready" | "dated" | "held" | "unsure";
 interface Order {
@@ -108,7 +108,8 @@ export function Works({ l, page }: { l: L; page: string }) {
     [keys, setKeys] = useState<string[]>([]),
     [story, setStory] = useState(false),
     [tour, setTour] = useState(false),
-    [asking, setAsking] = useState(false);
+    [asking, setAsking] = useState(false),
+    walk = H.useWalk();
   const of = (s: State) => rows.filter((r) => r.state === s),
     shown = rows.filter(
       (r) => (state === "all" || r.state === state) && H.fold(`${r.id} ${r.product}`).includes(H.fold(q)),
@@ -164,7 +165,17 @@ export function Works({ l, page }: { l: L; page: string }) {
       }
       story={<H.StoryButton open={story} onOpen={() => setStory(true)} />}
       assistant={<H.AssistantButton open={asking} onOpen={setAsking} name={l("Ask AI", "اسأل الذكاء")} />}
-      panel={asking && <TryAssistant l={l} about={title} onClose={() => setAsking(false)} />}
+      panel={
+        asking && (
+          <WorksAssistant
+            l={l}
+            walk={walk}
+            show={(x) => setState(x as State)}
+            open={setOpen}
+            onClose={() => setAsking(false)}
+          />
+        )
+      }
       notifications={
         <H.Notifications
           tasks={[
@@ -187,7 +198,12 @@ export function Works({ l, page }: { l: L; page: string }) {
           onReadAll={() => {}}
         />
       }
-      foot={<H.Person small name={l("Mona Adel", "منى عادل")} />}
+      foot={
+        <>
+          <H.RingButton />
+          <H.Person small name={l("Mona Adel", "منى عادل")} />
+        </>
+      }
       items={[
         item("today", l("Today", "اليوم"), "calendar"),
         item("orders", title, "core", { count: held.length }),
@@ -394,6 +410,17 @@ export function Works({ l, page }: { l: L; page: string }) {
         </H.Beside>
       </div>
       <H.Explains words={meanings} />
+      <WorksRing
+        l={l}
+        show={(x) => setState(x as State)}
+        open={setOpen}
+        stateOf={(id) => {
+          const r = rows.find((x) => x.id === id);
+          return r && { label: n[r.state], held: r.state === "held" };
+        }}
+        onAsk={() => setAsking(true)}
+      />
+      <H.WalkBar walk={walk} name={l("Ask AI", "اسأل الذكاء")} />
       <button type="button" className="hd-sr" id="g-tour" onClick={() => setTour(true)}>
         {l("Show me round", "جولة سريعة")}
       </button>

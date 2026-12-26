@@ -26,13 +26,12 @@ export {
   MadeByAi,
   Proposal,
   type ProposedChange,
-  RichText,
   type Source,
   Suggested,
-  type Talk,
   type Turn,
   type WorkStep,
 } from "./core/assistant";
+export { Brief } from "./core/brief";
 export * from "./core/button";
 export * from "./core/chart";
 export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps } from "./core/choose";
@@ -78,6 +77,9 @@ export {
 } from "./core/overlay";
 export { explain, type Ink, type Meaning } from "./core/meaning";
 export * from "./core/report";
+export { ActionRing, type ActionRingProps, RingButton, RingIcon, type RingItem, type RingOf } from "./core/ring";
+export { RichText } from "./core/rich";
+export { type AnswerParts, type Colleague, plainAnswer, readAnswer, Said, ShareDialog } from "./core/said";
 export * from "./core/show";
 export * from "./core/signs";
 export { SizeDialog, type Sizes } from "./core/sizes";
@@ -105,7 +107,21 @@ export {
   type TableState,
   toCsv,
 } from "./core/table";
+export { type Talk, Talks, type TalksProps } from "./core/talks";
 export * from "./core/toast";
 export * from "./core/trend";
+export { Microphone, ReadAloud } from "./core/voice";
+export {
+  RingPlaces,
+  StepBar,
+  StepMaker,
+  useWalk,
+  type Walk,
+  WalkBar,
+  WalkCard,
+  type WalkGround,
+  type WalkMode,
+  type WalkStep,
+} from "./core/walk";
 export * from "./core/work";
 export { useZoom, Zoomable, ZoomControl } from "./core/zoom";

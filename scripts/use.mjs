@@ -1594,6 +1594,8 @@ const wholeTable = async ([lang, theme, width]) => {
   say(`${who} the side panel of a row stands beside it`, Object.values(panel).every(Boolean), JSON.stringify(panel));
   await page.keyboard.press("Escape");
   await page.locator(".hd-panel").waitFor({ state: "detached" });
+  // The row that was open comes back in view within a few frames.
+  await page.waitForTimeout(200);
   const still = await see(materials);
   await page.keyboard.press("Escape");
   const home = await see(materials);

@@ -1404,7 +1404,7 @@ function useOpened(p: {
   useLayoutEffect(() => {
     now.current = p;
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const closed = !p.openKey,
       key = p.openKey ?? last.current;
     last.current = p.openKey ?? null;

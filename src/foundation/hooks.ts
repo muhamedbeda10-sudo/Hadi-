@@ -1,4 +1,13 @@
-import { type RefObject, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useInsertionEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 import { type HadiStore, StoreContext } from "./store";
 
@@ -261,4 +270,13 @@ export function useWidth(start: number, again?: unknown): [RefObject<HTMLDivElem
     return () => see.disconnect();
   }, [again]);
   return [ref, width];
+}
+
+/** One function for as long as the component is there, that always does what the last drawing says: for what listens on the window. Never called while drawing. */
+export function useEvent<A extends unknown[], R>(does: (...a: A) => R): (...a: A) => R {
+  const now = useRef(does);
+  useInsertionEffect(() => {
+    now.current = does;
+  });
+  return useCallback((...a: A) => now.current(...a), []);
 }
