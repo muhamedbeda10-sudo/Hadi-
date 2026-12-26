@@ -28,10 +28,12 @@ const counted = (slow) => {
     window.drawn++;
     if (!window.contexts.includes(this)) window.contexts.push(this);
   };
-  if (slow) {
-    const { requestAnimationFrame } = window;
-    window.requestAnimationFrame = (run) => requestAnimationFrame.call(window, () => run(performance.now() * 30));
-  }
+  window.asked = 0;
+  const { requestAnimationFrame } = window;
+  window.requestAnimationFrame = (run) => {
+    window.asked++;
+    return requestAnimationFrame.call(window, slow ? () => run(performance.now() * 30) : run);
+  };
 };
 /** How many pieces are drawn in so many milliseconds. */
 const drawnIn = async (page, ms) => {
@@ -85,6 +87,9 @@ const tries = [
     await page.keyboard.press("Enter");
     await page.waitForSelector(".hd-shell");
     say("[loop] it ends when somebody is in", (await drawnIn(page, 500)) === 0);
+    const asked = await page.evaluate(() => window.asked);
+    await page.waitForTimeout(500);
+    say("[loop] and asks for no more pictures", (await page.evaluate(() => window.asked)) - asked < 5);
     say(
       "[loop] and the card is given back",
       await page.evaluate(() => window.contexts.every((gl) => gl.isContextLost())),
