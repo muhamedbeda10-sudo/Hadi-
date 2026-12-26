@@ -209,6 +209,12 @@ describe("Logo", () => {
     expect(screen.getByRole("status")).toHaveTextContent("يفتح المصنع");
     rerender(<LogoOpens over name="المصنع" parts={PARTS} />);
     expect(screen.queryByRole("status")).toBeNull();
+    const over = document.querySelector(".hd-opens-over")!;
+    fireEvent.animationEnd(over);
+    fireEvent(over, new Event("webkitAnimationEnd", { bubbles: true }));
+    expect(document.querySelector(".hd-opens")).toBeNull();
+    rerender(<LogoOpens name="المصنع" parts={PARTS} />);
+    expect(screen.getByRole("status")).toHaveTextContent("يفتح المصنع");
   });
   it("moves nothing where less movement is asked for", () => {
     const css = readFileSync("src/styles/entrance.css", "utf8"),

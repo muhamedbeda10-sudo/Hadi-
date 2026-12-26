@@ -35,9 +35,10 @@ const counted = (slow) => {
     return requestAnimationFrame.call(window, slow ? () => run(performance.now() * 30) : run);
   };
 };
-/** How many pieces are drawn in so many milliseconds. */
-const drawnIn = async (page, ms) => {
+/** How many pieces are drawn in so many milliseconds, `after` something is done to the page. */
+const drawnIn = async (page, ms, after) => {
   const before = await page.evaluate(() => window.drawn);
+  await after?.();
   await page.waitForTimeout(ms);
   return (await page.evaluate(() => window.drawn)) - before;
 };
@@ -102,11 +103,24 @@ const tries = [
     await page.waitForTimeout(400);
     say("[calm] one moment was drawn", (await page.evaluate(() => window.drawn)) > 100);
     say("[calm] and nothing after it", (await drawnIn(page, 700)) === 0);
-    await page.setViewportSize({ width: 1200, height: 700 });
-    say("[calm] again for another size", (await drawnIn(page, 700)) > 100);
+    const smaller = () => page.setViewportSize({ width: 1200, height: 700 });
+    say("[calm] again for another size", (await drawnIn(page, 700, smaller)) > 100);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.waitForTimeout(400);
     say("[calm] it goes on when movement is allowed again", (await drawnIn(page, 500)) > 1000);
+    await end();
+  },
+  async () => {
+    const { page, end } = await open({ width: 1366, count: true, calm: true, at: "demo-quality-signin" });
+    await settled(page);
+    await page.getByLabel("User name").fill("ann");
+    await page.getByLabel("Password", { exact: true }).fill("hadi");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".hd-shell");
+    await page.waitForTimeout(200);
+    const asked = await page.evaluate(() => window.asked);
+    await page.waitForTimeout(1200);
+    say("[calm] a scene that stood still ends too", (await page.evaluate(() => window.asked)) === asked);
     await end();
   },
   async () => {
@@ -241,6 +255,9 @@ const tries = [
       inner.append(row);
     });
     say("[logo] a light part inside a dark page has the light one", (await shows("dark")) === 0);
+    // A page that is drawn before the provider, such as one that tells of an error.
+    await page.evaluate(() => document.body.replaceChildren(document.querySelector(".hd-logo:has([data-on=dark])")));
+    say("[logo] outside the provider it has one", (await shows("dark")) === 0 && (await shows("light")) > 0);
     await end();
   },
   async () => {

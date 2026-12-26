@@ -135,7 +135,7 @@ export function LogoOpens({
 }) {
   const t = useWords(ENTRANCE),
     [gone, setGone] = useState(false);
-  if (gone) return null;
+  if (over && gone) return null;
   return (
     <div
       className={cx("hd-opens", over && "hd-opens-over")}
