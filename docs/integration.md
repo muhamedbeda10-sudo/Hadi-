@@ -160,6 +160,81 @@ An application that keeps a layer of its own finds the column in `data-column` o
 - **What it was** is held against what the people worked with before: the files, the plan or the shift before this one. The application keeps the state of each thing when it puts the new one in place, and works out `turn` by a rule that is written down: which state is better than which. Without such a rule leave `turn` out, and the line says only what it was.
 - The star stands in a column of its own: with `onOpen` the whole first cell is a button, and a button holds no other.
 
+## The logo, and the way in
+
+```tsx
+// logo.tsx: the logo in its parts, what lies behind first. The paths and the colours are those of the logo's own file.
+"use client";
+import { Logo, type LogoPart } from "hadi-ui";
+export const parts: LogoPart[] = [
+  { draw: <path d="M4 3h5v26H4z" fill="#0b6e4f" />, dark: <path d="M4 3h5v26H4z" fill="#35a37c" />, to: [-1, 0] },
+  { draw: <path d="M23 3h5v26h-5z" fill="#0b6e4f" />, dark: <path d="M23 3h5v26h-5z" fill="#35a37c" />, to: [1, 0] },
+  { draw: <path d="M9 13h14v4H9z" fill="#d9834a" /> },
+];
+export const PlantLogo = (p: { size?: number; name?: string; opens?: boolean; moves?: "lives" | "works" | "still" }) => (
+  <Logo name="" {...p} parts={parts} box="0 0 32 32" />
+);
+```
+
+```tsx
+// The page before the menu
+<Entrance scene={() => import("hadi-ui/scenes/racks")} logo={<PlantLogo />}>
+  <SignInPage brand={<PlantLogo size={60} opens />} title="Plant" onSignIn={signIn} busy={busy} error={error} />
+</Entrance>
+// While the application asks who is there, and over its first second: once each, in the frame
+{asking && <LogoOpens name="Plant" parts={parts} />}
+<LogoOpens over name="Plant" parts={parts} />
+// The menu
+<AppShell brand={<span className="hd-brand"><PlantLogo size={34} /> Plant</span>} mark={<PlantLogo size={34} name="Plant" />} …>
+```
+
+- **The logo** is taken from its own file, and nothing is drawn after it: each `path` as it is, with its colour. `box` is the file's `viewBox`. `to` says where a part goes when the logo comes apart, across and down from -1 to 1; without it a part stays. Hold the still logo (`moves="still"`) against the file: they are the same picture. `dark` is for a logo that has a version for a dark ground, and without one the colours stay. The icon of the tab stays a file.
+- **Three movements:** `opens` once, when it is first there; standing, calm; and while something is awaited or under the pointer. An application may give its own for each, such as for a word whose letters come down one by one:
+
+  ```tsx
+  <Logo name="Plant" parts={letters} box="0 0 240 48" opens motion={{
+    opens: "letter-in .55s calc(var(--n) * 110ms) ease-out both",
+    lives: "letter-wave 5.5s calc(var(--n) * 120ms) ease-in-out infinite",
+    works: "letter-rise 1.1s calc(var(--n) * 90ms) ease-in-out infinite",
+  }} />
+  ```
+
+  The `@keyframes` stand in the application's css, with names of its own, and are moved in `transform` and `opacity` alone; `var(--n)` is the number of the part. With `motion` every part moves but one that says `stays`; a movement that is left out is Hadi's, along each part's `to`, or a little upwards. The standing and the working movement begin and end with the logo as it is.
+- **Only a picture there is?** `src`, and `darkSrc`: it moves as a whole. An SVG of the logo is better.
+- **`Entrance` goes round the page, not into it.** The scene is a file of its own (about 8 kB as it travels, no package behind it), fetched after the form is there. It takes `brand` or the `look`, light and dark. Where the computer has no graphics card, the network does not bring it, or somebody saves their data, the logo stands in its place; where less movement is asked for, one moment of it stands still; in a tab nobody sees it rests; a computer that cannot keep up gets fewer points and then a still picture. On a phone it is the upper part of the page.
+- **Another page at the door,** such as a first password: give it `<main className="hd-signin"><div className="hd-signin-box">`, the logo first in it, and put the same `Entrance` round it.
+- **Its colours** are worked out from the brand. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
+- **An application with a policy for scripts (CSP)** needs nothing for it: the scene is a file like its others.
+- **Another factory's scene:** `docs/scenes.md`.
+## What came out since the person was last here
+
+The notes stand in one file of the application, `news.ts` beside its words, the newest first. The release that brings a thing adds its note in the same pull request.
+
+```tsx
+// news.ts
+export const NEWS = [
+  { id: "2026-12-31-follow", date: "2026-12-31", may: "orders", href: "/orders", sign: "core",
+    en: { title: "Follow an order and hear when it changes", body: "Press the star beside the order." },
+    ar: { title: "تابع أمرًا واعرف عندما يتغير", body: "اضغط النجمة بجانب الأمر." } },
+];
+
+// In the frame, once, inside HadiProvider.
+const items = useMemo(() => NEWS.filter((n) => me.may.includes(n.may))
+  .map(({ id, date, href, sign, ...n }) => ({ id, date, href, sign: <Sign name={sign} />, ...n[locale] })), [me, locale]);
+const news = useNews({ items, since: me.createdAt, hold: !settingsHaveCome });
+<WhatsNew {...news.window} />
+// In the account's menu: { label: "What is new", onSelect: news.again }
+```
+
+- **One note for each thing people will notice:** what they can do now or what looks different, and where. No name and no real figure, since the file stands in the repository. A repair nobody would notice has none.
+- **`id` is never used again, and `date` is the day it goes out.** A release that is put off moves its date with it: a note whose day lies more than a month before the newest one that a person has seen does not come up for them.
+- **`since` is the day the person's account was made.** Whoever is new is not shown the past.
+- **Seen is kept under the name `news.seen`** in the `store` of the provider ("What a person set, on their account"), so it does not come again on another device. A server that takes only names it knows needs this one too. Without a `store` it is kept in the browser: it comes once on each device, and on a computer that several people share only the first of them sees it.
+- **`hold` while the person's settings have not come,** or everything would count as unseen, and where a record is filled in without typing. What is typed, an open window, a tour and work that runs on the page are noticed by themselves: the window then waits for the next page.
+- **Rights:** leave out what this person may not use. The file is part of the page's code, so a thing that some may not even know of has no note in it.
+- **A large change** can lead into its `Tour` in place of a link: `link={(n) => …}`.
+- A screen on the wall and a page without sign-in have no such window.
+
 ## The actions where the hand is
 
 ```tsx
@@ -208,7 +283,7 @@ addEventListener("pagehide", send);
 - **It is asked while the page is drawn,** so fetch the settings with the page. When they come later, give a new object then: it is read again.
 - **Make it once,** outside the component that draws the provider, and one for each person: another object is read again, and what the first did not keep is lost.
 - **`write` is called at every step of a drag.** Keep the value for `read` at once and send it a little later. In `saveSettings` use a request that outlives the page (`keepalive`), and say so when it fails.
-- **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>` and `menu.narrow`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
+- **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>`, `panel.<name>`, `brief.<name>`, `menu.narrow`, `speaks` and `news.seen`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
 - What was kept in the browser before is not moved over.
 - **A saved view holds the table's layout, and the page's own filters where the page hands them over:** `pageFilters={{ value: { line, day }, onPick: (kept) => { setLine(…); setDay(…); } }}`. Plain values only (a day as text, not as a `Date`), since a view is kept as JSON. A view can be older than the page: hold each value to what the page knows today. Views saved before have none, and leave the page's filters as they stand.
 - One table alone: `state` and `onState` hand over its layout, without its views and its size.
@@ -267,11 +342,47 @@ Every part is left out where the application does not have it. Your own sticky t
 
 ## The assistant
 
-The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer a piece at a time by changing the last `Turn`. A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer by changing the last `Turn`, once it passed ("No figure of its own" below). A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+
+### No figure of its own
+
+By the owner's word of 26 December 2026. The model understands the question, chooses what to ask and explains what came. Where a figure comes from, in this order:
+
+1. **The application works it out already** (the reject rate, what is short): a tool calls that very calculation, the one the page uses.
+2. **A new question with no calculation behind it** ("how many inspections on this machine this week"): a query that only reads, and the database counts. The answer says that it was counted now, from which rows and which days.
+3. **The model works one out itself: never.** Where neither gives it, the answer says that it is not known and what is missing, with no estimate.
+
+**The query of step 2 is safe by how it is made:**
+
+- The model names a table, columns, filters and a count, a sum, a smallest, a largest or an average, out of a list the application gives it. The application writes the query. Where the model has to write SQL itself: one `SELECT`, read by a real parser, over views made for this that hold only this person's rows, calling listed functions alone, never `set_config` or `pg_sleep`. (A view of Postgres runs with its owner's rights and passes over row security, unless it is made with `security_invoker`, from version 15 on.)
+- It runs with what the asking person may see, taken from the server's own sign-in, and through an access to the database that can only read.
+- One statement, with a limit on time and on rows, such as five seconds and a thousand rows. The count is made in the database and never of the rows that came through the limit; a list that was cut says so. A query that ran out of time is "not known".
+- Different units are never added, and rows whose figure is not known are named beside the total.
+- **It never gives a figure that step 1 has,** or one thing shows two numbers. Beside each calculation stands what it answers and which count, sum or share it is made of; a query for the same figure is refused with the name of the calculation to ask. The same figure, and not the same columns: a count that no calculation gives passes.
+- A new question that comes back often is proposed as a calculation of the application, in the next report, and then belongs to step 1.
+
+**The server holds it, and not the model.** The pattern, as one application runs it, with what its reader found missing:
+
+1. **The tools give each figure behind a symbol:** `a7=596.83`, with its unit and what it is of. One more tool works out a sum, a difference or a share of figures that were given, and refuses what a calculation has. What is not known comes back as "not known", with what has to be put right. A symbol belongs to one conversation and one state of the data: when that changed, it is asked anew. Where the data changes all day it holds for its answer, and the next question asks again.
+2. **The model writes the symbol, and never the figure:** "[[a7]] are missing". For a drawing, a table or a file it names the set and the columns, and the server puts the rows in.
+3. **The server looks at all words of the model before anybody sees them:** the answer, the titles and sentences of a file or a drawing, a `Proposal`, a message, a `Brief`, an `Insight`, `next`, the name of the conversation. Refused is a symbol that was never given, a number sign of any writing (`/\p{N}/u` in JavaScript, where `\d` misses ٢٠; `isnumeric()` in Python), and a number in words, in the languages of the application (zero, two, twenty, half, عشرين, نص; "one", m² and m³ pass). In Arabic `\b` finds no edge of a word: look with `\p{L}`, with و, ب, ل and ال joined on, and for the form for two (طلبين). The model is told which word it was and writes it again; after the second time the person reads that there is no sure answer. So nothing is shown piece by piece before it passed, and `steps` say meanwhile what is being looked up.
+4. **Then the server puts the figures in,** with their unit and written as the pages write them, before `readAnswer` reads it. In a line `= name | [[a7]] | note` and in a head it puts plain words, with no `|` in them; those open their rows by `sources`. In other sentences the figure can be a link.
+
+**What holds digits and is no invented figure** gets through, so that a true answer is not refused:
+
+- An order, a part, a supplier, a paper: a tool gives it as a symbol of its own (`[[O1]]`), and the page shows its real name and opens it.
+- A text of the application's data with a digit or a number word in it ("Copper wire, 2.5 mm", "Two-way valve"): the server keeps each text it sent, and that very text may be said again. A text that is only a number, or a number with its unit ("20 kg"), is given as a symbol instead, or every "20 kg" would pass.
+- A day or a quantity for a tool: it stands in the person's own words or is a symbol, otherwise the tool refuses it, and it comes back as a symbol marked "from the question", which is never given as a result. "Next Sunday" is worked out by a tool. A name the person typed for a report stays letter for letter, and a code that no tool finds is said to be not there.
+- A paper that somebody attached: a program reads its text and gives each number as a symbol marked "from the paper". One that goes into a field is a `Suggested` value until a person takes it.
+- The numbers of a list at the start of its lines, counted up from 1.
+
+**The tests** run with a stand-in for the model, so they cost nothing. Step 1: the figure is the one on the page. Step 2: the count is right on made-up rows, somebody who may not see them gets none, a query that writes, takes too long or works out what step 1 has is refused. Step 3: a question whose answer is not there ends without a number. And the look itself: 20, ٢٠, "twenty" and a symbol that was never given are refused, an order with digits in its number gets through. The three questions are also asked once of the real model on the temporary version.
+
+### The panel
 
 - The words of the empty panel say that it can also do things. For one that only reads, give your own: `strings={{ askAbout: "Ask about what is on this page." }}` on the provider.
 - `note` puts your own words under the box, and `note={false}` none.
-- An answer in its parts: ask the model to write the answer first, `= name | figure | note` for each figure, a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
+- An answer in its parts: ask the model to write the answer first, `= name | [[a7]] | note` for each figure (the server puts the figure in), a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
 - `next` gives two or three whole questions under the last answer. A press sends one at once, so they ask and change nothing. A suggestion of `suggestions` only fills the box.
 - `talks` with `onTalk` gives the conversations kept, `onFull` the button for the whole window, `onShare` the way to `ShareDialog`. What is kept, for how long, and who may open a shared one is decided and checked on the server.
 - Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`.

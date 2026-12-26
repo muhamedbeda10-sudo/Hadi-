@@ -9,3 +9,8 @@
 .g-inset>.hd-page{padding:0}
 .g-signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:20px 12px}.g-signs li{display:grid;justify-items:center;gap:8px}.g-signs code{font-size:var(--hd-fs-note);color:var(--hd-muted)}
 .g-meanings{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px}.g-meanings>.hd-meaning{position:relative;z-index:auto}.g-meanings>.hd-meaning::before{content:none}
+
+/* The word in entrance-page.tsx: its letters come down like a beam into a rack, then a calm wave. */
+@keyframes g-beam-in{from{opacity:0;transform:translateY(-22px)}}
+@keyframes g-wave{8%{transform:translateY(-3px)}18%{transform:none}}
+@keyframes g-rise{30%{transform:translateY(-7px)}65%{transform:none}}

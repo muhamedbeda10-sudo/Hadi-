@@ -22,6 +22,8 @@ export interface Series {
   /** The plan the others are held to: an empty outline behind solid bars. With `kind="bars"`. */ plan?: boolean;
   /** How this one is drawn, where it differs from the others: a line over bars. All stand on ONE axis, so only what has one unit goes together. */
   as?: "bar" | "line" | "area";
+  /** What is expected and has not happened: a dashed line with open points. With `kind="line"`, or `as`. It stands right after the line that it goes on, and has its colour; both hold the last day that is known. */
+  expected?: boolean;
   /** A colour of its own for each bar, where the labels are states. */ tones?: (Tone | undefined)[];
   /** What of it lies below zero is red: a balance that runs short. */ alarm?: boolean;
 }
@@ -121,9 +123,19 @@ export function Chart(props: ChartProps) {
     inner = planned.length ? group * 0.62 : group,
     bar = inner / count;
   const held = planned.length > 0 || !!target,
-    hue = (s: Series) => s.tone ?? (held && made.indexOf(s) === 0 ? "ink" : String(made.indexOf(s) % 6)),
+    hue = (s: Series): string => {
+      const i = made.indexOf(s);
+      if (s.tone) return s.tone;
+      // It goes on where the one before it ends, so it has its colour.
+      if (s.expected && i > 0) return hue(made[i - 1]!);
+      return held && i === 0 ? "ink" : String(i % 6);
+    },
     hueAt = (s: Series, i: number) => s.tones?.[i] ?? (s.alarm && (s.values[i] ?? 0) < 0 ? "danger" : hue(s)),
-    key = (s: Series) => ({ "data-hue": planned.includes(s) ? "plan" : hue(s), "data-as": as(s) }),
+    key = (s: Series) => ({
+      "data-hue": planned.includes(s) ? "plan" : hue(s),
+      "data-as": as(s),
+      "data-expected": (s.expected && as(s) !== "bar") || undefined,
+    }),
     words = (i: number) =>
       `${labels[i]}: ${series.map((s) => `${s.name} ${format.number(s.values[i])}${unit ? ` ${unit}` : ""}`).join(t.comma)}`;
 
@@ -361,7 +373,7 @@ export function Chart(props: ChartProps) {
                 const d = path(s.values, mid, y),
                   known = s.values.flatMap((v, i) => (v === null ? [] : [i]));
                 return (
-                  <g key={s.name} data-hue={hue(s)}>
+                  <g key={s.name} data-hue={hue(s)} data-expected={s.expected || undefined}>
                     {as(s) === "area" && known.length === labels.length && known.length > 1 && (
                       <path className="hd-area" d={`${d}L${mid(known.at(-1)!)} ${y(0)}L${mid(0)} ${y(0)}Z`} />
                     )}

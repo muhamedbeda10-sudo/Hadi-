@@ -81,6 +81,24 @@ function Balance({ l }: { l: L }) {
   );
 }
 
+function Forecast({ l }: { l: L }) {
+  const day = [0, 6, 13, 19, 27, 33, 40, 48, 55, 61, 68, 74],
+    known = 6;
+  return (
+    <H.Chart
+      kind="line"
+      title={l("The month ends 6 orders short of its plan", "الشهر ينتهي بنقص 6 أوامر عن خطته")}
+      unit={l("orders", "أمر")}
+      labels={day.map((_, i) => l(`${i * 2 + 1} Dec`, `${i * 2 + 1} ديسمبر`))}
+      target={{ value: 80, label: l("Plan of the month", "خطة الشهر") }}
+      series={[
+        { name: l("Finished", "المنتهي"), values: day.map((v, i) => (i <= known ? v : null)) },
+        { name: l("Expected", "المتوقع"), expected: true, values: day.map((v, i) => (i >= known ? v : null)) },
+      ]}
+    />
+  );
+}
+
 const range = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => `WO-${1001 + from + i}`);
 function Flow({ l }: { l: L }) {
   const [open, setOpen] = useState<string | null>(null),
@@ -710,6 +728,11 @@ export function drawPages(l: L, group: string): Leaf[] {
               <Balance l={l} />
             </div>
           ),
+        },
+        {
+          name: "Chart: expected",
+          note: l("What is known, and where it is going", "المعروف، وإلى أين يتجه"),
+          node: <Forecast l={l} />,
         },
         {
           name: "FlowChart",

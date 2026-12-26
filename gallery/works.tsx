@@ -1,4 +1,4 @@
-import { ListPlus } from "lucide-react";
+import { ListPlus, Sparkles, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import * as H from "../src";
 import { TODAY, type L } from "./data";
@@ -106,6 +106,35 @@ const words = (l: L): Record<string, H.Meaning> => {
   );
 };
 
+/** The file of news of this application, in both languages. */
+const released = (l: L): H.News[] => [
+  {
+    id: "follow",
+    date: "2026-12-20",
+    title: l("Follow an order and hear when it changes", "تابع أمرًا واعرف عندما يتغير"),
+    body: l(
+      "Press the star beside the order. The bell tells you when its state changes.",
+      "اضغط النجمة بجانب الأمر، ويخبرك الجرس عندما تتغير حالته.",
+    ),
+    sign: <H.Sign name="core" />,
+    href: "#demo-works-orders",
+  },
+  {
+    id: "was",
+    date: "2026-12-20",
+    title: l("Each state says what it was before", "كل حالة تقول ما كانت عليه"),
+    sign: <H.Sign name="card" />,
+  },
+  {
+    id: "shortages",
+    date: "2026-12-06",
+    title: l("Shortages show the day the material comes", "النواقص تعرض يوم وصول المواد"),
+    body: l("It is read from the purchase file.", "يُقرأ من ملف المشتريات."),
+    sign: <H.Sign name="gap" />,
+    href: "#demo-works-shortages",
+  },
+];
+
 export function Works({ l, page }: { l: L; page: string }) {
   const { format } = H.useHadi(),
     n = names(l),
@@ -120,7 +149,14 @@ export function Works({ l, page }: { l: L; page: string }) {
     [story, setStory] = useState(false),
     [tour, setTour] = useState(false),
     [asking, setAsking] = useState(false),
-    walk = H.useWalk();
+    walk = H.useWalk(),
+    cameOut = useMemo(() => released(l), [l]),
+    // In the gallery it comes only where it is asked for: `?news`.
+    news = H.useNews({
+      items: cameOut,
+      since: "2026-06-01",
+      hold: !new URLSearchParams(location.search).has("news"),
+    });
   const of = (s: State) => rows.filter((r) => r.state === s),
     shown = rows.filter(
       (r) => (state === "all" || r.state === state) && H.fold(`${r.id} ${r.product}`).includes(H.fold(q)),
@@ -227,7 +263,10 @@ export function Works({ l, page }: { l: L; page: string }) {
       foot={
         <>
           <H.RingButton />
-          <H.Person small name={l("Mona Adel", "منى عادل")} />
+          <H.Menu
+            trigger={<H.IconButton label={l("Account of Mona Adel", "حساب منى عادل")} icon={<UserRound />} />}
+            items={[{ label: l("What is new", "ما الجديد"), icon: <Sparkles />, onSelect: news.again }]}
+          />
         </>
       }
       items={[
@@ -456,6 +495,7 @@ export function Works({ l, page }: { l: L; page: string }) {
         </H.Beside>
       </div>
       <H.Explains words={meanings} />
+      <H.WhatsNew {...news.window} />
       <WorksRing
         l={l}
         show={(x) => setState(x as State)}
