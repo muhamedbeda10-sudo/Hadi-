@@ -350,6 +350,8 @@ export function useWalk(): Walk {
     turn = useRef(0),
     /** Which walk it is: an application may begin the same steps again while the form of the walk before is still open. */ walkNo =
       useRef(0),
+    /** A step has begun: from then on something may have been pressed on the page, also in a step that does not end. */ begun =
+      useRef(false),
     /** The step that is still at work after the person took over. */ working = useRef<Promise<unknown> | null>(null);
   const put = useCallback((next: Partial<Going>) => {
     is.current = { ...is.current, ...next };
@@ -375,13 +377,18 @@ export function useWalk(): Walk {
     let saved = false;
     const person: WalkGround["person"] = async (answer) => {
       if (alive()) put({ mode: "waits" });
-      const yes = await answer;
+      let yes = false;
+      try {
+        yes = await answer;
+      } finally {
+        // Also when saving failed: nobody waits for a press then.
+        if (alive()) put({ mode: "runs" });
+      }
       if (yes) {
         saved = true;
         // Also of a form that was still open when they stopped it: what was said then is no longer true.
         if (walkNo.current === own) put(is.current.mode === "stopped" ? { saved, said: t.walkSaved } : { saved });
       }
-      if (alive()) put({ mode: "runs" });
       return yes;
     };
     const own = walkNo.current;
@@ -395,11 +402,12 @@ export function useWalk(): Walk {
         await point(step.at?.(), alive);
         if (!alive()) return;
         saved = false;
+        begun.current = true;
         const run = Promise.resolve(step.run({ alive, until, person }));
         working.current = run.catch(() => {});
         why = await run;
       } catch (e) {
-        why = e instanceof Error ? e.message : `${e}`;
+        why = (e instanceof Error ? e.message : `${e}`) || t.walkNot;
       }
       if (!alive()) {
         // Saved by the person before they took over: it is not done a second time, whatever the step says of its end.
@@ -415,7 +423,10 @@ export function useWalk(): Walk {
   const finish = (mode: "done" | "stopped", said: string) => {
     turn.current++;
     point(null);
-    put({ mode, said: [said, is.current.saved && t.walkSaved].filter(Boolean).join(" ") });
+    const { saved, at } = is.current,
+      // The bar and the card say by themselves that nothing was done where no step is done, and that is so only before the first began.
+      half = !at && begun.current && !said && !saved && t.walkStays;
+    put({ mode, said: [said, saved && t.walkSaved, half].filter(Boolean).join(" ") });
   };
   const live = () => ["runs", "waits", "paused"].includes(is.current.mode);
   return {
@@ -423,6 +434,7 @@ export function useWalk(): Walk {
     begin: (title, steps, back) => {
       if (live()) return;
       working.current = null;
+      begun.current = false;
       walkNo.current++;
       put({ title, steps, back, at: 0, said: "", saved: false, mode: "runs" });
       void go();

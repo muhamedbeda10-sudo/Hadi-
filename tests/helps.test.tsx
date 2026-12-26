@@ -555,6 +555,65 @@ describe("work on the page", () => {
     }
     expect(ran).toEqual(["a", "a", "b", "c"]);
   });
+  it("does not say that nothing was done once a step had begun, in the bar and in the card", async () => {
+    let end: (() => void) | undefined;
+    function One() {
+      const walk = H.useWalk(),
+        [steps] = useState<H.WalkStep[]>(() => [
+          { label: "Open the list", at: () => document.body, run: () => new Promise<void>((ok) => (end = ok)) },
+          { label: "Filter", run: () => {} },
+        ]);
+      return (
+        <>
+          <button onClick={() => walk.begin("One", steps)}>Begin</button>
+          <H.WalkBar walk={walk} />
+          <H.WalkCard title="Card" steps={steps.map((s) => s.label)} mode={walk.mode} at={walk.at} said={walk.said} />
+        </>
+      );
+    }
+    show(<One />);
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(end).toBeDefined(), { timeout: 4000 });
+    fireEvent.click(screen.getByRole("button", { name: /Stop/ }));
+    expect(screen.queryByText(/Nothing was done/)).toBeNull();
+    expect(screen.getAllByText(/The page stays as it is now/)).toHaveLength(2);
+    // Begun again and stopped while the hand is still on its way: then it is true.
+    await act(async () => end!());
+    fireEvent.click(screen.getByText("Begin"));
+    fireEvent.click(screen.getByRole("button", { name: /Stop/ }));
+    expect(screen.getAllByText(/Nothing was done/)).toHaveLength(2);
+  });
+  it("does not count a step as done that failed without words, nor wait for a press after a save that failed", async () => {
+    let after: (() => void) | undefined;
+    function One() {
+      const walk = H.useWalk(),
+        [steps] = useState<H.WalkStep[]>(() => [
+          {
+            label: "Give it",
+            run: async ({ person }) => {
+              await person(Promise.reject(new Error("no line"))).catch(() => {});
+              await new Promise<void>((ok) => (after = ok));
+              throw new Error();
+            },
+          },
+        ]);
+      return (
+        <>
+          <button onClick={() => walk.begin("One", steps)}>Begin</button>
+          <output>{`${walk.mode} ${walk.at}`}</output>
+          <H.WalkBar walk={walk} />
+        </>
+      );
+    }
+    show(<One />);
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(after).toBeDefined(), { timeout: 4000 });
+    expect(screen.getByText("runs 0")).toBeInTheDocument();
+    await act(async () => after!());
+    expect(await screen.findByText("stopped 0")).toBeInTheDocument();
+    expect(within(screen.getByRole("region")).getByRole("status")).toHaveTextContent("Not done");
+    expect(screen.queryByText(/Nothing was done/)).toBeNull();
+  });
   it("says what went wrong and goes no further", async () => {
     const me = userEvent.setup();
     show(<Works fails />);
