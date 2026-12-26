@@ -39,7 +39,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 | An assistant | `AssistantButton`, `Assistant`, `Proposal`, `Suggested`, `Insight`, `MadeByAi` | "The assistant": nothing changes without a press |
 | A remark from the floor | `ReportProblem`; the application keeps them, behind its own permissions | |
 
-**The frame** is the shape that was agreed (`docs/hadi.md`, or part 8 of `docs/design.md`); an application that exists keeps the one it has, and takes Hadi's side menu under "طبق هادي". Not agreed yet: two or three from "The shape of an application" go on the card, do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top.
+**The frame** is the shape that was agreed (`docs/hadi.md`, or part 8 of `docs/design.md`); an application that exists keeps the one it has, and takes Hadi's side menu under "طبق هادي". Not agreed yet, for a new application: two or three from "The shape of an application" go on the card, do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top.
 
 ## Settings
 

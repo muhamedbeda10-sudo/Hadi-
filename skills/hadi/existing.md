@@ -59,7 +59,7 @@ The parts. All of them are taken unless the request names some. What the card sh
 |---|---|
 | The flow and the story of each page | How the work on each is divided; what is shown and what is left out; which pages stay, join or go; their order; what stands first on each |
 | Calculations and rules | Each change by itself, with its old and new results |
-| The shape: where the pages stand, what is always in sight | Nothing to choose: Hadi's side menu, at the foot on a phone. The entries and their order; what the search finds; which notifications are worth a stop |
+| The shape: where the pages stand, what is always in sight | Nothing to choose: Hadi's side menu. On a phone it is a drawer, or a bar at the foot (`bottomBar`) where there are five pages or fewer: the bar shows the first five and no others. The entries and their order; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |
 | The pieces above | Which fit, and where each stands; which of the application's own drawings, cards and menus they take the place of |
