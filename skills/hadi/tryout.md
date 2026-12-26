@@ -17,7 +17,7 @@ Followed from its first line to its last: <date>, on <commit>.
 
 ## 1. Start
 <The packages and the settings, as they are typed.>
-**Before the database is touched, apart from the real data?** <a command that only reads the settings and says which database, files and outside systems they name>. It must say <the trial's own>. Anything else, or no answer: stop.
+**Before the database is touched, apart from the real data?** <a command that only reads the settings and says which database, files, mail, timed jobs and outside systems the application will really use, and for a setting that is missing the address the code falls back to>. It must say <the trial's own>. Anything else, or no answer: stop.
 <Only now: the database, the made-up rows, the application. After each, what is seen when it went well. For a new trial also the row of `trial.md`, which the real place must not have.>
 
 ## 2. Sign in
