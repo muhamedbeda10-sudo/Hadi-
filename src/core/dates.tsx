@@ -79,52 +79,74 @@ export interface DateRowsProps<R> {
   openKey?: string | null;
 }
 type Stretch = [start: number, end: number];
-/** Where the word of a span goes when a dot lies on its usual place: inside, behind the dot, or before the beginning. Null: it stays, as nothing of all this is free. All in pixels from the start of the row. */
+/** Where the word of a span goes when a dot lies on its usual place: inside, behind the dot, or before the beginning. Never onto what is `taken` by another word or a mark, nor outside onto another span. Null: it stays, as nothing of all this is free. All in pixels from the start of the row. */
 export function wordPlace(
   [start, end]: Stretch,
   { wide, word, near }: { wide: number; word: number; /** It stands inside by itself. */ near: boolean },
   dots: Stretch[],
-  spans: Stretch[],
+  taken: Stretch[] = [],
+  spans: Stretch[] = [],
 ): { at: "after" | "in" | "before"; by?: number } | null {
   const lies = (a: number, all: Stretch[]) => all.find(([from, to]) => from < a + word && to > a),
-    free = (a: number) => a >= 0 && a + word <= wide && !lies(a, dots) && !lies(a, spans),
+    marks = [...dots, ...taken],
+    free = (a: number) => a >= 0 && a + word <= wide && !lies(a, marks) && !lies(a, spans),
     behind = end + 6,
-    within = end - 6 - word,
-    fits = within >= start + 6;
+    within = end - 6 - word;
   if (!lies(near ? within : behind, dots)) return near ? { at: "in" } : { at: "after" };
-  if (!near && fits && !lies(within, dots)) return { at: "in" };
+  if (!near && within >= start + 6 && !lies(within, marks)) return { at: "in" };
   if (near && free(behind)) return { at: "after" };
   let past = behind;
-  for (let dot = lies(past, dots); dot; dot = lies(past, dots)) past = dot[1];
+  for (let mark = lies(past, marks); mark; mark = lies(past, marks)) past = mark[1];
   if (free(past)) return { at: "after", by: past - end };
   let early = start - 6 - word;
-  for (let dot = lies(early, dots); dot; dot = lies(early, dots)) early = dot[0] - word;
+  for (let mark = lies(early, marks); mark; mark = lies(early, marks)) early = mark[0] - word;
   return free(early) ? { at: "before", by: start - early - word } : null;
 }
 /** The words of the spans in these rows, where no dot covers them. All is measured first and written after, so that the page is laid out once. */
 function placeWords(box: HTMLElement, rtl: boolean) {
-  const found = [...box.querySelectorAll<HTMLElement>(".hd-date-span>b")].map((b) => {
-    const span = b.parentElement!,
-      row = span.closest<HTMLElement>(".hd-dates-axis"),
-      wide = row?.offsetWidth ?? 0,
-      at = (el: HTMLElement): Stretch => {
-        const from = rtl ? wide - el.offsetLeft - el.offsetWidth : el.offsetLeft;
-        return [from, from + el.offsetWidth];
+  const rows = [...box.querySelectorAll<HTMLElement>(".hd-dates-body .hd-dates-axis:has(.hd-date-span>b)")].map(
+    (row) => {
+      const wide = row.offsetWidth,
+        at = (el: HTMLElement): Stretch => {
+          const from = rtl ? wide - el.offsetLeft - el.offsetWidth : el.offsetLeft;
+          return [from, from + el.offsetWidth];
+        },
+        all = (of: string) => [...row.querySelectorAll<HTMLElement>(of)],
+        spans = all(".hd-date-span").map((el) => {
+          const b = el.querySelector<HTMLElement>(":scope>b");
+          return { el, at: at(el), word: b?.offsetWidth ?? 0, near: el.hasAttribute("data-near") };
+        });
+      return { wide, spans, dots: all(".hd-date-dot").map(at), starts: all(".hd-date-start").map(at) };
+    },
+  );
+  for (const { wide, spans, dots, starts } of rows) {
+    const usual = (s: (typeof spans)[number]): Stretch =>
+        s.near ? [s.at[1] - 6 - s.word, s.at[1] - 6] : [s.at[1] + 6, s.at[1] + 6 + s.word],
+      covered = (s: (typeof spans)[number]) => {
+        const [a, b] = usual(s);
+        return dots.some(([from, to]) => from < b && to > a);
       },
-      all = (of: string) => [...(row?.querySelectorAll<HTMLElement>(of) ?? [])].filter((el) => el !== span).map(at),
-      dots = all(".hd-date-dot"),
-      word = b.offsetWidth;
-    const near = span.hasAttribute("data-near");
-    return {
-      span,
-      to: dots.length && word ? wordPlace(at(span), { wide, word, near }, dots, all(".hd-date-span")) : null,
-    };
-  });
-  for (const { span, to } of found) {
-    if (to) span.dataset.word = to.at;
-    else delete span.dataset.word;
-    if (to?.by) span.style.setProperty("--past", `${to.by}px`);
-    else span.style.removeProperty("--past");
+      stay = spans.filter((s) => s.word && !covered(s)),
+      taken = stay.map(usual);
+    for (const s of spans) {
+      const others = spans.filter((o) => o !== s).map((o) => o.at),
+        // The mark at its own beginning is part of it.
+        marks = starts.filter(([from, to]) => Math.abs((from + to) / 2 - s.at[0]) > 2),
+        to = s.word && !stay.includes(s) ? wordPlace(s.at, { ...s, wide }, dots, [...taken, ...marks], others) : null;
+      if (to) {
+        const by = to.by ?? 6;
+        taken.push(
+          to.at === "after"
+            ? [s.at[1] + by, s.at[1] + by + s.word]
+            : to.at === "before"
+              ? [s.at[0] - by - s.word, s.at[0] - by]
+              : [s.at[1] - 6 - s.word, s.at[1] - 6],
+        );
+        s.el.dataset.word = to.at;
+      } else delete s.el.dataset.word;
+      if (to?.by) s.el.style.setProperty("--past", `${to.by}px`);
+      else s.el.style.removeProperty("--past");
+    }
   }
 }
 /** How many rows more than those in sight are drawn on each side. */

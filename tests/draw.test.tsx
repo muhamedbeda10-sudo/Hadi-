@@ -474,8 +474,13 @@ describe("Wall", () => {
 });
 
 describe("the word of a span", () => {
-  const word = (at: [number, number], more: object, dots: [number, number][], spans: [number, number][] = []) =>
-    wordPlace(at, { wide: 1000, word: 60, near: false, ...more }, dots, spans);
+  const word = (
+    at: [number, number],
+    more: object,
+    dots: [number, number][],
+    taken: [number, number][] = [],
+    spans: [number, number][] = [],
+  ) => wordPlace(at, { wide: 1000, word: 60, near: false, ...more }, dots, taken, spans);
   it("stays behind the end where no dot lies on it", () => {
     expect(word([100, 300], {}, [])).toEqual({ at: "after" });
     expect(
@@ -491,9 +496,15 @@ describe("the word of a span", () => {
     expect(word([260, 300], {}, [dot])).toEqual({ at: "after", by: 34 });
     expect(word([260, 300], {}, [dot, [380, 404]])).toEqual({ at: "after", by: 104 });
     expect(word([260, 300], { wide: 380 }, [dot])).toEqual({ at: "before", by: 6 });
-    expect(word([260, 300], {}, [dot], [[350, 500]])).toEqual({ at: "before", by: 6 });
+    expect(word([260, 300], {}, [dot], [], [[350, 500]])).toEqual({ at: "before", by: 6 });
     expect(word([260, 300], { wide: 380 }, [dot, [240, 264]])).toEqual({ at: "before", by: 20 });
     expect(word([20, 60], { wide: 120 }, [[60, 84]])).toBeNull();
+  });
+  it("does not go onto another word or a mark", () => {
+    const dot: [number, number] = [310, 334];
+    expect(word([100, 300], {}, [dot], [[270, 283]])).toEqual({ at: "after", by: 34 });
+    expect(word([260, 300], {}, [dot], [[340, 420]])).toEqual({ at: "after", by: 120 });
+    expect(word([260, 300], { wide: 380 }, [dot], [[150, 230]])).toEqual({ at: "before", by: 110 });
   });
   it("leaves the inside of one near the edge for a dot that lies there", () => {
     expect(word([600, 900], { near: true }, [])).toEqual({ at: "in" });

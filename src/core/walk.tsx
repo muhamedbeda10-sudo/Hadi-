@@ -74,11 +74,28 @@ const Dots = ({ all, done, now = -1 }: { all: number; done: number; now?: number
 );
 /** Stands over the page and its panels, at the foot: what lies at the end of a list can still be moved to above it. */
 function Bar({ label, children, form }: { label: string; children: ReactNode; form?: () => void }) {
-  const { portal } = useHadi();
+  const { portal } = useHadi(),
+    bar = useRef<HTMLElement | null>(null);
+  // How much the end of the page is moved up: the bar grows with larger words, a fault and the steps of a round.
+  useEffect(() => {
+    const el = bar.current,
+      page = document.documentElement;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(() =>
+      page.style.setProperty("--hd-stepbar-room", `${Math.ceil(innerHeight - el.getBoundingClientRect().top) + 12}px`),
+    );
+    see.observe(el);
+    see.observe(page);
+    return () => {
+      see.disconnect();
+      page.style.removeProperty("--hd-stepbar-room");
+    };
+  }, [portal]);
   if (!portal) return null;
   return createPortal(
     form ? (
       <form
+        ref={(el) => void (bar.current = el)}
         className="hd-stepbar"
         aria-label={label}
         onSubmit={(e) => {
@@ -89,7 +106,7 @@ function Bar({ label, children, form }: { label: string; children: ReactNode; fo
         {children}
       </form>
     ) : (
-      <div className="hd-stepbar" role="region" aria-label={label}>
+      <div ref={(el) => void (bar.current = el)} className="hd-stepbar" role="region" aria-label={label}>
         {children}
       </div>
     ),

@@ -248,7 +248,7 @@ const helps = async (how) => {
     });
     say(
       `${who} and only the end of the page makes room for their bar`,
-      rooms.short === 0 && rooms.filled === 80 && (rooms.fills || rooms.page >= 124),
+      rooms.short === 0 && rooms.filled === 80 && (phone ? rooms.page >= 160 : rooms.fills || rooms.page >= 124),
       JSON.stringify(rooms),
     );
     if (!phone) {

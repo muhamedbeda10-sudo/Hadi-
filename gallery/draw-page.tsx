@@ -247,6 +247,8 @@ interface Order {
   days: number | null;
   late: number;
   comes: [string, H.Tone, number][];
+  /** A stretch of work before this one, with a word of its own. */
+  first?: [string, string];
 }
 const orders = (l: L): Order[] =>
   Array.from({ length: 240 }, (_, i) => {
@@ -259,6 +261,7 @@ const orders = (l: L): Order[] =>
       from,
       days,
       late,
+      first: late && i % 2 && i % 3 === 2 ? [addDays(from, -45), addDays(from, -22)] : undefined,
       // Of some that are late something comes just after their end, where the word stands.
       comes: [
         ...(i % 4 ? [[addDays(from, -6 - (i % 5)), late ? "warning" : "info", 1 + (i % 3)] as Order["comes"][0]] : []),
@@ -283,6 +286,11 @@ function Timeline({ l }: { l: L }) {
       says: o.late ? word(l, o.late) : undefined,
       dates: (
         <>
+          {o.first && (
+            <H.DateSpan from={o.first[0]} to={o.first[1]} tone="warning">
+              {word(l, 9)}
+            </H.DateSpan>
+          )}
           <H.DateSpan
             from={o.from}
             to={o.days === null ? null : addDays(o.from, o.days)}
