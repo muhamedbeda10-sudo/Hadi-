@@ -811,8 +811,23 @@ const pressesTwice = async ([lang, theme, width]) => {
     isMobile: phone,
     reducedMotion: "reduce",
   });
+  // How long the page itself saw between the end of one press and the beginning of the next.
+  await context.addInitScript(() => {
+    let ended = 0;
+    addEventListener("click", (e) => (ended = e.timeStamp), true);
+    window.between = [];
+    addEventListener("pointerdown", (e) => window.between.push(e.timeStamp - ended), true);
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(4000);
+  /** On a machine that is busy with more the second press can come so late that it is one of its own, by the rule: that one shows nothing, and it is made again. `make` calls `begins` before the first press. */
+  const inTime = async (make) => {
+    for (let n = 1; ; n++) {
+      const got = await make();
+      if (n === 6 || (await page.evaluate(() => Math.max(...window.between.slice(1)))) < 480) return got;
+    }
+  };
+  const begins = () => page.evaluate(() => (window.between.length = 0));
   const button = (name) => page.getByRole("button", { name, exact: true }).first(),
     middle = async (el) => {
       await el.scrollIntoViewIfNeeded();
@@ -895,36 +910,39 @@ const pressesTwice = async ([lang, theme, width]) => {
   };
   for (const [name, [where, open]] of Object.entries(ways))
     try {
-      await go(where);
-      const el = await open();
-      await el.waitFor();
-      // Later than the press that opened it, which may have been on the same spot.
-      await page.waitForTimeout(550);
-      const [x, y] = await middle(el);
-      // One button over all of the page and under all windows. A side panel is a part of the page: there it comes when the panel goes.
-      await page.evaluate(
-        (side) => {
-          const b = document.createElement("button"),
-            panel = side && document.querySelector(".hd-panel,.hd-assistant");
-          b.style.cssText = "position:fixed;inset:0;z-index:30;opacity:.1";
-          b.setAttribute("aria-label", "x");
-          window.pressed = 0;
-          b.addEventListener("click", () => window.pressed++);
-          const put = () => document.querySelector(".hd-root").append(b);
-          if (!panel) return put();
-          new MutationObserver(() => !panel.isConnected && !b.isConnected && put()).observe(document.body, {
-            subtree: true,
-            childList: true,
-          });
-        },
-        /panel|assistant/.test(name),
-      );
-      await press(x, y);
-      await page.waitForTimeout(80);
-      const gone = (await el.count()) === 0;
-      await press(x + 3, y + 2, 2);
-      await page.waitForTimeout(80);
-      const through = await page.evaluate(() => window.pressed);
+      const [x, y, gone, through] = await inTime(async () => {
+        await go(where);
+        const el = await open();
+        await el.waitFor();
+        // Later than the press that opened it, which may have been on the same spot.
+        await page.waitForTimeout(550);
+        const [x, y] = await middle(el);
+        // One button over all of the page and under all windows. A side panel is a part of the page: there it comes when the panel goes.
+        await page.evaluate(
+          (side) => {
+            const b = document.createElement("button"),
+              panel = side && document.querySelector(".hd-panel,.hd-assistant");
+            b.style.cssText = "position:fixed;inset:0;z-index:30;opacity:.1";
+            b.setAttribute("aria-label", "x");
+            window.pressed = 0;
+            b.addEventListener("click", () => window.pressed++);
+            const put = () => document.querySelector(".hd-root").append(b);
+            if (!panel) return put();
+            new MutationObserver(() => !panel.isConnected && !b.isConnected && put()).observe(document.body, {
+              subtree: true,
+              childList: true,
+            });
+          },
+          /panel|assistant/.test(name),
+        );
+        await begins();
+        await press(x, y);
+        await page.waitForTimeout(80);
+        const gone = (await el.count()) === 0;
+        await press(x + 3, y + 2, 2);
+        await page.waitForTimeout(80);
+        return [x, y, gone, await page.evaluate(() => window.pressed)];
+      });
       await page.waitForTimeout(550);
       await press(x, y);
       await page.waitForTimeout(50);
@@ -938,30 +956,34 @@ const pressesTwice = async ([lang, theme, width]) => {
       say(`${who} ${name}: could not go on`, false, e.message.slice(0, 200));
     }
   // The other way round: a question that opens under the finger is not answered by the rest of the press that opened it.
-  await go("overlays");
-  await ask();
-  const [x, y] = await middle(question.getByRole("button", { name: L("Cancel", "إلغاء"), exact: true }));
-  await page.keyboard.press("Escape");
-  await question.waitFor({ state: "detached" });
-  await page.evaluate(
-    ([x, y, name]) => {
-      const b = document.createElement("button"),
-        asks = [...document.querySelectorAll("button")].find((el) => el.textContent.trim() === name);
-      b.style.cssText = `position:fixed;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px;z-index:30`;
-      b.addEventListener("click", () => asks.click());
-      document.querySelector(".hd-root").append(b);
-    },
-    [x, y, L("Delete order", "حذف الأمر")],
-  );
-  await press(x, y);
-  await page.waitForTimeout(80);
-  const opened = await question.count();
-  await press(x + 3, y + 2, 2);
-  await page.waitForTimeout(80);
+  const [opened, left] = await inTime(async () => {
+    await go("overlays");
+    await ask();
+    const [x, y] = await middle(question.getByRole("button", { name: L("Cancel", "إلغاء"), exact: true }));
+    await page.keyboard.press("Escape");
+    await question.waitFor({ state: "detached" });
+    await page.evaluate(
+      ([x, y, name]) => {
+        const b = document.createElement("button"),
+          asks = [...document.querySelectorAll("button")].find((el) => el.textContent.trim() === name);
+        b.style.cssText = `position:fixed;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px;z-index:30`;
+        b.addEventListener("click", () => asks.click());
+        document.querySelector(".hd-root").append(b);
+      },
+      [x, y, L("Delete order", "حذف الأمر")],
+    );
+    await begins();
+    await press(x, y);
+    await page.waitForTimeout(80);
+    const opened = await question.count();
+    await press(x + 3, y + 2, 2);
+    await page.waitForTimeout(80);
+    return [opened, await question.count()];
+  });
   say(
     `${who} a question that opens under the finger is not answered`,
-    opened === 1 && (await question.count()) === 1,
-    `${opened} opened, ${await question.count()} left`,
+    opened === 1 && left === 1,
+    `${opened} opened, ${left} left`,
   );
   // The bar for saving lay behind the menu at the foot of a phone: a press on "Accept" opened another page, and what was typed was gone.
   if (phone) {
@@ -1023,6 +1045,7 @@ const pressesTwice = async ([lang, theme, width]) => {
     );
   };
   const twiceOn = async (gap = 80) => {
+    await begins();
     await press(160, 330);
     await page.waitForTimeout(gap);
     await press(162, 331, 2);
@@ -1033,34 +1056,38 @@ const pressesTwice = async ([lang, theme, width]) => {
   const next = await twiceOn();
   say(`${who} "next" in a side panel that is drawn anew counts each time`, next.length > 1, `${next}`);
   for (const kind of ["hd-dialog", "hd-savebar", "hd-bulk"]) {
-    await spot(kind, "click");
-    const other = await twiceOn();
+    const other = await inTime(async () => {
+      await spot(kind, "click");
+      return twiceOn();
+    });
     say(`${who} another ${kind} in the same place takes nothing`, `${other}` === "1", `${other}`);
   }
   // A row with a press and a double press of its own: the first opens a panel over the spot, the second opens something else.
   for (const kind of ["hd-panel", "hd-dialog"]) {
-    await go("overlays");
-    await page.evaluate((kind) => {
-      window.pressed = [];
-      const root = document.querySelector(".hd-root"),
-        row = document.createElement("div");
-      row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
-      row.addEventListener("dblclick", () => window.pressed.push("twice"));
-      row.addEventListener("click", () => {
-        window.pressed.push("once");
-        const over = document.createElement("div");
-        over.className = kind;
-        over.style.cssText =
-          "position:fixed;inset:auto;margin:0;translate:none;transform:none;animation:none;left:100px;top:300px;width:120px;height:60px;z-index:900;pointer-events:auto";
-        over.innerHTML = '<button type="button" style="width:100%;height:100%">delete</button>';
-        over.addEventListener("click", () => window.pressed.push("delete"));
-        over.addEventListener("dblclick", () => window.pressed.push("delete twice"));
-        root.append(over);
-      });
-      root.append(row);
-    }, kind);
-    const both = `${await twiceOn()}`,
-      want = kind === "hd-panel" ? "once,twice" : "once";
+    const both = await inTime(async () => {
+      await go("overlays");
+      await page.evaluate((kind) => {
+        window.pressed = [];
+        const root = document.querySelector(".hd-root"),
+          row = document.createElement("div");
+        row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
+        row.addEventListener("dblclick", () => window.pressed.push("twice"));
+        row.addEventListener("click", () => {
+          window.pressed.push("once");
+          const over = document.createElement("div");
+          over.className = kind;
+          over.style.cssText =
+            "position:fixed;inset:auto;margin:0;translate:none;transform:none;animation:none;left:100px;top:300px;width:120px;height:60px;z-index:900;pointer-events:auto";
+          over.innerHTML = '<button type="button" style="width:100%;height:100%">delete</button>';
+          over.addEventListener("click", () => window.pressed.push("delete"));
+          over.addEventListener("dblclick", () => window.pressed.push("delete twice"));
+          root.append(over);
+        });
+        root.append(row);
+      }, kind);
+      return `${await twiceOn()}`;
+    });
+    const want = kind === "hd-panel" ? "once,twice" : "once";
     say(
       `${who} a row keeps its own double press when the first opens a ${kind.slice(3)}, and the ${kind.slice(3)} gets nothing: ${want}`,
       both === want,
@@ -1072,35 +1099,40 @@ const pressesTwice = async ([lang, theme, width]) => {
     ["a panel that comes late", 180],
     ["a row drawn anew", 0],
   ]) {
-    await go("overlays");
-    await page.evaluate((late) => {
-      window.pressed = [];
-      const root = document.querySelector(".hd-root"),
-        row = document.createElement("div");
-      row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
-      row.innerHTML = '<span style="display:block;height:100%">row</span>';
-      row.addEventListener("dblclick", () => window.pressed.push("twice"));
-      row.addEventListener("click", () => {
-        if (!late) row.innerHTML = '<b style="display:block;height:100%">row</b>';
-        if (root.querySelector("#late")) return;
-        const over = document.createElement("div");
-        over.id = "late";
-        over.className = "hd-panel";
-        over.style.cssText = "position:fixed;inset:auto;left:100px;top:300px;width:120px;height:60px;z-index:900";
-        setTimeout(() => root.append(over), late);
-        if (!late) root.append(over);
-      });
-      root.append(row);
-    }, late);
-    for (let i = 0; i < 3; i++) {
-      await press(160, 330, i + 1);
-      await page.waitForTimeout(90);
-    }
-    const times = await page.evaluate(() => window.pressed.length);
+    const times = await inTime(async () => {
+      await go("overlays");
+      await page.evaluate((late) => {
+        window.pressed = [];
+        const root = document.querySelector(".hd-root"),
+          row = document.createElement("div");
+        row.style.cssText = "position:fixed;left:100px;top:300px;width:120px;height:60px;z-index:890;background:#888";
+        row.innerHTML = '<span style="display:block;height:100%">row</span>';
+        row.addEventListener("dblclick", () => window.pressed.push("twice"));
+        row.addEventListener("click", () => {
+          if (!late) row.innerHTML = '<b style="display:block;height:100%">row</b>';
+          if (root.querySelector("#late")) return;
+          const over = document.createElement("div");
+          over.id = "late";
+          over.className = "hd-panel";
+          over.style.cssText = "position:fixed;inset:auto;left:100px;top:300px;width:120px;height:60px;z-index:900";
+          setTimeout(() => root.append(over), late);
+          if (!late) root.append(over);
+        });
+        root.append(row);
+      }, late);
+      await begins();
+      for (let i = 0; i < 3; i++) {
+        await press(160, 330, i + 1);
+        await page.waitForTimeout(90);
+      }
+      return page.evaluate(() => window.pressed.length);
+    });
     say(`${who} ${name}: one double press, not two`, times === 1, `${times}`);
   }
-  await spot("hd-dialog", "button", 'role="alertdialog"');
-  const second = await twiceOn(420);
+  const second = await inTime(async () => {
+    await spot("hd-dialog", "button", 'role="alertdialog"');
+    return twiceOn(420);
+  });
   say(`${who} a second question in the window of the first is not answered`, `${second}` === "1", `${second}`);
   // A small window that opens beside the finger, not under it: its first line is wanted, and may be pressed at once.
   await spot("hd-float", "click");
