@@ -282,7 +282,7 @@ export interface WalkStep {
   /** "Filter by Line B". */ label: string;
   /** What a person would press for it. The hand goes there and presses, for the eyes alone. */
   at?: () => Element | null | undefined;
-  /** Does what that press does, by the application's own way, and ends when the page shows it. Words it gives say why it could not, and the walk stops there. */
+  /** Does what that press does, by the application's own way, and ends when the page shows it. Words it gives say why it could not, and the walk stops there. When the person takes over in the middle and then carries on, it runs once more from its beginning, unless they had saved in it: it looks first at what is there already. */
   run: (ground: WalkGround) => Promise<string | void> | string | void;
 }
 export type WalkMode = "ready" | "runs" | "paused" | "waits" | "done" | "stopped";
@@ -292,6 +292,7 @@ export interface Walk {
   mode: WalkMode;
   /** The step it is on: so many are done. */ at: number;
   /** Why it stopped. */ said: string;
+  /** The person has pressed a last press in it, so something is saved. */ saved: boolean;
   begin: (title: string, steps: WalkStep[], back?: () => void) => void;
   pause: () => void;
   goOn: () => void;
@@ -310,15 +311,17 @@ interface Going {
   at: number;
   said: string;
   back?: () => void;
+  /** The person pressed the last press of a step, so something is saved. */ saved: boolean;
 }
-const NONE: Going = { title: "", steps: [], mode: "ready", at: 0, said: "" };
+const NONE: Going = { title: "", steps: [], mode: "ready", at: 0, said: "", saved: false };
 
 /** Steps on the page that the assistant carries out before the person's eyes, with their own rights. They can stop it at any moment; a press of theirs on the page takes over. What would change something for others is filled in, and the last press is theirs. Give what it returns to `WalkBar`, and to `WalkCard` under the answer. */
 export function useWalk(): Walk {
   const { t } = useHadi(),
     [now, setNow] = useState<Going>(NONE),
     is = useRef(now),
-    turn = useRef(0);
+    turn = useRef(0),
+    /** The step that is still at work after the person took over. */ working = useRef<Promise<unknown> | null>(null);
   const put = useCallback((next: Partial<Going>) => {
     is.current = { ...is.current, ...next };
     setNow(is.current);
@@ -340,24 +343,40 @@ export function useWalk(): Walk {
         }
         return false;
       };
+    let saved = false;
     const person: WalkGround["person"] = async (answer) => {
       if (alive()) put({ mode: "waits" });
       const yes = await answer;
+      if (yes) {
+        saved = true;
+        // Also of a form that was still open when they stopped it: what was said then is no longer true.
+        if (is.current.steps === steps) put(is.current.mode === "stopped" ? { saved, said: t.walkSaved } : { saved });
+      }
       if (alive()) put({ mode: "runs" });
       return yes;
     };
+    const { steps } = is.current;
     put({ mode: "runs", said: "" });
+    // Never two steps at a time: what one began before the person took over comes to its end first.
+    await working.current;
     while (alive() && is.current.at < is.current.steps.length) {
       const step = is.current.steps[is.current.at]!;
       let why: string | void;
       try {
         await point(step.at?.(), alive);
         if (!alive()) return;
-        why = await step.run({ alive, until, person });
+        saved = false;
+        const run = Promise.resolve(step.run({ alive, until, person }));
+        working.current = run.catch(() => {});
+        why = await run;
       } catch (e) {
         why = e instanceof Error ? e.message : `${e}`;
       }
-      if (!alive()) return;
+      if (!alive()) {
+        // Saved by the person before they took over: it is not done a second time.
+        if (saved && !why && is.current.steps === steps && live()) put({ at: is.current.at + 1 });
+        return;
+      }
       if (why) return finish("stopped", why);
       put({ at: is.current.at + 1 });
       await wait(PACE.rest);
@@ -367,14 +386,15 @@ export function useWalk(): Walk {
   const finish = (mode: "done" | "stopped", said: string) => {
     turn.current++;
     point(null);
-    put({ mode, said });
+    put({ mode, said: [said, is.current.saved && t.walkSaved].filter(Boolean).join(" ") });
   };
   const live = () => ["runs", "waits", "paused"].includes(is.current.mode);
   return {
     ...now,
     begin: (title, steps, back) => {
       if (live()) return;
-      put({ title, steps, back, at: 0, said: "", mode: "runs" });
+      working.current = null;
+      put({ title, steps, back, at: 0, said: "", saved: false, mode: "runs" });
       void go();
     },
     pause: () => {
@@ -387,7 +407,7 @@ export function useWalk(): Walk {
       if (is.current.mode === "paused") void go();
     },
     stop: () => {
-      if (live()) finish("stopped", is.current.mode === "waits" ? t.walkLeft : "");
+      if (live()) finish("stopped", is.current.mode === "waits" ? (is.current.saved ? t.walkShut : t.walkLeft) : "");
     },
     close: () => {
       if (!live()) put(NONE);
@@ -506,7 +526,7 @@ export function WalkBar({ walk, name }: { walk: Walk; /** Of the assistant. */ n
             </>
           ) : mode === "waits" ? (
             <>
-              <b>{t.walk.waits}</b> · {now}. {t.walkNotYet}
+              <b>{t.walk.waits}</b> · {now}. {walk.saved ? t.walkLast : t.walkNotYet}
             </>
           ) : (
             <>

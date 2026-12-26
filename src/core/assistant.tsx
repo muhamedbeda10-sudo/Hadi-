@@ -502,7 +502,11 @@ export function Assistant({
               className="hd-assistant-talks"
               variant="quiet"
               icon={<MessagesSquare />}
-              onClick={() => setPast(true)}
+              onClick={() => {
+                flushSync(() => setPast(true));
+                // The button is gone with the conversation: the focus goes to the list that took its place.
+                (panel.current?.querySelector<HTMLElement>(".hd-talks-find input") ?? panel.current)?.focus();
+              }}
             >
               {t.talks}
             </Button>

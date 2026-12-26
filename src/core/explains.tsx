@@ -14,7 +14,7 @@ const REST = 420,
   GAP = 8;
 const TYPES = "input,textarea,select,[contenteditable='true']";
 /** What has a card or a hint of its own: there this one stays closed. */
-const OWN = `[data-state]:not(tr,table,[role=tab]),.hd-plot,.hd-grip,[role=separator],[data-explains-off],${TYPES}`;
+const OWN = `[data-state]:not(tr,table,[role=tab],.hd-dialog,.hd-drawer),.hd-plot,.hd-grip,[role=separator],[data-explains-off],${TYPES}`;
 /** What stands over the page. */
 const OVER = ".hd-dialog,.hd-drawer,.hd-float,.hd-lit,.hd-ring-over,[role=menu],[role=listbox]";
 /** What a press does something with. */
@@ -408,8 +408,10 @@ function SumBars({ of }: { of: NonNullable<Meaning["lines"]> }) {
   const { format } = useHadi(),
     last = of.length - 1,
     made = of.slice(0, -1).reduce((sum, s) => sum + s.amount, 0);
+  // What rounding the lines for the eye leaves over, and never more than a two hundredth of the largest.
+  const slack = Math.min(0.05, Math.max(...of.map((s) => Math.abs(s.amount))) / 200) + Math.abs(made) * 1e-9;
   // Lines that do not make their total would explain it wrongly: then the figure stands alone.
-  if (last < 1 || Math.abs(made - of[last]!.amount) > 0.05 + Math.abs(made) * 1e-9) return null;
+  if (last < 1 || Math.abs(made - of[last]!.amount) > slack) return null;
   const bars = of.map((s, i) => {
     const from = i === last ? 0 : of.slice(0, i).reduce((sum, b) => sum + b.amount, 0);
     return { ...s, low: Math.min(from, from + s.amount), high: Math.max(from, from + s.amount) };

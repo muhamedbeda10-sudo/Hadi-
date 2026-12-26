@@ -54,7 +54,7 @@ export interface AppShellProps {
   /** How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. */
   menu?: "narrow" | "wide" | "always-narrow";
   children: ReactNode;
-  /** `corner` for `nav="side"`: no bar on top. The search, the story, the bell and the assistant stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. */
+  /** `corner` for `nav="side"`: no bar on top. The search, the story, the assistant and the bell stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. */
   top?: "bar" | "corner";
   /** At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. */
   start?: ReactNode;

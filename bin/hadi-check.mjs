@@ -96,7 +96,7 @@ export function pieces(root, skip = []) {
       .filter((f) => /\.(tsx|jsx|ts|js|mjs)$/.test(f))
       .map((f) => {
         let note = false;
-        return readFileSync(join(root, f), "utf8")
+        const text = readFileSync(join(root, f), "utf8")
           .split("\n")
           .map((line) => {
             let bare;
@@ -104,34 +104,58 @@ export function pieces(root, skip = []) {
             return /^\s*\/\//.test(bare) ? "" : bare;
           })
           .join("\n");
+        return { file: f.replaceAll("\\", "/"), text };
       }),
     /** By its name in the library: what the application calls it. */
     taken = new Map(),
-    take = (name, as = name) => taken.set(name, (taken.get(name) ?? new Set()).add(as));
-  for (const text of all) {
-    for (const [, names] of text.matchAll(
-      /\b(?:import|export)\s*(?:\w+\s*,\s*)?\{([^}]*)\}\s*from\s*["']hadi-ui(?:\/[^"']*)?["']/g,
+    take = (name, as = name) => taken.set(name, (taken.get(name) ?? new Set()).add(as)),
+    from = String.raw`from\s*["']([^"']+)["']`,
+    /** The last part of an address: `./ui/index.ts` and `@/ui` are one door. */
+    door = (path) =>
+      path
+        .replace(/\.\w+$/, "")
+        .replace(/\/index$/, "")
+        .split("/")
+        .at(-1),
+    /** Files of the application that hand on the whole library. */
+    doors = new Set(
+      all.filter(({ text }) => /\bexport\s*\*\s*from\s*["']hadi-ui["']/.test(text)).map(({ file }) => door(`/${file}`)),
+    ),
+    ours = (path) => /^hadi-ui(\/|$)/.test(path) || (/^[.@~#]/.test(path) && doors.has(door(path)));
+  for (const { text } of all) {
+    const rest = text.replace(/\bimport\b[^;"'()]*from\s*["'][^"']+["']/g, "");
+    for (const [, what, names, path] of text.matchAll(
+      new RegExp(String.raw`\b(import|export)\s*(?:\w+\s*,\s*)?\{([^}]*)\}\s*${from}`, "g"),
     ))
-      for (const one of names.split(",")) {
-        const [, name, as] = /^\s*(\w+)(?:\s+as\s+(\w+))?\s*$/.exec(one) ?? [];
-        if (name) take(name, as);
-      }
-    for (const [, all] of text.matchAll(/\bimport\s*\*\s*as\s+(\w+)\s+from\s*["']hadi-ui(?:\/[^"']*)?["']/g))
-      for (const [, name] of text.matchAll(new RegExp(`(?<![\\w$.])${all}\\.(\\w+)`, "g")))
-        take(name, `${all}.${name}`);
+      if (ours(path))
+        for (const one of names.split(",")) {
+          const [, name, as = name] = /^\s*(\w+)(?:\s+as\s+(\w+))?\s*$/.exec(one) ?? [];
+          // One that is fetched and never used is not there; one that is handed on is used by whoever takes it.
+          if (name && (what === "export" || new RegExp(`(?<![\\w$])${as}(?![\\w$])`).test(rest))) take(name, as);
+        }
+    for (const [, as, path] of text.matchAll(new RegExp(String.raw`\bimport\s*\*\s*as\s+(\w+)\s+${from}`, "g")))
+      if (ours(path))
+        for (const [, name] of text.matchAll(new RegExp(`(?<![\\w$.])${as}\\.(\\w+)`, "g")))
+          take(name, `${as}.${name}`);
+    // Fetched only when it is needed: `lazy(() => import("hadi-ui").then((m) => ({ default: m.Wall })))`.
+    if (/\bimport\(\s*["']hadi-ui(?:\/[^"']*)?["']\s*\)/.test(text))
+      for (const [, name] of text.matchAll(/\b\w+\.([A-Z]\w+)/g)) take(name);
   }
   const there = (part) => {
     if (part === "about")
-      return taken.has("Explains") && all.some((text) => /(?<![\w$.])(?:about:\s|about\(|explain\()/.test(text));
+      return (
+        taken.has("Explains") &&
+        (taken.has("explain") || all.some(({ text }) => /\bhead:/.test(text) && /(?<![\w$.])about\s*[:,(}]/.test(text)))
+      );
     const [name, prop] = part.split("."),
       own = [...(taken.get(name) ?? [])];
     if (!prop) return !!own.length;
     return own.some((as) =>
-      all.some((text) =>
+      all.some(({ text }) =>
         text
           .split(new RegExp(`<${as.replace(".", "\\.")}(?=\\s)`))
           .slice(1)
-          .some((rest) => new RegExp(`\\b${prop}=`).test(head(rest))),
+          .some((rest) => new RegExp(`\\b${prop}=${prop === "top" ? `(?!"bar")` : ""}`).test(head(rest))),
       ),
     );
   };
@@ -144,12 +168,15 @@ export function pieces(root, skip = []) {
 /** The props of a tag, from after its name to its end, without what stands inside braces. */
 const head = (text) => {
   let deep = 0,
+    quote = "",
     out = "";
   for (const c of text) {
-    if (c === "{") deep++;
+    if (quote) quote = c === quote ? "" : quote;
+    else if (/["'`]/.test(c)) quote = c;
+    else if (c === "{") deep++;
     else if (c === "}") deep--;
     else if (!deep && c === ">") break;
-    else if (!deep) out += c;
+    if (!deep && c !== "}") out += c;
   }
   return out;
 };

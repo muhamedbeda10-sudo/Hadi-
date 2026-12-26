@@ -120,6 +120,22 @@ describe("conversations", () => {
 });
 
 describe("the assistant", () => {
+  it("hands the focus to the conversations when they open, so that Escape leads back", async () => {
+    const me = userEvent.setup();
+    show(
+      <H.Assistant
+        turns={[]}
+        onSend={() => {}}
+        onClose={() => {}}
+        talks={[{ id: "1", title: "First", when: "2026-12-20" }]}
+        onTalk={() => {}}
+      />,
+    );
+    await me.click(screen.getByRole("button", { name: "Chats" }));
+    expect(document.activeElement?.closest(".hd-talks-find")).not.toBeNull();
+    await me.keyboard("{Escape}");
+    expect(document.activeElement?.tagName).toBe("TEXTAREA");
+  });
   it("sends a next question at one press, changes the length, and copies the whole answer", async () => {
     const me = userEvent.setup(),
       onSend = vi.fn(),
@@ -442,6 +458,64 @@ describe("work on the page", () => {
     await waitFor(() => expect(done).toEqual(["one", "two"]));
     await me.click(await screen.findByRole("button", { name: /back/i }, { timeout: 4000 }));
     expect(back).toHaveBeenCalledTimes(1);
+  });
+  it("says at the end that the person's own press is saved, and without one that nothing was changed", async () => {
+    show(<Works />);
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(press).toBeDefined(), { timeout: 4000 });
+    act(() => press!(true));
+    const bar = await screen.findByText(/What you pressed yourself is saved/, {}, { timeout: 4000 });
+    expect(bar).not.toHaveTextContent(/The page stays/);
+    fireEvent.click(screen.getByText("Begin"));
+    press = undefined;
+    await waitFor(() => expect(press).toBeDefined(), { timeout: 4000 });
+    act(() => press!(false));
+    expect(await screen.findByText(/Nothing was changed for anybody/, {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+  it("says so too when the form was saved after they stopped it", async () => {
+    show(<Works />);
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(press).toBeDefined(), { timeout: 4000 });
+    fireEvent.click(screen.getByRole("button", { name: "Leave it" }));
+    expect(screen.getByText(/closed without saving/)).toBeInTheDocument();
+    await act(async () => press!(true));
+    expect(screen.getByText(/What you pressed yourself is saved/)).toBeInTheDocument();
+    // A form that never answers holds no other walk.
+    press = undefined;
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(press).toBeDefined(), { timeout: 4000 });
+  });
+  it("does not do a second time what was saved before the person took over", async () => {
+    let runs = 0,
+      free!: () => void;
+    function One() {
+      const walk = H.useWalk(),
+        [steps] = useState<H.WalkStep[]>(() => [
+          {
+            label: "Give it",
+            run: async ({ person }) => {
+              runs++;
+              await person(Promise.resolve(true));
+              await new Promise<void>((ok) => (free = ok));
+            },
+          },
+        ]);
+      return (
+        <>
+          <main id="hd-main">page</main>
+          <button onClick={() => walk.begin("One", steps)}>Begin</button>
+          <H.WalkBar walk={walk} />
+        </>
+      );
+    }
+    show(<One />);
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(free).toBeDefined(), { timeout: 4000 });
+    fireEvent.pointerDown(screen.getByText("page"));
+    fireEvent.click(await screen.findByRole("button", { name: /Carry on/ }));
+    await act(async () => free());
+    expect(await screen.findByText(/is saved/, {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(runs).toBe(1);
   });
   it("says what went wrong and goes no further", async () => {
     const me = userEvent.setup();

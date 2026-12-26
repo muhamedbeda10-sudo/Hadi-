@@ -20,7 +20,7 @@ The pieces. Each stands in the library, and the check counts them:
 
 <!-- guide: What every application takes -->
 1. **Signs of its own things.** Each page has a small model of what it is about, from the application's own work: `Sign` in the menu, and the same one wherever that page is named. A thing that is not there yet is put together from `SignBox`, `SignDrum` and `SignLine`. Fits every application with a menu.
-2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the bell and the assistant, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
+2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the assistant and the bell, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
 3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
 4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application. Every column that is worked out has its `about`, every state its line in `words`, and what the library cannot know is told with `explain`. It takes the place of hover words of the application's own.
 5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, and with `steps` to go to the next row without going back. A wide table has `full`, and the bar of chosen rows begins with `Sums`.
@@ -39,7 +39,7 @@ The pieces. Each stands in the library, and the check counts them:
 18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
 <!-- /guide -->
 
-A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. The first four need no new data and go out first; the rest follow with the pages they stand on. How each is used: `docs/components.md`, by its name, and the gallery's own page of orders, `gallery/works.tsx`, has most of them working together.
+A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. The first four need no new data and go out first; the rest follow with the pages they stand on. How each is put in, with examples: `docs/integration.md`. What each takes: `docs/components.md`, by its name. Most of them work together on the gallery's page of orders, `gallery/works.tsx` in the Hadi repository (not in the package).
 
 Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`, and the same with `--pieces`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 

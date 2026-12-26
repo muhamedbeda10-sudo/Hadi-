@@ -2,7 +2,7 @@
 @property --hd-turn{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes hd-turn{to{--hd-turn:360deg}}
 /* the box to ask in: one moving frame that nothing else has */
 .hd-root{--hd-ai-colours:var(--hd-brand),#35b6a5,#5f8dff,#b07cff,#ef7fb0,#f0a848,var(--hd-brand)}
-.hd-root .hd-assistant .hd-askbox{border:2px solid transparent;background:linear-gradient(var(--hd-surface),var(--hd-surface)) padding-box,conic-gradient(from var(--hd-turn),var(--hd-ai-colours)) border-box;box-shadow:none;animation:hd-turn 8s linear infinite}.hd-askbox .hd-segmented{--hd-control:30px}
+.hd-root .hd-assistant .hd-askbox{border:2px solid transparent;background:linear-gradient(var(--hd-surface),var(--hd-surface)) padding-box,conic-gradient(from var(--hd-turn),var(--hd-ai-colours)) border-box;box-shadow:none;animation:hd-turn 8s linear infinite}.hd-root .hd-assistant .hd-askbox:focus-within{box-shadow:0 0 0 2px var(--hd-brand)}.hd-askbox .hd-segmented{--hd-control:30px}
 
 /* the panel: its head, and over the whole window with the conversations at its side */
 .hd-assistant-main{position:relative;display:flex;flex:1;flex-direction:column;min-inline-size:0;min-block-size:0}.hd-assistant-list[hidden],.hd-assistant-foot[hidden]{display:none}.hd-btn.hd-assistant-talks{flex:none;padding-inline:10px}

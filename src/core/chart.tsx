@@ -36,7 +36,7 @@ export interface ChartProps {
   target?: { value: number; label: string };
   height?: number;
   /** Opens the rows behind a point. */
-  onOpen?: (label: string, series: string) => void;
+  onOpen?: (label: string, series: string, at: number) => void;
   note?: ReactNode;
   /** The labels are names and no periods: none is left out, and a long one is cut. */
   names?: boolean;
@@ -103,7 +103,11 @@ export function Chart(props: ChartProps) {
     T = figures ? 22 : 8,
     y = (v: number) => T + (1 - (v - floor) / (top - floor)) * (H - B - T);
   const longest = Math.max(1, ...labels.map((l) => l.length)),
-    least = Math.max(touch ? FINGER : bars.length ? BAR : POINT, names ? Math.min(longest, LETTERS) * 7 + 10 : 0),
+    // A chart that only shows fits its frame, however many labels it has. One that is gone into or read name by name has a least width for each, and moves sideways.
+    wide = !!(time || choose || names) || sees !== undefined,
+    least = !wide
+      ? 0
+      : Math.max(touch ? FINGER : bars.length ? BAR : POINT, names ? Math.min(longest, LETTERS) * 7 + 10 : 0),
     W = paper ? room.w : Math.max(room.w, labels.length * least),
     moves = W > room.w,
     step = W / Math.max(1, labels.length),
@@ -130,7 +134,7 @@ export function Chart(props: ChartProps) {
     pressed = !!(onOpen || choose || enters);
   const press = (i: number) => {
     if (choose) choose.onChange(i);
-    else if (onOpen) onOpen(labels[i]!, series[0]!.name);
+    else if (onOpen) onOpen(labels[i]!, series[0]!.name, i);
     else if (enters) time!.near.into(hold(i, true)!);
   };
   const go = (e: KeyboardEvent, i: number) => {
@@ -346,7 +350,8 @@ export function Chart(props: ChartProps) {
                       })}
                       {figures && !lines.length && (stacked || bars.length === 1) && (
                         <text className="hd-plot-n" x={mid(i)} y={y(Math.max(0, up)) - 6} textAnchor="middle">
-                          {bars.every((s) => s.values[i] === null) ? "" : format.number(up || down)}
+                          {/* Half of it would be taken for the whole: where a part is not known, or some are under zero and some over it, there is none. */}
+                          {bars.some((s) => s.values[i] === null) || (up && down) ? "" : format.number(up || down)}
                         </text>
                       )}
                     </g>

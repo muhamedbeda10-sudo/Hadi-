@@ -59,7 +59,7 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 What was tried in one application and is better there belongs to all of them. Each piece below stands in the library, so none is drawn again. Applying Hadi goes through this list from the first to the last: `npx --no -- hadi-check --pieces` says of each whether the application has it whole, in part or not at all.
 
 1. **Signs of its own things.** Each page has a small model of what it is about, from the application's own work: `Sign` in the menu, and the same one wherever that page is named. A thing that is not there yet is put together from `SignBox`, `SignDrum` and `SignLine`. Fits every application with a menu.
-2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the bell and the assistant, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
+2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the assistant and the bell, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
 3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
 4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application. Every column that is worked out has its `about`, every state its line in `words`, and what the library cannot know is told with `explain`. It takes the place of hover words of the application's own.
 5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, and with `steps` to go to the next row without going back. A wide table has `full`, and the bar of chosen rows begins with `Sums`.
@@ -384,7 +384,7 @@ Whatever is wider than the window can be made larger and smaller, the same way e
 
 An assistant that writes or acts looks and behaves the same in every application, so people learn once what it may do.
 
-1. One sign and one place: `AssistantButton`, last in the top bar or in the corner, opens `Assistant` beside the page. The page stays in use. No floating bubble, and no second sign for "smart".
+1. One sign and one place: `AssistantButton`, last in the top bar, or in the corner beside the bell, opens `Assistant` beside the page. The page stays in use. No floating bubble, and no second sign for "smart".
 2. It never changes anything by itself. What it wants to do is a `Proposal`: the act as a sentence, each field before and after, and a button that names the result. Then it says what became of it, and an old one can no longer be pressed.
 3. An answer with figures says where they were taken from, and each source opens its rows. Figures come from the application's own functions, never from the model's sums.
 4. It says what it sees ("Orders, 9 late") and lets the person take that away. It sees and does only what this person may, and the server checks it.

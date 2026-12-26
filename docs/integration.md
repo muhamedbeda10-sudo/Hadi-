@@ -145,7 +145,7 @@ An application that keeps a layer of its own finds the column in `data-column` o
 }} />
 ```
 
-It opens by the right button, by a finger that rests on a row, by the key for the menu, and by `RingButton`. Up to nine, and an action keeps its place in every ring. One that is not allowed now stays and says why with `off`; one this person has no right to is left out, and the server refuses it too. Each action stands on the page as well. With Shift the right button gives the browser's own menu.
+It opens by a press of the mouse's wheel, by Ctrl and `.`, by a finger that rests on a row, and by `RingButton`; the menu key gives the same as a list. The right button stays the browser's. Up to nine, and an action keeps its place in every ring. One that is not allowed now stays and says why with `off`; one this person has no right to is left out, and the server refuses it too. Each action stands on the page as well.
 
 ## The time of a drawing
 
@@ -160,7 +160,7 @@ The application adds up its own rows for the days it is asked about; nothing is 
 
 ## A page of one's own, and the large screen
 
-- `OwnDashboard` keeps nothing. Save what `onChange` gives as JSON for this person, and read it back through `rowsOf(kept, (id) => cards.some((c) => c.id === id))`, which leaves out what does not fit any more. A card that shows figures this person may not see is not among `cards`, and the server does not send them.
+- `OwnDashboard` keeps nothing. Save what `onChange` gives as JSON for this person, and read it back through `rowsOf(JSON.parse(kept), (id) => cards.some((c) => c.id === id))`, which leaves out what does not fit any more. A card that shows figures this person may not see is not among `cards`, and the server does not send them.
 - `Wall` is a page without the frame, on an address of its own. It chooses its own theme and density and keeps its choices in that browser. Reading its figures again is the application's work: every few minutes, with the hour in `facts` and a `tone` there when it is old. Whoever passes sees the screen, so it has no names, prices or salaries, and the account it is signed in with may read and nothing else.
 
 ## What a person set, on their account
@@ -228,7 +228,7 @@ The library draws and asks nothing. `onSend` gives you the words and the files; 
 - `next` gives two or three whole questions under the last answer. A press sends one at once, so they ask and change nothing. A suggestion of `suggestions` only fills the box.
 - `talks` with `onTalk` gives the conversations kept, `onFull` the button for the whole window, `onShare` the way to `ShareDialog`. What is kept, for how long, and who may open a shared one is decided and checked on the server.
 - Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`.
-- `tools={({ add }) => <Microphone add={add} />}` puts words in the box and sends nothing. **The browser sends the sound to its maker (Google, Apple, Microsoft) to be turned into words.** Tell the owner before it is put in, and leave it out where that is not allowed. `ReadAloud` in `extra` uses the voices of the device; some of those are read out by a service of the browser's maker too.
+- `tools={(box) => <Microphone {...box} />}` puts words in the box and sends nothing. **The browser sends the sound to its maker (Google in Chrome, Apple in Safari) to be turned into words;** in other browsers there is no button. Tell the owner before it is put in, and leave it out where that is not allowed. `ReadAloud` in `extra` uses the voices on the device alone.
 - A frame or a colour of your own round the box goes in your own css on `.hd-askbox`. That name stays. Keep it still under `prefers-reduced-motion: reduce`.
 
 ## Hadi's rules in your own checks

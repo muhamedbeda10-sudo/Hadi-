@@ -158,6 +158,49 @@ const flow = (onOpen = vi.fn()) => (
     ]}
   />
 );
+describe("figures that are not whole", () => {
+  const ring = (values: (number | null)[]) =>
+    show(<H.RingChart label="Ring" items={values.map((value, i) => ({ label: `Part ${i}`, value }))} />).container;
+  it("gives no shares of a whole that is not known, and names what is missing from it", () => {
+    for (const odd of [null, -10]) {
+      const { textContent } = ring([30, odd, 10]);
+      expect(textContent).not.toMatch(/%/);
+      expect(textContent).not.toMatch(/40/);
+      expect(textContent).toContain("Part 1");
+      document.body.innerHTML = "";
+    }
+    expect(ring([30, 10]).textContent).toMatch(/75%/);
+  });
+  it("writes no figure over a bar that would be half of it", () => {
+    const { container } = show(
+      <H.Chart
+        title="Stacked"
+        kind="stacked"
+        figures
+        labels={["a", "b", "c", "d"]}
+        series={[
+          { name: "One", values: [5, 2, 4, null] },
+          { name: "Two", values: [-3, null, 3, null] },
+        ]}
+      />,
+    );
+    expect([...container.querySelectorAll(".hd-plot-n")].map((x) => x.textContent)).toEqual(["", "", "7", ""]);
+  });
+  it("fits its frame, unless one goes into it or reads it name by name", () => {
+    const labels = Array.from({ length: 180 }, (_, i) => `${i}`),
+      wide = (p: Partial<H.ChartProps>) => {
+        const { container, unmount } = show(
+          <H.Chart title="Long" labels={labels} series={[{ name: "One", values: labels.map(Number) }]} {...p} />,
+        );
+        const w = Number(container.querySelector(".hd-hit")!.closest("svg")!.getAttribute("width"));
+        unmount();
+        return w;
+      };
+    expect(wide({ sees: 0 })).toBeGreaterThan(wide({}));
+    expect(wide({ names: true })).toBeGreaterThan(wide({}));
+  });
+});
+
 describe("FlowChart", () => {
   it("counts the things themselves, leaves out what is empty, and opens by the keyboard", async () => {
     const opened = vi.fn();
@@ -358,6 +401,28 @@ function Own() {
   );
 }
 describe("OwnDashboard", () => {
+  it("opens the bar that was pressed where two labels are the same", () => {
+    const opened: number[] = [];
+    const { container } = show(
+      <H.OwnDashboard
+        cards={[
+          {
+            id: "days",
+            title: "Days",
+            data: {
+              labels: ["Mon", "Tue", "Mon", "Tue"],
+              series: [{ name: "Made", values: [1, 2, 3, 4] }],
+              onOpen: (i) => void opened.push(i),
+            },
+          },
+        ]}
+        value={[{ high: 200, cards: [{ id: "one", of: "days", kind: "bars", span: 12 }] }]}
+        onChange={() => {}}
+      />,
+    );
+    container.querySelectorAll(".hd-hit").forEach((x) => fireEvent.click(x));
+    expect(opened).toEqual([0, 1, 2, 3]);
+  });
   it("begins with the cards to choose from, adds, takes off and takes that back", async () => {
     const user = userEvent.setup();
     show(<Own />);

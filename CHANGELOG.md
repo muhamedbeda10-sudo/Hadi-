@@ -6,9 +6,9 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ### What was better in one application, for all of them
 
-What the planning application found to be better stands in the library now, and the way of applying Hadi goes through it piece by piece. Nothing of it comes on by itself: an application that takes the version looks as it did until it uses a piece. A figure, a permission and what is stored stay as they were.
+What the planning application found to be better stands in the library now, and the way of applying Hadi goes through it piece by piece. The pieces come on only where an application uses them. What changes by itself, on the drawings the owner agreed to, stands under "How to move over". A figure, a permission and what is stored stay as they were.
 
-- **The menu and the first line.** `Sign`: small models with depth for the pages, 21 of them ready and parts to make one's own. `AppShell` with `top="corner"`: no bar on top, the search, the story, the bell and the assistant in the corner of the page's first line, and `DataStamp` at its start.
+- **The menu and the first line.** `Sign`: small models with depth for the pages, 21 of them ready and parts to make one's own. `AppShell` with `top="corner"`: no bar on top, the search, the story, the assistant and the bell in the corner of the page's first line, and `DataStamp` at its start.
 - **A card that explains whatever the hand rests on:** `Explains`, with `about` on a column, `explain` on one thing and `words` for the states. The sum line by line, what it is made of, where a state stands among the others.
 - **The story of a page:** `StoryButton`, `Story`, `Decisions`, and `Tour` for who is new.
 - **The side panel:** `SidePanel steps` to the next row, a grip on `Beside` with a `name`, `Sums` over chosen rows, `Notifications tasks` for what was given to a person.
@@ -17,7 +17,14 @@ What the planning application found to be better stands in the library now, and 
 - **Drawings.** `Chart` draws a line over bars and areas, goes into a month and out again (`useNearer`), and shows another moment (`choose`). New: `LyingBars`, `RingChart`, `FlowChart`, `LinkMap`, `DateRows` with `DateSpan`, `DateDot` and `DateSquares`, `Facing`, `OwnDashboard`, `Wall`.
 - **The rules.** The guide has a list "What every application takes", 18 pieces, which `skills/hadi/existing.md` goes through, and `npx --no -- hadi-check --pieces` says of each whether an application has it. Two rules are changed: a ring is allowed on a dashboard that a person makes for themselves, for two to six parts, and a slider for looking at another moment of the same drawing. Neither is allowed for typing a number or on a page of the application's own.
 
-**How to move over:** nothing has to be changed. An application that is to take the new things asks for it with "طبق هادي" and goes by `skills/hadi/existing.md`; what each piece needs is in `docs/integration.md`. One that drew a piece by itself takes the library's in its place, one at a time, and tries what the old one could do. A test that counts the words or the elements of a `Chart` looks again: the drawing has a new body. One that passes a whole set of `strings` of its own adds the new ones; the type check names them. New looks are shown to the owner on a page of the application before they go out.
+**How to move over:** no code has to be changed. These look or stand otherwise by themselves, so look at them once, and tell the people who use it:
+
+- `Chart` has a new body: a frame of its own for the axis, the figures on hover in a card. It fits its frame as before, however many labels it has. With `time`, `choose`, `names` or `sees` it moves sideways where they do not fit. `onOpen` gets the number of the label as a third word, for labels that come twice.
+- `DataTable`: Export stands at the foot, beside the number of rows it writes, and not in the bar over the table; without rows it is not there. The row of `openKey` is brought into view, on another page of the table too. The heads have a thin line between them, and an edge that has more behind it fades.
+- `Assistant`: a moving frame of colours round the box, still where the person asked for less movement; "Chats" with its search in place of the sign of a clock. The panel has a grip on its edge.
+- A test that looks for one of these, or counts what stands in a `Chart`, is changed.
+
+An application that is to take the new things asks for it with "طبق هادي" and goes by `skills/hadi/existing.md`; what each piece needs is in `docs/integration.md`. One that drew a piece by itself takes the library's in its place, one at a time, and tries what the old one could do. One that passes a whole set of `strings` of its own adds the new ones; the type check names them. New looks are shown to the owner on a page of the application before they go out.
 
 ### Lists of thousands
 

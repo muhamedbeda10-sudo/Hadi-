@@ -147,6 +147,20 @@ describe("the card that explains", () => {
       </>,
     );
     expect(container.querySelectorAll(".hd-meaning-sum")).toHaveLength(1);
+    // Small figures are held to it as strictly, and the rounding of large ones is let pass.
+    const drawn = (...of: number[]) => {
+      const { container, unmount } = show(
+        <H.MeaningCard of={{ title: "c", lines: of.map((amount, i) => ({ label: `${i}`, amount })) }} />,
+      );
+      const is = !!container.querySelector(".hd-meaning-sum");
+      unmount();
+      return is;
+    };
+    expect([drawn(0.02, 0.01, 0.07), drawn(0.02, 0.01, 0.03), drawn(1240.4, 10.33, 1250.7)]).toEqual([
+      false,
+      true,
+      true,
+    ]);
     expect(container.querySelector(".hd-meaning-sum")).toHaveTextContent("− 2");
   });
   it("answers the question mark on what has the focus, in Arabic letters too, and says it aloud", () => {
@@ -161,6 +175,14 @@ describe("the card that explains", () => {
     expect(within(document.querySelector<HTMLElement>(".hd-meaning-said")!).getByText("What A-2 takes")).toBeTruthy();
     fireEvent.keyDown(cell("A-2", "need"), { key: "x" });
     expect(document.querySelector(".hd-meaning")).toBeNull();
+  });
+  it("explains a state in a window too", () => {
+    show(
+      <H.Dialog open title="Order" onClose={() => {}}>
+        <H.Status tone="danger">Late</H.Status>
+      </H.Dialog>,
+    );
+    expect(subjectOf(screen.getByText("Late"), words)?.what).toMatchObject({ counts: "Its day has passed" });
   });
   it("stays closed on a field, under a window, and on what has a card of its own", async () => {
     show(

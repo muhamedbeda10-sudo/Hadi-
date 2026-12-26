@@ -29,7 +29,7 @@ function Morning({ l }: { l: L }) {
           ),
         }))}
       />
-      <H.Brief name="gallery-waits" of={1} items={null} />
+      <H.Brief name="gallery-waits" title={l("While it is worked out", "أثناء حسابه")} of={1} items={null} />
       <H.Button onClick={() => setOf(of + 1)}>{l("New files arrive", "وصول ملفات جديدة")}</H.Button>
     </div>
   );

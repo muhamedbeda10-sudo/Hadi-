@@ -735,7 +735,7 @@ Who changed what, when, and the value before and after. For an activity list and
 The frame of an application: the pages in a menu at the side with one thin bar on top for what every page shares, or the pages on top in that bar. The menu is a drawer on a tablet and may be a bar at the foot of a phone. The frame of an application, when the shape that was chosen has a menu: at the side, on top, or at the foot of a phone.
 
 - **Interaction:** The menu starts narrow and can be widened; the choice is kept. With `menu="always-narrow"` nothing widens it. Ctrl+K searches.
-- **States:** A count shows only when work waits. `banner` stands over everything, `panel` beside the page. With `top="corner"` there is no bar on top: the search, the story, the bell and the assistant stand at the end of the page's first line.
+- **States:** A count shows only when work waits. `banner` stands over everything, `panel` beside the page. With `top="corner"` there is no bar on top: the search, the story, the assistant and the bell stand at the end of the page's first line.
 - **Small screens:** Under 1024px a drawer, or a bar at the foot with `bottomBar`; the bar keeps its signs.
 - **Accessibility:** Skip link, landmarks, the open page is marked.
 
@@ -747,7 +747,7 @@ The frame of an application: the pages in a menu at the side with one thin bar o
 | `nav` | `"side" \| "top"` |  | Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. |
 | `menu` | `"narrow" \| "wide" \| "always-narrow"` |  | How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. |
 | `children` | `ReactNode` | needed |  |
-| `top` | `"bar" \| "corner"` |  | `corner` for `nav="side"`: no bar on top. The search, the story, the bell and the assistant stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. |
+| `top` | `"bar" \| "corner"` |  | `corner` for `nav="side"`: no bar on top. The search, the story, the assistant and the bell stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. |
 | `start` | `ReactNode` |  | At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. |
 | `onSearch` | `() => void` |  | Opens the command palette, from the top bar. |
 | `searchWords` | `string` |  | What the search finds, in its box: "Order, part or page". |
@@ -1171,7 +1171,7 @@ Bars, stacked bars, lines and areas on one axis, also over each other, with a va
 | `unit` | `string` |  |  |
 | `target` | `{ value: number; label: string; }` |  | A line across: a target or a limit. |
 | `height` | `number` |  |  |
-| `onOpen` | `(label: string, series: string) => void` |  | Opens the rows behind a point. |
+| `onOpen` | `(label: string, series: string, at: number) => void` |  | Opens the rows behind a point. |
 | `note` | `ReactNode` |  |  |
 | `names` | `boolean` |  | The labels are names and no periods: none is left out, and a long one is cut. |
 | `figures` | `boolean` |  | Writes the figure over each bar, where one series or one stack is drawn. |

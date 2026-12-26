@@ -70,21 +70,36 @@ export function RingChart({
   /** What is counted. */ noun?: Noun;
 }) {
   const { format, t } = useHadi(),
-    known = items.filter((i) => (i.value ?? 0) > 0).sort((a, b) => b.value! - a.value!),
+    /** With a part that is not known, or one under zero, there is no whole to take shares of: the parts stand in words, and nothing is drawn. */
+    whole = items.every((i) => i.value !== null && i.value >= 0),
+    known = whole
+      ? items.filter((i) => i.value! > 0).sort((a, b) => b.value! - a.value!)
+      : [...items].sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity)),
     named = known.some((i) => i.tone),
-    apart = known.length > APART + 1 && !named ? known.slice(0, APART) : known,
+    apart = whole && known.length > APART + 1 && !named ? known.slice(0, APART) : known,
     rest = known.slice(apart.length).reduce((n, i) => n + i.value!, 0),
     all: Share[] = rest ? [...apart, { label: t.others, value: rest }] : apart,
-    sum = all.reduce((n, i) => n + i.value!, 0),
+    sum = whole ? all.reduce((n, i) => n + i.value!, 0) : null,
     hue = (i: Share, k: number) => i.tone ?? (rest && k === all.length - 1 ? "neutral" : String(k % 6));
   let turn = 0;
-  const words = typeof noun === "string" || !noun ? noun : format.count(sum, noun).replace(/^\S+\s/, "");
+  const words = typeof noun === "string" || !noun ? noun : format.count(sum ?? 0, noun).replace(/^\S+\s/, "");
   return (
     <div className="hd-ringchart" role="group" aria-label={label} tabIndex={0}>
       <svg viewBox="-1 -1 102 102" aria-hidden>
-        {all.map((i, k) => {
+        {!whole && (
+          <circle
+            data-hue="neutral"
+            className="hd-ringchart-all"
+            cx={50}
+            cy={50}
+            r={(OUT + IN) / 2}
+            strokeWidth={OUT - IN}
+            opacity={0.3}
+          />
+        )}
+        {(sum === null ? [] : all).map((i, k) => {
           const a = turn,
-            b = (turn += i.value! / sum);
+            b = (turn += i.value! / sum!);
           // One part alone is a whole ring, and an arc cannot end where it begins.
           if (b - a > 0.9999)
             return (
@@ -125,7 +140,7 @@ export function RingChart({
               <i data-hue={hue(i, k)} aria-hidden />
               <span title={i.label}>{i.label}</span>
               <b>{format.number(i.value)}</b>
-              <small>{format.percent(Math.round((100 * i.value!) / sum) / 100)}</small>
+              {sum !== null && <small>{format.percent(Math.round((100 * i.value!) / sum) / 100)}</small>}
             </Way>
           </li>
         ))}

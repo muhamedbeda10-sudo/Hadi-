@@ -97,7 +97,7 @@ const kindsOf = ({ series, names }: CardData): CardKind[] =>
         "bars",
         "lying",
         ...(names ? [] : (["line", "area"] as const)),
-        ...(series[0]?.values.every((v) => (v ?? 0) >= 0) ? (["ring"] as const) : []),
+        ...(series[0]?.values.every((v) => v !== null && v >= 0) ? (["ring"] as const) : []),
         "table",
       ];
 const kindOf = (c: ReadyCard): CardKind =>
@@ -598,7 +598,8 @@ function Charted({ of, kind, title }: { of: CardData; kind: CardKind; title: str
       labels={labels}
       kind={kind === "stacked" ? "stacked" : kind === "bars" ? "bars" : "line"}
       series={kind === "area" ? series.map((s) => ({ ...s, as: "area" as const })) : series}
-      onOpen={onOpen && ((label) => onOpen(labels.indexOf(label)))}
+      sees={0}
+      onOpen={onOpen && ((_, __, i) => onOpen(i))}
     />
   );
 }
