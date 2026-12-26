@@ -66,7 +66,7 @@ Three repairs for the library, and nothing else in it. No look, figure or permis
 
 What changed in the library:
 
-- **`ApprovalPage`:** the second press of a double one does nothing, and neither does one on a request that a busy page had not drawn yet; Enter and a screen reader work as before. Whoever decides by quick presses with the mouse on one spot waits up to a second for the next one. The page does not go back by itself to a request that was answered and that a slow server still lists; whoever wants it opens it from the list.
+- **`ApprovalPage`:** the second press of a double one does nothing, and neither does one on a request that a page busy for up to three seconds had not drawn yet; Enter and a screen reader work as before. Whoever decides by quick presses with the mouse on one spot waits up to a second for the next one. The page does not go back by itself to a request that was answered and that a slow server still lists; whoever wants it opens it from the list.
 - **`Wizard` and `ImportPage`:** the same, for the press that finishes.
 - **`EditCell`:** left as it was, it saves nothing. Where `value` changed while somebody typed, it says "Changed to 20 while you were writing", with "Save 12" and "Leave 20"; Enter or leaving the cell is no answer, and Escape leaves theirs. A cell opened again before the page has what was just saved from it may ask about that too. Where 10 comes back as "10.00" it does not ask. `onSave` is the one of the row as it is then.
 
