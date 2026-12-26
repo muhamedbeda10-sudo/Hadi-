@@ -24,7 +24,18 @@ The way of working, in force since it stands on the main version:
   - **The questions go to the one conversation where the ask was made,** and what was answered there is not asked again. What needs the owner's own hand is handed over in one go.
   - **The lock:** where GitHub can refuse a merge whose tests failed and does not, the next piece of work in that application asks for it in one line and sets it. Where the plan does not offer it to a private repository, the last look before the merge stays in its place, and nothing is bought: `skills/plan-system/where-it-runs.md`.
 
-**How to move over:** nothing to do for the library. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
+- **Round again until it is right,** by the owner's word of 26 December 2026: whatever is asked, small or large, is repaired and tried again by itself, and nothing goes out unfinished or with a known fault. "Until it is right" in `skills/hadi/small.md`, step 4:
+  - **Each ask has its finish line before its first line of code,** in the text of the pull request, with the test or the trial that shows it.
+  - **Every fault is repaired before the release,** a small one of the look too. Until now only what does harm was, once, and the rest went out. What could be nicer, and what stood wrong before and is no part of the ask, does not hold a release.
+  - **The next round is for the faulty one alone:** with ten asks and one faulty, that one is repaired and read, with what its repair touched. The automatic tests run on all ten before the release.
+  - **One that a repair did not put right leaves the release and goes on at once by itself;** the others go out, and the report names it.
+  - **The same fault back after two repairs** is solved another way, then by a stronger model, and is otherwise not released.
+  - **An application with no automatic tests** gets its first ones for what the change touches.
+
+- **A very simple change goes without a reader,** by the owner's word of the same day: the wording, the colour, and the place or the size of something on a page that is there. The changed files decide it. A word or a colour that carries a meaning, anything in doubt, and an application with no automatic tests keep the reader. The trial and the full round of the tests stay, and the report says that nobody else read it. "Without a reader" in `skills/hadi/small.md`, step 4.
+  Neither was tried on an application yet, and what they take in time is not measured.
+
+**How to move over:** nothing to do for the library. An application's own line of 26 December 2026 or before that wants a reader for every change gives way for the very simple ones, and is corrected with the next change there. Rows `later: harmless` of releases that are out stay as they are; the next change to that page looks there first. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
 
 ### The library
 

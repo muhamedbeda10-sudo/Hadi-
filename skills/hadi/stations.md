@@ -11,10 +11,10 @@ Part of the skill `hadi`: read `SKILL.md` first. The order of the thinking; nobo
 | | 5 The model | The main pages in that style, on a desk and a phone | Every page and view has its picture |
 | | 6 The build, its plan | The plan of the system, the list of tasks | Someone who wrote neither read both. **Then the card, and the owner's yes** |
 | 3 Built, tried | 6 The build, 7 The tests | Small releases, each whole from entry to result; the trial, the pictures and the measures | No failure that the release made |
-| 4 Read by another | 8 The review | One answer for the whole release | Nothing left that does harm (`reader.md`) |
+| 4 Read by another | 8 The review | One answer for the whole release | No harm and no fault left open (`reader.md`) |
 | 5 Released | 9 The release, 10 The remarks | In use, with a version to go back to; the next list | It runs; each remark has an answer |
 
-Steps 3 to 5 go round once for each release.
+Steps 3 to 5 are walked for each release.
 
 **Stations 1 to 5 stop for nobody.** Each is worked out to its end, with what you assumed marked so. The owner is asked once, when all is ready, with the card of `owner.md`. What the answer changes is worked back into its station.
 
@@ -86,7 +86,7 @@ The worked examples of station 3, as tests. The common tasks from opening to sav
 
 ## 8. The review
 
-One person who built none of it, once, by `reader.md`. No task was reviewed by itself, so what falls between the tasks is looked for here. Repair what does harm, and stop at good. What is left goes into the list, each line with what it does to the work.
+One person who built none of it, once, by `reader.md`. No task was reviewed by itself, so what falls between the tasks is looked for here. What is wrong is repaired and read again until nothing is open; what could only be nicer goes into the list, each line with what it does to the work, and is where you stop.
 
 ## 9. The release
 
