@@ -4,14 +4,14 @@ The one page for a change that starts without a question. It names what else is 
 
 **Small** is the repair of a fault, the words, and a button, a field or a column that was asked for, in the look the page has. **Not small:** a new page or one divided anew: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too, is small where the owner asked for it: it goes to its end and no picture is sent. One nobody asked for is a line in the report. In doubt whether a page is divided anew, it is. When small work turns out to need a new page: before the first code it is large; found later, the rest goes out, the row says `later: needs a page, its card comes with the report`, and that card goes with the report.
 
-**What only the owner can say is asked now, once, in words.** With it, for a change to a printer, a scanner or a link itself, and in an application with no safe temporary version: whether it may go out untried there (`release.md`, `trial.md`). After that nothing is asked and no picture is sent until it is finished, unless they asked for pictures in this piece of work: then one of each page that changes, before and after with made-up rows, waits for their yes (`gates.md`).
+**What only the owner can say is asked now, once, in words,** in the conversation where the ask was made. A rule or a calculation that the ask leaves open belongs to it: what is refused, required, counted, rounded or limited, each with an example and the answer you recommend. With it, for a change to a printer, a scanner or a link itself, and in an application with no safe temporary version: whether it may go out untried there (`release.md`, `trial.md`). After that nothing is asked and no picture is sent until it is finished, unless they asked for pictures in this piece of work: then one of each page that changes, before and after with made-up rows, waits for their yes (`gates.md`).
 
 **Without a question too, but never without `gates.md`,** which is read before you build it: deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. **Also these:** a key or an access, records that are corrected, a message sent to people, history rewritten, a rounding or a limit. That page says what has to be there first (before a delete a copy that was brought back and opened), and the line the owner gets after it. Bringing a figure back to its agreed rule, or refusing what never was a value, is a repair.
 
 ## 1. Asked
 
 - **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
-- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`.
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is empty: "The lock" in `where-it-runs.md` of `plan-system`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
 ```md
@@ -26,7 +26,7 @@ The one page for a change that starts without a question. It names what else is 
 
 ## 2. Understood
 
-One line that says it. Open details you answer yourself from the record, the code and the data, and say them at the end as "assumed"; which rows a delete takes is never one of them (`gates.md`). An ask that can be read in two ways with two results: ask the conversation that has the owner's words, before you build. Something better seen beside it is one line in the report, and is not built.
+One line that says it. Open details you answer yourself from the record, the code and the data, and say them at the end as "assumed". A rule that none of these settles is asked now (above), and not assumed; which rows a delete takes is never one of them (`gates.md`). An ask that can be read in two ways with two results: ask the conversation that has the owner's words, before you build. Something better seen beside it is one line in the report, and is not built.
 
 ## 3. Built, and tried
 

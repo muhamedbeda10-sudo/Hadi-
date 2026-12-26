@@ -16,6 +16,12 @@ The way of working, in force since it stands on the main version:
 
 - **A last look right before the merge.** Whoever merges opens the results of the tests and the build on the very version that is merged, and the reader's answer, and the report says so in one line. That a merge needs them was a rule already; that Claude looks itself was not said, and since `hadi-gate` left no program does it. `skills/hadi/small.md`, step 5; it holds for large work too.
 
+- **Four things made plain,** by the owner's word of 26 December 2026 that an application follows Hadi to the end:
+  - **The newest text is fetched when a piece of work begins,** and the work goes by it to the last step.
+  - **A rule or a calculation that the ask leaves open is asked at the start,** with an example and a recommended answer, and no longer first told as "assumed" after the release. The standing yes stays as it was: it says that an asked change may be made, and not what the rule is.
+  - **The questions go to the one conversation where the ask was made,** and what was answered there is not asked again. What needs the owner's own hand is handed over in one go.
+  - **The lock:** where GitHub can refuse a merge whose tests failed and does not, the next piece of work in that application asks for it in one line and sets it. Where the plan does not offer it to a private repository, the last look before the merge stays in its place, and nothing is bought: `skills/plan-system/where-it-runs.md`.
+
 **How to move over:** nothing to do for the library. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
 
 ## 0.18.0 (2026-12-26)
