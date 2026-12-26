@@ -46,6 +46,10 @@ describe("scripts", () => {
       expect([...button].filter((f) => /words-|table|nav|chart|assistant|story|walk/.test(f))).toEqual([]);
       expect([...table].filter((f) => /words-|story|walk|assistant|dates|wall|river|chart/.test(f))).toEqual([]);
       expect(readFileSync(join(home, "dist/index.js"), "utf8")).not.toMatch(/^(function|const) /m);
+      // What draws a scene comes with a scene alone.
+      expect([...all].filter((f) => /scene/.test(f))).toEqual([]);
+      for (const f of ["scene.js", "scenes/racks.js", "scenes/transformers.js", "types/scene/index.d.ts"])
+        expect(existsSync(join(home, "dist", f)), f).toBe(true);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
