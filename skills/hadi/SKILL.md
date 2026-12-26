@@ -13,7 +13,7 @@ Whatever is asked for, a button or a whole system, goes through the same five st
 | 2 | **Understood.** Small, a new look too: one line, and what only the owner can say, asked now. Large: one drawing and a card | Nothing is open: at once. Otherwise the owner's answer, and it is the last one needed |
 | 3 | **Built, and tried** on a temporary version that stands apart from the real data | Claude saw each ask working there |
 | 4 | **Read by another,** once, who did not build it and holds it against the owner's words | Each ask is there as it was meant, and nothing is left that does harm |
-| 5 | **Released,** by itself, and the owner is told what went out | The new version runs and the site answers |
+| 5 | **Released,** by itself, and the owner is told when all that was agreed is finished | The new version runs and the site answers |
 
 No step is left out, and every check comes before the release. What anyone remarks afterwards is step 1 again.
 
