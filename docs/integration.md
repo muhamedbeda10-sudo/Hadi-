@@ -205,11 +205,12 @@ const rule = (dark: boolean) =>
 export const ownColours = `.hd-root{${rule(false)}}@media screen{.hd-root:is([data-theme="dark"],.dark){${rule(true)}}}`;
 ```
 
+- It is a string of CSS: a `<style>` in the application's frame, or a `.css` file written by a small script before the build. In Next the library runs in the browser's part, so call it in a client component or in that script, and not in a layout of the server.
 - Up to 0.18.0 `lookCss(look)` writes the dark for `data-theme="dark"` alone. With a class `dark` the page falls back to Hadi's green, and a print from the dark comes out pale. The lines above do neither.
-- Where `styles.css` is used the look goes to `HadiProvider look`, and this stylesheet is not needed. Beside `adopt.css` do not give it to the provider too: what the provider writes stands on paper as well.
-- Up to 0.18.0 a page of `HadiProvider` printed from the dark comes out pale, in Hadi's own colours too. Until a later version has it, the application switches to the light for the print.
-- The signs with depth, the charts and the frame of the assistant take `brand` from it. The signs have a warm and a grey part too, which stand in no look: `--hd-sign-warm-top`, `-left`, `-right` and `--hd-sign-steel-top`, `-left`, `-right`. The colours that run round the assistant's box are `--hd-ai-colours`. Set them in the same stylesheet where they do not go with yours.
-- In the application's tests `lookFaults(look)` is empty, and no colour is missing:
+- Where `styles.css` is used the look goes to `HadiProvider look`, and this stylesheet is not needed. Beside `adopt.css` do not give it to the provider too: what the provider writes stands on paper as well. Give the provider the application's own `theme` and `density`: left out, the theme follows the computer and not the application's switch.
+- Up to 0.18.0 a page of `HadiProvider` printed from the dark comes out pale, in Hadi's own colours too. Until a later version has it, the application switches to the light on `beforeprint`, inside `flushSync`, and back on `afterprint`.
+- The signs with depth, the charts and the frame of the assistant take `brand` from it. The signs have a warm and a grey part too, which stand in no look: `--hd-sign-warm-top`, `-left`, `-right` and `--hd-sign-steel-top`, `-left`, `-right`. The colours that run round the assistant's box are `--hd-ai-colours`. Set them in the same stylesheet, for the light and for the dark, where they do not go with yours.
+- In the application's tests `lookFaults(look)` is empty, and no colour is missing (without a dark theme, `["light"]` alone):
 
 ```ts
 import tokens from "hadi-ui/tokens.json";

@@ -189,7 +189,7 @@ Where the pages stand, what is always in sight, and how a page is divided. No sh
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
 5. How each part behaves (a table, a search, a save) stays the same everywhere, unless it is decided otherwise in the same way. The style, and what its colours mean, are chosen for each application: "The style of an application".
-6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`.
+6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`. Where the whole of Hadi is applied to it, it takes Hadi's side menu.
 
 | The shape | Suits | Made with |
 |---|---|---|
@@ -207,13 +207,13 @@ One application may have two: the desk at the side, the floor one step at a time
 
 Colours, corners, lines, shadows and letters. Each application chooses its own, and the components stay those of the library.
 
-1. **An application that exists keeps its own logo and colours,** in the light and in the dark, also when the whole of Hadi is applied to it, and takes the rest of the style from Hadi (`skills/hadi/existing.md`). Another style only where the owner asks for one. What follows is for a new application.
+1. **An application that exists keeps its own logo and colours,** in the light and in the dark, also when the whole of Hadi is applied to it, and takes the rest of the style from Hadi (`skills/hadi/existing.md`). Another style only where the owner asks for one. The next two are for a new application, the rest for both.
 2. The style is chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
-2. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
-3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
-4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
-5. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
-6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it, after it was agreed at the start.
+3. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
+4. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
+5. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
+6. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
+7. It is settled before the first page is built. An application that exists changes to another style in a release of its own, with nothing else in it, after it was agreed at the start.
 
 ```tsx
 // look.ts, the one place
@@ -227,7 +227,7 @@ export const look: AppLook = {
 <HadiProvider look={look}>
 ```
 
-What a look leaves out stays as Hadi has it, and the dark theme keeps Hadi's colours until `dark` is given. An application without the provider puts `lookCss(look)` in a stylesheet after Hadi's.
+What a look leaves out stays as Hadi has it, and the dark theme keeps Hadi's colours until `dark` is given. Beside `adopt.css` it stands in a stylesheet: "An application with screens of its own" in `docs/integration.md`.
 
 ## The head of a page
 

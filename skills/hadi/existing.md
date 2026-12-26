@@ -44,7 +44,7 @@ A piece that does not fit is written in `docs/hadi.md` with its reason in one li
 **How it keeps its own colours.** `adopt.css` and `styles.css` bring Hadi's green with them, and every colour that is not given stays Hadi's, without a word. So before the first piece goes in:
 
 1. Write down the colours it has today from its own stylesheet, in the light and in the dark: the grounds, the words, the lines, the main colour with its pale ground and the word on it, the link, the states and what each means. Take the logo as the file it is.
-2. All of them go into one `look`, every name of `ColourName` for `light` and for `dark`; only the five `hue` of the drawings may stay out. One that the application has no colour for is worked out from its own neighbour, and not left to Hadi. What is not a colour (corners, shadows, letters) stays out of it.
+2. All of them go into one `look`, every name of `ColourName` for `light` and for `dark`; only the five `hue` of the drawings may stay out, where they go with the main colour. No dark theme: `light` alone. One that the application has no colour for is worked out from its own neighbour, and not left to Hadi. What is not a colour (corners, shadows, letters) stays out of it.
 3. `lookFaults(look)` says which cannot be read. That shade alone moves to the nearest one that can, and the card names it.
 4. How it is put in, for `adopt.css`, for a class `dark` and for paper: "An application with screens of its own" in `docs/integration.md`. An application that has no dark theme gives `HadiProvider` `theme="light"`: left out it follows the computer, and there the dark would be Hadi's.
 5. See it: every page in the light and in the dark, a sign, a drawing and a print from the dark. No green of Hadi's is left but where green is a state.
@@ -59,7 +59,7 @@ The parts. All of them are taken unless the request names some. What the card sh
 |---|---|
 | The flow and the story of each page | How the work on each is divided; what is shown and what is left out; which pages stay, join or go; their order; what stands first on each |
 | Calculations and rules | Each change by itself, with its old and new results |
-| The shape: where the pages stand, what is always in sight | Which of two or three shapes; the entries and their order; what the search finds; which notifications are worth a stop |
+| The shape: where the pages stand, what is always in sight | Nothing to choose: Hadi's side menu, at the foot on a phone. The entries and their order; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |
 | The pieces above | Which fit, and where each stands; which of the application's own drawings, cards and menus they take the place of |
