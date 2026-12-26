@@ -226,7 +226,7 @@ describe("hadi-check --pieces", () => {
           "src/a.tsx": `import { AppShell, DataStamp, Explains } from "hadi-ui";
             const talk = { about: "Orders" };
             ${more}
-            export const A = () => <AppShell brand="a } b" top=${top}><DataStamp /><Explains /></AppShell>;`,
+            export const A = () => <AppShell brand="a } b" start={<b>Today's</b>} top=${top}><DataStamp /><Explains /></AppShell>;`,
         }).root,
       );
     const bar = with_('"bar"', ""),

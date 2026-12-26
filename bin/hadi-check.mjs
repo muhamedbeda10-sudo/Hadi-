@@ -170,9 +170,10 @@ const head = (text) => {
   let deep = 0,
     quote = "",
     out = "";
-  for (const c of text) {
+  for (const [i, c] of [...text].entries()) {
     if (quote) quote = c === quote ? "" : quote;
-    else if (/["'`]/.test(c)) quote = c;
+    // The mark in "today's" is no quote.
+    else if (/["'`]/.test(c) && !(c === "'" && /\w/.test(text[i - 1] ?? ""))) quote = c;
     else if (c === "{") deep++;
     else if (c === "}") deep--;
     else if (!deep && c === ">") break;

@@ -497,6 +497,8 @@ describe("work on the page", () => {
               runs++;
               await person(Promise.resolve(true));
               await new Promise<void>((ok) => (free = ok));
+              // As a step says that waited for the page and was interrupted.
+              return "It did not show.";
             },
           },
         ]);
@@ -516,6 +518,42 @@ describe("work on the page", () => {
     await act(async () => free());
     expect(await screen.findByText(/is saved/, {}, { timeout: 4000 })).toBeInTheDocument();
     expect(runs).toBe(1);
+  });
+  it("keeps the same steps begun again apart from the walk before, whose form was still open", async () => {
+    const ran: string[] = [],
+      forms: ((yes: boolean) => void)[] = [];
+    const step = (label: string): H.WalkStep => ({
+      label,
+      run: async ({ person }) => {
+        ran.push(label);
+        await person(new Promise((ok) => forms.push(ok)));
+      },
+    });
+    function Three() {
+      const walk = H.useWalk(),
+        [steps] = useState(() => ["a", "b", "c"].map(step));
+      return (
+        <>
+          <button onClick={() => walk.begin("Three", steps)}>Begin</button>
+          <H.WalkBar walk={walk} />
+        </>
+      );
+    }
+    show(<Three />);
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(forms).toHaveLength(1), { timeout: 4000 });
+    fireEvent.click(screen.getByRole("button", { name: "Leave it" }));
+    fireEvent.click(screen.getByText("Begin"));
+    await waitFor(() => expect(forms).toHaveLength(2), { timeout: 4000 });
+    // The form of the first walk: the second one still waits for its own.
+    await act(async () => forms[0]!(true));
+    expect(screen.getByText("Waits for your press")).toBeInTheDocument();
+    expect(screen.getByText(/Nothing is changed yet/)).toBeInTheDocument();
+    for (const n of [2, 3]) {
+      await act(async () => forms[n - 1]!(true));
+      await waitFor(() => expect(forms).toHaveLength(n + 1), { timeout: 4000 });
+    }
+    expect(ran).toEqual(["a", "a", "b", "c"]);
   });
   it("says what went wrong and goes no further", async () => {
     const me = userEvent.setup();

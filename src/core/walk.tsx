@@ -321,6 +321,8 @@ export function useWalk(): Walk {
     [now, setNow] = useState<Going>(NONE),
     is = useRef(now),
     turn = useRef(0),
+    /** Which walk it is: an application may begin the same steps again while the form of the walk before is still open. */ walkNo =
+      useRef(0),
     /** The step that is still at work after the person took over. */ working = useRef<Promise<unknown> | null>(null);
   const put = useCallback((next: Partial<Going>) => {
     is.current = { ...is.current, ...next };
@@ -350,12 +352,12 @@ export function useWalk(): Walk {
       if (yes) {
         saved = true;
         // Also of a form that was still open when they stopped it: what was said then is no longer true.
-        if (is.current.steps === steps) put(is.current.mode === "stopped" ? { saved, said: t.walkSaved } : { saved });
+        if (walkNo.current === own) put(is.current.mode === "stopped" ? { saved, said: t.walkSaved } : { saved });
       }
       if (alive()) put({ mode: "runs" });
       return yes;
     };
-    const { steps } = is.current;
+    const own = walkNo.current;
     put({ mode: "runs", said: "" });
     // Never two steps at a time: what one began before the person took over comes to its end first.
     await working.current;
@@ -373,8 +375,8 @@ export function useWalk(): Walk {
         why = e instanceof Error ? e.message : `${e}`;
       }
       if (!alive()) {
-        // Saved by the person before they took over: it is not done a second time.
-        if (saved && !why && is.current.steps === steps && live()) put({ at: is.current.at + 1 });
+        // Saved by the person before they took over: it is not done a second time, whatever the step says of its end.
+        if (saved && walkNo.current === own && live()) put({ at: is.current.at + 1 });
         return;
       }
       if (why) return finish("stopped", why);
@@ -394,6 +396,7 @@ export function useWalk(): Walk {
     begin: (title, steps, back) => {
       if (live()) return;
       working.current = null;
+      walkNo.current++;
       put({ title, steps, back, at: 0, said: "", saved: false, mode: "runs" });
       void go();
     },
