@@ -89,7 +89,7 @@ export function HadiProvider({
   const systemDark = useMedia("(prefers-color-scheme: dark)");
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const wanted = theme === "system" ? (systemDark ? "dark" : "light") : theme,
-    paper = usePaper(wanted === "dark"),
+    paper = usePaper(),
     // Paper is light, whatever the screen has: what is drawn by `theme` too, and a look, whose colours stand on the element.
     shown = paper ? "light" : wanted;
   const direction = dir ?? (RTL.test(locale) ? "rtl" : "ltr");

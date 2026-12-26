@@ -263,22 +263,22 @@ export function usePrinting(on: boolean, ref: RefObject<HTMLElement | null>) {
   return now;
 }
 
+// On a server there is no layout, and React 18 warns of one there.
+const useAtOnce = typeof window === "undefined" ? useEffect : useLayoutEffect;
 /** True from before the browser lays the page out for paper until that is done, for the one place that chooses the theme. */
-export function usePaper(on: boolean) {
+export function usePaper() {
   const [now, setNow] = useState(false);
-  useEffect(() => {
-    if (!on) return;
-    // Before the tables, which draw every row for paper: so they are not drawn twice.
+  // In the light too, and before the effects of what stands in the page: listeners are told in the order they came, and a table that draws every row for paper would draw them in the dark first.
+  useAtOnce(() => {
     const start = () => flushSync(() => setNow(true)),
       end = () => setNow(false);
-    window.addEventListener("beforeprint", start, true);
+    window.addEventListener("beforeprint", start);
     window.addEventListener("afterprint", end);
     return () => {
-      window.removeEventListener("beforeprint", start, true);
+      window.removeEventListener("beforeprint", start);
       window.removeEventListener("afterprint", end);
-      setNow(false);
     };
-  }, [on]);
+  }, []);
   return now;
 }
 

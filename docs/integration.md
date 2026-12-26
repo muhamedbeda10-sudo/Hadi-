@@ -229,15 +229,17 @@ export const ownColours = lookCss(look);
 
 - It is a string of CSS: a `<style>` in the application's frame, or a `.css` file written by a small script before the build. In Next the library runs in the browser's part, so call it in a client component or in that script, and not in a layout of the server.
 - Where `styles.css` is used the look goes to `HadiProvider look`, and this stylesheet is not needed. Beside `adopt.css` do not give it to the provider too. Give the provider the application's own `theme` and `density`: left out, the theme follows the computer and not the application's switch.
-- The signs with depth, the charts and the frame of the assistant take `brand` from it. What does not is in the look too: `signs: { warm: "#…", steel: "#…" }` for the warm and the grey part of the signs, one colour each, and `assistant: ["#…", "#…"]` for the colours that run round the assistant's box. The five hues of the charts are `hue-1` to `hue-5`.
-- In the application's tests no colour is left to Hadi, and all can be read. Without a dark theme it is `lookLeft(look, ["light"])`:
+- The signs with depth, the charts and the frame of the assistant take `brand` from it. What does not is in the look too: `signs: { warm: "#…", steel: "#…" }` for the warm and the grey part of the signs, one colour each, and `assistant: ["#…", "#…"]` for the colours that run round the assistant's box. The five hues of the drawings are `hue-1` to `hue-5`; where Hadi's go with yours, write them down as they are.
+- In the application's tests no colour is left to Hadi (`lookLeft`), and all can be read (`lookFaults`). Without a dark theme it is `lookLeft(look, ["light"])`:
 
 ```ts
 expect(lookLeft(look)).toEqual([]);
 expect(lookFaults(look)).toEqual([]);
 ```
 
-**On 0.18.0 and before** `lookCss(look)` writes the dark for `data-theme="dark"` alone and for paper too: with a class `dark` the page falls back to Hadi's green, and a print from the dark comes out pale. Until the application takes the newer version, write the stylesheet from `lookVars(look, dark)` instead, `.hd-root{…}` for the light and `@media screen{.hd-root:is([data-theme="dark"],.dark){…}}` for the dark, and set `--hd-sign-warm-top`, `-left`, `-right`, `--hd-sign-steel-top`, `-left`, `-right` and `--hd-ai-colours` there. A page of `HadiProvider` printed from the dark is pale there too: the application switches to the light on `beforeprint`, inside `flushSync`, and back on `afterprint`. All of this can go with the newer version.
+**On 0.18.0 and before** `lookCss(look)` writes the dark for `data-theme="dark"` alone and for paper too: with a class `dark` the page falls back to Hadi's green, and a print from the dark comes out pale. Until the application takes the newer version, write the stylesheet from `lookVars(look, dark)` instead, `.hd-root{…}` for the light and `@media screen{.hd-root:is([data-theme="dark"],.dark){…}}` for the dark, and set `--hd-sign-warm-top`, `-left`, `-right`, `--hd-sign-steel-top`, `-left`, `-right` and `--hd-ai-colours` there. A page of `HadiProvider` printed from the dark is pale there too: the application switches to the light on `beforeprint`, inside `flushSync`, and back on `afterprint`. With the newer version all of this can go: the stylesheet becomes `lookCss(look)`, and the colours of the signs and of the assistant's box move into `signs` and `assistant` of the look, or Hadi's come back. One colour gives all three sides of a part there, so sides that were chosen one by one can look a little different.
+
+**A page that prints by itself** calls `window.print()` from the press or from a timer, and not inside an effect: there React cannot draw the page anew before the browser takes it, so a look stays dark on paper and a long table prints only the rows in view.
 
 ## The frame
 

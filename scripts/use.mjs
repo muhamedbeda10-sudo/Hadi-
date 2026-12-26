@@ -1740,6 +1740,32 @@ const wholeTable = async ([lang, theme, width]) => {
   say(`${who} the marks of a chart's key are printed`, ink === "exact", ink);
   await context.close();
 };
+// A row turns out higher in the same breath in which the list is moved far: it stays where it was moved to.
+const movedFar = async ([lang, theme]) => {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" }),
+    page = await context.newPage();
+  await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/table`);
+  await page.locator(".hd-table tbody tr[data-row]").first().waitFor();
+  const at = await page.evaluate(async () => {
+    const box = document.querySelector(".hd-table").closest(".hd-scroll"),
+      wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    box.scrollTop = 20000;
+    await wait(500);
+    const row = box.querySelector("tr[data-row]"),
+      over = row.getBoundingClientRect().bottom < box.getBoundingClientRect().top;
+    await new Promise((r) => requestAnimationFrame(r));
+    row.querySelector("td").style.height = `${row.offsetHeight + 24}px`;
+    box.scrollTop = 90000;
+    await wait(500);
+    return { over, top: Math.round(box.scrollTop) };
+  });
+  say(
+    `[${lang} ${theme}] a list that was moved far is not thrown back by a row that grew`,
+    at.over && Math.abs(at.top - 90000) < 200,
+    JSON.stringify(at),
+  );
+  await context.close();
+};
 // Paper is light: what was drawn on a dark screen is not printed in pale letters, in Hadi's own colours and in a look.
 const fromTheDark = async ([lang, look]) => {
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" }),
@@ -2239,6 +2265,12 @@ await Promise.all(
     ["ar", ""],
     ["en", "ink"],
   ].map(fromTheDark),
+);
+await Promise.all(
+  [
+    ["en", "light"],
+    ["ar", "dark"],
+  ].map(movedFar),
 );
 await Promise.all(
   [

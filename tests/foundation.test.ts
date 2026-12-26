@@ -32,11 +32,21 @@ describe("colours", () => {
     );
   });
   it("a look says which colours it leaves to Hadi, and names the signs and the box of the assistant", () => {
-    expect(lookLeft({}).length).toBe(Object.keys(LOOK.light).length + Object.keys(LOOK.dark).length);
-    expect(lookLeft(LOOK)).toEqual([]);
-    const { scrim: _, ...dark } = LOOK.dark;
-    expect(lookLeft({ light: LOOK.light, dark })).toEqual(["dark: scrim"]);
-    expect(lookLeft({ light: LOOK.light }, ["light"])).toEqual([]);
+    const hues = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hue-${n}`, "#336699"])),
+      light = { ...LOOK.light, ...hues },
+      { scrim: _, ...dark } = { ...LOOK.dark, ...hues },
+      rest = { signs: { warm: "#336699", steel: "#8899aa" }, assistant: [] };
+    expect(lookLeft({}).length).toBe(Object.keys(light).length * 2 + 3);
+    expect(lookLeft(LOOK).join()).toMatch(
+      /^light: hue-1,.*light: hue-5,dark: hue-1,.*signs: warm,signs: steel,assistant$/,
+    );
+    expect(lookLeft({ light, dark, ...rest })).toEqual(["dark: scrim"]);
+    expect(lookLeft({ light, ...rest }, ["light"])).toEqual([]);
+    expect(lookFaults(rest)).toEqual([]);
+    expect(lookFaults({ signs: { warm: "orange" }, assistant: ["#336699", ""] })).toEqual([
+      'signs warm: "orange" is not #rrggbb',
+      'assistant 2: "" is not #rrggbb',
+    ]);
     const own = { signs: { warm: "#336699", steel: "#8899aa" }, assistant: ["#336699", "#99ccff"] };
     for (const dark of [false, true]) {
       const vars = lookVars(own, dark);
