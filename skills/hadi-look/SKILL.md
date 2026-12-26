@@ -22,7 +22,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 **One that already has its own screens:** `hadi-ui/adopt.css`, which carries the tokens and the `hd-*` components and touches no plain element. Then:
 
 1. `class="hd-root" data-density="compact"` on `<html>`, on the error page too. The dark theme is `data-theme="dark"` or a class `dark` on that same element, so keep the application's own switch.
-2. Point the application's own colour, corner and shadow names at the `--hd-*` tokens, and delete their old dark values. This changes most of it in one place.
+2. First write its own colours into the `look` and load them after `adopt.css` ("An application with screens of its own" in `docs/integration.md`): without that the next step turns it green. Then point the application's own colour, corner and shadow names at the `--hd-*` tokens, and delete their old dark values. This changes most of it in one place.
 3. The shared components next (buttons, badges, tabs, tooltips, fields, menus, dialogs, tables), then the navigation, then what is left on each page.
 4. Where the application's own component does more than the library's, keep its behaviour and draw it with the tokens.
 5. Remove the old styles and components nothing uses any more.
@@ -39,11 +39,11 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 | An assistant | `AssistantButton`, `Assistant`, `Proposal`, `Suggested`, `Insight`, `MadeByAi` | "The assistant": nothing changes without a press |
 | A remark from the floor | `ReportProblem`; the application keeps them, behind its own permissions | |
 
-**The frame** is the shape that was agreed (`docs/hadi.md`, or part 8 of `docs/design.md`); an application that exists keeps the one it has. Not agreed yet: two or three from "The shape of an application" go on the card, do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top.
+**The frame** is the shape that was agreed (`docs/hadi.md`, or part 8 of `docs/design.md`); an application that exists keeps the one it has, and takes Hadi's side menu under "طبق هادي". Not agreed yet, for a new application: two or three from "The shape of an application" go on the card, do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top.
 
 ## Settings
 
-- **The style** is one `look` on `HadiProvider`, in one file of the application, or `lookCss(look)` beside `adopt.css`, never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep what is there. For a new application, and under "طبق هادي", two or three go on the card by "The style of an application"; one asked for alone is settled in words, and only where the ask leaves it open, and goes to its end. An identity that is only one colour is `brand`.
+- **The style** is one `look` on `HadiProvider`, in one file of the application, or in a stylesheet beside `adopt.css` (`docs/integration.md`), never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep what is there. Under "طبق هادي" the application keeps its own logo and colours, all written into the `look` (`existing.md` of `hadi`). For a new application two or three go on the card by "The style of an application"; one asked for alone is settled in words, and only where the ask leaves it open, and goes to its end. An identity that is only one colour is `brand`.
 - Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
 - Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.
 - A count in the menu that is still loading is `count: null`, so the menu does not move when it arrives.
