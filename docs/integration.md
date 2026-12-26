@@ -57,7 +57,7 @@ Your utilities work on the components' `className`.
 
 ## Moving an existing application over
 
-1. Install, add the CSS and put the provider around **one** page. `fullPage` off: nothing outside it changes.
+1. Install, add the CSS and put the provider around **one** page. `fullPage` off: nothing outside it changes. The provider draws one plain `div`, `.hd-root`, around the page. Where the page took its height from the box above it (a flex column, a list with `fill` or a scroll of its own), that `div` stands between and the height ends there: hand it on with a rule for that place alone, and not for every `.hd-root`: `.my-frame > .hd-root { display: flex; flex: 1; flex-direction: column; min-block-size: 0; min-inline-size: 0 }`.
 2. Move that page. Look at it in both languages, both themes and on a phone.
 3. Map your states to the five tones in one file.
 4. Go on page by page. Take the old components out when nothing uses them.

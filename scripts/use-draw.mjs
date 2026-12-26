@@ -163,6 +163,16 @@ const tried = async ([lang, theme, width]) => {
     say(`${who} a long way down there are rows`, holes);
     const later = await covered();
     say(`${who} and no dot lies on a word there`, later.words > 1 && !later.hit, JSON.stringify(later));
+    // Moved sideways the heads keep their ground, or the rows show through them.
+    const head = await grid.evaluate((g) => {
+      const row = g.querySelector(".hd-dates-head > .hd-dates-row");
+      return {
+        ground:
+          getComputedStyle(row).backgroundColor === getComputedStyle(g.querySelector(".hd-dates-name")).backgroundColor,
+        all: row.offsetWidth >= g.scrollWidth - 1,
+      };
+    });
+    say(`${who} the ground of the heads is as wide as the dates`, head.ground && head.all, JSON.stringify(head));
     const last = page.locator(".hd-dated").nth(1).locator(".hd-where-ways button").last();
     for (let i = 0; i < 3; i++) {
       await press(last);

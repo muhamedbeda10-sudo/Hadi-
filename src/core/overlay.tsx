@@ -105,6 +105,8 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
           className={cx(kind === "drawer" ? "hd-drawer" : "hd-dialog", wide && "hd-wide")}
           aria-describedby={undefined}
           {...overPage}
+          // The dialog hears the key before what stands in it does: a cell being written in, a search with words.
+          onEscapeKeyDown={(e) => (e.target as Element | null)?.closest?.("[data-escape]") && e.preventDefault()}
           onOpenAutoFocus={(e) => {
             const safe = (e.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-autofocus]");
             if (safe) {

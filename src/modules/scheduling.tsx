@@ -94,7 +94,17 @@ export function Gantt({
     { format, dir, t: words } = useHadi();
   const small = useMedia("(max-width: 640px)"),
     names = small ? 120 : 180,
-    zoom = useZoom({ name: name && `plan.${name}`, min: 0.25, max: 4, axis: "x", fixed: names, grow: true }),
+    // Today is one of the days drawn.
+    ahead = daysBetween(from, today),
+    zoom = useZoom({
+      name: name && `plan.${name}`,
+      min: 0.25,
+      max: 4,
+      axis: "x",
+      fixed: names,
+      stays: ahead >= 0 && ahead < days ? (ahead + 0.5) * fullDay : null,
+      grow: true,
+    }),
     dayWidth = Math.max(4, fullDay * zoom.zoom),
     // Under this width a day has no room for its number: every second, or the first of each week.
     every = dayWidth >= 20 ? 1 : dayWidth >= 12 ? 2 : 7;

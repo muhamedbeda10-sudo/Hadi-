@@ -25,6 +25,8 @@ export interface ZoomOptions {
   axis?: "both" | "x";
   /** Pixels at the start edge that do not grow, such as the names beside a plan. */
   fixed?: number;
+  /** A place that the buttons keep where it stands while it is in sight, such as today: pixels at 100% from where the growing part begins. Else they keep the start. The wheel and the fingers keep what they point at. */
+  stays?: number | null;
   /** Fitting the width may also make it larger than 100%, for a picture or a plan. */
   grow?: boolean;
   /** Set to false to switch it off. */
@@ -49,6 +51,7 @@ export function useZoom({
   max = 2,
   axis = "both",
   fixed = 0,
+  stays,
   grow,
   on = true,
 }: ZoomOptions = {}): Zoom {
@@ -63,8 +66,13 @@ export function useZoom({
     if (!on || Math.abs(to - zoom) < 0.001) return;
     if (el) {
       const r = el.getBoundingClientRect();
-      // Buttons keep the start and the top in place; the wheel and the fingers keep what they point at.
-      const px = at ? Math.max(fixed, rtl() ? r.right - at.x : at.x - r.left) : fixed,
+      // Buttons keep the start and the top in place, or what `stays`; the wheel and the fingers keep what they point at.
+      const there = fixed + (stays ?? -Infinity) * zoom - Math.abs(el.scrollLeft),
+        px = at
+          ? Math.max(fixed, rtl() ? r.right - at.x : at.x - r.left)
+          : there >= fixed && there <= el.clientWidth
+            ? there
+            : fixed,
         py = at ? at.y - r.top : 0;
       hold.current = { x: (Math.abs(el.scrollLeft) + px - fixed) / zoom, y: (el.scrollTop + py) / zoom, px, py, to };
     }

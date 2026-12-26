@@ -214,7 +214,11 @@ function MaterialsPage({ l }: { l: L }) {
     months = D.periods(l),
     [tab, setTab] = useState("all"),
     [find, setFind] = useState(""),
-    [open, setOpen] = useState<{ m: M.PlannedMaterial; i: number } | null>(null);
+    [at, setAt] = useState<{ key: string; i: number } | null>(null);
+  // The key is kept and not the row: a refresh changes what is open, and one that is gone closes it.
+  const keyOf = (m: M.PlannedMaterial) => `${m.code}|${m.unit}`,
+    m = at && all.find((x) => keyOf(x) === at.key),
+    open = m ? { m, i: at.i } : null;
   const is = (m: M.PlannedMaterial, s: string) => m.balances.some((b) => M.balanceState(b) === s),
     shown = all.filter(
       (m) =>
@@ -247,8 +251,8 @@ function MaterialsPage({ l }: { l: L }) {
           full
           materials={shown}
           periods={months}
-          onExplain={(m, i) => setOpen({ m, i })}
-          onOpen={(m) => setOpen({ m, i: 1 })}
+          onExplain={(m, i) => setAt({ key: keyOf(m), i })}
+          onOpen={(m) => setAt({ key: keyOf(m), i: 1 })}
           name="gallery-materials"
           pageFilters={{
             value: { tab, find },
@@ -257,7 +261,7 @@ function MaterialsPage({ l }: { l: L }) {
               setFind(String(kept.find ?? ""));
             },
           }}
-          openKey={open && `${open.m.code}|${open.m.unit}`}
+          openKey={open && at!.key}
           toolbar={
             <H.SearchInput
               label={l("Search materials", "بحث في المواد")}
@@ -275,7 +279,7 @@ function MaterialsPage({ l }: { l: L }) {
             panelKey={`${open.m.code}${open.i}`}
             title={open.m.code}
             sub={open.m.name}
-            onClose={() => setOpen(null)}
+            onClose={() => setAt(null)}
             actions={<H.Button variant="main">{l("Ask for a purchase", "طلب شراء")}</H.Button>}
           >
             <H.Section level={3} title={l(`Balance in ${months[open.i]}`, `رصيد ${months[open.i]}`)}>

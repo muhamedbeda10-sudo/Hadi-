@@ -19,7 +19,7 @@ import { daysBetween, type Format } from "../foundation/format";
 import { useEvent, usePrinting, useRoom } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { type Nearer, TimeSteps, useTurns } from "./nearer";
-import { afterMonth, monthsOf, periodName, periodsOf, type Sight } from "./sight";
+import { afterMonth, monthOf, monthsOf, periodName, periodsOf, type Sight } from "./sight";
 
 /** What a mark speaks of: `mark` comes back in `onOpen` and `tell`. */
 interface Marked {
@@ -64,7 +64,7 @@ export interface DateRowsProps<R> {
   last?: { head: string; wide?: number };
   /** The height of a row. */
   high?: number;
-  /** A line over all rows on this day: `2026-12-26`. */
+  /** A line over all rows on this day: `2026-12-26`. While it is in sight, the button that goes into the time goes into its month. */
   today?: string;
   /** What stands in a row: `DateSpan`, `DateDot`, `DateStart` or `DateSquare` in `dates`. Give the same function as long as nothing in the rows changes, or each move draws all of them anew. */
   draw: (row: R) => {
@@ -290,6 +290,15 @@ export function DateRows<R>(props: DateRowsProps<R>) {
       share = rtl ? (right - (x ?? start)) / width : ((x ?? start) - left) / width;
     return months.filter((m) => days.months.find((d) => d.key === m)!.at <= share).at(-1) ?? months[0]!;
   };
+  /** Where the button goes in: the month of today while its line is in sight, else the first in sight. */
+  const monthNow = () => {
+    const line = box.current!.querySelector(".hd-dates-head .hd-dates-now")?.getBoundingClientRect().left,
+      view = box.current!.getBoundingClientRect(),
+      [from, to] = rtl
+        ? [view.left + (narrow ? 0 : lastWide), view.right - namesWide]
+        : [view.left + namesWide, view.right - (narrow ? 0 : lastWide)];
+    return line !== undefined && line >= from && line <= to ? monthOf(today!) : monthAt(null);
+  };
   const monthOfMark = (mark: Element) => {
     const { left, right } = mark.getBoundingClientRect();
     return monthAt(rtl ? right - 6 : left + 6);
@@ -351,11 +360,12 @@ export function DateRows<R>(props: DateRowsProps<R>) {
   const said = tip && tell?.(tip.r, tip.mark);
   return (
     <div className="hd-dated">
-      {near && <TimeSteps near={near} month={() => monthAt(null)} />}
+      {near && <TimeSteps near={near} month={monthNow} />}
       <div
         ref={box}
         className="hd-scroll hd-dates"
         data-time={near ? "" : undefined}
+        data-escape={tip ? "" : undefined}
         data-narrow={narrow || undefined}
         role="grid"
         aria-label={label}

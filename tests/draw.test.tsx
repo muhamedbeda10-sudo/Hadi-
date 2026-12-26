@@ -296,6 +296,36 @@ describe("DateRows", () => {
     await userEvent.keyboard("{ArrowDown}{Enter}");
     expect(opened).toHaveBeenLastCalledWith("R1", "");
   });
+  it("goes with the button into the month of today while its line is in sight, else into the first in sight", async () => {
+    const wide = { left: 0, right: 1000, width: 1000, top: 0, bottom: 500, height: 500 };
+    for (const [line, month] of [
+      [700, "2027-09"],
+      [1200, "2027-01"],
+    ] as const) {
+      const rects = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+        return (this.matches(".hd-dates-now") ? { ...wide, left: line } : wide) as DOMRect;
+      });
+      const into = vi.fn(),
+        now = { first: "2027-01-01", months: 12, cut: "month" } as const;
+      const { unmount } = show(
+        <H.DateRows
+          label="Time"
+          rows={rows}
+          rowKey={(r) => r}
+          time={now}
+          near={{ whole: now, now, path: [now], deeper: true, into, out: () => {}, aside: () => {}, turned: null }}
+          today="2027-09-10"
+          names={{ head: "Row", wide: 0 }}
+          draw={draw}
+          onOpen={() => {}}
+        />,
+      );
+      await userEvent.click(document.querySelector(".hd-where-ways > button:last-child")!);
+      expect(into).toHaveBeenLastCalledWith(`${month}-01`);
+      unmount();
+      rects.mockRestore();
+    }
+  });
   it("names the days of a map by their number, in Arabic too", () => {
     show(
       <H.DateRows

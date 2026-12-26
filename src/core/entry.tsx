@@ -447,7 +447,14 @@ export function EditCell({ label, value, children, kind = "text", options, check
     onBlur: () => void save(text, false),
   };
   return (
-    <span ref={box} className="hd-editcell" data-open data-kind={kind} aria-busy={state === "busy" || undefined}>
+    <span
+      ref={box}
+      className="hd-editcell"
+      data-open
+      data-escape
+      data-kind={kind}
+      aria-busy={state === "busy" || undefined}
+    >
       {options ? (
         <Select
           {...shared}

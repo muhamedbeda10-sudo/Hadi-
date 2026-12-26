@@ -463,6 +463,31 @@ describe("the side panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }), { detail: 2 });
     expect(cancel).not.toHaveBeenCalled();
   });
+  it("leaves Escape to a cell being written in and to a search with words in it", async () => {
+    const u = userEvent.setup(),
+      close = vi.fn();
+    function Window() {
+      const [find, setFind] = useState("");
+      return (
+        <H.Dialog open title="Choose" onClose={close}>
+          <H.SearchInput label="Find" value={find} onChange={setFind} />
+          <H.EditCell label="Count" value={5} kind="number" onSave={() => {}} />
+        </H.Dialog>
+      );
+    }
+    show(<Window />);
+    await u.type(screen.getByRole("searchbox"), "ab");
+    await u.keyboard("{Escape}");
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    await u.click(screen.getByRole("button", { name: /Count/ }));
+    await u.type(screen.getByRole("textbox"), "7");
+    await u.keyboard("{Escape}");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+    await u.click(screen.getByRole("searchbox"));
+    await u.keyboard("{Escape}");
+    expect(close).toHaveBeenCalledTimes(1);
+  });
   it("takes the question of a window back when another record comes into it", async () => {
     const u = userEvent.setup(),
       close = vi.fn(),

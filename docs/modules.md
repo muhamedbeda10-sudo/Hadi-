@@ -300,7 +300,7 @@ What fell below its minimum, with the quantity the application suggests.
 Work on a time line, a row per machine, line or order. Overlaps get a second lane and delay is drawn. Work on a time line.
 
 - **Interaction:** Drag a task, or arrows: a day, or a row. The application decides and sends new tasks back.
-- **States:** The days grow and shrink with Ctrl and the wheel; the names stay. Overlaps get a second lane; delay is drawn; `locked` does not move.
+- **States:** The days grow and shrink with Ctrl and the wheel, around the pointer, or with the buttons, which keep today where it stands while it is in sight; the names stay. Overlaps get a second lane; delay is drawn; `locked` does not move.
 - **Small screens:** Scrolls; the names stay.
 - **Accessibility:** Every move is read out.
 

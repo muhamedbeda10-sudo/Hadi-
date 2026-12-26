@@ -279,6 +279,7 @@ export function SearchInput({ value, onChange, label, placeholder, className }: 
       <input
         type="search"
         className="hd-input"
+        data-escape={value ? "" : undefined}
         aria-label={label}
         placeholder={placeholder}
         value={value}

@@ -380,6 +380,19 @@ const person = async ([lang, theme, width]) => {
       const d = await task.boundingBox();
       d.x -= (await edge()) - e0;
       say(`${who} dropping the draft puts it back`, Math.abs(d.x - a.x) < 2);
+      const today = () =>
+          page
+            .locator(".hd-gantt-today")
+            .first()
+            .evaluate((e) => e.getBoundingClientRect().left),
+        stood = await today();
+      await page.locator(".hd-gantt-foot .hd-zoom button").nth(2).click();
+      await page.waitForTimeout(120);
+      say(
+        `${who} a plan made larger keeps today where it stood`,
+        Math.abs((await today()) - stood) < 3,
+        `${(await today()) - stood}`,
+      );
       await go("demo/planning/materials");
       await filled();
       await page
