@@ -1,4 +1,4 @@
-// Builds dist/: one JavaScript file per entry, types, styles in two forms, fonts and tokens.
+// Builds dist/: one JavaScript file per source file, types, styles in two forms, fonts and tokens.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,11 @@ const pkg = JSON.parse(readFileSync(at("package.json"), "utf8")),
 const modules = readdirSync(at("src/modules"))
   .filter((f) => f.endsWith(".tsx") && f !== "shared.tsx")
   .map((f) => f.slice(0, -4));
+const entry = {
+  index: at("src/index.ts"),
+  templates: at("src/templates/index.tsx"),
+  ...Object.fromEntries(modules.map((m) => [m, at(`src/modules/${m}.tsx`)])),
+};
 await build({
   root,
   configFile: false,
@@ -29,15 +34,17 @@ await build({
     target: "es2022",
     lib: {
       formats: ["es"],
-      entry: {
-        index: at("src/index.ts"),
-        templates: at("src/templates/index.tsx"),
-        ...Object.fromEntries(modules.map((m) => [m, at(`src/modules/${m}.tsx`)])),
-      },
+      entry,
     },
     rollupOptions: {
       external: (id) => outside.some((d) => id === d || id.startsWith(`${d}/`)),
-      output: { banner: '"use client";', chunkFileNames: "shared-[hash].js" },
+      // One file for each of ours: a bundler shares out files, never parts of one, so in one file every page carried what any page uses.
+      output: {
+        banner: '"use client";',
+        preserveModules: true,
+        preserveModulesRoot: at("src"),
+        entryFileNames: ({ name }) => (name in entry ? `${name}.js` : `parts/${name.replaceAll("/", "-")}.js`),
+      },
     },
   },
 });

@@ -2,7 +2,8 @@ import { Mic, Square, Volume2, X } from "lucide-react";
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useStored } from "../foundation/hooks";
-import { useHadi } from "../foundation/provider";
+import { useHadi, useWords } from "../foundation/provider";
+import { VOICE } from "../words/voice";
 import { IconButton } from "./button";
 import { Segmented } from "./nav";
 
@@ -143,7 +144,8 @@ export function Microphone({
   /** The languages people speak here. Default: Arabic of Egypt, and English. */
   tongues?: { value: string; label: string }[];
 }) {
-  const { t, locale } = useHadi(),
+  const { locale } = useHadi(),
+    t = useWords(VOICE),
     all = tongues ?? [
       { value: "ar-EG", label: "العربية" },
       { value: "en-US", label: "English" },
@@ -228,7 +230,7 @@ function Listens({
   onTongue: (to: string) => void;
   onAway: () => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(VOICE),
     [seconds, setSeconds] = useState(0),
     stop = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -284,7 +286,7 @@ function Listens({
 
 /** Reads an answer aloud, with a voice that is on the device: one from the browser's maker would send the words away. Nothing is drawn where the device has none for their language. `extra={(turn) => <ReadAloud text={plainAnswer(turn.answer ?? turn.text ?? "")} />}` */
 export function ReadAloud({ text }: { text: string }) {
-  const { t } = useHadi(),
+  const t = useWords(VOICE),
     [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]),
     [on, setOn] = useState(false),
     mine = useRef(false);

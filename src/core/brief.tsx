@@ -1,7 +1,8 @@
 import { ChevronDown, ChevronUp, Sunrise } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStored } from "../foundation/hooks";
-import { useHadi } from "../foundation/provider";
+import { useWords } from "../foundation/provider";
+import { BRIEF } from "../words/brief";
 import { Button, IconButton } from "./button";
 
 /** Two to four sentences above the first page of the day: what changed, what is worst, where to begin. The application works them out from its own figures, and each name in them opens its rows. A person folds it away; it stays folded and says when there is something new. */
@@ -22,7 +23,7 @@ export function Brief({
   /** Opens the assistant on it. */ onMore?: () => void;
   more?: string;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(BRIEF),
     [shut, setShut] = useStored<string | null>(`brief.${name}`, null),
     says = title ?? t.brief;
   if (shut !== null)

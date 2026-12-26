@@ -29,7 +29,8 @@ import {
 import { flushSync } from "react-dom";
 import type { Noun } from "../foundation/format";
 import { useRoom } from "../foundation/hooks";
-import { Link, type Tone, useHadi } from "../foundation/provider";
+import { Link, type Tone, useHadi, useWords } from "../foundation/provider";
+import { MINE } from "../words/mine";
 import {
   addCard,
   BESIDE_MOST,
@@ -119,7 +120,7 @@ export function OwnDashboard({
   /** Somebody else's: it is looked at. */
   readOnly?: boolean;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(MINE),
     toast = useToast(),
     page = useRef<HTMLDivElement>(null),
     small = useRoom(page, { w: 1200, h: 800 }).w < 760,
@@ -251,7 +252,7 @@ function Rows({
   card: (card: PlacedCard, row: number, drawn: Drawn) => ReactNode;
   /** `sure`: the hand has let go, so it is kept. */ onChange: (rows: CardRow[], sure: boolean) => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(MINE),
     [pull, setPull] = useState<{ id: string; spot: CardSpot | null } | null>(null);
 
   const spotAt = (box: Element, id: string, x: number, y: number): CardSpot | null => {
@@ -428,7 +429,7 @@ function CardFace({
   doing?: Doing;
   drawn: Drawn;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(MINE),
     id = useId(),
     kinds = ready.data && kindsOf(ready.data),
     kind = kinds && !kinds.includes(c.kind) ? kinds[0]! : c.kind,
@@ -607,7 +608,7 @@ function Charted({ of, kind, title }: { of: CardData; kind: CardKind; title: str
 // ------------------------------------------------------------------ choosing one
 
 function Gallery({ cards, on, onAdd }: { cards: ReadyCard[]; on: ReadonlySet<string>; onAdd: (c: ReadyCard) => void }) {
-  const { t } = useHadi(),
+  const t = useWords(MINE),
     groups = [...new Set(cards.map((c) => c.group ?? ""))];
   return (
     <div className="hd-stack">

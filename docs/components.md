@@ -744,7 +744,7 @@ The frame of an application: the pages in a menu at the side with one thin bar o
 | `brand` | `ReactNode` | needed | Logo and name of the application. |
 | `mark` | `ReactNode` |  | The logo alone, for the narrow menu. |
 | `items` | `NavItem[]` | needed |  |
-| `nav` | `"side" \| "top"` |  | Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. |
+| `nav` | `"side" \| "top"` |  | Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages; on a wide screen their names stand there without their signs. |
 | `menu` | `"narrow" \| "wide" \| "always-narrow"` |  | How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. |
 | `children` | `ReactNode` | needed |  |
 | `top` | `"bar" \| "corner"` |  | `corner` for `nav="side"`: no bar on top. The search, the story, the assistant and the bell stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. |

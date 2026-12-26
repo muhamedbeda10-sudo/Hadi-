@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, Maximize2, Pause, Play, SlidersHorizontal, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useEvent, useRoom, useStored } from "../foundation/hooks";
-import { HadiProvider, type Tone, useHadi } from "../foundation/provider";
+import { HadiProvider, type Tone, useHadi, useWords } from "../foundation/provider";
+import { WALL } from "../words/wall";
 import { Button, IconButton } from "./button";
 import { Segmented } from "./nav";
 
@@ -37,7 +38,7 @@ const WIDE = 1920,
 
 /** The large screen: a television in the plant, or a meeting. The same figures as in the application, a few on each page, and the pages turn by themselves. It holds the screen awake, its buttons come when somebody moves the mouse, and Escape leaves. Give it a page of its own, without the menu. */
 export function Wall(props: WallProps) {
-  const { locale, dir, link, look, brand, t, digits } = useHadi(),
+  const { locale, dir, link, look, brand, own, digits } = useHadi(),
     [kept, keep] = useStored<Partial<Chosen> | null>(`wall.${props.name}`, null),
     ids = props.pages.map((p) => p.id),
     // What was kept by another version may not fit any more.
@@ -48,7 +49,7 @@ export function Wall(props: WallProps) {
     };
   if (now.off.length >= ids.length) now.off = [];
   return (
-    <HadiProvider {...{ locale, dir, link, look, brand, digits }} strings={t} density="board" theme={now.theme}>
+    <HadiProvider {...{ locale, dir, link, look, brand, digits }} strings={own} density="board" theme={now.theme}>
       <Screen {...props} now={now} onChoose={(next) => keep({ ...now, ...next })} />
     </HadiProvider>
   );
@@ -61,7 +62,8 @@ function Screen({
   now,
   onChoose,
 }: WallProps & { now: Chosen; onChoose: (next: Partial<Chosen>) => void }) {
-  const { t, dir } = useHadi(),
+  const { dir } = useHadi(),
+    t = useWords(WALL),
     box = useRef<HTMLDivElement>(null),
     { w, h } = useRoom(box, { w: WIDE, h: HIGH }),
     narrow = w < 960,
@@ -258,7 +260,7 @@ function Clock() {
 }
 /** The whole screen, out of a press alone: a browser gives it for nothing else. One that refuses shows the page in its window. */
 function Whole() {
-  const { t } = useHadi(),
+  const t = useWords(WALL),
     [on, setOn] = useState(() => !!document.fullscreenElement);
   useEffect(() => {
     const turned = () => setOn(!!document.fullscreenElement);
@@ -285,7 +287,7 @@ function SetUp({
   onChoose: (next: Partial<Chosen>) => void;
   onClose: () => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(WALL),
     id = useId(),
     alone = all.length - now.off.length === 1;
   return (

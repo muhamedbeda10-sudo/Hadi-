@@ -1,4 +1,5 @@
-import { type Density, type TextSize, useHadi } from "../foundation/provider";
+import { type Density, type TextSize, useWords } from "../foundation/provider";
+import { SIZES } from "../words/sizes";
 import { Button } from "./button";
 import { Field } from "./field";
 import { Segmented } from "./nav";
@@ -23,7 +24,7 @@ export function SizeDialog({
   usual: Sizes;
   onChange: (next: Sizes) => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(SIZES),
     asBegun = value.text === usual.text && value.density === usual.density;
   return (
     <Dialog

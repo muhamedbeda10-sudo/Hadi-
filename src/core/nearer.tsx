@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { type RefObject, useEffect, useState } from "react";
 import { useEvent } from "../foundation/hooks";
-import { useHadi } from "../foundation/provider";
+import { useHadi, useWords } from "../foundation/provider";
+import { NEARER } from "../words/nearer";
 import { IconButton } from "./button";
 import { beside, type Cut, into, pathOf, type Sight, sightOf, spanOf, written } from "./sight";
 
@@ -155,7 +156,8 @@ export function useTurns(
 
 /** Where one stands in the time of a chart: each step before it one press away, the time beside it, and the way in and out for whoever has no wheel. `month`: the one that the button goes into. */
 export function TimeSteps({ near, month }: { near: Nearer; month?: () => string }) {
-  const { format, t, dir } = useHadi(),
+  const { format, dir } = useHadi(),
+    t = useWords(NEARER),
     { whole, now, path } = near,
     inside = path.length > 1,
     middle = () => pathOf(whole, now).at(-1)!.first;

@@ -78,6 +78,55 @@ export interface DateRowsProps<R> {
   onOpen: (row: R, mark: string) => void;
   openKey?: string | null;
 }
+type Stretch = [start: number, end: number];
+/** Where the word of a span goes when a dot lies on its usual place: inside, behind the dot, or before the beginning. Null: it stays, as nothing of all this is free. All in pixels from the start of the row. */
+export function wordPlace(
+  [start, end]: Stretch,
+  { wide, word, near }: { wide: number; word: number; /** It stands inside by itself. */ near: boolean },
+  dots: Stretch[],
+  spans: Stretch[],
+): { at: "after" | "in" | "before"; by?: number } | null {
+  const lies = (a: number, all: Stretch[]) => all.find(([from, to]) => from < a + word && to > a),
+    free = (a: number) => a >= 0 && a + word <= wide && !lies(a, dots) && !lies(a, spans),
+    behind = end + 6,
+    within = end - 6 - word,
+    fits = within >= start + 6;
+  if (!lies(near ? within : behind, dots)) return near ? { at: "in" } : { at: "after" };
+  if (!near && fits && !lies(within, dots)) return { at: "in" };
+  if (near && free(behind)) return { at: "after" };
+  let past = behind;
+  for (let dot = lies(past, dots); dot; dot = lies(past, dots)) past = dot[1];
+  if (free(past)) return { at: "after", by: past - end };
+  let early = start - 6 - word;
+  for (let dot = lies(early, dots); dot; dot = lies(early, dots)) early = dot[0] - word;
+  return free(early) ? { at: "before", by: start - early - word } : null;
+}
+/** The words of the spans in these rows, where no dot covers them. All is measured first and written after, so that the page is laid out once. */
+function placeWords(box: HTMLElement, rtl: boolean) {
+  const found = [...box.querySelectorAll<HTMLElement>(".hd-date-span>b")].map((b) => {
+    const span = b.parentElement!,
+      row = span.closest<HTMLElement>(".hd-dates-axis"),
+      wide = row?.offsetWidth ?? 0,
+      at = (el: HTMLElement): Stretch => {
+        const from = rtl ? wide - el.offsetLeft - el.offsetWidth : el.offsetLeft;
+        return [from, from + el.offsetWidth];
+      },
+      all = (of: string) => [...(row?.querySelectorAll<HTMLElement>(of) ?? [])].filter((el) => el !== span).map(at),
+      dots = all(".hd-date-dot"),
+      word = b.offsetWidth;
+    const near = span.hasAttribute("data-near");
+    return {
+      span,
+      to: dots.length && word ? wordPlace(at(span), { wide, word, near }, dots, all(".hd-date-span")) : null,
+    };
+  });
+  for (const { span, to } of found) {
+    if (to) span.dataset.word = to.at;
+    else delete span.dataset.word;
+    if (to?.by) span.style.setProperty("--past", `${to.by}px`);
+    else span.style.removeProperty("--past");
+  }
+}
 /** How many rows more than those in sight are drawn on each side. */
 const MORE = 6,
   HEAD = 54;
@@ -243,6 +292,8 @@ export function DateRows<R>(props: DateRowsProps<R>) {
     )?.focus();
   });
   useLayoutEffect(() => hold(), [draw, days, hold]);
+  // After each drawing: the rows in sight, the dates and the width of a word can all have changed.
+  useLayoutEffect(() => placeWords(box.current!, rtl));
   // The row whose panel is open is brought into sight: next and previous in the panel go through it.
   const bring = useEvent((key: string) => {
     const place = rows.findIndex((r) => rowKey(r) === key),
@@ -491,7 +542,7 @@ export function DateSpan({
   to: string | null;
   tone?: Tone;
   thin?: boolean;
-  /** A word behind its end: “6 days late”. Inside it where nothing is left beside it. */ children?: ReactNode;
+  /** A word behind its end: “6 days late”. Inside it where nothing is left beside it, and out of the way of a `DateDot`. */ children?: ReactNode;
 }) {
   const it = place(useContext(DaysContext), from, to);
   if (!it) return null;

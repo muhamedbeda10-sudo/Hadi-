@@ -49,7 +49,7 @@ export interface AppShellProps {
   /** The logo alone, for the narrow menu. */
   mark?: ReactNode;
   items: NavItem[];
-  /** Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. */
+  /** Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages; on a wide screen their names stand there without their signs. */
   nav?: "side" | "top";
   /** How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. */
   menu?: "narrow" | "wide" | "always-narrow";

@@ -251,14 +251,19 @@ interface Order {
 const orders = (l: L): Order[] =>
   Array.from({ length: 240 }, (_, i) => {
     const from = addDays("2026-12-03", Math.floor(some(`a${i}`, 3) * 130)),
-      late = i % 5 === 1 ? 4 + (i % 7) : 0;
+      days = i % 9 === 4 ? null : 8 + (i % 6) * 5,
+      late = i % 5 === 1 && days ? 4 + (i % 7) : 0;
     return {
       id: `WO-${1001 + i}`,
       what: [l("Radiators", "رادياتيرات"), l("Fin panels", "ألواح زعانف"), l("Tanks", "خزانات")][i % 3]!,
       from,
-      days: i % 9 === 4 ? null : 8 + (i % 6) * 5,
+      days,
       late,
-      comes: i % 4 ? [[addDays(from, -6 - (i % 5)), late ? "warning" : "info", 1 + (i % 3)]] : [],
+      // Of some that are late something comes just after their end, where the word stands.
+      comes: [
+        ...(i % 4 ? [[addDays(from, -6 - (i % 5)), late ? "warning" : "info", 1 + (i % 3)] as Order["comes"][0]] : []),
+        ...(late && i % 2 ? [[addDays(from, days! + 2), "info", 1] as Order["comes"][0]] : []),
+      ],
     };
   });
 const word = (l: L, n: number) => (n === 1 ? l("1 day late", "متأخر يومًا") : l(`${n} days late`, `متأخر ${n} أيام`));

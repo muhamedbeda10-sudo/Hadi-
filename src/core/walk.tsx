@@ -14,7 +14,8 @@ import {
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEvent, useMedia } from "../foundation/hooks";
-import { useHadi } from "../foundation/provider";
+import { useHadi, useWords } from "../foundation/provider";
+import { WALK } from "../words/walk";
 import { Button, IconButton } from "./button";
 import { Field, Select, TextInput } from "./field";
 import { Dialog } from "./overlay";
@@ -40,7 +41,7 @@ export function StepBar({
   onStep: (at: number) => void;
   onStop: () => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(WALK),
     last = at + 1 === steps?.length;
   return (
     <Bar label={t.macro(label)}>
@@ -113,7 +114,7 @@ export function StepMaker<Step extends { label: string }>({
   onKeep: (name: string, steps: Step[]) => void;
   onClose: () => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(WALK),
     [steps, setSteps] = useState<Step[]>([]),
     [name, setName] = useState(""),
     said = name.trim().replace(/\s+/g, " ");
@@ -188,7 +189,7 @@ export function RingPlaces({
   onSave: (places: string[], own: string[]) => void;
   onClose: () => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(WALK),
     [places, setPlaces] = useState(first),
     [left, setLeft] = useState(own),
     there = all.filter((x) => left.some((o) => o.id === x.id) || !own.some((o) => o.id === x.id)),
@@ -317,7 +318,7 @@ const NONE: Going = { title: "", steps: [], mode: "ready", at: 0, said: "", save
 
 /** Steps on the page that the assistant carries out before the person's eyes, with their own rights. They can stop it at any moment; a press of theirs on the page takes over. What would change something for others is filled in, and the last press is theirs. Give what it returns to `WalkBar`, and to `WalkCard` under the answer. */
 export function useWalk(): Walk {
-  const { t } = useHadi(),
+  const t = useWords(WALK),
     [now, setNow] = useState<Going>(NONE),
     is = useRef(now),
     turn = useRef(0),
@@ -443,7 +444,8 @@ async function point(el: Element | null | undefined, alive: () => boolean = () =
 const PAGE = "#hd-main,.hd-side,.hd-smallbar,.hd-bottom,.hd-topbar,.hd-workbar";
 /** What everybody sees while the assistant works on the page: its hand, a ring round what it presses, a frame round the page, and a bar with Stop. Escape stops it too. One of it stands in the application, inside `HadiProvider`. */
 export function WalkBar({ walk, name }: { walk: Walk; /** Of the assistant. */ name?: string }) {
-  const { t, portal } = useHadi(),
+  const { portal } = useHadi(),
+    t = useWords(WALK),
     small = useMedia("(max-width: 640px)"),
     [spot, setSpot] = useState<Spot | null>(null),
     { mode, steps, at, said } = walk,
@@ -611,7 +613,7 @@ export function WalkCard({
   onBegin?: () => void;
   /** More buttons once it is done, such as "Keep as a round of pages". */ children?: ReactNode;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(WALK),
     Sign = SIGN[mode],
     goes = mode === "runs" || mode === "waits" || mode === "paused",
     later = goes || mode === "ready" ? t.walkLater : t.walkNot;

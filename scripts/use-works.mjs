@@ -230,6 +230,27 @@ const helps = async (how) => {
     const begin = page.locator(".hd-walkcard .hd-btn-main");
     await begin.click();
     say(`${who} the steps run on the page`, await here(".hd-stepbar"));
+    // A short list in the middle of a page keeps its height: only the list that fills the page, or the page, makes room for the bar.
+    const rooms = await page.evaluate(() => {
+      const main = document.querySelector(".hd-main"),
+        probe = document.createElement("div"),
+        fills = !!main.querySelector(".hd-table-wrap[data-fill]");
+      probe.innerHTML =
+        '<div class="hd-table-wrap"><div class="hd-scroll"><table class="hd-table"></table></div></div>';
+      main.append(probe);
+      const room = (el) => el && parseFloat(getComputedStyle(el).marginBlockEnd),
+        short = room(probe.querySelector("table")),
+        full = room(main.querySelector(".hd-table-wrap[data-fill] .hd-scroll>.hd-table"));
+      probe.firstChild.dataset.fill = "";
+      const filled = room(probe.querySelector("table"));
+      probe.remove();
+      return { short, filled, fills, full, page: parseFloat(getComputedStyle(main).paddingBlockEnd) };
+    });
+    say(
+      `${who} and only the end of the page makes room for their bar`,
+      rooms.short === 0 && rooms.filled === 80 && (rooms.fills || rooms.page >= 124),
+      JSON.stringify(rooms),
+    );
     if (!phone) {
       const waits = page.locator(".hd-walkcard [data-is=waits]");
       await waits.waitFor({ timeout: 15000 });

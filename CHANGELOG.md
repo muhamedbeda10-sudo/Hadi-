@@ -4,6 +4,8 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## Not in a version yet
 
+### The way of working
+
 The way of working, in force since it stands on the main version:
 
 - **The owner is asked once, at the start,** by their word of 26 December 2026, in every application and in the library. The questions are agreed in one round, for large work with its drawing and card. Then the work goes to its end: no picture is sent, nothing is asked, and they are told when it is finished. It takes the place of the picture of a new look that waited for a yes. "Asked once, at the start" in `skills/hadi/gates.md`:
@@ -23,6 +25,17 @@ The way of working, in force since it stands on the main version:
   - **The lock:** where GitHub can refuse a merge whose tests failed and does not, the next piece of work in that application asks for it in one line and sets it. Where the plan does not offer it to a private repository, the last look before the merge stays in its place, and nothing is bought: `skills/plan-system/where-it-runs.md`.
 
 **How to move over:** nothing to do for the library. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
+
+### The library
+
+From the first application that tried 0.18.0. A figure, a permission and what is stored stay as they were.
+
+- **A page is given only the components it uses.** The package was one file, and a bundler shares out files, never parts of one: every page carried what any page of the application uses, and a piece that was to be fetched on opening came at once. Now each component has a file of its own, and the words of the larger new pieces come with them. Measured in a small Next.js 16 application whose pages use the frame, a table, a button and, on one page only, eleven large pieces: the page with a button went from 348 to 264 kB, the one with a table from 348 to 281 kB; with webpack from 312 to 237 and 268. Without that large page 0.18.0 stood at 292 and 0.17.7 at 275 kB on all of them.
+- **A short table keeps its height while the bar of steps is on.** `StepBar` put 80 pixels under every table. Now the list that fills the page has that room, or else the page has it once, at its end.
+- **A dot no longer lies on the word of a span.** In `DateRows` a `DateDot` just after the end of a `DateSpan` covered its word. The word now goes inside the span, behind the dot, or before the beginning, whichever is free first.
+- **The guide says what the pages on top show:** on a wide screen their names, without signs. That was so before 0.18.0 and is meant.
+
+**How to move over:** no code has to be changed. An application that took a piece out of the way of its size loads it as before; what `docs/integration.md` says under "What a page carries" now works. A word moved away from a dot by the application's own can go back. An application that read a word of a piece that came with 0.18.0 out of `useHadi().t` (the walk, the conversations, the story, the wall, the time) writes its own; the type check names it, and `strings` takes them all as before. The word `noDay`, which nothing drew, is gone from a whole set of `strings`. A test that reads the files in `dist/` finds them under `dist/parts/`.
 
 ## 0.18.0 (2026-12-26)
 
