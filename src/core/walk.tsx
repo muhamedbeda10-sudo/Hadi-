@@ -81,13 +81,22 @@ function Bar({ label, children, form }: { label: string; children: ReactNode; fo
     const el = bar.current,
       page = document.documentElement;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const see = new ResizeObserver(() =>
-      page.style.setProperty("--hd-stepbar-room", `${Math.ceil(innerHeight - el.getBoundingClientRect().top) + 12}px`),
-    );
+    let frame = 0;
+    const write = () => {
+        const { top, height } = el.getBoundingClientRect();
+        if (height) page.style.setProperty("--hd-stepbar-room", `${Math.ceil(innerHeight - top) + 12}px`);
+      },
+      later = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(write);
+      },
+      see = new ResizeObserver(later);
     see.observe(el);
-    see.observe(page);
+    addEventListener("resize", later);
     return () => {
       see.disconnect();
+      removeEventListener("resize", later);
+      cancelAnimationFrame(frame);
       page.style.removeProperty("--hd-stepbar-room");
     };
   }, [portal]);
