@@ -36,10 +36,12 @@ export * from "./core/button";
 export * from "./core/chart";
 export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps } from "./core/choose";
 export * from "./core/date";
+export { Entrance, type EntranceProps } from "./core/entrance";
 export * from "./core/entry";
 export { type ExplainsProps, Explains, MeaningCard } from "./core/explains";
 export * from "./core/field";
 export * from "./core/flow";
+export { Logo, type LogoMotion, type LogoMoves, LogoOpens, type LogoPart, type LogoProps } from "./core/logo";
 export {
   allowed,
   AppShell,

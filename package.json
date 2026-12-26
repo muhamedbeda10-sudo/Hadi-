@@ -62,6 +62,18 @@
       "types": "./dist/types/templates/index.d.ts",
       "import": "./dist/templates.js"
     },
+    "./scene": {
+      "types": "./dist/types/scene/index.d.ts",
+      "import": "./dist/scene.js"
+    },
+    "./scenes/racks": {
+      "types": "./dist/types/scene/racks.d.ts",
+      "import": "./dist/scenes/racks.js"
+    },
+    "./scenes/transformers": {
+      "types": "./dist/types/scene/transformers.d.ts",
+      "import": "./dist/scenes/transformers.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles.unlayered.css": "./dist/styles.unlayered.css",
     "./styles.scoped.css": "./dist/styles.scoped.css",

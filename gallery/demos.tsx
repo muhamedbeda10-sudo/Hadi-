@@ -3,8 +3,6 @@ import {
   CalendarRange,
   ChartColumn,
   CircleCheck,
-  ClipboardCheck,
-  Factory,
   House,
   Settings,
   ShoppingCart,
@@ -19,6 +17,7 @@ import * as Q from "../src/modules/quality";
 import * as S from "../src/modules/scheduling";
 import * as T from "../src/templates";
 import * as D from "./data";
+import { CHECKS, DESK } from "./entrance-page";
 import { Door, TryAssistant } from "./kit-pages";
 import type { L } from "./data";
 import { Works } from "./works";
@@ -63,6 +62,7 @@ export const demos = (l: L): DemoInfo[] => [
     density: "comfortable",
     brand: { color: "#0f6f8a" },
     pages: [
+      { id: "signin", template: "SignInPage", title: l("The way in", "الدخول") },
       { id: "overview", template: "AnalyticsPage", title: l("Which defects, and why", "أي عيوب ولماذا") },
       { id: "inspection", template: "InspectionWorkspace", title: l("Inspecting one piece", "فحص قطعة واحدة") },
       { id: "report", template: "RecordPage", title: l("One report from start to end", "تقرير واحد من أوله لآخره") },
@@ -115,8 +115,8 @@ function Planning({ l, page }: { l: L; page: string }) {
   return (
     <H.AppShell
       title={names[page as "today"] ?? names.today}
-      brand={<Mark icon={<Factory />} name={l("Plant Desk", "مكتب المصنع")} />}
-      mark={<Mark icon={<Factory />} />}
+      brand={<Mark icon={<H.Logo name="" parts={DESK} size={30} />} name={l("Plant Desk", "مكتب المصنع")} />}
+      mark={<Mark icon={<H.Logo name={l("Plant Desk", "مكتب المصنع")} parts={DESK} size={30} />} />}
       onSearch={() => setPalette(true)}
       notifications={<Notes l={l} />}
       searchWords={l("Order, part or page", "أمر أو قطعة أو صفحة")}
@@ -362,12 +362,22 @@ function Quality({ l, page }: { l: L; page: string }) {
       inspection: l("Inspection", "الفحص"),
       report: l("Report NCR-118", "تقرير NCR-118"),
     };
+  if (page === "signin")
+    return (
+      <Door
+        l={l}
+        of="racks"
+        onIn={() => {
+          location.hash = to("overview");
+        }}
+      />
+    );
   return (
     <H.AppShell
       bottomBar
       title={names[page as "overview"] ?? names.overview}
-      brand={<Mark icon={<ClipboardCheck />} name={l("Check", "فحص")} />}
-      mark={<Mark icon={<ClipboardCheck />} />}
+      brand={<Mark icon={<H.Logo name="" parts={CHECKS} size={30} />} name={l("Check", "فحص")} />}
+      mark={<Mark icon={<H.Logo name={l("Check", "فحص")} parts={CHECKS} size={30} />} />}
       notifications={<Notes l={l} />}
       items={[
         { href: to("overview"), label: names.overview, icon: <ChartColumn />, current: page === "overview" },
