@@ -443,7 +443,7 @@ function Two({ l }: { l: L }) {
       onSwap={() => setPick([pick[1]!, pick[0]!])}
       verdict={l(
         `${first.id} can start ${Math.abs(a.days - b.days)} days earlier.`,
-        `${first.id} يمكن أن يبدأ أبكر بفارق ${Math.abs(a.days - b.days)} يوم.`,
+        `${first.id} يمكن أن يبدأ أبكر بفارق ${Math.abs(a.days - b.days)} أيام.`,
       )}
       facts={[
         {
