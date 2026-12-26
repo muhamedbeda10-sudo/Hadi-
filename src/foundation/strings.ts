@@ -1,5 +1,6 @@
 import type { BRIEF } from "../words/brief";
 import type { MARKS } from "../words/marks";
+import type { NEWS } from "../words/news";
 import type { MINE } from "../words/mine";
 import type { NEARER } from "../words/nearer";
 import type { SIZES } from "../words/sizes";
@@ -276,6 +277,7 @@ export type Words = typeof en;
 export type Strings = Words &
   typeof BRIEF.en &
   typeof MARKS.en &
+  typeof NEWS.en &
   typeof MINE.en &
   typeof NEARER.en &
   typeof SIZES.en &

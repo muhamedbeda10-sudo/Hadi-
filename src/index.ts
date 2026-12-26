@@ -40,6 +40,7 @@ export * from "./core/entry";
 export { type ExplainsProps, Explains, MeaningCard } from "./core/explains";
 export * from "./core/field";
 export * from "./core/flow";
+export { type News, type NewsOptions, useNews, WhatsNew, type WhatsNewProps } from "./core/news";
 export {
   allowed,
   AppShell,

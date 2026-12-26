@@ -168,6 +168,7 @@ const groups = {
   work: "People, papers and boards",
   report: "Remarks from who uses it",
   marks: "What changed, and what somebody follows",
+  news: "What is new in the application",
 };
 let core = `${head}# Components\n\nAll of them are **${ready.core.toLowerCase()}**. \`import { Button } from "hadi-ui"\`.\n\n`,
   count = { core: 0, modules: 0, templates: 0 };

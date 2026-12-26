@@ -160,6 +160,35 @@ An application that keeps a layer of its own finds the column in `data-column` o
 - **What it was** is held against what the people worked with before: the files, the plan or the shift before this one. The application keeps the state of each thing when it puts the new one in place, and works out `turn` by a rule that is written down: which state is better than which. Without such a rule leave `turn` out, and the line says only what it was.
 - The star stands in a column of its own: with `onOpen` the whole first cell is a button, and a button holds no other.
 
+## What came out since the person was last here
+
+The notes stand in one file of the application, `news.ts` beside its words, the newest first. The release that brings a thing adds its note in the same pull request.
+
+```tsx
+// news.ts
+export const NEWS = [
+  { id: "2026-12-31-follow", date: "2026-12-31", may: "orders", href: "/orders", sign: "core",
+    en: { title: "Follow an order and hear when it changes", body: "Press the star beside the order." },
+    ar: { title: "تابع أمرًا واعرف عندما يتغير", body: "اضغط النجمة بجانب الأمر." } },
+];
+
+// In the frame, once, inside HadiProvider.
+const items = useMemo(() => NEWS.filter((n) => me.may.includes(n.may))
+  .map(({ id, date, href, sign, ...n }) => ({ id, date, href, sign: <Sign name={sign} />, ...n[locale] })), [me, locale]);
+const news = useNews({ items, since: me.createdAt, hold: !settingsHaveCome });
+<WhatsNew {...news.window} />
+// In the account's menu: { label: "What is new", onSelect: news.again }
+```
+
+- **One note for each thing people will notice:** what they can do now or what looks different, and where. No name and no real figure, since the file stands in the repository. A repair nobody would notice has none.
+- **`id` is never used again, and `date` is the day it goes out.** A release that is put off moves its date with it: a note whose day lies more than a month before the newest one that a person has seen does not come up for them.
+- **`since` is the day the person's account was made.** Whoever is new is not shown the past.
+- **Seen is kept under the name `news.seen`** in the `store` of the provider ("What a person set, on their account"), so it does not come again on another device. A server that takes only names it knows needs this one too. Without a `store` it is kept in the browser: it comes once on each device, and on a computer that several people share only the first of them sees it.
+- **`hold` while the person's settings have not come,** or everything would count as unseen, and where a record is filled in without typing. What is typed, an open window, a tour and work that runs on the page are noticed by themselves: the window then waits for the next page.
+- **Rights:** leave out what this person may not use. The file is part of the page's code, so a thing that some may not even know of has no note in it.
+- **A large change** can lead into its `Tour` in place of a link: `link={(n) => …}`.
+- A screen on the wall and a page without sign-in have no such window.
+
 ## The actions where the hand is
 
 ```tsx
@@ -208,7 +237,7 @@ addEventListener("pagehide", send);
 - **It is asked while the page is drawn,** so fetch the settings with the page. When they come later, give a new object then: it is read again.
 - **Make it once,** outside the component that draws the provider, and one for each person: another object is read again, and what the first did not keep is lost.
 - **`write` is called at every step of a drag.** Keep the value for `read` at once and send it a little later. In `saveSettings` use a request that outlives the page (`keepalive`), and say so when it fails.
-- **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>` and `menu.narrow`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
+- **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>`, `panel.<name>`, `menu.narrow` and `news.seen`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
 - What was kept in the browser before is not moved over.
 - **A saved view holds the table's layout, and the page's own filters where the page hands them over:** `pageFilters={{ value: { line, day }, onPick: (kept) => { setLine(…); setDay(…); } }}`. Plain values only (a day as text, not as a `Date`), since a view is kept as JSON. A view can be older than the page: hold each value to what the page knows today. Views saved before have none, and leave the page's filters as they stand.
 - One table alone: `state` and `onState` hand over its layout, without its views and its size.

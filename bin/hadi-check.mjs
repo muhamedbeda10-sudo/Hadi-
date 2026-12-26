@@ -90,6 +90,7 @@ export const PIECES = [
   ["The large screen", ["Wall"]],
   ["Larger words", ["SizeDialog"]],
   ["What changed, and what somebody follows", ["Was", "Follow"]],
+  ["What came out since the person was last here", ["WhatsNew", "useNews"]],
 ];
 /** Of each piece which parts the application has and which not. A name counts only when it is taken from the library: an application may have a `Wall` of its own. It reads the code: whether a piece is used well is seen on the pages. */
 export function pieces(root, skip = []) {

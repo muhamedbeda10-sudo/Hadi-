@@ -407,6 +407,7 @@ function Windows({ l }: { l: L }) {
           {
             id: "1",
             date: "2026-12-20",
+            sign: <H.Sign name="plate" />,
             title: l("Tables can be made larger and smaller", "يمكن تكبير الجداول وتصغيرها"),
             body: l("The buttons stand at the foot of each table.", "الأزرار أسفل كل جدول."),
           },

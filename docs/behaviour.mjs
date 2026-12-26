@@ -345,7 +345,7 @@ export const behaviour = {
   Chart: [
     "A comparison or a course over time. The title says the finding.",
     "Hover, or Tab and the arrows, to a point; `onOpen` goes to its rows. With `time` one goes into a month and out again, with `choose` a press or the slider shows another moment.",
-    "A missing value is a gap, not 0. `busy` of `time`: the next figures are on their way.",
+    "A missing value is a gap, not 0. A series that is `expected` is a dashed line with open points, in the colour of the line it goes on. `busy` of `time`: the next figures are on their way.",
     "Drawn at its real width; labels thin out, and more of them than fit move in their own frame while the axis stays.",
     "One stop for Tab; every point is named, and the same numbers stand as a table.",
   ],
@@ -561,11 +561,11 @@ export const behaviour = {
     "Keys are `kbd`.",
   ],
   WhatsNew: [
-    "What changed, in the words of the work. Shown once for each version.",
-    "The application remembers who has seen it.",
-    "Nothing new: do not open it.",
+    "What came out since this person was last here, in the words of their work. `useNews` opens it, once for each person, and the account's menu opens it again.",
+    "“Got it”, the cross and Escape all say that it was seen. “Take me there” leads to the page and says so too.",
+    "Nothing new: it stays away. Something is being typed, or a window is open: it waits for the next page. More than six: the rest behind one button.",
     "From the foot.",
-    "As `Dialog`.",
+    "As `Dialog`; the focus stands on “Got it”, and each way is named with its note.",
   ],
   Person: [
     "Who did, holds or is responsible.",

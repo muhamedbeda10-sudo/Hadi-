@@ -190,7 +190,7 @@ const helps = async (how) => {
   try {
     if (phone) {
       await page.locator(".hd-smallbar button").first().click();
-      await page.locator(".hd-drawer [aria-haspopup=menu]").last().click();
+      await page.locator(".hd-drawer .hd-side-foot [aria-haspopup=menu]").first().click();
       say(`${who} the ring is a list on a phone`, await here(".hd-ring-list [role=menuitem]"));
       await clean("ring");
       say(`${who} and stands inside the window`, await within(".hd-ring-list"));
