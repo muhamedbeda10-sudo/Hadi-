@@ -42,8 +42,13 @@ export interface NavItem {
 const groups = (items: NavItem[]) =>
   [...new Set(items.map((i) => i.group ?? ""))].map((g) => items.filter((i) => (i.group ?? "") === g));
 
-/** What the corner of the frame leaves to the first line of a page: the day of the data stands at its start. `inPage` while it is the page's to draw, so that it never stands in two places at once: what an application puts into it would be told that it is gone. */
-const Corner = createContext<{ start: ReactNode; inPage: boolean; take: (by: 1 | -1) => void } | null>(null);
+/** What the frame with a corner leaves to the first line of a page: the day of the data stands at its start. `inPage` while it is the page's to draw, so that it never stands in two places at once: what an application puts into it would be told that it is gone. `answered` once a bar has said that it is there. */
+const Corner = createContext<{
+  start: ReactNode;
+  inPage: boolean;
+  answered: boolean;
+  take: (by: 1 | -1) => void;
+} | null>(null);
 export interface AppShellProps {
   /** Logo and name of the application. */
   brand: ReactNode;
@@ -166,22 +171,32 @@ export function AppShell({
     corner = !small && nav === "side" && top === "corner" && any,
     bared = !small && nav === "side" && !corner && any;
   // A page whose first line takes the day of the data draws it there; on any other it stands in the corner.
-  // Before the page was asked it is left to the page: there it stands most of the time, and it does not move then.
+  // Until the page was asked it is left to the page: there it stands most of the time, and it does not move then.
   const [taken, setTaken] = useState(0),
     [asked, setAsked] = useState(false),
-    inPage = taken > 0 || !asked,
+    answered = taken > 0,
+    inPage = corner && (answered || !asked),
+    cornered = nav === "side" && top === "corner" && any,
     take = useCallback((by: 1 | -1) => {
       setTaken((n) => n + by);
       setAsked(true);
     }, []),
-    room = useMemo(() => (corner ? { start, inPage, take } : null), [corner, inPage, start, take]);
+    room = useMemo(
+      () => (cornered ? { start, inPage, answered, take } : null),
+      [cornered, start, inPage, answered, take],
+    );
   const cornerBox = useRef<HTMLDivElement>(null),
     mainBox = useRef<HTMLElement>(null);
-  // After the page's own, which are asked first. A bar that the server sent and whose code is still on its way stands there already, and answers when it comes.
+  // After the page's own, which answer first. A bar that the server sent and whose code is still on its way shows the day already: it is waited for as long as it stands there.
   useLayoutEffect(() => {
-    if (!corner) setAsked(false);
-    else if (!mainBox.current?.querySelector(".hd-pagebar")) setAsked(true);
-  }, [corner, children]);
+    const main = mainBox.current;
+    if (!corner || asked || !main) return;
+    const ask = () => main.querySelector(".hd-pagebar") || setAsked(true);
+    ask();
+    const see = new MutationObserver(ask);
+    see.observe(main, { childList: true, subtree: true });
+    return () => see.disconnect();
+  }, [corner, asked]);
   useLayoutEffect(() => {
     const el = cornerBox.current,
       main = mainBox.current;
@@ -264,7 +279,12 @@ export function AppShell({
           {story}
           {notifications}
           {assistant}
-          {start && <div className="hd-smallbar-start">{start}</div>}
+          {start && (
+            // Made anew when a bar answers that the server had sent with the day in it: whoever fills a place in it is told of this one last.
+            <div className="hd-smallbar-start" key={cornered && answered ? "answered" : "alone"}>
+              {start}
+            </div>
+          )}
         </header>
       ) : nav === "top" ? (
         <header className="hd-topbar">
@@ -423,8 +443,8 @@ export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps
     corner = useContext(Corner),
     take = corner?.take,
     drawnByServer = useDrawnByServer(),
-    // What the server sent is drawn as it was sent, also when the corner has it by now; then it is the page's own.
-    day = corner && (corner.inPage || drawnByServer) && corner.start;
+    // What the server sent is first drawn as it was sent, also when the frame shows the day elsewhere by now. Then the frame is told, and it has one place again.
+    day = corner && (corner.inPage || (drawnByServer && !corner.answered)) && corner.start;
   useLayoutEffect(() => {
     take?.(1);
     return () => take?.(-1);

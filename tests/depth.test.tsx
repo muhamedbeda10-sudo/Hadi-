@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { lazy, type ReactElement, Suspense, useState, version } from "react";
+import { Component, lazy, type ReactElement, type ReactNode, Suspense, useState, version } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToReadableStream } from "react-dom/server.browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -455,7 +455,23 @@ describe("the frame", () => {
     });
     afterEach(() => box.remove());
     // React 18 draws a page anew whose frame changes while its code is on the way, with or without this.
-    const keeps = Number(version.split(".")[0]) > 18;
+    const keeps = Number(version.split(".")[0]) > 18,
+      late = () => {
+        let come!: () => void, fail!: () => void;
+        const Page = lazy(
+          () =>
+            new Promise<{ default: typeof Bar }>((so, not) => {
+              come = () => so({ default: Bar });
+              fail = () => not(new Error("no line"));
+            }),
+        );
+        return { Page, come: () => act(async () => come()), fail: () => act(async () => fail()) };
+      },
+      stands = (where: string) => {
+        expect(box.querySelectorAll(".slot")).toHaveLength(1);
+        expect(box.querySelector(`${where} .slot`)).not.toBeNull();
+        expect(told[told.length - 1]).toBe(box.querySelector(".slot"));
+      };
 
     it("at once", async () => {
       box.innerHTML = await sent();
@@ -465,24 +481,64 @@ describe("the frame", () => {
         expect(faults).toEqual([]);
         expect(box.querySelector(".hd-pagebar")).toBe(bar);
       }
-      expect(box.querySelectorAll(".slot")).toHaveLength(1);
-      expect(told[told.length - 1]).toBe(box.querySelector(".hd-pagebar .slot"));
+      stands(".hd-pagebar");
       await act(async () => root.unmount());
     });
     it("and later, when the code of the page comes after the frame's", async () => {
       box.innerHTML = await sent();
-      let come!: () => void;
-      const Late = lazy(() => new Promise<{ default: typeof Bar }>((so) => (come = () => so({ default: Bar })))),
+      const { Page, come } = late(),
         bar = box.querySelector(".hd-pagebar"),
-        { root, faults } = await take(box, <Late />);
+        { root, faults } = await take(box, <Page />);
       expect(box.querySelectorAll(".slot")).toHaveLength(1);
-      await act(async () => come());
+      await come();
       if (keeps) {
         expect(faults).toEqual([]);
         expect(box.querySelector(".hd-pagebar")).toBe(bar);
       }
-      expect(box.querySelectorAll(".slot")).toHaveLength(1);
-      expect(told[told.length - 1]).toBe(box.querySelector(".hd-pagebar .slot"));
+      stands(".hd-pagebar");
+      await act(async () => root.unmount());
+    });
+    it("and shows the day in the corner when that code never comes", async () => {
+      class Caught extends Component<{ children: ReactNode }> {
+        state = { bad: false };
+        static getDerivedStateFromError = () => ({ bad: true });
+        render = () => (this.state.bad ? "it did not come" : this.props.children);
+      }
+      const quiet = vi.spyOn(console, "error").mockImplementation(() => {}),
+        stream = await renderToReadableStream(
+          frame(
+            <Caught>
+              <Bar />
+            </Caught>,
+          ),
+        );
+      await stream.allReady;
+      box.innerHTML = await new Response(stream).text();
+      const { Page, fail } = late(),
+        { root } = await take(
+          box,
+          <Caught>
+            <Page />
+          </Caught>,
+        );
+      await fail();
+      stands(".hd-corner");
+      quiet.mockRestore();
+      await act(async () => root.unmount());
+    });
+    it("on a narrow screen, where the day goes to the bar on top", async () => {
+      vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("max-width: 1023px") }));
+      box.innerHTML = await sent();
+      const { Page, come } = late(),
+        bar = box.querySelector(".hd-pagebar"),
+        { root, faults } = await take(box, <Page />);
+      await come();
+      if (keeps) {
+        expect(faults).toEqual([]);
+        expect(box.querySelector(".hd-pagebar")).toBe(bar);
+      }
+      stands(".hd-smallbar");
+      vi.unstubAllGlobals();
       await act(async () => root.unmount());
     });
   });
