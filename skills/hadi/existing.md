@@ -5,7 +5,7 @@ Part of the skill `hadi`: read `SKILL.md` first.
 <!-- guide: Applying Hadi to an application that exists -->
 1. **Check first, change nothing.** Take the newest version of the library, run `npx --no -- hadi-check --all --warn` and `npx --no -- hadi-check --pieces`, open every page, and show one table: each part of Hadi and each piece of "What every application takes", and whether the application has it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
-3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost.
+3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost. **Its logo and its colours stay its own,** in the light and in the dark: Hadi's colours are not put on it, and nobody asks about it again. All the rest is Hadi's: the menu, the signs with depth, the cards, the side panels, the corners and shadows, the letters, the order. The signs and the drawings take the application's colours.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
@@ -27,7 +27,7 @@ The pieces. Each stands in the library, and the check counts them:
 6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
 7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
 8. **What to know first.** Two to four sentences over the first page of the day, worked out by the application: `Brief`.
-9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant; a new one is a cost and is said so.
+9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant. One that has none does not get it: that stands as an assumption among the questions at the start, for the owner to change.
 10. **The actions where the hand is.** `ActionRing` once, and `RingButton` for whoever does not know the wheel. Up to nine, each with a place on the page too. Fits where people do the same few things to many rows.
 11. **Rounds.** Pages somebody goes through every morning in one order: `StepBar`, and `StepMaker` for a round of one's own.
 12. **Drawings that answer.** A line over bars on one axis, into a month down to its days (`useNearer`), another moment with `choose`: all of `Chart`. Where something is drawn by hand today, this takes its place.
@@ -40,6 +40,14 @@ The pieces. Each stands in the library, and the check counts them:
 <!-- /guide -->
 
 A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. After the card's yes the first four go out first, since they need no new data; the rest follow with the pages they stand on. How each is put in, with examples: `docs/integration.md`. What each takes: `docs/components.md`, by its name. Most of them work together on the gallery's page of orders, `gallery/works.tsx` in the Hadi repository (not in the package).
+
+**How it keeps its own colours.** `adopt.css` and `styles.css` bring Hadi's green with them, and every colour that is not given stays Hadi's, without a word. So before the first piece goes in:
+
+1. Write down the colours it has today from its own stylesheet, in the light and in the dark: the grounds, the words, the lines, the main colour with its pale ground and the word on it, the link, the states and what each means. Take the logo as the file it is.
+2. All of them go into one `look`, every name of `ColourName` for `light` and for `dark`; only the five `hue` of the drawings may stay out. One that the application has no colour for is worked out from its own neighbour, and not left to Hadi. What is not a colour (corners, shadows, letters) stays out of it.
+3. `lookFaults(look)` says which cannot be read. That shade alone moves to the nearest one that can, and the card names it.
+4. How it is put in, for `adopt.css`, for a class `dark` and for paper: "An application with screens of its own" in `docs/integration.md`. An application that has no dark theme gives `HadiProvider` `theme="light"`: left out it follows the computer, and there the dark would be Hadi's.
+5. See it: every page in the light and in the dark, a sign, a drawing and a print from the dark. No green of Hadi's is left but where green is a state.
 
 Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`, and the same with `--pieces`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 
@@ -55,8 +63,8 @@ The parts. All of them are taken unless the request names some. What the card sh
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |
 | The pieces above | Which fit, and where each stands; which of the application's own drawings, cards and menus they take the place of |
-| The style | Which of two or three; what each colour means here; the density |
-| The assistant | What it may see, what it may propose, and what it never does |
+| The style | Nothing to choose: its own logo and colours, with what each means here, all else as Hadi has it. The card names the few shades that had to move to be read. Two or three styles only where the owner asks for a new one |
+| The assistant, where there is one | What it may see, what it may propose, and what it never does |
 | The phone and the floor | Which tasks are done standing up |
 | After the release | Who reads the remarks; `hadi-check` in the application's checks |
 

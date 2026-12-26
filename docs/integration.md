@@ -193,6 +193,30 @@ addEventListener("pagehide", send);
 
 Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the `hd-*` components and styles no plain element, so the screens you have keep their layout. Put `class="hd-root" data-density="compact"` on `<html>`, set the dark theme with `data-theme="dark"` or a class `dark` there, and point your own colour names at the `--hd-*` tokens.
 
+**Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's green ones. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
+
+```ts
+import { lookVars } from "hadi-ui";
+import { look } from "./look";
+
+const rule = (dark: boolean) =>
+  Object.entries(lookVars(look, dark)).map(([name, value]) => `${name}:${value}`).join(";");
+/** The dark by attribute and by class, and only on a screen: paper stays light. */
+export const ownColours = `.hd-root{${rule(false)}}@media screen{.hd-root:is([data-theme="dark"],.dark){${rule(true)}}}`;
+```
+
+- Up to 0.18.0 `lookCss(look)` writes the dark for `data-theme="dark"` alone. With a class `dark` the page falls back to Hadi's green, and a print from the dark comes out pale. The lines above do neither.
+- Where `styles.css` is used the look goes to `HadiProvider look`, and this stylesheet is not needed. Beside `adopt.css` do not give it to the provider too: what the provider writes stands on paper as well.
+- Up to 0.18.0 a page of `HadiProvider` printed from the dark comes out pale, in Hadi's own colours too. Until a later version has it, the application switches to the light for the print.
+- The signs with depth, the charts and the frame of the assistant take `brand` from it. The signs have a warm and a grey part too, which stand in no look: `--hd-sign-warm-top`, `-left`, `-right` and `--hd-sign-steel-top`, `-left`, `-right`. The colours that run round the assistant's box are `--hd-ai-colours`. Set them in the same stylesheet where they do not go with yours.
+- In the application's tests `lookFaults(look)` is empty, and no colour is missing:
+
+```ts
+import tokens from "hadi-ui/tokens.json";
+for (const side of ["light", "dark"] as const)
+  expect(Object.keys(tokens.look[side]).filter((name) => !(name in look[side]!))).toEqual([]);
+```
+
 
 ## The frame
 
