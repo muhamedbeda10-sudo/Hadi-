@@ -2569,3 +2569,56 @@ That a thing stands otherwise than before, such as in the plan or the files befo
 | `says` | `string` |  | The whole change in a sentence, on hover: “Its start was 3 Jan, now 10 Jan”. |
 | `alone` | `boolean` |  | The sign without the words, beside something in a long list. Its words are then heard and shown on hover. |
 
+## The logo that moves
+
+### Logo
+
+The application's own logo, alive. Its shape and its colours stay as they are: only its parts leave their place for a moment and come back. Where the computer asks for less movement it stands still. The application's logo at the way in, over the menu and while something is awaited. Never as a decoration in a page.
+
+- **Interaction:** Moves more under the pointer. It is no button: put it in a link where it leads home.
+- **States:** `opens` once, then `lives`; `works` while something is awaited; `still`.
+- **Small screens:** Grows with `size`.
+- **Accessibility:** An image with `name`, or hidden where the name stands beside it. Nothing moves where less movement is asked for.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `name` | `string` | needed | What a screen reader says: the name of the application or the company. Empty where the name stands beside it. |
+| `parts` | `readonly LogoPart[]` |  | The logo in its parts, what lies behind first. At rest they are the logo exactly as it is. |
+| `box` | `string` |  | The sheet the parts are drawn on, as in the `viewBox` of the logo's file. Default: `0 0 32 32`. |
+| `src` | `string` |  | The logo as one picture, where its drawing cannot be had: it moves as a whole. |
+| `darkSrc` | `string` |  | The picture for a dark ground, where the logo has one. |
+| `size` | `number` |  | Its height in pixels; the width follows the drawing. |
+| `moves` | `LogoMoves` |  |  |
+| `opens` | `boolean` |  | Comes into its place first, once, when it is first drawn: at the way in. |
+| `motion` | `LogoMotion` |  |  |
+| `className` | `string` |  |  |
+
+### LogoOpens
+
+The logo at work in the middle of the window: while the application asks who is there, or fetches what its first page needs. With `over` it lies over the first second of the application and goes by itself; what lies under it can be used already. While the application asks who is there. With `over`, once in its frame, over its first second.
+
+- **Interaction:** None: with `over` what lies under it can be used already.
+- **States:** Goes by itself with `over`; otherwise stands as long as it is drawn.
+- **Small screens:** Fills the window.
+- **Accessibility:** Says that the application opens; with `over` it says nothing. Where less movement is asked for the one that lies over is not shown.
+
+Also takes: `Omit<LogoProps, "moves" \| "opens" \| "className"> & { /** Over the page, for a second. Put it once, in the frame of the application. */ over?: boolean; }`
+
+## The way in
+
+### Entrance
+
+The page before the menu: what the factory makes, being made, and the way in over it. Signing in waits for nothing of the scene: it comes by itself after the form, takes the application's colours in the light and in the dark, and where it cannot be drawn the logo stands in its place. Round `SignInPage`, and round any other page before the menu. Never round a page of the work.
+
+- **Interaction:** None of its own: the form can be used from the first moment. The scene turns a little with the pointer.
+- **States:** The scene comes, is drawn, or is not there and the logo stands in its place.
+- **Small screens:** The scene is the upper part of the page and has fewer points.
+- **Accessibility:** Hidden from a screen reader. One moment stands still where less movement is asked for.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `children` | `ReactNode` | needed | The way in: `SignInPage`, or a page of the application's own with the same classes, such as for a first password. |
+| `scene` | `() => Promise<{ default: Scene; }>` | needed | Fetches the scene, so that no other page carries it: `() => import("hadi-ui/scenes/racks")`, or a file of the application's own that gives a `scene` as its default. |
+| `logo` | `ReactNode` | needed | Stands in the place of the scene where it cannot be drawn: a `Logo`. |
+| `moment` | `number` |  | This second of the round only, standing still: for a picture, or while a scene is made. |
+

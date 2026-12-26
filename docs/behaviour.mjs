@@ -2,6 +2,27 @@
 // Each entry: [use it for, interaction and keys, states, small screens, accessibility]
 const T = "Everything `DataTable` does: sort, filter, columns, keys, loading, empty and error.";
 export const behaviour = {
+  Logo: [
+    "The application's logo at the way in, over the menu and while something is awaited. Never as a decoration in a page.",
+    "Moves more under the pointer. It is no button: put it in a link where it leads home.",
+    "`opens` once, then `lives`; `works` while something is awaited; `still`.",
+    "Grows with `size`.",
+    "An image with `name`, or hidden where the name stands beside it. Nothing moves where less movement is asked for.",
+  ],
+  LogoOpens: [
+    "While the application asks who is there. With `over`, once in its frame, over its first second.",
+    "None: with `over` what lies under it can be used already.",
+    "Goes by itself with `over`; otherwise stands as long as it is drawn.",
+    "Fills the window.",
+    "Says that the application opens; with `over` it says nothing. Where less movement is asked for the one that lies over is not shown.",
+  ],
+  Entrance: [
+    "Round `SignInPage`, and round any other page before the menu. Never round a page of the work.",
+    "None of its own: the form can be used from the first moment. The scene turns a little with the pointer.",
+    "The scene comes, is drawn, or is not there and the logo stands in its place.",
+    "The scene is the upper part of the page and has fewer points.",
+    "Hidden from a screen reader. One moment stands still where less movement is asked for.",
+  ],
   Button: [
     "An action. One `main` button on a page; `danger` only where something is lost.",
     "Click, Enter, Space.",

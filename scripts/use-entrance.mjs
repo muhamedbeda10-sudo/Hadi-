@@ -1,0 +1,183 @@
+// Uses the way in and the logo: signing in without the scene, the scene drawn, the logo that comes, lives and works.
+// Runs in npm run test:use, or alone: npm run gallery:build && node scripts/use-entrance.mjs
+import { join } from "node:path";
+import { axe, axeSource, base, browser, done, faults, out } from "./browser.mjs";
+
+const failed = [];
+let passed = 0;
+const say = (name, ok, more = "") => {
+  if (ok) passed++;
+  else failed.push(`${name} ${more}`);
+};
+/** A browser for tests draws with the processor, which the scene refuses. This says that there is a card, so that one moment can be drawn and looked at. */
+const card = () => {
+  const { getParameter } = WebGL2RenderingContext.prototype,
+    { getContext } = HTMLCanvasElement.prototype;
+  WebGL2RenderingContext.prototype.getParameter = function (k) {
+    return k === 0x9246 ? "A card" : getParameter.call(this, k);
+  };
+  HTMLCanvasElement.prototype.getContext = function (kind, more) {
+    return getContext.call(this, kind, { ...more, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true });
+  };
+};
+const open = async ({ width, height = 768, drawn, calm, query = "", at, before }) => {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    hasTouch: width < 600,
+    isMobile: width < 600,
+    reducedMotion: calm ? "reduce" : "no-preference",
+  });
+  await context.addInitScript(axeSource);
+  if (drawn) await context.addInitScript(card);
+  const page = await context.newPage(),
+    errors = [],
+    fetched = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("request", (r) => fetched.push(r.url()));
+  page.setDefaultTimeout(20000);
+  await before?.(page);
+  await page.goto(`${base}?bare${query}#${at}`);
+  return { page, errors, fetched, end: () => context.close() };
+};
+const settled = (page) => page.waitForSelector(".hd-entrance:not([data-scene=comes])");
+/** How many different colours stand in the middle of the scene, and what its first point is. */
+const seen = (page) =>
+  page.evaluate(() => {
+    const from = document.querySelector(".hd-entrance canvas"),
+      to = document.createElement("canvas");
+    to.width = to.height = 64;
+    const pen = to.getContext("2d", { willReadFrequently: true });
+    pen.drawImage(from, 0, 0, 64, 64);
+    const { data } = pen.getImageData(0, 0, 64, 64),
+      all = new Set();
+    for (let i = 0; i < data.length; i += 4) all.add(`${data[i] >> 4} ${data[i + 1] >> 4} ${data[i + 2] >> 4}`);
+    return { colours: all.size, light: (data[0] + data[1] + data[2]) / 3 };
+  });
+
+const tries = [
+  ...[
+    ["en", "light", 1366, "planning"],
+    ["ar", "dark", 1366, "quality"],
+    ["ar", "light", 390, "planning"],
+    ["en", "dark", 390, "quality"],
+  ].map(([lang, theme, width, of]) => async () => {
+    const who = `[way in ${of} ${lang} ${theme} ${width}]`,
+      { page, errors, end } = await open({
+        width,
+        height: width < 600 ? 844 : 768,
+        drawn: true,
+        query: `&moment=8&lang=${lang}&theme=${theme}`,
+        at: `demo-${of}-signin`,
+      });
+    await settled(page);
+    say(`${who} the scene is drawn`, (await page.getAttribute(".hd-entrance", "data-scene")) === "drawn");
+    await page.waitForTimeout(1500);
+    const { colours, light } = await seen(page);
+    say(`${who} there is something in it`, colours > 12, `${colours} colours`);
+    say(`${who} it takes the theme`, theme === "dark" ? light < 90 : light > 170, `${light}`);
+    const free = await page.evaluate(() => {
+      const form = document.querySelector(".hd-signin-box").getBoundingClientRect();
+      return document.elementFromPoint(form.x + form.width / 2, form.y + 60)?.closest(".hd-signin") !== null;
+    });
+    say(`${who} the form lies over it`, free);
+    const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+    say(`${who} no faults`, !bad.length, bad.join(" | ").slice(0, 500));
+    say(`${who} no errors`, !errors.length, errors.join(" | ").slice(0, 300));
+    await page.screenshot({ path: join(out, `entrance-${of}-${lang}-${theme}-${width}.png`) });
+    await page.evaluate(() =>
+      document.querySelector("canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(),
+    );
+    await page.waitForSelector(".hd-entrance-logo .hd-logo");
+    say(`${who} the logo comes when the picture is taken back`, (await page.locator("canvas").count()) === 0);
+    await end();
+  }),
+  async () => {
+    const { page, errors, end } = await open({ width: 1366, at: "demo-quality-signin" });
+    await page.getByLabel("User name").fill("ann");
+    await settled(page);
+    say("[no card] the logo stands there", await page.locator(".hd-entrance-logo .hd-logo").isVisible());
+    say("[no card] what was typed is still there", (await page.getByLabel("User name").inputValue()) === "ann");
+    await page.getByLabel("Password", { exact: true }).fill("hadi");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".hd-shell");
+    say("[no card] and somebody comes in", true);
+    say("[no card] no errors", !errors.length, errors.join(" | ").slice(0, 300));
+    await end();
+  },
+  async () => {
+    // The file of the scene does not arrive.
+    const { page, end } = await open({
+      width: 1366,
+      drawn: true,
+      at: "demo-quality-signin",
+      before: (p) => p.route(/racks/, (r) => r.abort()),
+    });
+    await settled(page);
+    say("[no net] the logo stands there", await page.locator(".hd-entrance-logo .hd-logo").isVisible());
+    await end();
+  },
+  async () => {
+    const { page, fetched, errors, end } = await open({ width: 1366, at: "entrance" });
+    say("[logo] a page that has no scene fetches none", !fetched.some((u) => /racks|transformers|kit/.test(u)));
+    const word = page.getByRole("img", { name: "A word", exact: true }),
+      moves = () => word.getAttribute("data-moves"),
+      running = (at) => at.evaluate((e) => e.getAnimations({ subtree: true }).map((a) => a.animationName));
+    say("[logo] a word comes into its place", (await moves()) === "opens", await moves());
+    await page.waitForFunction(() => document.querySelector('[aria-label="A word"]').dataset.moves === "lives");
+    say(
+      "[logo] and then lives, by its own movement",
+      (await running(word)).every((n) => n === "g-wave"),
+    );
+    say("[logo] what stays has none", (await running(word)).length === 4);
+    await word.hover();
+    say(
+      "[logo] more under the pointer",
+      (await running(word)).every((n) => n === "g-rise"),
+    );
+    const still = page.getByRole("img", { name: "Still", exact: true });
+    say("[logo] the still one stands still", (await running(still)).length === 0);
+    await page.getByRole("button", { name: "Open it again" }).click();
+    const over = page.locator(".hd-opens-over");
+    say("[logo] it lies over the page", await over.isVisible());
+    await page.waitForTimeout(1300);
+    say("[logo] and goes by itself", !(await over.isVisible()));
+    const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+    say("[logo] no faults", !bad.length, bad.join(" | ").slice(0, 500));
+    say("[logo] no errors", !errors.length, errors.join(" | ").slice(0, 300));
+    await end();
+  },
+  async () => {
+    const { page, end } = await open({ width: 1366, calm: true, drawn: true, at: "demo-quality-signin" });
+    await settled(page);
+    await page.waitForTimeout(1200);
+    const shot = () => page.evaluate(() => document.querySelector("canvas").toDataURL()),
+      first = await shot();
+    await page.waitForTimeout(600);
+    say("[calm] one moment stands still", first === (await shot()) && (await seen(page)).colours > 12);
+    say(
+      "[calm] the logo stands still",
+      (await page.evaluate(
+        () => document.getAnimations().filter((a) => a.effect?.target?.closest?.(".hd-logo")).length,
+      )) === 0,
+    );
+    await page.goto(`${base}?bare#entrance`);
+    await page.getByRole("button", { name: "Open it again" }).click();
+    say("[calm] nothing lies over the page", !(await page.locator(".hd-opens-over").isVisible()));
+    await end();
+  },
+];
+// Three at a time: each one that is drawn takes a processor.
+const work = async () => {
+  for (let next; (next = tries.shift());)
+    try {
+      await next();
+    } catch (e) {
+      failed.push(String(e).slice(0, 400));
+    }
+};
+await Promise.all([work(), work(), work()]);
+await done();
+console.log(`The way in and the logo: ${passed} right, ${failed.length} wrong`);
+for (const f of failed) console.log(`  ${f}`);
+if (failed.length) process.exit(1);
