@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   addDays,
@@ -8,6 +9,7 @@ import {
   LOOK,
   lookCss,
   lookFaults,
+  lookLeft,
   lookVars,
   parseNumber,
 } from "../src";
@@ -26,8 +28,49 @@ describe("colours", () => {
     expect(lookVars(INK, false)).toMatchObject({ "--hd-surface": "#ffffff", "--hd-frame": "2px", "--m-low": "none" });
     expect(lookVars(INK, true)).toMatchObject({ "--hd-surface": "#151515", "--hd-radius-block": "0px" });
     expect(lookCss({ light: { bg: "#fafafa" }, shape: { frame: "2px" } })).toBe(
-      '.hd-root{--hd-bg:#fafafa;--hd-frame:2px}\n.hd-root[data-theme="dark"]{--hd-frame:2px}\n',
+      '.hd-root{--hd-bg:#fafafa;--hd-frame:2px}\n@media screen{.hd-root:is([data-theme="dark"],.dark){--hd-frame:2px}}\n',
     );
+  });
+  it("a look says which colours it leaves to Hadi, and names the signs and the box of the assistant", () => {
+    const hues = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`hue-${n}`, "#336699"])),
+      light = { ...LOOK.light, ...hues },
+      { scrim: _, ...dark } = { ...LOOK.dark, ...hues },
+      rest = { signs: { warm: "#336699", steel: "#8899aa" }, assistant: [] };
+    expect(lookLeft({}).length).toBe(Object.keys(light).length * 2 + 3);
+    expect(lookLeft(LOOK).join()).toMatch(
+      /^light: hue-1,.*light: hue-5,dark: hue-1,.*signs: warm,signs: steel,assistant$/,
+    );
+    expect(lookLeft({ light, dark, ...rest })).toEqual(["dark: scrim"]);
+    expect(lookLeft({ light, ...rest }, ["light"])).toEqual([]);
+    expect(lookFaults(rest)).toEqual([]);
+    expect(lookFaults({ signs: { warm: "orange" }, assistant: ["#336699", ""] })).toEqual([
+      'signs warm: "orange" is not #rrggbb',
+      'assistant 2: "" is not #rrggbb',
+    ]);
+    const own = { signs: { warm: "#336699", steel: "#8899aa" }, assistant: ["#336699", "#99ccff"] };
+    for (const dark of [false, true]) {
+      const vars = lookVars(own, dark);
+      expect(vars["--hd-ai-colours"]).toBe("var(--hd-brand),#336699,#99ccff,var(--hd-brand)");
+      // Every colour of a sign that Hadi has beside `main` and the white sheet, and no other name.
+      expect(Object.keys(vars).filter((k) => k !== "--hd-ai-colours")).toEqual(
+        ["warm-top", "warm-left", "warm-right", "steel-top", "steel-left", "steel-right", "ink"].map(
+          (k) => `--hd-sign-${k}`,
+        ),
+      );
+    }
+    expect(lookVars({ signs: {} }, true)).toEqual({});
+  });
+  it("no rule of the dark holds on paper: each stands in @media screen", () => {
+    const sheets = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".css"));
+    let kept = 0;
+    const onPaper = sheets.flatMap((f) => {
+      const css = readFileSync(`src/${f}`, "utf8"),
+        // What @media screen holds is taken out: its rules, one brace deep.
+        rest = css.replace(/@media screen\{(?:[^{}]*\{[^{}]*\})*\}/g, (part) => (kept++, part.replace(/[^\n]/g, "")));
+      return rest.split("\n").flatMap((l, n) => (l.includes('[data-theme="dark"]') ? [`${f}:${n + 1}`] : []));
+    });
+    expect(onPaper).toEqual([]);
+    expect(kept).toBeGreaterThan(6);
   });
   it("any brand colour is turned into shades that can be read", () => {
     const low: string[] = [];

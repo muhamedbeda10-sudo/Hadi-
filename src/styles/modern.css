@@ -1,13 +1,13 @@
 /* Shape and depth: soft corners, light shadows, round bars. Colours and corners stand in the tokens, and --m-* are the shadows: the look of an application may set them all. */
 .hd-root{--m-low:0 1px 2px #0f1a150f;--m-card:0 1px 2px #0f1a150a,0 8px 20px -14px #0f1a1529;--m-high:0 24px 56px -14px #0f1a1540,0 4px 12px -2px #0f1a1514;letter-spacing:-.003em}
-.hd-root[data-theme="dark"]{--m-low:0 1px 2px #0006;--m-card:inset 0 1px 0 #ffffff0a;--m-high:0 24px 56px -12px #000c,0 2px 8px #0008}
+@media screen{.hd-root[data-theme="dark"]{--m-low:0 1px 2px #0006;--m-card:inset 0 1px 0 #ffffff0a;--m-high:0 24px 56px -12px #000c,0 2px 8px #0008}}
 .hd-root :is(.hd-btn,.hd-input,.hd-segmented>*,.hd-tabs>*,.hd-side-list a,.hd-menu-item,.hd-steps li,.hd-centers>li,.hd-queue button){transition:background var(--hd-time) var(--hd-ease),border-color var(--hd-time) var(--hd-ease),box-shadow var(--hd-time) var(--hd-ease)}
 
 /* buttons and fields */
 .hd-root .hd-btn:not(.hd-btn-quiet,:disabled){box-shadow:var(--m-low)}
 .hd-root :is(.hd-btn-main,.hd-btn-danger):not(:disabled){border-color:transparent}
 .hd-root :is(.hd-btn-main,.hd-btn-danger):not(:disabled):hover{text-decoration:none;filter:brightness(.92)}
-.hd-root[data-theme="dark"] :is(.hd-btn-main,.hd-btn-danger):not(:disabled):hover{filter:brightness(1.08)}
+@media screen{.hd-root[data-theme="dark"] :is(.hd-btn-main,.hd-btn-danger):not(:disabled):hover{filter:brightness(1.08)}}
 .hd-root .hd-btn:not(:disabled):active{translate:0 1px}
 .hd-root .hd-input{box-shadow:var(--m-low)}.hd-root .hd-input:hover:not(:disabled){border-color:var(--hd-soft)}
 .hd-root .hd-input:focus-visible{outline:3px solid color-mix(in srgb,var(--hd-brand) 28%,transparent);outline-offset:0;border-color:var(--hd-brand);box-shadow:inset 0 0 0 1px var(--hd-brand)}
@@ -32,7 +32,7 @@
 
 /* what floats */
 .hd-root .hd-float{border-color:var(--hd-border);border-radius:calc(var(--hd-radius-block) - 2px);box-shadow:0 0 0 1px color-mix(in srgb,var(--hd-edge) 35%,transparent),var(--m-high)}
-.hd-root .hd-dialog{border-color:transparent;box-shadow:var(--m-high)}.hd-root[data-theme="dark"] .hd-dialog{border-color:var(--hd-border)}
+.hd-root .hd-dialog{border-color:transparent;box-shadow:var(--m-high)}@media screen{.hd-root[data-theme="dark"] .hd-dialog{border-color:var(--hd-border)}}
 .hd-root .hd-tip{border-radius:calc(var(--hd-radius-control) - 2px);padding:6px 10px}.hd-root .hd-toast{border-radius:calc(var(--hd-radius-block) - 2px);box-shadow:var(--m-high)}
 .hd-root .hd-panel{border-inline-start-color:var(--hd-border)}
 

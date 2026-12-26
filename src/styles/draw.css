@@ -30,7 +30,7 @@
 
 /* what flows: the names, and ribbons as thick as what goes along them */
 .hd-river svg{display:block}.hd-river text{fill:var(--hd-text);font-size:13px;font-family:inherit;white-space:pre}.hd-river .hd-river-n{font-weight:700}.hd-river .hd-river-says{fill:var(--hd-muted);font-size:12px}.hd-river [data-halo]{paint-order:stroke;stroke:var(--hd-surface);stroke-linejoin:round;stroke-width:4px}
-.hd-ribbons path{fill:var(--fill);opacity:.3}[data-theme="dark"] .hd-ribbons path{opacity:.38}.hd-ribbons[data-at] path{opacity:.07}.hd-ribbons[data-at] path[data-lit]{opacity:.5}.hd-root .hd-ribbons path[data-marked]{fill:var(--hd-success-fill);opacity:.85}
+.hd-ribbons path{fill:var(--fill);opacity:.3}@media screen{[data-theme="dark"] .hd-ribbons path{opacity:.38}}.hd-ribbons[data-at] path{opacity:.07}.hd-ribbons[data-at] path[data-lit]{opacity:.5}.hd-root .hd-ribbons path[data-marked]{fill:var(--hd-success-fill);opacity:.85}
 .hd-node{cursor:pointer;outline:0}.hd-node[data-dim]{opacity:.5}.hd-node-bar{fill:var(--fill)}.hd-node-bar[data-marked]{fill:var(--hd-success-fill)}.hd-node-hit{fill:transparent}.hd-node:not([data-between]):is(:hover,[data-open]) .hd-node-hit{fill:var(--hd-quiet)}.hd-node:focus-visible .hd-node-hit{stroke:var(--hd-brand);stroke-width:2}
 @media(prefers-reduced-motion:no-preference){.hd-ribbons path,.hd-node,.hd-piece,.hd-map-drawn path{transition:opacity 160ms}}
 

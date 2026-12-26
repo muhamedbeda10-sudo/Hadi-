@@ -95,9 +95,6 @@ const adopt = [
   .split("\n")
   .filter((l) => !plain.test(l))
   .join("\n")
-  .split("\n")
-  .map((l) => (/^\.hd-root\[data-theme="dark"\]/.test(l) ? `@media screen{${l}}` : l))
-  .join("\n")
   .replaceAll('[data-theme="dark"]', ':is([data-theme="dark"],.dark)');
 writeFileSync(
   at("dist/adopt.css"),

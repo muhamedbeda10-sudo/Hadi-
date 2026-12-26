@@ -1,4 +1,4 @@
-import { defaultRangeExtractor, type Range, useVirtualizer } from "@tanstack/react-virtual";
+import { defaultRangeExtractor, elementScroll, type Range, useVirtualizer } from "@tanstack/react-virtual";
 import {
   ArrowDown,
   ArrowUp,
@@ -368,6 +368,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- `asked` stands for `at`, which is no state: moving the focus does not draw the table again
       [open, lines, lineKey, asked],
     ),
+    // A row that is not as high as was thought moves the list by the difference, from where the list was when it was last heard of. Two turns of the wheel in one breath have moved it far since: then from where it stands, or it is thrown back.
+    scrollToFn: (offset, by, list) => {
+      const box = list.scrollElement,
+        lost = !!by.adjustments && !!box && Math.abs(box.scrollTop - offset) > box.clientHeight;
+      elementScroll(lost ? box.scrollTop : offset, by, list);
+    },
     overscan: 12,
     enabled: virtual,
   });

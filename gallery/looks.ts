@@ -46,4 +46,6 @@ export const INK: AppLook = {
     frame: "2px",
   },
   shadow: { low: "none", card: "4px 4px 0 var(--hd-edge)", high: "6px 6px 0 var(--hd-edge)" },
+  signs: { warm: "#8c8c8c", steel: "#b5b5b5" },
+  assistant: ["#6b6b6b", "#c9c9c9", "#8c8c8c"],
 };

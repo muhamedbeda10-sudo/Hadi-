@@ -263,6 +263,25 @@ export function usePrinting(on: boolean, ref: RefObject<HTMLElement | null>) {
   return now;
 }
 
+// On a server there is no layout, and React 18 warns of one there.
+const useAtOnce = typeof window === "undefined" ? useEffect : useLayoutEffect;
+/** True from before the browser lays the page out for paper until that is done, for the one place that chooses the theme. */
+export function usePaper() {
+  const [now, setNow] = useState(false);
+  // In the light too, and before the effects of what stands in the page: listeners are told in the order they came, and a table that draws every row for paper would draw them in the dark first.
+  useAtOnce(() => {
+    const start = () => flushSync(() => setNow(true)),
+      end = () => setNow(false);
+    window.addEventListener("beforeprint", start);
+    window.addEventListener("afterprint", end);
+    return () => {
+      window.removeEventListener("beforeprint", start);
+      window.removeEventListener("afterprint", end);
+    };
+  }, []);
+  return now;
+}
+
 /** The width of an element in pixels, kept up to date, for drawings whose words must keep their size. */
 export function useWidth(start: number, again?: unknown): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null),
