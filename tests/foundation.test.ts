@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   addDays,
@@ -50,13 +50,17 @@ describe("colours", () => {
     }
     expect(lookVars({ signs: {} }, true)).toEqual({});
   });
-  it("no value of the dark stands on paper", () => {
-    const sheets = ["tokens", "core", "more", "modern", "depth", "smart", "draw"].map((f) =>
-      readFileSync(`src/styles/${f}.css`, "utf8"),
-    );
-    const dark = sheets.flatMap((s) => [...s.matchAll(/(.{0,14})\.hd-root\[data-theme="dark"\]\{/g)]);
-    expect(dark.length).toBeGreaterThan(4);
-    expect(dark.filter(([, before]) => !before!.endsWith("@media screen{")).length).toBe(0);
+  it("no rule of the dark holds on paper: each stands in @media screen", () => {
+    const sheets = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".css"));
+    let kept = 0;
+    const onPaper = sheets.flatMap((f) => {
+      const css = readFileSync(`src/${f}`, "utf8"),
+        // What @media screen holds is taken out: its rules, one brace deep.
+        rest = css.replace(/@media screen\{(?:[^{}]*\{[^{}]*\})*\}/g, (part) => (kept++, part.replace(/[^\n]/g, "")));
+      return rest.split("\n").flatMap((l, n) => (l.includes('[data-theme="dark"]') ? [`${f}:${n + 1}`] : []));
+    });
+    expect(onPaper).toEqual([]);
+    expect(kept).toBeGreaterThan(6);
   });
   it("any brand colour is turned into shades that can be read", () => {
     const low: string[] = [];
