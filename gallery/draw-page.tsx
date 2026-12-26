@@ -85,17 +85,29 @@ function Forecast({ l }: { l: L }) {
   const day = [0, 6, 13, 19, 27, 33, 40, 48, 55, 61, 68, 74],
     known = 6;
   return (
-    <H.Chart
-      kind="line"
-      title={l("The month ends 6 orders short of its plan", "الشهر ينتهي بنقص 6 أوامر عن خطته")}
-      unit={l("orders", "أمر")}
-      labels={day.map((_, i) => l(`${i * 2 + 1} Dec`, `${i * 2 + 1} ديسمبر`))}
-      target={{ value: 80, label: l("Plan of the month", "خطة الشهر") }}
-      series={[
-        { name: l("Finished", "المنتهي"), values: day.map((v, i) => (i <= known ? v : null)) },
-        { name: l("Expected", "المتوقع"), expected: true, values: day.map((v, i) => (i >= known ? v : null)) },
-      ]}
-    />
+    <div className="hd-stack">
+      <H.Chart
+        kind="line"
+        title={l("The month ends 6 orders short of its plan", "الشهر ينتهي بنقص 6 أوامر عن خطته")}
+        unit={l("orders", "أمر")}
+        labels={day.map((_, i) => l(`${i * 2 + 1} Dec`, `${i * 2 + 1} ديسمبر`))}
+        target={{ value: 80, label: l("Plan of the month", "خطة الشهر") }}
+        series={[
+          { name: l("Finished", "المنتهي"), values: day.map((v, i) => (i <= known ? v : null)) },
+          { name: l("Expected", "المتوقع"), expected: true, values: day.map((v, i) => (i >= known ? v : null)) },
+        ]}
+      />
+      <H.Chart
+        kind="stacked"
+        title={l("Two weeks to come are nearly full", "أسبوعان قادمان شبه ممتلئين")}
+        unit={l("orders", "أمر")}
+        labels={[1, 2, 3, 4, 5].map((n) => l(`Week ${n}`, `الأسبوع ${n}`))}
+        series={[
+          { name: l("Finished", "المنتهي"), values: [14, 17, 9, null, null] },
+          { name: l("Expected", "المتوقع"), expected: true, values: [null, null, 7, 16, 18] },
+        ]}
+      />
+    </div>
   );
 }
 

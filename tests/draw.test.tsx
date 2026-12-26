@@ -553,5 +553,28 @@ describe("what is expected", () => {
     expect(lines.map((g) => g.getAttribute("data-hue"))).toEqual(["ink", "ink", "2"]);
     expect(lines.map((g) => g.hasAttribute("data-expected"))).toEqual([false, true, false]);
     expect(container.querySelectorAll(".hd-legend [data-expected]")).toHaveLength(1);
+    // The day that both hold is what happened.
+    expect(lines[1]!.querySelectorAll("circle")).toHaveLength(1);
+    const says = [...container.querySelectorAll(".hd-hit")].map((r) => r.getAttribute("aria-label"));
+    expect(says[1]).toContain("Finished 2");
+    expect(says[1]).not.toContain("Expected");
+    expect(says[2]).toContain("Expected 4");
+  });
+  it("is told from what happened on bars too", () => {
+    const { container } = render(
+      <H.HadiProvider theme="light">
+        <H.Chart
+          title="The month"
+          kind="stacked"
+          labels={["1", "2"]}
+          series={[
+            { name: "Finished", values: [3, 2] },
+            { name: "Expected", expected: true, values: [null, 2] },
+          ]}
+        />
+      </H.HadiProvider>,
+    );
+    expect(container.querySelectorAll("rect[data-expected]")).toHaveLength(1);
+    expect(container.querySelectorAll(".hd-legend [data-expected]")).toHaveLength(1);
   });
 });

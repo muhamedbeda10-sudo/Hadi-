@@ -1158,7 +1158,7 @@ Bars beside each other along the time, those under zero under the line. Where th
 Bars, stacked bars, lines and areas on one axis, also over each other, with a value on hover and by the arrow keys, and the same numbers as a table. A comparison or a course over time. The title says the finding.
 
 - **Interaction:** Hover, or Tab and the arrows, to a point; `onOpen` goes to its rows. With `time` one goes into a month and out again, with `choose` a press or the slider shows another moment.
-- **States:** A missing value is a gap, not 0. A series that is `expected` is a dashed line with open points, in the colour of the line it goes on. `busy` of `time`: the next figures are on their way.
+- **States:** A missing value is a gap, not 0. A series that is `expected` is a dashed line with open points, or a pale bar with a dashed edge, in the colour of the one it goes on. The day that both hold is what happened, and is said once. `busy` of `time`: the next figures are on their way.
 - **Small screens:** Drawn at its real width; labels thin out, and more of them than fit move in their own frame while the axis stays.
 - **Accessibility:** One stop for Tab; every point is named, and the same numbers stand as a table.
 
@@ -2615,7 +2615,7 @@ What came out since this person was last here, once for each person: it opens by
 - **Interaction:** It opens `WhatsNew` by itself on the first quiet page; `again` stands in the account's menu.
 - **States:** `hold` while the person's settings have not come. `left` is what they have not seen.
 - **Small screens:** None.
-- **Accessibility:** It never takes the focus out of a field in which something was typed.
+- **Accessibility:** It never comes while a field has the focus, nor over a page in which something was typed.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -2628,9 +2628,9 @@ What came out since this person was last here, once for each person: it opens by
 What changed in the application since this person last opened it, in the words of their work. `useNews` opens it, once for each person, and it is read again from the account's menu. What came out since this person was last here, in the words of their work. `useNews` opens it, once for each person, and the account's menu opens it again.
 
 - **Interaction:** “Got it”, the cross and Escape all say that it was seen. “Take me there” leads to the page and says so too.
-- **States:** Nothing new: it stays away. Something is being typed, or a window is open: it waits for the next page. More than six: the rest behind one button.
+- **States:** Nothing new: it stays away. Something was typed on this page: it waits for the next one. A field has the focus, or a window is open: it waits until that is over. More than six: the rest behind one button.
 - **Small screens:** From the foot.
-- **Accessibility:** As `Dialog`; the focus stands on “Got it”, and each way is named with its note.
+- **Accessibility:** As `Dialog`; the focus stands at the first day, so that an Enter meant for the page closes nothing, and each way is named with its note.
 
 | Prop | Type | | |
 |---|---|---|---|

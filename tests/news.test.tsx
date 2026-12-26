@@ -27,12 +27,21 @@ describe("what a person has not seen", () => {
     expect(ids(newsLeft(later, seen))).toEqual(["d", "late"]);
   });
   it("stays short however many there were, and brings nothing back", () => {
-    const many = Array.from({ length: 400 }, (_, i) => note(`n${i}`, new Date(Date.UTC(2026, 0, 1 + i)).toISOString()));
-    const seen = newsSeen(many, nobody);
+    const now = "2027-02-04",
+      many = Array.from({ length: 400 }, (_, i) => note(`n${i}`, new Date(Date.UTC(2026, 0, 1 + i)).toISOString()));
+    const seen = newsSeen(many, nobody, now);
     expect(Object.keys(seen.ids).length).toBeLessThan(32);
     expect(newsLeft(many, seen)).toEqual([]);
     // One that a person may no longer see, and then may again.
     expect(newsLeft(NOTES, newsSeen(NOTES.slice(1), newsSeen(NOTES, nobody)))).toEqual([]);
+  });
+  it("is not held back by a day that is written wrong", () => {
+    for (const date of ["2026-12-9", "31/12/2026", "2026-13-01", ""]) {
+      expect(ids(newsLeft([note("x", date), ...NOTES], nobody))).toEqual(["c", "b", "a"]);
+      expect(newsLeft(NOTES, newsSeen([note("x", date), ...NOTES], nobody))).toEqual([]);
+    }
+    const seen = newsSeen([note("far", "2062-12-31")], nobody, "2026-12-31");
+    expect(ids(newsLeft([note("far", "2062-12-31"), ...NOTES], seen))).toEqual(["c", "b", "a"]);
   });
   it("is nothing where there is nothing", () => {
     expect(newsSeen([], nobody)).toBe(nobody);
@@ -72,7 +81,7 @@ describe("the window of what is new", () => {
   beforeEach(() => {
     localStorage.clear();
     history.replaceState(null, "", "/");
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: new Date("2027-01-02T08:00:00Z") });
   });
   afterEach(() => vi.useRealTimers());
 
@@ -125,16 +134,43 @@ describe("the window of what is new", () => {
     expect(box()).not.toBeNull();
   });
   it("never lies over what is typed: it waits for the next page", async () => {
-    render(inside(<App />));
-    fireEvent.input(screen.getByLabelText("Count"), { target: { value: "4" } });
-    await wait(3000);
-    fireEvent.click(document.body);
+    const page = (name: string) =>
+      inside(
+        <>
+          <App />
+          <main key={name}>
+            <textarea aria-label="Remark" />
+          </main>
+        </>,
+      );
+    const { rerender } = render(page("new"));
+    fireEvent.input(screen.getByLabelText("Remark"), { target: { value: "4" } });
     await wait(3000);
     expect(box()).toBeNull();
-    history.pushState(null, "", "/orders");
-    fireEvent.click(document.body);
+    // The new record gets its number, and the address with it.
+    history.pushState(null, "", "/orders/17");
+    await wait(3000);
+    expect(box()).toBeNull();
+    rerender(page("list"));
     await wait();
     expect(box()).not.toBeNull();
+  });
+  it("does not take what a scanner is about to write", async () => {
+    render(inside(<App />));
+    screen.getByLabelText("Count").focus();
+    await wait(3000);
+    expect(box()).toBeNull();
+    screen.getByLabelText("Count").blur();
+    await wait();
+    expect(box()).not.toBeNull();
+    expect(document.activeElement?.tagName).toBe("H3");
+  });
+  it("leaves for the next time what came in while it was open", async () => {
+    const { rerender } = render(inside(<App />));
+    await wait();
+    rerender(inside(<App items={[note("d", "2026-12-31"), ...NOTES]} />));
+    fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.getByTestId("left").textContent).toBe("1");
   });
   it("waits while the application holds it, and while another window is open", async () => {
     function Page() {

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useEvent, useStored } from "../foundation/hooks";
 import { Link, useHadi, useWords } from "../foundation/provider";
 import { NEWS } from "../words/news";
@@ -24,7 +24,12 @@ interface Seen {
   until: string;
   ids: Record<string, string>;
 }
-const day = (date: string) => date.slice(0, 10);
+/** A day that there is not (2026-12-9, 31/12/2026) is none: its note stays out, and the console names it. */
+const day = (date: string) => {
+  const d = date.slice(0, 10);
+  return /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) ? d : "";
+};
+const today = () => new Date().toISOString().slice(0, 10);
 /** A month back: so long a note with an earlier day may still come after one with a later day. */
 const before = (date: string) => {
   const d = new Date(`${day(date)}T00:00:00Z`);
@@ -41,9 +46,11 @@ export function newsLeft(items: News[], seen: Seen): News[] {
     .sort((a, b) => day(b.date).localeCompare(day(a.date)));
 }
 /** What is kept once all of these were seen. It stays short however many there have been. */
-export function newsSeen(items: News[], seen: Seen): Seen {
-  const last = items.reduce((d, n) => (day(n.date) > d ? day(n.date) : d), "");
+export function newsSeen(items: News[], seen: Seen, now = today()): Seen {
+  let last = items.reduce((d, n) => (day(n.date) > d ? day(n.date) : d), "");
   if (!last) return seen;
+  // A year written wrong (2062) would keep back all that comes until then.
+  if (last > now) last = now;
   const until = before(last) > seen.until ? before(last) : seen.until,
     all = [...Object.entries(seen.ids), ...items.map((n) => [n.id, day(n.date)] as const)];
   // Also one that this person may not see today: it does not come up when they may again.
@@ -51,8 +58,15 @@ export function newsSeen(items: News[], seen: Seen): Seen {
 }
 
 /** Something stands over the page already, or takes the person round it. */
-const OVER = "[role=dialog],[role=alertdialog],[role=menu],[role=listbox],.hd-lit,.hd-ring-over,.hd-stepbar,.hd-opens";
-const here = () => location.pathname + location.hash;
+const OVER =
+  "dialog[open],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],.hd-lit,.hd-ring-over,.hd-stepbar,.hd-opens";
+/** The page, without what a search or a filter writes behind its address. */
+const here = () => location.pathname + location.hash.split("?")[0];
+const FIELD =
+  "textarea,select,[contenteditable]:not([contenteditable=false]),input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range])";
+/** What was typed in is still there, on the page itself: its address may have changed with it, as when a new record gets its number. A search in the frame is there on every page and says nothing. */
+const stillThere = (field: Element | null) =>
+  !!field?.isConnected && (!!field.closest("main,[role=main]") || !document.querySelector("main,[role=main]"));
 
 export interface NewsOptions {
   /** What came out, from the application's own file, in the person's language, and only what they may use. */
@@ -77,19 +91,22 @@ export function useNews({ items, since, hold }: NewsOptions): {
     // What the window shows stays as it was opened, whatever comes in meanwhile, and until it has gone.
     [open, setOpen] = useState(false),
     [shown, setShown] = useState<News[]>([]),
-    typed = useRef("");
+    typed = useRef<{ on: string; field: Element | null }>({ on: "", field: null });
   const show = (what: News[]) => {
     setShown(what);
     setOpen(true);
   };
   const waits = !open && !hold && left.length > 0;
   useEffect(() => {
-    const note = () => void (typed.current = here());
+    const note = (e: Event) => void (typed.current = { on: here(), field: e.target as Element });
     document.addEventListener("input", note, true);
     return () => document.removeEventListener("input", note, true);
   }, []);
   const look = useEvent(() => {
-    if (waits && typed.current !== here() && !document.querySelector(OVER)) show(left);
+    const { on, field } = typed.current;
+    // A field that has the focus is about to be typed in, or a scanner writes there.
+    if (on === here() || stillThere(field) || document.activeElement?.matches(FIELD)) return;
+    if (waits && !document.querySelector(OVER)) show(left);
   });
   useEffect(() => {
     if (!waits) return;
@@ -97,6 +114,9 @@ export function useNews({ items, since, hold }: NewsOptions): {
     const every = setInterval(look, 600);
     return () => clearInterval(every);
   }, [waits, look]);
+  useEffect(() => {
+    for (const n of items) if (!day(n.date)) console.error(`useNews: "${n.id}" has no day like 2026-12-31: ${n.date}`);
+  }, [items]);
   return {
     left,
     again: () => show(newsLeft(items, { until: "", ids: {} })),
@@ -104,7 +124,8 @@ export function useNews({ items, since, hold }: NewsOptions): {
       open,
       onClose: () => {
         setOpen(false);
-        if (left.length) keep(newsSeen(items, seen));
+        // What came in meanwhile was not shown: it is still left.
+        if (left.length) keep(newsSeen(shown, seen));
       },
       items: shown,
     },
@@ -120,38 +141,47 @@ export interface WhatsNewProps {
   link?: (item: News) => ReactNode;
 }
 const FIRST = 6;
+/** The way to it opened beside this page: the window stays. */
+const beside = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey;
 /** What changed in the application since this person last opened it, in the words of their work. `useNews` opens it, once for each person, and it is read again from the account's menu. */
 export function WhatsNew({ open, onClose, items, link }: WhatsNewProps) {
   const { t, format } = useHadi(),
     own = useWords(NEWS),
     [all, setAll] = useState(false),
     drawn = all ? items : items.slice(0, FIRST),
-    days = [...new Set(drawn.map((n) => day(n.date)))];
+    days = [...new Set(drawn.map((n) => day(n.date)))],
+    list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) setAll(false);
   }, [open]);
+  // The button is gone: reading goes on at the first one that it brought.
+  useEffect(() => {
+    if (all) list.current?.querySelectorAll<HTMLElement>("li")[FIRST]?.focus();
+  }, [all]);
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title={t.whatsNew}
       actions={
-        <Button variant="main" onClick={onClose} data-autofocus>
+        <Button variant="main" onClick={onClose}>
           {t.gotIt}
         </Button>
       }
     >
-      <div className="hd-news">
-        {days.map((d) => (
+      <div className="hd-news" ref={list}>
+        {!items.length && <p>{own.newsNone}</p>}
+        {days.map((d, i) => (
           <section key={d}>
-            <h3 className="hd-note">
+            {/* Reading begins here, and an Enter that was meant for the page closes nothing. */}
+            <h3 className="hd-note" {...(!i && { tabIndex: -1, "data-autofocus": true })}>
               <time dateTime={d}>{format.date(d)}</time>
             </h3>
             <ul>
               {drawn
                 .filter((n) => day(n.date) === d)
                 .map((n) => (
-                  <li key={n.id}>
+                  <li key={n.id} tabIndex={-1}>
                     {n.sign}
                     <div className="hd-grow">
                       <b dir="auto">{n.title}</b>
@@ -159,7 +189,11 @@ export function WhatsNew({ open, onClose, items, link }: WhatsNewProps) {
                       {link
                         ? link(n)
                         : n.href && (
-                            <Link href={n.href} onClick={onClose} aria-label={`${own.newsWhere}: ${n.title}`}>
+                            <Link
+                              href={n.href}
+                              onClick={(e) => !beside(e) && onClose()}
+                              aria-label={`${own.newsWhere}: ${n.title}`}
+                            >
                               {own.newsWhere}
                             </Link>
                           )}

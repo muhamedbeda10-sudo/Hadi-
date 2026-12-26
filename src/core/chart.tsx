@@ -22,7 +22,7 @@ export interface Series {
   /** The plan the others are held to: an empty outline behind solid bars. With `kind="bars"`. */ plan?: boolean;
   /** How this one is drawn, where it differs from the others: a line over bars. All stand on ONE axis, so only what has one unit goes together. */
   as?: "bar" | "line" | "area";
-  /** What is expected and has not happened: a dashed line with open points. With `kind="line"`, or `as`. It stands right after the line that it goes on, and has its colour; both hold the last day that is known. */
+  /** What is expected and has not happened: a dashed line with open points, a pale bar with a dashed edge. It stands right after the line that it goes on, and has its colour; two lines both hold the last day that is known. */
   expected?: boolean;
   /** A colour of its own for each bar, where the labels are states. */ tones?: (Tone | undefined)[];
   /** What of it lies below zero is red: a balance that runs short. */ alarm?: boolean;
@@ -134,10 +134,18 @@ export function Chart(props: ChartProps) {
     key = (s: Series) => ({
       "data-hue": planned.includes(s) ? "plan" : hue(s),
       "data-as": as(s),
-      "data-expected": (s.expected && as(s) !== "bar") || undefined,
+      "data-expected": s.expected || undefined,
     }),
+    /** The day that a line and what is expected after it share: what happened stands there, and is said once. */
+    shared = (s: Series, i: number) => {
+      const line = s.expected && as(s) !== "bar" && made[made.indexOf(s) - 1];
+      return !!line && !line.expected && s.values[i] !== null && s.values[i] === line.values[i];
+    },
     words = (i: number) =>
-      `${labels[i]}: ${series.map((s) => `${s.name} ${format.number(s.values[i])}${unit ? ` ${unit}` : ""}`).join(t.comma)}`;
+      `${labels[i]}: ${series
+        .filter((s) => !shared(s, i))
+        .map((s) => `${s.name} ${format.number(s.values[i])}${unit ? ` ${unit}` : ""}`)
+        .join(t.comma)}`;
 
   const hits = () => svg.current?.querySelectorAll<SVGRectElement>(".hd-hit"),
     held0 = Math.min(stop, labels.length - 1);
@@ -353,6 +361,7 @@ export function Chart(props: ChartProps) {
                           <rect
                             key={s.name}
                             data-hue={hueAt(s, i)}
+                            data-expected={s.expected || undefined}
                             x={x + (stacked ? 0 : 1)}
                             y={a}
                             width={Math.max(1, bar - (stacked ? 0 : 2))}
@@ -381,7 +390,8 @@ export function Chart(props: ChartProps) {
                     {s.alarm && <path className="hd-line" data-hue="danger" d={d} clipPath={`url(#${id}under)`} />}
                     {s.values.map(
                       (v, i) =>
-                        v !== null && (
+                        v !== null &&
+                        !shared(s, i) && (
                           <circle
                             key={i}
                             data-hue={hueAt(s, i)}
@@ -457,12 +467,14 @@ export function Chart(props: ChartProps) {
             <div className="hd-tip-room" aria-hidden style={{ insetInlineStart: L }}>
               <div className={cx("hd-tip hd-plot-tip")} style={{ left: `${where}%`, translate: `${-where}% -30%` }}>
                 <b>{labels[spot]}</b>
-                {series.map((s) => (
-                  <span key={s.name}>
-                    <i {...key(s)} />
-                    {s.name} <b>{format.number(s.values[spot])}</b> {unit}
-                  </span>
-                ))}
+                {series
+                  .filter((s) => !shared(s, spot))
+                  .map((s) => (
+                    <span key={s.name}>
+                      <i {...key(s)} />
+                      {s.name} <b>{format.number(s.values[spot])}</b> {unit}
+                    </span>
+                  ))}
               </div>
             </div>
           )}

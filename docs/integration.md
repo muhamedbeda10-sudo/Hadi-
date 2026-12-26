@@ -212,25 +212,31 @@ The notes stand in one file of the application, `news.ts` beside its words, the 
 
 ```tsx
 // news.ts
-export const NEWS = [
+import type { SignName } from "hadi-ui";
+
+interface Words { title: string; body?: string }
+/** `may`: the right it needs; without one it is for everybody. */
+interface Note { id: string; date: string; may?: string; href?: string; sign?: SignName; en: Words; ar: Words }
+export const NEWS: Note[] = [
   { id: "2026-12-31-follow", date: "2026-12-31", may: "orders", href: "/orders", sign: "core",
     en: { title: "Follow an order and hear when it changes", body: "Press the star beside the order." },
     ar: { title: "تابع أمرًا واعرف عندما يتغير", body: "اضغط النجمة بجانب الأمر." } },
 ];
 
 // In the frame, once, inside HadiProvider.
-const items = useMemo(() => NEWS.filter((n) => me.may.includes(n.may))
-  .map(({ id, date, href, sign, ...n }) => ({ id, date, href, sign: <Sign name={sign} />, ...n[locale] })), [me, locale]);
+const arabic = useHadi().locale.startsWith("ar");
+const items = useMemo(() => NEWS.filter((n) => !n.may || me.may.includes(n.may))
+  .map(({ id, date, href, sign, en, ar }) => ({ id, date, href, sign: sign && <Sign name={sign} />, ...(arabic ? ar : en) })), [me, arabic]);
 const news = useNews({ items, since: me.createdAt, hold: !settingsHaveCome });
 <WhatsNew {...news.window} />
 // In the account's menu: { label: "What is new", onSelect: news.again }
 ```
 
 - **One note for each thing people will notice:** what they can do now or what looks different, and where. No name and no real figure, since the file stands in the repository. A repair nobody would notice has none.
-- **`id` is never used again, and `date` is the day it goes out.** A release that is put off moves its date with it: a note whose day lies more than a month before the newest one that a person has seen does not come up for them.
+- **`id` is never used again, and `date` is the day it goes out.** A release that is put off moves its date with it: a note whose day lies more than a month before the newest one that a person has seen does not come up for them. It is written 2026-12-09: one that is no such day keeps its note out, and the console says which.
 - **`since` is the day the person's account was made.** Whoever is new is not shown the past.
 - **Seen is kept under the name `news.seen`** in the `store` of the provider ("What a person set, on their account"), so it does not come again on another device. A server that takes only names it knows needs this one too. Without a `store` it is kept in the browser: it comes once on each device, and on a computer that several people share only the first of them sees it.
-- **`hold` while the person's settings have not come,** or everything would count as unseen, and where a record is filled in without typing. What is typed, an open window, a tour and work that runs on the page are noticed by themselves: the window then waits for the next page.
+- **`hold` while the person's settings have not come,** or everything would count as unseen, and where a record is filled in without typing, by switches or by pictures. The rest is noticed by itself: it does not come over a page where something was typed, before another page is opened; nor while a field has the focus, as at a station with a scanner; and it waits until an open window, a tour or work that runs on the page has gone.
 - **Rights:** leave out what this person may not use. The file is part of the page's code, so a thing that some may not even know of has no note in it.
 - **A large change** can lead into its `Tour` in place of a link: `link={(n) => …}`.
 - A screen on the wall and a page without sign-in have no such window.

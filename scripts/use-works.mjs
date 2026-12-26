@@ -106,8 +106,8 @@ const news = async (how) => {
     say(`${who} it comes by itself`, await has(1));
     say(`${who} its button is in view`, await within(".hd-dialog .hd-btn-main"));
     say(
-      `${who} and has the focus`,
-      await page.evaluate(() => document.activeElement?.matches(".hd-dialog .hd-btn-main")),
+      `${who} the focus is in it, and on nothing that an Enter would close`,
+      await page.evaluate(() => document.activeElement?.matches(".hd-news h3")),
     );
     await clean("window");
     await page.locator(".hd-dialog .hd-btn-main").click();
@@ -119,6 +119,19 @@ const news = async (how) => {
     await page.locator(".hd-side-foot [aria-haspopup=menu]").last().click();
     await page.locator("[role=menuitem]").first().click();
     say(`${who} the account opens it again`, await has(1));
+    // After a long time away, on a low screen.
+    await page.setViewportSize({ width: phone ? 390 : 1366, height: 600 });
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(page.url().replace("&news", "&news=long"));
+    say(`${who} a long one comes`, await has(1));
+    await page.waitForTimeout(300);
+    say(`${who} and begins at its title`, await within(".hd-dialog .hd-title-2"));
+    await clean("long window");
+    await box.locator(":scope > .hd-btn").click();
+    say(
+      `${who} the rest goes on where it was read`,
+      await page.evaluate(() => document.activeElement === document.querySelectorAll(".hd-news li")[6]),
+    );
   } catch (e) {
     stuck(e);
   }

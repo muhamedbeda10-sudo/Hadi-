@@ -117,7 +117,7 @@ const released = (l: L): H.News[] => [
       "اضغط النجمة بجانب الأمر، ويخبرك الجرس عندما تتغير حالته.",
     ),
     sign: <H.Sign name="core" />,
-    href: "#demo-works-orders",
+    href: "#/demo/works/orders",
   },
   {
     id: "was",
@@ -131,7 +131,7 @@ const released = (l: L): H.News[] => [
     title: l("Shortages show the day the material comes", "النواقص تعرض يوم وصول المواد"),
     body: l("It is read from the purchase file.", "يُقرأ من ملف المشتريات."),
     sign: <H.Sign name="gap" />,
-    href: "#demo-works-shortages",
+    href: "#/demo/works/shortages",
   },
 ];
 
@@ -150,12 +150,20 @@ export function Works({ l, page }: { l: L; page: string }) {
     [tour, setTour] = useState(false),
     [asking, setAsking] = useState(false),
     walk = H.useWalk(),
-    cameOut = useMemo(() => released(l), [l]),
+    asked = new URLSearchParams(location.search).get("news"),
+    // `?news=long`: as after some months away.
+    cameOut = useMemo(
+      () =>
+        released(l).flatMap((n) =>
+          asked === "long" ? [1, 2, 3, 4, 5].map((i) => ({ ...n, id: `${n.id}${i}`, body: n.body ?? n.title })) : n,
+        ),
+      [l, asked],
+    ),
     // In the gallery it comes only where it is asked for: `?news`.
     news = H.useNews({
       items: cameOut,
       since: "2026-06-01",
-      hold: !new URLSearchParams(location.search).has("news"),
+      hold: asked === null,
     });
   const of = (s: State) => rows.filter((r) => r.state === s),
     shown = rows.filter(
