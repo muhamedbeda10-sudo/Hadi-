@@ -567,7 +567,14 @@ describe("work on the page", () => {
         <>
           <button onClick={() => walk.begin("One", steps)}>Begin</button>
           <H.WalkBar walk={walk} />
-          <H.WalkCard title="Card" steps={steps.map((s) => s.label)} mode={walk.mode} at={walk.at} said={walk.said} />
+          <H.WalkCard
+            title="Card"
+            steps={steps.map((s) => s.label)}
+            mode={walk.mode}
+            at={walk.at}
+            said={walk.said}
+            onBegin={() => {}}
+          />
         </>
       );
     }
@@ -577,6 +584,10 @@ describe("work on the page", () => {
     fireEvent.click(screen.getByRole("button", { name: /Stop/ }));
     expect(screen.queryByText(/Nothing was done/)).toBeNull();
     expect(screen.getAllByText(/The page stays as it is now/)).toHaveLength(2);
+    // Closing the bar leaves it standing in the card, which does not offer it as if it were new.
+    fireEvent.click(within(screen.getByRole("region", { name: /At work|:/ })).getByRole("button", { name: "Close" }));
+    expect(screen.getAllByText(/The page stays as it is now/)).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Carry it out" })).toBeNull();
     // Begun again and stopped while the hand is still on its way: then it is true.
     await act(async () => end!());
     fireEvent.click(screen.getByText("Begin"));

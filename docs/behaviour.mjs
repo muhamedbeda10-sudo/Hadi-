@@ -990,7 +990,7 @@ export const behaviour = {
   WalkCard: [
     "The steps under the answer that asks for them.",
     "The person's press begins it.",
-    "Before it runs it says that nothing is done yet; after it, what became of each step.",
+    "Before it runs it says that nothing is done yet; after it, what became of each step, also once the bar is closed.",
     "The same.",
     "A list; each step says its state in words.",
   ],

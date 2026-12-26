@@ -65,7 +65,7 @@ const covered = () =>
   [...document.querySelectorAll(OVER)].some((x) => x.checkVisibility?.({ visibilityProperty: true }) ?? true);
 /** The page of an address, without what a search or a filter writes behind it, and without a place on the page (`#notes`). */
 const pageOf = ({ pathname, hash }: { pathname: string; hash: string }) =>
-  pathname + (/^#!?\//.test(hash) ? hash.split("?")[0] : "");
+  pathname + (/^#!?\//.test(hash) ? `#${hash.slice(1).split(/[?#]/)[0]}` : "");
 const here = () => pageOf(location);
 const FIELD =
   "textarea,select,[contenteditable]:not([contenteditable=false]),input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range])";
@@ -106,7 +106,7 @@ export function useNews({ items, since, hold }: NewsOptions): {
     const note = (e: Event) => void (typed.current = { on: here(), field: e.target as Element });
     const go = (e: Event) => {
       const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
-      if (link) typed.current.to = pageOf(link);
+      if (link) typed.current.to = pageOf(link) === here() ? undefined : pageOf(link);
     };
     document.addEventListener("input", note, true);
     document.addEventListener("click", go, true);

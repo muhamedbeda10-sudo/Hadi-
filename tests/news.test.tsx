@@ -190,8 +190,28 @@ describe("the window of what is new", () => {
       history.replaceState(null, "", "/orders/17");
       await wait();
       expect(box()).toBeNull();
+      // Pressed after the number came, too.
+      fireEvent.click(screen.getByText(name === "Again" ? "Call" : name));
+      await wait();
+      expect(box()).toBeNull();
       history.replaceState(null, "", "/orders/new");
     }
+  });
+  it("takes a place on a page for that page, in addresses after #/ too", async () => {
+    history.replaceState(null, "", "/#/orders/new");
+    render(
+      inside(
+        <main>
+          <App />
+          <a href="#/orders/new#notes">Notes</a>
+        </main>,
+      ),
+    );
+    fireEvent.input(screen.getByLabelText("Count"), { target: { value: "4" } });
+    fireEvent.click(screen.getByText("Notes"));
+    history.replaceState(null, "", "/#/orders/new#notes");
+    await wait(2000);
+    expect(box()).toBeNull();
   });
   it("does not wait for a window that nobody can see", async () => {
     const chat = document.createElement("div");

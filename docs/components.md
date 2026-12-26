@@ -1933,7 +1933,7 @@ What everybody sees while the assistant works on the page: its hand, a ring roun
 Under the words of an answer: every step it carries out on the page, and what became of each. Before it runs it says that nothing is done yet; the person's press begins it. The steps under the answer that asks for them.
 
 - **Interaction:** The person's press begins it.
-- **States:** Before it runs it says that nothing is done yet; after it, what became of each step.
+- **States:** Before it runs it says that nothing is done yet; after it, what became of each step, also once the bar is closed.
 - **Small screens:** The same.
 - **Accessibility:** A list; each step says its state in words.
 
