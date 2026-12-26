@@ -11,7 +11,7 @@ The one page for a change that needs no drawing first. It names what else is ope
 ## 1. Asked
 
 - **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
-- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, and whose "look at it again when" has not come. In `docs/release.md` the line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`.
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, and whose "look at it again when" has not come.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
 ```md
@@ -31,7 +31,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 
 ## 3. Built, and tried
 
-- **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`).
+- **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`). Something slow: `speed.md`.
 - **Everywhere the thing appears:** the page, other pages with the same figure, the search and the filters, the export, the print, permissions at the server, the history, alerts, links to other systems.
 - **What the browser sends is not believed:** who someone is and what they may comes from the server's own sign-in, never from the address or the form.
 - **The worst day:** pressed twice, two at once, no answer, half done, empty, too many, a very long name, `<b>x</b>`, `=1+1`, a limit just under, on and over it, someone who may not, and **rows from before the change.**
@@ -40,7 +40,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 - **A page changed:** `node <hadi>/bin/hadi-measure.mjs <address> <pages> --pictures docs/shots`. Repair what it finds; nobody looks at that again.
 - **Round again until every finish line passes:** build, try each line, repair the cause of what failed, try that again and what the repair touched. What passed is not built or tried again. An ask goes to the reader when all its own lines pass; the ready ones do not wait for it.
 - The version before still works on the same data: a change to the database only adds. A new setting, key or address is tried before the build (`release.md`).
-- **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`, and it invents no figure: "No figure of its own" in `docs/integration.md` of this repository. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. Something slow, `speed.md`. What the library has no shape for goes to Hadi, not into one application.
+- **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`, and it invents no figure: "No figure of its own" in `docs/integration.md` of this repository. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. What the library has no shape for goes to Hadi, not into one application.
 
 The pull request says in a few lines what was built, each of the five in it by name, which skills were opened, how it was tried, what could not be tried, and the version to go back to. A decision has its line in `docs/hadi.md`. All of it is in before the pull request is marked ready. The same check still fails after two repairs: "Until it is right", in step 4.
 

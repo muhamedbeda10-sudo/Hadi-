@@ -14,6 +14,13 @@ The way of working, in force since it stands on the main version:
   - **A look or an order asked for alone goes by `skills/hadi/small.md` first,** so it has its trial and its reader: they are what stands between it and the people now.
   - Not tried on an application yet.
 
+- **Three papers that an application keeps, so that no job starts from nothing,** by the owner's word of 25 December 2026. They are tried in one application first; another goes on as before until the first lines of `tryout.md` say otherwise.
+  - **The tryout sheet,** a skill of the application itself, `.claude/skills/tryout/SKILL.md`: how it is started apart from the real data, the accounts, its three main tasks, and how to try to break it. `skills/hadi/tryout.md`.
+  - **A number for speed:** measured first, then set, then one change after the other until it is reached or three in a row gain nothing. `skills/hadi/speed.md`, with a small program that measures.
+  - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. `skills/hadi/security-page.md`. The reader holds each new "not a worry" against the owner's word that it names.
+  - Tried once, on an invented application of one page: written, and followed from an empty copy by who wrote it. Writing them showed a wrong total and a way past the sign-in there that nobody had told of. **No real application has them yet.**
+  - **How to move over:** nothing to do.
+
 - **A last look right before the merge.** Whoever merges opens the results of the tests and the build on the very version that is merged, and the reader's answer, and the report says so in one line. That a merge needs them was a rule already; that Claude looks itself was not said, and since `hadi-gate` left no program does it. `skills/hadi/small.md`, step 5; it holds for large work too.
 
 - **Four things made plain,** by the owner's word of 26 December 2026 that an application follows Hadi to the end:
@@ -34,13 +41,6 @@ The way of working, in force since it stands on the main version:
   Neither was tried on an application yet, and what they take in time is not measured.
 
 - **"طبق هادي" leaves an application its own logo and colours,** by the owner's word of the same day, in the light and in the dark, and nobody has to say it again. All the rest is Hadi's. An assistant is not put into an application that has none; that is an assumption among the questions at the start. How the colours are kept: `skills/hadi/existing.md`, and "An application with screens of its own" in `docs/integration.md`. Tried on the gallery with another main colour, on 28 pages, in the light and in the dark, in Chrome; on no application yet.
-
-- **Three papers that an application keeps, so that no job starts from nothing,** by the owner's word of 25 December 2026. They are tried in one application first; another goes on as before until the first lines of `tryout.md` say otherwise.
-  - **The tryout sheet,** a skill of the application itself, `.claude/skills/tryout/SKILL.md`: how it is started apart from the real data, the accounts, its three main tasks, and how to try to break it. `skills/hadi/tryout.md`.
-  - **A number for speed:** measured first, then set, then one change after the other until it is reached or three in a row gain nothing. `skills/hadi/speed.md`, with a small program that measures.
-  - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. `skills/hadi/security-page.md`. The reader holds each new "not a worry" against the owner's word that it names.
-  - Tried once, on an invented application of one page: written, and followed from an empty copy by who wrote it. Writing them showed a wrong total and a way past the sign-in there that nobody had told of. **No real application has them yet.**
-  - **How to move over:** nothing to do.
 
 - **An assistant invents no figure,** by the owner's word of the same day, in every application that has one. Until now the guide said it in half a sentence. The order is fixed: the application's own calculation; for a new question a query that only reads, counted by the database, and never for a figure that a calculation has; otherwise "not known", with no estimate. The server holds it: each figure is a symbol that a tool gave, and words of the model with a number of their own are refused. How the query is made safe, how codes, names and days get through, and the tests: "No figure of its own" in `docs/integration.md`. The symbols already run in one application, read in its code; the whole as it stands here has been built in none yet. H005 in `skills/hadi/faults.md` says how to look for it.
 
