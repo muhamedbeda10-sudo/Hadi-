@@ -552,7 +552,7 @@ export function Beside({
     </div>
   );
 }
-/** The edge of what stands at the end of the page: pulled with a mouse, or a finger that rests on it first, moved with the arrows, put back by a double press. It stands beside what it sizes, inside what holds both. */
+/** The edge of what stands at the end of the page: pulled with a mouse, or a finger that rests on it first, moved with the arrows, put back by a double press. It stands inside what holds both, before what it sizes. */
 export function EdgeGrip({
   label,
   least,
@@ -579,7 +579,7 @@ export function EdgeGrip({
     [room, setRoom] = useState(0),
     [held, hold] = useState(false);
   useLayoutEffect(() => {
-    const both = grip.current?.parentElement;
+    const both = grip.current?.closest(".hd-beside,.hd-shell");
     if (!both || typeof ResizeObserver === "undefined") return;
     const see = new ResizeObserver(() => setRoom(both.clientWidth));
     see.observe(both);

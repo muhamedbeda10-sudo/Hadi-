@@ -332,20 +332,20 @@ export function AppShell({
             </div>
           )}
           <Corner.Provider value={room}>{children}</Corner.Provider>
+          {beside && (
+            <EdgeGrip
+              label={t.assistantWidth}
+              least={320}
+              leaves={648}
+              usual={400}
+              size={panelSize}
+              onPull={setPulled}
+              onKeep={keepPanel}
+            />
+          )}
         </main>
       </div>
       {panel}
-      {beside && (
-        <EdgeGrip
-          label={t.assistantWidth}
-          least={320}
-          leaves={648}
-          usual={400}
-          size={panelSize}
-          onPull={setPulled}
-          onKeep={keepPanel}
-        />
-      )}
       {bar && (
         <nav className="hd-bottom" aria-label={t.menu} ref={bottom}>
           {items.slice(0, 5).map((n) => (

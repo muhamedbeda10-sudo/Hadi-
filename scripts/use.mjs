@@ -287,6 +287,8 @@ const person = async ([lang, theme, width]) => {
       name = (await box.locator("tbody tr[data-row] th").nth(2).textContent()).trim().replace("WO-", "");
     await more(name).click();
     await box.locator(".hd-expanded input").fill("typed");
+    // From the first row: one that lies half under the heads would be measured as a small target.
+    await box.evaluate((b) => (b.scrollTop = 0));
     await clean("open row");
     const open = await heights();
     say(

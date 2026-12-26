@@ -202,6 +202,7 @@ export function Works({ l, page }: { l: L; page: string }) {
       ]}
     >
       <div className="hd-fillpage">
+        <H.PageHead title={l("Orders", "الأوامر")} />
         <H.PageBar
           label={l("Orders: views and filters", "الأوامر: طرق العرض والفلاتر")}
           views={

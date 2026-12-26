@@ -325,7 +325,7 @@ export function Explains({ words = {}, find }: ExplainsProps) {
 export function MeaningCard({ of: m }: { of: Meaning }) {
   return (
     <>
-      <header className="hd-meaning-head">
+      <div className="hd-meaning-head">
         {m.sign ? (
           <span className="hd-meaning-sign">{m.sign}</span>
         ) : (
@@ -347,7 +347,7 @@ export function MeaningCard({ of: m }: { of: Meaning }) {
             {m.value.unit && <small>{m.value.unit}</small>}
           </span>
         )}
-      </header>
+      </div>
       {!!m.states?.length && (
         <p className="hd-meaning-states">
           {m.states.map((s) => (
@@ -384,7 +384,7 @@ export function MeaningCard({ of: m }: { of: Meaning }) {
       {m.body}
       {m.rule && <p className="hd-muted">{m.rule}</p>}
       {(m.source || m.press) && (
-        <footer>
+        <div className="hd-meaning-foot">
           {m.source && (
             <span>
               <FileText aria-hidden />
@@ -397,7 +397,7 @@ export function MeaningCard({ of: m }: { of: Meaning }) {
               <span>{m.press}</span>
             </span>
           )}
-        </footer>
+        </div>
       )}
     </>
   );
