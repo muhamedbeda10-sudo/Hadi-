@@ -188,6 +188,8 @@ const helps = async (how) => {
       await gone(".hd-panel");
       await page.keyboard.press("Control+Period");
       say(`${who} the keys open it too`, await here(".hd-ring"));
+      await page.waitForTimeout(900);
+      say(`${who} and no card opens over it`, (await count(".hd-meaning")) === 0);
       await page.keyboard.press("Escape");
       say(`${who} and close it`, await gone(".hd-ring"));
       await page.locator("tbody tr:nth-child(3) .hd-open").focus();

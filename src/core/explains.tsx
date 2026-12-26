@@ -16,7 +16,7 @@ const TYPES = "input,textarea,select,[contenteditable='true']";
 /** What has a card or a hint of its own: there this one stays closed. */
 const OWN = `[data-state]:not(tr,table,[role=tab]),.hd-plot,.hd-grip,[role=separator],[data-explains-off],${TYPES}`;
 /** What stands over the page. */
-const OVER = ".hd-dialog,.hd-drawer,.hd-float,.hd-lit,[role=listbox]";
+const OVER = ".hd-dialog,.hd-drawer,.hd-float,.hd-lit,.hd-ring-over,[role=menu],[role=listbox]";
 /** What a press does something with. */
 const PRESSED = "a,button,input,label,summary,[role=button],[role=tab],[role=menuitem]";
 
