@@ -41,16 +41,16 @@ Part 3 of `small.md`, and in large work all of this, by Claude:
 
 **What shows only in the real place is named before the release:** a printer, a scanner, another system, a figure that depends on the real rows. It is tried with a stand-in, and the owner is told what was not seen. When the change is about that very thing, it waits for their word; where this was known at the start it is asked there, and the answer is that word. One of the five that was tried as `gates.md` has it, on a copy or on made-up rows, counts as tried; only a printer, a scanner or a link to another system that the change itself builds or alters still waits.
 
-**When the trial finds a fault** nothing has reached the people. Find the cause, repair it, leave a test that would have caught it, and try again what failed and what the repair touched. One line in the report says it. The owner is asked only when the same check failed three times and the cause is not known. A fault that the running version has already is told at once and becomes an ask of its own.
+**When the trial finds a fault** nothing has reached the people. Find the cause, repair it, leave a test that would have caught it, and try again what failed and what the repair touched. One line in the report says it. It goes on until it is right (`small.md`, step 4). A fault that the running version has already is told at once and becomes an ask of its own.
 
 ## What stops a release
 
 One of these is enough:
 
-- something the owner asked for in it is missing or was misunderstood (one that needs a page and says so in its row, where the reader agrees, apart), an ask the reader did not name, or an open row of the reference (`reference.md`) that belongs to it;
+- something the owner asked for in it is missing or was misunderstood (one that needs a page and says so in its row, where the reader agrees, apart), an ask the reader did not name (what goes without a reader, apart), or an open row of the reference (`reference.md`) that belongs to it;
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, or a temporary version that was not proved to stand apart from the real data (the owner's word by `trial.md` for an application that has none yet, apart);
-- no reading by someone who did not build it, something that does harm still open (the seven of `reader.md`; all else stops nothing), or a file changed after it that had to be read again and was not;
+- no reading by someone who did not build it (what "Without a reader" in `small.md` names, apart), something that does harm or a fault still open (`reader.md`; what it calls later stops nothing), a finish line that does not pass, or a file changed after it that had to be read again and was not;
 - one of the five without what `gates.md` wants before it, or a new look that nobody asked for (a look that comes with a version of the library, as its "How to move over" says, apart), or large work or a picture the owner asked to see without their yes (an urgent version of the library apart);
 - a change about something that shows only in the real place and could not be tried, without the owner's word for it (one of the five, tried as `gates.md` has it, apart, but not such a printer, scanner or link);
 - a line of "The settings of the release" without a result;
