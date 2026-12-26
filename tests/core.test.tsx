@@ -348,6 +348,39 @@ describe("windows", () => {
     await userEvent.click(screen.getByRole("button", { name: "Discard" }));
     expect(f).toHaveBeenCalledOnce();
   });
+  it("an answer goes to the record it was asked about, though the page has another one open by then", async () => {
+    const gone = vi.fn();
+    const T = ({ open }: { open: Row }) => {
+      const [ask, node] = H.useConfirm();
+      return (
+        <>
+          {node}
+          <h1>{open.name}</h1>
+          <button
+            type="button"
+            onClick={async () => {
+              if (await ask({ title: `Delete ${open.name}?`, confirm: "Delete", danger: true })) gone(open.id);
+            }}
+          >
+            go
+          </button>
+        </>
+      );
+    };
+    const page = (open: Row) => (
+      <H.HadiProvider theme="light">
+        <T open={open} />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(page(rows[0]!));
+    await userEvent.click(screen.getByText("go"));
+    rerender(page(rows[1]!));
+    expect(screen.getByText("Cabinet")).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("Delete Tank?");
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(gone).toHaveBeenCalled());
+    expect(gone.mock.calls).toEqual([["a"]]);
+  });
   it("a question starts on the safe answer and Escape means no", async () => {
     let said: boolean | undefined;
     const T = () => {
