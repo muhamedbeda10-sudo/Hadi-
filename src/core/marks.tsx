@@ -13,7 +13,7 @@ export interface FollowProps {
   onFollow: (on: boolean) => void;
   /** With its word, for the head of a panel. Without it the star stands alone, for a row: it shows where the hand is, and always where it is on. */
   long?: boolean;
-  /** What following brings here, on hover: “You hear of it when a new plan changes it”. */
+  /** What following brings here, on hover: “You hear of it when a new plan changes it”. A finger does not see it, so what somebody has to know stands on the page. */
   means?: ReactNode;
   /** It is on its way: no second press. */
   busy?: boolean;
@@ -21,7 +21,8 @@ export interface FollowProps {
 /** The star of whoever wants to hear of a thing: in its row, and with its word under the name of its panel. */
 export function Follow({ name, on, onFollow, long, means, busy }: FollowProps) {
   const t = useWords(MARKS),
-    label = on ? t.followsOne(name) : t.followOne(name);
+    // Alone it keeps its name, and that it is pressed says the rest. With its word the name begins with that word.
+    label = long && on ? t.followsOne(name) : t.followOne(name);
   return (
     <Tooltip words={means ?? (on ? t.followsHow : label)}>
       <Button
@@ -31,6 +32,8 @@ export function Follow({ name, on, onFollow, long, means, busy }: FollowProps) {
         aria-pressed={on}
         busy={busy}
         icon={<Star />}
+        // While it is kept the button hears no press, and the row under it none either.
+        onClickCapture={busy ? (e) => e.stopPropagation() : undefined}
         onClick={(e) => {
           // The row under it opens nothing.
           e.stopPropagation();
@@ -48,7 +51,7 @@ export interface WasProps {
   state?: string;
   /** What became of it. Only where the application knows which way is better; else it is left out, and the line says what was. */
   turn?: "better" | "worse" | "new";
-  /** The whole change in a sentence, on hover: “Its start was 3 Jan, now 10 Jan”. */
+  /** The whole change in a sentence, on hover and for a screen reader, beside a `state` or a `turn`: “Its start was 3 Jan, now 10 Jan”. A finger does not see it: in a panel it is written out under the line. */
   says?: string;
   /** The sign without the words, beside something in a long list. Its words are then heard and shown on hover. */
   alone?: boolean;

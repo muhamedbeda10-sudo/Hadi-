@@ -16,7 +16,6 @@ describe("the star of whoever follows a thing", () => {
       row = vi.fn();
     const ui = (on: boolean) => (
       <H.HadiProvider theme="light">
-        {/* biome-ignore lint/a11y: the row that lies under the star */}
         <div onClick={row}>
           <H.Follow name="A-1" on={on} onFollow={onFollow} />
         </div>
@@ -27,21 +26,29 @@ describe("the star of whoever follows a thing", () => {
     fireEvent.click(star);
     expect(onFollow).toHaveBeenLastCalledWith(true);
     rerender(ui(true));
-    fireEvent.click(screen.getByRole("button", { name: "Following A-1", pressed: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Follow A-1", pressed: true }));
     expect(onFollow).toHaveBeenLastCalledWith(false);
     expect(row).not.toHaveBeenCalled();
   });
   it("takes no second press while it is kept", () => {
-    const onFollow = vi.fn();
-    show(<H.Follow name="A-1" on={false} onFollow={onFollow} busy />);
+    const onFollow = vi.fn(),
+      row = vi.fn();
+    show(
+      <div onClick={row}>
+        <H.Follow name="A-1" on={false} onFollow={onFollow} busy />
+      </div>,
+    );
     fireEvent.click(screen.getByRole("button"));
     expect(onFollow).not.toHaveBeenCalled();
+    expect(row).not.toHaveBeenCalled();
   });
   it("has its word in the language of the page, or in the application's own", () => {
     show(<H.Follow long name="A-1" on onFollow={() => {}} />, { locale: "ar" });
     expect(screen.getByRole("button", { name: "تتابعه: A-1" }).textContent).toBe("تتابعه");
-    show(<H.Follow long name="B-2" on={false} onFollow={() => {}} />, { strings: { follow: "Watch" } });
-    expect(screen.getByRole("button", { name: "Follow B-2" }).textContent).toBe("Watch");
+    show(<H.Follow long name="B-2" on={false} onFollow={() => {}} />, {
+      strings: { follow: "Watch", followOne: (name) => `Watch ${name}` },
+    });
+    expect(screen.getByRole("button", { name: "Watch B-2" }).textContent).toBe("Watch");
   });
 });
 

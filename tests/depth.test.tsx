@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type ReactElement, useState } from "react";
+import { lazy, type ReactElement, Suspense, useState, version } from "react";
+import { hydrateRoot, type Root } from "react-dom/client";
+import { renderToReadableStream } from "react-dom/server.browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 import { DataPage } from "../src/templates";
@@ -415,6 +417,74 @@ describe("the frame", () => {
     expect(last()).toBe(document.querySelector(".hd-pagebar .slot"));
     expect(last()).not.toBeNull();
     expect(most).toBe(1);
+  });
+  describe("takes over what the server sent", () => {
+    const told: (Element | null)[] = [],
+      Bar = () => <H.PageBar label="Bar" />,
+      frame = (page: ReactElement) => (
+        <H.HadiProvider theme="light">
+          <H.AppShell
+            title="Orders"
+            brand="Desk"
+            items={items}
+            top="corner"
+            start={<span className="slot" ref={(e) => void told.push(e)} />}
+            onSearch={() => {}}
+          >
+            <Suspense fallback="it comes">{page}</Suspense>
+          </H.AppShell>
+        </H.HadiProvider>
+      ),
+      sent = async () => {
+        const stream = await renderToReadableStream(frame(<Bar />));
+        await stream.allReady;
+        return new Response(stream).text();
+      },
+      take = async (box: HTMLElement, page: ReactElement) => {
+        const faults: unknown[] = [];
+        let root!: Root;
+        await act(async () => {
+          root = hydrateRoot(box, frame(page), { onRecoverableError: (e) => faults.push(e) });
+        });
+        return { root, faults };
+      };
+    let box: HTMLElement;
+    beforeEach(() => {
+      told.length = 0;
+      box = document.body.appendChild(document.createElement("div"));
+    });
+    afterEach(() => box.remove());
+    // React 18 draws a page anew whose frame changes while its code is on the way, with or without this.
+    const keeps = Number(version.split(".")[0]) > 18;
+
+    it("at once", async () => {
+      box.innerHTML = await sent();
+      const bar = box.querySelector(".hd-pagebar"),
+        { root, faults } = await take(box, <Bar />);
+      if (keeps) {
+        expect(faults).toEqual([]);
+        expect(box.querySelector(".hd-pagebar")).toBe(bar);
+      }
+      expect(box.querySelectorAll(".slot")).toHaveLength(1);
+      expect(told[told.length - 1]).toBe(box.querySelector(".hd-pagebar .slot"));
+      await act(async () => root.unmount());
+    });
+    it("and later, when the code of the page comes after the frame's", async () => {
+      box.innerHTML = await sent();
+      let come!: () => void;
+      const Late = lazy(() => new Promise<{ default: typeof Bar }>((so) => (come = () => so({ default: Bar })))),
+        bar = box.querySelector(".hd-pagebar"),
+        { root, faults } = await take(box, <Late />);
+      expect(box.querySelectorAll(".slot")).toHaveLength(1);
+      await act(async () => come());
+      if (keeps) {
+        expect(faults).toEqual([]);
+        expect(box.querySelector(".hd-pagebar")).toBe(bar);
+      }
+      expect(box.querySelectorAll(".slot")).toHaveLength(1);
+      expect(told[told.length - 1]).toBe(box.querySelector(".hd-pagebar .slot"));
+      await act(async () => root.unmount());
+    });
   });
   it("keeps its bar when nothing is said", () => {
     show(<H.AppShell title="Orders" brand="Desk" items={items} onSearch={() => {}} children="x" />);

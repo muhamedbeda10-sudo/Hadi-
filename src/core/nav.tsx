@@ -23,7 +23,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, useMedia, useOverPage, useShortcut, useStored } from "../foundation/hooks";
+import { cx, useDrawnByServer, useMedia, useOverPage, useShortcut, useStored } from "../foundation/hooks";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -42,8 +42,8 @@ export interface NavItem {
 const groups = (items: NavItem[]) =>
   [...new Set(items.map((i) => i.group ?? ""))].map((g) => items.filter((i) => (i.group ?? "") === g));
 
-/** What the corner of the frame leaves to the first line of a page: the day of the data stands at its start. `start` is there only while it is the page's to draw, so that it never stands in two places at once: what an application puts into it would be told that it is gone. */
-const Corner = createContext<{ start?: ReactNode; take: (by: 1 | -1) => void } | null>(null);
+/** What the corner of the frame leaves to the first line of a page: the day of the data stands at its start. `inPage` while it is the page's to draw, so that it never stands in two places at once: what an application puts into it would be told that it is gone. */
+const Corner = createContext<{ start: ReactNode; inPage: boolean; take: (by: 1 | -1) => void } | null>(null);
 export interface AppShellProps {
   /** Logo and name of the application. */
   brand: ReactNode;
@@ -170,12 +170,18 @@ export function AppShell({
   const [taken, setTaken] = useState(0),
     [asked, setAsked] = useState(false),
     inPage = taken > 0 || !asked,
-    take = useCallback((by: 1 | -1) => setTaken((n) => n + by), []),
-    room = useMemo(() => (corner ? { start: inPage ? start : undefined, take } : null), [corner, inPage, start, take]);
-  // After the page's own: what stands inside is asked first.
-  useLayoutEffect(() => setAsked(corner), [corner]);
+    take = useCallback((by: 1 | -1) => {
+      setTaken((n) => n + by);
+      setAsked(true);
+    }, []),
+    room = useMemo(() => (corner ? { start, inPage, take } : null), [corner, inPage, start, take]);
   const cornerBox = useRef<HTMLDivElement>(null),
     mainBox = useRef<HTMLElement>(null);
+  // After the page's own, which are asked first. A bar that the server sent and whose code is still on its way stands there already, and answers when it comes.
+  useLayoutEffect(() => {
+    if (!corner) setAsked(false);
+    else if (!mainBox.current?.querySelector(".hd-pagebar")) setAsked(true);
+  }, [corner, children]);
   useLayoutEffect(() => {
     const el = cornerBox.current,
       main = mainBox.current;
@@ -415,16 +421,19 @@ export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps
   const { t } = useHadi(),
     small = useMedia("(max-width: 900px)"),
     corner = useContext(Corner),
-    take = corner?.take;
+    take = corner?.take,
+    drawnByServer = useDrawnByServer(),
+    // What the server sent is drawn as it was sent, also when the corner has it by now; then it is the page's own.
+    day = corner && (corner.inPage || drawnByServer) && corner.start;
   useLayoutEffect(() => {
     take?.(1);
     return () => take?.(-1);
   }, [take]);
   return (
     <div className="hd-pagebar" role="group" aria-label={label}>
-      {(views || corner?.start) && (
+      {(views || day) && (
         <div className="hd-pagebar-views">
-          {corner?.start}
+          {day && <Fragment key={corner?.inPage ? "own" : "sent"}>{day}</Fragment>}
           {views}
         </div>
       )}
