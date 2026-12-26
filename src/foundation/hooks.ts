@@ -263,6 +263,25 @@ export function usePrinting(on: boolean, ref: RefObject<HTMLElement | null>) {
   return now;
 }
 
+/** True from before the browser lays the page out for paper until that is done, for the one place that chooses the theme. */
+export function usePaper(on: boolean) {
+  const [now, setNow] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    // Before the tables, which draw every row for paper: so they are not drawn twice.
+    const start = () => flushSync(() => setNow(true)),
+      end = () => setNow(false);
+    window.addEventListener("beforeprint", start, true);
+    window.addEventListener("afterprint", end);
+    return () => {
+      window.removeEventListener("beforeprint", start, true);
+      window.removeEventListener("afterprint", end);
+      setNow(false);
+    };
+  }, [on]);
+  return now;
+}
+
 /** The width of an element in pixels, kept up to date, for drawings whose words must keep their size. */
 export function useWidth(start: number, again?: unknown): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null),

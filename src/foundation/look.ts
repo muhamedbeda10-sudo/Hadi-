@@ -39,7 +39,24 @@ export interface AppLook {
   shadow?: Partial<Record<"low" | "card" | "high", string>>;
   /** CSS font lists. */
   font?: { latin?: string; arabic?: string };
+  /** The two parts of the signs with depth that do not take `brand`: the warm one and the grey one, each as one #rrggbb. Their three sides are worked out from it. */
+  signs?: { warm?: string; steel?: string };
+  /** The colours that run round the box of the assistant, as #rrggbb. The run begins and ends with `brand`; `[]` leaves `brand` alone. */
+  assistant?: string[];
 }
+
+/** The sides of a sign from one colour, the light from the left. In the dark it is a little lighter, as Hadi's own grey is. */
+const sides = (part: "warm" | "steel", colour: string | undefined, dark: boolean): Record<string, string> => {
+  if (!colour) return {};
+  const mixed = (n: number, other: string) => `color-mix(in oklab,${colour} ${n}%,${other})`;
+  return {
+    [`${part}-top`]: mixed(dark ? 42 : 52, "#fff"),
+    [`${part}-left`]: dark ? mixed(94, "#fff") : colour,
+    [`${part}-right`]: mixed(76, "#000"),
+    // The thin lines on a sign are of the grey part.
+    ...(part === "steel" && { ink: mixed(dark ? 60 : 44, "#000") }),
+  };
+};
 
 /** CSS variables of a look, in the light or in the dark. */
 export function lookVars(look: AppLook, dark: boolean): Record<string, string> {
@@ -51,16 +68,28 @@ export function lookVars(look: AppLook, dark: boolean): Record<string, string> {
   put("--hd-", look.shape);
   put("--m-", look.shadow);
   put("--hd-font-", look.font);
+  put("--hd-sign-", sides("warm", look.signs?.warm, dark));
+  put("--hd-sign-", sides("steel", look.signs?.steel, dark));
+  if (look.assistant) out["--hd-ai-colours"] = ["var(--hd-brand)", ...look.assistant, "var(--hd-brand)"].join(",");
   return out;
 }
 
-/** The look as a stylesheet, for an application that puts `hd-root` on its page and has no provider. It goes after Hadi's own. */
+/** The look as a stylesheet, for an application that puts `hd-root` on its page and has no provider. It goes after Hadi's own. The dark is by `data-theme="dark"` or by a class `dark`, and only on a screen: paper is light. */
 export function lookCss(look: AppLook): string {
   const vars = (dark: boolean) =>
     Object.entries(lookVars(look, dark))
       .map(([k, v]) => `${k}:${v}`)
       .join(";");
-  return `.hd-root{${vars(false)}}\n.hd-root[data-theme="dark"]{${vars(true)}}\n`;
+  return `.hd-root{${vars(false)}}\n@media screen{.hd-root:is([data-theme="dark"],.dark){${vars(true)}}}\n`;
+}
+
+/** The colours a look does not give, so that Hadi's own are seen there. For an application that keeps its own colours the list is empty, and stands in its tests; one without a dark theme asks for `["light"]`. */
+export function lookLeft(look: AppLook, themes: ("light" | "dark")[] = ["light", "dark"]): string[] {
+  return themes.flatMap((side) =>
+    Object.keys(LOOK[side])
+      .filter((name) => !look[side]?.[name as ColourName])
+      .map((name) => `${side}: ${name}`),
+  );
 }
 
 /** The colours of a look that cannot be read on each other, with what they reach and what they need. Empty when all can. */

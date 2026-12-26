@@ -57,6 +57,43 @@ for (const theme of ["light", "dark"]) {
   say(`${theme}: this would tell: the whole stylesheet does change it`, apart(old, whole).length > 0, []);
   say(`${theme}: a new page is drawn as with the whole stylesheet`, !other.length, other);
 }
+// An application's own colours on such a page: by attribute and by class, and the light ones on paper.
+const { lookCss } = await import("../dist/index.js"),
+  own = { light: { bg: "#fefefe", text: "#112233" }, dark: { bg: "#010101", text: "#ccddee" } },
+  pages = [
+    ["adopt.css", 'class="hd-root" data-theme="dark"'],
+    ["adopt.css", 'class="hd-root dark"'],
+    ["styles.css", 'class="hd-root" data-theme="dark"'],
+  ];
+for (const [sheet, marks] of pages)
+  for (const look of [own, {}]) {
+    const page = await browser.newPage(),
+      read = async (media) => {
+        await page.emulateMedia({ media });
+        return page.evaluate(() => {
+          const c = getComputedStyle(document.documentElement);
+          return [
+            ...["--hd-bg", "--hd-text", "--hd-surface", "--hd-sign-steel-top"].map((n) => c.getPropertyValue(n).trim()),
+            c.colorScheme === "dark" ? "dark" : "light",
+          ].join(" ");
+        });
+      };
+    await page.setContent(
+      `<!doctype html><html ${marks}><head><style>${css[sheet]}</style><style>${lookCss(look)}</style></head></html>`,
+    );
+    const given = look === own,
+      seen = [await read("screen"), await read("print")],
+      right = [
+        `${given ? "#010101 #ccddee" : "#0d1411 #edf3ef"} #151d19 #e3ebe7 dark`,
+        `${given ? "#fefefe #112233" : "#f7f9f8 #13201a"} #ffffff #d5deda light`,
+      ];
+    say(
+      `${sheet}, ${marks}: ${given ? "its own colours" : "Hadi's colours"} in the dark, and the light on paper`,
+      seen.join() === right.join(),
+      seen.concat(right),
+    );
+    await page.close();
+  }
 await done();
 if (failed.length) {
   console.log(failed.join("\n"));

@@ -220,28 +220,24 @@ Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the
 **Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's green ones. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
 
 ```ts
-import { lookVars } from "hadi-ui";
+import { lookCss } from "hadi-ui";
 import { look } from "./look";
 
-const rule = (dark: boolean) =>
-  Object.entries(lookVars(look, dark)).map(([name, value]) => `${name}:${value}`).join(";");
 /** The dark by attribute and by class, and only on a screen: paper stays light. */
-export const ownColours = `.hd-root{${rule(false)}}@media screen{.hd-root:is([data-theme="dark"],.dark){${rule(true)}}}`;
+export const ownColours = lookCss(look);
 ```
 
 - It is a string of CSS: a `<style>` in the application's frame, or a `.css` file written by a small script before the build. In Next the library runs in the browser's part, so call it in a client component or in that script, and not in a layout of the server.
-- Up to 0.18.0 `lookCss(look)` writes the dark for `data-theme="dark"` alone. With a class `dark` the page falls back to Hadi's green, and a print from the dark comes out pale. The lines above do neither.
-- Where `styles.css` is used the look goes to `HadiProvider look`, and this stylesheet is not needed. Beside `adopt.css` do not give it to the provider too: what the provider writes stands on paper as well. Give the provider the application's own `theme` and `density`: left out, the theme follows the computer and not the application's switch.
-- Up to 0.18.0 a page of `HadiProvider` printed from the dark comes out pale, in Hadi's own colours too. Until a later version has it, the application switches to the light on `beforeprint`, inside `flushSync`, and back on `afterprint`.
-- The signs with depth, the charts and the frame of the assistant take `brand` from it. The signs have a warm and a grey part too, which stand in no look: `--hd-sign-warm-top`, `-left`, `-right` and `--hd-sign-steel-top`, `-left`, `-right`. The colours that run round the assistant's box are `--hd-ai-colours`. Set them in the same stylesheet, for the light and for the dark, where they do not go with yours.
-- In the application's tests `lookFaults(look)` is empty, and no colour is missing (without a dark theme, `["light"]` alone):
+- Where `styles.css` is used the look goes to `HadiProvider look`, and this stylesheet is not needed. Beside `adopt.css` do not give it to the provider too. Give the provider the application's own `theme` and `density`: left out, the theme follows the computer and not the application's switch.
+- The signs with depth, the charts and the frame of the assistant take `brand` from it. What does not is in the look too: `signs: { warm: "#…", steel: "#…" }` for the warm and the grey part of the signs, one colour each, and `assistant: ["#…", "#…"]` for the colours that run round the assistant's box. The five hues of the charts are `hue-1` to `hue-5`.
+- In the application's tests no colour is left to Hadi, and all can be read. Without a dark theme it is `lookLeft(look, ["light"])`:
 
 ```ts
-import tokens from "hadi-ui/tokens.json";
-for (const side of ["light", "dark"] as const)
-  expect(Object.keys(tokens.look[side]).filter((name) => !(name in look[side]!))).toEqual([]);
+expect(lookLeft(look)).toEqual([]);
+expect(lookFaults(look)).toEqual([]);
 ```
 
+**On 0.18.0 and before** `lookCss(look)` writes the dark for `data-theme="dark"` alone and for paper too: with a class `dark` the page falls back to Hadi's green, and a print from the dark comes out pale. Until the application takes the newer version, write the stylesheet from `lookVars(look, dark)` instead, `.hd-root{…}` for the light and `@media screen{.hd-root:is([data-theme="dark"],.dark){…}}` for the dark, and set `--hd-sign-warm-top`, `-left`, `-right`, `--hd-sign-steel-top`, `-left`, `-right` and `--hd-ai-colours` there. A page of `HadiProvider` printed from the dark is pale there too: the application switches to the light on `beforeprint`, inside `flushSync`, and back on `afterprint`. All of this can go with the newer version.
 
 ## The frame
 

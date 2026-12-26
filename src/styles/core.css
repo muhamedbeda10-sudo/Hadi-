@@ -1,6 +1,6 @@
 /* Hadi. Every value is a token, every side is start or end. */
 .hd-root{--hd-font-arabic:"IBM Plex Sans Arabic";--hd-tail:ui-sans-serif,system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-family:var(--hd-font-latin),var(--hd-font-arabic),var(--hd-tail);font-size:var(--hd-fs-body);line-height:1.45;color:var(--hd-text);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;color-scheme:light}
-.hd-root[data-theme="dark"]{color-scheme:dark}
+@media screen{.hd-root[data-theme="dark"]{color-scheme:dark}}
 .hd-root[dir="rtl"]{line-height:1.6}
 .hd-root:lang(ar){font-family:var(--hd-font-arabic),var(--hd-font-latin),var(--hd-tail)}
 .hd-root{--hd-bar-size:calc(var(--hd-control) + 16px)}

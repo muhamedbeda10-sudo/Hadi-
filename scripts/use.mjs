@@ -1740,6 +1740,44 @@ const wholeTable = async ([lang, theme, width]) => {
   say(`${who} the marks of a chart's key are printed`, ink === "exact", ink);
   await context.close();
 };
+// Paper is light: what was drawn on a dark screen is not printed in pale letters, in Hadi's own colours and in a look.
+const fromTheDark = async ([lang, look]) => {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" }),
+    page = await context.newPage(),
+    who = `[${lang} ${look || "hadi"}] printed from the dark,`;
+  page.setDefaultTimeout(8000);
+  const open = async (theme) => {
+      await page.goto(`${base}?bare&theme=${theme}&lang=${lang}${look && `&look=${look}`}#/demo/planning/materials`);
+      await page.locator(".hd-table tbody tr[data-key]").first().waitFor();
+      await page.evaluate(() => {
+        const see = () => {
+          const root = document.querySelector(".hd-root");
+          return [root, ...root.querySelectorAll(".hd-status,.hd-table tbody td,.hd-table thead th,.hd-tabs button")]
+            .slice(0, 80)
+            .map((e) => ((c) => [c.color, c.backgroundColor, c.borderBottomColor, c.colorScheme])(getComputedStyle(e)))
+            .concat([[root.dataset.theme]])
+            .join(" | ");
+        };
+        window.see = see;
+        // After the listeners of the page, as the browser takes the picture for paper.
+        addEventListener("beforeprint", () => (window.paper = see()));
+      });
+    },
+    print = async () => {
+      // The browser's own print, which says before and after by itself.
+      await page.pdf();
+      return page.evaluate(() => window.paper);
+    };
+  await open("light");
+  const light = await print();
+  await open("dark");
+  const before = await page.evaluate(() => window.see()),
+    dark = await print();
+  say(`${who} every colour is that of the light`, !!light && dark === light && before !== light, dark.slice(0, 300));
+  const back = await comes(() => page.evaluate((was) => window.see() === was, before));
+  say(`${who} the screen is dark again after it`, back, "");
+  await context.close();
+};
 const onPaper = async ([lang, theme, width]) => {
   const context = await browser.newContext({ viewport: { width, height: 768 }, reducedMotion: "reduce" }),
     page = await context.newPage(),
@@ -2195,6 +2233,12 @@ await Promise.all(
     ["en", "light", 1366],
     ["ar", "dark", 1000],
   ].map(onPaper),
+);
+await Promise.all(
+  [
+    ["ar", ""],
+    ["en", "ink"],
+  ].map(fromTheDark),
 );
 await Promise.all(
   [

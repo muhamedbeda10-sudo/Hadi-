@@ -16,7 +16,7 @@ import { type AppLook, lookVars } from "./look";
 import { createFormat, type Format } from "./format";
 import { STRINGS, type Strings, type Words } from "./strings";
 import { LOOK } from "./tokens.mjs";
-import { useMedia } from "./hooks";
+import { useMedia, usePaper } from "./hooks";
 import { guardPresses } from "./press";
 import { type HadiStore, StoreContext } from "./store";
 
@@ -88,7 +88,10 @@ export function HadiProvider({
 }: HadiConfig & { /** Fills the window with the page's ground. */ fullPage?: boolean; children: ReactNode }) {
   const systemDark = useMedia("(prefers-color-scheme: dark)");
   const [portal, setPortal] = useState<HTMLElement | null>(null);
-  const shown = theme === "system" ? (systemDark ? "dark" : "light") : theme;
+  const wanted = theme === "system" ? (systemDark ? "dark" : "light") : theme,
+    paper = usePaper(wanted === "dark"),
+    // Paper is light, whatever the screen has: what is drawn by `theme` too, and a look, whose colours stand on the element.
+    shown = paper ? "light" : wanted;
   const direction = dir ?? (RTL.test(locale) ? "rtl" : "ltr");
   const outer = useContext(HadiContext),
     look = own ?? outer?.look;

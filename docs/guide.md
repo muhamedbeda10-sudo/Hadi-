@@ -213,7 +213,7 @@ Colours, corners, lines, shadows and letters. Each application chooses its own, 
 3. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
 4. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
 5. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
-6. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
+6. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests. Where an application keeps its own colours, `lookLeft(look)` is empty too: it names what is left to Hadi.
 7. It is settled before the first page is built. An application that exists changes to another style in a release of its own, with nothing else in it, after it was agreed at the start.
 
 ```tsx

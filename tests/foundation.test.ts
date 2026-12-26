@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   addDays,
@@ -8,6 +9,7 @@ import {
   LOOK,
   lookCss,
   lookFaults,
+  lookLeft,
   lookVars,
   parseNumber,
 } from "../src";
@@ -26,8 +28,35 @@ describe("colours", () => {
     expect(lookVars(INK, false)).toMatchObject({ "--hd-surface": "#ffffff", "--hd-frame": "2px", "--m-low": "none" });
     expect(lookVars(INK, true)).toMatchObject({ "--hd-surface": "#151515", "--hd-radius-block": "0px" });
     expect(lookCss({ light: { bg: "#fafafa" }, shape: { frame: "2px" } })).toBe(
-      '.hd-root{--hd-bg:#fafafa;--hd-frame:2px}\n.hd-root[data-theme="dark"]{--hd-frame:2px}\n',
+      '.hd-root{--hd-bg:#fafafa;--hd-frame:2px}\n@media screen{.hd-root:is([data-theme="dark"],.dark){--hd-frame:2px}}\n',
     );
+  });
+  it("a look says which colours it leaves to Hadi, and names the signs and the box of the assistant", () => {
+    expect(lookLeft({}).length).toBe(Object.keys(LOOK.light).length + Object.keys(LOOK.dark).length);
+    expect(lookLeft(LOOK)).toEqual([]);
+    const { scrim: _, ...dark } = LOOK.dark;
+    expect(lookLeft({ light: LOOK.light, dark })).toEqual(["dark: scrim"]);
+    expect(lookLeft({ light: LOOK.light }, ["light"])).toEqual([]);
+    const own = { signs: { warm: "#336699", steel: "#8899aa" }, assistant: ["#336699", "#99ccff"] };
+    for (const dark of [false, true]) {
+      const vars = lookVars(own, dark);
+      expect(vars["--hd-ai-colours"]).toBe("var(--hd-brand),#336699,#99ccff,var(--hd-brand)");
+      // Every colour of a sign that Hadi has beside `main` and the white sheet, and no other name.
+      expect(Object.keys(vars).filter((k) => k !== "--hd-ai-colours")).toEqual(
+        ["warm-top", "warm-left", "warm-right", "steel-top", "steel-left", "steel-right", "ink"].map(
+          (k) => `--hd-sign-${k}`,
+        ),
+      );
+    }
+    expect(lookVars({ signs: {} }, true)).toEqual({});
+  });
+  it("no value of the dark stands on paper", () => {
+    const sheets = ["tokens", "core", "more", "modern", "depth", "smart", "draw"].map((f) =>
+      readFileSync(`src/styles/${f}.css`, "utf8"),
+    );
+    const dark = sheets.flatMap((s) => [...s.matchAll(/(.{0,14})\.hd-root\[data-theme="dark"\]\{/g)]);
+    expect(dark.length).toBeGreaterThan(4);
+    expect(dark.filter(([, before]) => !before!.endsWith("@media screen{")).length).toBe(0);
   });
   it("any brand colour is turned into shades that can be read", () => {
     const low: string[] = [];
