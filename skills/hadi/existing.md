@@ -7,7 +7,7 @@ Part of the skill `hadi`: read `SKILL.md` first.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
 3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
-5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile, and a new look once its picture has a yes.
+5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
 7. **Keep calculations apart from the look.** One that should change is a line by itself on the card: what is wrong, the old and new results on real rows, where it is used. Each has its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
@@ -39,7 +39,7 @@ The pieces. Each stands in the library, and the check counts them:
 18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
 <!-- /guide -->
 
-A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. The first four need no new data and go out first; the rest follow with the pages they stand on. How each is put in, with examples: `docs/integration.md`. What each takes: `docs/components.md`, by its name. Most of them work together on the gallery's page of orders, `gallery/works.tsx` in the Hadi repository (not in the package).
+A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. After the card's yes the first four go out first, since they need no new data; the rest follow with the pages they stand on. How each is put in, with examples: `docs/integration.md`. What each takes: `docs/components.md`, by its name. Most of them work together on the gallery's page of orders, `gallery/works.tsx` in the Hadi repository (not in the package).
 
 Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`, and the same with `--pieces`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 

@@ -38,7 +38,7 @@ Question: none. (Or: the question, the recommended answer, the answer and its da
 
 Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words, or needed by the agreed plan and settled by `gates.md`, marked "assumed": a change to one that is in use stands in a release of its own, and a task of a later release that needs it waits until it is merged); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
 
-**Who plans does not build.** A release is built in a new conversation, which opens this page whole, then the list and the first task, and starts from the files alone. What it cannot find there goes back as a question.
+**Who plans does not build.** A release is built in a new conversation, which opens this page whole, then the list and the first task, and starts from the files alone. What it cannot find there goes back as a question to who planned, and not to the owner. With no answer the same day it is decided by "The line runs by itself" below and marked "assumed"; what only the owner can say leaves that task waiting and stands in the report.
 
 ## 3. One release through the line
 
@@ -60,7 +60,7 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 
 ## 4. The line runs by itself
 
-After the plan is agreed, go from task to task without asking. A page or a look that was not on the card is a question on that task with your recommendation: mark it waiting, ask (`gates.md` of `hadi`), and take the next ready one. One of the five that the plan turns out to need goes by `gates.md`, without a question. All else is yours, marked "assumed" in the text of the pull request and said in the report. A remark from the person is taken in without stopping: into the task at hand, or as a new line in the list.
+After the plan is agreed, go from task to task without asking. No picture is sent and nothing is asked until the work is finished ("Asked once, at the start" in `gates.md` of `hadi`). A page or a look that was not on the card is not built: it is a line in the report, with your recommendation. A task whose answer never came stays waiting, and the report names it with its question. One of the five that the plan turns out to need goes by `gates.md`, without a question. All else is yours, marked "assumed" in the text of the pull request and said in the report. A remark from the person is taken in without stopping: into the task at hand, or as a new line in the list; a new page they ask for gets its own card.
 
 Stop only when nothing is ready, or when the same check failed three times and the cause is not known: say what was found and what you recommend. The state is always in the files, so that a new conversation carries on from the list.
 
@@ -76,4 +76,4 @@ Stop only when nothing is ready, or when the same check failed three times and t
 
 ## Report
 
-In short Egyptian Arabic: releases out and tasks done out of all, what was left as remarks, what was not run, what waits for an answer with your recommendation, and what the line learned.
+In short Egyptian Arabic: releases out and tasks done out of all, what was left as remarks, what was not run, what waits for an answer with your recommendation, and what the line learned. One report for the whole work: whoever finishes the last release that does not wait gathers it from `docs/asks.md`, the list of tasks and the text of every pull request of this work: each ask, also one taken out or put off and why, what waits and its question, what was proposed and not built (written in the text of the pull request when it turns up), what looks different, what was assumed, what was not tried, and each of the five with how to go back.

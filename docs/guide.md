@@ -27,12 +27,12 @@ Decisions, and why:
 Every change in every application, new or old, small or large, goes through the same five steps:
 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
-2. **Understood.** Small work: one line that says what was understood, and it goes on. A new look: a picture, and it goes out after the owner's answer. Large work: a drawing and a card for the owner first. Where the limit is: "Small or large" in the skill `hadi`.
+2. **Understood.** Small work, a new look too: one line that says what was understood, and it goes on; what only the owner can say is asked now. Large work: a drawing and a card for the owner first. This is the one time they are asked: after it the work goes to its end, and no picture is sent unless they ask for it. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
 4. **Read by another,** once, who did not build it and holds it against the owner's words.
-5. **Released,** by itself, with a version to go back to, and the owner is told what went out.
+5. **Released,** by itself, with a version to go back to, and the owner is told when all that was agreed is finished.
 
-Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked for the card and for the picture of a new look. Five things go ahead by their standing yes, and are made safe before and told by themselves after: deleting data (a copy was brought back and opened first), a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
+Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked once, at the start. Five things go ahead by their standing yes, and are made safe before and told by themselves after: deleting data (a copy was brought back and opened first), a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
 
 In large work step 2 thinks the whole through before the owner sees it: the problem and the working day; the scope; the things, figures and rules with worked examples; how the work is divided, the pages, the story of each, the shape and the style; the main pages with real data; the plan of what stands behind them. A specification, a book of rules or a workbook is taken line by line, and each line is followed to its place and its test. Who may, how much, what is refused and with which words: every detail has its answer before the building starts, and then it goes on without stopping.
 
@@ -46,7 +46,7 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
 3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
-5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile, and a new look once its picture has a yes.
+5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
 7. **Keep calculations apart from the look.** One that should change is a line by itself on the card: what is wrong, the old and new results on real rows, where it is used. Each has its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
@@ -77,7 +77,7 @@ What was tried in one application and is better there belongs to all of them. Ea
 17. **The large screen.** `Wall` for a television in the plant or a meeting, on an address of its own, with the figures of the pages and no others.
 18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
 
-A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. None is put in empty: a map with nothing to hang, or a morning with nothing to say, is left out. The first four need no new data and go out first; the rest follow in the order their pages are worked on. A drawing or a page people have not seen is a new look: its picture comes first.
+A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. None is put in empty: a map with nothing to hang, or a morning with nothing to say, is left out. After the card's yes the first four go out first, since they need no new data; the rest follow in the order their pages are worked on. A drawing or a page people have not seen is a new look: it stands on the card, and no picture is sent after it.
 
 ## Repairing an application
 
@@ -207,12 +207,12 @@ One application may have two: the desk at the side, the floor one step at a time
 
 Colours, corners, lines, shadows and letters. Each application chooses its own, and the components stay those of the library.
 
-1. The style is chosen for each application, together, after its shape. The person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. Hadi's own style is one of them.
+1. The style is chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
 2. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
 3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
 4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
 5. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
-6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it, after the owner's yes to the picture.
+6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it, after it was agreed at the start.
 
 ```tsx
 // look.ts, the one place

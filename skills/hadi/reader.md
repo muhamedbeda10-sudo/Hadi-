@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`. One person reads each release, of any size, once, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
-**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, the picture of a new look, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation.
+**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, a picture the owner asked to see, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation.
 
 **You change nothing** of what you read. Work on a copy of your own, with made-up rows.
 
@@ -12,9 +12,9 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 
    **The five.** Is there a delete, a permission, a cost, a changed calculation or rule, or a step with no way back in the change? Nobody is asked for a yes to them any more, so you are the one who looks. For each, by `gates.md`: which ask of the owner's needs it, and is it no wider than that ask? Does the pull request name it? Is there what the table of that page wants before it? Do not take that from the builder's words: see how the copy was made, brought back and counted on the temporary version, work the example out, try the permission as one who may not, look at the price. A no or a "wait" of the owner's about it holds it.
 
-   **Their yes** is still needed for a new look and for the card of large work. Open the picture or the card and the owner's own answer where they stand: you are given only the link or number, and open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`). If you cannot, answer "yes not seen": the release waits until another reader, who did not build it, has opened that yes, and nothing else is read again.
+   **Their yes** is needed for the card of large work, for a picture where the owner asked to see one in this piece of work, and for a release that could not be tried (`release.md`). Open the card or the picture and the owner's own answer where they stand: you are given only the link or number, and open it with the tool that reads the conversation (`read_messages_by_id`, `read_thread`). If you cannot, answer "yes not seen": the release waits until another reader, who did not build it, has opened that yes, and nothing else is read again. A new look without a picture needs none, but it has to belong to an ask of the owner's and be what they asked for (a look that comes with a version of the library, as its "How to move over" says, apart): you are the one who sees it before the people do.
 
-   **Search for what nobody told you,** and look at each find: one of the five has to belong to an ask and be named, a new look or large work needs its yes, the rest needs nothing:
+   **Search for what nobody told you,** and look at each find: one of the five has to belong to an ask and be named, a new look has to belong to an ask, large work needs its yes, the rest needs nothing:
 
    ```
    git diff --name-status --no-renames origin/main...HEAD
@@ -38,10 +38,10 @@ Part of the skill `hadi`. One person reads each release, of any size, once, and 
 | What was built again or switched off: each function it had, and all that hung on it | Lost in silence |
 | The version before, writing on the database of the new one | It is the way back |
 
-4. **The page,** where one changed: the pictures first, a new look against the one the owner said yes to, then the page itself, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
+4. **The page,** where one changed: the pictures in `docs/shots/` first, a new look against the owner's words, and against the card or the picture they said yes to where there is one, then the page itself, in light and dark, on a desk and on a phone, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.
 5. **The tests.** Did one that was there become weaker? Break each new rule in your copy: does a test fail? The whole suite is not yours to run. Look at which ran, how many, and how many were skipped.
 6. **Open the skill, if the release has it,** as a tool of this one reading: a sign-in, a permission, a search or a list that shows people or accounts, a file, an export or an outside address, `security-review`. It does not start where `git symbolic-ref refs/remotes/origin/HEAD` fails, as in some copies in the cloud: `git remote set-head origin -a` first, and stand on the branch of the release. Where the release stands on another branch that is not merged yet, that one goes out first, and never while it waits for an answer of the owner's. Until then `security-review` takes that one's changes for its own too: fetch that branch and `git remote set-head origin <that branch>` before it, and `-a` again after it, or a later reading may see no change at all. It passes over what fills or stops a server: try that yourself. A calculation, stock, money or large work, `code-review`, medium, and high for the first three. The first release of a system, `finecomb`, once. A chart or an assistant whose skill (`small.md`, step 3) the pull request does not name as opened: open it and hold that part against it.
-7. **What nobody will say by itself:** a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
+7. **What nobody will say by itself:** a rule told as "assumed" that could have been seen and asked before the first code (it holds nothing by itself: it goes out marked "assumed", with a line of its own to the owner), a rule in the papers that is no longer true, a permission that became wider, a key or a name that leaks, something that grows without a limit.
 
 Read to the end, and do not stop at the first fault.
 
@@ -56,10 +56,10 @@ One answer for the release, short, with no table to fill in:
 
 **Harm** holds the release. It is one of these seven, though it is small or has a way round:
 
-1. something the owner asked for is missing or misunderstood, a test passes without its rule, or a row of the reference that belongs to this release is open;
+1. something the owner asked for is missing or misunderstood (an ask whose row says that it needs a page and its card comes with the report, apart, where you see yourself that it does and that the rest is of use without it), a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
-4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look or large work ("Small or large" in `SKILL.md`) has no yes of the owner's (there an urgent version of the library apart);
+4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look belongs to no ask (a look that comes with a version of the library, as its "How to move over" says, apart), or large work ("Small or large" in `SKILL.md`) or a picture they asked to see has no yes of the owner's (there an urgent version of the library apart);
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
 6. there is no way back (a step that can have none and has what `gates.md` wants apart), the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
