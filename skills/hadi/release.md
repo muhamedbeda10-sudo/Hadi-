@@ -47,7 +47,7 @@ Part 3 of `small.md`, and in large work all of this, by Claude:
 
 One of these is enough:
 
-- something the owner asked for in it is missing or was misunderstood (one that needs a page and says so in its row, where the reader agrees, apart), an ask the reader did not name, or an open row of the reference (`reference.md`) that belongs to it;
+- something the owner asked for in it is missing or was misunderstood (one that needs a page and says so in its row, where the reader agrees, apart), an ask the reader did not name (what goes without a reader, apart), or an open row of the reference (`reference.md`) that belongs to it;
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, or a temporary version that was not proved to stand apart from the real data (the owner's word by `trial.md` for an application that has none yet, apart);
 - no reading by someone who did not build it (what "Without a reader" in `small.md` names, apart), something that does harm or a fault still open (`reader.md`; what it calls later stops nothing), a finish line that does not pass, or a file changed after it that had to be read again and was not;

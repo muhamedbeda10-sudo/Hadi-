@@ -50,7 +50,7 @@ Read to the end, and do not stop at the first fault.
 One answer for the release, short, with no table to fill in:
 
 - **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, only when no harm and no fault is open, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
-- **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself.
+- **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself. A very simple one is named `simple, difference looked at`.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
 - **Faults,** what else is wrong in what was asked or in what the change touched, each the same way, a small one of the look too. They are repaired before the release as well.
 - **Later,** the rest, a line each. **What you could not see,** and why.
@@ -81,7 +81,7 @@ One answer for the release, short, with no table to fill in:
 
 What you passed is not searched again. A fault you happen to see there, in what was asked or changed, is repaired like the others; only what "later" means above is later.
 
-- **An ask is still not right after two repairs,** by the same fault or by a new one that its repair brought: the way it was solved is wrong: "Until it is right" in `small.md`.
+- **An ask is still not right after two repairs,** by the same fault or by a new one that its repair brought: the way it was solved is wrong, "Until it is right" in `small.md`.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers, or, where there are no tests, a trial by hand.
 - **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
