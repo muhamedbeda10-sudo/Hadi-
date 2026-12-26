@@ -29,6 +29,23 @@ describe("scripts", () => {
       execFileSync(process.execPath, [join(home, "scripts/build.mjs")], { cwd: home, stdio: "pipe" });
       for (const f of ["index.js", "styles.css", "styles.scoped.css", "fonts.css", "types/index.d.ts"])
         expect(existsSync(join(home, "dist", f)), f).toBe(true);
+      // A bundler shares out files, never parts of one: with all of it in one file a page with a button carries what any other page uses.
+      const reaches = (file: string, met = new Set<string>()) => {
+        if (met.has(file)) return met;
+        met.add(file);
+        for (const [, to] of readFileSync(join(home, "dist", file), "utf8").matchAll(
+          /^(?:import|export)[^;]*"\.\/(.*)";$/gm,
+        ))
+          reaches(file.includes("/") ? `parts/${to}` : to!, met);
+        return met;
+      };
+      const button = reaches("parts/core-button.js"),
+        table = reaches("parts/core-table.js"),
+        all = reaches("index.js");
+      expect(all.size).toBeGreaterThan(40);
+      expect([...button].filter((f) => /words-|table|nav|chart|assistant|story|walk/.test(f))).toEqual([]);
+      expect([...table].filter((f) => /words-|story|walk|assistant|dates|wall|river|chart/.test(f))).toEqual([]);
+      expect(readFileSync(join(home, "dist/index.js"), "utf8")).not.toMatch(/^(function|const) /m);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

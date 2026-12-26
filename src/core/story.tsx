@@ -2,7 +2,8 @@ import { ArrowRight, BookOpen, ArrowLeft, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../foundation/hooks";
-import { Link, type Tone, useHadi } from "../foundation/provider";
+import { Link, type Tone, useHadi, useWords } from "../foundation/provider";
+import { STORY } from "../words/story";
 import { Button, IconButton } from "./button";
 
 interface Box {
@@ -194,7 +195,7 @@ export interface TourProps {
 }
 /** Shows a person round on their first sign-in: three to six places on the real pages, one after the other, each lit with a card beside it. */
 export function Tour({ stops, onEnd, again }: TourProps) {
-  const { t } = useHadi(),
+  const t = useWords(STORY),
     id = useId(),
     [n, setN] = useState(0),
     next = useRef<HTMLButtonElement>(null),
@@ -291,7 +292,8 @@ export interface StoryProps {
 const ORDER = ["question", "now", "meaning", "decide"] as const;
 /** The story of a page, told on the page itself in four parts, each with the figures as they are now and its place lit: the question it answers, how it stands, what that means, what there is to decide. */
 export function Story({ page, sign, chapter, parts, failed, note, next: after, onClose }: StoryProps) {
-  const { t, dir } = useHadi(),
+  const { dir } = useHadi(),
+    t = useWords(STORY),
     id = useId(),
     [n, setN] = useState(0),
     go = useRef<HTMLButtonElement>(null),
@@ -396,7 +398,7 @@ export function Story({ page, sign, chapter, parts, failed, note, next: after, o
 }
 /** The book that opens the story of a page. It stands in the corner of every page that has one, at one place on all of them. */
 export function StoryButton({ onOpen, open }: { onOpen: () => void; open?: boolean }) {
-  const { t } = useHadi();
+  const t = useWords(STORY);
   return (
     <IconButton
       label={t.story}

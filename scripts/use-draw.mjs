@@ -125,6 +125,26 @@ const tried = async ([lang, theme, width]) => {
     say(`${who} thirty arrows reach row 30, in sight`, there.row === "30" && there.in, JSON.stringify(there));
     await page.keyboard.press("Enter");
     say(`${who} Enter opens it`, await comes(async () => (await grid.locator('[aria-selected="true"]').count()) === 1));
+    // The gallery has deliveries just behind the end of some spans, where the word stands.
+    const covered = () =>
+      grid.evaluate((g) => {
+        const words = [...g.querySelectorAll(".hd-date-span>b")].filter((b) => b.offsetWidth),
+          hit = words.filter((b) => {
+            const w = b.getBoundingClientRect();
+            return [...b.closest(".hd-dates-axis").querySelectorAll(".hd-date-dot")].some((d) => {
+              const r = d.getBoundingClientRect();
+              return r.left < w.right - 4 && r.right > w.left + 4;
+            });
+          });
+        return {
+          words: words.length,
+          moved: words.filter((b) => b.parentElement.matches('[data-word="in"],[data-word="before"],[style*="--past"]'))
+            .length,
+          hit: hit.map((b) => b.closest("[data-row]").dataset.row).join(),
+        };
+      });
+    const first = await covered();
+    say(`${who} no dot lies on a word`, first.words > 1 && first.moved > 0 && !first.hit, JSON.stringify(first));
     await grid.evaluate((g) => g.scrollTo({ top: 4000 }));
     const holes = await comes(() =>
       grid.evaluate((g) => {
@@ -134,6 +154,8 @@ const tried = async ([lang, theme, width]) => {
       }),
     );
     say(`${who} a long way down there are rows`, holes);
+    const later = await covered();
+    say(`${who} and no dot lies on a word there`, later.words > 1 && !later.hit, JSON.stringify(later));
     const last = page.locator(".hd-dated").nth(1).locator(".hd-where-ways button").last();
     for (let i = 0; i < 3; i++) {
       await press(last);

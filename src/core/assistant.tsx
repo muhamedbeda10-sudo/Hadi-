@@ -30,7 +30,8 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cx, useMedia } from "../foundation/hooks";
-import { Link, useHadi } from "../foundation/provider";
+import { Link, useHadi, useWords } from "../foundation/provider";
+import { TALK } from "../words/talk";
 import { Button, IconButton } from "./button";
 import { Segmented } from "./nav";
 import { RichText } from "./rich";
@@ -201,7 +202,8 @@ export function Answer({
   /** Buttons of the application's own after these. */
   extra?: (turn: Turn) => ReactNode;
 }) {
-  const { t, format } = useHadi();
+  const { format } = useHadi(),
+    t = useWords(TALK);
   const [rated, setRated] = useState<boolean | null>(null),
     [copied, setCopied] = useState(false);
   const state = turn.state ?? "done",
@@ -325,7 +327,7 @@ export function Assistant({
   tools,
   extra,
 }: AssistantProps) {
-  const { t } = useHadi();
+  const t = useWords(TALK);
   const touch = useMedia("(pointer: coarse)"),
     small = useMedia("(max-width: 640px)"),
     full = wantsFull && !!onFull && !small;

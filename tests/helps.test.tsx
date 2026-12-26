@@ -574,3 +574,24 @@ describe("work on the page", () => {
     expect(done.length).toBeLessThan(2);
   });
 });
+
+describe("the words of a piece", () => {
+  const items = [{ name: "Worst", says: "A-1" }];
+  it("come with it, in the language of the page, and those the application gives win", () => {
+    const { unmount } = show(<H.Brief name="w" of={1} items={items} />);
+    expect(screen.getByText("This morning")).toBeInTheDocument();
+    unmount();
+    const arabic = show(<H.Brief name="w" of={1} items={items} />, { locale: "ar-EG" });
+    expect(screen.getByText("هذا الصباح")).toBeInTheDocument();
+    arabic.unmount();
+    show(<H.Brief name="w" of={1} items={items} />, { locale: "ar-EG", strings: { brief: "Ce matin" } });
+    expect(screen.getByText("Ce matin")).toBeInTheDocument();
+  });
+  it("are not among those that every page carries", () => {
+    let words: object = {};
+    const See = () => ((words = H.useHadi().t), null);
+    show(<See />);
+    expect(words).toHaveProperty("search");
+    expect(words).not.toHaveProperty("walkOn");
+  });
+});

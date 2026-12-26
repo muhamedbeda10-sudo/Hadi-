@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
-import { Link, type Tone, useHadi } from "../foundation/provider";
+import { Link, type Tone, useWords } from "../foundation/provider";
+import { TALK } from "../words/talk";
 import { Button } from "./button";
 import { Checkbox } from "./field";
 import { Dialog } from "./overlay";
@@ -108,7 +109,7 @@ const sideOf = (said: string) => (/[\u0590-\u08ff]/.test(said) ? "rtl" : "ltr");
 
 /** The parts of an answer in their order. `Answer` draws them, with what they rest on and the buttons under them. */
 export function Said({ of }: { of: AnswerParts }) {
-  const { t } = useHadi(),
+  const t = useWords(TALK),
     { says, tone, state, figures = [], shows = [], why = [], step, made } = of;
   const isTable = (x: { text: string }) => x.text.trimStart().startsWith("|"),
     tables = why.filter(isTable),
@@ -227,7 +228,7 @@ export function ShareDialog({
   onSave: (ids: string[]) => void;
   onClose: () => void;
 }) {
-  const { t } = useHadi(),
+  const t = useWords(TALK),
     /** Null: nobody was pressed yet, so it is as it stands. */
     [pressed, setPressed] = useState<string[] | null>(null),
     has = people?.filter((p) => p.has).map((p) => p.id) ?? [],

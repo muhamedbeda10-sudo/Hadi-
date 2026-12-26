@@ -1,7 +1,8 @@
 import { EllipsisVertical, Pencil, Pin, PinOff, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { isoDay } from "../foundation/format";
-import { useHadi } from "../foundation/provider";
+import { useHadi, useWords } from "../foundation/provider";
+import { TALK } from "../words/talk";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Field, SearchInput, TextInput } from "./field";
@@ -64,7 +65,7 @@ export function talkGroups(
 
 /** The conversations of a person: found by words, pinned, named, deleted, and those shared with them. `Assistant` shows it. */
 export function Talks({ talks, open, onOpen, onFind, onPin, onName, onRemove }: TalksProps) {
-  const { t } = useHadi(),
+  const t = useWords(TALK),
     [words, setWords] = useState(""),
     [naming, setNaming] = useState<Talk | null>(null),
     [confirm, dialog] = useConfirm();
@@ -142,7 +143,8 @@ export function Talks({ talks, open, onOpen, onFind, onPin, onName, onRemove }: 
 }
 
 function Line({ of, now, onOpen, children }: { of: Talk; now: boolean; onOpen: () => void; children: ReactNode }) {
-  const { t, format } = useHadi(),
+  const { format } = useHadi(),
+    t = useWords(TALK),
     d = new Date(of.when),
     today = !Number.isNaN(d.getTime()) && isoDay(d) === isoDay(new Date());
   return (
@@ -165,7 +167,7 @@ function Line({ of, now, onOpen, children }: { of: Talk; now: boolean; onOpen: (
 }
 
 function Rename({ of, onDone, onClose }: { of: Talk; onDone: (title: string) => void; onClose: () => void }) {
-  const { t } = useHadi(),
+  const t = useWords(TALK),
     [title, setTitle] = useState(of.title),
     said = title.trim();
   return (

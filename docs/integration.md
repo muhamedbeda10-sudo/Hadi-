@@ -26,6 +26,14 @@ The components run in the browser and are marked `"use client"`. Fetch on the se
 
 The two CSS imports in `main.tsx`, then the provider around the application. For React Router pass a small link: `link={({ href, ...p }) => <NavLink to={href} {...p} />}`.
 
+## What a page carries
+
+The package has one file for each component, and a page is given only those it uses, with their words. Import by name from `hadi-ui` as before; nothing has to be set, in Next.js (either bundler) or in Vite. Three things keep a page light:
+
+- What a person opens is fetched when they open it: the story, the assistant, the layer that explains, a drawing under a tab, `OwnDashboard`. Put it in a file of the application's own and load that: `const Story = lazy(() => import("./story-of-orders"))` in a `Suspense`, or `next/dynamic`. A file that a page also imports the usual way is not left for later.
+- Import only what is used, by its name. `import * as Hadi from "hadi-ui"` handed on as an object brings everything.
+- The frame is on every page, so what stands in it is too: give `AppShell` the assistant and the story from files that are loaded on opening, and only their buttons at once.
+
 ## Tailwind
 
 - **Tailwind 4:** `styles.css`, which stands in a layer named `hadi`. Name the order in the **first line** of your global CSS, and import that file before Hadi's:

@@ -4,6 +4,7 @@ import { type ReactElement, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 import * as A from "../src/core/arranged";
+import { wordPlace } from "../src/core/dates";
 import * as S from "../src/core/sight";
 
 const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) =>
@@ -469,5 +470,34 @@ describe("Wall", () => {
   it("has a list that says how it is good that nothing is on it", () => {
     show(<H.WallRows heads={{ name: "Who", figure: "Held" }} rows={[]} empty="Nobody holds an order" />);
     expect(screen.getByText("Nobody holds an order")).toBeInTheDocument();
+  });
+});
+
+describe("the word of a span", () => {
+  const word = (at: [number, number], more: object, dots: [number, number][], spans: [number, number][] = []) =>
+    wordPlace(at, { wide: 1000, word: 60, near: false, ...more }, dots, spans);
+  it("stays behind the end where no dot lies on it", () => {
+    expect(word([100, 300], {}, [])).toEqual({ at: "after" });
+    expect(
+      word([100, 300], {}, [
+        [40, 64],
+        [370, 394],
+      ]),
+    ).toEqual({ at: "after" });
+  });
+  it("goes inside when a dot lies there, behind the dots when it does not fit, and before the beginning last", () => {
+    const dot: [number, number] = [310, 334];
+    expect(word([100, 300], {}, [dot])).toEqual({ at: "in" });
+    expect(word([260, 300], {}, [dot])).toEqual({ at: "after", by: 34 });
+    expect(word([260, 300], {}, [dot, [380, 404]])).toEqual({ at: "after", by: 104 });
+    expect(word([260, 300], { wide: 380 }, [dot])).toEqual({ at: "before", by: 6 });
+    expect(word([260, 300], {}, [dot], [[350, 500]])).toEqual({ at: "before", by: 6 });
+    expect(word([260, 300], { wide: 380 }, [dot, [240, 264]])).toEqual({ at: "before", by: 20 });
+    expect(word([20, 60], { wide: 120 }, [[60, 84]])).toBeNull();
+  });
+  it("leaves the inside of one near the edge for a dot that lies there", () => {
+    expect(word([600, 900], { near: true }, [])).toEqual({ at: "in" });
+    expect(word([600, 900], { near: true }, [[850, 874]])).toEqual({ at: "after" });
+    expect(word([600, 960], { near: true }, [[900, 924]])).toEqual({ at: "before", by: 6 });
   });
 });

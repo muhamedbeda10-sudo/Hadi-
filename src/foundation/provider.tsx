@@ -14,7 +14,7 @@ import {
 import { type Brand, brandVars } from "./brand";
 import { type AppLook, lookVars } from "./look";
 import { createFormat, type Format } from "./format";
-import { STRINGS, type Strings } from "./strings";
+import { STRINGS, type Strings, type Words } from "./strings";
 import { LOOK } from "./tokens.mjs";
 import { useMedia } from "./hooks";
 import { guardPresses } from "./press";
@@ -53,7 +53,10 @@ export interface HadiConfig {
 interface Ctx extends Required<Pick<HadiConfig, "density" | "locale" | "digits">> {
   theme: "light" | "dark";
   dir: "ltr" | "rtl";
-  t: Strings;
+  /** The words that every page has. */
+  t: Words;
+  /** The words that the application gave for itself. */
+  own: Partial<Strings> | undefined;
   format: Format;
   link: LinkComponent;
   portal: HTMLElement | null;
@@ -64,6 +67,7 @@ interface Ctx extends Required<Pick<HadiConfig, "density" | "locale" | "digits">
 }
 const Plain: LinkComponent = (p) => <a {...p} />;
 const HadiContext = createContext<Ctx | null>(null);
+const wordsOf = (locale: string) => (locale.toLowerCase().startsWith("ar") ? "ar" : "en");
 const RTL = /^(ar|fa|he|ur)\b/i;
 
 /** Wraps an application, or one part of it. The theme, language and density come from its props. */
@@ -111,7 +115,8 @@ export function HadiProvider({
       brand,
       digits,
       wider,
-      t: { ...(locale.toLowerCase().startsWith("ar") ? STRINGS.ar : STRINGS.en), ...strings },
+      t: { ...STRINGS[wordsOf(locale)], ...strings },
+      own: strings,
       format: createFormat(locale, digits),
     }),
     [shown, density, locale, direction, link, portal, look, brand, wider, strings, digits],
@@ -158,6 +163,12 @@ export function useHadi(): Ctx {
   const ctx = useContext(HadiContext);
   if (!ctx) throw new Error("Hadi components need a <HadiProvider> above them.");
   return ctx;
+}
+
+/** The words of every page with those of one piece, which come with that piece. What the application gave wins. */
+export function useWords<W extends object>(piece: { en: W; ar: W }): Words & W {
+  const { t, own, locale } = useHadi();
+  return useMemo(() => ({ ...t, ...piece[wordsOf(locale)], ...own }), [t, piece, own, locale]);
 }
 
 /** A link through the application's router. */
