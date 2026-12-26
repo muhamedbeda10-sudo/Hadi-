@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useRef, useState } from "react";
 import { Button } from "../core/button";
 import { Field, FileUpload, Textarea, TextInput } from "../core/field";
 import { ColumnMatch, type MatchField, Wizard } from "../core/flow";
@@ -282,7 +282,8 @@ export function ApprovalPage<T extends { id: string }>({
     [open, setOpen] = useState<string | null>(small ? null : (queue[0]?.id ?? null)),
     [touched, setTouched] = useState(false),
     [reason, setReason] = useState(""),
-    [wrong, setWrong] = useState(false);
+    [wrong, setWrong] = useState(false),
+    decided = useRef(Number.NEGATIVE_INFINITY);
   const now = queue.find((q) => q.id === open);
   const pick = (id: string | null) => {
     setTouched(true);
@@ -290,9 +291,12 @@ export function ApprovalPage<T extends { id: string }>({
     setReason("");
     setWrong(false);
   };
-  const decide = (yes: boolean) => {
+  const decide = (yes: boolean, e: MouseEvent) => {
     if (!now) return;
+    // The next request stands under the same button at once: the second press of a double one is not for that. A phone may count each tap as a first one, so the time counts too.
+    if (e.detail > 1 || (e.detail && e.timeStamp - decided.current < 350)) return;
     if (!yes && !reason.trim()) return setWrong(true);
+    decided.current = e.timeStamp;
     const i = queue.indexOf(now);
     onDecide(now, yes, reason.trim());
     pick(queue[i + 1]?.id ?? queue[i - 1]?.id ?? null);
@@ -316,8 +320,8 @@ export function ApprovalPage<T extends { id: string }>({
                 onClose={() => pick(null)}
                 actions={
                   <>
-                    <Button onClick={() => decide(false)}>{words.refuse}</Button>
-                    <Button variant="main" onClick={() => decide(true)}>
+                    <Button onClick={(e) => decide(false, e)}>{words.refuse}</Button>
+                    <Button variant="main" onClick={(e) => decide(true, e)}>
                       {words.approve}
                     </Button>
                   </>

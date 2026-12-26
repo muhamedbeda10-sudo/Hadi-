@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactElement } from "react";
+import { type ReactElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { HadiProvider } from "../src";
 import * as M from "../src/modules/materials";
@@ -194,6 +194,41 @@ it("a refusal needs a reason, an approval does not", async () => {
   await userEvent.type(screen.getByLabelText("Reason"), "late");
   await userEvent.click(screen.getByRole("button", { name: "No" }));
   expect(f).toHaveBeenCalledWith({ id: "R1" }, false, "late");
+});
+it("a double press approves the request that was open, and not the next one unread", () => {
+  const f = vi.fn();
+  function Queue() {
+    const [queue, set] = useState(["R1", "R2", "R3"].map((id) => ({ id })));
+    return (
+      <ApprovalPage
+        title="Q"
+        queue={queue}
+        line={(r) => r.id}
+        detail={() => "d"}
+        empty="none"
+        onDecide={(r) => {
+          f(r.id);
+          set((q) => q.filter((x) => x !== r));
+        }}
+        words={{ approve: "Yes", refuse: "No", reason: "Reason", needReason: "Say why" }}
+      />
+    );
+  }
+  show(<Queue />);
+  const press = (detail: number, at: number) => {
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, detail });
+    Object.defineProperty(click, "timeStamp", { value: at });
+    fireEvent(screen.getByRole("button", { name: "Yes" }), click);
+  };
+  press(1, 1000);
+  press(2, 1150);
+  expect(f.mock.calls).toEqual([["R1"]]);
+  // A slow double press, and a phone that counts every tap as a first one.
+  press(2, 1600);
+  press(1, 1200);
+  expect(f).toHaveBeenCalledTimes(1);
+  press(1, 1700);
+  expect(f.mock.calls).toEqual([["R1"], ["R2"]]);
 });
 describe("shifts", () => {
   const shifts: Pr.Shift[] = [{ id: "1", name: "Day", planned: 10, made: 5, good: 5, stopMinutes: 0, people: 3 }];

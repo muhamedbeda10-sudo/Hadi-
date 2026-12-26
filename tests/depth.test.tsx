@@ -331,6 +331,55 @@ describe("the side panel", () => {
     await u.click(await screen.findByRole("button", { name: "Discard" }));
     await waitFor(() => expect(screen.queryByRole("heading", { name: "A-1" })).toBeNull());
   });
+  it("discards what was typed in the record that was asked about, and never in the one that came in meanwhile", async () => {
+    const u = userEvent.setup(),
+      close = vi.fn(),
+      go = vi.fn(),
+      panel = (now: string, keys: string[] | null) => (
+        <H.HadiProvider theme="light">
+          <H.SidePanel
+            title={now}
+            panelKey={now}
+            dirty
+            onClose={close}
+            steps={keys ? { keys, now, onGo: go } : undefined}
+            children="body"
+          />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(panel("A", null));
+    await u.click(screen.getByRole("button", { name: "Close" }));
+    await screen.findByRole("button", { name: "Discard" });
+    rerender(panel("B", null));
+    await u.click(screen.getByRole("button", { name: "Discard" }));
+    await act(async () => {});
+    expect(close).not.toHaveBeenCalled();
+    await u.click(screen.getByRole("button", { name: "Close" }));
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+    // A step to a row that left the list while the question stood goes to the one after it.
+    rerender(panel("B", ["A", "B", "C", "D"]));
+    await u.click(screen.getByRole("button", { name: "The row after" }));
+    await screen.findByRole("button", { name: "Discard" });
+    rerender(panel("B", ["A", "B", "D"]));
+    await u.click(screen.getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(go.mock.calls).toEqual([["D"]]));
+  });
+  it("takes the question of a window back when another record comes into it", async () => {
+    const u = userEvent.setup(),
+      close = vi.fn(),
+      box = (title: string) => (
+        <H.HadiProvider theme="light">
+          <H.Dialog open dirty title={title} onClose={close} children="form" />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(box("Change A"));
+    await u.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.getByRole("button", { name: "Discard" })).toBeInTheDocument();
+    rerender(box("Change B"));
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+  });
   it("keeps the width a person gave it, and puts it back", async () => {
     const u = userEvent.setup();
     show(<List />);
