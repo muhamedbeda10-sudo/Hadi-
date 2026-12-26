@@ -29,7 +29,7 @@ Every change in every application, new or old, small or large, goes through the 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
 2. **Understood.** Small work, a new look too: one line that says what was understood, and it goes on; what only the owner can say is asked now. Large work: a drawing and a card for the owner first. This is the one time they are asked: after it the work goes to its end, and no picture is sent unless they ask for it. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
-4. **Read by another,** once, who did not build it and holds it against the owner's words.
+4. **Read by another,** who did not build it and holds it against the owner's words. What is faulty is repaired and read again, that alone, until nothing is open. Only a word, a colour, a place or a size on a page that is there goes without a reader.
 5. **Released,** by itself, with a version to go back to, and the owner is told when all that was agreed is finished.
 
 Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked once, at the start. Five things go ahead by their standing yes, and are made safe before and told by themselves after: deleting data (a copy was brought back and opened first), a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
@@ -44,7 +44,7 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 
 1. **Check first, change nothing.** Take the newest version of the library, run `npx --no -- hadi-check --all --warn` and `npx --no -- hadi-check --pieces`, open every page, and show one table: each part of Hadi and each piece of "What every application takes", and whether the application has it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
-3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost.
+3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost. **Its logo and its colours stay its own,** in the light and in the dark: Hadi's colours are not put on it, and nobody asks about it again. All the rest is Hadi's: the menu, the signs with depth, the cards, the side panels, the corners and shadows, the letters, the order. The signs and the drawings take the application's colours.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
@@ -66,7 +66,7 @@ What was tried in one application and is better there belongs to all of them. Ea
 6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
 7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
 8. **What to know first.** Two to four sentences over the first page of the day, worked out by the application: `Brief`.
-9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant; a new one is a cost and is said so.
+9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. **It invents no figure:** each one comes from the application's own calculation, or for a new question from a count in its database, and the server refuses an answer with any other ("No figure of its own" in `docs/integration.md`). `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant. One that has none does not get it: that stands as an assumption among the questions at the start, for the owner to change.
 10. **The actions where the hand is.** `ActionRing` once, and `RingButton` for whoever does not know the wheel. Up to nine, each with a place on the page too. Fits where people do the same few things to many rows.
 11. **Rounds.** Pages somebody goes through every morning in one order: `StepBar`, and `StepMaker` for a round of one's own.
 12. **Drawings that answer.** A line over bars on one axis, into a month down to its days (`useNearer`), another moment with `choose`: all of `Chart`. Where something is drawn by hand today, this takes its place.
@@ -189,7 +189,7 @@ Where the pages stand, what is always in sight, and how a page is divided. No sh
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
 5. How each part behaves (a table, a search, a save) stays the same everywhere, unless it is decided otherwise in the same way. The style, and what its colours mean, are chosen for each application: "The style of an application".
-6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`.
+6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`. Where the whole of Hadi is applied to it, it takes Hadi's side menu.
 
 | The shape | Suits | Made with |
 |---|---|---|
@@ -207,12 +207,13 @@ One application may have two: the desk at the side, the floor one step at a time
 
 Colours, corners, lines, shadows and letters. Each application chooses its own, and the components stay those of the library.
 
-1. The style is chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
-2. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
-3. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
-4. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
-5. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
-6. It is settled before the first page is built. An application that exists changes its style in a release of its own, with nothing else in it, after it was agreed at the start.
+1. **An application that exists keeps its own logo and colours,** in the light and in the dark, also when the whole of Hadi is applied to it, and takes the rest of the style from Hadi (`skills/hadi/existing.md`). Another style only where the owner asks for one. The next two are for a new application, the rest for both.
+2. The style is chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
+3. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
+4. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
+5. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
+6. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests.
+7. It is settled before the first page is built. An application that exists changes to another style in a release of its own, with nothing else in it, after it was agreed at the start.
 
 ```tsx
 // look.ts, the one place
@@ -226,7 +227,7 @@ export const look: AppLook = {
 <HadiProvider look={look}>
 ```
 
-What a look leaves out stays as Hadi has it, and the dark theme keeps Hadi's colours until `dark` is given. An application without the provider puts `lookCss(look)` in a stylesheet after Hadi's.
+What a look leaves out stays as Hadi has it, and the dark theme keeps Hadi's colours until `dark` is given. Beside `adopt.css` it stands in a stylesheet: "An application with screens of its own" in `docs/integration.md`.
 
 ## The head of a page
 
@@ -386,7 +387,7 @@ An assistant that writes or acts looks and behaves the same in every application
 
 1. One sign and one place: `AssistantButton`, last in the top bar, or in the corner beside the bell, opens `Assistant` beside the page. The page stays in use. No floating bubble, and no second sign for "smart".
 2. It never changes anything by itself. What it wants to do is a `Proposal`: the act as a sentence, each field before and after, and a button that names the result. Then it says what became of it, and an old one can no longer be pressed.
-3. An answer with figures says where they were taken from, and each source opens its rows. Figures come from the application's own functions, never from the model's sums.
+3. **It invents no figure.** Every figure, day, count and percentage it says, writes or draws comes from the application, in this order (one read off a paper that somebody attached is marked as that). **What the application works out already is asked from that calculation,** so it is the same number as on the page. **A new question with no calculation behind it is counted by the database,** by a query that only reads, and the answer says so. **The model itself never works one out:** where neither gives it, the answer says that it is not known, with no estimate. An answer with figures says where they were taken from, and each source opens its rows. It is held by how the assistant is built and not by asking the model for it: "No figure of its own" in `docs/integration.md`.
 4. It says what it sees ("Orders, 9 late") and lets the person take that away. It sees and does only what this person may, and the server checks it.
 5. A suggestion puts words in the box, or a value beside a field (`Suggested`). The person sends it or takes it. Only the whole questions under an answer (`next`) are sent by a press: they ask, and change nothing.
 6. What it wrote and was kept carries `MadeByAi` until a person has checked it, in print and in exports too.

@@ -11,11 +11,11 @@ Whatever is asked for, a button or a whole system, goes through the same five st
 |---|---|---|
 | 1 | **Asked.** The owner says it in their own words, in the conversation that coordinates their applications, or here | Each thing they asked for is a row in `docs/asks.md` |
 | 2 | **Understood.** Small, a new look too: one line, and what only the owner can say, asked now. Large: one drawing and a card | Nothing is open: at once. Otherwise the owner's answer, and it is the last one needed |
-| 3 | **Built, and tried** on a temporary version that stands apart from the real data | Claude saw each ask working there |
-| 4 | **Read by another,** once, who did not build it and holds it against the owner's words | Each ask is there as it was meant, and nothing is left that does harm |
+| 3 | **Built, and tried** on a temporary version that stands apart from the real data, round after round | Claude saw the finish line of each ask pass there |
+| 4 | **Read by another,** who did not build it and holds it against the owner's words. What is faulty is repaired and read again, that alone | Each ask is there as it was meant, and no fault is open |
 | 5 | **Released,** by itself, and the owner is told when all that was agreed is finished | The new version runs and the site answers |
 
-No step is left out, and every check comes before the release. What anyone remarks afterwards is step 1 again.
+No step is left out, but for one thing: a word, a colour, a place or a size on a page that is there needs no reader, only its trial and the tests ("Without a reader" in `small.md`). Every check comes before the release. **The work goes round between 3 and 4 by itself until it is right,** and nothing goes out unfinished or with a known fault: "Until it is right" in `small.md`. What anyone remarks afterwards is step 1 again.
 
 **A small change needs one page and not this one: `small.md`, whole.** Its five steps hold for large work too, and this page says what is added.
 
@@ -28,16 +28,16 @@ By the owner's word of 24 to 26 December 2026, for every application:
 | The repair of a fault, the words, a button or a column on a page that is there, in the look it has. A calculation, a rule, a permission, a delete or a cost that was asked for: `gates.md`. A new look that was asked for: a logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. So a new application, a module, a feature with a page of its own too |
 
 - **A repair** brings back the look that was agreed, or a figure to its agreed rule, lets what is cut or pale be read, mends what `hadi-measure` found, or refuses what never was a value. One that changes a calculation, a rule or a permission goes by `gates.md`. All else that looks different by choice is a new look, however little, and so is what is in doubt: it is done where the owner asked for it, and is otherwise a line in the report. In doubt whether a page is divided anew, it is: the card.
-- **A new look goes out without a picture being sent.** Which of two styles, or what a colour means, is asked in words at the start where the ask leaves it open. It is the best you have, the reader sees it before it goes out, and the report says what looks different and where. Only when the owner asked for pictures in this piece does one wait for their yes (`gates.md`).
+- **A new look goes out without a picture being sent.** Which of two styles, or what a colour means, is asked in words at the start where the ask leaves it open. It is the best you have, the reader sees it before it goes out ("Without a reader" in `small.md`, apart), and the report says what looks different and where. Only when the owner asked for pictures in this piece does one wait for their yes (`gates.md`).
 - **Small work that turns out to need a new page:** known before the first code, it is large, and gets its card. Found later, the rest goes out, the row of the ask says `later: needs a page, its card comes with the report`, which holds nothing up, and the card goes with the report.
 
 ## What the owner is asked
 
-**Once, at the start, all together, in the conversation:** the card of large work, and in other work only what the owner alone can say. Then the work goes to its end, with no picture sent and no question, and they are told when it is finished: "Asked once, at the start" in `gates.md`. A release that could not be tried is the one thing that still waits (`release.md`); known at the start, it is asked there, and the answer is that word.
+**Once, at the start, all together, in the conversation:** the card of large work, and in other work only what the owner alone can say, a rule or a figure that the ask leaves open and nothing written settles among it. Then the work goes to its end, with no picture sent and no question, and they are told when it is finished: "Asked once, at the start" in `gates.md`. A release that could not be tried is the one thing that still waits (`release.md`); known at the start, it is asked there, and the answer is that word.
 
 **The five of `gates.md` go ahead without a question,** whatever the size: a changed calculation or rule, a permission or a key, deleting data, a step with no way back, a new cost. Read that page before the first of them: it says what the standing yes covers, what has to be there before the step, a copy that was brought back before a delete, and the line the owner gets after it.
 
-**All the rest is decided here** too. Take the best answer, do it, and say it at the end, marked "assumed"; a rule, a figure or a permission that an ask left open is told with its result. A look that nobody asked for is never assumed. An ask that can be read in two ways with two results goes at the start to the conversation that coordinates, which has the owner's words; only when it cannot tell is the owner asked. What does not depend on an open answer goes on.
+**All the rest is decided here** too. Take the best answer, do it, and say it at the end, marked "assumed". A rule, a figure or a permission that the ask leaves open and nothing written settles is not among it before the first code: it is a question at the start. What turns up later is decided and told with its result. A look that nobody asked for is never assumed. An ask that can be read in two ways with two results goes at the start to the conversation that coordinates, which has the owner's words; only when it cannot tell is the owner asked. What does not depend on an open answer goes on.
 
 ## Large work
 
@@ -71,7 +71,7 @@ Records at risk and wrong figures are said at once and repaired before anything 
 - **Nothing is changed outside version control.** Before the first change see that the present state is saved and can be brought back.
 - **What went wrong once** leaves behind a rule, a check or a test that would have caught it.
 - **The strongest model plans, and reads what is dear** (`reader.md`); a lighter one builds a well written task. Each release of large work has a conversation of its own that starts from the files. Near the limit of use, finish the task at hand and write where the work stands.
-- **Each page is read whole when its step comes,** and not remembered. The only copy is the repository `muhamedbeda10-sudo/Hadi-` on GitHub. When it cannot be reached the pages are in `node_modules/hadi-ui/skills/hadi/` from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read.
+- **An application at work follows Hadi from the first step to the last.** The newest copy is fetched when a piece of work begins, for the text as well as the library, and the work goes by it to the end (in large work, each release): no step is swapped for a habit of the application's or of yours, and "done" means that the last step was walked too. What is missing here is told to Hadi, not made up there. **Each page is read whole when its step comes,** and not remembered. The only copy is the repository `muhamedbeda10-sudo/Hadi-` on GitHub. When it cannot be reached the pages are in `node_modules/hadi-ui/skills/hadi/` from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read.
 - **A release finishes on the rules of Hadi it began with** (`gates.md`).
 
 ## Report

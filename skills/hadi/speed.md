@@ -7,11 +7,11 @@ Part of the skill `hadi`. For "it is slow", and for giving an application its nu
 3. **The number.** After that you set it, marked "assumed", and go on without a question. To start from: a page opens or a search answers within one second, and what takes longer shows that it is at work. The report tells both figures, and a number of the owner's takes its place.
 4. **Find where the time goes** before you repair: the database, the server, the network, the drawing of the page. The largest part first. A guess is not a cause.
 5. **One change, then measure again in the same way.** Keep what gained more than two runs without a change differ, and take the rest out. Go on until the number is reached.
-6. **Stop** when it is reached, or when three changes one after the other gained nothing. Then say how far it came, what holds it, and what the rest would cost (`gates.md`).
+6. **Stop** when it is reached, or when three changes one after the other gained nothing. The number was the owner's own and is not reached: "Until it is right" in `small.md`. Say how far it came, what holds it, and what the rest would cost (`gates.md`).
 
 **Never paid for speed:** a check, a permission or a protection; a row or a figure left out without a word; an older figure shown as if it were of now. One that is kept ready says its age, and what is decided on is read fresh. The result before and after is the same on the same rows, and a test says so.
 
-**It stays reached.** A release that changes that page, or what it reads, measures it again. Slower than last time by more than two runs differ, or over a number that was reached: repaired before it goes out, or a row `later` in `docs/asks.md` with both figures. The time is told and does not turn the checks red: their machine is slower on some days.
+**It stays reached.** A release that changes that page, or what it reads, measures it again. Slower than last time by more than two runs differ, or over a number that was reached: repaired before it goes out. The time is told and does not turn the checks red: their machine is slower on some days.
 
 The report: from what to what, on how many rows, what brought it, and what the temporary version cannot show (the network of the factory, an old phone).
 

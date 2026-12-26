@@ -16,7 +16,24 @@ The way of working, in force since it stands on the main version:
 
 - **A last look right before the merge.** Whoever merges opens the results of the tests and the build on the very version that is merged, and the reader's answer, and the report says so in one line. That a merge needs them was a rule already; that Claude looks itself was not said, and since `hadi-gate` left no program does it. `skills/hadi/small.md`, step 5; it holds for large work too.
 
-**How to move over:** nothing to do for the library. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
+- **Four things made plain,** by the owner's word of 26 December 2026 that an application follows Hadi to the end:
+  - **The newest text is fetched when a piece of work begins,** and the work goes by it to the last step.
+  - **A rule or a calculation that the ask leaves open is asked at the start,** with an example and a recommended answer, and no longer first told as "assumed" after the release. The standing yes stays as it was: it says that an asked change may be made, and not what the rule is.
+  - **The questions go to the one conversation where the ask was made,** and what was answered there is not asked again. What needs the owner's own hand is handed over in one go.
+  - **The lock:** where GitHub can refuse a merge whose tests failed and does not, the next piece of work in that application asks for it in one line and sets it. Where the plan does not offer it to a private repository, the last look before the merge stays in its place, and nothing is bought: `skills/plan-system/where-it-runs.md`.
+
+- **Round again until it is right,** by the owner's word of 26 December 2026: whatever is asked, small or large, is repaired and tried again by itself, and nothing goes out unfinished or with a known fault. "Until it is right" in `skills/hadi/small.md`, step 4:
+  - **Each ask has its finish line before its first line of code,** in the text of the pull request, with the test or the trial that shows it.
+  - **Every fault is repaired before the release,** a small one of the look too. Until now only what does harm was, once, and the rest went out. What could be nicer, and what stood wrong before and is no part of the ask, does not hold a release.
+  - **The next round is for the faulty one alone:** with ten asks and one faulty, that one is repaired and read, with what its repair touched. The automatic tests run on all ten before the release.
+  - **One that a repair did not put right leaves the release and goes on at once by itself;** the others go out, and the report names it.
+  - **The same fault back after two repairs** is solved another way, then by a stronger model, and is otherwise not released.
+  - **An application with no automatic tests** gets its first ones for what the change touches.
+
+- **A very simple change goes without a reader,** by the owner's word of the same day: the wording, the colour, and the place or the size of something on a page that is there. The changed files decide it. A word or a colour that carries a meaning, anything in doubt, and an application with no automatic tests keep the reader. The trial and the full round of the tests stay, and the report says that nobody else read it. "Without a reader" in `skills/hadi/small.md`, step 4.
+  Neither was tried on an application yet, and what they take in time is not measured.
+
+- **"طبق هادي" leaves an application its own logo and colours,** by the owner's word of the same day, in the light and in the dark, and nobody has to say it again. All the rest is Hadi's. An assistant is not put into an application that has none; that is an assumption among the questions at the start. How the colours are kept: `skills/hadi/existing.md`, and "An application with screens of its own" in `docs/integration.md`. Tried on the gallery with another main colour, on 28 pages, in the light and in the dark, in Chrome; on no application yet.
 
 - **Three papers that an application keeps, so that no job starts from nothing,** by the owner's word of 25 December 2026. They are tried in one application first; another goes on as before until the first lines of `tryout.md` say otherwise.
   - **The tryout sheet,** a skill of the application itself, `.claude/skills/tryout/SKILL.md`: how it is started apart from the real data, the accounts, its three main tasks, and how to try to break it. `skills/hadi/tryout.md`.
@@ -24,6 +41,10 @@ The way of working, in force since it stands on the main version:
   - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. `skills/hadi/security-page.md`. The reader holds each new "not a worry" against the owner's word that it names.
   - Tried once, on an invented application of one page: written, and followed from an empty copy by who wrote it. Writing them showed a wrong total and a way past the sign-in there that nobody had told of. **No real application has them yet.**
   - **How to move over:** nothing to do.
+
+- **An assistant invents no figure,** by the owner's word of the same day, in every application that has one. Until now the guide said it in half a sentence. The order is fixed: the application's own calculation; for a new question a query that only reads, counted by the database, and never for a figure that a calculation has; otherwise "not known", with no estimate. The server holds it: each figure is a symbol that a tool gave, and words of the model with a number of their own are refused. How the query is made safe, how codes, names and days get through, and the tests: "No figure of its own" in `docs/integration.md`. The symbols already run in one application, read in its code; the whole as it stands here has been built in none yet. H005 in `skills/hadi/faults.md` says how to look for it.
+
+**How to move over:** nothing to do for the library. An application's own line of 26 December 2026 or before that wants a reader for every change gives way for the very simple ones, and is corrected with the next change there. Rows `later: harmless` of releases that are out stay as they are; the next change to that page looks there first. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
 
 ## 0.18.0 (2026-12-26)
 
