@@ -1856,6 +1856,8 @@ const onPaper = async ([lang, theme, width]) => {
   const shut = await print(() => page.evaluate(() => document.querySelector(".g-frame").offsetHeight));
   say(`${who} a list in a closed section stays closed`, shut < 5, `${shut} high`);
   await page.evaluate(() => (document.querySelector(".g-frame").style.display = "none"));
+  // A slow computer draws the screen again a little later than the 300 ms above.
+  await comes(async () => (await look()).rows < 100);
   const before = await look(),
     hidden = () =>
       page.evaluate(() => [
