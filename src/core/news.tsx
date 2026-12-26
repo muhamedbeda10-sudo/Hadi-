@@ -63,8 +63,10 @@ const OVER =
 /** Only what can be seen: a chat's closed window, or the opening logo where motion is reduced, stays in the page unseen. */
 const covered = () =>
   [...document.querySelectorAll(OVER)].some((x) => x.checkVisibility?.({ visibilityProperty: true }) ?? true);
-/** The page, without what a search or a filter writes behind its address. */
-const here = () => location.pathname + location.hash.split("?")[0];
+/** The page of an address, without what a search or a filter writes behind it, and without a place on the page (`#notes`). */
+const pageOf = ({ pathname, hash }: { pathname: string; hash: string }) =>
+  pathname + (/^#!?\//.test(hash) ? hash.split("?")[0] : "");
+const here = () => pageOf(location);
 const FIELD =
   "textarea,select,[contenteditable]:not([contenteditable=false]),input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range])";
 /** What was typed in is still there, on the page itself: its address may have changed with it, as when a new record gets its number. A search in the frame is there on every page and says nothing. */
@@ -94,7 +96,7 @@ export function useNews({ items, since, hold }: NewsOptions): {
     // What the window shows stays as it was opened, whatever comes in meanwhile, and until it has gone.
     [open, setOpen] = useState(false),
     [shown, setShown] = useState<News[]>([]),
-    typed = useRef<{ on: string; field: Element | null }>({ on: "", field: null });
+    typed = useRef<{ on: string; field: Element | null; to?: string }>({ on: "", field: null });
   const show = (what: News[]) => {
     setShown(what);
     setOpen(true);
@@ -102,9 +104,9 @@ export function useNews({ items, since, hold }: NewsOptions): {
   const waits = !open && !hold && left.length > 0;
   useEffect(() => {
     const note = (e: Event) => void (typed.current = { on: here(), field: e.target as Element });
-    // A way to another page: a field that both pages share says nothing there.
     const go = (e: Event) => {
-      if ((e.target as Element).closest("a[href]")) typed.current.field = null;
+      const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+      if (link) typed.current.to = pageOf(link);
     };
     document.addEventListener("input", note, true);
     document.addEventListener("click", go, true);
@@ -114,9 +116,10 @@ export function useNews({ items, since, hold }: NewsOptions): {
     };
   }, []);
   const look = useEvent(() => {
-    const { on, field } = typed.current;
+    const { on, field, to } = typed.current;
     // A field that has the focus is about to be typed in, or a scanner writes there.
-    if (on === here() || stillThere(field) || document.activeElement?.matches(FIELD)) return;
+    // Where a link has led to another page, a field that both share says nothing.
+    if (on === here() || (to !== here() && stillThere(field)) || document.activeElement?.matches(FIELD)) return;
     if (waits && !covered()) show(left);
   });
   useEffect(() => {

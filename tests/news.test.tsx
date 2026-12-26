@@ -170,6 +170,29 @@ describe("the window of what is new", () => {
     await wait();
     expect(box()).not.toBeNull();
   });
+  it("stays away after a link that led nowhere else, though the record gets its number", async () => {
+    render(
+      inside(
+        <main>
+          <App />
+          <a href="#notes">Notes</a>
+          <a href="/orders/new">Again</a>
+          <a href="tel:1">Call</a>
+        </main>,
+      ),
+    );
+    history.replaceState(null, "", "/orders/new");
+    fireEvent.input(screen.getByLabelText("Count"), { target: { value: "4" } });
+    for (const name of ["Notes", "Again", "Call"]) {
+      fireEvent.click(screen.getByText(name));
+      history.replaceState(null, "", "/orders/new#notes");
+      await wait();
+      history.replaceState(null, "", "/orders/17");
+      await wait();
+      expect(box()).toBeNull();
+      history.replaceState(null, "", "/orders/new");
+    }
+  });
   it("does not wait for a window that nobody can see", async () => {
     const chat = document.createElement("div");
     chat.setAttribute("role", "dialog");
