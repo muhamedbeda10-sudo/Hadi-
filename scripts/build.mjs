@@ -55,6 +55,7 @@ const css = [
   "src/modules/modules.css",
   "src/templates/templates.css",
   "src/styles/modern.css",
+  "src/styles/depth.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n");
@@ -66,7 +67,13 @@ writeFileSync(at("dist/styles.scoped.css"), `@layer hadi{@scope (.hd-scope){\n${
 // The page itself carries class="hd-root"; its dark theme is data-theme="dark" or a class "dark" on that same element. Paper is always light.
 const plain =
   /^\.hd-root(:lang\(ar\)| \*|\{--hd-font-arabic| :where\(| :focus-visible| kbd|\[dir="rtl"\]\{line-height)|^span\[data-tone\]|^html:has/;
-const adopt = ["src/styles/tokens.css", "src/styles/core.css", "src/styles/more.css", "src/styles/modern.css"]
+const adopt = [
+  "src/styles/tokens.css",
+  "src/styles/core.css",
+  "src/styles/more.css",
+  "src/styles/modern.css",
+  "src/styles/depth.css",
+]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n")
   .split("\n")

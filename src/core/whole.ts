@@ -1,7 +1,7 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
 // What stays in reach round a table that fills the window: side panels, messages, and what opens from a button.
-const OVER = ".hd-panel,.hd-portal,.hd-toasts",
+const OVER = ".hd-panel,.hd-edge,.hd-portal,.hd-toasts",
   WINDOWS = ".hd-dialog,.hd-drawer,.hd-float,.hd-panel";
 /** The tables that fill the window, each with what it put out of reach: one may stand open under a row of another. */
 const stack: { table: HTMLElement; quiet: Set<HTMLElement> }[] = [];

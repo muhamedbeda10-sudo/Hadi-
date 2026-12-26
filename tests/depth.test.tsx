@@ -1,0 +1,431 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { type ReactElement, useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as H from "../src";
+import { besideOf } from "../src/core/story";
+import { subjectOf } from "../src/core/explains";
+
+const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) =>
+  render(
+    <H.HadiProvider theme="light" {...p}>
+      <H.ToastProvider>{ui}</H.ToastProvider>
+    </H.HadiProvider>,
+  );
+beforeEach(() => localStorage.clear());
+afterEach(() => vi.useRealTimers());
+
+describe("signs", () => {
+  it("draws every ready one, says nothing beside words, and a name where it stands alone", () => {
+    const { container } = show(
+      <>
+        {H.SIGNS.map((n) => (
+          <H.Sign key={n} name={n} />
+        ))}
+        <H.Sign name="works" label="The plant" />
+      </>,
+    );
+    const all = [...container.querySelectorAll("svg.hd-sign")];
+    expect(all).toHaveLength(H.SIGNS.length + 1);
+    for (const s of all) {
+      expect(s.innerHTML).not.toMatch(/NaN|undefined|Infinity/);
+      expect(s.querySelectorAll("path,ellipse,circle").length).toBeGreaterThan(2);
+    }
+    expect(all[0]).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("img", { name: "The plant" })).toBeInTheDocument();
+  });
+});
+
+type Row = { id: string; need: number; state: string };
+const rows: Row[] = [
+  { id: "A-1", need: 40, state: "Late" },
+  { id: "A-2", need: 60, state: "Ready" },
+];
+const table = (more: Partial<H.DataTableProps<Row>> = {}) => (
+  <H.DataTable
+    label="Orders"
+    rows={rows}
+    rowKey={(r) => r.id}
+    columns={[
+      { id: "id", header: "Order", value: (r) => r.id },
+      {
+        id: "need",
+        header: "Needed",
+        kind: "number",
+        value: (r) => r.need,
+        about: (r) =>
+          r
+            ? {
+                counts: `What ${r.id} takes`,
+                lines: [
+                  { label: "Stock", amount: r.need + 5 },
+                  { label: "Kept", amount: -5 },
+                  { label: "Needed", amount: r.need },
+                ],
+              }
+            : { counts: "What each order takes" },
+      },
+      { id: "state", header: "State", value: (r) => r.state, cell: (r) => <H.Badge>{r.state}</H.Badge> },
+    ]}
+    {...more}
+  />
+);
+const cell = (row: string, column: string) =>
+  document.querySelector<HTMLElement>(`tr[data-key="${row}"] [data-column="${column}"]`)!;
+
+describe("the card that explains", () => {
+  const words = { Late: { counts: "Its day has passed", tone: "danger" as const } };
+  const rest = (el: Element) => {
+    fireEvent.pointerMove(el, { pointerType: "mouse", clientX: 40, clientY: 40 });
+    act(() => void vi.advanceTimersByTime(800));
+  };
+  // jsdom has no PointerEvent of its own with these.
+  const hover = (el: Element) => {
+    vi.useFakeTimers();
+    rest(el);
+  };
+  it("finds a column, its head, a state and what was marked", () => {
+    show(
+      <>
+        {table()}
+        <p ref={H.explain(() => ({ title: "Free", counts: "Not promised to anyone" }))}>
+          <b>12</b>
+        </p>
+        <span data-about="Late">old</span>
+      </>,
+    );
+    const of = (el: Element) => subjectOf(el, words)?.what;
+    expect(of(cell("A-1", "need"))).toMatchObject({ title: "Needed", counts: "What A-1 takes", of: "A-1" });
+    expect(of(cell("A-2", "need"))?.value).toEqual({ text: "60", unit: undefined });
+    expect(of(document.querySelector('thead [data-column="need"] .hd-clip')!)).toMatchObject({
+      counts: "What each order takes",
+    });
+    expect(of(screen.getByText("Late"))).toMatchObject({ title: "Late", counts: "Its day has passed" });
+    expect(of(screen.getByText("Ready"))).toBeUndefined();
+    expect(of(screen.getByText("12"))).toMatchObject({ title: "Free" });
+    expect(of(screen.getByText("old"))).toMatchObject({ title: "Late" });
+    expect(of(cell("A-1", "id"))).toBeUndefined();
+  });
+  it("opens where the mouse rests, puts the browser's own hint by, and leaves with Escape", () => {
+    show(
+      <>
+        {table()}
+        <H.Explains words={words} />
+      </>,
+    );
+    const head = document.querySelector('thead [data-column="need"] button')!;
+    expect(head).toHaveAttribute("title", "Needed");
+    hover(head);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("What each order takes");
+    expect(head).not.toHaveAttribute("title");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(head).toHaveAttribute("title", "Needed");
+  });
+  it("draws a sum only when its lines make it", () => {
+    const { container } = show(
+      <>
+        <H.MeaningCard
+          of={{
+            title: "a",
+            lines: [
+              { label: "x", amount: 5 },
+              { label: "y", amount: -2 },
+              { label: "z", amount: 3 },
+            ],
+          }}
+        />
+        <H.MeaningCard
+          of={{
+            title: "b",
+            lines: [
+              { label: "x", amount: 5 },
+              { label: "z", amount: 3 },
+            ],
+          }}
+        />
+      </>,
+    );
+    expect(container.querySelectorAll(".hd-meaning-sum")).toHaveLength(1);
+    expect(container.querySelector(".hd-meaning-sum")).toHaveTextContent("− 2");
+  });
+  it("answers the question mark on what has the focus, in Arabic letters too, and says it aloud", () => {
+    show(
+      <>
+        {table({ onOpen: () => {} })}
+        <H.Explains words={words} />
+      </>,
+    );
+    cell("A-2", "need").focus();
+    fireEvent.keyDown(cell("A-2", "need"), { key: "؟" });
+    expect(within(document.querySelector<HTMLElement>(".hd-meaning-said")!).getByText("What A-2 takes")).toBeTruthy();
+    fireEvent.keyDown(cell("A-2", "need"), { key: "x" });
+    expect(document.querySelector(".hd-meaning")).toBeNull();
+  });
+  it("stays closed on a field, under a window, and on what has a card of its own", async () => {
+    show(
+      <>
+        <input aria-label="Name" data-about="Late" />
+        <H.Explained label="Load" counts="All shifts">
+          80
+        </H.Explained>
+        <span data-about="Late">old</span>
+        <H.Dialog open title="Sure?" onClose={() => {}} />
+        <H.Explains words={words} />
+      </>,
+    );
+    expect(subjectOf(screen.getByLabelText("Name"), words)).toBeNull();
+    expect(subjectOf(screen.getByText("80"), words)).toBeNull();
+    hover(screen.getByText("old"));
+    expect(document.querySelector(".hd-meaning")).toBeNull();
+  });
+});
+
+describe("the tour and the story", () => {
+  const room = { width: 1000, height: 700 },
+    card = { width: 300, height: 200 };
+  it("stands beside what is lit and never over it, where there is room", () => {
+    expect(besideOf({ left: 100, top: 50, width: 200, height: 40 }, card, room)).toEqual({ left: 100, top: 104 });
+    expect(besideOf({ left: 100, top: 600, width: 200, height: 60 }, card, room)).toEqual({ left: 100, top: 386 });
+    expect(besideOf({ left: 0, top: 0, width: 90, height: 700 }, card, room)).toEqual({ left: 104, top: 12 });
+    expect(besideOf({ left: 600, top: 50, width: 380, height: 40 }, card, room, true).left).toBe(680);
+    expect(besideOf({ left: 0, top: 0, width: 1000, height: 700 }, card, room)).toEqual({ left: 350, top: 488 });
+    expect(besideOf(null, card, room)).toEqual({ left: 350, top: 250 });
+  });
+  it("goes from stop to stop, opens the page of each, and says whether it was read to its end", async () => {
+    const u = userEvent.setup(),
+      onEnd = vi.fn(),
+      onShow = vi.fn();
+    show(
+      <H.Tour
+        onEnd={onEnd}
+        again="In Settings"
+        stops={[
+          { id: "a", title: "The day", text: "one" },
+          { id: "b", title: "The orders", text: "two", onShow },
+        ]}
+      />,
+    );
+    expect(document.querySelector("dialog")).toHaveAttribute("aria-labelledby", screen.getByText("The day").id);
+    expect(onShow).not.toHaveBeenCalled();
+    await u.click(screen.getByText("Next"));
+    expect(screen.getByText("The orders")).toBeInTheDocument();
+    expect(onShow).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("In Settings")).toBeInTheDocument();
+    expect(screen.queryByText("Skip")).toBeNull();
+    fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+    expect(screen.getByText("The day")).toBeInTheDocument();
+    await u.click(screen.getByText("Skip"));
+    expect(onEnd).toHaveBeenLastCalledWith(false);
+    await u.click(screen.getByText("Next"));
+    await u.click(screen.getByText("Done"));
+    expect(onEnd).toHaveBeenLastCalledWith(true);
+  });
+  it("tells a story in four parts, waits for its figures, and ends with the way out", async () => {
+    const u = userEvent.setup(),
+      onClose = vi.fn(),
+      onGo = vi.fn();
+    const parts = {
+      question: { title: "What can start?" },
+      now: { title: "3 can" },
+      meaning: { title: "One material holds the rest" },
+      decide: {
+        title: "Decide",
+        body: <H.Decisions label="To decide" items={[{ id: "a", figure: 4, says: "Buy it", onGo }]} />,
+      },
+    };
+    const { rerender } = show(<H.Story page="Orders" parts={null} onClose={onClose} />);
+    expect(screen.getByText("Loading")).toBeInTheDocument();
+    rerender(
+      <H.HadiProvider>
+        <H.Story page="Orders" parts={parts} chapter={{ n: 2, of: 5 }} onClose={onClose} />
+      </H.HadiProvider>,
+    );
+    expect(await screen.findByText("What can start?")).toBeInTheDocument();
+    expect(screen.getByText(/chapter 2 of 5/)).toBeInTheDocument();
+    await u.click(screen.getByText("What to decide"));
+    expect(screen.getByText("Done")).toBeInTheDocument();
+    await u.click(screen.getByText("Buy it"));
+    expect(onGo).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+  });
+  it("offers to try again when the figures did not come", async () => {
+    const onRetry = vi.fn();
+    show(<H.Story page="Orders" parts={null} failed={{ text: "No connection", onRetry }} onClose={() => {}} />);
+    await userEvent.setup().click(screen.getByText("Try again"));
+    expect(onRetry).toHaveBeenCalled();
+  });
+});
+
+describe("the side panel", () => {
+  function List({ dirty }: { dirty?: boolean }) {
+    const [open, setOpen] = useState<string | null>(null),
+      [keys, setKeys] = useState<string[]>([]);
+    return (
+      <H.Beside
+        name="orders"
+        panel={
+          open && (
+            <H.SidePanel
+              title={open}
+              panelKey={open}
+              dirty={dirty}
+              onClose={() => setOpen(null)}
+              steps={{ keys, now: open, onGo: setOpen }}
+            >
+              body
+            </H.SidePanel>
+          )
+        }
+      >
+        {table({ onOpen: (r) => setOpen(r.id), openKey: open, onShown: setKeys })}
+      </H.Beside>
+    );
+  }
+  it("goes on to the next row with the focus on its button, and gives it back to the row that was open last", async () => {
+    const u = userEvent.setup();
+    show(<List />);
+    await u.click(screen.getByRole("button", { name: "A-1" }));
+    expect(screen.getByText("1 of 2")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "The row before" })).toBeDisabled();
+    await u.click(screen.getByRole("button", { name: "The row after" }));
+    expect(screen.getByRole("heading", { name: "A-2" })).toBeInTheDocument();
+    // The button that was pressed is off at the end of the list.
+    expect(screen.getByRole("button", { name: "The row before" })).toHaveFocus();
+    await u.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "A-2" })).toHaveFocus());
+  });
+  it("asks before typed words are lost", async () => {
+    const u = userEvent.setup();
+    show(<List dirty />);
+    await u.click(screen.getByRole("button", { name: "A-1" }));
+    await u.click(screen.getByRole("button", { name: "The row after" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("heading", { name: "A-1" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Close" }));
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "A-1" })).toBeNull());
+  });
+  it("keeps the width a person gave it, and puts it back", async () => {
+    const u = userEvent.setup();
+    show(<List />);
+    await u.click(screen.getByRole("button", { name: "A-1" }));
+    const grip = screen.getByRole("separator", { name: "Width of the side panel" });
+    expect(grip).toHaveAttribute("aria-valuenow", "400");
+    fireEvent.keyDown(grip, { key: "ArrowLeft" });
+    expect(grip).toHaveAttribute("aria-valuenow", "416");
+    expect(localStorage.getItem("hadi.panel.orders")).toBe("416");
+    fireEvent.keyDown(grip, { key: "Home" });
+    expect(grip).toHaveAttribute("aria-valuenow", "300");
+    fireEvent.doubleClick(grip);
+    expect(grip).toHaveAttribute("aria-valuenow", "400");
+  });
+  it("has no edge without a name", async () => {
+    show(<H.Beside panel={<H.SidePanel title="x" onClose={() => {}} children="" />}>list</H.Beside>);
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
+});
+
+describe("the frame", () => {
+  const items: H.NavItem[] = [
+    { href: "#a", label: "Orders", icon: <H.Sign name="core" />, current: true },
+    { href: "#b", label: "Data", icon: <H.Sign name="files" />, group: "end" },
+  ];
+  it("has a corner in place of the bar, and the first line of the page begins with the day of the data", () => {
+    const start = (
+        <H.DataStamp date="2026-12-01" today="2026-12-10">
+          Stock file
+        </H.DataStamp>
+      ),
+      frame = (page: ReactElement) => (
+        <H.AppShell title="Orders" brand="Desk" items={items} top="corner" start={start} onSearch={() => {}}>
+          {page}
+        </H.AppShell>
+      );
+    const { unmount } = show(frame(<H.PageBar label="Bar" />));
+    expect(document.querySelector(".hd-workbar")).toBeNull();
+    expect(document.querySelectorAll(".hd-stamp")).toHaveLength(1);
+    expect(document.querySelector(".hd-pagebar .hd-stamp")).toHaveTextContent("Stock file, 9 days old");
+    expect(document.querySelector(".hd-stamp")).toHaveAttribute("data-tone", "warning");
+    unmount();
+    show(frame(<p>no bar here</p>));
+    expect(document.querySelector(".hd-corner .hd-stamp")).toBeInTheDocument();
+  });
+  it("keeps its bar when nothing is said", () => {
+    show(<H.AppShell title="Orders" brand="Desk" items={items} onSearch={() => {}} children="x" />);
+    expect(document.querySelector(".hd-workbar")).toBeInTheDocument();
+    expect(document.querySelector(".hd-corner")).toBeNull();
+  });
+  it("counts the open tasks on the bell with what is unread", async () => {
+    show(
+      <H.Notifications
+        tasks={[{ id: "t", title: "Count the fans", when: "2026-12-20", late: true }]}
+        notes={[
+          { id: "1", title: "Late", when: "2026-12-22T08:00:00" },
+          { id: "2", title: "Old", when: "2026-12-21T08:00:00", read: true },
+        ]}
+      />,
+    );
+    await userEvent.setup().click(screen.getByRole("button", { name: "Notifications: 2" }));
+    expect(screen.getByText("Waiting for you")).toBeInTheDocument();
+    expect(screen.getByText("Count the fans")).toBeInTheDocument();
+    expect(screen.getByText("What happened")).toBeInTheDocument();
+  });
+});
+
+describe("sums and sizes", () => {
+  it("never adds one unit to another, and says what is not known", () => {
+    expect(
+      H.sumByUnit([
+        { value: 0.1, unit: "kg" },
+        { value: 0.2, unit: "kg" },
+        { value: 3, unit: "pc" },
+        { value: null, unit: "kg" },
+      ]),
+    ).toEqual({
+      totals: [
+        { unit: "kg", value: 0.3 },
+        { unit: "pc", value: 3 },
+      ],
+      unknown: 1,
+    });
+    show(<H.Sums items={[{ label: "Steel", amounts: [{ value: null, unit: "kg" }] }]} />);
+    expect(screen.getByText("1 not known")).toBeInTheDocument();
+  });
+  it("makes columns wider with the words, but not one that a person set", () => {
+    localStorage.setItem("hadi.table.t", JSON.stringify({ ...H.emptyState, widths: { need: 200 } }));
+    show(table({ name: "t" }), { textSize: "larger" });
+    const cols = [...document.querySelectorAll("col")].map((c) => c.style.inlineSize || c.getAttribute("style"));
+    expect(cols[0]).toContain(`${Math.round(160 * 1.308)}px`);
+    expect(cols[1]).toContain("200px");
+    expect(document.querySelector(".hd-root")).toHaveAttribute("data-text", "larger");
+  });
+  it("counts every choice at once and goes back to how it began", async () => {
+    const u = userEvent.setup(),
+      usual: H.Sizes = { text: "usual", density: "compact" };
+    function Try() {
+      const [v, set] = useState<H.Sizes>(usual);
+      return (
+        <>
+          <output>{`${v.text} ${v.density}`}</output>
+          <H.SizeDialog open onClose={() => {}} value={v} usual={usual} onChange={set} />
+        </>
+      );
+    }
+    show(<Try />);
+    await u.click(screen.getByRole("radio", { name: "Large" }));
+    await u.click(screen.getByRole("radio", { name: "Roomy" }));
+    expect(screen.getByText("large comfortable")).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "As it began" }));
+    expect(screen.getByText("usual compact")).toBeInTheDocument();
+  });
+  it("waits for a file that is being made", async () => {
+    let done = () => {};
+    show(table({ onExport: () => new Promise<void>((r) => (done = r)) }));
+    const button = screen.getByRole("button", { name: "Export" });
+    await userEvent.setup().click(button);
+    expect(button).toHaveAttribute("aria-busy", "true");
+    await act(async () => done());
+    expect(button).not.toHaveAttribute("aria-busy");
+  });
+});

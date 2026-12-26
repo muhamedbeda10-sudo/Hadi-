@@ -9,12 +9,24 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import * as RD from "@radix-ui/react-dialog";
-import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  type CSSProperties,
+  Fragment,
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { cx, useMedia, useOverPage, useShortcut, useStored } from "../foundation/hooks";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
-import { Popover, Tooltip } from "./overlay";
+import { EdgeGrip, Popover, Tooltip } from "./overlay";
 
 export interface NavItem {
   href: string;
@@ -29,6 +41,8 @@ export interface NavItem {
 const groups = (items: NavItem[]) =>
   [...new Set(items.map((i) => i.group ?? ""))].map((g) => items.filter((i) => (i.group ?? "") === g));
 
+/** What the corner of the frame leaves to the first line of a page: the day of the data stands at its start. */
+const Corner = createContext<{ start: ReactNode; take: (by: 1 | -1) => void } | null>(null);
 export interface AppShellProps {
   /** Logo and name of the application. */
   brand: ReactNode;
@@ -40,6 +54,8 @@ export interface AppShellProps {
   /** How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. */
   menu?: "narrow" | "wide" | "always-narrow";
   children: ReactNode;
+  /** `corner` for `nav="side"`: no bar on top. The search, the story, the bell and the assistant stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. */
+  top?: "bar" | "corner";
   /** At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. */
   start?: ReactNode;
   /** Opens the command palette, from the top bar. */
@@ -50,6 +66,8 @@ export interface AppShellProps {
   notifications?: ReactNode;
   /** `ReportProblem`: in the top bar, and in the menu on a small screen. */
   report?: ReactNode;
+  /** `StoryButton`, on a page that has a story. */
+  story?: ReactNode;
   /** `AssistantButton`, last in the top bar. */
   assistant?: ReactNode;
   /** `Assistant` while it is open. It stands beside the page, and covers it on a small screen. */
@@ -70,12 +88,14 @@ export function AppShell({
   items,
   nav = "side",
   menu = "narrow",
+  top = "bar",
   children,
   start,
   onSearch,
   searchWords,
   notifications,
   report,
+  story,
   assistant,
   panel,
   banner,
@@ -141,7 +161,32 @@ export function AppShell({
     ));
   const Close = dir === "rtl" ? PanelLeftOpen : PanelLeftClose,
     Open = dir === "rtl" ? PanelLeftClose : PanelLeftOpen;
-  const bared = !small && nav === "side" && !!(start || onSearch || notifications || report || assistant);
+  const any = !!(start || onSearch || notifications || report || story || assistant),
+    corner = !small && nav === "side" && top === "corner" && any,
+    bared = !small && nav === "side" && !corner && any;
+  // A page whose first line takes the day of the data draws it there; on any other it stands in the corner.
+  const [taken, take] = useState(0),
+    room = useMemo(() => (corner ? { start, take: (by: 1 | -1) => take((n) => n + by) } : null), [corner, start]);
+  const cornerBox = useRef<HTMLDivElement>(null),
+    mainBox = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = cornerBox.current,
+      main = mainBox.current;
+    if (!corner || !el || !main) return;
+    const say = () => main.style.setProperty("--hd-corner-size", `${el.offsetWidth}px`);
+    say();
+    if (typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(say);
+    see.observe(el);
+    return () => {
+      see.disconnect();
+      main.style.removeProperty("--hd-corner-size");
+    };
+  }, [corner]);
+  const beside = useMedia("(min-width: 968px)") && !!panel,
+    [keptPanel, keepPanel] = useStored<number | null>("panel.assistant", null),
+    [pulled, setPulled] = useState<number | null>(null),
+    panelSize = pulled ?? (typeof keptPanel === "number" && keptPanel > 0 ? keptPanel : null);
   return (
     <div
       className="hd-shell"
@@ -149,7 +194,9 @@ export function AppShell({
       data-small={small || undefined}
       data-bar={bared || undefined}
       data-start={(small && !!start) || undefined}
+      data-corner={corner || undefined}
       data-panel={!!panel || undefined}
+      style={panelSize && beside ? ({ "--hd-assistant-size": `${panelSize}px` } as CSSProperties) : undefined}
       data-banner={!!banner || undefined}
     >
       <a className="hd-skip" href="#hd-main">
@@ -201,6 +248,7 @@ export function AppShell({
           <strong className="hd-grow hd-clip">{title}</strong>
           {onSearch && <IconButton label={t.search} icon={<Search />} tip={false} onClick={onSearch} />}
           {bar && report}
+          {story}
           {notifications}
           {assistant}
           {start && <div className="hd-smallbar-start">{start}</div>}
@@ -220,6 +268,7 @@ export function AppShell({
             {start && <div className="hd-row">{start}</div>}
             {onSearch && <IconButton label={t.search} icon={<Search />} onClick={onSearch} />}
             {report}
+            {story}
             {notifications}
             {assistant}
             {foot}
@@ -263,16 +312,40 @@ export function AppShell({
                 </Button>
               )}
               {report}
+              {story}
               {notifications}
               {assistant}
             </div>
           </section>
         )}
-        <main id="hd-main" className="hd-main" tabIndex={-1}>
-          {children}
+        <main id="hd-main" className="hd-main" tabIndex={-1} ref={mainBox}>
+          {corner && (
+            <div className="hd-corner" role="group" aria-label={t.topBar} ref={cornerBox}>
+              {start && !taken && <div className="hd-row">{start}</div>}
+              {onSearch && (
+                <IconButton label={t.search} icon={<Search />} onClick={onSearch} aria-keyshortcuts="Control+K" />
+              )}
+              {report}
+              {story}
+              {assistant}
+              {notifications}
+            </div>
+          )}
+          <Corner.Provider value={room}>{children}</Corner.Provider>
         </main>
       </div>
       {panel}
+      {beside && (
+        <EdgeGrip
+          label={t.assistantWidth}
+          least={320}
+          leaves={648}
+          usual={400}
+          size={panelSize}
+          onPull={setPulled}
+          onKeep={keepPanel}
+        />
+      )}
       {bar && (
         <nav className="hd-bottom" aria-label={t.menu} ref={bottom}>
           {items.slice(0, 5).map((n) => (
@@ -333,10 +406,21 @@ export interface PageBarProps {
 /** The one bar above a page's work: its views, then what narrows the rows, then its actions, always in that order and from the same edge. */
 export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps) {
   const { t } = useHadi(),
-    small = useMedia("(max-width: 900px)");
+    small = useMedia("(max-width: 900px)"),
+    corner = useContext(Corner),
+    take = corner?.take;
+  useLayoutEffect(() => {
+    take?.(1);
+    return () => take?.(-1);
+  }, [take]);
   return (
     <div className="hd-pagebar" role="group" aria-label={label}>
-      {views && <div className="hd-pagebar-views">{views}</div>}
+      {(views || corner?.start) && (
+        <div className="hd-pagebar-views">
+          {corner?.start}
+          {views}
+        </div>
+      )}
       {filters &&
         (small ? (
           <Popover
@@ -679,11 +763,51 @@ export interface Note {
   read?: boolean;
   href?: string;
   onOpen?: () => void;
+  /** Of a task: its day has passed. */
+  late?: boolean;
 }
-/** What happened that this person should know. The bell counts only what is unread. */
-export function Notifications({ notes, onReadAll }: { notes: Note[]; onReadAll?: () => void }) {
+/** What happened that this person should know, and over it what waits for them. The bell counts what is unread and the open tasks. */
+export function Notifications({
+  notes,
+  tasks,
+  onReadAll,
+}: {
+  notes: Note[];
+  /** Work given to this person and not done. `when` is the day it is due. A task stands here until it is done, read or not. */
+  tasks?: Note[];
+  onReadAll?: () => void;
+}) {
   const { t, format } = useHadi();
-  const fresh = notes.filter((n) => !n.read).length;
+  const unread = notes.filter((n) => !n.read).length,
+    fresh = unread + (tasks?.length ?? 0);
+  const line = (n: Note, close: () => void, task = false) => {
+    const body = (
+      <>
+        <span className="hd-note-title">{n.title}</span>
+        {n.body && <span>{n.body}</span>}
+        <time className="hd-note" dateTime={n.when} data-tone={n.late ? "warning" : undefined}>
+          {task ? format.date(n.when) : format.time(n.when)}
+        </time>
+      </>
+    );
+    const press = () => {
+      n.onOpen?.();
+      close();
+    };
+    return (
+      <li key={n.id} data-new={(!task && !n.read) || undefined}>
+        {n.href ? (
+          <Link href={n.href} onClick={press}>
+            {body}
+          </Link>
+        ) : (
+          <button type="button" onClick={press}>
+            {body}
+          </button>
+        )}
+      </li>
+    );
+  };
   return (
     <Popover
       label={t.notifications}
@@ -704,45 +828,25 @@ export function Notifications({ notes, onReadAll }: { notes: Note[]; onReadAll?:
         <>
           <div className="hd-notes-head">
             <strong>{t.notifications}</strong>
-            {fresh > 0 && onReadAll && (
+            {unread > 0 && onReadAll && (
               <Button variant="quiet" onClick={onReadAll}>
                 {t.allRead}
               </Button>
             )}
           </div>
-          {notes.length === 0 ? (
-            <p className="hd-none hd-muted">{t.noNotifications}</p>
+          {tasks && tasks.length > 0 && (
+            <>
+              <h3 className="hd-notes-part">
+                {t.forYou} <b>{format.number(tasks.length)}</b>
+              </h3>
+              <ul>{tasks.map((n) => line(n, close, true))}</ul>
+              {notes.length > 0 && <h3 className="hd-notes-part">{t.whatHappened}</h3>}
+            </>
+          )}
+          {notes.length > 0 ? (
+            <ul>{notes.map((n) => line(n, close))}</ul>
           ) : (
-            <ul>
-              {notes.map((n) => {
-                const body = (
-                  <>
-                    <span className="hd-note-title">{n.title}</span>
-                    {n.body && <span>{n.body}</span>}
-                    <time className="hd-note" dateTime={n.when}>
-                      {format.time(n.when)}
-                    </time>
-                  </>
-                );
-                const press = () => {
-                  n.onOpen?.();
-                  close();
-                };
-                return (
-                  <li key={n.id} data-new={!n.read || undefined}>
-                    {n.href ? (
-                      <Link href={n.href} onClick={press}>
-                        {body}
-                      </Link>
-                    ) : (
-                      <button type="button" onClick={press}>
-                        {body}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            !tasks?.length && <p className="hd-none hd-muted">{t.noNotifications}</p>
           )}
         </>
       )}

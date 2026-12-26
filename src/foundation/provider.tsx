@@ -22,12 +22,16 @@ import { type HadiStore, StoreContext } from "./store";
 
 export type Theme = "light" | "dark" | "system";
 export type Density = "comfortable" | "compact" | "board";
+/** The size of the words, as each person has it: `SizeDialog` asks for it. */
+export type TextSize = "usual" | "large" | "larger";
 export type Tone = "success" | "info" | "warning" | "danger" | "unknown" | "neutral";
 export type LinkComponent = ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
 
 export interface HadiConfig {
   theme?: Theme;
   density?: Density;
+  /** Larger words and wider columns everywhere, for those who ask for them. A wall screen (`board`) and paper keep their own. */
+  textSize?: TextSize;
   /** Language tag, such as `ar-EG` or `en-GB`. The direction follows it. */
   locale?: string;
   /** Overrides the direction of the language. */
@@ -54,6 +58,8 @@ interface Ctx extends Required<Pick<HadiConfig, "density" | "locale">> {
   link: LinkComponent;
   portal: HTMLElement | null;
   look: AppLook | undefined;
+  /** By how much wider the words are than usual, for a width in pixels that holds words. */
+  wider: number;
 }
 const Plain: LinkComponent = (p) => <a {...p} />;
 const HadiContext = createContext<Ctx | null>(null);
@@ -63,6 +69,7 @@ const RTL = /^(ar|fa|he|ur)\b/i;
 export function HadiProvider({
   theme = "system",
   density = "comfortable",
+  textSize = "usual",
   locale = "en",
   dir,
   look: own,
@@ -90,6 +97,7 @@ export function HadiProvider({
       ...(brand && brandVars(brand, { ...LOOK[shown], ...look?.[shown] }, dark)),
     } as CSSProperties;
   }, [look, brand, shown]);
+  const wider = density === "board" ? 1 : { usual: 1, large: 1.154, larger: 1.308 }[textSize];
   const value = useMemo<Ctx>(
     () => ({
       theme: shown,
@@ -99,10 +107,11 @@ export function HadiProvider({
       link,
       portal,
       look,
+      wider,
       t: { ...(locale.toLowerCase().startsWith("ar") ? STRINGS.ar : STRINGS.en), ...strings },
       format: createFormat(locale, digits),
     }),
-    [shown, density, locale, direction, link, portal, look, strings, digits],
+    [shown, density, locale, direction, link, portal, look, wider, strings, digits],
   );
   useEffect(guardPresses, []);
   // A whole page tells the browser its language and side too, for readers and for the scroll bar.
@@ -126,6 +135,7 @@ export function HadiProvider({
               className={`hd-root${fullPage ? " hd-full" : ""}`}
               data-theme={shown}
               data-density={density}
+              data-text={wider > 1 ? textSize : undefined}
               dir={direction}
               lang={locale}
               style={style}

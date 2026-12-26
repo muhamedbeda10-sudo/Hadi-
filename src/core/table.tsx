@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Columns3,
   EllipsisVertical,
+  FileSpreadsheet,
   Filter,
   Maximize2,
   Minimize2,
@@ -20,6 +21,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -34,6 +36,7 @@ import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
+import { type Meaning, tellTable } from "./meaning";
 import { Popover } from "./overlay";
 import { Empty, Failed, Loading } from "./show";
 import { firstInSight, useWhole } from "./whole";
@@ -60,6 +63,8 @@ export interface Column<T> {
   group?: string;
   /** `sum` adds the column up at the foot. Only where the units are the same. With `server` nothing is added up here, since the table holds one page: the figure comes from `server.totals`, and a function gets the rows of that page only. */
   total?: "sum" | ((rows: T[]) => ReactNode);
+  /** What the column means, for the card of `Explains`: over its head, and over each of its cells with the name of the row and the figure. A function gets the row, or null for the head, so that a cell says what its own figure is made of; null says nothing. */
+  about?: Meaning | ((row: T | null) => Meaning | null);
 }
 export interface Sort {
   id: string;
@@ -146,7 +151,8 @@ export interface DataTableProps<T> {
   full?: boolean;
   /** Gets the keys of the rows that pass the filters, in the order they stand in, each time those change: for figures of the page's own over the same rows. Rows on other pages and in closed groups are among them. With `server` they are the rows of the page. It is not called while the table loads or shows an error. */
   onShown?: (keys: string[]) => void;
-  onExport?: (rows: T[], columns: Column<T>[]) => void;
+  /** Adds Export at the foot, beside the number of what it writes. Give back a promise while the file is being made: the button waits for it. */
+  onExport?: (rows: T[], columns: Column<T>[]) => unknown;
   /** The browser's own words on hover over a head, which say a name whole that was cut. Set to false only where the application shows a card of its own there, and says the name in it. */
   headTitle?: boolean;
   /** Smaller and larger, at the foot of the table: the buttons, Ctrl and the wheel, or two fingers. Kept under `name`. On by default; set to false for a table of a few rows inside something else. */
@@ -178,7 +184,7 @@ const textOf = (v: Plain) => (v === null || v === undefined || v === "" ? BLANK 
 
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
 export function DataTable<T>(p: DataTableProps<T>) {
-  const { t, format, dir, density } = useHadi();
+  const { t, format, dir, density, wider } = useHadi();
   const [kept, keep] = useStored<TableState>(p.name && `table.${p.name}`, emptyState);
   const state = p.state ?? { ...emptyState, ...kept };
   const set = (next: Partial<TableState>) => {
@@ -190,7 +196,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),
     [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(new Map()),
     [starts] = useState(() => new Map<string, boolean>()),
-    [said, say] = useState("");
+    [said, say] = useState(""),
+    [writing, setWriting] = useState(false);
   const noun = p.noun ?? t.rows;
   const phone = useMedia("(max-width: 640px)"),
     id = useId(),
@@ -205,7 +212,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const ordered = [...p.columns].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || place(a) - place(b));
   const shown = ordered.filter((c) => !(state.hidden[c.id] ?? c.hidden));
-  const width = (c: Column<T>) => state.widths[c.id] ?? c.width ?? (c.kind === "number" ? 110 : 160);
+  const width = (c: Column<T>) =>
+    state.widths[c.id] ?? Math.round((c.width ?? (c.kind === "number" ? 110 : 160)) * wider);
 
   const sorted = useMemo(() => {
     if (p.server) return p.rows;
@@ -529,6 +537,40 @@ export function DataTable<T>(p: DataTableProps<T>) {
       enter(next);
     }
   };
+  // A cell is looked up when somebody rests on it, so columns may move and hide as they like.
+  useEffect(() => {
+    const has = p.columns.some((c) => c.about);
+    tellTable(
+      wrap.current,
+      has
+        ? (id, k) => {
+            const c = p.columns.find((x) => x.id === id);
+            if (!c?.about) return null;
+            const r = k === null ? null : p.rows.find((x) => rowKey(x) === k),
+              said = typeof c.about === "function" ? (r === undefined ? null : c.about(r)) : c.about;
+            return said && { title: c.header, ...said };
+          }
+        : undefined,
+    );
+  });
+  const heldSize =
+    !phone && shown.some((c) => c.pinned)
+      ? (p.bulk ? 40 : 0) + (p.expand ? 40 : 0) + shown.reduce((n, c) => n + (c.pinned ? width(c) : 0), 0)
+      : 0;
+  useEdge(wrap, heldSize * z);
+  useOpened({
+    openKey: p.openKey,
+    find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
+    drawn: (i) =>
+      asCards
+        ? (cards.current?.children[i] as HTMLElement | undefined)
+        : rowsDrawn(scroller.current).find((el) => el.dataset.index === `${i}`),
+    go: (i) => virtual && v.scrollToIndex(i, { align: "center" }),
+    turn: (k) => {
+      const i = size && !fromServer ? passed.findIndex((r) => rowKey(r) === k) : -1;
+      if (i >= 0) set({ page: Math.floor(i / size!) + 1 });
+    },
+  });
   // Told once for each change of the rows, not each time the page draws the table again.
   const { onShown } = p,
     told = useRef<string[] | null>(null),
@@ -593,6 +635,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {filtersOn && (
         <Button variant="quiet" onClick={() => set({ filters: {} })}>
           {t.clearFilters}
+          <b className="hd-pagebar-on" aria-hidden>
+            {Object.values(state.filters).filter((f) => f.length).length}
+          </b>
         </Button>
       )}
       <div className="hd-end hd-row">
@@ -638,7 +683,6 @@ export function DataTable<T>(p: DataTableProps<T>) {
             </Button>
           </div>
         </Popover>
-        {p.onExport && <Button onClick={() => p.onExport!(passed, shown)}>{t.export}</Button>}
         {p.full && (
           <Button variant="quiet" icon={whole ? <Minimize2 /> : <Maximize2 />} onClick={() => fillWindow(!whole)}>
             {whole ? t.unfull : t.full}
@@ -700,6 +744,23 @@ export function DataTable<T>(p: DataTableProps<T>) {
             ? `${format.number(count)} ${t.of} ${format.count(p.rows.length, noun)}`
             : format.count(count, noun)}
       </span>
+      {p.onExport && (
+        <Button
+          variant="quiet"
+          className="hd-export"
+          icon={<FileSpreadsheet />}
+          busy={writing}
+          disabled={!count}
+          onClick={() => {
+            const made = p.onExport!(passed, shown);
+            if (!(made instanceof Promise)) return;
+            setWriting(true);
+            void made.finally(() => setWriting(false)).catch(() => {});
+          }}
+        >
+          {t.export}
+        </Button>
+      )}
       {pages > 1 && (
         <span className="hd-row">
           <Button disabled={page <= 1} onClick={() => set({ page: page - 1 })}>
@@ -1290,6 +1351,81 @@ function Grip({
       }}
     />
   );
+}
+/** Says on the table whether there is more behind its far edge, and whether something lies under the columns that stay: a fade says it, so that a figure cut there is not read as another one. */
+function useEdge(wrap: RefObject<HTMLElement | null>, held: number) {
+  useEffect(() => {
+    const list = wrap.current,
+      box = list?.querySelector<HTMLElement>(".hd-scroll"),
+      table = box?.querySelector("table");
+    if (!list || !box || !table) {
+      list?.removeAttribute("data-more");
+      list?.removeAttribute("data-moved");
+      return;
+    }
+    const more = () => {
+      const by = Math.abs(box.scrollLeft);
+      list.toggleAttribute("data-moved", by > 1);
+      list.toggleAttribute("data-more", box.scrollWidth - box.clientWidth - by > 1);
+    };
+    const measure = () => {
+      const seen = box.getBoundingClientRect(),
+        outer = list.getBoundingClientRect(),
+        rtl = getComputedStyle(box).direction === "rtl",
+        // Beside a scroll bar that takes room.
+        far = rtl ? seen.left - outer.left : outer.right - seen.left - box.clientLeft - box.clientWidth;
+      more();
+      list.style.setProperty("--hd-edge-top", `${seen.top - outer.top}px`);
+      list.style.setProperty("--hd-edge-high", `${box.clientHeight}px`);
+      list.style.setProperty("--hd-edge-end", `${far}px`);
+      list.style.setProperty("--hd-edge-held", `${held}px`);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(measure);
+    for (const el of [list, box, table]) see.observe(el);
+    box.addEventListener("scroll", more, { passive: true });
+    return () => {
+      see.disconnect();
+      box.removeEventListener("scroll", more);
+    };
+  });
+}
+/** Brings the row that a page opened into view, such as with the steps of the side panel, and no further than it takes. Again when it closes on a phone, where the panel stood in place of the list. */
+function useOpened(p: {
+  openKey?: string | null;
+  find: (key: string) => number;
+  drawn: (i: number) => HTMLElement | undefined;
+  go: (i: number) => void;
+  turn: (key: string) => void;
+}) {
+  const now = useRef(p),
+    last = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    now.current = p;
+  });
+  useEffect(() => {
+    const closed = !p.openKey,
+      key = p.openKey ?? last.current;
+    last.current = p.openKey ?? null;
+    if (!key || (closed && !window.matchMedia?.("(max-width: 900px)").matches)) return;
+    let frame = 0,
+      asked = false;
+    // A long list draws only what is in view: it goes there first, and then the rows before this one get their heights.
+    const look = (left: number) => {
+      const i = now.current.find(key),
+        row = i < 0 ? undefined : now.current.drawn(i);
+      if (i < 0 && !asked) {
+        asked = true;
+        now.current.turn(key);
+      }
+      if (row) row.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      else if (i >= 0) now.current.go(i);
+      if (left) frame = requestAnimationFrame(() => look(left - 1));
+    };
+    look(8);
+    return () => cancelAnimationFrame(frame);
+  }, [p.openKey]);
 }
 /** The height of the rows that are not drawn. */
 const Gap = ({ span, size }: { span: number; size: number }) => (

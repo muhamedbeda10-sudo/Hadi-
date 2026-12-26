@@ -21,6 +21,7 @@ import * as T from "../src/templates";
 import * as D from "./data";
 import { Door, TryAssistant } from "./kit-pages";
 import type { L } from "./data";
+import { Works } from "./works";
 import { defects, loads, measures, resources, startTasks } from "./module-pages";
 
 const noop = () => {};
@@ -44,6 +45,16 @@ export const demos = (l: L): DemoInfo[] => [
       { id: "materials", template: "DataPage", title: l("200 materials in one table", "200 مادة في جدول واحد") },
       { id: "schedule", template: "PlanningWorkspace", title: l("A plan to move by hand", "خطة تتحرك بالسحب") },
     ],
+  },
+  {
+    id: "works",
+    title: l("Signs, stories and cards", "العلامات والقصص والكروت"),
+    note: l(
+      "The menu of small models, a card that explains, a page that tells its story",
+      "قائمة من نماذج صغيرة، وكارت يشرح، وصفحة تحكي قصتها",
+    ),
+    density: "compact",
+    pages: [{ id: "orders", template: "AppShell", title: l("The orders of a plant", "أوامر مصنع") }],
   },
   {
     id: "quality",
@@ -692,7 +703,9 @@ function Prefs({ l }: { l: L }) {
   );
 }
 export function Demo({ id, page, l }: { id: string; page: string; l: L }) {
-  return id === "quality" ? (
+  return id === "works" ? (
+    <Works l={l} page={page} />
+  ) : id === "quality" ? (
     <Quality l={l} page={page} />
   ) : id === "business" ? (
     <Business l={l} page={page} />

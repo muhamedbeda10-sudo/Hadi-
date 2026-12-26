@@ -8,6 +8,7 @@ export {
   HadiProvider,
   Link,
   type LinkComponent,
+  type TextSize,
   type Theme,
   type Tone,
   useHadi,
@@ -37,6 +38,7 @@ export * from "./core/chart";
 export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps } from "./core/choose";
 export * from "./core/date";
 export * from "./core/entry";
+export { type ExplainsProps, Explains, MeaningCard } from "./core/explains";
 export * from "./core/field";
 export * from "./core/flow";
 export {
@@ -59,9 +61,40 @@ export {
   type Tab,
   Tabs,
 } from "./core/nav";
-export * from "./core/overlay";
+export {
+  Beside,
+  type ConfirmOptions,
+  ContextMenu,
+  Dialog,
+  type DialogProps,
+  Menu,
+  type MenuEntry,
+  Popover,
+  type PopoverProps,
+  SidePanel,
+  type SidePanelProps,
+  Tooltip,
+  useConfirm,
+} from "./core/overlay";
+export { explain, type Ink, type Meaning } from "./core/meaning";
 export * from "./core/report";
 export * from "./core/show";
+export * from "./core/signs";
+export { SizeDialog, type Sizes } from "./core/sizes";
+export {
+  type Decision,
+  Decisions,
+  Story,
+  StoryButton,
+  StoryColumns,
+  type StoryPart,
+  type StoryProps,
+  type StoryRow,
+  StoryRows,
+  Tour,
+  type TourProps,
+  type TourStop,
+} from "./core/story";
 export {
   type Column,
   DataTable,

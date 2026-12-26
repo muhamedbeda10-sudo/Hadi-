@@ -414,6 +414,87 @@ function Windows({ l }: { l: L }) {
   );
 }
 
+function Explaining({ l }: { l: L }) {
+  const kg = l("kg", "كجم");
+  const cards: H.Meaning[] = [
+    {
+      title: l("Still missing", "ما زال ناقصًا"),
+      sign: <H.Sign name="gap" />,
+      of: l("Copper sheet 2 mm", "لوح نحاس 2 مم"),
+      value: { text: "165", unit: kg, tone: "danger" },
+      counts: l("What the open orders need and nothing covers.", "ما تحتاجه الأوامر المفتوحة ولا يغطيه شيء."),
+      lines: [
+        { label: l("Needed", "المطلوب"), amount: 420, tone: "neutral" },
+        { label: l("In the store", "في المخزن"), amount: -85, tone: "success" },
+        { label: l("On its way", "في الطريق"), amount: -170, tone: "info" },
+        { label: l("Still missing", "ما زال ناقصًا"), amount: 165, tone: "danger" },
+      ],
+      rule: l("Deliveries without a date are not counted.", "التوريدات بدون موعد لا تُحسب."),
+      source: l("Stock file, 21 Dec", "ملف المخزن، 21 ديسمبر"),
+      press: l("Opens the orders behind it", "يفتح الأوامر التي وراءه"),
+    },
+    {
+      title: l("What is left", "الرصيد المتبقي"),
+      sign: <H.Sign name="months" />,
+      counts: l("The balance at the end of each month.", "الرصيد في نهاية كل شهر."),
+      course: {
+        label: l("Balance, kg", "الرصيد، كجم"),
+        names: [l("Dec", "ديسمبر"), l("Jan", "يناير"), l("Feb", "فبراير"), l("Mar", "مارس"), l("Apr", "أبريل")],
+        values: [120, 40, -60, null, 90],
+      },
+      facts: [
+        { label: l("Runs out", "ينفد"), value: l("9 Feb", "9 فبراير"), tone: "danger" },
+        {
+          label: l("Next delivery", "التوريد القادم"),
+          value: l("2 Apr", "2 أبريل"),
+          by: l("not confirmed", "غير مؤكد"),
+          tone: "unknown",
+        },
+      ],
+    },
+    {
+      title: l("Late", "متأخر"),
+      tone: "danger",
+      counts: l("The day it was promised has passed.", "اليوم الموعود مر."),
+      scale: {
+        at: 0,
+        steps: [
+          { label: l("Late", "متأخر"), tone: "danger" },
+          { label: l("At risk", "مهدد"), tone: "warning" },
+          { label: l("On time", "في موعده"), tone: "success" },
+        ],
+      },
+      shares: [
+        {
+          label: l("Orders by state", "الأوامر حسب الحالة"),
+          of: [
+            { label: l("Late", "متأخر"), amount: 9, tone: "danger" },
+            { label: l("At risk", "مهدد"), amount: 14, tone: "warning" },
+            { label: l("On time", "في موعده"), amount: 41, tone: "success" },
+          ],
+        },
+      ],
+    },
+  ];
+  return (
+    <>
+      <H.Explains words={{ [cards[2]!.title!]: cards[2]! }} />
+      <p className="hd-row g-gap">
+        <span ref={H.explain(() => cards[0])} tabIndex={0}>
+          {l("Missing", "الناقص")} <b>165</b> {kg}
+        </span>
+        <H.Status tone="danger">{l("Late", "متأخر")}</H.Status>
+      </p>
+      <div className="g-meanings">
+        {cards.map((m) => (
+          <div key={m.title} className="hd-meaning">
+            <H.MeaningCard of={m} />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
 export function kitPages(l: L): Leaf[] {
   const group = l("Components", "المكونات"),
     people = { mona: l("Mona Adel", "منى عادل"), omar: l("Omar Said", "عمر سعيد"), sara: l("Sara Nabil", "سارة نبيل") };
@@ -423,6 +504,55 @@ export function kitPages(l: L): Leaf[] {
     { id: "done", label: l("Done", "تم"), tone: "success" },
   ];
   return [
+    {
+      id: "signs",
+      title: l("Signs of the menu", "علامات القائمة"),
+      group,
+      ready: "experimental",
+      items: [
+        {
+          name: "Sign",
+          note: l(
+            "Small models in the application's own colour. A page takes the one of its own work, and an application builds its own out of boxes and drums.",
+            "نماذج صغيرة بلون التطبيق نفسه. كل صفحة تأخذ علامة من شغلها، ويمكن بناء علامة جديدة من صناديق وأسطوانات.",
+          ),
+          node: (
+            <ul className="g-signs">
+              {H.SIGNS.map((n) => (
+                <li key={n}>
+                  <H.Sign name={n} size={56} />
+                  <code>{n}</code>
+                </li>
+              ))}
+              <li>
+                <H.Sign size={56} down={1} label={l("A sign of our own", "علامة من عندنا")}>
+                  <H.SignBox of="steel" from={[-10, -7, -8]} to={[10, 7, -5]} />
+                  <H.SignBox of="main" from={[-8, -5, -5]} to={[0, 5, 4]} />
+                  <H.SignDrum of="warm" foot={[5, 0, -5]} r={3.6} high={7} />
+                </H.Sign>
+                <code>{l("your own", "من عندك")}</code>
+              </li>
+            </ul>
+          ),
+        },
+      ],
+    },
+    {
+      id: "explains",
+      title: l("The card that explains", "الكارت الذي يشرح"),
+      group,
+      ready: "experimental",
+      items: [
+        {
+          name: "Explains, MeaningCard",
+          note: l(
+            "Rest on the figures, the state or the name. With the keyboard: ? on what has the focus.",
+            "قف بالمؤشر على الأرقام أو الحالة أو الاسم. وبلوحة المفاتيح: ؟ على ما هو محدد.",
+          ),
+          node: <Explaining l={l} />,
+        },
+      ],
+    },
     {
       id: "assistant",
       title: l("The assistant", "المساعد الذكي"),
