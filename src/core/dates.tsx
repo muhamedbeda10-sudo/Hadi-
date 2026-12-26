@@ -97,10 +97,13 @@ export function wordPlace(
   if (near && free(behind)) return { at: "after" };
   let past = behind;
   for (let mark = lies(past, marks); mark; mark = lies(past, marks)) past = mark[1];
-  if (free(past)) return { at: "after", by: past - end };
+  // Behind another span it would read as the word of that one.
+  if (free(past) && !spans.some(([a]) => a >= end && a < past)) return { at: "after", by: past - end };
   let early = start - 6 - word;
   for (let mark = lies(early, marks); mark; mark = lies(early, marks)) early = mark[0] - word;
-  return free(early) ? { at: "before", by: start - early - word } : null;
+  return free(early) && !spans.some(([, b]) => b <= start && b > early)
+    ? { at: "before", by: start - early - word }
+    : null;
 }
 /** The words of the spans in these rows, where no dot covers them. All is measured first and written after, so that the page is laid out once. */
 function placeWords(box: HTMLElement, rtl: boolean) {
@@ -143,7 +146,10 @@ function placeWords(box: HTMLElement, rtl: boolean) {
               : [s.at[1] - 6 - s.word, s.at[1] - 6],
         );
         s.el.dataset.word = to.at;
-      } else delete s.el.dataset.word;
+      } else {
+        if (s.word && !stay.includes(s)) taken.push(usual(s));
+        delete s.el.dataset.word;
+      }
       if (to?.by) s.el.style.setProperty("--past", `${to.by}px`);
       else s.el.style.removeProperty("--past");
     }

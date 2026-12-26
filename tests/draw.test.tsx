@@ -506,6 +506,25 @@ describe("the word of a span", () => {
     expect(word([260, 300], {}, [dot], [[340, 420]])).toEqual({ at: "after", by: 120 });
     expect(word([260, 300], { wide: 380 }, [dot], [[150, 230]])).toEqual({ at: "before", by: 110 });
   });
+  it("does not go to the other side of another span, where it would read as the word of that one", () => {
+    const dots: [number, number][] = [
+      [310, 334],
+      [380, 404],
+    ];
+    expect(word([260, 300], {}, dots, [], [[350, 376]])).toEqual({ at: "before", by: 6 });
+    expect(
+      word(
+        [260, 300],
+        {},
+        [...dots, [240, 264]],
+        [],
+        [
+          [350, 376],
+          [215, 235],
+        ],
+      ),
+    ).toBeNull();
+  });
   it("leaves the inside of one near the edge for a dot that lies there", () => {
     expect(word([600, 900], { near: true }, [])).toEqual({ at: "in" });
     expect(word([600, 900], { near: true }, [[850, 874]])).toEqual({ at: "after" });
