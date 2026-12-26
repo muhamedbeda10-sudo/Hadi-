@@ -15,7 +15,7 @@ Whatever is asked for, a button or a whole system, goes through the same five st
 | 4 | **Read by another,** who did not build it and holds it against the owner's words. What is faulty is repaired and read again, that alone | Each ask is there as it was meant, and no fault is open |
 | 5 | **Released,** by itself, and the owner is told when all that was agreed is finished | The new version runs and the site answers |
 
-No step is left out, and every check comes before the release. **The work goes round between 3 and 4 by itself until it is right,** and nothing goes out unfinished or with a known fault: "Until it is right" in `small.md`. What anyone remarks afterwards is step 1 again.
+No step is left out, but for one thing: a word, a colour, a place or a size on a page that is there needs no reader, only its trial and the tests ("Without a reader" in `small.md`). Every check comes before the release. **The work goes round between 3 and 4 by itself until it is right,** and nothing goes out unfinished or with a known fault: "Until it is right" in `small.md`. What anyone remarks afterwards is step 1 again.
 
 **A small change needs one page and not this one: `small.md`, whole.** Its five steps hold for large work too, and this page says what is added.
 

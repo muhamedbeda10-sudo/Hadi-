@@ -56,7 +56,7 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 - **One release at a time adds a change to the database,** and the next takes the fresh main version before it adds its own.
 - **They go out one after the other** (`release.md`): each takes in the main version when its turn has come. What is read again: "After the answer" in `reader.md`.
 
-**What is never cut to be faster:** the trial of the very version that goes out, the reader who did not build it, the full round of the checks, the way back, and what `gates.md` wants before each of the five. Where each merge goes straight to the people who use it, half a page waits on its branch or behind a switch.
+**What is never cut to be faster:** the trial of the very version that goes out, the reader who did not build it (what `small.md` of `hadi` names under "Without a reader", apart), the full round of the checks, the way back, and what `gates.md` wants before each of the five. Where each merge goes straight to the people who use it, half a page waits on its branch or behind a switch.
 
 ## 4. The line runs by itself
 

@@ -14,7 +14,7 @@ Part of the skill `hadi`: read `SKILL.md` first. The order of the thinking; nobo
 | 4 Read by another | 8 The review | One answer for the whole release | No harm and no fault left open (`reader.md`) |
 | 5 Released | 9 The release, 10 The remarks | In use, with a version to go back to; the next list | It runs; each remark has an answer |
 
-Steps 3 to 5 go round once for each release.
+Steps 3 to 5 are walked for each release.
 
 **Stations 1 to 5 stop for nobody.** Each is worked out to its end, with what you assumed marked so. The owner is asked once, when all is ready, with the card of `owner.md`. What the answer changes is worked back into its station.
 

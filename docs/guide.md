@@ -29,7 +29,7 @@ Every change in every application, new or old, small or large, goes through the 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
 2. **Understood.** Small work, a new look too: one line that says what was understood, and it goes on; what only the owner can say is asked now. Large work: a drawing and a card for the owner first. This is the one time they are asked: after it the work goes to its end, and no picture is sent unless they ask for it. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
-4. **Read by another,** once, who did not build it and holds it against the owner's words.
+4. **Read by another,** who did not build it and holds it against the owner's words. What is faulty is repaired and read again, that alone, until nothing is open. Only a word, a colour, a place or a size on a page that is there goes without a reader.
 5. **Released,** by itself, with a version to go back to, and the owner is told when all that was agreed is finished.
 
 Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked once, at the start. Five things go ahead by their standing yes, and are made safe before and told by themselves after: deleting data (a copy was brought back and opened first), a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.

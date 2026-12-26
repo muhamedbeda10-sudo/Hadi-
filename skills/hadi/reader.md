@@ -1,6 +1,6 @@
 # The reader of a release
 
-Part of the skill `hadi`. One person reads each release, of any size, once as a whole, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
+Part of the skill `hadi`. One person reads each release, once as a whole, and did not build any of it. Only what is very simple goes without ("Without a reader" in `small.md`): where it stands beside other asks, read those, and of the simple ones look only whether the difference holds no more than words, a colour, a place or a size. One that holds more is read. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
 **You are given** the owner's own messages, their asks (`docs/asks.md`), the finish line of each in the text of the pull request, the plan of large work, a picture the owner asked to see, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation, and a finish line that says less than the owner's words is a finding.
 
@@ -57,7 +57,7 @@ One answer for the release, short, with no table to fill in:
 
 **Harm** comes first in the repair, and holds the release also where it stood there before this change and the change uses it. It is one of these seven, though it is small or has a way round:
 
-1. something the owner asked for is missing or misunderstood (an ask whose row says that it needs a page and its card comes with the report, apart, where you see yourself that it does and that the rest is of use without it), a test passes without its rule, or a row of the reference that belongs to this release is open;
+1. something the owner asked for is missing or misunderstood (an ask whose row says that it needs a page and its card comes with the report, apart, where you see yourself that it does and that the rest is of use without it; and one that was taken out, whose row names where it goes on, apart), a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
 4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look belongs to no ask (a look that comes with a version of the library, as its "How to move over" says, apart), or large work ("Small or large" in `SKILL.md`) or a picture they asked to see has no yes of the owner's (there an urgent version of the library apart);
@@ -79,10 +79,10 @@ One answer for the release, short, with no table to fill in:
 - what its repair touched: each place that uses the same thing, and rows from before;
 - every file changed since your reading that can touch a calculation, saved data or a permission. That is decided by the files and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/` and `docs/design.md` are clearly harmless, and all else counts as touching.
 
-What you passed is not opened again. Something new that you see on the way and that no repair brought: harm is repaired, the rest is later, so that the rounds come to an end.
+What you passed is not searched again. A fault you happen to see there, in what was asked or changed, is repaired like the others; only what "later" means above is later.
 
-- **When a repair brings harm again, or the same fault is back after two,** the way it was solved is wrong: "Until it is right" in `small.md`.
-- **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
+- **An ask is still not right after two repairs,** by the same fault or by a new one that its repair brought: the way it was solved is wrong: "Until it is right" in `small.md`.
+- **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers, or, where there are no tests, a trial by hand.
 - **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
 

@@ -29,9 +29,11 @@ The way of working, in force since it stands on the main version:
   - **One that a repair did not put right leaves the release and goes on at once by itself;** the others go out, and the report names it.
   - **The same fault back after two repairs** is solved another way, then by a stronger model, and is otherwise not released.
   - **An application with no automatic tests** gets its first ones for what the change touches.
-  - Not tried on an application yet; what it takes in time is not measured.
 
-**How to move over:** nothing to do for the library. Rows `later: harmless` of releases that are out stay as they are; the next change to that page looks there first. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
+- **A very simple change goes without a reader,** by the owner's word of the same day: the wording, the colour, and the place or the size of something on a page that is there. The changed files decide it. A word or a colour that carries a meaning, anything in doubt, and an application with no automatic tests keep the reader. The trial and the full round of the tests stay, and the report says that nobody else read it. "Without a reader" in `skills/hadi/small.md`, step 4.
+  Neither was tried on an application yet, and what they take in time is not measured.
+
+**How to move over:** nothing to do for the library. An application's own line of 26 December 2026 or before that wants a reader for every change gives way for the very simple ones, and is corrected with the next change there. Rows `later: harmless` of releases that are out stay as they are; the next change to that page looks there first. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
 
 ## 0.18.0 (2026-12-26)
 
