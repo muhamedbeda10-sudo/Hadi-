@@ -524,10 +524,10 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   );
 }
 const USUAL = 400;
-/** What scrolls the page round `el`, each with how far it is. */
+/** All that stands round `el`, and so what scrolls the page, each with how far it is. */
 const placesOf = (el: Element | null) => {
   const all: { el: Element; top: number }[] = [];
-  for (let at = el?.parentElement; at; at = at.parentElement) if (at.scrollTop) all.push({ el: at, top: at.scrollTop });
+  for (let at = el?.parentElement; at; at = at.parentElement) all.push({ el: at, top: at.scrollTop });
   return all;
 };
 /** A list and, when there is one, its side panel. */
@@ -535,7 +535,7 @@ export function Beside({
   children,
   panel,
   name,
-  width = USUAL,
+  width,
 }: {
   children: ReactNode;
   panel?: ReactNode;
@@ -550,7 +550,8 @@ export function Beside({
     [pulled, setPulled] = useState<number | null>(null),
     size = pulled ?? (typeof kept === "number" && kept > 0 ? kept : null),
     // As it always was where the application says nothing.
-    now = size ?? (width === USUAL ? null : width),
+    usual = width && width > 0 && Number.isFinite(width) ? width : USUAL,
+    now = size ?? (usual === USUAL ? null : usual),
     both = useRef<HTMLDivElement>(null),
     open = !!panel,
     [was, setWas] = useState(open),
@@ -562,7 +563,9 @@ export function Beside({
   }
   useLayoutEffect(() => {
     if (open) return;
-    if (small) for (const { el, top } of place.all) el.scrollTop = top;
+    // At once, also on a page that scrolls smoothly.
+    if (small)
+      for (const { el, top } of place.all) if (el.scrollTop !== top) el.scrollTo?.({ top, behavior: "instant" });
     place.all = [];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once each way
   }, [open]);
@@ -580,7 +583,7 @@ export function Beside({
           label={t.panelWidth}
           least={300}
           leaves={480}
-          usual={width}
+          usual={usual}
           size={size}
           onPull={setPulled}
           onKeep={keep}
