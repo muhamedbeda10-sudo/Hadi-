@@ -400,7 +400,7 @@ describe("the side panel", () => {
     const escape = () => fireEvent.keyDown(document.body, { key: "Escape" });
     for (const own of [
       <div key="1" aria-modal="true" />,
-      <dialog key="2" open />,
+      <dialog key="2" open tabIndex={-1} ref={(el) => el?.focus()} />,
       <div key="3" role="dialog" tabIndex={-1} ref={(el) => el?.focus()} />,
     ]) {
       rerender(page(own));
@@ -414,11 +414,12 @@ describe("the side panel", () => {
     document.addEventListener("keydown", take, { once: true });
     escape();
     expect(close).not.toHaveBeenCalled();
-    // A chat that only stands by keeps nothing from the panel.
+    // A chat or a word on cookies that only stands by keeps nothing from the panel.
     rerender(
       page(
         <div key="4" role="dialog">
           chat
+          <dialog open />
         </div>,
       ),
     );
@@ -441,6 +442,7 @@ describe("the side panel", () => {
         );
       const { rerender } = render(both(null));
       page.scrollTop = 900;
+      page.scrollTo = ((to: ScrollToOptions) => (page.scrollTop = to.top!)) as never;
       rerender(both(<H.SidePanel title="x" onClose={() => {}} children="" />));
       page.scrollTop = 0;
       rerender(both(null));

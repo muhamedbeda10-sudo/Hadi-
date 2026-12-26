@@ -40,15 +40,56 @@ export const firstInSight = (all: Element[]) =>
     return y > 0 && y < innerHeight && el.contains(document.elementFromPoint?.(x, y) ?? null);
   }) ?? null;
 
-/** A window or a picture of the application's own lies over `el`, so Escape is meant for that. It is known by what it says of itself (`role="dialog"` with the focus in it, `aria-modal`, `<dialog>`), by the page it put out of reach, or because it covers all of `el`. */
+/** Whether `el` stands in `w`, also from inside a shadow root. */
+const within = (el: Element, w: Element) => {
+  for (let at: Element | null = el; at; at = at.parentElement ?? (at.getRootNode() as ShadowRoot).host ?? null)
+    if (at === w) return true;
+  return false;
+};
+/** Drawn where a hand could reach it: not a closed menu that waits beside the screen, transparent or folded to nothing. */
+const inReach = (w: Element) =>
+  (w.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true) &&
+  (!document.elementFromPoint ||
+    [w, ...[...w.querySelectorAll("*")].slice(0, 200)].some((el) => {
+      const r = el.getBoundingClientRect(),
+        [left, right] = [Math.max(0, r.left), Math.min(innerWidth, r.right)],
+        [top, bottom] = [Math.max(0, r.top), Math.min(innerHeight, r.bottom)];
+      // A part of it is enough: something may stand before its middle.
+      return (
+        right > left &&
+        bottom > top &&
+        [0.5, 0.05, 0.95].some((x) =>
+          [0.5, 0.05, 0.95].some((y) =>
+            w.contains(document.elementFromPoint(left + (right - left) * x, top + (bottom - top) * y)),
+          ),
+        )
+      );
+    }));
+/** Opened with `showModal()`: the rest of the page is out of reach, wherever the focus is. */
+const isModal = (d: Element) => {
+  try {
+    return d.matches(":modal");
+  } catch {
+    return false; // An older browser does not know the word.
+  }
+};
+/** What is hit there lies over `el`: something else, or a picture that is drawn inside it and fixed over the window. */
+const isOver = (at: Element | null, el: Element) => {
+  if (!at || within(el, at)) return false;
+  for (let up: Element | null = at; up && up !== el; up = up.parentElement)
+    if (getComputedStyle(up).position === "fixed") return true;
+  return !el.contains(at);
+};
+/** A window or a picture of the application's own lies over `el`, so Escape is meant for that. It is known by what it says of itself (`aria-modal`, or `role="dialog"` and `<dialog>` with the focus in it), by the page it put out of reach, or because it covers all of `el`. */
 export const liesOver = (el: Element | null) => {
   if (!el) return false;
-  const seen = (w: Element | null | undefined) =>
-    !!w && !w.contains(el) && (w.checkVisibility?.({ visibilityProperty: true }) ?? true);
+  const own = document.activeElement?.closest("[role=dialog],[role=alertdialog],[popover],dialog");
   if (
     el.closest('[inert],[aria-hidden="true"]') ||
-    seen(document.activeElement?.closest("[role=dialog],[role=alertdialog],[popover]")) ||
-    [...document.querySelectorAll('[aria-modal="true"],dialog[open]')].some(seen)
+    [...document.querySelectorAll("dialog[open]")].some((d) => !within(el, d) && isModal(d)) ||
+    [...document.querySelectorAll('[aria-modal="true"]'), ...(own ? [own] : [])].some(
+      (w) => !within(el, w) && inReach(w),
+    )
   )
     return true;
   const r = el.getBoundingClientRect(),
@@ -56,11 +97,9 @@ export const liesOver = (el: Element | null) => {
     high = Math.min(innerHeight, r.bottom) - top,
     x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2;
   return (
-    high > 0 &&
-    [0.1, 0.5, 0.9].every((part) => {
-      const at = document.elementFromPoint?.(x, top + high * part);
-      return !!at && !at.contains(el) && !el.contains(at);
-    })
+    // Of one that is scrolled away a strip may be left, under a bar that stays.
+    high > Math.min(innerHeight, r.height) / 3 &&
+    [0.1, 0.5, 0.9].every((part) => isOver(document.elementFromPoint?.(x, top + high * part) ?? null, el))
   );
 };
 
