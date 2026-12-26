@@ -234,6 +234,100 @@ export function DataAge({
     </span>
   );
 }
+/** Which data a page shows: its day in bold, what it is under it, and in warning colours once it is old. At the start of every page's first line, or of the top bar. */
+export function DataStamp({
+  date,
+  children,
+  sign,
+  staleAfter = 3,
+  today,
+  href,
+  onOpen,
+}: {
+  date: string;
+  /** Under the day: "Odoo files, plan 7". */ children?: ReactNode;
+  /** `Sign` of the page where the data comes in. */ sign?: ReactNode;
+  /** Days after which people should stop trusting it. */ staleAfter?: number;
+  today?: string;
+  /** Opens the page where the data comes in. */ href?: string;
+  onOpen?: () => void;
+}) {
+  const { t, format } = useHadi(),
+    age = Math.max(0, daysBetween(date, today ?? isoDay(new Date()))),
+    old = age > staleAfter;
+  const said = (
+    <>
+      {sign}
+      <span>
+        <b>
+          <span className="hd-sr">{t.dataFrom} </span>
+          {format.date(date)}
+        </b>
+        <small>
+          {children}
+          {children && old && t.comma}
+          {old && t.daysOld(age)}
+        </small>
+      </span>
+    </>
+  );
+  const tone = old ? "warning" : undefined;
+  return href ? (
+    <Link href={href} className="hd-stamp" data-tone={tone}>
+      {said}
+    </Link>
+  ) : onOpen ? (
+    <button type="button" className="hd-stamp" data-tone={tone} onClick={onOpen}>
+      {said}
+    </button>
+  ) : (
+    <div className="hd-stamp" data-tone={tone}>
+      {said}
+    </div>
+  );
+}
+
+export interface Amount {
+  /** Null is not known: it is in no sum, and the sum says how many there are. */ value: number | null;
+  unit?: string;
+}
+/** Adds amounts up, each unit by itself: kilograms and pieces are never added. */
+export function sumByUnit(amounts: Amount[]): { totals: { unit: string; value: number }[]; unknown: number } {
+  const by = new Map<string, number>();
+  let unknown = 0;
+  for (const { value, unit = "" } of amounts)
+    if (value === null) unknown++;
+    else by.set(unit, (by.get(unit) ?? 0) + value);
+  return {
+    // The last digits are what a computer leaves of 0.1 + 0.2, and the sign of a zero goes too.
+    totals: [...by].map(([unit, v]) => ({ unit, value: Math.round(v * 1e6) / 1e6 || 0 })),
+    unknown,
+  };
+}
+/** What the chosen rows make together, in the bar over the list: a name for each sum, with its unit. First in what `bulk` of `DataTable` draws. */
+export function Sums({ items }: { items: { label: string; tone?: Tone; amounts: Amount[] }[] }) {
+  const { t, format } = useHadi();
+  return (
+    <dl className="hd-sums">
+      {items.map(({ label, tone, amounts }) => {
+        const { totals, unknown } = sumByUnit(amounts);
+        return (
+          <div key={label}>
+            <dt>{tone ? <Badge tone={tone}>{label}</Badge> : label}</dt>
+            {totals.map((s) => (
+              <dd key={s.unit}>
+                <b>{format.number(s.value)}</b>
+                {s.unit && ` ${s.unit}`}
+              </dd>
+            ))}
+            {unknown > 0 && <dd className="hd-muted">{t.unknownParts(unknown)}</dd>}
+            {!amounts.length && <dd className="hd-muted">{t.noneYet}</dd>}
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
 /** One sentence the person needs before going on. `warning` when something is wrong with the data. */
 export function Notice({
   tone = "neutral",

@@ -44,7 +44,7 @@ Write a short table before proposing anything: what is wrong, where it was seen,
 <!-- guide: The head of a page -->
 1. The page's name is not written on the page. The menu marks which page is open, and writing it again spends the best line of the screen on something known. `PageHead` draws its title only with `named`: for a record (an order, a machine), or a page the menu does not show. A screen reader hears it either way.
 2. A view never repeats the page's name. Under "Orders" the views are "By station", "Weekly plan" and "Delays", not "Orders" again.
-3. One bar with three places, in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
+3. One bar with three places, after the day of the data where the first line begins with it (`DataStamp`), in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
 4. One kind of control for one kind of choice, on every page: views are `Tabs` or a `Segmented`, a choice of two to five is a `Segmented`, a yes or no is a button that stays pressed and says how many (`CountFilter`), a choice of many is a `Select`. A tick box, a pill and a dropdown side by side are three shapes for one thing.
 5. The bar is one line where it fits. Where it does not, it is two whole lines and never a ragged third: the views and the actions on the first, what narrows the rows on the second. Under it stands the line that says what needs a look, and nothing else above the table. On a narrow screen the filters wait behind one button that says how many are on. `PageBar` does all of this by itself.
 6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
@@ -87,9 +87,9 @@ Draw each page also empty (what will stand here and how to start), loading, fail
 7. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
 <!-- /guide -->
 
-## 4. Show it before building it
+## 4. Draw it before building it
 
-With made-up rows that look like the real ones, before beside after: what moved and why, the presses of each common task then and now, and at least two proposals of your own, one of them another way to divide the work. Disagree when what they ask for hides something they need. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`); another order or other spaces, for the yes to their picture ("Small or large" in `hadi`).
+With made-up rows that look like the real ones, before beside after: what moved and why, the presses of each common task then and now, and at least two proposals of your own, one of them another way to divide the work. Disagree when what they ask for hides something they need. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`). Another order or other spaces on a page that is there wait for nothing when they were asked for: the drawing is for you and the reader, and no picture is sent ("Small or large" in `hadi`).
 
 Calculations, data, permissions and exports stay as they are; one that should change is a line by itself on the card, and a release of its own. Old addresses lead to the new places.
 

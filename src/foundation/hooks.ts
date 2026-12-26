@@ -1,4 +1,14 @@
-import { type RefObject, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useInsertionEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 import { type HadiStore, StoreContext } from "./store";
 
@@ -261,4 +271,36 @@ export function useWidth(start: number, again?: unknown): [RefObject<HTMLDivElem
     return () => see.disconnect();
   }, [again]);
   return [ref, width];
+}
+
+/** One function for as long as the component is there, that always does what the last drawing says: for what listens on the window. Never called while drawing. */
+export function useEvent<A extends unknown[], R>(does: (...a: A) => R): (...a: A) => R {
+  const now = useRef(does);
+  useInsertionEffect(() => {
+    now.current = does;
+  });
+  return useCallback((...a: A) => now.current(...a), []);
+}
+
+/** The inner width and height of an element, kept up to date, for a drawing that fills its room. */
+export function useRoom(
+  ref: RefObject<HTMLElement | null>,
+  start: { w: number; h: number },
+  again?: unknown,
+): { w: number; h: number } {
+  const [size, setSize] = useState(start);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const [w, h] = [el.clientWidth, el.clientHeight];
+      if (w) setSize((was) => (was.w === w && was.h === h ? was : { w, h }));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(measure);
+    see.observe(el);
+    return () => see.disconnect();
+  }, [ref, again]);
+  return size;
 }

@@ -154,6 +154,165 @@ describe("button and field", () => {
     expect(f).toHaveBeenCalledWith("2");
   });
 });
+describe("a list to choose from", () => {
+  const stages = [
+    { value: "cut", label: "Cutting", count: 12 },
+    { value: "raw", label: "Raw", count: 5 },
+    { value: "steel", label: "Raw steel", count: 0 },
+    { value: "sheet", label: "Raw sheet metal", count: 3 },
+  ];
+  const Stage = (p: { f: (v: string | null) => void; all?: string; start?: string | null; options?: H.Option[] }) => {
+    const [v, s] = useState(p.start ?? null);
+    return (
+      <H.Combobox
+        look="filter"
+        label="Stage"
+        all={p.all}
+        value={v}
+        onChange={(x) => (s(x), p.f(x))}
+        options={p.options ?? stages}
+      />
+    );
+  };
+  it("a filter that is on has a cross that takes it off, and the focus stays on its button", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} all="All stages" />);
+    expect(screen.queryByRole("button", { name: "Clear: Stage" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Stage: All stages" }));
+    await userEvent.click(screen.getByRole("option", { name: /Cutting/ }));
+    expect(f).toHaveBeenLastCalledWith("cut");
+    await userEvent.click(screen.getByRole("button", { name: "Clear: Stage" }));
+    expect(f).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole("button", { name: "Stage: All stages" })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Clear: Stage" })).toBeNull();
+  });
+  it("the line for all takes the choice off, and the choice that is on stays when it is pressed again", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} all="All stages" start="cut" />);
+    await userEvent.click(screen.getByRole("button", { name: "Stage: Cutting" }));
+    await userEvent.click(screen.getByRole("option", { name: /Cutting/ }));
+    expect(f).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Stage: Cutting" }));
+    await userEvent.click(screen.getByRole("option", { name: "All stages" }));
+    expect(f).toHaveBeenLastCalledWith(null);
+  });
+  it("without a line for all a second press takes the choice off, as before", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} start="cut" />);
+    await userEvent.click(screen.getByRole("button", { name: "Stage: Cutting" }));
+    await userEvent.click(screen.getByRole("option", { name: /Cutting/ }));
+    expect(f).toHaveBeenLastCalledWith(null);
+  });
+  it("a space in the middle of a name goes on with the name, and chooses nothing", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} />);
+    screen.getByRole("button", { name: "Stage" }).focus();
+    await userEvent.keyboard("raw s");
+    expect(f).not.toHaveBeenCalled();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    await userEvent.keyboard("h{Enter}");
+    expect(f.mock.calls).toEqual([["sheet"]]);
+  });
+  it("a long list has a search, where a space is a letter too", async () => {
+    const f = vi.fn();
+    const parts = Array.from({ length: 12 }, (_, i) => ({
+      value: `${i}`,
+      label: i === 7 ? "Side plate" : `Side ${i}`,
+    }));
+    show(<Stage f={f} options={parts} />);
+    screen.getByRole("button", { name: "Stage" }).focus();
+    await userEvent.keyboard("side pl");
+    expect(screen.getByRole("combobox")).toHaveValue("side pl");
+    expect(f).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    expect(f.mock.calls).toEqual([["7"]]);
+  });
+  it("of thousands the lines about the choice are drawn, each with its place among all, and all can be reached", async () => {
+    const f = vi.fn(),
+      parts = Array.from({ length: 5000 }, (_, i) => ({ value: `${i + 1}`, label: `Part ${i + 1}` })),
+      Parts = () => {
+        const [v, s] = useState(["3000"]);
+        return <H.MultiSelect label="Parts" options={parts} value={v} onChange={(x) => (s(x), f(x))} />;
+      },
+      said = () => document.getElementById(screen.getByRole("listbox").getAttribute("aria-activedescendant")!)!;
+    show(<Parts />);
+    await userEvent.click(screen.getByRole("button", { name: "Parts: Part 3000" }));
+    expect(screen.getAllByRole("option").length).toBeLessThan(60);
+    expect(said()).toHaveTextContent("Part 3000");
+    expect(said()).toHaveAttribute("aria-posinset", "3000");
+    expect(said()).toHaveAttribute("aria-setsize", "5000");
+    expect(said()).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{End}{Enter}{Home}{Enter}");
+    expect(f).toHaveBeenLastCalledWith(["3000", "5000", "1"]);
+    await userEvent.click(screen.getByRole("button", { name: "Choose all" }));
+    expect(f.mock.lastCall![0]).toHaveLength(5000);
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(f).toHaveBeenLastCalledWith([]);
+  });
+  it("up to two hundred lines are all drawn", async () => {
+    show(
+      <Stage f={() => {}} options={Array.from({ length: 200 }, (_, i) => ({ value: `${i}`, label: `Part ${i}` }))} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Stage" }));
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+    expect(screen.getAllByRole("option")[0]).not.toHaveAttribute("aria-setsize");
+  });
+  it("a list that grows short while its search is typed in goes on by the keyboard", async () => {
+    const f = vi.fn(),
+      parts = Array.from({ length: 12 }, (_, i) => ({ value: `${i}`, label: `Side ${i}` })),
+      page = (options: H.Option[]) => (
+        <H.HadiProvider theme="light">
+          <H.ToastProvider>
+            <Stage f={f} options={options} />
+          </H.ToastProvider>
+        </H.HadiProvider>
+      ),
+      view = render(page(parts));
+    await userEvent.click(screen.getByRole("button", { name: "Stage" }));
+    expect(screen.getByRole("combobox")).toHaveFocus();
+    view.rerender(page(parts.slice(0, 5)));
+    expect(screen.getByRole("listbox")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(f.mock.calls).toEqual([["1"]]);
+  });
+  it("a tap beside the sheet closes it, and does not press the row it stands in", async () => {
+    const row = vi.fn(),
+      f = vi.fn();
+    show(
+      <div onClick={row}>
+        <Stage f={f} />
+      </div>,
+    );
+    screen.getByRole("button", { name: "Stage" }).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    fireEvent.click(document.querySelector(".hd-chooser-shade")!);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(row).not.toHaveBeenCalled();
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("the counts are those the page gives, a nought too, also when they change while the list is open", async () => {
+    const f = vi.fn(),
+      view = show(<Stage f={f} all="All stages" />);
+    await userEvent.click(screen.getByRole("button", { name: "Stage: All stages" }));
+    const said = () => screen.getAllByRole("option").map((o) => o.textContent);
+    expect(said()).toEqual(["All stages", "Cutting12", "Raw5", "Raw steel0", "Raw sheet metal3"]);
+    view.rerender(
+      <H.HadiProvider theme="light">
+        <H.ToastProvider>
+          <Stage f={f} all="All stages" options={stages.map((o) => ({ ...o, count: 1 }))} />
+        </H.ToastProvider>
+      </H.HadiProvider>,
+    );
+    expect(said()).toEqual(["All stages", "Cutting1", "Raw1", "Raw steel1", "Raw sheet metal1"]);
+  });
+  it("a choice that is no longer in the list is said by its value, and can be taken off", async () => {
+    const f = vi.fn();
+    show(<Stage f={f} all="All stages" start="gone" />);
+    expect(screen.getByRole("button", { name: "Stage: gone" })).toHaveTextContent("gone");
+    await userEvent.click(screen.getByRole("button", { name: "Clear: Stage" }));
+    expect(f).toHaveBeenLastCalledWith(null);
+  });
+});
 describe("dates and repeated lines", () => {
   it("the calendar goes to the ends of a week, by the week of the language", async () => {
     const f = vi.fn();
@@ -995,6 +1154,63 @@ describe("a table on a phone and on paper", () => {
       const [first] = within(screen.getByRole("list", { name: "Orders" })).getAllByRole("listitem");
       expect(first).toHaveTextContent(/A.*Count12/);
     }));
+  it("the menu of a head sorts its values with one collator, in the order localeCompare gives", async () => {
+    const names = ["WO-10", "WO-9", "wo-9", "لوح 12", "لوح 3", "أحمد", "احمد", "", "7", "007", "12", "—", "Zoë", "Zoe"],
+      wanted = names
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .join();
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={names.map((name, i) => ({ id: `${i}`, name }))}
+        rowKey={(r) => r.id}
+        columns={[{ id: "name", header: "Name", value: (r) => r.name }]}
+      />,
+    );
+    // With options it makes a collator for each pair: thousands of values held the page for a second.
+    const slow = vi.spyOn(String.prototype, "localeCompare");
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Name" }));
+    const said = [...document.querySelectorAll(".hd-values label")].map((e) => e.textContent!.replace(/1$/, ""));
+    expect(slow).not.toHaveBeenCalled();
+    slow.mockRestore();
+    // What is empty stands under a dash of its own, first.
+    expect(said[0]).toBe("—");
+    expect(said.slice(1).join()).toBe(wanted);
+  });
+  it("every row and column says its name in the page, moved, hidden or on a card", () => {
+    const marks = (all: Iterable<Element>) => [...all].map((e) => e.getAttribute("data-column")),
+      table = (p: Partial<H.DataTableProps<(typeof rows)[number]>> = {}) => (
+        <H.DataTable
+          label="Orders"
+          rows={rows}
+          rowKey={(r) => r.id}
+          columns={columns}
+          state={{ ...H.emptyState, order: columns.map((c) => c.id).reverse() }}
+          {...p}
+        />
+      ),
+      moved = columns.map((c) => c.id).reverse(),
+      wide = show(table());
+    expect(marks(document.querySelectorAll("thead th"))).toEqual(moved);
+    const drawn = [...document.querySelectorAll("tbody tr")];
+    expect(drawn.map((r) => r.getAttribute("data-key"))).toEqual(rows.map((r) => r.id));
+    for (const r of drawn) expect(marks(r.children)).toEqual(moved);
+    expect(marks(document.querySelectorAll("tfoot td"))).toEqual(moved);
+    expect(document.querySelectorAll("thead [title]")).toHaveLength(columns.length);
+    wide.unmount();
+
+    const quiet = show(table({ headTitle: false }));
+    expect(document.querySelectorAll("thead [title]")).toHaveLength(0);
+    quiet.unmount();
+
+    narrow(() => {
+      show(table({ phone: "cards" }));
+      const cards = [...document.querySelectorAll(".hd-cards > li")];
+      expect(cards.map((r) => r.getAttribute("data-key"))).toEqual(rows.map((r) => r.id));
+      for (const r of cards) expect(marks(r.querySelectorAll("[data-column]"))).toEqual(moved);
+    });
+  });
   it("cards show the totals a server sends, and none where it sends none", () =>
     narrow(() => {
       const server = { total: 90, state: { page: 0, sort: null, filters: {} }, onChange: () => {} };
@@ -1542,5 +1758,284 @@ describe("shortcut", () => {
     expect([plain.mock.calls.length, shifted.mock.calls.length]).toEqual([1, 0]);
     await userEvent.keyboard("{Control>}{Shift>}k{/Shift}{/Control}");
     expect([plain.mock.calls.length, shifted.mock.calls.length]).toEqual([1, 1]);
+  });
+});
+describe("a table over the whole window", () => {
+  const T = (p: Partial<H.DataTableProps<Row>>) => (
+    <div>
+      <button type="button">Behind</button>
+      <H.DataTable label="Parts" rows={rows} rowKey={(r) => r.id} columns={columns} {...p} />
+    </div>
+  );
+  const wrap = () => document.querySelector(".hd-table-wrap")!;
+  it("has no button for it unless the application asks", () => {
+    show(<T name="parts" />);
+    expect(screen.queryByText("Full screen")).toBeNull();
+  });
+  it("fills the window and comes back with its order, its filter, its chosen rows and the same elements", async () => {
+    show(<T full bulk={(r) => <b>{r.length} to move</b>} expand={() => <input aria-label="Remark" />} />);
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    await userEvent.click(screen.getByLabelText("Choose row: Tank"));
+    await userEvent.click(screen.getByLabelText("Details: Tank"));
+    await userEvent.type(screen.getByLabelText("Remark"), "late");
+    const row = screen.getByLabelText("Choose row: Tank").closest("tr"),
+      behind = screen.getByText("Behind");
+    await userEvent.click(screen.getByText("Full screen"));
+    expect(wrap()).toHaveAttribute("data-whole");
+    expect(behind.inert).toBe(true);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await userEvent.click(screen.getByText("Back to the page"));
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(behind.inert).toBe(false);
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(names()).toEqual(["Cabinet", "Radiator", "Tank"]);
+    expect(screen.getByText("1 to move")).toBeInTheDocument();
+    expect(screen.getByLabelText("Remark")).toHaveValue("late");
+    expect(screen.getByLabelText("Choose row: Tank").closest("tr")).toBe(row);
+  });
+  it("Escape closes what is open over it first, then leaves", async () => {
+    show(<T full />);
+    await userEvent.click(screen.getByText("Full screen"));
+    await userEvent.click(screen.getByText("Columns"));
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).toHaveAttribute("data-whole");
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+  });
+  it("lets a side panel be used that opens in a place of the page put out of reach", async () => {
+    const P = () => {
+      const [open, set] = useState(false);
+      return (
+        <>
+          <T full onOpen={() => set(true)} />
+          <aside>
+            <i>Other</i>
+            {open && (
+              <H.SidePanel title="Tank" onClose={() => set(false)}>
+                <button type="button">In the panel</button>
+              </H.SidePanel>
+            )}
+          </aside>
+        </>
+      );
+    };
+    show(<P />);
+    await userEvent.click(screen.getByText("Full screen"));
+    const aside = screen.getByText("Other").parentElement!;
+    expect(aside.inert).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "Tank" }));
+    expect(screen.getByText("In the panel").closest("[inert]")).toBeNull();
+    expect(screen.getByText("Other").inert).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByText("In the panel")).toBeNull();
+    expect(wrap()).toHaveAttribute("data-whole");
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(document.querySelector("[inert]")).toBeNull();
+  });
+  it("in a dialog, Escape puts the table back and leaves the dialog open", async () => {
+    const close = vi.fn();
+    show(
+      <H.Dialog open title="Choose" onClose={close}>
+        <T full toolbar={<H.TextInput aria-label="Batch" defaultValue="12" />} />
+      </H.Dialog>,
+    );
+    await userEvent.click(screen.getByText("Full screen"));
+    // A field that has no use for the key does not keep it.
+    screen.getByLabelText("Batch").focus();
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(close).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+  it("in a dialog over a side panel, a cell that is being changed takes Escape first", async () => {
+    const close = vi.fn(),
+      save = vi.fn();
+    const cell: H.Column<Row> = {
+      id: "n",
+      header: "Count",
+      value: (r) => r.n,
+      cell: (r) => <H.EditCell label={`Count of ${r.name}`} kind="number" value={r.n} onSave={save} />,
+    };
+    show(
+      <>
+        <H.SidePanel title="Order" onClose={close}>
+          x
+        </H.SidePanel>
+        <H.Dialog open title="Choose" onClose={close}>
+          <T full columns={[columns[0]!, cell]} />
+        </H.Dialog>
+      </>,
+    );
+    await userEvent.click(screen.getByText("Full screen"));
+    await userEvent.click(screen.getByRole("button", { name: /Count of Tank/ }));
+    await userEvent.type(screen.getByRole("textbox", { name: /Count of Tank/ }), "77{Escape}");
+    expect(screen.queryByRole("textbox", { name: /Count of Tank/ })).toBeNull();
+    expect(save).not.toHaveBeenCalled();
+    expect(wrap()).toHaveAttribute("data-whole");
+    await userEvent.keyboard("{Escape}");
+    expect(wrap()).not.toHaveAttribute("data-whole");
+    expect(close).not.toHaveBeenCalled();
+  });
+  it("puts a lone field beside it out of reach, and leaves an empty place for the application's own windows", async () => {
+    show(
+      <>
+        <input aria-label="Beside" />
+        <div data-testid="place" />
+        <T full />
+      </>,
+    );
+    await userEvent.click(screen.getByText("Full screen"));
+    expect(screen.getByLabelText("Beside").inert).toBe(true);
+    expect(screen.getByTestId("place").inert).toBeFalsy();
+  });
+  it("keeps the way back while it loads, and gives the page back when it goes", async () => {
+    const { rerender, unmount } = show(<T full />);
+    const again = (ui: ReactElement) =>
+      rerender(
+        <H.HadiProvider theme="light">
+          <H.ToastProvider>{ui}</H.ToastProvider>
+        </H.HadiProvider>,
+      );
+    await userEvent.click(screen.getByText("Full screen"));
+    again(<T full loading />);
+    expect(wrap()).toHaveAttribute("data-whole");
+    expect(screen.getByText("Back to the page")).toBeInTheDocument();
+    again(<T full rows={[]} />);
+    expect(screen.getByText("Back to the page")).toBeInTheDocument();
+    unmount();
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+});
+describe("a table that stands open under a row of a long one", () => {
+  afterEach(() => vi.restoreAllMocks());
+  // jsdom lays nothing out: every element is one row high, and the box that scrolls 600 pixels.
+  const sizes = () => {
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(600);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 44));
+  };
+  const list = (n: number, k: string): Row[] =>
+    Array.from({ length: n }, (_, i) => ({ id: `${k}${i}`, name: `${k}${i}`, n: i, line: "A" }));
+  const T = ({ inner, full }: { inner: number; full?: boolean }) => (
+    <H.DataTable
+      fill
+      full={full}
+      label="Outer"
+      rows={list(90, "R")}
+      rowKey={(r) => r.id}
+      columns={columns}
+      expand={() => (
+        <H.DataTable full={full} label="Inner" rows={list(inner, "N")} rowKey={(r) => r.id} columns={columns} />
+      )}
+    />
+  );
+  it("keeps the arrow keys to its own rows", async () => {
+    sizes();
+    show(<T inner={4} />);
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    const cell = screen.getByText("N3").closest<HTMLElement>("th")!;
+    cell.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(cell).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    expect(screen.getByText("N2").closest("th")).toHaveFocus();
+  });
+  it("is not taken for rows of the long one when the density changes", async () => {
+    sizes();
+    const at = (density: H.HadiConfig["density"]) => (
+      <H.HadiProvider theme="light" density={density}>
+        <T inner={120} />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(at("compact"));
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    rerender(at("comfortable"));
+    expect(screen.getByText("N119")).toBeInTheDocument();
+  });
+  it("fills the window over it, and Escape leaves one at a time", async () => {
+    sizes();
+    show(<T inner={4} full />);
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    await userEvent.click(screen.getAllByText("Full screen")[0]!);
+    await userEvent.click(screen.getByText("Full screen"));
+    const whole = () => document.querySelectorAll("[data-whole]").length;
+    expect(whole()).toBe(2);
+    await userEvent.keyboard("{Escape}");
+    expect(whole()).toBe(1);
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    await userEvent.keyboard("{Escape}");
+    expect(whole()).toBe(0);
+    expect(document.documentElement.style.overflow).toBe("");
+    expect(document.querySelector("[inert]")).toBeNull();
+  });
+  it("still goes one at a time after both were printed, with the rest out of reach", async () => {
+    sizes();
+    show(
+      <>
+        <button type="button">Behind</button>
+        <T inner={4} full />
+      </>,
+    );
+    await userEvent.click(screen.getByLabelText("Details: R2"));
+    await userEvent.click(screen.getAllByText("Full screen")[0]!);
+    await userEvent.click(screen.getByText("Full screen"));
+    act(() => void window.dispatchEvent(new Event("beforeprint")));
+    act(() => void window.dispatchEvent(new Event("afterprint")));
+    await userEvent.keyboard("{Escape}");
+    expect(document.querySelectorAll("[data-whole]")).toHaveLength(1);
+    expect(screen.getByText("Behind").inert).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    expect(document.querySelectorAll("[data-whole]")).toHaveLength(0);
+    expect(screen.getByText("Behind").inert).toBe(false);
+  });
+});
+describe("the rows a table shows", () => {
+  it("are told once for each change, in their order, those of other pages too", async () => {
+    const f = vi.fn();
+    const T = () => {
+      const [keys, set] = useState<string[]>([]),
+        [n, more] = useState(0);
+      return (
+        <>
+          <H.DataTable
+            label="Parts"
+            rows={rows.map((r) => ({ ...r }))}
+            rowKey={(r) => r.id}
+            columns={columns}
+            pageSize={2}
+            onShown={(k) => {
+              f(k);
+              set(k);
+            }}
+          />
+          <output>{keys.join()}</output>
+          <button type="button" onClick={() => more(n + 1)}>
+            Draw again
+          </button>
+        </>
+      );
+    };
+    show(<T />);
+    expect(f.mock.calls).toEqual([[["a", "b", "c"]]]);
+    await userEvent.click(screen.getByText("Draw again"));
+    await userEvent.click(screen.getByText("Next"));
+    expect(f).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(document.querySelector("output")).toHaveTextContent("b,c,a");
+    await userEvent.click(screen.getByLabelText("Filter: Line"));
+    await userEvent.click(screen.getByRole("checkbox", { name: /^A/ }));
+    expect(document.querySelector("output")).toHaveTextContent("c,a");
+  });
+  it("are not told while they load", () => {
+    const f = vi.fn(),
+      T = (p: { loading?: boolean; rows: Row[] }) => (
+        <H.DataTable label="Parts" rowKey={(r: Row) => r.id} columns={columns} onShown={f} {...p} />
+      );
+    const { rerender } = render(<H.HadiProvider theme="light">{<T loading rows={[]} />}</H.HadiProvider>);
+    expect(f).not.toHaveBeenCalled();
+    rerender(<H.HadiProvider theme="light">{<T rows={[]} />}</H.HadiProvider>);
+    expect(f.mock.calls).toEqual([[[]]]);
   });
 });

@@ -60,6 +60,47 @@ describe("the frame", () => {
     expect(within(bar).getByRole("button", { name: "Assistant" })).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelector(".hd-side")).toHaveAttribute("data-narrow");
   });
+  it("widens by its button and keeps that, unless it is always narrow", async () => {
+    const u = userEvent.setup(),
+      frame = (menu?: H.AppShellProps["menu"]) => (
+        <H.AppShell
+          brand="Plant"
+          title="Today"
+          menu={menu}
+          items={[
+            { href: "#a", label: "Orders", icon: <i /> },
+            { href: "#b", label: "Order readiness", short: "Ready", icon: <i /> },
+          ]}
+        >
+          x
+        </H.AppShell>
+      ),
+      side = () => document.querySelector(".hd-side")!,
+      first = show(frame());
+    await u.click(screen.getByRole("button", { name: "Make the menu wide" }));
+    expect(side()).not.toHaveAttribute("data-narrow");
+    expect(localStorage.getItem("hadi.menu.narrow")).toBe("false");
+    first.unmount();
+
+    // Somebody widened it before: the choice is not read, and stays for whoever takes the button back.
+    const read = vi.spyOn(Storage.prototype, "getItem"),
+      second = show(frame("always-narrow"));
+    expect(side()).toHaveAttribute("data-narrow");
+    expect(within(side() as HTMLElement).queryByRole("button")).toBeNull();
+    expect(read.mock.calls.flat()).not.toContain("hadi.menu.narrow");
+    read.mockRestore();
+    expect(localStorage.getItem("hadi.menu.narrow")).toBe("false");
+    expect(screen.getByRole("link", { name: "Orders" })).toBeInTheDocument();
+    await u.tab();
+    await u.tab();
+    await u.tab();
+    expect(screen.getByRole("link", { name: "Ready" })).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Order readiness");
+    second.unmount();
+
+    show(frame());
+    expect(side()).not.toHaveAttribute("data-narrow");
+  });
   it("with the pages on top shows the day and the pages in the one bar", () => {
     show(
       <H.AppShell
@@ -315,7 +356,11 @@ describe("records", () => {
       />,
     );
     const count = (n: string) => screen.queryAllByText(n).length;
-    const before = count("Bolt");
+    const before = count("Bolt"),
+      keys = [...document.querySelectorAll("tbody tr")].map((r) => r.getAttribute("data-key"));
+    // The same part in two places has one key, and each cell its column.
+    expect(keys.filter((k) => k === "frame")).toHaveLength(2);
+    expect(document.querySelectorAll('tbody [data-column="name"]')).toHaveLength(keys.length);
     await u.click(screen.getAllByRole("button", { name: /Frame/ })[0]!);
     expect(count("Bolt")).not.toBe(before);
     expect(Math.abs(count("Bolt") - before)).toBe(1);
@@ -372,5 +417,110 @@ describe("a remark from the page", () => {
     await u.click(within(box).getByRole("button", { name: /^Send/ }));
     await waitFor(() => expect(send).toHaveBeenCalledOnce());
     expect(send.mock.calls[0]![0]).toMatchObject({ words: "The total is wrong", title: "Orders", picture: null });
+  });
+});
+describe("the application's own buttons in the assistant", () => {
+  const T = (p: Partial<H.AssistantProps>) => (
+    <H.Assistant
+      turns={[]}
+      onSend={() => {}}
+      onClose={() => {}}
+      tools={(box) => (
+        <>
+          <button onClick={() => box.add(" two ")}>say</button>
+          <button
+            onClick={() => {
+              box.add("three");
+              box.add("four");
+            }}
+          >
+            say twice
+          </button>
+        </>
+      )}
+      {...p}
+    />
+  );
+  const box = () => screen.getByRole<HTMLTextAreaElement>("textbox");
+  it("put words where the cursor stood, lose nothing that was typed and send nothing", async () => {
+    const sent = vi.fn();
+    show(<T onSend={sent} />);
+    await userEvent.type(box(), "one five");
+    box().setSelectionRange(3, 3);
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("one two five");
+    expect(screen.getByRole("button", { name: "say" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "say twice" }));
+    expect(box()).toHaveValue("one two three four five");
+    expect(sent).not.toHaveBeenCalled();
+  });
+  it("lose no words that were chosen, and go on at the end of a box that was sent or filled by a suggestion", async () => {
+    const sent = vi.fn();
+    show(<T onSend={sent} suggestions={["What is late?"]} />);
+    await userEvent.type(box(), "one");
+    box().setSelectionRange(0, 3);
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("one two");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(sent).toHaveBeenLastCalledWith("one two", []);
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("two");
+    await userEvent.click(screen.getByRole("button", { name: "What is late?" }));
+    await userEvent.click(screen.getByRole("button", { name: "say" }));
+    expect(box()).toHaveValue("What is late? two");
+  });
+  it("take words that arrive while a person types, with the cursor after them", async () => {
+    let add = (_: string) => {};
+    show(
+      <T
+        tools={(b) => {
+          add = b.add;
+          return null;
+        }}
+      />,
+    );
+    await userEvent.type(box(), "one three");
+    box().setSelectionRange(4, 4);
+    act(() => add("two"));
+    expect(box()).toHaveValue("one two three");
+    expect(box()).toHaveFocus();
+    expect(box().selectionStart).toBe(7);
+  });
+  it("stand under an answer that has ended, and not under one being written", () => {
+    const turns: H.Turn[] = [
+      { id: "1", from: "assistant", text: "a", state: "done" },
+      { id: "2", from: "assistant", text: "b", state: "stopped" },
+      { id: "3", from: "assistant", text: "c", state: "writing" },
+    ];
+    show(<T turns={turns} extra={(x) => <button>{`Read ${x.id}`}</button>} />);
+    expect(screen.getAllByRole("button", { name: /^Read/ }).map((b) => b.textContent)).toEqual(["Read 1", "Read 2"]);
+  });
+  it("are not there when the box is closed", () => {
+    show(<T blocked="The month is used up" />);
+    expect(screen.queryByRole("button", { name: "say" })).toBeNull();
+  });
+});
+describe("the words of the assistant", () => {
+  const T = (p: Partial<H.AssistantProps>) => (
+    <H.Assistant
+      turns={[{ id: "1", from: "person", text: "ما هي المواد الناقصة؟" }]}
+      onSend={() => {}}
+      onClose={() => {}}
+      {...p}
+    />
+  );
+  it("stand apart from the hidden ones before a question, which would set its side", () => {
+    show(<T />);
+    expect(screen.getByText("You:").tagName).toBe("BDI");
+  });
+  it("say under the box that it can be wrong, unless the application says otherwise", () => {
+    show(<T />);
+    expect(screen.getByText(/can be wrong/)).toBeInTheDocument();
+    show(<T note={false} />);
+    expect(document.querySelectorAll(".hd-assistant-foot")[1]!.children).toHaveLength(1);
+  });
+  it("can be the application's own in an empty panel, as for one that only reads", () => {
+    show(<T turns={[]} />, { strings: { askAbout: "Ask about the stock." } });
+    expect(screen.getByText("Ask about the stock.")).toBeInTheDocument();
   });
 });

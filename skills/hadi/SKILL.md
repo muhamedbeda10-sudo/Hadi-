@@ -10,10 +10,10 @@ Whatever is asked for, a button or a whole system, goes through the same five st
 | | Step | It ends when |
 |---|---|---|
 | 1 | **Asked.** The owner says it in their own words, in the conversation that coordinates their applications, or here | Each thing they asked for is a row in `docs/asks.md` |
-| 2 | **Understood.** Small: one line. A new look: a picture. Large: one drawing and a card | Small: at once. The other two: the owner's yes |
+| 2 | **Understood.** Small, a new look too: one line, and what only the owner can say, asked now. Large: one drawing and a card | Nothing is open: at once. Otherwise the owner's answer, and it is the last one needed |
 | 3 | **Built, and tried** on a temporary version that stands apart from the real data | Claude saw each ask working there |
 | 4 | **Read by another,** once, who did not build it and holds it against the owner's words | Each ask is there as it was meant, and nothing is left that does harm |
-| 5 | **Released,** by itself, and the owner is told what went out | The new version runs and the site answers |
+| 5 | **Released,** by itself, and the owner is told when all that was agreed is finished | The new version runs and the site answers |
 
 No step is left out, and every check comes before the release. What anyone remarks afterwards is step 1 again.
 
@@ -21,23 +21,23 @@ No step is left out, and every check comes before the release. What anyone remar
 
 ## Small or large
 
-By the owner's word of 24 and 25 December 2026, the last of them the standing yes of `gates.md`, for every application:
+By the owner's word of 24 to 26 December 2026, for every application:
 
-| Goes to its end without a question | A new look: a picture first | Large: a drawing and a card first |
-|---|---|---|
-| The repair of a fault, the words, a button or a column on a page that is there, in the look it has. A calculation, a rule, a permission, a delete or a cost that was asked for: `gates.md` | A logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. So a new application, a module, a feature with a page of its own too |
+| Small: goes to its end | Large: a drawing and a card first, then to its end |
+|---|---|
+| The repair of a fault, the words, a button or a column on a page that is there, in the look it has. A calculation, a rule, a permission, a delete or a cost that was asked for: `gates.md`. A new look that was asked for: a logo, colours, a style, movement, a new chart, the design or the order of a page that is there | A new page, or one that is divided anew. So a new application, a module, a feature with a page of its own too |
 
-- **A repair** brings back the look that was agreed, or a figure to its agreed rule, lets what is cut or pale be read, mends what `hadi-measure` found, or refuses what never was a value. One that changes a calculation, a rule or a permission goes by `gates.md`. All else that looks different by choice is a new look, however little, and so is what is in doubt.
-- **A new look is asked** with one picture, before and after, with made-up rows, in the application's own conversation. It shows the best you have, and a choice only when the owner asked for one. It may be built meanwhile, and goes out with the next release after their yes, which stands with its date in `docs/hadi.md`.
-- **Small work that turns out to touch another column** takes step 2 as that column asks.
+- **A repair** brings back the look that was agreed, or a figure to its agreed rule, lets what is cut or pale be read, mends what `hadi-measure` found, or refuses what never was a value. One that changes a calculation, a rule or a permission goes by `gates.md`. All else that looks different by choice is a new look, however little, and so is what is in doubt: it is done where the owner asked for it, and is otherwise a line in the report. In doubt whether a page is divided anew, it is: the card.
+- **A new look goes out without a picture being sent.** Which of two styles, or what a colour means, is asked in words at the start where the ask leaves it open. It is the best you have, the reader sees it before it goes out, and the report says what looks different and where. Only when the owner asked for pictures in this piece does one wait for their yes (`gates.md`).
+- **Small work that turns out to need a new page:** known before the first code, it is large, and gets its card. Found later, the rest goes out, the row of the ask says `later: needs a page, its card comes with the report`, which holds nothing up, and the card goes with the report.
 
 ## What the owner is asked
 
-**The picture of a new look and the card of large work,** together, once, in the conversation. And a release that could not be tried (`release.md`).
+**Once, at the start, all together, in the conversation:** the card of large work, and in other work only what the owner alone can say. Then the work goes to its end, with no picture sent and no question, and they are told when it is finished: "Asked once, at the start" in `gates.md`. A release that could not be tried is the one thing that still waits (`release.md`); known at the start, it is asked there, and the answer is that word.
 
 **The five of `gates.md` go ahead without a question,** whatever the size: a changed calculation or rule, a permission or a key, deleting data, a step with no way back, a new cost. Read that page before the first of them: it says what the standing yes covers, what has to be there before the step, a copy that was brought back before a delete, and the line the owner gets after it.
 
-**All the rest is decided here** too. Take the best answer, do it, and say it at the end, marked "assumed"; a rule, a figure or a permission that an ask left open is told with its result. A new look is never assumed. An ask that can be read in two ways with two results goes to the conversation that coordinates, which has the owner's words; only when it cannot tell does the owner hear of it. What does not depend on an open answer goes on.
+**All the rest is decided here** too. Take the best answer, do it, and say it at the end, marked "assumed"; a rule, a figure or a permission that an ask left open is told with its result. A look that nobody asked for is never assumed. An ask that can be read in two ways with two results goes at the start to the conversation that coordinates, which has the owner's words; only when it cannot tell is the owner asked. What does not depend on an open answer goes on.
 
 ## Large work
 
@@ -76,4 +76,4 @@ Records at risk and wrong figures are said at once and repaired before anything 
 
 ## Report
 
-In short Egyptian Arabic, the result first: each ask and that it works, with the picture of what changed, what was not tried, what was assumed, a line by itself for each of the five that was done and how to go back (`gates.md`), how many remarks were left for later and the dearest one, what waits for the owner with your recommendation, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, what was left.
+In short Egyptian Arabic, the result first: each ask and that it works, what looks different and where to see it, in words (a picture only when they asked for one), what was not tried, what was assumed, a line by itself for each of the five that was done and how to go back (`gates.md`), how many remarks were left for later and the dearest one, what waits for the owner with your recommendation, and the version to go back to. For an application that exists add the table of rules: applied, partly, not, and why. For a repair: what was found by danger, what was repaired, what is only suspected, what was left.

@@ -4,3 +4,6 @@
 @import "../modules/modules.css";
 @import "../templates/templates.css";
 @import "./modern.css";
+@import "./depth.css";
+@import "./smart.css";
+@import "./draw.css";

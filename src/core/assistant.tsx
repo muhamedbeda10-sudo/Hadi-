@@ -5,9 +5,12 @@ import {
   ChevronDown,
   Copy,
   FileText,
-  History as Past,
+  Maximize2,
+  MessagesSquare,
+  Minimize2,
   Paperclip,
   RotateCcw,
+  Share2,
   Sparkles,
   Square,
   SquarePen,
@@ -15,149 +18,25 @@ import {
   ThumbsUp,
   X,
 } from "lucide-react";
-import { Fragment, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
 import { cx, useMedia } from "../foundation/hooks";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
+import { Segmented } from "./nav";
+import { RichText } from "./rich";
+import { type AnswerParts, plainAnswer, Said } from "./said";
 import { Badge, Notice } from "./show";
-
-/** Only addresses that open a page: no script, no data. */
-export const safeHref = (href: string) => (/^(https?:\/\/|\/(?!\/)|#)/i.test(href.trim()) ? href.trim() : null);
-
-type Bit = { text: string; as?: "b" | "code" | "a"; href?: string };
-/** Bold, code and links inside a line. */
-export function bits(line: string): Bit[] {
-  const out: Bit[] = [];
-  let last = 0;
-  for (const m of line.matchAll(/\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g)) {
-    if (m.index > last) out.push({ text: line.slice(last, m.index) });
-    if (m[1]) out.push({ text: m[1], as: "b" });
-    else if (m[2]) out.push({ text: m[2], as: "code" });
-    else {
-      const href = safeHref(m[4]!);
-      out.push(href ? { text: m[3]!, as: "a", href } : { text: m[3]! });
-    }
-    last = m.index + m[0].length;
-  }
-  if (last < line.length) out.push({ text: line.slice(last) });
-  return out;
-}
-type Block =
-  | { kind: "p"; text: string }
-  | { kind: "h"; text: string }
-  | { kind: "ul"; items: string[] }
-  | { kind: "ol"; items: string[]; start: number }
-  | { kind: "code"; text: string }
-  | { kind: "table"; head: string[]; rows: string[][] };
-const cells = (line: string) =>
-  line
-    .trim()
-    .replace(/^\||\|$/g, "")
-    .split("|")
-    .map((c) => c.trim());
-/** Reads the small part of Markdown a model writes: headings, lists, tables, code and paragraphs. Anything else stays as words. */
-export function blocks(text: string): Block[] {
-  const out: Block[] = [],
-    lines = text.replace(/\r/g, "").split("\n");
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (!line.trim()) continue;
-    if (/^\s*```/.test(line)) {
-      const code: string[] = [];
-      while (++i < lines.length && !/^\s*```/.test(lines[i]!)) code.push(lines[i]!);
-      out.push({ kind: "code", text: code.join("\n") });
-    } else if (line.includes("|") && /^[\s|:-]*-[\s|:-]*$/.test(lines[i + 1] ?? "") && lines[i + 1]!.includes("|")) {
-      const head = cells(line),
-        rows: string[][] = [];
-      i++;
-      while (i + 1 < lines.length && lines[i + 1]!.includes("|")) rows.push(cells(lines[++i]!));
-      out.push({ kind: "table", head, rows });
-    } else if (/^#{1,6}\s/.test(line)) out.push({ kind: "h", text: line.replace(/^#+\s*/, "") });
-    else {
-      const mark = /^\s*(?:([-*•])|(\d+)[.)])\s+(.*)$/.exec(line);
-      const last = out.at(-1),
-        kind = mark ? (mark[1] ? "ul" : "ol") : "p";
-      // An empty line between two points does not end a list, and one that goes on after other words keeps its number.
-      if (mark && last?.kind === kind) (last as { items: string[] }).items.push(mark[3]!);
-      else if (mark?.[2]) out.push({ kind: "ol", items: [mark[3]!], start: Number(mark[2]) });
-      else if (mark) out.push({ kind: "ul", items: [mark[3]!] });
-      else if (last?.kind === "p" && lines[i - 1]?.trim()) last.text += `\n${line}`;
-      else out.push({ kind: "p", text: line });
-    }
-  }
-  return out;
-}
-const Line = ({ text }: { text: string }) =>
-  text.split("\n").map((l, i) => (
-    <Fragment key={i}>
-      {i > 0 && <br />}
-      {bits(l).map((b, j) =>
-        b.as === "a" ? (
-          <Link key={j} href={b.href!}>
-            {b.text}
-          </Link>
-        ) : b.as ? (
-          <b.as key={j} dir={b.as === "code" ? "ltr" : undefined}>
-            {b.text}
-          </b.as>
-        ) : (
-          b.text
-        ),
-      )}
-    </Fragment>
-  ));
-/** Words written by a model or a person, with lists, tables and links. Drawn as text: HTML in it is never run, and a link opens only a page. */
-export function RichText({ text }: { text: string }) {
-  const { t } = useHadi();
-  return (
-    <div className="hd-rich" dir="auto">
-      {blocks(text).map((b, i) =>
-        b.kind === "table" ? (
-          <div key={i} className="hd-scroll" tabIndex={0} role="region" aria-label={t.table}>
-            <table className="hd-table hd-table-auto">
-              <thead>
-                <tr>
-                  {b.head.map((h, j) => (
-                    <th key={j} scope="col">
-                      <Line text={h} />
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {b.rows.map((r, j) => (
-                  <tr key={j}>
-                    {b.head.map((_, k) => (
-                      <td key={k}>
-                        <Line text={r[k] ?? ""} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : b.kind === "code" ? (
-          <pre key={i} dir="ltr" tabIndex={0}>
-            <code>{b.text}</code>
-          </pre>
-        ) : b.kind === "ul" || b.kind === "ol" ? (
-          <b.kind key={i} start={b.kind === "ol" ? b.start : undefined}>
-            {b.items.map((x, j) => (
-              <li key={j}>
-                <Line text={x} />
-              </li>
-            ))}
-          </b.kind>
-        ) : (
-          <p key={i} className={b.kind === "h" ? "hd-rich-head" : undefined}>
-            <Line text={b.text} />
-          </p>
-        ),
-      )}
-    </div>
-  );
-}
+import { type Talk, Talks } from "./talks";
 
 export interface Source {
   label: string;
@@ -174,6 +53,9 @@ export interface Turn {
   id: string;
   from: "person" | "assistant";
   /** Plain words, or the simple Markdown models write. */ text?: string;
+  /** The finished answer in its parts, in place of `text`: what it comes to, its figures, a chart or a table, why, and the first step. `readAnswer` reads them out of the words of a model. */
+  answer?: AnswerParts;
+  /** What it rests on, before its sources: "Files of 21 Dec". With `answer` the sources are folded under it. */ basis?: string;
   /** Under the words: a chart, a table, a `Proposal`. */ body?: ReactNode;
   /** Names of the files sent with a question. */ files?: string[];
   /** What it looked at to answer. Folded once the answer is finished. */ steps?: WorkStep[];
@@ -181,11 +63,6 @@ export interface Turn {
   /** Default: `done`. */ state?: "writing" | "done" | "stopped" | "failed";
   /** Why it failed, in words a person can act on. */ error?: ReactNode;
   when?: string;
-}
-export interface Talk {
-  id: string;
-  title: string;
-  when: string;
 }
 export interface AssistantProps {
   /** Its name in this application. Default: "Assistant". */
@@ -200,18 +77,42 @@ export interface AssistantProps {
   about?: { label: string; /** Takes it out of the question. */ onRemove?: () => void };
   /** First questions for this page, or what to ask next. A press puts the words in the box and never sends them. */
   suggestions?: string[];
+  /** Two or three questions that follow from the last answer, whole as they stand. A press sends one at once. */
+  next?: string[];
+  /** The name of the open conversation, in place of the assistant's. */
+  title?: string;
   /** Why it cannot answer now: the month's limit, no connection. The box is closed and the page goes on without it. */
   blocked?: ReactNode;
   onNew?: () => void;
-  /** Earlier conversations. */
+  /** The conversations of this person, and those shared with them. */
   talks?: Talk[];
   onTalk?: (id: string) => void;
+  /** The one that is open. */
+  talk?: string;
+  /** Searches them on the server. Without it their names and first words are searched here. */
+  onFindTalks?: (words: string) => void;
+  onPinTalk?: (talk: Talk, pinned: boolean) => void;
+  onNameTalk?: (talk: Talk, title: string) => void;
+  /** The person is asked before it is called. */
+  onRemoveTalk?: (talk: Talk) => void;
+  /** Over the whole window, with the conversations at its side. Without `onFull` there is no button for it. Never on a phone, which the panel fills already. */
+  full?: boolean;
+  onFull?: (full: boolean) => void;
+  /** Short answers or detailed ones: a switch in the box, and the choice goes with the next question. */
+  length?: "short" | "detailed";
+  onLength?: (length: "short" | "detailed") => void;
+  /** Opens a `ShareDialog` for an answer. */
+  onShare?: (turn: Turn) => void;
   onRetry?: (turn: Turn) => void;
   onRate?: (turn: Turn, good: boolean) => void;
   /** Allows files with a question, such as "image/*,.pdf,.xlsx". */
   accept?: string;
-  /** One line under the box. Default: that it can be wrong. */
+  /** One line under the box. Default: that it can be wrong. `false` leaves it out, for a page that says so elsewhere. */
   note?: ReactNode;
+  /** Buttons of the application's own beside the send button, such as a microphone. `add` puts words in the box where the cursor stands: nothing typed is lost, nothing is sent, and the focus stays where it is; `text` is what stands in it. It goes away with the box, so what listens stops when it unmounts. */
+  tools?: (box: { add: (words: string) => void; text: string }) => ReactNode;
+  /** Buttons of the application's own under an answer that has ended, such as "Read it aloud". Also under one that was stopped: see `turn.state`. */
+  extra?: (turn: Turn) => ReactNode;
 }
 
 /** Opens the assistant from the top bar. The same sign and place in every application. */
@@ -266,21 +167,47 @@ function Steps({ steps, writing }: { steps: WorkStep[]; writing: boolean }) {
   );
 }
 
+const Sources = ({ of }: { of: Source[] }) => (
+  <ul>
+    {of.map((s, i) => (
+      <li key={i}>
+        {s.href ? (
+          <Link href={s.href}>{s.label}</Link>
+        ) : s.onOpen ? (
+          <button type="button" className="hd-link" onClick={s.onOpen}>
+            {s.label}
+          </button>
+        ) : (
+          <span>{s.label}</span>
+        )}
+        {s.note && <span className="hd-note"> {s.note}</span>}
+      </li>
+    ))}
+  </ul>
+);
+
 /** One answer: what it looked at, the words, what they rest on, and what to do with them. `Assistant` draws it; use it alone where one answer stands in a page. */
 export function Answer({
   turn,
   onRetry,
   onRate,
+  onShare,
+  extra,
 }: {
   turn: Turn;
   onRetry?: (turn: Turn) => void;
   onRate?: (turn: Turn, good: boolean) => void;
+  onShare?: (turn: Turn) => void;
+  /** Buttons of the application's own after these. */
+  extra?: (turn: Turn) => ReactNode;
 }) {
   const { t, format } = useHadi();
   const [rated, setRated] = useState<boolean | null>(null),
     [copied, setCopied] = useState(false);
   const state = turn.state ?? "done",
-    writing = state === "writing";
+    writing = state === "writing",
+    parts = writing ? undefined : turn.answer,
+    plain = plainAnswer(parts ?? "") || turn.text;
   const rate = (good: boolean) => {
     setRated(good);
     onRate!(turn, good);
@@ -288,7 +215,7 @@ export function Answer({
   return (
     <div className="hd-answer" aria-busy={writing || undefined}>
       {turn.steps && turn.steps.length > 0 && <Steps steps={turn.steps} writing={writing} />}
-      {turn.text && <RichText text={turn.text} />}
+      {parts ? <Said of={parts} /> : turn.text && <RichText text={turn.text} />}
       {writing && !turn.text && !turn.steps?.some((s) => s.state === "running") && (
         <p className="hd-row hd-muted">
           <span className="hd-spin" aria-hidden /> {t.writing}
@@ -301,34 +228,31 @@ export function Answer({
           {turn.error ?? t.answerFailed}
         </Notice>
       )}
-      {!writing && turn.sources && turn.sources.length > 0 && (
+      {!writing && !parts && !!turn.sources?.length && (
         <div className="hd-sources">
           <span className="hd-note">{t.takenFrom}</span>
-          <ul>
-            {turn.sources.map((s, i) => (
-              <li key={i}>
-                {s.href ? (
-                  <Link href={s.href}>{s.label}</Link>
-                ) : s.onOpen ? (
-                  <button type="button" className="hd-link" onClick={s.onOpen}>
-                    {s.label}
-                  </button>
-                ) : (
-                  <span>{s.label}</span>
-                )}
-                {s.note && <span className="hd-note"> {s.note}</span>}
-              </li>
-            ))}
-          </ul>
+          <Sources of={turn.sources} />
         </div>
       )}
-      {!writing && turn.text && (
+      {parts &&
+        (turn.sources?.length ? (
+          <details className="hd-fold hd-fold-quiet hd-basis">
+            <summary>
+              <ChevronDown aria-hidden />
+              {turn.basis ?? t.takenFrom} · {t.answerSources(turn.sources.length)}
+            </summary>
+            <Sources of={turn.sources} />
+          </details>
+        ) : (
+          turn.basis && <p className="hd-note hd-basis">{turn.basis}</p>
+        ))}
+      {!writing && plain && (
         <div className="hd-answer-tools">
           <IconButton
             label={copied ? t.copied : t.copy}
             icon={copied ? <Check /> : <Copy />}
             onClick={() => {
-              void navigator.clipboard?.writeText(turn.text!).then(
+              void navigator.clipboard?.writeText(plain).then(
                 () => setCopied(true),
                 () => {},
               );
@@ -336,6 +260,9 @@ export function Answer({
           />
           {onRetry && state !== "failed" && (
             <IconButton label={t.answerAgain} icon={<RotateCcw />} onClick={() => onRetry(turn)} />
+          )}
+          {onShare && state === "done" && (
+            <IconButton label={t.shareAnswer} icon={<Share2 />} onClick={() => onShare(turn)} />
           )}
           {onRate && (
             <>
@@ -353,6 +280,7 @@ export function Answer({
               />
             </>
           )}
+          {extra?.(turn)}
           {turn.when && (
             <time className="hd-note" dateTime={turn.when}>
               {format.time(turn.when)}
@@ -376,21 +304,37 @@ export function Assistant({
   suggestions = [],
   blocked,
   onNew,
+  next = [],
+  title: named,
   talks,
   onTalk,
+  talk,
+  onFindTalks,
+  onPinTalk,
+  onNameTalk,
+  onRemoveTalk,
+  full: wantsFull = false,
+  onFull,
+  length,
+  onLength,
+  onShare,
   onRetry,
   onRate,
   accept,
   note,
+  tools,
+  extra,
 }: AssistantProps) {
-  const { t, format } = useHadi();
-  const id = useId(),
-    touch = useMedia("(pointer: coarse)");
+  const { t } = useHadi();
+  const touch = useMedia("(pointer: coarse)"),
+    small = useMedia("(max-width: 640px)"),
+    full = wantsFull && !!onFull && !small;
   const [text, setText] = useState(""),
     [files, setFiles] = useState<File[]>([]),
     [past, setPast] = useState(false),
     [away, setAway] = useState(false);
   const ask = useRef<HTMLTextAreaElement>(null),
+    panel = useRef<HTMLElement>(null),
     list = useRef<HTMLDivElement>(null),
     picker = useRef<HTMLInputElement>(null),
     close = useRef(onClose),
@@ -410,6 +354,19 @@ export function Assistant({
       });
     };
   }, []);
+  // What lies under it cannot be reached with the keyboard either.
+  useEffect(() => {
+    const off: HTMLElement[] = [];
+    for (let one = full ? panel.current : null; one && !one.classList.contains("hd-root"); one = one.parentElement)
+      for (const other of one.parentElement?.children ?? [])
+        if (other !== one && other instanceof HTMLElement && !other.inert && !other.matches(".hd-portal,.hd-toasts")) {
+          other.inert = true;
+          off.push(other);
+        }
+    return () => {
+      for (const other of off) other.inert = false;
+    };
+  }, [full]);
   // New words are followed only while the end is in view: a person reading further up is left there.
   const last = turns.at(-1);
   useEffect(() => {
@@ -422,10 +379,36 @@ export function Assistant({
     el.style.blockSize = "auto";
     el.style.blockSize = `${Math.min(el.scrollHeight + 2, 180)}px`;
   }, [text]);
+  // Words from `tools`. The place is kept when the box is left: the cursor of a field without the focus is not to be trusted.
+  const words = useRef(""),
+    place = useRef<number | null>(null),
+    moved = useRef(false);
+  useLayoutEffect(() => {
+    words.current = text;
+    if (moved.current && ask.current === document.activeElement)
+      ask.current?.setSelectionRange(place.current, place.current);
+    moved.current = false;
+  }, [text]);
+  const add = useCallback((more: string) => {
+    const now = words.current,
+      el = ask.current,
+      own = more.trim();
+    if (!own || !el) return;
+    const inside = el === document.activeElement && !moved.current ? el.selectionEnd : place.current,
+      at = Math.min(inside ?? now.length, now.length),
+      before = now.slice(0, at),
+      after = now.slice(at),
+      start = `${before}${before && !/\s$/.test(before) ? " " : ""}${own}`;
+    words.current = `${start}${after && !/^\s/.test(after) ? " " : ""}${after}`;
+    place.current = start.length;
+    moved.current = true;
+    setText(words.current);
+  }, []);
   const send = () => {
     if (busy || blocked || (!text.trim() && !files.length)) return;
     onSend(text.trim(), files);
     setText("");
+    place.current = null;
     setFiles([]);
     setAway(false);
     setPast(false);
@@ -436,7 +419,33 @@ export function Assistant({
     e.preventDefault();
     send();
   };
-  const title = name ?? t.assistant;
+  const calledSo = name ?? t.assistant,
+    title = named || calledSo,
+    // Over the whole window the conversations stand at its side, and never in place of the words.
+    inside = past && !!talks && !full;
+  /** What is hidden takes no focus, so the box has to be there first. */
+  const toTalk = () => {
+    flushSync(() => setPast(false));
+    ask.current?.focus();
+  };
+  const fresh = () => {
+    onNew!();
+    toTalk();
+  };
+  const chats = talks && (
+    <Talks
+      talks={talks}
+      open={talk}
+      onOpen={(x) => {
+        onTalk?.(x);
+        toTalk();
+      }}
+      onFind={onFindTalks}
+      onPin={onPinTalk}
+      onName={onNameTalk}
+      onRemove={onRemoveTalk}
+    />
+  );
   const chips = suggestions.length > 0 && !busy && !blocked && (
     <ul className="hd-asks" aria-label={t.suggestions}>
       {suggestions.map((s) => (
@@ -446,6 +455,7 @@ export function Assistant({
             dir="auto"
             onClick={() => {
               setText(s);
+              place.current = null;
               ask.current?.focus();
             }}
           >
@@ -458,58 +468,64 @@ export function Assistant({
   return (
     <aside
       className="hd-assistant"
-      aria-labelledby={id}
+      data-full={full || undefined}
+      aria-label={calledSo}
+      ref={panel}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && !e.defaultPrevented) close.current();
+        if (e.key !== "Escape" || e.defaultPrevented) return;
+        if (full) onFull!(false);
+        else if (inside) toTalk();
+        else close.current();
       }}
     >
-      <header className="hd-assistant-head">
-        <Sparkles aria-hidden />
-        <h2 id={id} className="hd-title-2 hd-grow hd-clip">
-          {title}
-        </h2>
-        {talks && (
-          <IconButton label={t.earlierTalks} icon={<Past />} aria-pressed={past} onClick={() => setPast(!past)} />
-        )}
-        {onNew && (
-          <IconButton
-            label={t.newTalk}
-            icon={<SquarePen />}
-            onClick={() => {
-              setPast(false);
-              onNew();
-              ask.current?.focus();
-            }}
-          />
-        )}
-        <IconButton label={t.close} icon={<X />} onClick={onClose} />
-      </header>
-      {past && talks ? (
-        <div className="hd-assistant-list">
-          {talks.length === 0 && <p className="hd-muted">{t.nothing}</p>}
-          <ul className="hd-talks" aria-label={t.earlierTalks}>
-            {talks.map((x) => (
-              <li key={x.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onTalk?.(x.id);
-                    setPast(false);
-                  }}
-                >
-                  <span className="hd-clip">{x.title}</span>
-                  <time className="hd-note" dateTime={x.when}>
-                    {format.time(x.when)}
-                  </time>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
+      {full && talks && (
+        <section className="hd-assistant-side" aria-label={t.yourTalks}>
+          <header className="hd-assistant-head">
+            <h2 className="hd-title-2 hd-grow hd-clip">{t.yourTalks}</h2>
+            {onNew && (
+              <Button icon={<SquarePen />} onClick={fresh}>
+                {t.newTalk}
+              </Button>
+            )}
+          </header>
+          {chats}
+        </section>
+      )}
+      <div className="hd-assistant-main">
+        <header className="hd-assistant-head">
+          {!named && <Sparkles aria-hidden />}
+          <h2 className="hd-title-2 hd-grow hd-clip" dir="auto" title={title}>
+            {inside ? t.yourTalks : title}
+          </h2>
+          {talks && !full && !inside && (
+            <Button
+              className="hd-assistant-talks"
+              variant="quiet"
+              icon={<MessagesSquare />}
+              onClick={() => {
+                flushSync(() => setPast(true));
+                // The button is gone with the conversation: the focus goes to the list that took its place.
+                (panel.current?.querySelector<HTMLElement>(".hd-talks-find input") ?? panel.current)?.focus();
+              }}
+            >
+              {t.talks}
+            </Button>
+          )}
+          {onNew && !(full && talks) && <IconButton label={t.newTalk} icon={<SquarePen />} onClick={fresh} />}
+          {onFull && !small && (
+            <IconButton
+              label={full ? t.besidePage : t.wholeWindow}
+              icon={full ? <Minimize2 /> : <Maximize2 />}
+              onClick={() => onFull(!full)}
+            />
+          )}
+          <IconButton label={inside ? t.backToTalk : t.close} icon={<X />} onClick={inside ? toTalk : onClose} />
+        </header>
+        {inside && chats}
         <div
           ref={list}
           className="hd-assistant-list"
+          hidden={inside}
           role="log"
           aria-label={t.conversation}
           tabIndex={0}
@@ -527,7 +543,8 @@ export function Assistant({
           {turns.map((x) =>
             x.from === "person" ? (
               <div key={x.id} className="hd-question" dir="auto">
-                <span className="hd-sr">{t.you}: </span>
+                {/* `bdi`: the side of the question is that of its own words, not of these. */}
+                <bdi className="hd-sr">{t.you}: </bdi>
                 {x.text}
                 {x.files?.map((f) => (
                   <span key={f} className="hd-chip">
@@ -537,103 +554,140 @@ export function Assistant({
                 ))}
               </div>
             ) : (
-              <Answer key={x.id} turn={x} onRetry={busy ? undefined : onRetry} onRate={onRate} />
+              <Answer
+                key={x.id}
+                turn={x}
+                onRetry={busy ? undefined : onRetry}
+                onRate={onRate}
+                onShare={onShare}
+                extra={extra}
+              />
             ),
           )}
           {turns.length > 0 && chips}
+          {next.length > 0 && last?.from === "assistant" && !busy && !blocked && (
+            <ul className="hd-asks" aria-label={t.askNext}>
+              {next.map((q) => (
+                <li key={q}>
+                  <button
+                    type="button"
+                    dir="auto"
+                    onClick={() => {
+                      onSend(q, []);
+                      setAway(false);
+                    }}
+                  >
+                    {q}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      )}
-      {away && !past && (
-        <Button
-          className="hd-assistant-down"
-          icon={<ArrowDown />}
-          onClick={() => {
-            const el = list.current;
-            if (el) el.scrollTop = el.scrollHeight;
-            setAway(false);
-          }}
-        >
-          {t.latest}
-        </Button>
-      )}
-      <div className="hd-assistant-foot">
-        {blocked ? (
-          <Notice tone="warning">{blocked}</Notice>
-        ) : (
-          <div className="hd-askbox">
-            {(about || files.length > 0) && (
-              <div className="hd-row">
-                {about && (
-                  <span className="hd-chip">
-                    <span className="hd-clip">
-                      {t.sees}: {about.label}
+        {away && !inside && (
+          <Button
+            className="hd-assistant-down"
+            icon={<ArrowDown />}
+            onClick={() => {
+              const el = list.current;
+              if (el) el.scrollTop = el.scrollHeight;
+              setAway(false);
+            }}
+          >
+            {t.latest}
+          </Button>
+        )}
+        <div className="hd-assistant-foot" hidden={inside}>
+          {blocked ? (
+            <Notice tone="warning">{blocked}</Notice>
+          ) : (
+            <div className="hd-askbox">
+              {(about || files.length > 0) && (
+                <div className="hd-row">
+                  {about && (
+                    <span className="hd-chip">
+                      <span className="hd-clip">
+                        {t.sees}: {about.label}
+                      </span>
+                      {about.onRemove && (
+                        <button type="button" aria-label={`${t.remove}: ${about.label}`} onClick={about.onRemove}>
+                          <X />
+                        </button>
+                      )}
                     </span>
-                    {about.onRemove && (
-                      <button type="button" aria-label={`${t.remove}: ${about.label}`} onClick={about.onRemove}>
+                  )}
+                  {files.map((f, i) => (
+                    <span key={i} className="hd-chip">
+                      <FileText aria-hidden />
+                      <bdi className="hd-clip">{f.name}</bdi>
+                      <button
+                        type="button"
+                        aria-label={`${t.remove}: ${f.name}`}
+                        onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                      >
                         <X />
                       </button>
-                    )}
-                  </span>
-                )}
-                {files.map((f, i) => (
-                  <span key={i} className="hd-chip">
-                    <FileText aria-hidden />
-                    <bdi className="hd-clip">{f.name}</bdi>
-                    <button
-                      type="button"
-                      aria-label={`${t.remove}: ${f.name}`}
-                      onClick={() => setFiles(files.filter((_, j) => j !== i))}
-                    >
-                      <X />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-            <textarea
-              ref={ask}
-              rows={1}
-              dir="auto"
-              aria-label={t.ask}
-              placeholder={t.ask}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={key}
-            />
-            <div className="hd-askbox-end">
-              {accept && (
-                <>
-                  <IconButton label={t.addFile} icon={<Paperclip />} onClick={() => picker.current?.click()} />
-                  <input
-                    ref={picker}
-                    type="file"
-                    hidden
-                    multiple
-                    accept={accept}
-                    aria-label={t.addFile}
-                    onChange={(e) => {
-                      setFiles([...files, ...Array.from(e.target.files ?? [])]);
-                      e.target.value = "";
-                    }}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <textarea
+                ref={ask}
+                rows={1}
+                dir="auto"
+                aria-label={t.ask}
+                placeholder={t.ask}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={key}
+                onBlur={(e) => {
+                  place.current = e.currentTarget.selectionEnd;
+                }}
+              />
+              <div className="hd-askbox-end">
+                {length && onLength && (
+                  <Segmented
+                    label={t.answerLength}
+                    value={length}
+                    onChange={(to) => onLength(to as "short" | "detailed")}
+                    options={(["short", "detailed"] as const).map((x) => ({ value: x, label: t.answerLengths[x] }))}
                   />
-                </>
-              )}
-              {busy && onStop ? (
-                <IconButton className="hd-end" variant="main" label={t.stop} icon={<Square />} onClick={onStop} />
-              ) : (
-                <IconButton
-                  className="hd-end"
-                  variant="main"
-                  label={t.send}
-                  icon={<ArrowUp />}
-                  disabled={busy || (!text.trim() && !files.length)}
-                  onClick={send}
-                />
-              )}
+                )}
+                {accept && (
+                  <>
+                    <IconButton label={t.addFile} icon={<Paperclip />} onClick={() => picker.current?.click()} />
+                    <input
+                      ref={picker}
+                      type="file"
+                      hidden
+                      multiple
+                      accept={accept}
+                      aria-label={t.addFile}
+                      onChange={(e) => {
+                        setFiles([...files, ...Array.from(e.target.files ?? [])]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </>
+                )}
+                {tools && <div className="hd-askbox-tools">{tools({ add, text })}</div>}
+                {busy && onStop ? (
+                  <IconButton className="hd-end" variant="main" label={t.stop} icon={<Square />} onClick={onStop} />
+                ) : (
+                  <IconButton
+                    className="hd-end"
+                    variant="main"
+                    label={t.send}
+                    icon={<ArrowUp />}
+                    disabled={busy || (!text.trim() && !files.length)}
+                    onClick={send}
+                  />
+                )}
+              </div>
             </div>
-          </div>
-        )}
-        <p className="hd-note">{note ?? t.canBeWrong}</p>
+          )}
+          {note !== false && <p className="hd-note">{note ?? t.canBeWrong}</p>}
+        </div>
       </div>
     </aside>
   );

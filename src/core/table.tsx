@@ -7,15 +7,21 @@ import {
   ChevronRight,
   Columns3,
   EllipsisVertical,
+  FileSpreadsheet,
   Filter,
+  Maximize2,
+  Minimize2,
   Save,
   Trash2,
 } from "lucide-react";
 import {
+  type CSSProperties,
+  type FocusEvent,
   Fragment,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -30,8 +36,10 @@ import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
+import { type Meaning, tellTable } from "./meaning";
 import { Popover } from "./overlay";
 import { Empty, Failed, Loading } from "./show";
+import { firstInSight, useWhole } from "./whole";
 import { useZoom, ZoomControl } from "./zoom";
 
 type Plain = string | number | null | undefined;
@@ -55,6 +63,8 @@ export interface Column<T> {
   group?: string;
   /** `sum` adds the column up at the foot. Only where the units are the same. With `server` nothing is added up here, since the table holds one page: the figure comes from `server.totals`, and a function gets the rows of that page only. */
   total?: "sum" | ((rows: T[]) => ReactNode);
+  /** What the column means, for the card of `Explains`: over its head, and over each of its cells with the name of the row and the figure. A function gets the row, or null for the head, so that a cell says what its own figure is made of; null says nothing. */
+  about?: Meaning | ((row: T | null) => Meaning | null);
 }
 export interface Sort {
   id: string;
@@ -137,7 +147,14 @@ export interface DataTableProps<T> {
   phone?: "scroll" | "cards";
   /** Fills the height of its parent, which must have one, and scrolls inside. Over 80 rows it then draws only those in view. Without it every row is drawn: give a long list `fill` or `pageSize`. */
   fill?: boolean;
-  onExport?: (rows: T[], columns: Column<T>[]) => void;
+  /** Adds a button to the bar over the table: the table takes the whole window, for a list with many columns, and the same button or Escape puts it back. Filters, order, chosen rows, what is open and the row in view stay, and a side panel opened from a row stands beside it. Off by default. None of the table's parents may have a `transform` or a `filter`: the browser then takes that parent for the window. */
+  full?: boolean;
+  /** Gets the keys of the rows that pass the filters, in the order they stand in, each time those change: for figures of the page's own over the same rows. Rows on other pages and in closed groups are among them. With `server` they are the rows of the page. It is not called while the table loads or shows an error. */
+  onShown?: (keys: string[]) => void;
+  /** Adds Export at the foot, beside the number of what it writes. Give back a promise while the file is being made: the button waits for it. */
+  onExport?: (rows: T[], columns: Column<T>[]) => unknown;
+  /** The browser's own words on hover over a head, which say a name whole that was cut. Set to false only where the application shows a card of its own there, and says the name in it. */
+  headTitle?: boolean;
   /** Smaller and larger, at the foot of the table: the buttons, Ctrl and the wheel, or two fingers. Kept under `name`. On by default; set to false for a table of a few rows inside something else. */
   zoom?: boolean;
 }
@@ -167,7 +184,7 @@ const textOf = (v: Plain) => (v === null || v === undefined || v === "" ? BLANK 
 
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
 export function DataTable<T>(p: DataTableProps<T>) {
-  const { t, format, dir, density } = useHadi();
+  const { t, format, dir, density, wider } = useHadi();
   const [kept, keep] = useStored<TableState>(p.name && `table.${p.name}`, emptyState);
   const state = p.state ?? { ...emptyState, ...kept };
   const set = (next: Partial<TableState>) => {
@@ -179,12 +196,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),
     [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(new Map()),
     [starts] = useState(() => new Map<string, boolean>()),
-    [said, say] = useState("");
+    [said, say] = useState(""),
+    [writing, setWriting] = useState(false);
   const noun = p.noun ?? t.rows;
   const phone = useMedia("(max-width: 640px)"),
     id = useId(),
     scroller = useRef<HTMLDivElement | null>(null),
     cards = useRef<HTMLUListElement>(null),
+    // One for the table: `localeCompare` with options makes a new one for each pair it compares.
     collator = useMemo(() => new Intl.Collator(undefined, { numeric: true }), []);
 
   const place = (c: Column<T>) => {
@@ -193,7 +212,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const ordered = [...p.columns].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || place(a) - place(b));
   const shown = ordered.filter((c) => !(state.hidden[c.id] ?? c.hidden));
-  const width = (c: Column<T>) => state.widths[c.id] ?? c.width ?? (c.kind === "number" ? 110 : 160);
+  const width = (c: Column<T>) =>
+    state.widths[c.id] ?? Math.round((c.width ?? (c.kind === "number" ? 110 : 160)) * wider);
 
   const sorted = useMemo(() => {
     if (p.server) return p.rows;
@@ -248,9 +268,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
 
   // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
   const wantsCards = phone && p.phone === "cards",
-    held = opened.size > 0 && lines.some((l) => !l.g && opened.has(p.rowKey(l.r))),
+    held = !!p.expand && opened.size > 0 && lines.some((l) => !l.g && opened.has(p.rowKey(l.r))),
     [asCards, setAsCards] = useState(wantsCards);
   if (!held && asCards !== wantsCards) setAsCards(wantsCards);
+  const headSize = useSizeIn("--hd-head-size"),
+    footSize = useSizeIn("--hd-foot-size");
   const zoom = useZoom({ name: p.name && `table.${p.name}`, on: p.zoom !== false && !asCards }),
     z = zoom.zoom,
     { box } = zoom;
@@ -261,10 +283,38 @@ export function DataTable<T>(p: DataTableProps<T>) {
     },
     [box],
   );
+  // The height the table had in the page, while it fills the window.
+  const [room, setRoom] = useState<number | null>(null),
+    whole = !!p.full && room !== null;
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
   const virtual = lines.length > VIRTUAL && !!p.fill,
     wrap = useRef<HTMLDivElement>(null),
-    printing = usePrinting(!!p.fill, wrap);
+    printing = usePrinting(!!p.fill || whole, wrap);
+  const inView = useRef<{ row: Element; off: number; page?: Element } | null>(null);
+  /** Where the rows begin in view: under the heads, or at the top of the cards. */
+  const linesFrom = () =>
+    scroller.current?.querySelector("thead>tr:last-child>*")?.getBoundingClientRect().bottom ??
+    cards.current?.getBoundingClientRect().top ??
+    0;
+  const fillWindow = (on: boolean) => {
+    const row = firstInSight(cards.current ? [...cards.current.children] : rowsDrawn(scroller.current));
+    inView.current = row && {
+      row,
+      off: p.fill ? row.getBoundingClientRect().top - linesFrom() : 0,
+      page: on ? row : inView.current?.page,
+    };
+    setRoom(on ? (wrap.current?.offsetHeight ?? 0) : null);
+  };
+  useWhole(wrap, whole, () => fillWindow(false));
+  // The row that was the first in view is so again. A list that is as long as its page stands where it stood, unless another row was reached meanwhile.
+  useLayoutEffect(() => {
+    const was = inView.current,
+      box = cards.current ?? scroller.current;
+    if (!was || !box || !was.row.isConnected) return;
+    if (whole || p.fill) box.scrollTop += was.row.getBoundingClientRect().top - linesFrom() - was.off;
+    else if (was.row !== was.page && !firstInSight([was.row])) was.row.scrollIntoView({ block: "center" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once each way
+  }, [whole]);
   const { rowKey } = p;
   const lineKey = useCallback((l: Line<T>) => (l.g ? `${BLANK}${l.g.key}` : rowKey(l.r)), [rowKey]);
   // The rows that are open, and the height of what stands under each, as it is at 100%.
@@ -273,26 +323,50 @@ export function DataTable<T>(p: DataTableProps<T>) {
     [virtual, lines, opened, lineKey],
   );
   const heights = useRef(new Map<string, number>());
+  // Rows may be taller than the standard, with a second line in a cell. Each keeps the height it was drawn with, at 100%, and the others count as the usual one of those: the list keeps its length while it scrolls.
+  const tall = useRef(new Map<string, number>()),
+    usual = useRef({ height: rowHeight, of: 0 });
+  // The row that has the focus, or is about to get it: it stays drawn too, so that the arrow keys go on from it.
+  const at = useRef<{ i: number; key: string } | null>(null),
+    [asked, setAsked] = useState<{ i: number; col: number; far?: boolean } | null>(null),
+    answered = useRef<typeof asked>(null);
   const v = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: lines.length,
     getScrollElement: () => scroller.current,
     getItemKey: useCallback((i: number) => (lines[i] ? lineKey(lines[i]) : i), [lines, lineKey]),
     estimateSize: (i) => {
       const k = lineKey(lines[i]!);
-      return (rowHeight + (opened.has(k) ? (heights.current.get(k) ?? rowHeight * 2) : 0)) * z;
+      return (
+        ((tall.current.get(k) ?? usual.current.height) +
+          (opened.has(k) ? (heights.current.get(k) ?? rowHeight * 2) : 0)) *
+        z
+      );
     },
+    // The row itself, or what stands open under it with the row before it.
     measureElement: (el) => {
-      const more = el.getBoundingClientRect().height;
-      if (more) heights.current.set(lineKey(lines[Number(el.dataset.index)]!), more / z);
-      return rowHeight * z + more;
+      const k = lineKey(lines[Number(el.dataset.index)]!),
+        more = el.hasAttribute("data-row") ? null : el.getBoundingClientRect().height,
+        row = (more === null ? el : el.previousElementSibling)?.getBoundingClientRect().height;
+      if (row) tall.current.set(k, row / z);
+      if (more) heights.current.set(k, more / z);
+      return (row || usual.current.height * z) + (more ?? 0);
     },
     // An open row stays drawn wherever the table is scrolled to, so what was typed in it is not lost.
     rangeExtractor: useCallback(
       (range: Range) => {
-        const near = defaultRangeExtractor(range);
-        return open.length ? [...new Set([...near, ...open])].sort((a, b) => a - b) : near;
+        const near = defaultRangeExtractor(range),
+          has = at.current,
+          i = !has
+            ? -1
+            : lines[has.i] && lineKey(lines[has.i]!) === has.key
+              ? has.i
+              : lines.findIndex((l) => lineKey(l) === has.key);
+        return open.length || i >= 0
+          ? [...new Set([...near, ...open, ...(i >= 0 ? [i] : [])])].sort((a, b) => a - b)
+          : near;
       },
-      [open],
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- `asked` stands for `at`, which is no state: moving the focus does not draw the table again
+      [open, lines, lineKey, asked],
     ),
     overscan: 12,
     enabled: virtual,
@@ -301,6 +375,36 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useLayoutEffect(() => {
     v.measure();
   }, [v, z, rowHeight, opened]);
+  // Once for each size of rows, from the first that are drawn.
+  useLayoutEffect(() => {
+    if (!virtual || usual.current.of === rowHeight) return;
+    const seen = rowsDrawn(scroller.current),
+      sizes = seen.map((el) => el.getBoundingClientRect().height / z);
+    if (!sizes.some(Boolean)) return;
+    tall.current = new Map(seen.map((el, n) => [lineKey(lines[Number(el.dataset.index)]!), sizes[n]!]));
+    usual.current = { height: sizes.reduce((a, b) => a + b, 0) / sizes.length, of: rowHeight };
+    v.measure();
+  });
+  // Once the line is drawn: the list may have changed between cards and table, or the line stood far away.
+  useLayoutEffect(() => {
+    if (!asked || answered.current === asked) return;
+    const cell = asCards
+      ? cards.current?.children[asked.i]?.querySelector<HTMLElement>(".hd-card-head")
+      : cellAt(
+          rowsDrawn(scroller.current).find((el) => el.dataset.index === `${asked.i}`),
+          asked.col,
+        );
+    if (!cell) return;
+    answered.current = asked;
+    enter(cell);
+    // A long list has just been drawn anew: the rows before this one get their heights in the next frames.
+    const settle = (frames: number) => {
+      if (!cell.isConnected) return;
+      cell.scrollIntoView?.({ block: "center" });
+      if (frames) requestAnimationFrame(() => settle(frames - 1));
+    };
+    if (asked.far) settle(6);
+  });
   const drawn = virtual ? v.getVirtualItems().filter((d) => d.index < lines.length) : [];
   // `gap` is the height of the rows left out before this one.
   // Paper shows every row, not only those in view. The rest of it stands as it was, so that an open row keeps what was typed in it.
@@ -375,21 +479,6 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const resize = (c: Column<T>, w: number) =>
     set({ widths: { ...state.widths, [c.id]: Math.max(MIN, Math.round(w)) }, page });
-  const drag = (c: Column<T>) => (e: PointerEvent<HTMLElement>) => {
-    e.preventDefault();
-    const from = e.clientX,
-      base = width(c),
-      f = dir === "rtl" ? -1 : 1,
-      el = e.currentTarget;
-    el.setPointerCapture?.(e.pointerId);
-    const move = (ev: globalThis.PointerEvent) => resize(c, base + ((ev.clientX - from) * f) / z);
-    const stop = () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", stop);
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", stop);
-  };
   const face = (c: Column<T>, r: T) =>
     c.cell?.(r) ??
     (c.kind === "number"
@@ -400,6 +489,20 @@ export function DataTable<T>(p: DataTableProps<T>) {
 
   const nameOf = (c: Column<T>) => (c.group ? `${c.group}${t.comma}${c.header}` : c.header);
 
+  /** Puts the focus in a column of a line, which need not be drawn yet. */
+  const goTo = (i: number, col: number, far?: boolean) => {
+    at.current = { i, key: lineKey(lines[i]!) };
+    setAsked({ i, col, far });
+  };
+  const watch = {
+    onFocus: (e: FocusEvent<HTMLElement>) => {
+      const i = [...e.currentTarget.children].find((el) => el.contains(e.target))?.getAttribute("data-index");
+      if (i && lines[Number(i)]) at.current = { i: Number(i), key: lineKey(lines[Number(i)]!) };
+    },
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) at.current = null;
+    },
+  };
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
     const cell = (e.target as HTMLElement).closest<HTMLElement>("td,tbody th");
@@ -412,21 +515,74 @@ export function DataTable<T>(p: DataTableProps<T>) {
       say(t.copy);
       return;
     }
+    const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0,
+      n = Number(row.dataset.index) + by;
+    // Not from a table that stands open under a row: its rows are not of this list.
+    if (by && virtual && row.closest("table") === e.currentTarget && !sibling(row, by) && lines[n]) {
+      // The next row is not drawn: the list goes there first.
+      e.preventDefault();
+      goTo(n, columnOf(row, i));
+      return;
+    }
     const next =
       e.key === "ArrowRight"
         ? row.children[i + f]
         : e.key === "ArrowLeft"
           ? row.children[i - f]
-          : e.key === "ArrowDown"
-            ? under(row, i, sibling(row, 1))
-            : e.key === "ArrowUp"
-              ? under(row, i, sibling(row, -1))
-              : null;
+          : by
+            ? cellAt(sibling(row, by), columnOf(row, i))
+            : null;
     if (next instanceof HTMLElement) {
       e.preventDefault();
-      (next.querySelector<HTMLElement>("a,button,input") ?? next).focus();
+      enter(next);
     }
   };
+  // A cell is looked up when somebody rests on it, so columns may move and hide as they like.
+  useEffect(() => {
+    const has = p.columns.some((c) => c.about);
+    tellTable(
+      wrap.current,
+      has
+        ? (id, k) => {
+            const c = p.columns.find((x) => x.id === id);
+            if (!c?.about) return null;
+            const r = k === null ? null : p.rows.find((x) => rowKey(x) === k),
+              said = typeof c.about === "function" ? (r === undefined ? null : c.about(r)) : c.about;
+            return said && { title: c.header, ...said };
+          }
+        : undefined,
+    );
+  });
+  const heldSize =
+    !phone && shown.some((c) => c.pinned)
+      ? (p.bulk ? 40 : 0) + (p.expand ? 40 : 0) + shown.reduce((n, c) => n + (c.pinned ? width(c) : 0), 0)
+      : 0;
+  useEdge(wrap, heldSize * z);
+  useOpened({
+    openKey: p.openKey,
+    find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
+    drawn: (i) =>
+      asCards
+        ? (cards.current?.children[i] as HTMLElement | undefined)
+        : rowsDrawn(scroller.current).find((el) => el.dataset.index === `${i}`),
+    go: (i) => virtual && v.scrollToIndex(i, { align: "center" }),
+    turn: (k) => {
+      const i = size && !fromServer ? passed.findIndex((r) => rowKey(r) === k) : -1;
+      if (i >= 0) set({ page: Math.floor(i / size!) + 1 });
+    },
+  });
+  // Told once for each change of the rows, not each time the page draws the table again.
+  const { onShown } = p,
+    told = useRef<string[] | null>(null),
+    ready = !p.loading && !p.error;
+  useEffect(() => {
+    if (!onShown || !ready) return;
+    const keys = passed.map(rowKey),
+      was = told.current;
+    if (was?.length === keys.length && keys.every((k, i) => k === was[i])) return;
+    told.current = keys;
+    onShown(keys);
+  }, [onShown, ready, passed, rowKey]);
   const turnAll = (closed: boolean) => {
     const n = new Map(turned);
     for (const k of grouped?.keys() ?? []) n.set(k, closed);
@@ -460,16 +616,28 @@ export function DataTable<T>(p: DataTableProps<T>) {
         aria-expanded={is}
         aria-controls={is ? more : undefined}
         icon={is ? <ChevronDown /> : dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
-        onClick={() => setOpened(toggle(opened, k))}
+        onClick={() => {
+          setOpened(toggle(opened, k));
+          // The last one that was open held the list as it was before the phone was turned: it changes now, and this row stays in view.
+          if (is && asCards !== wantsCards && !lines.some((l) => !l.g && lineKey(l) !== k && opened.has(lineKey(l))))
+            goTo(
+              lines.findIndex((l) => lineKey(l) === k),
+              0,
+              true,
+            );
+        }}
       />
     );
   };
-  const bar = (p.toolbar || p.name || p.onExport || filtersOn) && (
+  const bar = (p.toolbar || p.name || p.onExport || p.full || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
       {filtersOn && (
         <Button variant="quiet" onClick={() => set({ filters: {} })}>
           {t.clearFilters}
+          <b className="hd-pagebar-on" aria-hidden>
+            {Object.values(state.filters).filter((f) => f.length).length}
+          </b>
         </Button>
       )}
       <div className="hd-end hd-row">
@@ -515,26 +683,37 @@ export function DataTable<T>(p: DataTableProps<T>) {
             </Button>
           </div>
         </Popover>
-        {p.onExport && <Button onClick={() => p.onExport!(passed, shown)}>{t.export}</Button>}
+        {p.full && (
+          <Button variant="quiet" icon={whole ? <Minimize2 /> : <Maximize2 />} onClick={() => fillWindow(!whole)}>
+            {whole ? t.unfull : t.full}
+          </Button>
+        )}
       </div>
     </div>
   );
+  const frame = (inside: ReactNode) => (
+    <>
+      <div
+        className="hd-table-wrap"
+        data-fill={p.fill || undefined}
+        data-whole={whole || undefined}
+        data-print={printing || undefined}
+        ref={wrap}
+      >
+        {bar}
+        {inside}
+      </div>
+      {/* Its place in the page, so that the page under it keeps its length and where it was scrolled to. */}
+      {whole && <div className="hd-table-place" aria-hidden style={{ blockSize: room }} />}
+    </>
+  );
   if (p.error)
-    return (
-      <div className="hd-table-wrap">
-        {bar}
-        <Failed title={p.error.title} onRetry={p.error.onRetry}>
-          {p.error.body}
-        </Failed>
-      </div>
+    return frame(
+      <Failed title={p.error.title} onRetry={p.error.onRetry}>
+        {p.error.body}
+      </Failed>,
     );
-  if (p.loading)
-    return (
-      <div className="hd-table-wrap">
-        {bar}
-        <Loading rows={8} label={`${t.loading}: ${p.label}`} />
-      </div>
-    );
+  if (p.loading) return frame(<Loading rows={8} label={`${t.loading}: ${p.label}`} />);
   const none =
     rows.length === 0 &&
     (p.empty && !filtersOn ? (
@@ -565,6 +744,23 @@ export function DataTable<T>(p: DataTableProps<T>) {
             ? `${format.number(count)} ${t.of} ${format.count(p.rows.length, noun)}`
             : format.count(count, noun)}
       </span>
+      {p.onExport && (
+        <Button
+          variant="quiet"
+          className="hd-export"
+          icon={<FileSpreadsheet />}
+          busy={writing}
+          disabled={!count}
+          onClick={() => {
+            const made = p.onExport!(passed, shown);
+            if (!(made instanceof Promise)) return;
+            setWriting(true);
+            void made.finally(() => setWriting(false)).catch(() => {});
+          }}
+        >
+          {t.export}
+        </Button>
+      )}
       {pages > 1 && (
         <span className="hd-row">
           <Button disabled={page <= 1} onClick={() => set({ page: page - 1 })}>
@@ -590,7 +786,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       has.length > 0 && (
         <dl>
           {has.map(([c, n]) => (
-            <div key={c.id}>
+            <div key={c.id} data-column={c.id}>
               <dt>{nameOf(c)}</dt>
               <dd>{n}</dd>
             </div>
@@ -648,8 +844,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
     const n = chosenIn.get(g.key) ?? 0;
     return tickBox(`${t.selectGroup}: ${g.key}`, () => g.rows.map(rowKey), n > 0, n === g.rows.length);
   };
+  // On paper the rows have other heights.
+  const sized = virtual && !printing ? v.measureElement : undefined;
   const groupRow = (g: Group<T>, i: number) => (
-    <tr className="hd-group" aria-rowindex={virtual ? i + 2 : undefined} data-row>
+    <tr className="hd-group" aria-rowindex={virtual ? i + 2 : undefined} data-row data-index={i} ref={sized}>
       {p.expand && <td className="hd-lead" tabIndex={-1} {...openPin} />}
       {p.bulk && (
         <td className="hd-lead" {...tickPin}>
@@ -667,15 +865,21 @@ export function DataTable<T>(p: DataTableProps<T>) {
         {groupName(g)}
       </th>
       {shown.slice(nameSpan).map((c) => (
-        <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)} tabIndex={-1}>
+        <td
+          key={c.id}
+          data-column={c.id}
+          data-kind={c.kind}
+          data-pin={pin.has(c.id) || undefined}
+          style={stick(c)}
+          tabIndex={-1}
+        >
           {groupTotals?.get(g.key)?.get(c.id)}
         </td>
       ))}
     </tr>
   );
-  return (
-    <div className="hd-table-wrap" data-fill={p.fill || undefined} data-print={printing || undefined} ref={wrap}>
-      {bar}
+  return frame(
+    <>
       {picked.length > 0 && p.bulk && (
         <div className="hd-bulk" role="region" aria-label={t.selected(picked.length)}>
           <strong>{t.selected(picked.length)}</strong>
@@ -692,7 +896,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       </span>
       {none ||
         (asCards ? (
-          <ul className="hd-cards" aria-label={p.label} ref={cards} tabIndex={p.fill ? 0 : undefined}>
+          <ul className="hd-cards" aria-label={p.label} ref={cards} tabIndex={p.fill || whole ? 0 : undefined}>
             {lines.map((l, i) => {
               if (l.g)
                 return (
@@ -708,7 +912,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 is = !!p.expand && opened.has(p.rowKey(r)),
                 more = `${id}-${i}`;
               return (
-                <li key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
+                <li key={p.rowKey(r)} data-key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
                   <div className="hd-card-head">
                     {p.expand && opener(r, more)}
                     {p.bulk && (
@@ -720,7 +924,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         onChange={() => setChosen(toggle(chosen, p.rowKey(r)))}
                       />
                     )}
-                    <div className="hd-grow">{face(shown[0]!, r)}</div>
+                    <div className="hd-grow" data-column={shown[0]!.id}>
+                      {face(shown[0]!, r)}
+                    </div>
                     {p.onOpen && (
                       <Button variant="quiet" onClick={() => p.onOpen!(r)}>
                         {t.details}
@@ -729,7 +935,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   </div>
                   <dl>
                     {shown.slice(1).map((c) => (
-                      <div key={c.id}>
+                      <div key={c.id} data-column={c.id}>
                         <dt>{nameOf(c)}</dt>
                         <dd>{face(c, r)}</dd>
                       </div>
@@ -755,7 +961,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
           >
             <table
               className="hd-table"
-              style={{ inlineSize: shown.reduce((s, c) => s + width(c), leads), zoom: z === 1 ? undefined : z }}
+              style={
+                {
+                  inlineSize: shown.reduce((s, c) => s + width(c), leads),
+                  zoom: z === 1 ? undefined : z,
+                  "--hd-pin-size": pinLeads ? `${edge}px` : undefined,
+                } as CSSProperties
+              }
               onKeyDown={key}
               aria-rowcount={virtual ? lines.length + 1 : undefined}
             >
@@ -767,7 +979,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   <col key={c.id} style={{ inlineSize: width(c) }} />
                 ))}
               </colgroup>
-              <thead className={twoHeads ? "hd-heads" : undefined}>
+              <thead className={twoHeads ? "hd-heads" : undefined} ref={headSize}>
                 {twoHeads && (
                   <tr className="hd-groups">
                     {p.expand && <td {...openPin} />}
@@ -810,12 +1022,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     </th>
                   )}
                   {shown.map((c) => {
-                    const s = state.sort.find((x) => x.id === c.id),
+                    const headTitle = p.headTitle === false ? undefined : c.header,
+                      s = state.sort.find((x) => x.id === c.id),
                       on = (state.filters[c.id]?.length ?? 0) > 0;
                     return (
                       <th
                         key={c.id}
                         scope="col"
+                        data-column={c.id}
                         data-kind={c.kind}
                         data-pin={pin.has(c.id) || undefined}
                         style={stick(c)}
@@ -825,14 +1039,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       >
                         <div className="hd-th">
                           {c.sortable === false ? (
-                            <span className="hd-clip" title={c.header}>
+                            <span className="hd-clip" title={headTitle}>
                               {c.header}
                             </span>
                           ) : (
                             <button
                               type="button"
                               className="hd-th-sort"
-                              title={c.header}
+                              title={headTitle}
                               onClick={(e) => sortBy(c, e.shiftKey)}
                             >
                               <span className="hd-clip">{c.header}</span>
@@ -862,6 +1076,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                                 server={!!p.server}
                                 value={state.filters[c.id] ?? []}
                                 sorted={s}
+                                collator={collator}
                                 show={(x) =>
                                   x === BLANK
                                     ? "—"
@@ -889,28 +1104,15 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             )}
                           </Popover>
                         </div>
-                        <span
-                          className="hd-grip"
-                          role="separator"
-                          aria-orientation="vertical"
-                          aria-label={`${t.resize} ${c.header}`}
-                          aria-valuenow={width(c)}
-                          aria-valuemin={MIN}
-                          tabIndex={0}
-                          onPointerDown={drag(c)}
-                          onDoubleClick={() => {
+                        <Grip
+                          label={`${t.resize} ${c.header}`}
+                          width={width(c)}
+                          zoom={z}
+                          onWidth={(w) => resize(c, w)}
+                          onReset={() => {
                             const w = { ...state.widths };
                             delete w[c.id];
                             set({ widths: w, page });
-                          }}
-                          onKeyDown={(e) => {
-                            const f = dir === "rtl" ? -1 : 1,
-                              d = { ArrowRight: 16 * f, ArrowLeft: -16 * f }[e.key];
-                            if (d) {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              resize(c, width(c) + d);
-                            }
                           }}
                         />
                       </th>
@@ -918,7 +1120,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   })}
                 </tr>
               </thead>
-              <tbody>
+              <tbody {...(virtual && watch)}>
                 {visible.map(({ l, i, gap }) => {
                   const space = gap > 0.5 && <Gap span={span} size={gap} />;
                   if (l.g)
@@ -941,6 +1143,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         data-tone={p.rowTone?.(r)}
                         aria-rowindex={virtual ? i + 2 : undefined}
                         data-row
+                        data-key={k}
+                        data-index={i}
+                        ref={is ? undefined : sized}
                       >
                         {p.expand && (
                           <td className="hd-lead" {...openPin}>
@@ -965,6 +1170,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             <Cell
                               key={c.id}
                               scope={j === 0 ? "row" : undefined}
+                              data-column={c.id}
                               data-kind={c.kind}
                               data-pin={pin.has(c.id) || undefined}
                               style={stick(c)}
@@ -983,12 +1189,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         })}
                       </tr>
                       {is && (
-                        <tr
-                          className="hd-expanded"
-                          id={more}
-                          data-index={i}
-                          ref={virtual ? v.measureElement : undefined}
-                        >
+                        <tr className="hd-expanded" id={more} data-index={i} ref={sized}>
                           <td colSpan={span}>{p.expand!(r)}</td>
                         </tr>
                       )}
@@ -998,12 +1199,18 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 {after > 0.5 && <Gap span={span} size={after} />}
               </tbody>
               {totals.some((f) => f !== null && f !== undefined) && (
-                <tfoot>
+                <tfoot ref={footSize}>
                   <tr>
                     {p.expand && <td {...openPin} />}
                     {p.bulk && <td {...tickPin} />}
                     {shown.map((c, i) => (
-                      <td key={c.id} data-kind={c.kind} data-pin={pin.has(c.id) || undefined} style={stick(c)}>
+                      <td
+                        key={c.id}
+                        data-column={c.id}
+                        data-kind={c.kind}
+                        data-pin={pin.has(c.id) || undefined}
+                        style={stick(c)}
+                      >
                         {totals[i]}
                       </td>
                     ))}
@@ -1015,7 +1222,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         ))}
       {asCards && totals.some((n) => n !== null && n !== undefined) && (
         <section
-          tabIndex={p.fill ? 0 : undefined}
+          tabIndex={p.fill || whole ? 0 : undefined}
           className="hd-cards-total"
           aria-label={`${t.total}${t.comma}${p.label}`}
         >
@@ -1024,8 +1231,201 @@ export function DataTable<T>(p: DataTableProps<T>) {
         </section>
       )}
       {foot}
-    </div>
+    </>,
   );
+}
+/** Keeps the height of a part of the table, at 100%, on the table itself, for the css. */
+function useSizeIn(name: string) {
+  const end = useRef(() => {});
+  return useCallback(
+    (el: HTMLElement | null) => {
+      end.current();
+      end.current = () => {};
+      const table = el?.closest("table");
+      if (!el || !table || typeof ResizeObserver === "undefined") return;
+      const see = new ResizeObserver(() =>
+        table.style.setProperty(name, `${el.getBoundingClientRect().height / (Number(table.style.zoom) || 1)}px`),
+      );
+      see.observe(el);
+      end.current = () => {
+        see.disconnect();
+        table.style.removeProperty(name);
+      };
+    },
+    [name],
+  );
+}
+/** How long a finger rests on the edge of a head before it moves it, and how far it may stray until then. */
+const HOLD = 350,
+  STRAY = 8;
+/** The edge of a head: dragging it makes the column wider. A finger holds it for a moment first, since a swipe that begins there scrolls the table. */
+function Grip({
+  label,
+  width,
+  zoom,
+  onWidth,
+  onReset,
+}: {
+  label: string;
+  width: number;
+  zoom: number;
+  onWidth: (width: number) => void;
+  onReset: () => void;
+}) {
+  const { dir } = useHadi(),
+    f = dir === "rtl" ? -1 : 1,
+    el = useRef<HTMLSpanElement>(null),
+    finger = useRef(false),
+    [held, hold] = useState(false),
+    stop = useRef(() => {}),
+    now = useRef(onWidth);
+  useLayoutEffect(() => {
+    now.current = onWidth;
+  });
+  useEffect(() => {
+    const grip = el.current!;
+    // Not React's own handler: that may not keep the browser from scrolling.
+    const still = (e: TouchEvent) => {
+      if (grip.dataset.held) e.preventDefault();
+    };
+    grip.addEventListener("touchmove", still, { passive: false });
+    return () => {
+      grip.removeEventListener("touchmove", still);
+      stop.current();
+    };
+  }, []);
+  const press = (e: PointerEvent<HTMLElement>) => {
+    stop.current();
+    finger.current = e.pointerType === "touch" || e.pointerType === "pen";
+    // A second finger: both make the table larger.
+    if (finger.current && !e.isPrimary) return;
+    if (!finger.current) e.preventDefault();
+    const grip = e.currentTarget,
+      from = e.clientX,
+      top = e.clientY,
+      base = width;
+    let on = !finger.current;
+    if (on) grip.setPointerCapture?.(e.pointerId);
+    const timer = on
+      ? undefined
+      : setTimeout(() => {
+          on = true;
+          hold(true);
+        }, HOLD);
+    const move = (ev: globalThis.PointerEvent) => {
+      if (on) now.current(base + ((ev.clientX - from) * f) / zoom);
+      else if (Math.hypot(ev.clientX - from, ev.clientY - top) > STRAY) stop.current();
+    };
+    const end = () => {
+      clearTimeout(timer);
+      hold(false);
+      for (const name of ["pointerup", "pointercancel"] as const) grip.removeEventListener(name, end);
+      grip.removeEventListener("pointermove", move);
+      stop.current = () => {};
+    };
+    stop.current = end;
+    grip.addEventListener("pointermove", move);
+    for (const name of ["pointerup", "pointercancel"] as const) grip.addEventListener(name, end);
+  };
+  return (
+    <span
+      ref={el}
+      className="hd-grip"
+      data-held={held || undefined}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuenow={width}
+      aria-valuemin={MIN}
+      tabIndex={0}
+      onPointerDown={press}
+      onContextMenu={(e) => finger.current && e.preventDefault()}
+      onDoubleClick={onReset}
+      onKeyDown={(e) => {
+        const d = { ArrowRight: 16 * f, ArrowLeft: -16 * f }[e.key];
+        if (d) {
+          e.preventDefault();
+          e.stopPropagation();
+          onWidth(width + d);
+        }
+      }}
+    />
+  );
+}
+/** Says on the table whether there is more behind its far edge, and whether something lies under the columns that stay: a fade says it, so that a figure cut there is not read as another one. */
+function useEdge(wrap: RefObject<HTMLElement | null>, held: number) {
+  useEffect(() => {
+    const list = wrap.current,
+      box = list?.querySelector<HTMLElement>(".hd-scroll"),
+      table = box?.querySelector("table");
+    if (!list || !box || !table) {
+      list?.removeAttribute("data-more");
+      list?.removeAttribute("data-moved");
+      return;
+    }
+    const more = () => {
+      const by = Math.abs(box.scrollLeft);
+      list.toggleAttribute("data-moved", by > 1);
+      list.toggleAttribute("data-more", box.scrollWidth - box.clientWidth - by > 1);
+    };
+    const measure = () => {
+      const seen = box.getBoundingClientRect(),
+        outer = list.getBoundingClientRect(),
+        rtl = getComputedStyle(box).direction === "rtl",
+        // Beside a scroll bar that takes room.
+        far = rtl ? seen.left - outer.left : outer.right - seen.left - box.clientLeft - box.clientWidth;
+      more();
+      list.style.setProperty("--hd-edge-top", `${seen.top - outer.top}px`);
+      list.style.setProperty("--hd-edge-high", `${box.clientHeight}px`);
+      list.style.setProperty("--hd-edge-end", `${far}px`);
+      list.style.setProperty("--hd-edge-held", `${held}px`);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(measure);
+    for (const el of [list, box, table]) see.observe(el);
+    box.addEventListener("scroll", more, { passive: true });
+    return () => {
+      see.disconnect();
+      box.removeEventListener("scroll", more);
+    };
+  });
+}
+/** Brings the row that a page opened into view, such as with the steps of the side panel, and no further than it takes. Again when it closes on a phone, where the panel stood in place of the list. */
+function useOpened(p: {
+  openKey?: string | null;
+  find: (key: string) => number;
+  drawn: (i: number) => HTMLElement | undefined;
+  go: (i: number) => void;
+  turn: (key: string) => void;
+}) {
+  const now = useRef(p),
+    last = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    now.current = p;
+  });
+  useLayoutEffect(() => {
+    const closed = !p.openKey,
+      key = p.openKey ?? last.current;
+    last.current = p.openKey ?? null;
+    if (!key || (closed && !window.matchMedia?.("(max-width: 900px)").matches)) return;
+    let frame = 0,
+      asked = false;
+    // A long list draws only what is in view: it goes there first, and then the rows before this one get their heights.
+    const look = (left: number) => {
+      const i = now.current.find(key),
+        row = i < 0 ? undefined : now.current.drawn(i);
+      if (i < 0 && !asked) {
+        asked = true;
+        now.current.turn(key);
+      }
+      if (row) row.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      else if (i >= 0) now.current.go(i);
+      if (left) frame = requestAnimationFrame(() => look(left - 1));
+    };
+    look(8);
+    return () => cancelAnimationFrame(frame);
+  }, [p.openKey]);
 }
 /** The height of the rows that are not drawn. */
 const Gap = ({ span, size }: { span: number; size: number }) => (
@@ -1033,6 +1433,11 @@ const Gap = ({ span, size }: { span: number; size: number }) => (
     <td colSpan={span} style={{ blockSize: size, padding: 0, border: 0 }} />
   </tr>
 );
+/** The rows of a table that are drawn, without those of a table that stands open under one of them. */
+const rowsDrawn = (box: Element | null) =>
+  [...(box?.querySelector("table")?.tBodies[0]?.children ?? [])].filter(
+    (el): el is HTMLElement => el instanceof HTMLElement && el.hasAttribute("data-row"),
+  );
 /** The next row, past what is open under this one. Rows left out in between are not jumped over. */
 const sibling = (row: Element, by: 1 | -1) => {
   const step = (r: Element) => (by > 0 ? r.nextElementSibling : r.previousElementSibling);
@@ -1041,13 +1446,16 @@ const sibling = (row: Element, by: 1 | -1) => {
   return r?.hasAttribute("data-row") ? r : null;
 };
 
-/** The cell of another row in the same column. The head of a group spans several. */
-const under = (row: Element, i: number, to: Element | null) => {
-  const cells = (r: Element) => [...r.children] as HTMLTableCellElement[];
-  let col = cells(row)
-    .slice(0, i)
-    .reduce((s, c) => s + c.colSpan, 0);
-  return to && cells(to).find((c) => (col -= c.colSpan) < 0);
+/** The columns before a cell. The head of a group spans several. */
+const columnOf = (row: Element, i: number) =>
+  ([...row.children] as HTMLTableCellElement[]).slice(0, i).reduce((s, c) => s + c.colSpan, 0);
+/** The cell of a row that stands in a column. */
+const cellAt = (row: Element | null | undefined, col: number) =>
+  ([...(row?.children ?? [])] as HTMLTableCellElement[]).find((c) => (col -= c.colSpan) < 0);
+/** The focus goes to what can be pressed in a cell, or to the cell. All of the cell comes in view with it. */
+const enter = (cell: HTMLElement) => {
+  (cell.querySelector<HTMLElement>("a,button,input") ?? cell).focus({ preventScroll: true });
+  cell.scrollIntoView?.({ block: "nearest", inline: "nearest" });
 };
 
 function HeadMenu<T>({
@@ -1057,6 +1465,7 @@ function HeadMenu<T>({
   server,
   value,
   sorted,
+  collator,
   show,
   onSort,
   onFilter,
@@ -1069,6 +1478,7 @@ function HeadMenu<T>({
   server: boolean;
   value: string[];
   sorted?: Sort;
+  collator: Intl.Collator;
   show: (v: string) => string;
   onSort: (desc: boolean) => void;
   onFilter: (value: string[]) => void;
@@ -1084,9 +1494,10 @@ function HeadMenu<T>({
       const v = textOf(c.value(r));
       n.set(v, (n.get(v) ?? 0) + 1);
     }
-    return [...n].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
-  }, [rows, c, choices, server]);
-  const found = all.filter(([v]) => fold(show(v)).includes(fold(text))),
+    return [...n].sort((a, b) => collator.compare(a[0], b[0]));
+  }, [rows, c, choices, server, collator]);
+  const wanted = fold(text),
+    found = wanted ? all.filter(([v]) => fold(show(v)).includes(wanted)) : all,
     on = new Set(value);
   return (
     <div className="hd-headmenu-in">

@@ -21,6 +21,7 @@ import * as T from "../src/templates";
 import * as D from "./data";
 import { Door, TryAssistant } from "./kit-pages";
 import type { L } from "./data";
+import { Works } from "./works";
 import { defects, loads, measures, resources, startTasks } from "./module-pages";
 
 const noop = () => {};
@@ -44,6 +45,16 @@ export const demos = (l: L): DemoInfo[] => [
       { id: "materials", template: "DataPage", title: l("200 materials in one table", "200 مادة في جدول واحد") },
       { id: "schedule", template: "PlanningWorkspace", title: l("A plan to move by hand", "خطة تتحرك بالسحب") },
     ],
+  },
+  {
+    id: "works",
+    title: l("Signs, stories and cards", "العلامات والقصص والكروت"),
+    note: l(
+      "The menu of small models, a card that explains, a page that tells its story",
+      "قائمة من نماذج صغيرة، وكارت يشرح، وصفحة تحكي قصتها",
+    ),
+    density: "compact",
+    pages: [{ id: "orders", template: "AppShell", title: l("The orders of a plant", "أوامر مصنع") }],
   },
   {
     id: "quality",
@@ -232,6 +243,7 @@ function MaterialsPage({ l }: { l: L }) {
       table={
         <M.AvailabilityMatrix
           fill
+          full
           materials={shown}
           periods={months}
           onExplain={(m, i) => setOpen({ m, i })}
@@ -508,6 +520,7 @@ function Business({ l, page }: { l: L; page: string }) {
     };
   return (
     <H.AppShell
+      menu="always-narrow"
       title={names[page as "summary"] ?? names.summary}
       brand={<Mark icon={<Users />} name={l("Seatly", "سيتلي")} />}
       mark={<Mark icon={<Users />} />}
@@ -520,7 +533,14 @@ function Business({ l, page }: { l: L; page: string }) {
           count: 3,
           current: page === "approvals",
         },
-        { href: to("settings"), label: names.settings, icon: <Settings />, current: page === "settings", group: "2" },
+        {
+          href: to("settings"),
+          label: l("Settings of the company", "إعدادات الشركة"),
+          short: names.settings,
+          icon: <Settings />,
+          current: page === "settings",
+          group: "2",
+        },
       ]}
     >
       {page === "approvals" ? <Approve l={l} /> : page === "settings" ? <Prefs l={l} /> : <Summary l={l} />}
@@ -683,7 +703,9 @@ function Prefs({ l }: { l: L }) {
   );
 }
 export function Demo({ id, page, l }: { id: string; page: string; l: L }) {
-  return id === "quality" ? (
+  return id === "works" ? (
+    <Works l={l} page={page} />
+  ) : id === "quality" ? (
     <Quality l={l} page={page} />
   ) : id === "business" ? (
     <Business l={l} page={page} />

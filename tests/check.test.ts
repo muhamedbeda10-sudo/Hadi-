@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
-import { look } from "../bin/hadi-check.mjs";
+import { look, PIECES, pieces } from "../bin/hadi-check.mjs";
 
 const homes: string[] = [];
 afterEach(() => {
@@ -153,5 +153,87 @@ describe("what hadi-check finds", () => {
       "tests/x.css": ".a { color: #123456; }\n",
     });
     expect(look(root)).toEqual([]);
+  });
+});
+
+describe("hadi-check --pieces", () => {
+  const of = (root: string) =>
+    Object.fromEntries(
+      (pieces(root) as { name: string; has: string[]; not: string[] }[]).map((p) => [p.name, p] as const),
+    );
+  it("says what the application has from the library, in part or not at all, and never fails", () => {
+    const a = app({
+      "src/page.tsx": `import { AppShell, Beside, Facing, SidePanel as Panel } from "hadi-ui";
+        export const Page = () => (
+          <AppShell items={[{ a: 1 }]} onSearch={() => find()} top="corner">
+            <Beside panel={<Panel steps={{ keys }} title="Order" />}><Facing /></Beside>
+          </AppShell>
+        );`,
+    });
+    const r = a.run("--pieces");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("One first line: in part, without DataStamp");
+    expect(r.out).toContain("The row beside its list: in part, without name on Beside, Sums");
+    expect(r.out).toContain("Two side by side: there");
+    expect(r.out).toContain("The large screen: not there");
+    expect(r.out).toContain(`1 there, 2 in part, ${PIECES.length - 3} not there`);
+  });
+  it("does not take the application's own component for the library's, nor a note", () => {
+    const a = app({
+      "src/a.tsx": `import { Wall } from "./wall";
+        // import { Facing } from "hadi-ui"
+        /* import { LinkMap } from "hadi-ui"; */
+        export const A = () => <Wall />;`,
+      "src/b.tsx": `import { SidePanel } from "hadi-ui";
+        export const B = () => <SidePanel title="a"><Wizard steps={["one"]} /></SidePanel>;`,
+    });
+    const all = of(a.root);
+    expect(all["The large screen"]!.has).toEqual([]);
+    expect(all["Two side by side"]!.has).toEqual([]);
+    expect(all["Who holds what"]!.has).toEqual([]);
+    expect(all["The row beside its list"]!.has).toEqual(["SidePanel"]);
+  });
+  it("finds what is taken by one name for all, or handed on", () => {
+    const a = app({
+      "src/a.tsx": `import * as H from "hadi-ui";
+        export const A = () => <H.Beside name="orders"><H.Brief /></H.Beside>;`,
+      "src/ui.ts": `export { Chart, useNearer } from "hadi-ui";`,
+    });
+    const all = of(a.root);
+    expect(all["What to know first"]!.not).toEqual([]);
+    expect(all["Drawings that answer"]!.not).toEqual([]);
+    expect(all["The row beside its list"]!.has).toEqual(["Beside.name"]);
+  });
+  it("follows a file that hands the whole library on, and what is fetched when it is needed", () => {
+    const a = app({
+      "src/ui/index.ts": `export * from "hadi-ui";`,
+      "src/a.tsx": `import { Brief, Sums } from "@/ui";
+        import { Facing } from "./other";
+        const Big = lazy(() => import("hadi-ui").then((m) => ({ default: m.Wall })));
+        export const A = () => <><Brief title="}" name="a" /><Facing /></>;`,
+    });
+    const all = of(a.root);
+    expect(all["What to know first"]!.not).toEqual([]);
+    expect(all["The large screen"]!.not).toEqual([]);
+    expect(all["Two side by side"]!.has).toEqual([]);
+    // Fetched and never used.
+    expect(all["The row beside its list"]!.has).toEqual([]);
+  });
+  it("tells the corner from the bar, and the word of a column from another of the same name", () => {
+    const with_ = (top: string, more: string) =>
+      of(
+        app({
+          "src/a.tsx": `import { AppShell, DataStamp, Explains } from "hadi-ui";
+            const talk = { about: "Orders" };
+            ${more}
+            export const A = () => <AppShell brand="a } b" start={<b>Today's</b>} top=${top}><DataStamp /><Explains /></AppShell>;`,
+        }).root,
+      );
+    const bar = with_('"bar"', ""),
+      corner = with_('{"corner"}', `const columns = [{ id: "n", head: "Name", about }];`);
+    expect(bar["One first line"]!.not).toEqual(["AppShell.top"]);
+    expect(corner["One first line"]!.not).toEqual([]);
+    expect(bar["A card that explains whatever the hand rests on"]!.not).toEqual(["about"]);
+    expect(corner["A card that explains whatever the hand rests on"]!.not).toEqual([]);
   });
 });

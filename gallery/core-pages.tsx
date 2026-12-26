@@ -242,8 +242,38 @@ function Grouped({ l }: { l: L }) {
         ]}
         bulk={(r) => <H.Button>{l(`Move ${r.length} orders`, `نقل ${r.length} أمر`)}</H.Button>}
         phone="cards"
+        full
       />
     </div>
+  );
+}
+/** A figure of the page's own, over the rows the table shows. */
+function Paged({ l }: { l: L }) {
+  const { format } = H.useHadi(),
+    list = rows(l, 23),
+    [keys, setKeys] = useState<string[]>([]),
+    qty = new Map(list.map((r) => [r.id, r.qty]));
+  return (
+    <H.DataTable
+      phone="cards"
+      full
+      onShown={setKeys}
+      note={`${l("Quantity in these orders", "الكمية في هذه الأوامر")}: ${format.number(keys.reduce((s, k) => s + (qty.get(k) ?? 0), 0))}`}
+      label={l("Orders in pages", "الأوامر بصفحات")}
+      noun={orderNoun(l)}
+      rows={list}
+      pageSize={5}
+      rowKey={(r) => r.id}
+      columns={orderColumns(l)}
+      expand={(r) => (
+        <H.Facts
+          items={[
+            { label: l("Line", "الخط"), value: r.line },
+            { label: l("Item", "الصنف"), value: r.item },
+          ]}
+        />
+      )}
+    />
   );
 }
 
@@ -253,6 +283,17 @@ export function corePages(l: L): Leaf[] {
     { value: "b", label: l("Line B", "الخط ب"), count: 4 },
     { value: "c", label: l("Line C", "الخط ج"), count: 0 },
   ];
+  const thousands = Array.from({ length: 3000 }, (_, i) => ({
+    value: `${i + 1}`,
+    label:
+      i % 250 === 249
+        ? l(
+            `Drawing ${i + 1}, the one with a long name that takes a second line`,
+            `الرسمة ${i + 1}، ولها اسم طويل يأخذ سطرًا ثانيًا في القائمة الضيقة`,
+          )
+        : l(`Drawing ${i + 1}`, `الرسمة ${i + 1}`),
+    count: (i * 7) % 90,
+  }));
   const many = Array.from({ length: 40 }, (_, i) => ({
     value: `s${i}`,
     label: l(`Supplier ${i + 1}`, `المورد ${i + 1}`),
@@ -457,6 +498,56 @@ export function corePages(l: L): Leaf[] {
           ),
         },
         {
+          name: 'Combobox look="filter", MultiSelect',
+          note: l(
+            "A filter that is on is coloured, and its cross takes it off. From nine lines on there is a search. On a phone the list is a sheet from the foot.",
+            "الفلتر المختار ملوّن، وعلامته تلغيه. البحث يظهر من تسعة اختيارات. وعلى الموبايل تفتح القائمة من أسفل الشاشة.",
+          ),
+          node: (
+            <div className="hd-row">
+              <Hold start={"weld" as string | null}>
+                {(v, s) => (
+                  <H.Combobox
+                    look="filter"
+                    steady
+                    label={l("Stage", "المرحلة")}
+                    all={l("All stages", "كل المراحل")}
+                    value={v}
+                    onChange={s}
+                    options={[
+                      { value: "cut", label: l("Cutting", "القص"), count: 12, tone: "info" },
+                      { value: "weld", label: l("Welding", "اللحام"), count: 7, tone: "warning" },
+                      {
+                        value: "raw",
+                        label: l("Raw material on order", "خامات تحت التوريد"),
+                        count: 0,
+                        tone: "danger",
+                      },
+                      { value: "done", label: l("Ready to ship", "جاهز للشحن"), count: 31, tone: "success" },
+                    ]}
+                  />
+                )}
+              </Hold>
+              <Hold start={null as string | null}>
+                {(v, s) => (
+                  <H.Combobox
+                    look="filter"
+                    steady
+                    label={l("Bought from", "جهة الشراء")}
+                    all={l("All suppliers", "كل الموردين")}
+                    options={many}
+                    value={v}
+                    onChange={s}
+                  />
+                )}
+              </Hold>
+              <Hold start={["a"]}>
+                {(v, s) => <H.MultiSelect label={l("Line", "الخط")} options={opts} value={v} onChange={s} />}
+              </Hold>
+            </div>
+          ),
+        },
+        {
           name: "Combobox, MultiSelect",
           node: (
             <div className="hd-cols">
@@ -480,6 +571,34 @@ export function corePages(l: L): Leaf[] {
                   )}
                 </Hold>
               </H.Field>
+            </div>
+          ),
+        },
+        {
+          name: "Combobox, MultiSelect: 3,000",
+          note: l(
+            "Past two hundred choices only those in view are drawn: the list opens at once and works as a short one does.",
+            "بعد مئتي اختيار تُرسم السطور الظاهرة فقط: تفتح القائمة فورًا وتعمل كالقائمة القصيرة.",
+          ),
+          node: (
+            <div className="hd-row" data-try="thousands">
+              <Hold start={"2000" as string | null}>
+                {(v, s) => (
+                  <H.Combobox
+                    look="filter"
+                    label={l("Drawing", "الرسمة")}
+                    all={l("All drawings", "كل الرسومات")}
+                    options={thousands}
+                    value={v}
+                    onChange={s}
+                  />
+                )}
+              </Hold>
+              <Hold start={[] as string[]}>
+                {(v, s) => (
+                  <H.MultiSelect label={l("Drawings", "الرسومات")} options={thousands} value={v} onChange={s} />
+                )}
+              </Hold>
             </div>
           ),
         },
@@ -985,6 +1104,7 @@ export function corePages(l: L): Leaf[] {
                 label={l("Orders", "الأوامر")}
                 noun={orderNoun(l)}
                 name="gallery-5000"
+                full
                 rows={rows(l, 5000)}
                 rowKey={(r) => r.id}
                 columns={orderColumns(l)}
@@ -1053,25 +1173,7 @@ export function corePages(l: L): Leaf[] {
         {
           name: l("With pages and rows that open", "بصفحات وصفوف تفتح"),
           wide: true,
-          node: (
-            <H.DataTable
-              phone="cards"
-              label={l("Orders in pages", "الأوامر بصفحات")}
-              noun={orderNoun(l)}
-              rows={rows(l, 23)}
-              pageSize={5}
-              rowKey={(r) => r.id}
-              columns={orderColumns(l)}
-              expand={(r) => (
-                <H.Facts
-                  items={[
-                    { label: l("Line", "الخط"), value: r.line },
-                    { label: l("Item", "الصنف"), value: r.item },
-                  ]}
-                />
-              )}
-            />
-          ),
+          node: <Paged l={l} />,
         },
         {
           name: l("Loading, empty, failed", "تحميل، فارغ، خطأ"),

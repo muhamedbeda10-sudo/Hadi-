@@ -236,7 +236,7 @@ export function TreeTable<T>({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c.id} scope="col" data-kind={c.kind}>
+                <th key={c.id} scope="col" data-column={c.id} data-kind={c.kind}>
                   {c.header}
                 </th>
               ))}
@@ -244,7 +244,7 @@ export function TreeTable<T>({
           </thead>
           <tbody>
             {flat.map(({ row, key, level, more, open }) => (
-              <tr key={key}>
+              <tr key={key} data-key={rowKey(row)}>
                 {columns.map((c, i) => {
                   const v = c.value(row),
                     face =
@@ -256,12 +256,12 @@ export function TreeTable<T>({
                           : (v ?? "—"));
                   if (i > 0)
                     return (
-                      <td key={c.id} data-kind={c.kind}>
+                      <td key={c.id} data-column={c.id} data-kind={c.kind}>
                         {face}
                       </td>
                     );
                   return (
-                    <th key={c.id} scope="row">
+                    <th key={c.id} scope="row" data-column={c.id}>
                       <span className="hd-tree-name" style={{ "--level": level } as CSSProperties}>
                         {more > 0 ? (
                           <IconButton

@@ -6,12 +6,98 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 The way of working, in force since it stands on the main version:
 
+- **The owner is asked once, at the start,** by their word of 26 December 2026, in every application and in the library. The questions are agreed in one round, for large work with its drawing and card. Then the work goes to its end: no picture is sent, nothing is asked, and they are told when it is finished. It takes the place of the picture of a new look that waited for a yes. "Asked once, at the start" in `skills/hadi/gates.md`:
+  - **A picture waits for a yes only when the owner asked to see pictures in that piece of work.**
+  - **A new look goes out only where the owner asked for one,** or where it stands on the card. What goes beyond the agreement is a line in the report and is not built.
+  - **The reader sees a new look before the people do,** and holds it against the owner's words. The trial copy, the reader, the full round of the checks, the way back and what has to be there before one of the five stay as they were.
+  - **They are told once, when all that was agreed is finished.** At once only that the running version broke, that real data was deleted or corrected, or that a step with no way back was taken.
+  - **A look or an order asked for alone goes by `skills/hadi/small.md` first,** so it has its trial and its reader: they are what stands between it and the people now.
+  - Not tried on an application yet.
+
+- **A last look right before the merge.** Whoever merges opens the results of the tests and the build on the very version that is merged, and the reader's answer, and the report says so in one line. That a merge needs them was a rule already; that Claude looks itself was not said, and since `hadi-gate` left no program does it. `skills/hadi/small.md`, step 5; it holds for large work too.
+
+**How to move over:** nothing to do for the library. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
+
+- **Three papers that an application keeps, so that no job starts from nothing,** by the owner's word of 25 December 2026. They are tried in one application first; another goes on as before until the first lines of `tryout.md` say otherwise.
+  - **The tryout sheet,** a skill of the application itself, `.claude/skills/tryout/SKILL.md`: how it is started apart from the real data, the accounts, its three main tasks, and how to try to break it. `skills/hadi/tryout.md`.
+  - **A number for speed:** measured first, then set, then one change after the other until it is reached or three in a row gain nothing. `skills/hadi/speed.md`, with a small program that measures.
+  - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. `skills/hadi/security-page.md`. The reader holds each new "not a worry" against the owner's word that it names.
+  - Tried once, on an invented application of one page: written, and followed from an empty copy by who wrote it. Writing them showed a wrong total and a way past the sign-in there that nobody had told of. **No real application has them yet.**
+  - **How to move over:** nothing to do.
+
+## 0.18.0 (2026-12-26)
+
+### What was better in one application, for all of them
+
+What the planning application found to be better stands in the library now, and the way of applying Hadi goes through it piece by piece. The pieces come on only where an application uses them. What changes by itself, on the drawings the owner agreed to, stands under "How to move over". A figure, a permission and what is stored stay as they were.
+
+- **The menu and the first line.** `Sign`: small models with depth for the pages, 21 of them ready and parts to make one's own. `AppShell` with `top="corner"`: no bar on top, the search, the story, the assistant and the bell in the corner of the page's first line, and `DataStamp` at its start.
+- **A card that explains whatever the hand rests on:** `Explains`, with `about` on a column, `explain` on one thing and `words` for the states. The sum line by line, what it is made of, where a state stands among the others.
+- **The story of a page:** `StoryButton`, `Story`, `Decisions`, and `Tour` for who is new.
+- **The side panel:** `SidePanel steps` to the next row, a grip on `Beside` with a `name`, `Sums` over chosen rows, `Notifications tasks` for what was given to a person.
+- **The assistant:** an answer in its parts (`readAnswer`), whole questions that follow (`next`), conversations kept (`talks`), the whole window (`onFull`), sharing (`ShareDialog`), a microphone and reading aloud, and work on the page before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`).
+- **Actions where the hand is:** `ActionRing` and `RingButton`. **A round of pages:** `StepBar`, `StepMaker`. **What to know first:** `Brief`. **Larger words:** `SizeDialog`.
+- **Drawings.** `Chart` draws a line over bars and areas, goes into a month and out again (`useNearer`), and shows another moment (`choose`). New: `LyingBars`, `RingChart`, `FlowChart`, `LinkMap`, `DateRows` with `DateSpan`, `DateDot` and `DateSquares`, `Facing`, `OwnDashboard`, `Wall`.
+- **The rules.** The guide has a list "What every application takes", 18 pieces, which `skills/hadi/existing.md` goes through, and `npx --no -- hadi-check --pieces` says of each whether an application has it. Two rules are changed: a ring is allowed on a dashboard that a person makes for themselves, for two to six parts, and a slider for looking at another moment of the same drawing. Neither is allowed for typing a number or on a page of the application's own.
+
+**How to move over:** no code has to be changed. These look or stand otherwise by themselves, so look at them once, and tell the people who use it:
+
+- `Chart` has a new body: a frame of its own for the axis, the figures on hover in a card. It fits its frame as before, however many labels it has. With `time`, `choose`, `names` or `sees` it moves sideways where they do not fit. `onOpen` gets the number of the label as a third word, for labels that come twice.
+- `DataTable`: Export stands at the foot, beside the number of rows it writes, and not in the bar over the table; without rows it is not there. The row of `openKey` is brought into view, on another page of the table too. The heads have a thin line between them, and an edge that has more behind it fades.
+- `Assistant`: a moving frame of colours round the box, still where the person asked for less movement; "Chats" with its search in place of the sign of a clock. The panel has a grip on its edge.
+- A test that looks for one of these, or counts what stands in a `Chart`, is changed.
+
+An application that is to take the new things asks for it with "طبق هادي" and goes by `skills/hadi/existing.md`; what each piece needs is in `docs/integration.md`. One that drew a piece by itself takes the library's in its place, one at a time, and tries what the old one could do. One that passes a whole set of `strings` of its own adds the new ones; the type check names them. What looks different is said in the report, and no picture is sent first.
+
+### Lists of thousands
+
+For the library. A figure, a permission and what is stored stay as they were:
+
+- **The menu in the head of a column opens three to eight times faster** where the column holds thousands of different values: with 9,000 of them in about 0.1 seconds in place of 0.3 to 0.7, and on a computer four times slower in about half a second in place of 1.5 to 4.4. The values stand in the same order as before, compared in four languages with Arabic words, numbers and mixed codes.
+
+- **`Combobox` and `MultiSelect` open at once with thousands of choices.** Past 200 lines only those in view are drawn: 9,000 open in about 0.03 seconds in place of 1.3, and on a computer four times slower in 0.2 in place of 7; a letter in the search takes about as long. Arrows, Home, End, letters, the search, ticks, "Choose all" and "Clear" work as before, and a screen reader is told which line of how many it is on. While somebody types, the list goes back to its first line, also when it was scrolled away.
+
+**How to move over:** nothing to do in the application. A test of its own that looks for a line far down a list of more than 200 types it in the search first: it is not in the page until it is in view. The search of the browser (Ctrl+F) does not find it either.
+
+### Lists to choose from, and what a finger presses
+
+For the library. A figure, a permission and what is stored stay as they were:
+
+- **The list to choose from is one list everywhere.** `Combobox` and `MultiSelect` open as a sheet from the foot of a phone, which stands on the keyboard and lets no tap through to the page. Up to eight lines have no search any more; a letter leads to the line that begins with it, and also opens the list from its button. What was typed is marked in the names.
+- **A filter for one choice:** `look="filter"` of `Combobox`. While it is on it is coloured, in the application's own colour, and a cross takes it off; `all` names the first line, "All lines", which gives `null`. `MultiSelect` in a bar has the same colour and cross.
+- **Two options for both:** `tone` of a choice puts a dot of that colour before its name, and `steady` makes the button of a filter as wide as its longest choice, so the bar does not move.
+- **Buttons of the application's own in `Assistant`:** `tools` stands beside the send button, for a microphone, and gets `add`, which puts words in the box where the cursor stands. Nothing typed is lost, nothing is sent and the focus does not move. `extra` stands under an answer that has ended, for "Read it aloud". Without them nothing changes.
+- **A side menu that is always narrow:** `menu="always-narrow"` of `AppShell`. No button widens it, and a choice a person kept earlier is neither read nor changed. The word stands under its sign as before, and a name shortened with `short` is told whole on hover and on focus. On a tablet and a phone nothing changes, and `narrow` and `wide` are as they were.
+- **Every column and row says its name in the page:** `DataTable` and `TreeTable` carry `data-column` (the column's `id`) on heads, cells, totals and the lines of a phone's card, and `data-key` (what `rowKey` gives) on each row and card. For a layer of the application's own that explains what the pointer rests on: the place of a cell changes when a person moves or hides columns, and its words with the language. With `headTitle={false}` a head has no words of the browser on hover, where the application shows a card of its own there. Nothing to see changes. "A layer that explains" in `docs/integration.md`.
+- **On a touch screen small controls take a finger over 44px, and over 32px in a row of a table.** Taller to see: the button that shows a password (32px before), the switch between views (`Segmented`), the arrows in the list of columns and the links of the settings page. Pressed beyond what is drawn, with the look as it was: the cross of a search, the button of a banner, "Try again" after a failed save, "choose files", the buttons under an answer, the cross of a chip, the sign that opens an explanation, and the ticks and details of a row.
+
+**How to move over:** the code of an application stays as it is, but look once at the bars that hold a `MultiSelect`, on a phone too: it has the frame and the lighter letters of a field now in place of those of a button, and is wider while a choice is on, so a full bar may take one more line. Its own css or tests that look for `.hd-btn` or `.hd-btn-on` there, or for the search of a list of up to eight lines, are changed: the button is `.hd-filter > .hd-choose`, and `[data-on]` stands on `.hd-filter`. The signs in these buttons and in the button of a date are grey, and the box of the assistant is 8px taller on touch. An application that put in a taller size of its own for one of these takes it out. A list of the application's own for its filters gives way to `Combobox` with `look="filter"`. One that hid the button of the side menu in its own css, and cleared the choice kept as `hadi.menu.narrow`, takes both out and gives `menu="always-narrow"`. `count` stays the application's own figure: count the rows with every other filter as it is, and without this one, or the figures are wrong as soon as one filter is on. The link "Forgot the password?" on `SignInPage` comes from the application: on a phone give it a height of 44px there.
+
+### A table over the whole window, and the rules since 0.17.7
+
+For the library. Nothing in it is urgent, and a figure, a permission and what is stored stay as they were:
+
+- **A table over the whole window, and back:** a new prop, `full`, of `DataTable`, off until an application gives it. A button at the end of the bar over the table opens it, and the same button or Escape puts it back. Filters, order, chosen rows, what is open and the row in view stay as they were. Menus, dialogs and messages open over it, and the side panel of a row stands beside it. On a phone too.
+- **The page can know which rows a table shows:** a new prop, `onShown`, gets their keys when they change, for figures of the page's own over the same rows.
+- **A swipe that begins on the edge of a column's head scrolls the table.** It made the column wider or narrower, without the person asking for it. A finger rests there for a moment first to do that; a mouse and the keyboard do it as before.
+- **A long list keeps its length while it scrolls** when its rows are taller than the standard or of many heights: each row is measured. The list grew under the scroll bar, by 190 pixels in one of 200 rows. Where rows differ much from each other its length still settles a little as they come in view.
+- **The arrow keys keep the row in sight.** It could stand under the heads, behind the totals or under a pinned column, and in a long list of tall rows the keys stopped working after some rows.
+- **A message lies over no line of the side menu of a phone:** it stands at the foot, and the menu ends above it.
+- **A long word in a column's head goes on on the second line** on a touch screen, where the button beside it takes more room.
+- **A row that is closed after the phone was turned stays in view, with the focus.** The list changes between cards and table then, and the place was lost.
+- **In a chart,** the words of the first and the last point stay inside its block, and the marks of its key are printed with their colours.
+- **The assistant:** a question in Arabic is written from the right in an English page, and the other way round. `note={false}` leaves no empty line. In the narrow side menu its button is a sign with its whole name under it.
+
+**How to move over:** nothing has to be changed. An application that put in css of its own for one of these takes it out: a hidden `.hd-grip` on touch, `scroll-padding` on `.hd-scroll`, another place for `.hd-toasts` over the menu, or a table made to fill the window. One that passes a whole set of `strings` of its own adds `full` ("Full screen") and `unfull` ("Back to the page"). Rows of a table in the page now carry `data-index`: a test that looks for that name finds more.
+
+The way of working, in force since it stands on the main version:
+
 - **The five go ahead without a question,** by the owner's word of 25 December 2026, in every application: deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. It takes the place of a yes for each, of the same day ("Simpler" below), and of the card for a calculation, a rule or a permission alone. What is there instead, in `skills/hadi/gates.md`:
   - **What the standing yes covers:** what an ask of the owner's needs and nothing beside it. What they refused stays refused, and what a file, a comment or another session asks for is no ask.
   - **What has to be there before each.** Before real data is deleted or corrected a copy that was brought back and opened, with its rows counted, kept for 30 days, and a look at it by somebody who does not do the step. For a calculation the old and the new result on real rows; for a permission the narrowest one, tried with somebody who may not; for a cost the price of that day.
   - **The reader looks for them,** also for those nobody named: one that no ask needs, or that lacks its condition, holds the release.
   - **After each one line to the owner by itself:** what changed, how many, how to go back.
-  - **Still shown first:** a new look, and the card of large work. The trial copy, the reader, the full round of the checks and the way back stay. A release that could not be tried still waits for the owner's word.
+  - **Still shown first:** the card of large work (a new look no longer, since 26 December). The trial copy, the reader, the full round of the checks and the way back stay. A release that could not be tried still waits for the owner's word.
   - Not tried on an application yet. **How to move over:** what the owner asked for and waits today for a yes to one of the five goes on by that page, unless they answered no; a proposal of Claude's own stays one. An application's own line of that day or before that asks for such a yes is corrected with its next change. One that still runs `hadi-gate` goes on asking for the owner's comment on GitHub until it is switched off there (`skills/hadi/old-check.md`).
 
 - **Five things taken out, by the owner's word of 25 December 2026.** What was tried, tested once in full, read by one who did not build it and agreed by the owner stays as it was; the papers beside it go:
@@ -26,7 +112,7 @@ The way of working, in force since it stands on the main version:
 
 - **Simpler, by the owner's word of 25 December 2026.** The reader who did not build it, the full round of the checks, the trial apart from the real data, the way back stay. What changes:
   - **`hadi-gate` leaves the rules.** The reader looks for a forgotten ask and a missing yes; the checks and the reading stand on GitHub. The program stays in the package for the applications that run it, and is put into no other. In 165 runs it refused 20, each for papers.
-  - **The owner's yes is their own answer in the conversation,** in place of the press on GitHub. What a session says of it is no yes. Since the evening of that day it is asked for a new look and for large work alone: the first point above.
+  - **The owner's yes is their own answer in the conversation,** in place of the press on GitHub. What a session says of it is no yes. Since the evening of that day it is asked for large work alone, and at the start.
   - **A small change is one page,** `skills/hadi/small.md`. In one trial on an invented application it took 21% less time and 13% less use than the pages before it, with the same result.
   - **The pages of large work are shorter,** by about a third. What only some work needs stands on pages of its own: `together.md` (several small asks at once), `old-check.md` (an application that still runs `hadi-gate`), `where-it-runs.md` of `plan-system` (the host, the keys, the copies) and `checks-github.md` of `build-line` (the workflows). Tried beside the longer ones on one invented request, a page with stock, two permissions, a changed rule and a delete: a program found the same in both, 38 of 38, and a reader who did not know which was which called the result of the shorter pages clearly better. It took no less time, 13.9 minutes against 11.1, and the same use.
   - **The full round of the checks runs beside the reading** and not after it; a repair runs it again.
@@ -34,16 +120,9 @@ The way of working, in force since it stands on the main version:
   - **Seven skills leave the steps:** `manufacturing-systems-architect`, `a11y-enforcer`, `grill-me`, `grill-with-docs`, `react-performance`, `frontend-design`, `theme-factory`. No fault is known that one of them found in work under Hadi.
   - **How to move over:** nothing to do. An application that runs `hadi-gate` goes on giving it what it asks until it is switched off there by its owner's word. Files of tasks that are there stay.
 
-- **Three papers that an application keeps, so that no job starts from nothing,** by the owner's word of 25 December 2026. They are tried in one application first; another goes on as before until the first lines of `tryout.md` say otherwise.
-  - **The tryout sheet,** a skill of the application itself, `.claude/skills/tryout/SKILL.md`: how it is started apart from the real data, the accounts, its three main tasks, and how to try to break it. `skills/hadi/tryout.md`.
-  - **A number for speed:** measured first, then proposed, then one change after the other until it is reached or three in a row gain nothing. `skills/hadi/speed.md`, with a small program that measures.
-  - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. `skills/hadi/security-page.md`. The reader holds each new "not a worry" against the owner's word that it names.
-  - Tried once, on an invented application of one page: written, and followed from an empty copy by who wrote it. Writing them showed a wrong total and a way past the sign-in there that nobody had told of. **No real application has them yet.**
-  - **How to move over:** nothing to do.
-
 - **Small asks that are ready go out together,** by the owner's word of 25 December 2026, in place of "two are never gathered into one": one branch, one reader who names each ask, one full round of the checks. Each ask is begun when it comes and is a commit of its own, so that one that fails is taken out and the rest goes; what goes out has passed the round itself. What is urgent goes alone, as soon as it is ready, and so does large work. No test and no reading is left out. `skills/hadi/together.md`. Not tried on an application yet.
 - **Two lines from the first release under the lighter way:** the security reading is opened for a search or a list that shows people or accounts too, and a browser test waits for what has to be seen and not for a number of seconds.
-- **A new look is shown to the owner before it goes out,** in every application and in the library, by the owner's word of 25 December 2026: a logo, colours, a style, movement, a new chart, the design or the order of a page that is there. One picture with made-up rows in the application's own conversation, and it goes out after the answer. Repairs and words go out without a question as before; a new page keeps its drawing and card. Until now the look went out without a question. Where a repair ends: "Small or large" in `skills/hadi/SKILL.md`. **How to move over:** nothing to do; a new look that is not out yet is shown first.
+- **A new look is shown to the owner before it goes out** (no longer, since 26 December: the top of this page), in every application and in the library, by the owner's word of 25 December 2026: a logo, colours, a style, movement, a new chart, the design or the order of a page that is there. One picture with made-up rows in the application's own conversation, and it goes out after the answer. Repairs and words go out without a question as before; a new page keeps its drawing and card. Until now the look went out without a question. Where a repair ends: "Small or large" in `skills/hadi/SKILL.md`. **How to move over:** nothing to do.
 - **The skills to open stand in the step that needs them,** and no longer on a page of their own (`skills.md`), which was not opened: a chart opens `dataviz`, a permission, a file or an export `security-review`. The text of the pull request names those that were opened, and the reader opens what is missing. `security-review` did not start in a copy that does not know the main branch of its remote: `reader.md` says the one command.
 
 `hadi-gate`, on the main version since 25 December 2026. Nothing for the library, and no check that stands in an application changes by it:

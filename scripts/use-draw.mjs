@@ -1,0 +1,256 @@
+// Uses what is drawn and arranged: into the time and out of it, the flow and the map, rows over dates, a dashboard put together by hand, and the large screen.
+// Runs in npm run test:use, or alone: npm run gallery:build && node scripts/use-draw.mjs
+import { join } from "node:path";
+import { axe, axeSource, base, browser, done, faults, out } from "./browser.mjs";
+
+const failed = [];
+let passed = 0;
+const say = (name, ok, more = "") => {
+  if (ok) passed++;
+  else failed.push(`${name} ${more}`);
+};
+/** True as soon as it is so, false when it is not within four seconds. */
+const comes = async (so) => {
+  for (const end = Date.now() + 4000; Date.now() < end; await new Promise((r) => setTimeout(r, 30)))
+    if (await so()) return true;
+  return false;
+};
+const tried = async ([lang, theme, width]) => {
+  const who = `[draw ${lang} ${theme} ${width}]`,
+    phone = width < 600,
+    ar = lang === "ar",
+    context = await browser.newContext({
+      viewport: { width, height: phone ? 844 : 900 },
+      hasTouch: phone,
+      isMobile: phone,
+      reducedMotion: "reduce",
+    });
+  await context.addInitScript(axeSource);
+  const page = await context.newPage(),
+    errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.setDefaultTimeout(4000);
+  const go = async (id) => {
+    await page.goto(`${base}?bare&theme=${theme}&lang=${lang}#/${id}`);
+    await page.waitForTimeout(120);
+  };
+  const clean = async (name) => {
+    await page.waitForTimeout(260);
+    const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+    say(`${who} ${name}: no faults`, bad.length === 0, bad.join(" | ").slice(0, 500));
+    await page.screenshot({ path: join(out, `draw-${name.replace(/ /g, "-")}-${lang}-${theme}-${width}.png`) });
+  };
+  const press = (at) => (phone ? at.tap() : at.click());
+  try {
+    await go("drawings");
+    const chart = page.locator(".hd-chart").first(),
+      steps = () => chart.locator(".hd-where ol > li").count(),
+      labels = () => chart.locator(".hd-hit").count();
+    if (!phone) {
+      // Ctrl with the wheel goes into the month under the pointer, and out again; the page stays.
+      const box = await chart.locator(".hd-hit").nth(3).boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + 60);
+      await page.keyboard.down("Control");
+      await page.mouse.wheel(0, -200);
+      say(`${who} the wheel goes into a month`, await comes(async () => (await steps()) === 2));
+      await page.waitForTimeout(450);
+      await page.mouse.wheel(0, 400);
+      say(`${who} and out again`, await comes(async () => (await steps()) === 1));
+      await page.keyboard.up("Control");
+    }
+    for (let i = 0; i < 3; i++) await press(chart.locator(".hd-hit").nth(1));
+    say(`${who} a press goes in as far as the days`, await comes(async () => (await labels()) >= 28), await labels());
+    await clean("days of a month");
+    await chart.locator(".hd-hit").nth(4).focus();
+    await page.keyboard.press("-");
+    say(`${who} the minus key goes out`, await comes(async () => (await labels()) < 28));
+    say(
+      `${who} the focus stays in the drawing`,
+      await comes(() => page.evaluate(() => document.activeElement?.classList.contains("hd-hit"))),
+    );
+    await page.keyboard.press("Enter");
+    say(
+      `${who} Enter goes in, and the focus goes with it`,
+      (await comes(async () => (await labels()) >= 28)) &&
+        (await comes(() => page.evaluate(() => document.activeElement?.classList.contains("hd-hit")))),
+    );
+    await press(chart.locator(".hd-where li button").first());
+    say(`${who} the path goes back to the whole`, await comes(async () => (await steps()) === 1));
+
+    const moment = page.locator(".hd-chart").nth(1),
+      title = await moment.locator("figcaption strong").innerText();
+    await moment.locator("input[type=range]").focus();
+    await page.keyboard.press("End");
+    say(
+      `${who} the slider chooses another day`,
+      await comes(async () => (await moment.locator("figcaption strong").innerText()) !== title),
+    );
+
+    const river = page.locator(".hd-river"),
+      map = page.locator(".hd-map");
+    if (phone) {
+      say(`${who} the flow is a table on a phone`, (await river.locator("table").count()) === 1);
+      await map.locator(".hd-piece").nth(1).tap();
+      const near = await map.evaluate((m) => {
+        const on = m.querySelector('[aria-pressed="true"]').getBoundingClientRect(),
+          note = m.querySelector(".hd-map-tree .hd-note")?.getBoundingClientRect();
+        return note ? note.top - on.bottom : null;
+      });
+      say(`${who} what is known stands under the piece`, near !== null && near >= 0 && near < 40, near);
+    } else {
+      await river.locator(".hd-node").nth(3).hover();
+      say(`${who} a name lights its own ribbons`, (await river.locator("path[data-lit]").count()) > 1);
+      await page.mouse.move(2, 2);
+      say(`${who} and lets them go`, await comes(async () => (await river.locator("path[data-lit]").count()) === 0));
+      await map.locator(".hd-piece").nth(4).click();
+      say(`${who} a piece lights its own way`, (await map.locator("[data-dim]").count()) > 1);
+      await page.mouse.move(2, 2);
+    }
+    await page.getByRole("switch").first().click();
+    await clean("flow and map");
+
+    await go("timeline");
+    const grid = page.locator(".hd-dates").first();
+    await grid.locator("[data-stop]").first().focus();
+    for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowDown");
+    const there = await grid.evaluate((g) => {
+      const at = document.activeElement.getBoundingClientRect(),
+        r = g.getBoundingClientRect();
+      return {
+        row: document.activeElement.closest("[data-row]")?.dataset.row,
+        in: at.top > r.top + 40 && at.bottom <= r.bottom + 1,
+      };
+    });
+    say(`${who} thirty arrows reach row 30, in sight`, there.row === "30" && there.in, JSON.stringify(there));
+    await page.keyboard.press("Enter");
+    say(`${who} Enter opens it`, await comes(async () => (await grid.locator('[aria-selected="true"]').count()) === 1));
+    await grid.evaluate((g) => g.scrollTo({ top: 4000 }));
+    const holes = await comes(() =>
+      grid.evaluate((g) => {
+        const r = g.getBoundingClientRect(),
+          row = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("[data-row]");
+        return !!row && Number(row.dataset.row) > 90;
+      }),
+    );
+    say(`${who} a long way down there are rows`, holes);
+    const last = page.locator(".hd-dated").nth(1).locator(".hd-where-ways button").last();
+    for (let i = 0; i < 3; i++) {
+      await press(last);
+      await page.waitForTimeout(350);
+    }
+    say(
+      `${who} the map has a square for each day`,
+      await comes(async () => (await page.locator(".hd-dates").nth(1).locator(".hd-dates-cut").count()) >= 28),
+    );
+    const before = await page.locator(".hd-facing-verdict").innerText();
+    await press(page.locator(".hd-facing-heads > button"));
+    say(
+      `${who} two that change sides are the same two`,
+      (await page.locator(".hd-facing-verdict").innerText()) === before,
+    );
+    await clean("time and two");
+
+    await go("own");
+    const cards = () => page.locator(".hd-mine-card").count(),
+      fresh = page.locator(".hd-gallery button").last(),
+      tools = page.locator(".hd-mine-top button"),
+      many = await cards();
+    await press(tools.nth(0));
+    await fresh.waitFor();
+    await clean("choosing a card");
+    await press(fresh);
+    say(`${who} a card is added`, await comes(async () => (await cards()) === many + 1));
+    await press(tools.nth(1));
+    if (!phone) {
+      const at = async (sel) => page.locator(sel).first().boundingBox(),
+        from = await at('[data-card="late.1"] header'),
+        to = await at('[data-card="who.1"]'),
+        x = to.x + to.width * (ar ? 0.15 : 0.85);
+      await page.mouse.move(from.x + from.width / 2, from.y + 8);
+      await page.mouse.down();
+      await page.mouse.move(x, to.y + to.height / 2, { steps: 8 });
+      say(`${who} a line shows where it would stand`, (await page.locator("[data-line]").count()) === 1);
+      await page.mouse.up();
+      say(
+        `${who} a card is pulled into another row, behind the last one`,
+        await comes(() =>
+          page.evaluate(() => {
+            const row = document.querySelector('[data-card="late.1"]').closest(".hd-mine-row");
+            return [...row.querySelectorAll("[data-card]")].map((c) => c.dataset.card).join() === "made.1,who.1,late.1";
+          }),
+        ),
+      );
+      const wide = (await at('[data-card="start.1"]')).width,
+        line = await at(".hd-mine-x");
+      await page.mouse.move(line.x + 10, line.y + 40);
+      await page.mouse.down();
+      await page.mouse.move(line.x + 10 + (ar ? -220 : 220), line.y + 40, { steps: 6 });
+      await page.mouse.up();
+      say(
+        `${who} the line between two makes one wider`,
+        await comes(async () => (await at('[data-card="start.1"]')).width > wide + 100),
+      );
+      const high = (await at(".hd-mine-row")).height,
+        foot = await at(".hd-mine-y");
+      await page.mouse.move(foot.x + foot.width / 2, foot.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(foot.x + foot.width / 2, foot.y + 90, { steps: 4 });
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      say(`${who} Escape leaves the row as high as it was`, Math.abs((await at(".hd-mine-row")).height - high) < 2);
+    }
+    const now = await cards();
+    await clean("arranging");
+    await press(page.locator(".hd-mine-acts button:last-child").first());
+    say(`${who} a card is taken off`, await comes(async () => (await cards()) === now - 1));
+    await press(page.locator(".hd-toasts button").first());
+    say(`${who} and comes back`, await comes(async () => (await cards()) === now));
+
+    await go("wall");
+    const shown = () => page.locator(".hd-wall footer [aria-current]").innerText(),
+      name = await shown();
+    await clean("large screen");
+    await page.keyboard.press("PageDown");
+    say(`${who} the next page of the large screen`, await comes(async () => (await shown()) !== name));
+    if (!phone) {
+      say(
+        `${who} its buttons go when nobody moves`,
+        await comes(async () => (await page.locator(".hd-wall[data-rests]").count()) === 1),
+      );
+      await page.mouse.move(300, 300);
+      await page.mouse.move(330, 320);
+      say(`${who} and come again`, await comes(async () => (await page.locator(".hd-wall[data-rests]").count()) === 0));
+    }
+    await clean("large screen list");
+    await page.locator(".hd-wall-bar button").nth(3).click();
+    await page.locator(".hd-wall-set").waitFor();
+    await clean("large screen settings");
+    await page.keyboard.press("Escape");
+    say(
+      `${who} Escape closes the settings first`,
+      await comes(async () => (await page.locator(".hd-wall-set").count()) === 0),
+    );
+    say(`${who} and the screen is still there`, (await page.locator(".hd-wall").count()) === 1);
+    await page.keyboard.press("Escape");
+    say(`${who} then it leaves`, await comes(async () => (await page.locator(".hd-wall").count()) === 0));
+  } catch (e) {
+    say(`${who} could not go on`, false, `${e.message.slice(0, 260)} ${e.stack.match(/use-draw\.mjs:\d+/)?.[0]}`);
+  }
+  say(`${who} no errors in the page`, errors.length === 0, errors.join(" | ").slice(0, 300));
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1440],
+    ["ar", "dark", 1366],
+    ["ar", "light", 390],
+    ["en", "dark", 390],
+  ].map(tried),
+);
+await done();
+console.log(`${passed} passed, ${failed.length} failed`);
+if (failed.length) {
+  console.log(failed.join("\n"));
+  process.exitCode = 1;
+}

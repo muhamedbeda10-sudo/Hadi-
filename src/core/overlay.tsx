@@ -3,32 +3,50 @@ import * as RD from "@radix-ui/react-dialog";
 import * as Drop from "@radix-ui/react-dropdown-menu";
 import * as Pop from "@radix-ui/react-popover";
 import * as Tip from "@radix-ui/react-tooltip";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   Fragment,
+  type CSSProperties,
+  type KeyboardEvent as Keys,
   type PointerEvent as Pointer,
   type ReactElement,
   type ReactNode,
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { cx, focusPath, giveBack, givingBack, keepPath, useMedia, useOverPage } from "../foundation/hooks";
+import { cx, focusPath, giveBack, givingBack, keepPath, useMedia, useOverPage, useStored } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
+import { showOver } from "./whole";
 
 /** Words shown on hover and focus. Never the only place something is said. */
-export function Tooltip({ words, children }: { words: ReactNode; children: ReactElement }) {
-  const { portal } = useHadi();
+export function Tooltip({
+  words,
+  side,
+  children,
+}: {
+  words: ReactNode;
+  /** `end` stands beside it, for signs one under the other. Default: over it. */
+  side?: "end";
+  children: ReactElement;
+}) {
+  const { portal, dir } = useHadi();
   return (
     <Tip.Root>
       <Tip.Trigger asChild onFocus={(e) => givingBack.now && e.preventDefault()}>
         {children}
       </Tip.Trigger>
       <Tip.Portal container={portal}>
-        <Tip.Content className="hd-tip" sideOffset={6} collisionPadding={8}>
+        <Tip.Content
+          className="hd-tip"
+          side={side && (dir === "rtl" ? "left" : "right")}
+          sideOffset={6}
+          collisionPadding={8}
+        >
           {words}
         </Tip.Content>
       </Tip.Portal>
@@ -377,10 +395,34 @@ export interface SidePanelProps {
   actions?: ReactNode;
   /** Change it when another row is opened, so the focus moves to the new title. */ panelKey?: string;
   /** Leaves the focus where it is, for a panel that is there from the start. */ quiet?: boolean;
+  /** From the open row to the one before and the one after it, without going back to the list. `keys` are those of the list in its order: `onShown` of `DataTable` gives them. The table brings the row into view by its `openKey`. */
+  steps?: { keys: string[]; now: string; onGo: (key: string) => void };
+  /** There is typed text: closing, and going on to another row, asks first. */ dirty?: boolean;
 }
+/** The row that was stepped to last, and which way: the panel of the next row may be another one, and its button takes the focus. */
+let stepped: { key: string; by: 1 | -1; when: number } | null = null;
 /** The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. */
-export function SidePanel({ title, sub, onClose, children, actions, panelKey, quiet }: SidePanelProps) {
-  const { t } = useHadi();
+export function SidePanel({ title, sub, onClose, children, actions, panelKey, quiet, steps, dirty }: SidePanelProps) {
+  const { t, format, dir } = useHadi();
+  const [confirm, question] = useConfirm();
+  const leave = async (go: () => void) => {
+    if (!dirty || (await confirm({ title: t.unsaved, confirm: t.discard, cancel: t.keep, danger: true }))) go();
+  };
+  const close0 = () => void leave(onClose);
+  const place = steps ? steps.keys.indexOf(steps.now) : -1,
+    goes = useRef<HTMLDivElement>(null),
+    nowKey = useRef<string | null>(null);
+  const step = (by: 1 | -1) => {
+    if (!steps) return;
+    // Whoever presses fast is further than what is drawn.
+    const from = stepped && Date.now() - stepped.when < 1500 ? steps.keys.indexOf(stepped.key) : place,
+      key = steps.keys[(from < 0 ? place : from) + by];
+    if (key === undefined) return;
+    void leave(() => {
+      stepped = { key, by, when: Date.now() };
+      steps.onGo(key);
+    });
+  };
   const id = useId(),
     head = useRef<HTMLHeadingElement>(null),
     panel = useRef<HTMLElement>(null),
@@ -388,12 +430,21 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     before = useRef<HTMLElement[]>([]),
     small = useMedia("(max-width: 900px)");
   useEffect(() => {
-    close.current = onClose;
+    close.current = close0;
+    if (steps) nowKey.current = steps.now;
   });
+  // Before the title takes the focus.
+  useLayoutEffect(() => showOver(panel.current), []);
   useEffect(() => {
     return () => {
       requestAnimationFrame(() => {
-        const to = before.current[0];
+        // After steps that is the row that was open last, not the one that was pressed first.
+        const last = nowKey.current,
+          row =
+            last === null
+              ? null
+              : [...document.querySelectorAll<HTMLElement>("[data-key]")].find((el) => el.dataset.key === last),
+          to = row?.querySelector<HTMLElement>(".hd-open,.hd-card-head .hd-btn") ?? before.current[0];
         if (to?.isConnected && (document.activeElement === document.body || !document.activeElement)) giveBack(to);
       });
     };
@@ -406,8 +457,15 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     if (path.length) before.current = path;
     // A question asked in here goes back to the title while the panel stands, and to the row when its answer closed the panel.
     keepPath(panel.current, [head.current!, ...before.current]);
-    if (!quiet) head.current?.focus({ preventScroll: !small });
-  }, [panelKey, small, quiet]);
+    const by = stepped && stepped.key === nowKey.current && Date.now() - stepped.when < 1500 ? stepped.by : 0;
+    if (by) {
+      // At the end of the list the button that was pressed is off, and the other one has the focus.
+      const [back, on] = goes.current?.querySelectorAll<HTMLButtonElement>("button") ?? [],
+        [one, other] = by > 0 ? [on, back] : [back, on];
+      (one?.disabled ? other : one)?.focus({ preventScroll: true });
+      stepped = null;
+    } else if (!quiet) head.current?.focus({ preventScroll: !small });
+  }, [panelKey, small, quiet, steps?.now]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".hd-dialog,.hd-drawer,.hd-float"))
@@ -418,26 +476,183 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   }, []);
   return (
     <aside className="hd-panel" aria-labelledby={id} ref={panel}>
-      <header className="hd-panel-head">
+      <header className="hd-panel-head" data-steps={place >= 0 || undefined}>
+        {place >= 0 && (
+          <div className="hd-panel-steps" ref={goes}>
+            <IconButton
+              tip={false}
+              label={t.previousRow}
+              title={t.previousRow}
+              icon={dir === "rtl" ? <ChevronRight /> : <ChevronLeft />}
+              disabled={place === 0}
+              onClick={() => step(-1)}
+            />
+            <IconButton
+              tip={false}
+              label={t.nextRow}
+              title={t.nextRow}
+              icon={dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
+              disabled={place === steps!.keys.length - 1}
+              onClick={() => step(1)}
+            />
+            <span className="hd-note" role="status">
+              {format.number(place + 1)} {t.of} {format.number(steps!.keys.length)}
+            </span>
+          </div>
+        )}
         <div className="hd-grow">
           <h2 className="hd-title-2" id={id} ref={head} tabIndex={-1}>
             {title}
           </h2>
           {sub && <p className="hd-muted">{sub}</p>}
         </div>
-        <IconButton label={t.close} icon={<X />} onClick={onClose} />
+        <IconButton label={t.close} icon={<X />} onClick={close0} />
       </header>
       <div className="hd-panel-body">{children}</div>
       {actions && <footer className="hd-actions">{actions}</footer>}
+      {question}
     </aside>
   );
 }
 /** A list and, when there is one, its side panel. */
-export function Beside({ children, panel }: { children: ReactNode; panel?: ReactNode }) {
+export function Beside({
+  children,
+  panel,
+  name,
+}: {
+  children: ReactNode;
+  panel?: ReactNode;
+  /** Gives the edge between them a grip, and keeps under this name how wide the person made the panel. The panel takes at least 300px and leaves the list 480px. */
+  name?: string;
+}) {
+  const { t } = useHadi(),
+    small = useMedia("(max-width: 900px)"),
+    [kept, keep] = useStored<number | null>(name && `panel.${name}`, null),
+    [pulled, setPulled] = useState<number | null>(null),
+    size = pulled ?? (typeof kept === "number" && kept > 0 ? kept : null);
   return (
-    <div className={cx("hd-beside", !!panel && "hd-beside-open")}>
+    <div
+      className={cx("hd-beside", !!panel && "hd-beside-open")}
+      data-sized={(!!name && !small) || undefined}
+      style={size && !small ? ({ "--hd-panel-size": `${size}px` } as CSSProperties) : undefined}
+    >
       <div className="hd-beside-main">{children}</div>
       {panel}
+      {!!panel && name && !small && (
+        <EdgeGrip
+          label={t.panelWidth}
+          least={300}
+          leaves={480}
+          usual={400}
+          size={size}
+          onPull={setPulled}
+          onKeep={keep}
+        />
+      )}
     </div>
+  );
+}
+/** The edge of what stands at the end of the page: pulled with a mouse, or a finger that rests on it first, moved with the arrows, put back by a double press. It stands inside what holds both, before what it sizes. */
+export function EdgeGrip({
+  label,
+  least,
+  leaves,
+  usual,
+  size,
+  onPull,
+  onKeep,
+}: {
+  label: string;
+  /** The narrowest it gets, and the least it leaves for what stands before it. */
+  least: number;
+  leaves: number;
+  usual: number;
+  size: number | null;
+  /** While it is pulled, and null when it is let go. */
+  onPull: (size: number | null) => void;
+  onKeep: (size: number | null) => void;
+}) {
+  const { dir, t } = useHadi(),
+    turn = dir === "rtl" ? -1 : 1,
+    grip = useRef<HTMLSpanElement>(null),
+    stop = useRef(() => {}),
+    [room, setRoom] = useState(0),
+    [held, hold] = useState(false);
+  useLayoutEffect(() => {
+    const both = grip.current?.closest(".hd-beside,.hd-shell");
+    if (!both || typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(() => setRoom(both.clientWidth));
+    see.observe(both);
+    return () => see.disconnect();
+  }, []);
+  useEffect(() => () => stop.current(), []);
+  const most = Math.max(least, (room || Number.MAX_SAFE_INTEGER) - leaves),
+    within = (w: number) => Math.round(Math.max(least, Math.min(w, most))),
+    width = within(size ?? usual);
+  const pull = (e: Pointer<HTMLElement>) => {
+    if (e.button || !e.isPrimary) return;
+    stop.current();
+    const el = e.currentTarget,
+      from = e.clientX,
+      top = e.clientY;
+    let on = e.pointerType === "mouse",
+      to: number | null = null;
+    // No text is marked on the way.
+    if (on) e.preventDefault();
+    hold(on);
+    const timer = on
+      ? undefined
+      : setTimeout(() => {
+          on = true;
+          hold(true);
+        }, 350);
+    el.setPointerCapture?.(e.pointerId);
+    const move = (m: globalThis.PointerEvent) => {
+      if (!on) {
+        // A thumb that only passes moves nothing.
+        if (Math.hypot(m.clientX - from, m.clientY - top) > 8) stop.current();
+        return;
+      }
+      if (to === null && Math.abs(m.clientX - from) < 3) return;
+      to = within(width - (m.clientX - from) * turn);
+      onPull(to);
+    };
+    const end = () => {
+      clearTimeout(timer);
+      hold(false);
+      el.removeEventListener("pointermove", move);
+      for (const over of ["pointerup", "pointercancel"] as const) el.removeEventListener(over, end);
+      stop.current = () => {};
+      if (to !== null) onKeep(to);
+      onPull(null);
+    };
+    stop.current = end;
+    el.addEventListener("pointermove", move);
+    for (const over of ["pointerup", "pointercancel"] as const) el.addEventListener(over, end);
+  };
+  const press = (e: Keys) => {
+    const to = { ArrowLeft: width + 16 * turn, ArrowRight: width - 16 * turn, Home: least, End: most }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    onKeep(within(to));
+  };
+  return (
+    <span
+      ref={grip}
+      className="hd-edge"
+      data-held={held || undefined}
+      hidden={room > 0 && room < least + leaves}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuenow={width}
+      aria-valuemin={least}
+      aria-valuemax={room ? most : undefined}
+      title={t.panelWidthHow}
+      tabIndex={0}
+      onPointerDown={pull}
+      onDoubleClick={() => onKeep(null)}
+      onKeyDown={press}
+    />
   );
 }

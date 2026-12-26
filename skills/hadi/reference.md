@@ -26,7 +26,7 @@ Part of the skill `hadi`: read `SKILL.md` first. For an application or a release
 
 A reference can say two things in two places. It can differ from the application that runs, from the data, or from what the person said after it was written. **Such a line is never settled in silence.** It becomes a question with both sides and their places, the result of each on one real case, and the answer you recommend. When the person spoke later about that very thing, the later word is what you recommend: "The book says 3, you said 4 on the 5th. 4?"
 
-- They go to the person as one list, each answered by a word; a long one in rounds, what holds up most first. The lines that do not hang on them go on meanwhile.
+- They go to the person as one list, each answered by a word; a long one in rounds, what holds up most first, all of them before the card's yes. The lines that do not hang on them go on meanwhile.
 - **An application that runs and works a figure out differently** is a change to a calculation: the old and the new result side by side (`gates.md`). Where the owner gave the reference to be followed, the application follows it and the line is told; where they did not say which of the two is right, it is a question like the others.
 - An example in the reference that does not follow from its own rule is a question too. Neither the rule nor the test is bent to fit it.
 - The answer goes into `docs/system.md` with its date, and the row says that it differs from the reference and why. The next reader would otherwise "repair" it back.

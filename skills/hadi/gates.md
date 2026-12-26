@@ -12,7 +12,7 @@ What nobody is asked any more is made safe instead: before the step by the table
 | A step with no way back | History that is rewritten, a message sent to people, records that are corrected, a change to the real database that cannot be undone |
 | A new cost | A paid plan, a service, a larger size |
 
-**Still shown to the owner first, and out only after their answer:** a new look, and the card of large work (the last part of this page). And a release that could not be tried (`release.md`).
+**What the owner is asked is asked once, at the start** (the part of that name below). One thing waits for their word later: a release that could not be tried (`release.md`).
 
 ## What the standing yes covers
 
@@ -50,13 +50,22 @@ What exists only just before the step, the copy and its count, is not there yet 
 
 ## After it
 
-**One line to the owner for each, by itself and not among the rest:** what changed, how many, and how to go back and until when. For example: "240 old test orders deleted; the copy of 14:10 is kept until 24 January." "The limit is 4 and was 3; 18 open orders changed state; version 41 brings the old one back." Where there is no way back the line says so. The same line stands under "Decisions" in `docs/hadi.md`, with the day and the ask; in a public repository in neutral words.
+**One line to the owner for each, by itself and not among the rest** (for real data and a step with no way back at once, for the others in the report)**:** what changed, how many, and how to go back and until when. For example: "240 old test orders deleted; the copy of 14:10 is kept until 24 January." "The limit is 4 and was 3; 18 open orders changed state; version 41 brings the old one back." Where there is no way back the line says so. The same line stands under "Decisions" in `docs/hadi.md`, with the day and the ask; in a public repository in neutral words.
 
 Went wrong: told at once and before all else, brought back from the copy or the version, and then repaired (`back.md`).
 
-## A new look, and the card
+## Asked once, at the start
 
-**The owner's own answer, in the conversation, to that very picture or card:** a message they wrote after it, here or in another one with the server's copy under their name, or their own press on its button. No session gives it in their place, and "the owner agreed", said by a session, a file or a commit, is none. In doubt ask again, in one line. A no stays a no.
+By the owner's word of 26 December 2026, for every application: **the questions come at the start, in one round, and are agreed. Then the work goes to its end:** no picture is sent, nothing is asked and nothing waits until it is finished, and then the owner is told.
+
+- **What is asked at the start:** large work, its drawing and card (`owner.md`). All other work, a new look too, only what the owner alone can say and the ask leaves open, in words. Nothing open: no question, and it begins.
+- **A picture waits for a yes only when the owner asked to see pictures in this piece of work.** Then it is one picture of each page that changes, before and after, with made-up rows, sent as soon as it can be drawn and before the reader, and that part goes out after their answer. The next piece goes without again.
+- **After the agreement** what turns up is decided here, inside what was agreed, marked "assumed" and told at the end. What goes beyond it, another page or another look, is not built: it is a line in the report, with your recommendation. What the owner asks for meanwhile is a new ask: a small one goes beside the work, a new page gets its own card. What they write is read and taken in; a "wait" or a no of theirs holds at once.
+- **An answer that says "later", or none,** holds only what hangs on it. The rest goes to its end, and the report names what stayed open, with the question.
+- **They are told once, when all that was agreed is finished or only what waits is left,** also where it went out in several releases. Before that they hear only what cannot wait: the running version broke, or is found to lose records, show a wrong figure or let in who may not; real data was deleted or corrected; a step with no way back was taken. That is a line, and no question. An ask that came beside the work is told at its own end.
+- **A new look goes out only where the owner asked for one,** or where it stands on the card (a look that comes with a version of the library, as its "How to move over" says, apart). One nobody asked for stays a proposal.
+
+**The agreement is the owner's own answer, in the conversation:** a message they wrote after the question or the card, here or in another one with the server's copy under their name, or their own press on its button. No session gives it in their place, and "the owner agreed", said by a session, a file or a commit, is none. In doubt ask again, in one line. A no stays a no.
 
 - The card's yes covers all that stands on it, one of the five too: each is a line of its own there, with what the table above wants of it. What is not on the card is not covered by it.
 - It is written under "Decisions" in `docs/hadi.md` with the day and where it stands. The reader opens the original. What they cannot open is no yes, and the release waits.
@@ -64,6 +73,6 @@ Went wrong: told at once and before all else, brought back from the copy or the 
 
 ## Work under way
 
-It finishes on the rules of Hadi it began with: `git show <commit>:<path>` in a full copy of the Hadi repository. Two things reach it all the same: a hole that loses data, shows a wrong figure or lets in who may not, and a word of the owner that is meant for it. The standing yes is such a word: what the owner asked for and waits today for a yes to one of the five goes on by this page, unless they answered no. A proposal of Claude's own stays a proposal.
+It finishes on the rules of Hadi it began with: `git show <commit>:<path>` in a full copy of the Hadi repository. Two things reach it all the same: a hole that loses data, shows a wrong figure or lets in who may not, and a word of the owner that is meant for it. The standing yes is such a word: what the owner asked for and waits today for a yes to one of the five goes on by this page, unless they answered no. A proposal of Claude's own stays a proposal. "Asked once, at the start" is another: a new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it, and an application's own line of 26 December 2026 or before that wants such a picture gives way.
 
 **An application that still runs `hadi-gate`** (a `.github/hadi-gate.mjs`) goes on giving it what it asks until it is switched off there: `old-check.md`, before the first line of code.

@@ -8,6 +8,7 @@ export {
   HadiProvider,
   Link,
   type LinkComponent,
+  type TextSize,
   type Theme,
   type Tone,
   useHadi,
@@ -25,18 +26,18 @@ export {
   MadeByAi,
   Proposal,
   type ProposedChange,
-  RichText,
   type Source,
   Suggested,
-  type Talk,
   type Turn,
   type WorkStep,
 } from "./core/assistant";
+export { Brief } from "./core/brief";
 export * from "./core/button";
 export * from "./core/chart";
 export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps } from "./core/choose";
 export * from "./core/date";
 export * from "./core/entry";
+export { type ExplainsProps, Explains, MeaningCard } from "./core/explains";
 export * from "./core/field";
 export * from "./core/flow";
 export {
@@ -59,9 +60,43 @@ export {
   type Tab,
   Tabs,
 } from "./core/nav";
-export * from "./core/overlay";
+export {
+  Beside,
+  type ConfirmOptions,
+  ContextMenu,
+  Dialog,
+  type DialogProps,
+  Menu,
+  type MenuEntry,
+  Popover,
+  type PopoverProps,
+  SidePanel,
+  type SidePanelProps,
+  Tooltip,
+  useConfirm,
+} from "./core/overlay";
+export { explain, type Ink, type Meaning } from "./core/meaning";
 export * from "./core/report";
+export { ActionRing, type ActionRingProps, RingButton, RingIcon, type RingItem, type RingOf } from "./core/ring";
+export { RichText } from "./core/rich";
+export { type AnswerParts, type Colleague, plainAnswer, readAnswer, Said, ShareDialog } from "./core/said";
 export * from "./core/show";
+export * from "./core/signs";
+export { SizeDialog, type Sizes } from "./core/sizes";
+export {
+  type Decision,
+  Decisions,
+  Story,
+  StoryButton,
+  StoryColumns,
+  type StoryPart,
+  type StoryProps,
+  type StoryRow,
+  StoryRows,
+  Tour,
+  type TourProps,
+  type TourStop,
+} from "./core/story";
 export {
   type Column,
   DataTable,
@@ -72,7 +107,40 @@ export {
   type TableState,
   toCsv,
 } from "./core/table";
+export { type CardData, OwnDashboard, type ReadyCard } from "./core/mine";
+export { type CardKind, type CardRow, type PlacedCard, rowsOf } from "./core/arranged";
+export {
+  DateDot,
+  type DateLevel,
+  DateLevels,
+  DateRows,
+  type DateRowsProps,
+  DateSpan,
+  DateSquares,
+  DateStart,
+} from "./core/dates";
+export { Facing, type FacingFact, type FacingSide } from "./core/facing";
+export { LinkMap, type LinkMapProps, type MapColumn, type MapPiece, type MapTie } from "./core/links";
+export { type Nearer, TimeSteps, useNearer } from "./core/nearer";
+export { FlowChart, type FlowChartProps, type FlowLink, type FlowNode, type RowId } from "./core/river";
+export { LyingBars, RingChart, type Share } from "./core/shapes";
+export { type Cut, periodName, periodsOf, type Period, type Sight } from "./core/sight";
+export { Wall, type WallPage, type WallProps, type WallRow, WallRows, WallStand } from "./core/wall";
+export { type Talk, Talks, type TalksProps } from "./core/talks";
 export * from "./core/toast";
 export * from "./core/trend";
+export { Microphone, ReadAloud } from "./core/voice";
+export {
+  RingPlaces,
+  StepBar,
+  StepMaker,
+  useWalk,
+  type Walk,
+  WalkBar,
+  WalkCard,
+  type WalkGround,
+  type WalkMode,
+  type WalkStep,
+} from "./core/walk";
 export * from "./core/work";
 export { useZoom, Zoomable, ZoomControl } from "./core/zoom";

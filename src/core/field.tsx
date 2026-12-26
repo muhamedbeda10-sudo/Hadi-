@@ -18,7 +18,7 @@ import {
 } from "react";
 import { numberFault } from "../foundation/format";
 import { cx, toUnread } from "../foundation/hooks";
-import { useHadi } from "../foundation/provider";
+import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 
 export interface FieldProps {
@@ -192,6 +192,8 @@ export interface Option {
   label: string;
   count?: number;
   disabled?: boolean;
+  /** A dot of this colour before the name, where the page gives it one. In `Combobox` and `MultiSelect`. */
+  tone?: Tone;
 }
 export const Select = forwardRef<
   HTMLSelectElement,

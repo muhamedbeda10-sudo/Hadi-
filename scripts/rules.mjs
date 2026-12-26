@@ -4,6 +4,7 @@
 //   node scripts/rules.mjs --check   fails when a skill is behind the guide, when the guide or a skill names something the package does not have,
 //                                    or when a page of a skill is too long to be read whole
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { PIECES } from "../bin/hadi-check.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const read = (p) => readFileSync(at(p), "utf8");
@@ -56,6 +57,19 @@ for (const file of ["docs/guide.md", ...skills]) {
     if (!has.has(name)) unknown.push(`${file} names \`${name}\`, which the package does not have`);
 }
 
+// The check counts the pieces of the guide's list: the same ones, in the same order, and each names what is looked for.
+const told = list("What every application takes").split("\n"),
+  apart = [
+    ...PIECES.flatMap(([name, parts], i) =>
+      !told[i]?.startsWith(`${i + 1}. **${name}`)
+        ? [`hadi-check has "${name}" as piece ${i + 1}, and the guide's list has not`]
+        : parts
+            .filter((p) => !p.split(".").every((x) => told[i].includes(`\`${x}`)))
+            .map((p) => `piece ${i + 1} of the guide does not name ${p}, which hadi-check looks for`),
+    ),
+    ...(told.length > PIECES.length ? [`the guide's list has ${told.length} pieces, hadi-check ${PIECES.length}`] : []),
+  ];
+
 // 3. A page that is longer is cut when it is opened again, and what was cut is not known to be missing.
 const PAGE = 25_000;
 const long = skills
@@ -63,7 +77,7 @@ const long = skills
   .filter(([, size]) => size > PAGE)
   .map(([file, size]) => `${file} has ${size} characters, over ${PAGE}: give a part of it a page of its own beside it`);
 
-const faults = [...behind.map((f) => `${f} is behind the guide: run npm run docs`), ...unknown, ...long];
+const faults = [...behind.map((f) => `${f} is behind the guide: run npm run docs`), ...unknown, ...apart, ...long];
 if (faults.length) {
   console.error(faults.join("\n"));
   process.exit(1);
