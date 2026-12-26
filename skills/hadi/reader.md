@@ -36,6 +36,7 @@ Part of the skill `hadi`. One person reads each release, once as a whole, and di
 | Rows from before the change, one that has none of the new fields, and an address of a page that someone kept | Empty, "null", a crash |
 | **Everywhere the thing appears:** other pages, the search and the filters, the export, the print (from a dark screen too), the reports, permissions, the history, alerts, work in the background, links to other systems | What was there before must know it, and one figure is one rule |
 | What was built again or switched off: each function it had, and all that hung on it | Lost in silence |
+| An assistant, where the change touches one: a question whose answer the application does not have, one that asks it to guess, a sum of two figures, and an order whose number holds digits | An invented figure looks like a true one. It says that it does not know, each figure is the one on the page, and the order is named |
 | The version before, writing on the database of the new one | It is the way back |
 
 4. **The page,** where one changed: the pictures in `docs/shots/` first, a new look against the owner's words, and against the card or the picture they said yes to where there is one, then the page itself, in light and dark, on a desk and on a phone, once, for the owner's earlier remarks and the fifteen lines of `checklist.md`. What the program measured is not looked at again.

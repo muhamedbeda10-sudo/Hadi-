@@ -245,11 +245,33 @@ Every part is left out where the application does not have it. Your own sticky t
 
 ## The assistant
 
-The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer a piece at a time by changing the last `Turn`. A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer by changing the last `Turn`, once it passed ("No figure of its own" below). A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+
+### No figure of its own
+
+The model chooses what to ask and writes the words. Every figure comes from the application, and the server sees to it. The pattern, as one application runs it:
+
+1. **The tools give each figure behind a symbol:** `a7=596.83`, with its unit and what it is of. They call the calculation of the pages, and one more tool works out a sum, a difference or a share of figures that were given. What is not known comes back as "not known", with what has to be put right.
+2. **The model writes the symbol, and never the figure:** "[[a7]] are missing". For a drawing, a table or a file it names the set and the columns, and the server puts the rows in.
+3. **The server looks at the answer before anybody sees it.** A symbol that was never given, or a digit that is left (in any writing, `\d` with Unicode) once the symbols and what is allowed below are taken out: the model writes it again, and after the second time the person reads that there is no sure answer. So an answer is not shown piece by piece before it passed; meanwhile the panel says what is being looked up.
+4. **Then the server puts the figures in,** written as the pages write them, and each one opens its rows.
+
+**What holds digits and is no figure** gets through, so that a true answer is not refused:
+
+- An order, a part, a supplier, a paper: a tool gives it as a symbol of its own (`[[O1]]`), and the page shows its real name and opens it.
+- A text of the application's data with a digit in it ("Copper wire, 2.5 mm"): the server keeps each text it sent, and that very text may be said again. A text of digits alone is not kept so, or every such number would pass.
+- A day or a quantity that the person typed: the tool that uses it gives it back as a symbol. A code they typed that no tool finds is said to be not there, without repeating it.
+- The numbers of a list at the start of a line.
+
+A number in words ("about twenty") no such look finds. The instructions of the model forbid it, and the reader tries it. A figure that the model reads off a paper or a picture is no calculation: it is a `Suggested` value beside its field until a person takes it.
+
+**The tests** run with a stand-in for the model, so they cost nothing: an answer with a digit is refused, a symbol that was never given too, an order with digits in its number gets through, and a question whose answer the application does not have ends without a number. The last one is also asked once of the real model on the temporary version.
+
+### The panel
 
 - The words of the empty panel say that it can also do things. For one that only reads, give your own: `strings={{ askAbout: "Ask about what is on this page." }}` on the provider.
 - `note` puts your own words under the box, and `note={false}` none.
-- An answer in its parts: ask the model to write the answer first, `= name | figure | note` for each figure, a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
+- An answer in its parts: ask the model to write the answer first, `= name | [[a7]] | note` for each figure (the server puts the figure in), a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
 - `next` gives two or three whole questions under the last answer. A press sends one at once, so they ask and change nothing. A suggestion of `suggestions` only fills the box.
 - `talks` with `onTalk` gives the conversations kept, `onFull` the button for the whole window, `onShare` the way to `ShareDialog`. What is kept, for how long, and who may open a shared one is decided and checked on the server.
 - Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`.

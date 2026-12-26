@@ -40,7 +40,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 - **A page changed:** `node <hadi>/bin/hadi-measure.mjs <address> <pages> --pictures docs/shots`. Repair what it finds; nobody looks at that again.
 - **Round again until every finish line passes:** build, try each line, repair the cause of what failed, try that again and what the repair touched. What passed is not built or tried again. An ask goes to the reader when all its own lines pass; the ready ones do not wait for it.
 - The version before still works on the same data: a change to the database only adds. A new setting, key or address is tried before the build (`release.md`).
-- **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. What the library has no shape for goes to Hadi, not into one application.
+- **Open the skill only when the work has it:** a chart, `dataviz`, before it is drawn. An assistant, `claude-api`, and it invents no figure: "No figure of its own" in `docs/integration.md`. A new table or a link to another system, `plan-system`. The order of a page, `arrange-screens`. A new look, `hadi-look`. What the library has no shape for goes to Hadi, not into one application.
 
 The pull request says in a few lines what was built, each of the five in it by name, which skills were opened, how it was tried, what could not be tried, and the version to go back to. A decision has its line in `docs/hadi.md`. All of it is in before the pull request is marked ready. The same check still fails after two repairs: "Until it is right", in step 4.
 
