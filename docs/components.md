@@ -748,7 +748,7 @@ The frame of an application: the pages in a menu at the side with one thin bar o
 | `menu` | `"narrow" \| "wide" \| "always-narrow"` |  | How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. |
 | `children` | `ReactNode` | needed |  |
 | `top` | `"bar" \| "corner"` |  | `corner` for `nav="side"`: no bar on top. The search, the story, the assistant and the bell stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. |
-| `start` | `ReactNode` |  | At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. |
+| `start` | `ReactNode` |  | At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. It stands at one place at a time and moves with the page and the width: whoever fills a place in it from elsewhere (a portal) takes that place with a `ref` that is a function, and is told of the new one. |
 | `onSearch` | `() => void` |  | Opens the command palette, from the top bar. |
 | `searchWords` | `string` |  | What the search finds, in its box: "Order, part or page". |
 | `notifications` | `ReactNode` |  | `Notifications`, in the top bar after the search. |
@@ -2532,4 +2532,40 @@ What stands round a printed paper: whose it is, its number and date on top, the 
 | `onSend` | `(problem: Problem) => Promise<void>` | needed | Keeps it. When it fails the words and the picture stay in the window. The application adds who sent it. |
 | `title` | `string` | needed | Name of the open page. |
 | `picture` | `() => Promise<Blob \| null>` |  | Takes the picture in another way, such as from a desktop application. |
+
+## What changed, and what somebody follows
+
+### Follow
+
+The star of whoever wants to hear of a thing: in its row, and with its word under the name of its panel. The star of whoever wants to hear of a thing: alone in its row, in a column of its own, and with its word (`long`) in the `sub` of its `SidePanel`.
+
+- **Interaction:** Press, Enter or Space. It says what it will be, and the application keeps it.
+- **States:** On it is filled. `busy` while it is kept.
+- **Small screens:** Always to be seen, 44px square.
+- **Accessibility:** Pressed or not, with the name of the thing.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `name` | `string` | needed | Of what it is the star: “WO-1042”. It is said with it. |
+| `on` | `boolean` | needed |  |
+| `onFollow` | `(on: boolean) => void` | needed | Pressed: whether it is followed from now on. The application keeps it with the account, and tells what changes in `Notifications`. |
+| `long` | `boolean` |  | With its word, for the head of a panel. Without it the star stands alone, for a row: it shows where the hand is, and always where it is on. |
+| `means` | `ReactNode` |  | What following brings here, on hover: “You hear of it when a new plan changes it”. |
+| `busy` | `boolean` |  | It is on its way: no second press. |
+
+### Was
+
+That a thing stands otherwise than before, such as in the plan or the files before these: a line under its `Status` with what it was, or a sign alone. Nothing where nothing changed. A line under a `Status`: what the thing was before. `alone` beside a name in a long list, where a second line would make some rows higher.
+
+- **Interaction:** None. `says` stands on hover.
+- **States:** Better, worse, new, or only what it was. Nothing where nothing changed.
+- **Small screens:** The same line in the card.
+- **Accessibility:** The arrow is read as words, and the colour never stands alone.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `state` | `string` |  | How it stood before, in the same word that the state has everywhere: “Ready”. Left out for what is new. |
+| `turn` | `"better" \| "worse" \| "new"` |  | What became of it. Only where the application knows which way is better; else it is left out, and the line says what was. |
+| `says` | `string` |  | The whole change in a sentence, on hover: “Its start was 3 Jan, now 10 Jan”. |
+| `alone` | `boolean` |  | The sign without the words, beside something in a long list. Its words are then heard and shown on hover. |
 

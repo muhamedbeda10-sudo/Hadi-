@@ -37,6 +37,7 @@ The pieces. Each stands in the library, and the check counts them:
 16. **A page of one's own.** `OwnDashboard` from cards the application already has. It stands beside the pages of the work and takes the place of none.
 17. **The large screen.** `Wall` for a television in the plant or a meeting, on an address of its own, with the figures of the pages and no others.
 18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
+19. **What changed, and what somebody follows.** `Was` under a state says what it was before the last files, plan or shift, and `Follow` is the star of whoever wants to hear of one thing: the application keeps it with the account and tells what becomes of it in `Notifications`. Fits where a list is worked out anew again and again. Better or worse is said only where the application knows which is which.
 <!-- /guide -->
 
 A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. After the card's yes the first four go out first, since they need no new data; the rest follow with the pages they stand on. How each is put in, with examples: `docs/integration.md`. What each takes: `docs/components.md`, by its name. Most of them work together on the gallery's page of orders, `gallery/works.tsx` in the Hadi repository (not in the package).

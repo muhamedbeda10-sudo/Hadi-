@@ -87,17 +87,21 @@ export function DataPage({
   strip,
   table,
   panel,
+  name,
 }: {
   /** Heard by a screen reader; the menu and the tabs already show it. */ title: string;
   /** Tabs or counts that filter. */ strip?: ReactNode;
   /** A `DataTable` with `fill`. */ table: ReactNode;
   panel?: ReactNode;
+  /** Gives the panel's edge a grip, and keeps under this name how wide the person made it. */ name?: string;
 }) {
   return (
     <Page fill>
       <h1 className="hd-sr">{title}</h1>
       {strip}
-      <Beside panel={panel}>{table}</Beside>
+      <Beside panel={panel} name={name}>
+        {table}
+      </Beside>
     </Page>
   );
 }

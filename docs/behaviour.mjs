@@ -187,6 +187,20 @@ export const behaviour = {
     "None.",
     "The colour never stands alone.",
   ],
+  Follow: [
+    "The star of whoever wants to hear of a thing: alone in its row, in a column of its own, and with its word (`long`) in the `sub` of its `SidePanel`.",
+    "Press, Enter or Space. It says what it will be, and the application keeps it.",
+    "On it is filled. `busy` while it is kept.",
+    "Always to be seen, 44px square.",
+    "Pressed or not, with the name of the thing.",
+  ],
+  Was: [
+    "A line under a `Status`: what the thing was before. `alone` beside a name in a long list, where a second line would make some rows higher.",
+    "None. `says` stands on hover.",
+    "Better, worse, new, or only what it was. Nothing where nothing changed.",
+    "The same line in the card.",
+    "The arrow is read as words, and the colour never stands alone.",
+  ],
   Badge: ["A short label: an action, a kind.", "None.", "Six tones.", "None.", "The word carries the meaning."],
   Figure: [
     "A number read from a step away.",

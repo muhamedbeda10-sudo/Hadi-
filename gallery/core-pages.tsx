@@ -18,6 +18,41 @@ export interface Leaf {
   ready: "ready" | "show" | "experimental";
   items: Specimen[];
 }
+function Marked({ l }: { l: L }) {
+  const [on, setOn] = useState(true);
+  return (
+    <div className="hd-row" style={{ alignItems: "start", gap: 32 }}>
+      <div>
+        <H.Status tone="danger">{l("Missing material", "ينقصه مواد")}</H.Status>
+        <H.Was state={l("Ready", "جاهز")} turn="worse" says={l("Its start did not move.", "لم يتغير موعد بدايته.")} />
+      </div>
+      <div>
+        <H.Status tone="success">{l("Ready", "جاهز")}</H.Status>
+        <H.Was state={l("Missing material", "ينقصه مواد")} turn="better" />
+      </div>
+      <div>
+        <H.Status tone="info">{l("Waits for a delivery", "ينتظر توريدًا")}</H.Status>
+        <H.Was turn="new" />
+      </div>
+      <div>
+        <H.Status tone="neutral">{l("Line B", "الخط ب")}</H.Status>
+        <H.Was state={l("Line A", "الخط أ")} />
+      </div>
+      <span className="hd-row">
+        <b>WO-1042</b>
+        <H.Was state={l("Ready", "جاهز")} turn="worse" alone />
+        <H.Follow name="WO-1042" on={on} onFollow={setOn} />
+      </span>
+      <H.Follow
+        long
+        name="WO-1042"
+        on={on}
+        onFollow={setOn}
+        means={l("You hear of it when it changes.", "يصلك خبر عندما يتغير.")}
+      />
+    </div>
+  );
+}
 const Hold = <T,>({ start, children }: { start: T; children: (v: T, set: (v: T) => void) => ReactNode }) => {
   const [v, set] = useState<T>(start);
   return <>{children(v, set)}</>;
@@ -683,6 +718,14 @@ export function corePages(l: L): Leaf[] {
       group: g.core,
       ready: "ready",
       items: [
+        {
+          name: "Was, Follow",
+          note: l(
+            "What a thing was before, under its state, and the star of whoever wants to hear of it.",
+            "ما كان عليه الشيء قبل ذلك، تحت حالته، ونجمة من يريد أن يعرف أخباره.",
+          ),
+          node: <Marked l={l} />,
+        },
         {
           name: "Figure",
           node: (

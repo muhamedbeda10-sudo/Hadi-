@@ -60,6 +60,7 @@ A list that fills the window: one strip, one toolbar, the table, and the details
 | `strip` | `ReactNode` |  | Tabs or counts that filter. |
 | `table` | `ReactNode` | needed | A `DataTable` with `fill`. |
 | `panel` | `ReactNode` |  |  |
+| `name` | `string` |  | Gives the panel's edge a grip, and keeps under this name how wide the person made it. |
 
 ### PlanningWorkspace
 

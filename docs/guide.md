@@ -76,6 +76,7 @@ What was tried in one application and is better there belongs to all of them. Ea
 16. **A page of one's own.** `OwnDashboard` from cards the application already has. It stands beside the pages of the work and takes the place of none.
 17. **The large screen.** `Wall` for a television in the plant or a meeting, on an address of its own, with the figures of the pages and no others.
 18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
+19. **What changed, and what somebody follows.** `Was` under a state says what it was before the last files, plan or shift, and `Follow` is the star of whoever wants to hear of one thing: the application keeps it with the account and tells what becomes of it in `Notifications`. Fits where a list is worked out anew again and again. Better or worse is said only where the application knows which is which.
 
 A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. None is put in empty: a map with nothing to hang, or a morning with nothing to say, is left out. After the card's yes the first four go out first, since they need no new data; the rest follow in the order their pages are worked on. A drawing or a page people have not seen is a new look: it stands on the card, and no picture is sent after it.
 
@@ -312,6 +313,8 @@ One kind of thing has one shape in every application. Before drawing something n
 | Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
 | Rows that belong under something, such as orders under their product | `DataTable` with `groupBy`; what is finished starts closed | A table for each, the name repeated in every row |
 | The state of a thing | `Status`: a sign and a word | A colour alone |
+| What it was before | `Was` under it | A second badge, or two columns to compare |
+| To hear of one thing later | `Follow` | A list each person writes for themselves |
 | A thing to do about a row | `Badge` that names the action, or a button in the row | A colour on the row |
 | Progress through stages | `StageCell`, `Progress` | A percentage alone |
 | A worked-out figure in words or in a cell | `Explained` | A footnote |

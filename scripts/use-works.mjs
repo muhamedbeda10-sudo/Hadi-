@@ -57,6 +57,43 @@ const enter = async (what, [lang, theme, width], before = () => {}) => {
   await page.evaluate(() => document.fonts.ready);
   return { page, who, phone, clean, within, leave, stuck };
 };
+/** What changed in it and what is followed: the star in a row and in the panel, and the line with what was. */
+const marks = async (how) => {
+  const { page, who, phone, clean, leave, stuck } = await enter("marks", how);
+  try {
+    const row = phone ? ".hd-cards > :nth-child(1), tbody tr:nth-child(1)" : "tbody tr:nth-child(1)",
+      star = page.locator(row).first().locator(".hd-follow"),
+      seen = () => star.evaluate((e) => Number(getComputedStyle(e).opacity)),
+      pressed = (l) => l.getAttribute("aria-pressed");
+    await star.scrollIntoViewIfNeeded();
+    if (phone) {
+      const box = await star.boundingBox();
+      say(`${who} the star is there without a mouse`, (await seen()) === 1);
+      say(`${who} and fits a finger`, box.width >= 44 && box.height >= 44, `${box.width} x ${box.height}`);
+      await star.tap();
+    } else {
+      await page.mouse.move(2, 2);
+      say(`${who} a star that is off waits for the hand`, await comes(async () => (await seen()) === 0));
+      await star.focus();
+      say(`${who} and shows for the keyboard`, await comes(async () => (await seen()) === 1));
+      await page.keyboard.press("Enter");
+    }
+    say(`${who} a press follows`, await comes(async () => (await pressed(star)) === "true"));
+    say(`${who} and opens no row`, (await page.locator(".hd-panel h2").count()) === 0);
+    say(`${who} what was stands under a state`, (await page.locator("[data-column=state] .hd-was").count()) > 0);
+    await clean("list");
+    await page.locator(row).first().locator(".hd-open, .hd-card-open, button:not(.hd-follow)").first().click();
+    const long = page.locator(".hd-panel .hd-follow, [role=dialog] .hd-follow").first();
+    await long.waitFor();
+    say(`${who} the panel knows it is followed`, (await pressed(long)) === "true");
+    await clean("panel");
+    await long.click();
+    say(`${who} the panel lets go, and the row with it`, await comes(async () => (await pressed(star)) === "false"));
+  } catch (e) {
+    stuck(e);
+  }
+  await leave();
+};
 /** What explains it: its card, its side panel, its story and its tour. */
 const works = async (how) => {
   const { page, who, phone, clean, within, leave, stuck } = await enter("works", how),
@@ -65,6 +102,7 @@ const works = async (how) => {
     const card = page.locator(".hd-meaning");
     if (!phone) {
       const cell = page.locator("tbody tr:nth-child(3) [data-column=steel]");
+      await cell.scrollIntoViewIfNeeded();
       const at = await cell.boundingBox();
       await page.mouse.move(at.x + 8, at.y + 8);
       await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2, { steps: 3 });
@@ -283,6 +321,7 @@ const windows = [
 ];
 await Promise.all(windows.map(works));
 await Promise.all(windows.map(helps));
+await Promise.all(windows.map(marks));
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
 if (failed.length) {
