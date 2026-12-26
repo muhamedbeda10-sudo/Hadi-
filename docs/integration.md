@@ -298,11 +298,47 @@ Every part is left out where the application does not have it. Your own sticky t
 
 ## The assistant
 
-The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer a piece at a time by changing the last `Turn`. A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer by changing the last `Turn`, once it passed ("No figure of its own" below). A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+
+### No figure of its own
+
+By the owner's word of 26 December 2026. The model understands the question, chooses what to ask and explains what came. Where a figure comes from, in this order:
+
+1. **The application works it out already** (the reject rate, what is short): a tool calls that very calculation, the one the page uses.
+2. **A new question with no calculation behind it** ("how many inspections on this machine this week"): a query that only reads, and the database counts. The answer says that it was counted now, from which rows and which days.
+3. **The model works one out itself: never.** Where neither gives it, the answer says that it is not known and what is missing, with no estimate.
+
+**The query of step 2 is safe by how it is made:**
+
+- The model names a table, columns, filters and a count, a sum, a smallest, a largest or an average, out of a list the application gives it. The application writes the query. Where the model has to write SQL itself: one `SELECT`, read by a real parser, over views made for this that hold only this person's rows, calling listed functions alone, never `set_config` or `pg_sleep`. (A view of Postgres runs with its owner's rights and passes over row security, unless it is made with `security_invoker`, from version 15 on.)
+- It runs with what the asking person may see, taken from the server's own sign-in, and through an access to the database that can only read.
+- One statement, with a limit on time and on rows, such as five seconds and a thousand rows. The count is made in the database and never of the rows that came through the limit; a list that was cut says so. A query that ran out of time is "not known".
+- Different units are never added, and rows whose figure is not known are named beside the total.
+- **It never gives a figure that step 1 has,** or one thing shows two numbers. Beside each calculation stands what it answers and which count, sum or share it is made of; a query for the same figure is refused with the name of the calculation to ask. The same figure, and not the same columns: a count that no calculation gives passes.
+- A new question that comes back often is proposed as a calculation of the application, in the next report, and then belongs to step 1.
+
+**The server holds it, and not the model.** The pattern, as one application runs it, with what its reader found missing:
+
+1. **The tools give each figure behind a symbol:** `a7=596.83`, with its unit and what it is of. One more tool works out a sum, a difference or a share of figures that were given, and refuses what a calculation has. What is not known comes back as "not known", with what has to be put right. A symbol belongs to one conversation and one state of the data: when that changed, it is asked anew. Where the data changes all day it holds for its answer, and the next question asks again.
+2. **The model writes the symbol, and never the figure:** "[[a7]] are missing". For a drawing, a table or a file it names the set and the columns, and the server puts the rows in.
+3. **The server looks at all words of the model before anybody sees them:** the answer, the titles and sentences of a file or a drawing, a `Proposal`, a message, a `Brief`, an `Insight`, `next`, the name of the conversation. Refused is a symbol that was never given, a number sign of any writing (`/\p{N}/u` in JavaScript, where `\d` misses ٢٠; `isnumeric()` in Python), and a number in words, in the languages of the application (zero, two, twenty, half, عشرين, نص; "one", m² and m³ pass). In Arabic `\b` finds no edge of a word: look with `\p{L}`, with و, ب, ل and ال joined on, and for the form for two (طلبين). The model is told which word it was and writes it again; after the second time the person reads that there is no sure answer. So nothing is shown piece by piece before it passed, and `steps` say meanwhile what is being looked up.
+4. **Then the server puts the figures in,** with their unit and written as the pages write them, before `readAnswer` reads it. In a line `= name | [[a7]] | note` and in a head it puts plain words, with no `|` in them; those open their rows by `sources`. In other sentences the figure can be a link.
+
+**What holds digits and is no invented figure** gets through, so that a true answer is not refused:
+
+- An order, a part, a supplier, a paper: a tool gives it as a symbol of its own (`[[O1]]`), and the page shows its real name and opens it.
+- A text of the application's data with a digit or a number word in it ("Copper wire, 2.5 mm", "Two-way valve"): the server keeps each text it sent, and that very text may be said again. A text that is only a number, or a number with its unit ("20 kg"), is given as a symbol instead, or every "20 kg" would pass.
+- A day or a quantity for a tool: it stands in the person's own words or is a symbol, otherwise the tool refuses it, and it comes back as a symbol marked "from the question", which is never given as a result. "Next Sunday" is worked out by a tool. A name the person typed for a report stays letter for letter, and a code that no tool finds is said to be not there.
+- A paper that somebody attached: a program reads its text and gives each number as a symbol marked "from the paper". One that goes into a field is a `Suggested` value until a person takes it.
+- The numbers of a list at the start of its lines, counted up from 1.
+
+**The tests** run with a stand-in for the model, so they cost nothing. Step 1: the figure is the one on the page. Step 2: the count is right on made-up rows, somebody who may not see them gets none, a query that writes, takes too long or works out what step 1 has is refused. Step 3: a question whose answer is not there ends without a number. And the look itself: 20, ٢٠, "twenty" and a symbol that was never given are refused, an order with digits in its number gets through. The three questions are also asked once of the real model on the temporary version.
+
+### The panel
 
 - The words of the empty panel say that it can also do things. For one that only reads, give your own: `strings={{ askAbout: "Ask about what is on this page." }}` on the provider.
 - `note` puts your own words under the box, and `note={false}` none.
-- An answer in its parts: ask the model to write the answer first, `= name | figure | note` for each figure, a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
+- An answer in its parts: ask the model to write the answer first, `= name | [[a7]] | note` for each figure (the server puts the figure in), a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
 - `next` gives two or three whole questions under the last answer. A press sends one at once, so they ask and change nothing. A suggestion of `suggestions` only fills the box.
 - `talks` with `onTalk` gives the conversations kept, `onFull` the button for the whole window, `onShare` the way to `ShareDialog`. What is kept, for how long, and who may open a shared one is decided and checked on the server.
 - Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`.
