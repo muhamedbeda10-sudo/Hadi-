@@ -46,7 +46,7 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 2. **Build** from the bottom up: the database, the store, the rules, the action, the screen. Each rule gets a test from its worked example with the exact result, the refusal too. A change that makes a rule or decision untrue changes `docs/system.md` with it.
 3. **Prove.** The checks of what was touched, then do the task as each kind of person. No test is skipped or loosened to get through. Commit, and begin the next. Nobody reviews a task by itself.
 4. **When the last task is in,** try the whole release on the temporary version (`release.md`), and measure its pages (`checklist.md`).
-5. **One reading of the whole release** by `reader.md`, by someone who built none of it. Mark the pull request ready at the same moment, so that the full round of the checks runs beside it (`tests-run.md`). Wait for both, then one repair, read again as `reader.md` says. Remarks that are left do not hold the release; an open row of the reference is no such remark.
+5. **One reading of the whole release** by `reader.md`, by someone who built none of it. Mark the pull request ready at the same moment, so that the full round of the checks runs beside it (`tests-run.md`). Wait for both, then repair what is faulty, and that alone is read again, until nothing is open ("Until it is right" in `small.md` of `hadi`). A task that a repair did not put right is taken out with what hangs on it where the rest is of use without it, and goes on by itself. What the reader calls later does not hold the release; an open row of the reference is no such remark.
 6. **Finish.** The full round is green on the version as it is after the repair, and each of the five in it has what `gates.md` wants before it: release it by `release.md`, mark the tasks done, and start the next release from the fresh main version.
 
 ### Releases side by side
@@ -62,7 +62,7 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 
 After the plan is agreed, go from task to task without asking. No picture is sent and nothing is asked until the work is finished ("Asked once, at the start" in `gates.md` of `hadi`). A page or a look that was not on the card is not built: it is a line in the report, with your recommendation. A task whose answer never came stays waiting, and the report names it with its question. One of the five that the plan turns out to need goes by `gates.md`, without a question. All else is yours, marked "assumed" in the text of the pull request and said in the report. A remark from the person is taken in without stopping: into the task at hand, or as a new line in the list; a new page they ask for gets its own card.
 
-Stop only when nothing is ready, or when the same check failed three times and the cause is not known: say what was found and what you recommend. The state is always in the files, so that a new conversation carries on from the list.
+A task is gone round until its "Done when" passes, and what fails again and again goes by "Until it is right" in `small.md` of `hadi`: only what still stands after that is left, and told in one line with what was tried and what you recommend. Stop only when nothing is ready. The state is always in the files, so that a new conversation carries on from the list.
 
 ## 5. The tests
 

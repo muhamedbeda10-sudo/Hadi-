@@ -1,8 +1,8 @@
 # The reader of a release
 
-Part of the skill `hadi`. One person reads each release, of any size, once, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
+Part of the skill `hadi`. One person reads each release, of any size, once as a whole, and did not build any of it. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
-**You are given** the owner's own messages, their asks (`docs/asks.md`), the plan of large work, a picture the owner asked to see, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation.
+**You are given** the owner's own messages, their asks (`docs/asks.md`), the finish line of each in the text of the pull request, the plan of large work, a picture the owner asked to see, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation, and a finish line that says less than the owner's words is a finding.
 
 **You change nothing** of what you read. Work on a copy of your own, with made-up rows.
 
@@ -49,12 +49,13 @@ Read to the end, and do not stop at the first fault.
 
 One answer for the release, short, with no table to fill in:
 
-- **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
+- **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, only when no harm and no fault is open, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
 - **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
+- **Faults,** what else is wrong in what was asked or in what the change touched, each the same way, a small one of the look too. They are repaired before the release as well.
 - **Later,** the rest, a line each. **What you could not see,** and why.
 
-**Harm** holds the release. It is one of these seven, though it is small or has a way round:
+**Harm** comes first in the repair, and holds the release also where it stood there before this change and the change uses it. It is one of these seven, though it is small or has a way round:
 
 1. something the owner asked for is missing or misunderstood (an ask whose row says that it needs a page and its card comes with the report, apart, where you see yourself that it does and that the rest is of use without it), a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
@@ -64,20 +65,26 @@ One answer for the release, short, with no table to fill in:
 6. there is no way back (a step that can have none and has what `gates.md` wants apart), the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
 7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
 
-**All the rest is later:** what could be nicer, a small fault of the look, one more press outside the main tasks, a case that only a script brings about and that touches no data and no permission. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing | 2026-01-02 | later: harmless, #12 |`, and whoever changes that page next looks there first. **In doubt** it is harm where a calculation, saved data or a permission is touched, and later everywhere else. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.
+**A fault** is all else that is wrong in what was asked, or that this change brought or touched: a finish line that does not pass, a button that does nothing, a word cut off, a page that looks broken in the dark. In doubt ask whether the owner, seeing it, would say that it is wrong.
+
+**The rest is later,** and holds nothing: what could be nicer, a wish, a case that only a script brings about and that touches no data and no permission, and what stood wrong before and is no part of the ask. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing, as before | 2026-01-02 | later: not of this change, #12 |`, and whoever changes that page next looks there first. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.
 
 ## After the answer
 
-**One repair of all that does harm,** in one go, by who built it, with a test that would have caught each where there can be one. They try each point again on the temporary version, and look for the brothers of each fault.
+**All that does harm and every fault is repaired,** in one go, by who built it, with a test that would have caught each where there can be one. They try each point again on the temporary version, and look for the brothers of each fault.
 
-**You read again only what touches a calculation, saved data or a permission:** the difference since your reading, each point tried again, each place that uses the same thing, and rows from before. That is decided by the files that changed and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/` and `docs/design.md` are clearly harmless, and all else counts as touching. An ask that you called missing, and what you named as harm, are looked at again too, those alone. Every other repair goes out on its own checks and the full round.
+**Then you look again, at that alone,** round after round until nothing is open:
 
-- **When such a repair brings harm again** the way it was solved is wrong: back to step 2 of the change, with the cause.
+- each point you named, tried again: with ten asks and one faulty, that one, and not the nine;
+- what its repair touched: each place that uses the same thing, and rows from before;
+- every file changed since your reading that can touch a calculation, saved data or a permission. That is decided by the files and not by who changed them: only styles, pictures, fonts and papers other than `docs/system.md`, `docs/system/` and `docs/design.md` are clearly harmless, and all else counts as touching.
+
+What you passed is not opened again. Something new that you see on the way and that no repair brought: harm is repaired, the rest is later, so that the rounds come to an end.
+
+- **When a repair brings harm again, or the same fault is back after two,** the way it was solved is wrong: "Until it is right" in `small.md`.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers.
 - **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
-
-A small fault of the look can go out so, and is repaired after it: the owner chose that on 25 December 2026.
 
 ## Which model
 
