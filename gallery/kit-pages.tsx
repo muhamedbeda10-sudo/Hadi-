@@ -4,6 +4,7 @@ import * as H from "../src";
 import * as T from "../src/templates";
 import type { Leaf } from "./core-pages";
 import { type L, TODAY } from "./data";
+import { helpPage } from "./help-page";
 
 const noop = () => {};
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -553,6 +554,7 @@ export function kitPages(l: L): Leaf[] {
         },
       ],
     },
+    helpPage(l, group),
     {
       id: "assistant",
       title: l("The assistant", "المساعد الذكي"),

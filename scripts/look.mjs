@@ -35,6 +35,7 @@ const pages = [
   "templates",
   "signs",
   "explains",
+  "help",
   "demo/works/orders",
   "demo/planning/signin",
   "demo/planning/today",

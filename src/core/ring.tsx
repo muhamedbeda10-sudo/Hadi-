@@ -581,16 +581,26 @@ export function RingButton({ label }: { label?: string }) {
         const from = e.currentTarget,
           b = from.getBoundingClientRect(),
           small = matchMedia("(max-width: 1023.98px)").matches;
-        opener?.({
-          at: {
-            x: small ? (dir === "rtl" ? b.right : b.left) : dir === "rtl" ? b.left - 180 : b.right + 180,
-            y: small ? b.bottom + 4 : b.top,
-          },
-          el: document.querySelector(".hd-panel"),
-          keys: !small && e.detail === 0,
-          list: small,
-          from,
-        });
+        const show = (from?: Element) =>
+          opener?.({
+            at: {
+              x: small ? (dir === "rtl" ? b.right : b.left) : dir === "rtl" ? b.left - 180 : b.right + 180,
+              y: small ? b.bottom + 4 : b.top,
+            },
+            el: document.querySelector(".hd-panel"),
+            keys: !small && e.detail === 0,
+            list: small,
+            ...(from && { from }),
+          });
+        if (!from.closest(".hd-drawer")) return show(from);
+        // The drawer of a small screen lets nothing outside it be pressed, so it goes first and the list takes its place.
+        from.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        let left = 60;
+        const wait = () => {
+          if (from.isConnected && left--) requestAnimationFrame(wait);
+          else show();
+        };
+        wait();
       }}
     />
   );
