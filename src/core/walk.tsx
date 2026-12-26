@@ -635,9 +635,9 @@ const SIGN = {
 export function WalkCard({
   title,
   steps,
-  mode: given = "ready",
-  at: gone = 0,
-  said: why,
+  mode = "ready",
+  at = 0,
+  said,
   old,
   onBegin,
   children,
@@ -652,15 +652,9 @@ export function WalkCard({
   /** More buttons once it is done, such as "Keep as a round of pages". */ children?: ReactNode;
 }) {
   const t = useWords(WALK),
-    [end, setEnd] = useState<{ title: string; mode: WalkMode; at: number; said: ReactNode } | null>(null),
-    // Closing the bar takes the walk away, and what became of it stays here: "Carry it out" would do it a second time.
-    { mode, at, said } = given === "ready" && end?.title === title ? end : { mode: given, at: gone, said: why },
     Sign = SIGN[mode],
     goes = mode === "runs" || mode === "waits" || mode === "paused",
     later = goes || mode === "ready" ? t.walkLater : t.walkNot;
-  useEffect(() => {
-    if (given === "done" || given === "stopped") setEnd({ title, mode: given, at: gone, said: why });
-  }, [title, given, gone, why]);
   return (
     <section className="hd-walkcard" aria-label={title} data-mode={mode}>
       <div className="hd-walkcard-head">

@@ -167,6 +167,8 @@ describe("the window of what is new", () => {
     fireEvent.input(screen.getByLabelText("Count"), { target: { value: "4" } });
     fireEvent.click(screen.getByText("Shortages"));
     history.replaceState(null, "", "#/shortages");
+    // Pressed a second time, on arrival.
+    fireEvent.click(screen.getByText("Shortages"));
     await wait();
     expect(box()).not.toBeNull();
   });

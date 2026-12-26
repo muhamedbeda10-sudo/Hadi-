@@ -106,7 +106,7 @@ export function useNews({ items, since, hold }: NewsOptions): {
     const note = (e: Event) => void (typed.current = { on: here(), field: e.target as Element });
     const go = (e: Event) => {
       const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
-      if (link) typed.current.to = pageOf(link) === here() ? undefined : pageOf(link);
+      if (link && pageOf(link) !== here()) typed.current.to = pageOf(link);
     };
     document.addEventListener("input", note, true);
     document.addEventListener("click", go, true);
