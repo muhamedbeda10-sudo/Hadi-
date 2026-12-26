@@ -61,6 +61,7 @@ A list that fills the window: one strip, one toolbar, the table, and the details
 | `table` | `ReactNode` | needed | A `DataTable` with `fill`. |
 | `panel` | `ReactNode` |  |  |
 | `name` | `string` |  | Gives the panel's edge a grip, and keeps under this name how wide the person made it. |
+| `panelWidth` | `number` |  | How wide the panel is until then, in pixels. Default: 400. |
 
 ### PlanningWorkspace
 

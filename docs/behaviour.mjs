@@ -81,16 +81,16 @@ export const behaviour = {
   ],
   SidePanel: [
     "Details of a row while the list stays usable.",
-    "Escape closes. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.",
+    "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.",
     "The content shows its own loading.",
     "Under 900px it takes the page and the list is hidden.",
     "Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.",
   ],
   Beside: [
     "The frame that holds a list and a `SidePanel`.",
-    "With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.",
+    "`width` is how wide the panel is, 400px where nothing is said. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.",
     "No panel, no empty space. The panel takes at least 300px and leaves the list 480px.",
-    "One of the two at a time, without a grip.",
+    "One of the two at a time, without a grip. The list and the page are where they were once the panel closes.",
     "The grip says its width.",
   ],
   ToastProvider: [

@@ -357,6 +357,99 @@ describe("the side panel", () => {
     fireEvent.keyDown(screen.getByRole("separator", { name: "Width of the side panel" }), { key: "ArrowLeft" });
     expect(localStorage.getItem("hadi.panel.orders")).toBe("416");
   });
+  it("has the width that the application gives it, until a person pulls the edge", () => {
+    const panel = <H.SidePanel title="x" onClose={() => {}} children="" />,
+      box = () => document.querySelector<HTMLElement>(".hd-beside")!;
+    const { unmount } = show(
+      <H.Beside name="wide" width={560} panel={panel}>
+        list
+      </H.Beside>,
+    );
+    const grip = screen.getByRole("separator", { name: "Width of the side panel" });
+    expect(grip).toHaveAttribute("aria-valuenow", "560");
+    expect(box().style.getPropertyValue("--hd-panel-size")).toBe("560px");
+    fireEvent.keyDown(grip, { key: "ArrowLeft" });
+    expect(box().style.getPropertyValue("--hd-panel-size")).toBe("576px");
+    fireEvent.doubleClick(grip);
+    expect(grip).toHaveAttribute("aria-valuenow", "560");
+    unmount();
+    // Without a name too. And nothing changes where nothing is said.
+    const { unmount: gone } = show(<DataPage title="Orders" table="list" panelWidth={560} panel={panel} />);
+    expect(box()).toHaveAttribute("data-sized");
+    gone();
+    show(<H.Beside panel={panel}>list</H.Beside>);
+    expect(box()).not.toHaveAttribute("data-sized");
+    expect(box()).not.toHaveAttribute("style");
+  });
+  it("leaves Escape to a window of the application's own that lies over it", () => {
+    const close = vi.fn();
+    function Page({ photo }: { photo: React.ReactNode }) {
+      return (
+        <>
+          <H.Beside panel={<H.SidePanel title="WO-1" onClose={close} children="body" />}>list</H.Beside>
+          {photo}
+        </>
+      );
+    }
+    const page = (photo: React.ReactNode) => (
+      <H.HadiProvider theme="light">
+        <Page photo={photo} />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(page(null));
+    const escape = () => fireEvent.keyDown(document.body, { key: "Escape" });
+    for (const own of [
+      <div key="1" aria-modal="true" />,
+      <dialog key="2" open />,
+      <div key="3" role="dialog" tabIndex={-1} ref={(el) => el?.focus()} />,
+    ]) {
+      rerender(page(own));
+      escape();
+      expect(close).not.toHaveBeenCalled();
+    }
+    // One that takes the key itself is gone before the panel hears of it.
+    rerender(page(<div aria-modal="true" id="own" />));
+    const own = document.getElementById("own")!,
+      take = () => (own.style.display = "none") && own.removeAttribute("aria-modal");
+    document.addEventListener("keydown", take, { once: true });
+    escape();
+    expect(close).not.toHaveBeenCalled();
+    // A chat that only stands by keeps nothing from the panel.
+    rerender(
+      page(
+        <div key="4" role="dialog">
+          chat
+        </div>,
+      ),
+    );
+    escape();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+  it("leaves the page where it stood when it took the place of a long list on a phone", async () => {
+    const all = window.matchMedia;
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes("900px"),
+      addEventListener() {},
+      removeEventListener() {},
+    })) as never;
+    try {
+      const page = document.documentElement,
+        both = (panel: React.ReactNode) => (
+          <H.HadiProvider theme="light">
+            <H.Beside panel={panel}>list</H.Beside>
+          </H.HadiProvider>
+        );
+      const { rerender } = render(both(null));
+      page.scrollTop = 900;
+      rerender(both(<H.SidePanel title="x" onClose={() => {}} children="" />));
+      page.scrollTop = 0;
+      rerender(both(null));
+      expect(page.scrollTop).toBe(900);
+      page.scrollTop = 0;
+    } finally {
+      window.matchMedia = all;
+    }
+  });
   it("has no edge without a name", async () => {
     show(<H.Beside panel={<H.SidePanel title="x" onClose={() => {}} children="" />}>list</H.Beside>);
     expect(screen.queryByRole("separator")).toBeNull();

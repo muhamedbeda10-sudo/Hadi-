@@ -475,6 +475,8 @@ export function Assistant({
       ref={panel}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || e.defaultPrevented) return;
+        // It is taken here: a side panel under it stays open.
+        e.preventDefault();
         if (full) onFull!(false);
         else if (inside) toTalk();
         else close.current();

@@ -375,6 +375,48 @@ await Promise.all(windows.map(works));
 await Promise.all(windows.map(helps));
 await Promise.all(windows.map(marks));
 await Promise.all(windows.map(news));
+/** Under 900 px the panel stands in place of the list, which is where it was once it closes. */
+const place = async (how) => {
+  const { page, who, leave, stuck } = await enter("place", how),
+    list = page.locator(".hd-beside-main :is(.hd-cards,.hd-scroll)").first(),
+    top = () => list.evaluate((el) => Math.round(el.scrollTop));
+  try {
+    await list.evaluate((el) => (el.scrollTop = 1500));
+    await page.waitForTimeout(300);
+    // One in the middle, moved to the head of the list: whole in view, so that nothing has to move for it.
+    const key = await list.evaluate((el) => {
+      const box = el.getBoundingClientRect(),
+        head = el.querySelector("thead")?.offsetHeight ?? 0,
+        row = [...el.querySelectorAll("[data-key]")].find((r) => r.getBoundingClientRect().top > box.top + head);
+      el.scrollTop += row.getBoundingClientRect().top - box.top - head - 4;
+      return row.dataset.key;
+    });
+    await page.waitForTimeout(300);
+    const was = await top();
+    await list.locator(`[data-key="${key}"] :is(.hd-open,.hd-card-head .hd-btn)`).first().click();
+    await page.locator(".hd-panel").waitFor();
+    await page.waitForTimeout(300);
+    say(`${who} the panel took the place of the list`, !(await list.isVisible()));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    say(`${who} the list is where it was`, Math.abs((await top()) - was) < 3, `${was} ${await top()}`);
+    say(
+      `${who} and the row has the focus`,
+      (await page.evaluate(() => document.activeElement?.closest("[data-key]")?.dataset.key)) === key,
+    );
+  } catch (e) {
+    stuck(e);
+  }
+  await leave();
+};
+await Promise.all(
+  [
+    ["en", "light", 390],
+    ["ar", "dark", 390],
+    ["en", "light", 800],
+    ["ar", "light", 800],
+  ].map(place),
+);
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
 if (failed.length) {

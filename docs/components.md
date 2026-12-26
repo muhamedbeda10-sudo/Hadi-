@@ -139,7 +139,7 @@ The same list on a right click, or the keyboard's menu key. Every action must al
 
 The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. Details of a row while the list stays usable.
 
-- **Interaction:** Escape closes. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.
+- **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.
 - **States:** The content shows its own loading.
 - **Small screens:** Under 900px it takes the page and the list is hidden.
 - **Accessibility:** Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.
@@ -160,15 +160,16 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 
 A list and, when there is one, its side panel. The frame that holds a list and a `SidePanel`.
 
-- **Interaction:** With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.
+- **Interaction:** `width` is how wide the panel is, 400px where nothing is said. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.
 - **States:** No panel, no empty space. The panel takes at least 300px and leaves the list 480px.
-- **Small screens:** One of the two at a time, without a grip.
+- **Small screens:** One of the two at a time, without a grip. The list and the page are where they were once the panel closes.
 - **Accessibility:** The grip says its width.
 
 | Prop | Type | | |
 |---|---|---|---|
 | `children` | `ReactNode` | needed |  |
 | `panel` | `ReactNode` |  |  |
+| `width` | `number` |  | How wide the panel is, in pixels, until a person pulls its edge. Default: 400. The list keeps its 480px before that. |
 | `name` | `string` |  | Gives the edge between them a grip, and keeps under this name how wide the person made the panel. The panel takes at least 300px and leaves the list 480px. |
 
 ## Messages

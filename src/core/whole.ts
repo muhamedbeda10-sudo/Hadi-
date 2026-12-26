@@ -40,6 +40,30 @@ export const firstInSight = (all: Element[]) =>
     return y > 0 && y < innerHeight && el.contains(document.elementFromPoint?.(x, y) ?? null);
   }) ?? null;
 
+/** A window or a picture of the application's own lies over `el`, so Escape is meant for that. It is known by what it says of itself (`role="dialog"` with the focus in it, `aria-modal`, `<dialog>`), by the page it put out of reach, or because it covers all of `el`. */
+export const liesOver = (el: Element | null) => {
+  if (!el) return false;
+  const seen = (w: Element | null | undefined) =>
+    !!w && !w.contains(el) && (w.checkVisibility?.({ visibilityProperty: true }) ?? true);
+  if (
+    el.closest('[inert],[aria-hidden="true"]') ||
+    seen(document.activeElement?.closest("[role=dialog],[role=alertdialog],[popover]")) ||
+    [...document.querySelectorAll('[aria-modal="true"],dialog[open]')].some(seen)
+  )
+    return true;
+  const r = el.getBoundingClientRect(),
+    top = Math.max(0, r.top),
+    high = Math.min(innerHeight, r.bottom) - top,
+    x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2;
+  return (
+    high > 0 &&
+    [0.1, 0.5, 0.9].every((part) => {
+      const at = document.elementFromPoint?.(x, top + high * part);
+      return !!at && !at.contains(el) && !el.contains(at);
+    })
+  );
+};
+
 /** While `on`, the page under a table that fills the window neither scrolls nor takes the focus, and Escape calls `onLeave`, after whatever is open over the table has taken it. */
 export function useWhole(ref: RefObject<HTMLElement | null>, on: boolean, onLeave: () => void) {
   const leave = useRef(onLeave);
@@ -72,7 +96,7 @@ export function useWhole(ref: RefObject<HTMLElement | null>, on: boolean, onLeav
             !w.contains(table) &&
             (!inside || inside.contains(w) || inside.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING),
         );
-        open = over || stack.some((other) => other !== mine && table.contains(other.table));
+        open = over || liesOver(table) || stack.some((other) => other !== mine && table.contains(other.table));
         // The window the table is in would take the key before anything in it does, and close with the table.
         if (open || e.isComposing || !inside) return;
         e.preventDefault();

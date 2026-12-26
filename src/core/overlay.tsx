@@ -21,7 +21,7 @@ import {
 import { cx, focusPath, giveBack, givingBack, keepPath, useMedia, useOverPage, useStored } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
-import { showOver } from "./whole";
+import { liesOver, showOver } from "./whole";
 
 /** Words shown on hover and focus. Never the only place something is said. */
 export function Tooltip({
@@ -467,12 +467,21 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     } else if (!quiet) head.current?.focus({ preventScroll: !small });
   }, [panelKey, small, quiet, steps?.now]);
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".hd-dialog,.hd-drawer,.hd-float"))
-        close.current();
-    };
+    const over = () => !!document.querySelector(".hd-dialog,.hd-drawer,.hd-float") || liesOver(panel.current);
+    let was = false;
+    // Looked at before anything takes the key: a window that it closes may be gone by the time the key arrives here.
+    const before = (e: KeyboardEvent) => {
+        if (e.key === "Escape") was = over();
+      },
+      key = (e: KeyboardEvent) => {
+        if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && !was && !over()) close.current();
+      };
+    window.addEventListener("keydown", before, true);
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", before, true);
+      window.removeEventListener("keydown", key);
+    };
   }, []);
   return (
     <aside className="hd-panel" aria-labelledby={id} ref={panel}>
@@ -514,14 +523,24 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     </aside>
   );
 }
+const USUAL = 400;
+/** What scrolls the page round `el`, each with how far it is. */
+const placesOf = (el: Element | null) => {
+  const all: { el: Element; top: number }[] = [];
+  for (let at = el?.parentElement; at; at = at.parentElement) if (at.scrollTop) all.push({ el: at, top: at.scrollTop });
+  return all;
+};
 /** A list and, when there is one, its side panel. */
 export function Beside({
   children,
   panel,
   name,
+  width = USUAL,
 }: {
   children: ReactNode;
   panel?: ReactNode;
+  /** How wide the panel is, in pixels, until a person pulls its edge. Default: 400. The list keeps its 480px before that. */
+  width?: number;
   /** Gives the edge between them a grip, and keeps under this name how wide the person made the panel. The panel takes at least 300px and leaves the list 480px. */
   name?: string;
 }) {
@@ -529,12 +548,30 @@ export function Beside({
     small = useMedia("(max-width: 900px)"),
     [kept, keep] = useStored<number | null>(name && `panel.${name}`, null),
     [pulled, setPulled] = useState<number | null>(null),
-    size = pulled ?? (typeof kept === "number" && kept > 0 ? kept : null);
+    size = pulled ?? (typeof kept === "number" && kept > 0 ? kept : null),
+    // As it always was where the application says nothing.
+    now = size ?? (width === USUAL ? null : width),
+    both = useRef<HTMLDivElement>(null),
+    open = !!panel,
+    [was, setWas] = useState(open),
+    [place] = useState(() => ({ all: [] as ReturnType<typeof placesOf> }));
+  // Read while drawing: once the panel stands in place of a long list, the page is short and has moved up already.
+  if (open !== was) {
+    setWas(open);
+    if (open) place.all = small ? placesOf(both.current) : [];
+  }
+  useLayoutEffect(() => {
+    if (open) return;
+    if (small) for (const { el, top } of place.all) el.scrollTop = top;
+    place.all = [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once each way
+  }, [open]);
   return (
     <div
-      className={cx("hd-beside", !!panel && "hd-beside-open")}
-      data-sized={(!!name && !small) || undefined}
-      style={size && !small ? ({ "--hd-panel-size": `${size}px` } as CSSProperties) : undefined}
+      ref={both}
+      className={cx("hd-beside", open && "hd-beside-open")}
+      data-sized={((!!name || now !== null) && !small) || undefined}
+      style={now && !small ? ({ "--hd-panel-size": `${now}px` } as CSSProperties) : undefined}
     >
       <div className="hd-beside-main">{children}</div>
       {panel}
@@ -543,7 +580,7 @@ export function Beside({
           label={t.panelWidth}
           least={300}
           leaves={480}
-          usual={400}
+          usual={width}
           size={size}
           onPull={setPulled}
           onKeep={keep}
