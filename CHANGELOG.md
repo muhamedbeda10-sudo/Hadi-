@@ -49,11 +49,12 @@ Three repairs for the library, and nothing else in it. No look, figure or permis
 - **An import run unread.** `ImportPage`, and any `Wizard`, in every version from 0.7.0 to 0.18.0: the second press of a double one on "Next", in the last step but one, presses "Import 212 rows" too where that button comes to stand in the same place, and what the check said is not read.
 - **A newer value written over.** `EditCell`, in every version from 0.7.0 to 0.18.0, on a page that takes new data while it stands open (live, every so often, or when the window is come back to). A cell that was opened, and left with nothing written in it, saves the value from before over the one somebody else saved meanwhile. With something written, it is saved over theirs without a word, and a check of the row's version in the application lets it through where `onSave` reads that version from the refreshed row.
 - **Who is not reached:** an application that uses none of these names, and a page with `EditCell` whose data never changes while it stands open.
-- **Until this version is taken,** as a small change that is taken out with it: a second press within half a second is not taken on those pages, and a new value from outside closes the cell. What the `key` costs until then: what was being typed is lost, though nothing is written over; after a save by Enter the focus leaves the cell; and where `onSave` shows the new figure before the server has it, the reason of a failed save is not seen in the cell, so the application says it in another place.
+- **Until this version is taken,** as a small change that is taken out with it: a second press on a button within half a second is not taken on those pages, and a new value from outside closes the cell. What the `key` costs until then: what was being typed is lost, though nothing is written over; after a save by Enter the focus leaves the cell; and where `onSave` shows the new figure before the server has it, the reason of a failed save is not seen in the cell, so the application says it in another place.
   ```tsx
   const last = useRef(-1000);
   const once = (e: React.MouseEvent) => {
-    if (e.detail && e.timeStamp - last.current < 500) e.stopPropagation();
+    if (!e.detail || !(e.target as Element).closest("button")) return;
+    if (e.timeStamp - last.current < 500) e.stopPropagation();
     else last.current = e.timeStamp;
   };
   <div style={{ display: "contents" }} onClickCapture={once}>
@@ -67,7 +68,7 @@ What changed in the library:
 
 - **`ApprovalPage`:** the second press of a double one does nothing, and neither does one on a request that a busy page had not drawn yet; Enter and a screen reader work as before. Whoever decides by quick presses with the mouse on one spot waits up to a second for the next one. The page does not go back by itself to a request that was answered and that a slow server still lists; whoever wants it opens it from the list.
 - **`Wizard` and `ImportPage`:** the same, for the press that finishes.
-- **`EditCell`:** left as it was, it saves nothing. Where `value` changed while somebody typed, it says "Changed to 20 while you were writing", with "Save 12" and "Leave 20"; Enter or leaving the cell is no answer, and Escape leaves theirs. It does not ask about what the same cell saved itself, nor where 10 comes back as "10.00". `onSave` is the one of the row as it is then.
+- **`EditCell`:** left as it was, it saves nothing. Where `value` changed while somebody typed, it says "Changed to 20 while you were writing", with "Save 12" and "Leave 20"; Enter or leaving the cell is no answer, and Escape leaves theirs. A cell opened again before the page has what was just saved from it may ask about that too. Where 10 comes back as "10.00" it does not ask. `onSave` is the one of the row as it is then.
 
 **How to move over:** nothing to do for most. What was put in place of this version, above, is taken out. An application in a language other than English and Arabic, or with a whole set of `strings` of its own, adds `changedTo`, `putMine` and `leaveTheirs`. A test that decides two requests, or goes from "Next" to the end of a wizard, within a third of a second waits in between.
 

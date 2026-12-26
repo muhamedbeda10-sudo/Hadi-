@@ -328,8 +328,8 @@ export function EditCell({ label, value, children, kind = "text", options, check
     /** The value the person had before them when they began to write, and whether they wrote. */
     from = useRef(""),
     wrote = useRef(false),
-    /** What this cell saved itself, until it comes back as the value. */
-    mine = useRef<string | null>(null);
+    /** It saved, and `value` is still the one from before: what is shown is not what is kept. */
+    behind = useRef(false);
   // 10 and "10.00" are one figure.
   const form = (v: string | number | null) =>
       kind === "number" && v !== null && v !== "" && Number.isFinite(Number(v)) ? String(Number(v)) : String(v ?? ""),
@@ -341,9 +341,8 @@ export function EditCell({ label, value, children, kind = "text", options, check
     return () => clearTimeout(timer);
   }, [state]);
   useEffect(() => {
-    if (mine.current !== now) return;
-    from.current = now;
-    mine.current = null;
+    behind.current = false;
+    if (now === from.current) setAsked(false);
   }, [now]);
   const back = () => requestAnimationFrame(() => open.current?.focus({ preventScroll: true }));
   const leave = () => {
@@ -367,15 +366,15 @@ export function EditCell({ label, value, children, kind = "text", options, check
     const next = kind === "number" ? parseNumber(typed) : typed.trim() === "" ? null : typed.trim();
     const bad = next === undefined ? numberFault(typed, t) : (check?.(next) ?? null);
     if (bad) return setWrong(bad);
-    if (!mine.current && (next === value || (next === null && value === ""))) return same();
+    if (!behind.current && (next === value || (next === null && value === ""))) return same();
     // Somebody else changed it while it was open: it is not written over unseen.
     if (now !== from.current && !over) {
       setWrong(null);
       return setAsked(true);
     }
     from.current = now;
-    mine.current = form(next as string | number | null);
     setAsked(false);
+    behind.current = true;
     setState("busy");
     setWrong(null);
     try {
@@ -388,8 +387,6 @@ export function EditCell({ label, value, children, kind = "text", options, check
       setState("saved");
       if (stay && here) back();
     } catch (e) {
-      from.current = now;
-      mine.current = null;
       setState("");
       setWrong(e instanceof Error && e.message ? e.message : t.notSaved);
     }

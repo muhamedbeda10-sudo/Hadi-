@@ -197,10 +197,7 @@ it("a refusal needs a reason, an approval does not", async () => {
 });
 it("a double press approves the request that was open, and not the next one unread", () => {
   const f = vi.fn();
-  const frame = vi.spyOn(window, "requestAnimationFrame").mockImplementation((draw) => {
-    draw(0);
-    return 0;
-  });
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "setTimeout", "performance"] });
   function Queue() {
     const [queue, set] = useState(["R1", "R2", "R3"].map((id) => ({ id })));
     return (
@@ -225,6 +222,7 @@ it("a double press approves the request that was open, and not the next one unre
     fireEvent(screen.getByRole("button", { name: "Yes" }), click);
   };
   press(1, 1000);
+  vi.advanceTimersByTime(20);
   press(2, 1150);
   expect(f.mock.calls).toEqual([["R1"]]);
   // A slow double press, and a phone that counts every tap as a first one.
@@ -233,7 +231,7 @@ it("a double press approves the request that was open, and not the next one unre
   expect(f).toHaveBeenCalledTimes(1);
   press(1, 1700);
   expect(f.mock.calls).toEqual([["R1"], ["R2"]]);
-  frame.mockRestore();
+  vi.useRealTimers();
 });
 it("does not come back to a request that was answered while a slow server still lists it", () => {
   const f = vi.fn();
@@ -258,11 +256,7 @@ it("does not come back to a request that was answered while a slow server still 
   expect(f).toHaveBeenCalledTimes(3);
 });
 it("does not take a press on a request that a busy page had not drawn yet", () => {
-  let draw = (_: number) => {};
-  const frame = vi.spyOn(window, "requestAnimationFrame").mockImplementation((f) => {
-    draw = f;
-    return 0;
-  });
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "setTimeout", "performance"] });
   const f = vi.fn();
   show(
     <ApprovalPage
@@ -280,15 +274,17 @@ it("does not take a press on a request that a busy page had not drawn yet", () =
     Object.defineProperty(click, "timeStamp", { value: at });
     fireEvent(screen.getByRole("button", { name: "Yes" }), click);
   };
-  press(1000);
-  const drawn = draw;
-  press(1600);
-  drawn(1900);
-  press(1800);
+  vi.advanceTimersByTime(1000);
+  const began = performance.now();
+  press(began);
+  press(began + 600);
+  // The page was busy for that long, and draws only now.
+  vi.advanceTimersByTime(900);
+  press(began + 5);
   expect(f.mock.calls).toEqual([["R1"]]);
-  press(1950);
+  press(began + 950);
   expect(f.mock.calls).toEqual([["R1"], ["R2"]]);
-  frame.mockRestore();
+  vi.useRealTimers();
 });
 it("a double press on Next does not finish a wizard whose last step nobody read", () => {
   const finish = vi.fn();

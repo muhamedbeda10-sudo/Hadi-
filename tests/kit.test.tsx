@@ -324,36 +324,55 @@ describe("entry", () => {
         [12, 2],
       ]);
     });
-    it("does not ask about what the person saved, nor about the same figure in another form", async () => {
+    it("takes the same figure in another form for the same, and takes its question back with its reason", async () => {
       const u = userEvent.setup(),
-        save = vi.fn().mockResolvedValue(undefined),
+        save = vi.fn(),
         any = (value: string | number) => at(value as number, save);
       const { rerender } = render(any(10));
-      const write = async (text: string) =>
-        u.type(screen.getByRole("textbox"), text, { initialSelectionStart: 0, initialSelectionEnd: 9 });
       await u.click(screen.getByRole("button"));
+      await u.type(screen.getByRole("textbox"), "12", { initialSelectionStart: 0, initialSelectionEnd: 9 });
+      rerender(any("20.00"));
+      await u.keyboard("{Enter}");
+      expect(screen.getByRole("alert")).toHaveTextContent("Changed to 20");
+      rerender(any("10.00"));
+      expect(screen.queryByRole("alert")).toBeNull();
+      await u.keyboard("{Enter}");
+      expect(save.mock.calls.map((c) => c[0])).toEqual([12]);
+    });
+    it("asks about another person's value that is the same as one saved from here before", async () => {
+      const u = userEvent.setup(),
+        save = vi.fn().mockResolvedValue(undefined);
+      const { rerender } = render(at(10, save));
+      const write = async (text: string) => {
+        await u.click(await screen.findByRole("button"));
+        await u.type(screen.getByRole("textbox"), text, { initialSelectionStart: 0, initialSelectionEnd: 9 });
+      };
       await write("12");
       await u.keyboard("{Enter}");
-      // Opened again before the page has the 12.
-      await u.click(await screen.findByRole("button"));
-      await write("13");
-      rerender(any(12));
-      await u.keyboard("{Enter}");
-      expect(save.mock.calls.map((c) => c[0])).toEqual([12, 13]);
-      rerender(any(13));
-      await u.click(await screen.findByRole("button"));
-      await write("14");
-      rerender(any("13.00"));
-      await u.keyboard("{Enter}");
-      expect(save.mock.calls.map((c) => c[0])).toEqual([12, 13, 14]);
-      // The 14 came, and then somebody else's 12: that is asked.
-      rerender(any(14));
-      await u.click(await screen.findByRole("button"));
+      await screen.findByRole("button");
+      // The 12 is never shown: somebody's 20 came first.
+      rerender(at(20, save));
       await write("15");
-      rerender(any(12));
+      rerender(at(12, save));
       await u.keyboard("{Enter}");
-      expect(save).toHaveBeenCalledTimes(3);
+      expect(save).toHaveBeenCalledTimes(1);
       expect(screen.getByRole("alert")).toHaveTextContent("Changed to 12");
+    });
+    it("saves the figure that is shown, while what was saved after it has not come back", async () => {
+      for (const first of ["", "12"]) {
+        const u = userEvent.setup(),
+          save = vi.fn().mockResolvedValue(undefined);
+        const { unmount } = render(at(10, save));
+        for (const text of [first, "10"]) {
+          await u.click(await screen.findByRole("button"));
+          await u.clear(screen.getByRole("textbox"));
+          if (text) await u.type(screen.getByRole("textbox"), text);
+          await u.keyboard("{Enter}");
+        }
+        await screen.findByRole("button");
+        expect(save.mock.calls.map((c) => c[0])).toEqual([first ? 12 : null, 10]);
+        unmount();
+      }
     });
     it("asks a choice the same, with the names of the choices", async () => {
       const u = userEvent.setup(),

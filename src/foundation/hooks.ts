@@ -56,11 +56,14 @@ export function useSwap() {
       now: (e: { timeStamp: number }) => {
         at = e.timeStamp;
         drawn = false;
-        requestAnimationFrame((frame) => {
-          drawn = true;
-          // Pressed before this frame: nobody saw what they pressed.
-          at = Math.max(at, frame - 350);
-        });
+        // A step after the frame, so that it is on the screen.
+        requestAnimationFrame(() =>
+          setTimeout(() => {
+            drawn = true;
+            // Pressed before now: nobody saw what they pressed.
+            at = Math.max(at, performance.now() - 350);
+          }),
+        );
       },
       late: (e: { detail: number; timeStamp: number }) => {
         const after = e.timeStamp - at;
