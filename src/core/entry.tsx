@@ -324,38 +324,64 @@ export function EditCell({ label, value, children, kind = "text", options, check
     id = useId();
   const open = useRef<HTMLButtonElement>(null),
     box = useRef<HTMLSpanElement>(null),
-    done = useRef(false);
+    done = useRef(false),
+    /** The value the person had before them when they began to write, and whether they wrote. */
+    from = useRef(""),
+    wrote = useRef(false),
+    /** It saved, and `value` is still the one from before: what is shown is not what is kept. */
+    behind = useRef(false);
+  // 10 and "10.00" are one figure.
+  const form = (v: string | number | null) =>
+      kind === "number" && v !== null && v !== "" && Number.isFinite(Number(v)) ? String(Number(v)) : String(v ?? ""),
+    now = form(value);
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
     if (state !== "saved") return;
     const timer = setTimeout(() => setState(""), 1600);
     return () => clearTimeout(timer);
   }, [state]);
+  useEffect(() => {
+    behind.current = false;
+    if (now === from.current) setAsked(false);
+  }, [now]);
   const back = () => requestAnimationFrame(() => open.current?.focus({ preventScroll: true }));
   const leave = () => {
     done.current = true;
     setText(null);
     setWrong(null);
+    setAsked(false);
     back();
   };
-  const save = async (typed: string, stay: boolean) => {
+  const save = async (typed: string, stay: boolean, over = false) => {
     if (done.current || state === "busy") return;
-    const next = kind === "number" ? parseNumber(typed) : typed.trim() === "" ? null : typed.trim();
-    const bad = next === undefined ? numberFault(typed, t) : (check?.(next) ?? null);
-    if (bad) return setWrong(bad);
-    if (next === value || (next === null && value === "")) {
+    const same = () => {
       done.current = true;
       setText(null);
       setWrong(null);
+      setAsked(false);
       if (stay) back();
-      return;
+    };
+    // Nothing was written: what somebody else kept meanwhile stands.
+    if (!wrote.current) return same();
+    const next = kind === "number" ? parseNumber(typed) : typed.trim() === "" ? null : typed.trim();
+    const bad = next === undefined ? numberFault(typed, t) : (check?.(next) ?? null);
+    if (bad) return setWrong(bad);
+    if (!behind.current && (next === value || (next === null && value === ""))) return same();
+    // Somebody else changed it while it was open: it is not written over unseen.
+    if (now !== from.current && !over) {
+      setWrong(null);
+      return setAsked(true);
     }
+    from.current = now;
+    setAsked(false);
+    behind.current = true;
     setState("busy");
     setWrong(null);
     try {
       await onSave(next as string | number | null);
       // By now the person may be typing in another cell: the focus is taken back only from here.
-      const now = document.activeElement,
-        here = !now || now === document.body || !!box.current?.contains(now);
+      const at = document.activeElement,
+        here = !at || at === document.body || !!box.current?.contains(at);
       done.current = true;
       setText(null);
       setState("saved");
@@ -365,7 +391,11 @@ export function EditCell({ label, value, children, kind = "text", options, check
       setWrong(e instanceof Error && e.message ? e.message : t.notSaved);
     }
   };
-  const face = children ?? (value === null || value === "" ? "—" : kind === "number" ? format.number(value) : value);
+  const plain = (v: string | number | null) =>
+    v === null || v === "" ? "—" : kind === "number" ? format.number(v) : v;
+  const face = children ?? plain(value);
+  const inWords = (v: string | number | null) =>
+    String(options?.find((o) => o.value === String(v ?? ""))?.label ?? plain(v));
   if (text === null)
     return (
       <span className="hd-editcell" data-kind={kind}>
@@ -378,7 +408,10 @@ export function EditCell({ label, value, children, kind = "text", options, check
             onClick={() => {
               done.current = false;
               setWrong(null);
-              setText(value === null ? "" : String(value));
+              setAsked(false);
+              from.current = now;
+              wrote.current = false;
+              setText(String(value ?? ""));
             }}
           >
             <span className="hd-sr">
@@ -396,8 +429,8 @@ export function EditCell({ label, value, children, kind = "text", options, check
   const shared = {
     autoFocus: true,
     "aria-label": label,
-    "aria-invalid": wrong ? true : undefined,
-    "aria-describedby": wrong ? id : undefined,
+    "aria-invalid": wrong || asked ? true : undefined,
+    "aria-describedby": wrong || asked ? id : undefined,
     value: text,
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
       e.stopPropagation();
@@ -416,7 +449,16 @@ export function EditCell({ label, value, children, kind = "text", options, check
   return (
     <span ref={box} className="hd-editcell" data-open data-kind={kind} aria-busy={state === "busy" || undefined}>
       {options ? (
-        <Select {...shared} options={options} onChange={(e) => state !== "busy" && setText(e.target.value)} />
+        <Select
+          {...shared}
+          options={options}
+          onChange={(e) => {
+            if (state === "busy") return;
+            wrote.current = true;
+            setText(e.target.value);
+            setAsked(false);
+          }}
+        />
       ) : (
         <TextInput
           {...shared}
@@ -424,10 +466,41 @@ export function EditCell({ label, value, children, kind = "text", options, check
           readOnly={state === "busy"}
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
+            wrote.current = true;
             setText(e.target.value);
             setWrong(null);
+            setAsked(false);
           }}
         />
+      )}
+      {asked && (
+        <span
+          id={id}
+          className="hd-error"
+          role="alert"
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key !== "Escape") return;
+            e.preventDefault();
+            leave();
+          }}
+        >
+          <TriangleAlert aria-hidden /> {t.changedTo.replace("{value}", () => inWords(value))}{" "}
+          <button
+            type="button"
+            className="hd-link"
+            onClick={() => {
+              // This button goes: the focus stays in the cell, also when the save fails.
+              box.current?.querySelector<HTMLElement>("input, select")?.focus();
+              void save(text, true, true);
+            }}
+          >
+            {t.putMine.replace("{value}", () => inWords(kind === "number" ? (parseNumber(text) ?? text) : text.trim()))}
+          </button>{" "}
+          <button type="button" className="hd-link" onClick={leave}>
+            {t.leaveTheirs.replace("{value}", () => inWords(value))}
+          </button>
+        </span>
       )}
       {wrong && (
         <span id={id} className="hd-error" role="alert">
