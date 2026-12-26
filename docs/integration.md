@@ -249,23 +249,36 @@ The library draws and asks nothing. `onSend` gives you the words and the files; 
 
 ### No figure of its own
 
-The model chooses what to ask and writes the words. Every figure comes from the application, and the server sees to it. The pattern, as one application runs it:
+By the owner's word of 26 December 2026. The model understands the question, chooses what to ask and explains what came. Where a figure comes from, in this order:
 
-1. **The tools give each figure behind a symbol:** `a7=596.83`, with its unit and what it is of. They call the calculation of the pages, and one more tool works out a sum, a difference or a share of figures that were given. What is not known comes back as "not known", with what has to be put right.
+1. **The application works it out already** (the reject rate, what is short): a tool calls that very calculation, the one the page uses.
+2. **A new question with no calculation behind it** ("how many inspections on this machine this week"): a query that only reads, and the database counts. The answer says that it was counted now, from which rows and which days.
+3. **The model works one out itself: never.** Where neither gives it, the answer says that it is not known and what is missing, with no estimate.
+
+**The query of step 2 is safe by how it is made:**
+
+- The model names a table, columns, filters and a count, a sum, a smallest, a largest or an average, out of a list the application gives it. The application writes the query. Where the model has to write SQL itself, it reaches only views made for this.
+- It runs with what the asking person may see, taken from the server's own sign-in, and through an access to the database that can only read.
+- One statement, with a limit on time and on rows, such as five seconds and a thousand rows. The count is made in the database and never of the rows that came through the limit; a list that was cut says so.
+- **It never gives a figure that step 1 has,** or one thing shows two numbers. Beside each calculation stands which columns and states it is made of; a query that would work it out again is refused with the name of the calculation to ask.
+- A new question that comes back often is proposed as a calculation of the application, in the next report, and then belongs to step 1.
+
+**The server holds it, and not the model.** The pattern, as one application runs it, with what its reader found missing:
+
+1. **The tools give each figure behind a symbol:** `a7=596.83`, with its unit and what it is of. One more tool works out a sum, a difference or a share of figures that were given. What is not known comes back as "not known", with what has to be put right. A symbol belongs to one conversation and one state of the data: when that changed, it is asked anew.
 2. **The model writes the symbol, and never the figure:** "[[a7]] are missing". For a drawing, a table or a file it names the set and the columns, and the server puts the rows in.
-3. **The server looks at the answer before anybody sees it.** A symbol that was never given, or a digit that is left (in any writing, `\d` with Unicode) once the symbols and what is allowed below are taken out: the model writes it again, and after the second time the person reads that there is no sure answer. So an answer is not shown piece by piece before it passed; meanwhile the panel says what is being looked up.
-4. **Then the server puts the figures in,** written as the pages write them, and each one opens its rows.
+3. **The server looks at all words of the model before anybody sees them:** the answer, the titles and sentences of a file or a drawing, a `Proposal`, a message, a `Brief`, an `Insight`, `next`, the name of the conversation. Refused is a symbol that was never given, a number sign of any writing (`/\p{N}/u` in JavaScript, where `\d` misses ٢٠; `isnumeric()` in Python), and a number in words, as whole words in the languages of the application (two, twenty, half, عشرين, نص; "one" passes). The model writes it again; after the second time the person reads that there is no sure answer. So nothing is shown piece by piece before it passed, and `steps` say meanwhile what is being looked up.
+4. **Then the server puts the figures in,** written as the pages write them, before `readAnswer` reads it. In a line `= name | [[a7]] | note` and in a head it puts plain words, with no `|` in them; those open their rows by `sources`. In other sentences the figure can be a link.
 
-**What holds digits and is no figure** gets through, so that a true answer is not refused:
+**What holds digits and is no invented figure** gets through, so that a true answer is not refused:
 
 - An order, a part, a supplier, a paper: a tool gives it as a symbol of its own (`[[O1]]`), and the page shows its real name and opens it.
-- A text of the application's data with a digit in it ("Copper wire, 2.5 mm"): the server keeps each text it sent, and that very text may be said again. A text of digits alone is not kept so, or every such number would pass.
-- A day or a quantity that the person typed: the tool that uses it gives it back as a symbol. A code they typed that no tool finds is said to be not there, without repeating it.
-- The numbers of a list at the start of a line.
+- A text of the application's data with a digit in it ("Copper wire, 2.5 mm"): the server keeps each text it sent, and that very text may be said again. A text that is only a number, or a number with its unit ("20 kg"), is given as a symbol instead, or every "20 kg" would pass.
+- A day or a quantity for a tool: it stands in the person's own words or is a symbol, otherwise the tool refuses it, and it comes back as a symbol. "Next Sunday" is worked out by a tool. A name the person typed for a report stays letter for letter, and a code that no tool finds is said to be not there.
+- A paper that somebody attached: a program reads its text and gives each number as a symbol marked "from the paper". One that goes into a field is a `Suggested` value until a person takes it.
+- The numbers of a list at the start of its lines, counted up from 1.
 
-A number in words ("about twenty") no such look finds. The instructions of the model forbid it, and the reader tries it. A figure that the model reads off a paper or a picture is no calculation: it is a `Suggested` value beside its field until a person takes it.
-
-**The tests** run with a stand-in for the model, so they cost nothing: an answer with a digit is refused, a symbol that was never given too, an order with digits in its number gets through, and a question whose answer the application does not have ends without a number. The last one is also asked once of the real model on the temporary version.
+**The tests** run with a stand-in for the model, so they cost nothing. Step 1: the figure is the one on the page. Step 2: the count is right on made-up rows, somebody who may not see them gets none, a query that writes, takes too long or works out what step 1 has is refused. Step 3: a question whose answer is not there ends without a number. And the look itself: 20, ٢٠, "twenty" and a symbol that was never given are refused, an order with digits in its number gets through. The three questions are also asked once of the real model on the temporary version.
 
 ### The panel
 
