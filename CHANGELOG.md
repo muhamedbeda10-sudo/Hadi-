@@ -2,7 +2,24 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## For the version after those two
+## 0.18.0 (2026-12-26)
+
+### What was better in one application, for all of them
+
+What the planning application found to be better stands in the library now, and the way of applying Hadi goes through it piece by piece. Nothing of it comes on by itself: an application that takes the version looks as it did until it uses a piece. A figure, a permission and what is stored stay as they were.
+
+- **The menu and the first line.** `Sign`: small models with depth for the pages, 21 of them ready and parts to make one's own. `AppShell` with `top="corner"`: no bar on top, the search, the story, the bell and the assistant in the corner of the page's first line, and `DataStamp` at its start.
+- **A card that explains whatever the hand rests on:** `Explains`, with `about` on a column, `explain` on one thing and `words` for the states. The sum line by line, what it is made of, where a state stands among the others.
+- **The story of a page:** `StoryButton`, `Story`, `Decisions`, and `Tour` for who is new.
+- **The side panel:** `SidePanel steps` to the next row, a grip on `Beside` with a `name`, `Sums` over chosen rows, `Notifications tasks` for what was given to a person.
+- **The assistant:** an answer in its parts (`readAnswer`), whole questions that follow (`next`), conversations kept (`talks`), the whole window (`onFull`), sharing (`ShareDialog`), a microphone and reading aloud, and work on the page before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`).
+- **Actions where the hand is:** `ActionRing` and `RingButton`. **A round of pages:** `StepBar`, `StepMaker`. **What to know first:** `Brief`. **Larger words:** `SizeDialog`.
+- **Drawings.** `Chart` draws a line over bars and areas, goes into a month and out again (`useNearer`), and shows another moment (`choose`). New: `LyingBars`, `RingChart`, `FlowChart`, `LinkMap`, `DateRows` with `DateSpan`, `DateDot` and `DateSquares`, `Facing`, `OwnDashboard`, `Wall`.
+- **The rules.** The guide has a list "What every application takes", 18 pieces, which `skills/hadi/existing.md` goes through, and `npx --no -- hadi-check --pieces` says of each whether an application has it. Two rules are changed: a ring is allowed on a dashboard that a person makes for themselves, for two to six parts, and a slider for looking at another moment of the same drawing. Neither is allowed for typing a number or on a page of the application's own.
+
+**How to move over:** nothing has to be changed. An application that is to take the new things asks for it with "طبق هادي" and goes by `skills/hadi/existing.md`; what each piece needs is in `docs/integration.md`. One that drew a piece by itself takes the library's in its place, one at a time, and tries what the old one could do. A test that counts the words or the elements of a `Chart` looks again: the drawing has a new body. One that passes a whole set of `strings` of its own adds the new ones; the type check names them. New looks are shown to the owner on a page of the application before they go out.
+
+### Lists of thousands
 
 For the library. A figure, a permission and what is stored stay as they were:
 
@@ -12,7 +29,7 @@ For the library. A figure, a permission and what is stored stay as they were:
 
 **How to move over:** nothing to do in the application. A test of its own that looks for a line far down a list of more than 200 types it in the search first: it is not in the page until it is in view. The search of the browser (Ctrl+F) does not find it either.
 
-## For the version after the next
+### Lists to choose from, and what a finger presses
 
 For the library. A figure, a permission and what is stored stay as they were:
 
@@ -26,7 +43,7 @@ For the library. A figure, a permission and what is stored stay as they were:
 
 **How to move over:** the code of an application stays as it is, but look once at the bars that hold a `MultiSelect`, on a phone too: it has the frame and the lighter letters of a field now in place of those of a button, and is wider while a choice is on, so a full bar may take one more line. Its own css or tests that look for `.hd-btn` or `.hd-btn-on` there, or for the search of a list of up to eight lines, are changed: the button is `.hd-filter > .hd-choose`, and `[data-on]` stands on `.hd-filter`. The signs in these buttons and in the button of a date are grey, and the box of the assistant is 8px taller on touch. An application that put in a taller size of its own for one of these takes it out. A list of the application's own for its filters gives way to `Combobox` with `look="filter"`. One that hid the button of the side menu in its own css, and cleared the choice kept as `hadi.menu.narrow`, takes both out and gives `menu="always-narrow"`. `count` stays the application's own figure: count the rows with every other filter as it is, and without this one, or the figures are wrong as soon as one filter is on. The link "Forgot the password?" on `SignInPage` comes from the application: on a phone give it a height of 44px there.
 
-## Not in a version yet
+### A table over the whole window, and the rules since 0.17.7
 
 For the library. Nothing in it is urgent, and a figure, a permission and what is stored stay as they were:
 

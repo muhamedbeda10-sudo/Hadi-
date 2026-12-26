@@ -3,9 +3,9 @@
 Part of the skill `hadi`: read `SKILL.md` first.
 
 <!-- guide: Applying Hadi to an application that exists -->
-1. **Check first, change nothing.** Run `npx --no -- hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
+1. **Check first, change nothing.** Take the newest version of the library, run `npx --no -- hadi-check --all --warn` and `npx --no -- hadi-check --pieces`, open every page, and show one table: each part of Hadi and each piece of "What every application takes", and whether the application has it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
-3. **Take all of it,** unless the request names parts. Each part that is taken is done in full, and the card shows the state of each.
+3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile, and a new look once its picture has a yes.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
@@ -13,10 +13,35 @@ Part of the skill `hadi`: read `SKILL.md` first.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
 9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
-11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
+11. **End with the list of rules and pieces:** applied, partly, not applied, and why. `hadi-check --pieces` runs once more, and what it still misses has its reason in `docs/hadi.md`. New colours alone are never "Hadi applied".
 <!-- /guide -->
 
-Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
+The pieces. Each stands in the library, and the check counts them:
+
+<!-- guide: What every application takes -->
+1. **Signs of its own things.** Each page has a small model of what it is about, from the application's own work: `Sign` in the menu, and the same one wherever that page is named. A thing that is not there yet is put together from `SignBox`, `SignDrum` and `SignLine`. Fits every application with a menu.
+2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the bell and the assistant, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
+3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
+4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application. Every column that is worked out has its `about`, every state its line in `words`, and what the library cannot know is told with `explain`. It takes the place of hover words of the application's own.
+5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, and with `steps` to go to the next row without going back. A wide table has `full`, and the bar of chosen rows begins with `Sums`.
+6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
+7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
+8. **What to know first.** Two to four sentences over the first page of the day, worked out by the application: `Brief`.
+9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant; a new one is a cost and is said so.
+10. **The actions where the hand is.** `ActionRing` once, and `RingButton` for whoever does not know the wheel. Up to nine, each with a place on the page too. Fits where people do the same few things to many rows.
+11. **Rounds.** Pages somebody goes through every morning in one order: `StepBar`, and `StepMaker` for a round of one's own.
+12. **Drawings that answer.** A line over bars on one axis, into a month down to its days (`useNearer`), another moment with `choose`: all of `Chart`. Where something is drawn by hand today, this takes its place.
+13. **Who holds what.** `FlowChart` for many things at once: where they stand and whom they wait for. `LinkMap` for one: what it hangs on, and the one way that holds it.
+14. **Time as rows.** `DateRows` with `DateSpan` and `DateDot` for what happens when, with `DateSquares` for where it runs short and when.
+15. **Two side by side.** `Facing`, wherever a person opens two windows today to choose between two of a kind.
+16. **A page of one's own.** `OwnDashboard` from cards the application already has. It stands beside the pages of the work and takes the place of none.
+17. **The large screen.** `Wall` for a television in the plant or a meeting, on an address of its own, with the figures of the pages and no others.
+18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
+<!-- /guide -->
+
+A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. The first four need no new data and go out first; the rest follow with the pages they stand on. How each is used: `docs/components.md`, by its name, and the gallery's own page of orders, `gallery/works.tsx`, has most of them working together.
+
+Where the application does not have the package yet, run the check from a copy of the Hadi repository: `node bin/hadi-check.mjs <the application> --all --warn`, and the same with `--pieces`. It reads and writes nothing. It sees the code only: the flow, the stories and the empty space are seen by opening the pages.
 
 Words and faults go out beside this work, and do not wait for it.
 
@@ -29,6 +54,7 @@ The parts. All of them are taken unless the request names some. What the card sh
 | The shape: where the pages stand, what is always in sight | Which of two or three shapes; the entries and their order; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |
+| The pieces above | Which fit, and where each stands; which of the application's own drawings, cards and menus they take the place of |
 | The style | Which of two or three; what each colour means here; the density |
 | The assistant | What it may see, what it may propose, and what it never does |
 | The phone and the floor | Which tasks are done standing up |

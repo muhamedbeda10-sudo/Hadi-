@@ -140,10 +140,29 @@ const groups = {
   show: "Figures and states",
   nav: "Frame and navigation",
   table: "Table",
+  signs: "Signs of the menu",
+  explains: "What a word or a figure means",
+  story: "The story of a page, and what is new",
   chart: "Charts",
+  nearer: "Into the time",
+  shapes: "Lying bars and a ring",
+  river: "What flows, and whom it waits for",
+  links: "What one thing hangs on",
+  dates: "Rows over dates",
+  facing: "Two side by side",
+  mine: "A page of cards a person makes",
+  wall: "The large screen",
   trend: "Small charts",
   zoom: "Larger and smaller",
   assistant: "The assistant",
+  said: "An answer in its parts",
+  talks: "Conversations that are kept",
+  brief: "What to know first",
+  voice: "By voice",
+  walk: "Work done on the page, and rounds",
+  ring: "The ring of actions",
+  sizes: "The size of the letters",
+  rich: "Words with emphasis",
   entry: "Entry on the floor and in a row",
   flow: "Steps, saving and long work",
   work: "People, papers and boards",
@@ -151,10 +170,13 @@ const groups = {
 };
 let core = `${head}# Components\n\nAll of them are **${ready.core.toLowerCase()}**. \`import { Button } from "hadi-ui"\`.\n\n`,
   count = { core: 0, modules: 0, templates: 0 };
-const missing = [];
+const missing = [],
+  index = read("src/index.ts"),
+  /** Whether an application can import it: some files hand on only a part of what they have. */
+  given = (f, name) => index.includes(`export * from "./core/${f}"`) || new RegExp(`\\b${name}\\b`).test(index);
 for (const [f, title] of Object.entries(groups)) {
   core += `## ${title}\n\n`;
-  for (const c of parse(`core/${f}`)) {
+  for (const c of parse(`core/${f}`).filter((c) => given(f, c.name))) {
     core += entry(c);
     count.core++;
     if (!behaviour[c.name]) missing.push(c.name);

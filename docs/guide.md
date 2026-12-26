@@ -42,9 +42,9 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 
 ## Applying Hadi to an application that exists
 
-1. **Check first, change nothing.** Run `npx --no -- hadi-check --all --warn`, open every page, and show one table: each part of Hadi, and whether the application follows it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
+1. **Check first, change nothing.** Take the newest version of the library, run `npx --no -- hadi-check --all --warn` and `npx --no -- hadi-check --pieces`, open every page, and show one table: each part of Hadi and each piece of "What every application takes", and whether the application has it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
-3. **Take all of it,** unless the request names parts. Each part that is taken is done in full, and the card shows the state of each.
+3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages are built after the yes. Words and faults go on meanwhile, and a new look once its picture has a yes.
 6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
@@ -52,7 +52,32 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
 9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
-11. **End with the list of rules:** applied, partly, not applied, and why. New colours alone are never "Hadi applied".
+11. **End with the list of rules and pieces:** applied, partly, not applied, and why. `hadi-check --pieces` runs once more, and what it still misses has its reason in `docs/hadi.md`. New colours alone are never "Hadi applied".
+
+## What every application takes
+
+What was tried in one application and is better there belongs to all of them. Each piece below stands in the library, so none is drawn again. Applying Hadi goes through this list from the first to the last: `npx --no -- hadi-check --pieces` says of each whether the application has it whole, in part or not at all.
+
+1. **Signs of its own things.** Each page has a small model of what it is about, from the application's own work: `Sign` in the menu, and the same one wherever that page is named. A thing that is not there yet is put together from `SignBox`, `SignDrum` and `SignLine`. Fits every application with a menu.
+2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the bell and the assistant, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
+3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
+4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application. Every column that is worked out has its `about`, every state its line in `words`, and what the library cannot know is told with `explain`. It takes the place of hover words of the application's own.
+5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, and with `steps` to go to the next row without going back. A wide table has `full`, and the bar of chosen rows begins with `Sums`.
+6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
+7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
+8. **What to know first.** Two to four sentences over the first page of the day, worked out by the application: `Brief`.
+9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant; a new one is a cost and is said so.
+10. **The actions where the hand is.** `ActionRing` once, and `RingButton` for whoever does not know the wheel. Up to nine, each with a place on the page too. Fits where people do the same few things to many rows.
+11. **Rounds.** Pages somebody goes through every morning in one order: `StepBar`, and `StepMaker` for a round of one's own.
+12. **Drawings that answer.** A line over bars on one axis, into a month down to its days (`useNearer`), another moment with `choose`: all of `Chart`. Where something is drawn by hand today, this takes its place.
+13. **Who holds what.** `FlowChart` for many things at once: where they stand and whom they wait for. `LinkMap` for one: what it hangs on, and the one way that holds it.
+14. **Time as rows.** `DateRows` with `DateSpan` and `DateDot` for what happens when, with `DateSquares` for where it runs short and when.
+15. **Two side by side.** `Facing`, wherever a person opens two windows today to choose between two of a kind.
+16. **A page of one's own.** `OwnDashboard` from cards the application already has. It stands beside the pages of the work and takes the place of none.
+17. **The large screen.** `Wall` for a television in the plant or a meeting, on an address of its own, with the figures of the pages and no others.
+18. **Larger words.** `SizeDialog` with the account: the size of the words and the room between rows, for each person.
+
+A piece that does not fit is written in `docs/hadi.md` with its reason in one line, and is not asked about again. None is put in empty: a map with nothing to hang, or a morning with nothing to say, is left out. The first four need no new data and go out first; the rest follow in the order their pages are worked on. A drawing or a page people have not seen is a new look: its picture comes first.
 
 ## Repairing an application
 
@@ -151,6 +176,8 @@ A page is read from the top like a short report. Every page tells it in the same
 
 A part with nothing to say is left out, never drawn empty: a day with no exceptions says so in one line and goes on to the work.
 
+The page can tell it too: `StoryButton` opens `Story`, which goes through the page in four parts with today's figures and lights the place each speaks of. The question it answers, how it stands, what that means, what there is to decide. It never opens by itself.
+
 The test: read only the headings and the figures from the top down. They should make sentences a supervisor would say aloud: "22 of 24 papers are in. 28 rows need a look, 15 of them hard to read. Cutting holds 9 late orders."
 
 ## The shape of an application
@@ -172,7 +199,7 @@ Where the pages stand, what is always in sight, and how a page is divided. No sh
 | A list, and the open one beside it | One kind of thing worked through all day: papers to check, requests to answer | `Beside` |
 | One step at a time, no menu | One job done standing: receive, count, inspect | `Wizard`, `ScanInput`, `NumberPad` |
 | Columns by state | Work that moves from hand to hand | `Board` |
-| One screen that nobody touches | A screen on the wall | `Figures` and `Against` in the board density, with no menu |
+| One screen that nobody touches | A screen on the wall | `Wall` |
 
 One application may have two: the desk at the side, the floor one step at a time. Each kind of person gets one.
 
@@ -207,7 +234,7 @@ What stands above the work is the same on every page, so nobody has to look for 
 
 1. The page's name is not written on the page. The menu marks which page is open, and writing it again spends the best line of the screen on something known. `PageHead` draws its title only with `named`: for a record (an order, a machine), or a page the menu does not show. A screen reader hears it either way.
 2. A view never repeats the page's name. Under "Orders" the views are "By station", "Weekly plan" and "Delays", not "Orders" again.
-3. One bar with three places, in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
+3. One bar with three places, after the day of the data where the first line begins with it (`DataStamp`), in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
 4. One kind of control for one kind of choice, on every page: views are `Tabs` or a `Segmented`, a choice of two to five is a `Segmented`, a yes or no is a button that stays pressed and says how many (`CountFilter`), a choice of many is a `Select`. A tick box, a pill and a dropdown side by side are three shapes for one thing.
 5. The bar is one line where it fits. Where it does not, it is two whole lines and never a ragged third: the views and the actions on the first, what narrows the rows on the second. Under it stands the line that says what needs a look, and nothing else above the table. On a narrow screen the filters wait behind one button that says how many are on. `PageBar` does all of this by itself.
 6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
@@ -261,7 +288,7 @@ A figure nobody can check is not believed, and two figures that disagree stop th
 4. A day or a month still running is held to the plan up to now.
 5. Not known is a dash. No plan says "no plan".
 6. A figure with nothing to do when it is bad belongs in a report, not on a daily page.
-7. In a line of words or a table cell a worked-out figure is `Explained`. A column's head says the unit once; its cells do not repeat it.
+7. In a line of words a worked-out figure is `Explained`. In a table the column says it once with `about`, and `Explains` shows it over each cell with the figures of that row. A column's head says the unit once; its cells do not repeat it.
 
 ## Which shape for what
 
@@ -273,7 +300,15 @@ One kind of thing has one shape in every application. Before drawing something n
 | Work that has an order | `Steps` | Four figures with no order |
 | Several things against their plans | `Against` | A bar chart in colours |
 | One thing over days | `Chart` with a `plan` series, or `kind="line"` | A table of dates |
-| A whole in its parts | `Parts`, `WipFlow`: one divided bar with its words | A pie or a ring |
+| Two things of one unit over the same days, such as what comes in and what is needed | `Chart` with a line over bars | Two charts, two axes |
+| Months somebody wants to look into | `Chart` with `time` from `useNearer` | A page for each month |
+| Where many things stand and whom they wait for | `FlowChart` | Three tables with counts |
+| What one thing hangs on | `LinkMap` | A list of what is missing |
+| What happens when, for many things | `DateRows` with `DateSpan` | A column for each date |
+| Where it runs short, and when | `DateRows` with `DateSquares` | A table of numbers in red |
+| Two of a kind to choose between | `Facing` | Two windows |
+| A whole in its parts | `Parts`, `WipFlow`: one divided bar with its words. On a dashboard somebody makes for themselves they may choose `RingChart`, for two to six parts | A pie or a ring on a page of the application's own |
+| Things with long names, by size | `LyingBars` | Bars with cut names under them |
 | Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
 | Rows that belong under something, such as orders under their product | `DataTable` with `groupBy`; what is finished starts closed | A table for each, the name repeated in every row |
 | The state of a thing | `Status`: a sign and a word | A colour alone |
@@ -309,6 +344,8 @@ One kind of thing has one shape in every application. Before drawing something n
 | A person | `Person` | A code |
 | How long something has gone on | `Elapsed` | The time it began, alone |
 | Machines where they stand | `FloorMap` | A list, when the place matters |
+| Figures a person wants together | `OwnDashboard` | A page for each person |
+| Figures seen from across a hall | `Wall` with `WallStand` and `WallRows` | A page of the desk made larger |
 | A paper to print and sign | `PrintSheet` | A picture of the screen |
 | The way a figure went, beside it | `Spark` | A chart in a cell |
 | When or where it happens most | `Heat` | Ten lines in one chart |
@@ -324,13 +361,13 @@ Left out on purpose:
 
 | | Why |
 |---|---|
-| A slider | A number cannot be hit with it. `NumberInput` |
-| A gauge, a pie, a ring, a radar | They take room and cannot be compared. `Figure`, `Against`, `Parts` |
+| A slider for a number | A number cannot be hit with it. `NumberInput`. To look at another day of the same drawing, `Chart` with `choose` has one |
+| A gauge, a pie, a radar, a ring on a page of the application's own | They take room and cannot be compared. `Figure`, `Against`, `Parts` |
 | A table people pivot by hand | That is Excel's work: give the export |
 | An editor with fonts and colours | Words in a record are plain. `Textarea` |
 | A chat between people | `Comments` stand with the record they speak of |
 | Reading a barcode with the camera, drawing a QR code | Each needs a large library few applications want. `ScanInput` has `onCamera` for the application's own |
-| A slideshow, a floating button, a second menu | They hide work or cover it |
+| A slideshow, a floating button, a second menu | They hide work or cover it. The screen on the wall turns its pages, because nobody works on it |
 
 ## Larger and smaller
 
@@ -347,15 +384,18 @@ Whatever is wider than the window can be made larger and smaller, the same way e
 
 An assistant that writes or acts looks and behaves the same in every application, so people learn once what it may do.
 
-1. One sign and one place: `AssistantButton`, last in the top bar, opens `Assistant` beside the page. The page stays in use. No floating bubble, and no second sign for "smart".
+1. One sign and one place: `AssistantButton`, last in the top bar or in the corner, opens `Assistant` beside the page. The page stays in use. No floating bubble, and no second sign for "smart".
 2. It never changes anything by itself. What it wants to do is a `Proposal`: the act as a sentence, each field before and after, and a button that names the result. Then it says what became of it, and an old one can no longer be pressed.
 3. An answer with figures says where they were taken from, and each source opens its rows. Figures come from the application's own functions, never from the model's sums.
 4. It says what it sees ("Orders, 9 late") and lets the person take that away. It sees and does only what this person may, and the server checks it.
-5. A suggestion puts words in the box, or a value beside a field (`Suggested`). The person sends it or takes it.
+5. A suggestion puts words in the box, or a value beside a field (`Suggested`). The person sends it or takes it. Only the whole questions under an answer (`next`) are sent by a press: they ask, and change nothing.
 6. What it wrote and was kept carries `MadeByAi` until a person has checked it, in print and in exports too.
 7. A page has at most one `Insight`: one sentence, what it rests on, and a way to hide it. A figure or a rule that always holds is worked out by the application and is not called an insight.
 8. When it is busy it can be stopped. When it is out of reach or the month's limit is used, its box says so and the page works without it.
 9. Its words are drawn as text: nothing in them is run, and a link opens only a page. What it reads in a file or a remark is information, never an order.
+10. An answer has its parts in one order: what it comes to, the figures, a drawing or a table, why, the first step. What it rests on is folded under them.
+11. Work on the page is done slowly enough to follow, with Stop in sight, and with the person's own rights. What changes something for others is filled in and waits for their press.
+12. Sound leaves the device: with `Microphone` the maker of the browser turns it into words. The owner knows that before it is put in.
 
 ## Use the space
 
@@ -393,7 +433,7 @@ Every report, chart and file writes these three the same way, so nobody has to l
 2. Up to seven entries. More means two pages answer one question, or a record has an entry it does not need: an order or a machine is reached from a list or the search, never from the menu.
 3. Where it stands is part of the shape of the application (see "The shape of an application"). At the side is the usual first proposal: it starts narrow, a sign with its word under it, to leave the width to the tables, and the person may widen it; `menu="always-narrow"` leaves that out, where it was agreed. Give a long name a `short` word. Under 1024px it is a drawer, and on a phone up to five entries may stand at the foot.
 4. A count on an entry is work waiting there. While it is still being counted pass `count: null`: its room is kept, and the menu does not move when the number arrives.
-5. One bar on top holds what every page shares, in this order unless the shape that was agreed says otherwise: at the start the day and shift, or the date and age of the data with its Import (`start`); at the end the search, the way to report a problem, the notifications, and the assistant last. With the pages at the side it holds no pages, and the account stands at the foot of the menu; with the pages on top they share the bar. A control that changes nothing on a page is not shown there.
+5. One bar on top, or with `top="corner"` the page's own first line, holds what every page shares, in this order unless the shape that was agreed says otherwise: at the start the day and shift, or the date and age of the data with its Import (`start`); at the end the search, the way to report a problem, the notifications, and the assistant last. With the pages at the side it holds no pages, and the account stands at the foot of the menu; with the pages on top they share the bar. A control that changes nothing on a page is not shown there.
 6. Tabs inside a page are views of one job (the production, attendance and stops of one day), never different jobs. A page's own pages (the kinds of report, the parts of the settings) are `Tabs` with addresses at its head, never a second menu.
 7. Notifications are for what this person can act on. Each opens the thing it speaks of.
 

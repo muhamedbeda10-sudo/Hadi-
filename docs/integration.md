@@ -100,19 +100,68 @@ const [shown, setShown] = useState<string[]>([]);
 
 ## A layer that explains
 
-One figure is explained with `Explained`, or with `how` on a `Figure`. An application that explains everything on its pages listens once on the page, and finds what the pointer rests on by marks:
+One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.
 
-```ts
-const cell = target.closest("[data-column]"),
-  column = cell?.getAttribute("data-column"),
-  row = cell?.closest("[data-key],table")?.getAttribute("data-key"); // none on a head or a total
+```tsx
+const words = { Late: { tone: "danger", counts: "The day it was promised is over and it is not finished." } };
+<HadiProvider …><Explains words={words} find={find} />…</HadiProvider>
+
+{ id: "short", head: "Short", value: (r) => r.short, about: (r) => r && { counts: "Needed and neither here nor coming.",
+  lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "Short", amount: r.short }] } }
+<li ref={explain(() => ({ title: "Waits for a date", counts: "…" }))}>
 ```
 
-- `data-column` stands on the heads, cells, totals and phone cards of `DataTable` and `TreeTable`, and `data-key` on their rows and cards. For anything else, such as a state, put a mark of your own round it, made from its code and not from its words: `<span data-about="state:late"><Status …/></span>`.
-- Keep the key and the column, not the element: a long list takes rows out of the page while it scrolls.
-- `headTitle={false}` on a table takes the browser's own words off its heads. They say a name whole that was cut, so the card has to say it.
-- Escape closes the layer alone when one listener, added on `window` in the capture phase as the application starts, calls `preventDefault()` and `stopImmediatePropagation()` while the layer is open. Draw it in `useHadi().portal`: the rest of the page is out of reach while a table fills the window.
-- It is never the only place something is said, and it opens by the keyboard too.
+- A table says it once for a column with `about`: words for all its cells, or a function of the row, which gets `null` on the head and on a total. The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
+- `words` goes by a word as it is drawn, in the language of the page. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
+- `find` is for what the library cannot know, such as a link to an order. Keep it one function from one drawing to the next.
+- `title` on an element and hover words of the application's own come off what it explains, or both open. `headTitle={false}` does that for the heads of a table.
+- It is never the only place something is said: what a person needs for the work stands on the page.
+
+An application that keeps a layer of its own finds the column in `data-column` on heads, cells, totals and phone cards, and the row in `data-key`. Keep the key and not the element, since a long list takes rows out while it scrolls; draw it in `useHadi().portal`, and let one listener on `window` in the capture phase close it with Escape.
+
+## The story of a page, and what to know first
+
+```tsx
+<AppShell story={<StoryButton open={telling} onOpen={() => setTelling(true)} />} …>
+{telling && <Story page="Orders" sign={<Sign name="core" />} onClose={() => setTelling(false)} parts={rows && {
+  question: { title: "Which orders can start today?", lit: [".hd-bar"] },
+  now: { title: `${held} of ${all} orders wait for a material`, lit: ["[data-story=table]"] },
+  meaning: { title: `${n} of them wait for the same one`, body: <StoryRows … /> },
+  decide: { title: "Buy it first, or start another order", body: <Decisions … /> },
+}} />}
+```
+
+- The figures come from the functions the page uses, over all its rows; when the page is filtered `note` says that the story speaks of the whole list. `parts` is `null` while they are on their way.
+- `lit` names marks of your own, not classes that may change. What it names is brought into sight.
+- `Brief` is two to four such sentences over the first page. `of` is the number of the data they speak of, so that somebody who folded it is told when there is something new.
+- `Tour` shows a new person round, or everybody what is new. Keep for each person that it was shown.
+
+## The actions where the hand is
+
+```tsx
+<ActionRing find={(at) => {
+  const key = at?.closest("[data-key]")?.getAttribute("data-key"), order = key && byId.get(key);
+  return order ? ringOfOrder(order) : ringOfPage(page);
+}} />
+```
+
+It opens by the right button, by a finger that rests on a row, by the key for the menu, and by `RingButton`. Up to nine, and an action keeps its place in every ring. One that is not allowed now stays and says why with `off`; one this person has no right to is left out, and the server refuses it too. Each action stands on the page as well. With Shift the right button gives the browser's own menu.
+
+## The time of a drawing
+
+```tsx
+const near = useNearer({ first: "2026-01-01", months: 12, cut: "month" }),
+  parts = periodsOf(near.now); // the first and the last day of each
+<Chart time={{ near, days: parts.map((p) => p.first) }} title="Made" labels={parts.map((p) => periodName(p, near.now.cut, format))}
+  series={[{ name: "Made", values: parts.map((p) => made(p.first, p.last)) }]} />
+```
+
+The application adds up its own rows for the days it is asked about; nothing is worked out in the drawing. `kept` holds the place in the address of the page, so that a link opens the same month. `busy` in `time` says that the figures of the next step are on their way. `DateRows` takes `near`, and `time={near.now}`. A line over bars is a series with `as="line"`, in the unit of the bars: two units are two charts.
+
+## A page of one's own, and the large screen
+
+- `OwnDashboard` keeps nothing. Save what `onChange` gives as JSON for this person, and read it back through `rowsOf(kept, (id) => cards.some((c) => c.id === id))`, which leaves out what does not fit any more. A card that shows figures this person may not see is not among `cards`, and the server does not send them.
+- `Wall` is a page without the frame, on an address of its own. It chooses its own theme and density and keeps its choices in that browser. Reading its figures again is the application's work: every few minutes, with the hour in `facts` and a `tone` there when it is old. Whoever passes sees the screen, so it has no names, prices or salaries, and the account it is signed in with may read and nothing else.
 
 ## What a person set, on their account
 
@@ -175,6 +224,11 @@ The library draws and asks nothing. `onSend` gives you the words and the files; 
 
 - The words of the empty panel say that it can also do things. For one that only reads, give your own: `strings={{ askAbout: "Ask about what is on this page." }}` on the provider.
 - `note` puts your own words under the box, and `note={false}` none.
+- An answer in its parts: ask the model to write the answer first, `= name | figure | note` for each figure, a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
+- `next` gives two or three whole questions under the last answer. A press sends one at once, so they ask and change nothing. A suggestion of `suggestions` only fills the box.
+- `talks` with `onTalk` gives the conversations kept, `onFull` the button for the whole window, `onShare` the way to `ShareDialog`. What is kept, for how long, and who may open a shared one is decided and checked on the server.
+- Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`.
+- `tools={({ add }) => <Microphone add={add} />}` puts words in the box and sends nothing. **The browser sends the sound to its maker (Google, Apple, Microsoft) to be turned into words.** Tell the owner before it is put in, and leave it out where that is not allowed. `ReadAloud` in `extra` uses the voices of the device; some of those are read out by a service of the browser's maker too.
 - A frame or a colour of your own round the box goes in your own css on `.hd-askbox`. That name stays. Keep it still under `prefers-reduced-motion: reduce`.
 
 ## Hadi's rules in your own checks
@@ -186,7 +240,7 @@ npx --no -- hadi-check            # fails for each one that was not accepted
 
 `--no` keeps npx from fetching a package of that name from outside when Hadi is not installed. From a copy of this repository it runs on any folder: `node bin/hadi-check.mjs ../my-app --warn`.
 
-It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. Another application in the same repository is left out with `--skip apps/other`; said together with `--save` it stays left out (`skip` in `.hadi-check.json`). A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by the words of its line, in a stylesheet with the selector it stands under, wherever it moves to in the file. So a new one in the place of an old one is told too, unless it reads exactly the same, such as a second bare `<table>`; and an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told, and move every copy of the check together, since an older one does not know the new file and tells everything as new. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
+It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. `--pieces` says which pieces of "What every application takes" (`docs/guide.md`) the application has from the library, in part or not at all; it never fails, and an application's own component of the same name does not count. Another application in the same repository is left out with `--skip apps/other`; said together with `--save` it stays left out (`skip` in `.hadi-check.json`). A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by the words of its line, in a stylesheet with the selector it stands under, wherever it moves to in the file. So a new one in the place of an old one is told too, unless it reads exactly the same, such as a second bare `<table>`; and an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told, and move every copy of the check together, since an older one does not know the new file and tells everything as new. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
 
 ## The gates, checked
 

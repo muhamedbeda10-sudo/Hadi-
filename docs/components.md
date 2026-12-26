@@ -139,7 +139,7 @@ The same list on a right click, or the keyboard's menu key. Every action must al
 
 The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. Details of a row while the list stays usable.
 
-- **Interaction:** Escape closes. Change `panelKey` when another row opens.
+- **Interaction:** Escape closes. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.
 - **States:** The content shows its own loading.
 - **Small screens:** Under 900px it takes the page and the list is hidden.
 - **Accessibility:** Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.
@@ -153,20 +153,23 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 | `actions` | `ReactNode` |  |  |
 | `panelKey` | `string` |  | Change it when another row is opened, so the focus moves to the new title. |
 | `quiet` | `boolean` |  | Leaves the focus where it is, for a panel that is there from the start. |
+| `steps` | `{ keys: string[]; now: string; onGo: (key: string) => void; }` |  | From the open row to the one before and the one after it, without going back to the list. `keys` are those of the list in its order: `onShown` of `DataTable` gives them. The table brings the row into view by its `openKey`. |
+| `dirty` | `boolean` |  | There is typed text: closing, and going on to another row, asks first. |
 
 ### Beside
 
 A list and, when there is one, its side panel. The frame that holds a list and a `SidePanel`.
 
-- **Interaction:** None.
-- **States:** No panel, no empty space.
-- **Small screens:** One of the two at a time.
-- **Accessibility:** None.
+- **Interaction:** With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.
+- **States:** No panel, no empty space. The panel takes at least 300px and leaves the list 480px.
+- **Small screens:** One of the two at a time, without a grip.
+- **Accessibility:** The grip says its width.
 
 | Prop | Type | | |
 |---|---|---|---|
 | `children` | `ReactNode` | needed |  |
 | `panel` | `ReactNode` |  |  |
+| `name` | `string` |  | Gives the edge between them a grip, and keeps under this name how wide the person made the panel. The panel takes at least 300px and leaves the list 480px. |
 
 ## Messages
 
@@ -544,6 +547,38 @@ How old the data on screen is. Stands in one place, always in view. How old the 
 | `today` | `string` |  |  |
 | `action` | `ReactNode` |  |  |
 
+### DataStamp
+
+Which data a page shows: its day in bold, what it is under it, and in warning colours once it is old. At the start of every page's first line, or of the top bar. Which data a page shows: its day, large, at the start of every page's first line.
+
+- **Interaction:** With `href` or `onOpen` it leads to where the data comes in.
+- **States:** Takes the warning colour once it is older than `staleAfter` days, with the words that say so.
+- **Small screens:** Stays; what it is goes under its day.
+- **Accessibility:** One link with the day and the age in words.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `date` | `string` | needed |  |
+| `children` | `ReactNode` |  | Under the day: "Odoo files, plan 7". |
+| `sign` | `ReactNode` |  | `Sign` of the page where the data comes in. |
+| `staleAfter` | `number` |  | Days after which people should stop trusting it. |
+| `today` | `string` |  |  |
+| `href` | `string` |  | Opens the page where the data comes in. |
+| `onOpen` | `() => void` |  |  |
+
+### Sums
+
+What the chosen rows make together, in the bar over the list: a name for each sum, with its unit. First in what `bulk` of `DataTable` draws. What the chosen rows make together. First in what `bulk` of `DataTable` draws.
+
+- **Interaction:** None.
+- **States:** Each unit is a sum by itself; what is not known is in no sum, and it says how many those are.
+- **Small screens:** Wraps.
+- **Accessibility:** A list of names with their figures.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `items` | `{ label: string; tone?: Tone; amounts: Amount[]; }[]` | needed |  |
+
 ### Notice
 
 One sentence the person needs before going on. `warning` when something is wrong with the data. Something about the whole page.
@@ -700,7 +735,7 @@ Who changed what, when, and the value before and after. For an activity list and
 The frame of an application: the pages in a menu at the side with one thin bar on top for what every page shares, or the pages on top in that bar. The menu is a drawer on a tablet and may be a bar at the foot of a phone. The frame of an application, when the shape that was chosen has a menu: at the side, on top, or at the foot of a phone.
 
 - **Interaction:** The menu starts narrow and can be widened; the choice is kept. With `menu="always-narrow"` nothing widens it. Ctrl+K searches.
-- **States:** A count shows only when work waits. `banner` stands over everything, `panel` beside the page.
+- **States:** A count shows only when work waits. `banner` stands over everything, `panel` beside the page. With `top="corner"` there is no bar on top: the search, the story, the bell and the assistant stand at the end of the page's first line.
 - **Small screens:** Under 1024px a drawer, or a bar at the foot with `bottomBar`; the bar keeps its signs.
 - **Accessibility:** Skip link, landmarks, the open page is marked.
 
@@ -712,11 +747,13 @@ The frame of an application: the pages in a menu at the side with one thin bar o
 | `nav` | `"side" \| "top"` |  | Where the pages stand. Chosen for each application from its work: `side` for several jobs and wide tables, `top` for two to five pages. |
 | `menu` | `"narrow" \| "wide" \| "always-narrow"` |  | How the side menu starts: `narrow` is a sign with its word under it, `wide` a sign beside its name. The person's own choice is kept. `always-narrow` stays narrow: no button widens it, and a choice kept earlier is neither read nor changed. |
 | `children` | `ReactNode` | needed |  |
+| `top` | `"bar" \| "corner"` |  | `corner` for `nav="side"`: no bar on top. The search, the story, the bell and the assistant stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. |
 | `start` | `ReactNode` |  | At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. |
 | `onSearch` | `() => void` |  | Opens the command palette, from the top bar. |
 | `searchWords` | `string` |  | What the search finds, in its box: "Order, part or page". |
 | `notifications` | `ReactNode` |  | `Notifications`, in the top bar after the search. |
 | `report` | `ReactNode` |  | `ReportProblem`: in the top bar, and in the menu on a small screen. |
+| `story` | `ReactNode` |  | `StoryButton`, on a page that has a story. |
 | `assistant` | `ReactNode` |  | `AssistantButton`, last in the top bar. |
 | `panel` | `ReactNode` |  | `Assistant` while it is open. It stands beside the page, and covers it on a small screen. |
 | `banner` | `ReactNode` |  | `Banner`: one line over everything, such as no connection. |
@@ -838,16 +875,17 @@ Search for pages, records and actions from anywhere. Go anywhere from the keyboa
 
 ### Notifications
 
-What happened that this person should know. The bell counts only what is unread. What happened while away.
+What happened that this person should know, and over it what waits for them. The bell counts what is unread and the open tasks. What happened while away, and over it the work given to this person.
 
-- **Interaction:** Mark all as read.
-- **States:** Says when nothing is new.
+- **Interaction:** Mark all as read. A task stays until it is done, read or not.
+- **States:** Says when nothing is new. A task whose day has passed is marked as late.
 - **Small screens:** Fits the window.
-- **Accessibility:** The count is in the spoken name.
+- **Accessibility:** The count is in the spoken name: what is unread and what is to do.
 
 | Prop | Type | | |
 |---|---|---|---|
 | `notes` | `Note[]` | needed |  |
+| `tasks` | `Note[]` |  | Work given to this person and not done. `when` is the day it is due. A task stands here until it is done, read or not. |
 | `onReadAll` | `() => void` |  |  |
 
 ## Table
@@ -890,20 +928,239 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `fill` | `boolean` |  | Fills the height of its parent, which must have one, and scrolls inside. Over 80 rows it then draws only those in view. Without it every row is drawn: give a long list `fill` or `pageSize`. |
 | `full` | `boolean` |  | Adds a button to the bar over the table: the table takes the whole window, for a list with many columns, and the same button or Escape puts it back. Filters, order, chosen rows, what is open and the row in view stay, and a side panel opened from a row stands beside it. Off by default. None of the table's parents may have a `transform` or a `filter`: the browser then takes that parent for the window. |
 | `onShown` | `(keys: string[]) => void` |  | Gets the keys of the rows that pass the filters, in the order they stand in, each time those change: for figures of the page's own over the same rows. Rows on other pages and in closed groups are among them. With `server` they are the rows of the page. It is not called while the table loads or shows an error. |
-| `onExport` | `(rows: T[], columns: Column<T>[]) => void` |  |  |
+| `onExport` | `(rows: T[], columns: Column<T>[]) => unknown` |  | Adds Export at the foot, beside the number of what it writes. Give back a promise while the file is being made: the button waits for it. |
 | `headTitle` | `boolean` |  | The browser's own words on hover over a head, which say a name whole that was cut. Set to false only where the application shows a card of its own there, and says the name in it. |
 | `zoom` | `boolean` |  | Smaller and larger, at the foot of the table: the buttons, Ctrl and the wheel, or two fingers. Kept under `name`. On by default; set to false for a table of a few rows inside something else. |
+
+## Signs of the menu
+
+### SignBox
+
+A box from one corner to the other, for a sign. Three of its sides are seen. Draw what stands behind first. A part of a sign of the application's own.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** Grows with its sign.
+- **Accessibility:** Hidden: the sign's `label` speaks.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `of` | `SignStuff` | needed |  |
+| `from` | `SignPoint` | needed |  |
+| `to` | `SignPoint` | needed |  |
+
+### SignDrum
+
+A drum that stands, for a sign: the middle of its foot, how wide and how high. With `top` it narrows to that, as a cone does. A part of a sign of the application's own.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** Grows with its sign.
+- **Accessibility:** Hidden: the sign's `label` speaks.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `of` | `SignStuff` | needed |  |
+| `foot` | `SignPoint` | needed |  |
+| `r` | `number` | needed |  |
+| `high` | `number` | needed |  |
+| `top` | `number` |  |  |
+
+### SignTurns
+
+Turns of wire or rings round a drum, for a sign: each so high over its foot. A part of a sign of the application's own.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** Grows with its sign.
+- **Accessibility:** Hidden: the sign's `label` speaks.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `foot` | `SignPoint` | needed |  |
+| `r` | `number` | needed |  |
+| `at` | `number[]` | needed |  |
+
+### SignLine
+
+A line, a pipe, a rope or a mark, for a sign. `missing` closes it and draws it dashed: what should stand there and does not. A part of a sign of the application's own.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** Grows with its sign.
+- **Accessibility:** Hidden: the sign's `label` speaks.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `through` | `SignPoint[]` | needed |  |
+| `of` | `SignStuff \| "ink" \| "paper"` | needed | A stuff, `ink` for a rope or a hole, `paper` for a mark on a colour. |
+| `wide` | `number` |  |  |
+| `missing` | `boolean` |  |  |
+
+### SignSheet
+
+A flat sheet on a sign, such as the face of a screen or a label: its corners in turn. A part of a sign of the application's own.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** Grows with its sign.
+- **Accessibility:** Hidden: the sign's `label` speaks.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `of` | `SignStuff \| "ink" \| "paper"` | needed |  |
+| `corners` | `SignPoint[]` | needed |  |
+
+### Sign
+
+A small model of a thing from the application's own work, seen from one corner in one light. It names a page or a kind of thing, and never a state. The page or the kind of thing it names: in the menu, in a page's head, on a card. Never a state: that is `Status`.
+
+- **Interaction:** None. The entry of the menu it stands in moves it a little under the hand, unless the person asked for less movement.
+- **States:** `missing` draws what is not there.
+- **Small screens:** As large as the row it stands in.
+- **Accessibility:** Hidden beside a word; `label` where it stands alone.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `name` | `SignName` |  | One of the ready signs. |
+| `children` | `ReactNode` |  | The application's own model, out of `SignBox`, `SignDrum`, `SignTurns`, `SignLine` and `SignSheet`, in place of `name`. |
+| `down` | `number` |  | Moves the model down on its sheet, to bring its middle to the middle. |
+| `label` | `string` |  | Only where it stands alone, without words beside it. |
+| `size` | `number` |  | Its height and width in pixels, where the place has none for it. |
+| `className` | `string` |  |  |
+
+## What a word or a figure means
+
+### Explains
+
+One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what the figure, the state or the name there is and what it is made of, beside it and never over it. A column says it with `about`, one thing with `explain`, the application's words with `words`. One for the whole application, once inside `HadiProvider`: what the figure, the state or the name under the hand is, and what it is made of.
+
+- **Interaction:** A mouse that rests, a finger that taps what does nothing else, `?` on what has the focus. Escape closes. It never lies over what it explains, and stays closed where a menu or a window is open.
+- **States:** Nothing to say, no card. `about` of a column, `explain` on one thing, `words` for the application's own.
+- **Small screens:** At the foot of a phone, by a tap; a tap on something that opens still opens it.
+- **Accessibility:** Read out when it opens by the keyboard; the focus stays where it was.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `words` | `Record<string, Meaning>` |  | What the words of the application mean, by the words as they are drawn: a state, a tab, a choice, a name beside its value. |
+| `find` | `(el: Element) => Meaning \| null \| undefined` |  | For what the library cannot know, such as a link to an order: gets each element from the inside out until it answers. Keep it the same function from one drawing to the next. |
+
+### MeaningCard
+
+What the card of `Explains` draws, for a place of its own such as a page of help. The same card in a place of its own, such as a page of help.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** Fills its place.
+- **Accessibility:** Headings and lists; each colour has its word.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `of` | `Meaning` | needed |  |
+
+## The story of a page, and what is new
+
+### Tour
+
+Shows a person round on their first sign-in: three to six places on the real pages, one after the other, each lit with a card beside it. The first sign-in, or something new that is worth one look: three to six places on the real pages.
+
+- **Interaction:** Next, back, end; Escape ends it. `onEnd` is where the application keeps that it was seen.
+- **States:** A place that is not there is told without its light.
+- **Small screens:** The card stands at the foot.
+- **Accessibility:** A dialog; the focus goes in and comes back.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `stops` | `TourStop[]` | needed |  |
+| `onEnd` | `(whole: boolean) => void` | needed | Read to its end, or left before. The application keeps for this person that it was shown, and leads back to where they were. |
+| `again` | `ReactNode` |  | Under the words of the last stop: where it can be seen again. |
+
+### Story
+
+The story of a page, told on the page itself in four parts, each with the figures as they are now and its place lit: the question it answers, how it stands, what that means, what there is to decide. What a page is for, told on it with today's figures in four parts: the question, how it stands, what that means, what there is to decide.
+
+- **Interaction:** Next, back, a press on a part; Escape closes. It opens by `StoryButton`, never by itself.
+- **States:** `failed` says so and offers it again; a part that waits for its figures says that.
+- **Small screens:** The card stands at the foot, the place it speaks of above it.
+- **Accessibility:** A dialog whose parts are named; the focus comes back to the book.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `page` | `string` | needed | Name of the page. |
+| `sign` | `ReactNode` |  | `Sign` of the page, as in the menu. |
+| `chapter` | `{ n: number; of: number; }` |  | Which chapter it is, where the pages tell one story after the other. |
+| `parts` | `{ question: StoryPart; now: StoryPart; meaning: StoryPart; decide: StoryPart; } \| null` | needed | Null while its figures are on their way. What the page is for, how it stands now, what that means, and what there is to decide. |
+| `failed` | `{ text: ReactNode; onRetry: () => void; }` |  | The figures did not come. |
+| `note` | `ReactNode` |  | One quiet line, such as that the story speaks of the whole list while the page is filtered. |
+| `next` | `{ page: string; onGo: () => void; }` |  | The story of the next page. The application goes there and opens it. |
+| `onClose` | `() => void` | needed |  |
+
+### StoryButton
+
+The book that opens the story of a page. It stands in the corner of every page that has one, at one place on all of them. The book that opens the story. At one place on every page that has one: `story` of `AppShell`.
+
+- **Interaction:** Opens and closes.
+- **States:** None.
+- **Small screens:** Its sign alone.
+- **Accessibility:** Named, and says whether it is open.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `onOpen` | `() => void` | needed |  |
+| `open` | `boolean` |  |  |
+
+### Decisions
+
+What there is to decide, each with how many wait for it and the way to where it is done. The last part of a `Story`, or the head of a page. What there is to decide, each with how many wait and the way to it. The last part of a `Story`, or the head of a page.
+
+- **Interaction:** Each is a link or a button.
+- **States:** None waits: it says so.
+- **Small screens:** One under the other.
+- **Accessibility:** A named list.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `items` | `Decision[]` | needed |  |
+| `label` | `string` | needed |  |
+
+### StoryRows
+
+The largest few, one under the other, each with a bar as long as its number is large. The first five: the list itself is on the page. The largest few in a story, as bars.
+
+- **Interaction:** A row with a way opens it.
+- **States:** Not known is a dash.
+- **Small screens:** The same.
+- **Accessibility:** A list with its figures.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `rows` | `StoryRow[]` | needed |  |
+| `most` | `number` |  |  |
+
+### StoryColumns
+
+Bars beside each other along the time, those under zero under the line. Where they are many, only the first, the highest and the last have words. A course over time in a story, below zero too.
+
+- **Interaction:** None.
+- **States:** Not known is a gap.
+- **Small screens:** Only the first, the highest and the last have words.
+- **Accessibility:** Named by `label`, with its figures as words.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `columns` | `StoryRow[]` | needed |  |
+| `label` | `string` | needed |  |
 
 ## Charts
 
 ### Chart
 
-Bars, stacked bars or lines with an axis, a value on hover and by keyboard, and the same numbers as a table. A comparison or a course over time. The title says the finding.
+Bars, stacked bars, lines and areas on one axis, also over each other, with a value on hover and by the arrow keys, and the same numbers as a table. A comparison or a course over time. The title says the finding.
 
-- **Interaction:** Hover or Tab to a point; `onOpen` goes to its rows.
-- **States:** A missing value is a gap, not 0.
-- **Small screens:** Drawn at its real width; labels thin out.
-- **Accessibility:** Every point is named, and the same numbers stand as a table.
+- **Interaction:** Hover, or Tab and the arrows, to a point; `onOpen` goes to its rows. With `time` one goes into a month and out again, with `choose` a press or the slider shows another moment.
+- **States:** A missing value is a gap, not 0. `busy` of `time`: the next figures are on their way.
+- **Small screens:** Drawn at its real width; labels thin out, and more of them than fit move in their own frame while the axis stays.
+- **Accessibility:** One stop for Tab; every point is named, and the same numbers stand as a table.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -916,6 +1173,13 @@ Bars, stacked bars or lines with an axis, a value on hover and by keyboard, and 
 | `height` | `number` |  |  |
 | `onOpen` | `(label: string, series: string) => void` |  | Opens the rows behind a point. |
 | `note` | `ReactNode` |  |  |
+| `names` | `boolean` |  | The labels are names and no periods: none is left out, and a long one is cut. |
+| `figures` | `boolean` |  | Writes the figure over each bar, where one series or one stack is drawn. |
+| `grow` | `boolean` |  | Takes the height that is left for it, and never less than `height`. |
+| `bare` | `boolean` |  | The drawing alone, inside a card that says the title and has the table. |
+| `sees` | `number` |  | The number of the label that stands in the frame when there is no room for all. The first one, unless said. |
+| `time` | `{ near: Nearer; days: string[]; busy?: boolean; }` |  | One goes into the time of the labels, from `useNearer`: by the wheel, two fingers, + and −, the buttons under it, and by a press where there is no `onOpen`. `days`: the first day of each label that is drawn now. `busy`: the figures of the next step are on their way. |
+| `choose` | `{ at: number; onChange: (at: number) => void; label: string; }` |  | One of the labels is chosen, by a press or with the slider under the drawing: the same figures at another moment. `label` names the slider. |
 
 ### Against
 
@@ -932,6 +1196,302 @@ Actual against plan, one line for each thing: a solid bar in an empty outline, a
 | `items` | `AgainstItem[]` | needed |  |
 | `note` | `ReactNode` |  |  |
 | `words` | `{ actual?: string; plan?: string; }` |  | The words of the key, when the application calls them something else. |
+
+## Into the time
+
+### useNearer
+
+Into the time of a chart and out again, step by step: months, half months, weeks, days. The application gives the figures of `now`; `Chart` and `DateRows` hear the wheel and the fingers, and show where one stands. `kept`: where the place is held, such as the address of the page. Into the time of a `Chart` or of `DateRows`: months, half months, weeks, days. The application gives the figures of `now`.
+
+- **Interaction:** `kept` holds the place in the address, so that a link and the way back find it.
+- **States:** `cuts` are those the application has figures for.
+- **Small screens:** None.
+- **Accessibility:** None.
+
+Also takes: `Sight, { kept, cuts }?: { kept?: { said: string; say: (sight: string \| null) => void; }; cuts?: readonly Cut[]; }`
+
+### TimeSteps
+
+Where one stands in the time of a chart: each step before it one press away, the time beside it, and the way in and out for whoever has no wheel. `month`: the one that the button goes into. Where one stands in the time, and the ways out of it. `Chart` and `DateRows` draw it.
+
+- **Interaction:** The path goes back, arrows go to the time beside it, + and − in and out.
+- **States:** What leads nowhere is off.
+- **Small screens:** Wraps.
+- **Accessibility:** The path is a list, and the step one is on is marked.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `near` | `Nearer` | needed |  |
+| `month` | `() => string` |  |  |
+
+## Lying bars and a ring
+
+### LyingBars
+
+Bars that lie, longest first or in the order given: for long names, or for more things than stand beside each other. It moves inside its own room. Things with long names, or more of them than stand beside each other.
+
+- **Interaction:** With `href` or `onOpen` a bar opens its rows.
+- **States:** Not known is a dash with no bar; below zero is red.
+- **Small screens:** Names are cut, and told whole on hover.
+- **Accessibility:** A list with its figures.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed |  |
+| `items` | `Share[]` | needed |  |
+| `unit` | `string` |  |  |
+
+### RingChart
+
+The parts of a whole as a ring, the largest first, with the whole in the middle and each part in words beside it. For two to six parts: more of them are better as `LyingBars`. Two to six parts of a whole, on a dashboard a person makes and chose it for. On a page of the application's own it is `Parts`.
+
+- **Interaction:** With `href` or `onOpen` a part opens its rows.
+- **States:** More than six: the smallest stand together as Others. Nothing known: it says so.
+- **Small screens:** The ring gets smaller, the words stay.
+- **Accessibility:** The words beside it say each part with its share.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed |  |
+| `items` | `Share[]` | needed |  |
+| `noun` | `Noun` |  | What is counted. |
+
+## What flows, and whom it waits for
+
+### FlowChart
+
+Where things stand and whom they wait for: two to four columns of names, and between them a ribbon as thick as what goes along it. Pointing at a name lights its own things in every column, a press opens them. With little room it is a table. Where many things stand and whom they wait for, in two to four columns.
+
+- **Interaction:** Pointing at a name lights its own things in every column; a press gives their keys to `onOpen`. `marked` shows some in another light, such as what one answer would free.
+- **States:** A name with nothing in it is not drawn. Nothing at all: it says so.
+- **Small screens:** Under 720px it is a table.
+- **Accessibility:** Every name is a button with its figure, and the same stands as a table.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `title` | `string` | needed | Says the finding, not the topic. |
+| `columns` | `string[]` | needed | The question of each column: “When they start”, “Where they stand”, “Who they wait for”. |
+| `nodes` | `FlowNode[]` | needed |  |
+| `links` | `FlowLink[]` | needed |  |
+| `noun` | `Noun` | needed | What is counted. |
+| `open` | `string \| null` |  |  |
+| `onOpen` | `(id: string, rows: RowId[]) => void` | needed | Opens the rows behind a node. |
+| `marked` | `{ rows: RowId[]; name: string; }` |  | Some of the things in another light: those that one answer would free. They lie green in every ribbon. |
+| `note` | `ReactNode` |  |  |
+| `height` | `number` |  |  |
+
+## What one thing hangs on
+
+### LinkMap
+
+What one thing hangs on, drawn: who gives what, for which part, for the end. The pieces stand in columns with their ties between them; what holds the end is lit, the worst way brightest. Pointing at a piece lights its own way, a press opens it. With little room it is a tree, from the end down. What ONE thing hangs on: who gives what, for which part, for the end.
+
+- **Interaction:** Pointing lights the way of a piece, a press opens it. `detail` says what is known of the open one.
+- **States:** `holds` is lit in its colour, `worst` brightest, `moves` is on its way.
+- **Small screens:** A tree from the end down, with `detail` under the open piece.
+- **Accessibility:** The pieces are buttons in the order of the columns; the application gives `table`.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `title` | `string` | needed | Says the finding, not the topic. |
+| `columns` | `MapColumn[]` | needed |  |
+| `pieces` | `MapPiece[]` | needed |  |
+| `ties` | `MapTie[]` | needed |  |
+| `open` | `string \| null` |  |  |
+| `onOpen` | `(id: string) => void` | needed |  |
+| `legend` | `{ tone: Tone; name: string; }[]` |  | What the colours in sight mean. |
+| `table` | `ReactNode` |  | The same as a table, by the application: it knows which figures belong to a piece. |
+| `detail` | `ReactNode` |  | With little room the drawing is a tree, and what is said of the open piece stands under that piece. |
+| `note` | `ReactNode` |  |  |
+| `height` | `number` |  |  |
+
+## Rows over dates
+
+### DateRows
+
+Rows over dates: the names stay at the side and the dates on top, and only the rows in sight are drawn, so a thousand orders move as easily as ten. A timeline of what happens when, or a map of squares that shows where it runs short. A grid for the keyboard: arrows, Page Up and Down, Home and End. Rows over dates: `by="days"` a timeline of what happens when, `by="periods"` a map of squares that shows where it runs short.
+
+- **Interaction:** Arrows, Page Up and Down, Home and End; Enter opens the row or the mark. With `near` one goes into the time: the wheel over the dates on top, elsewhere with Ctrl, two fingers, + and −.
+- **States:** Only the rows in sight are drawn. No rows: it says so. Give `draw` the same function as long as nothing in the rows changes.
+- **Small screens:** The names stay; the far column moves with the dates. A tap opens what a mouse shows on hover.
+- **Accessibility:** A grid that says how many rows it has. On paper every row.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed | Names the whole for a screen reader. |
+| `rows` | `R[]` | needed |  |
+| `rowKey` | `(row: R) => string` | needed |  |
+| `time` | `Sight` | needed | The months that are drawn and how they are cut. With `useNearer`: its `now`. |
+| `near` | `Nearer` |  | One goes into the time and out again: the wheel over the dates on top, elsewhere with Ctrl, two fingers, + and −. |
+| `by` | `"days" \| "periods"` |  | `days`: a timeline, where a day stands at its place. `periods`: a map, where every period is as wide as the others and is a cell of its own. |
+| `least` | `number` |  | What one period needs at least, in pixels. With more room they fill the width. |
+| `names` | `{ head: string; wide?: number; }` | needed | The heads of the columns beside the dates and their widths. `last` stays in sight at the far edge, such as what has no date yet. |
+| `last` | `{ head: string; wide?: number; }` |  |  |
+| `high` | `number` |  | The height of a row. |
+| `today` | `string` |  | A line over all rows on this day: `2026-12-26`. |
+| `draw` | `(row: R) => { name: ReactNode; /** What more there is to say of the row, for whoever hears it. */ says?: string; dates: ReactNode; last?: ReactNode; }` | needed | What stands in a row: `DateSpan`, `DateDot`, `DateStart` or `DateSquare` in `dates`. Give the same function as long as nothing in the rows changes, or each move draws all of them anew. |
+| `tell` | `(row: R, mark: string) => ReactNode` |  | What is said of a mark when it is pointed at or reached, or of the row where nothing is marked (`""`). |
+| `onOpen` | `(row: R, mark: string) => void` | needed |  |
+| `openKey` | `string \| null` |  |  |
+
+### DateSpan
+
+A stretch of days in a row of `DateRows`, from its first to its last day. `to={null}`: nobody knows its end, so it fades and has no far edge. `thin`: the line that something runs along, under the stretch that has a meaning. What lasts from one day to another, in `DateRows`.
+
+- **Interaction:** None of its own: the row opens.
+- **States:** `to={null}`: nobody knows the end, so it fades and has no far edge. What goes on outside the time in sight has no edge there.
+- **Small screens:** The same.
+- **Accessibility:** `label` is read with the row.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `mark` | `string` |  |  |
+| `label` | `string` |  | Read out, and needed where the mark can be reached by the keyboard. |
+
+### DateDot
+
+Something that comes on a day, such as a delivery. Several that would lie on each other are one, with their number. What comes on one day, such as a delivery.
+
+- **Interaction:** A button of its own: `mark` comes back in `onOpen`.
+- **States:** Several on one spot are one, with their number in `n`.
+- **Small screens:** 24px wide, the height of the row.
+- **Accessibility:** `label` is needed: it says what comes and when.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `mark` | `string` |  |  |
+| `label` | `string` |  | Read out, and needed where the mark can be reached by the keyboard. |
+
+### DateStart
+
+The day on which something begins: a small diamond, the same in every row. The day on which something begins, the same small diamond in every row.
+
+- **Interaction:** None.
+- **States:** Outside the time in sight it is not drawn.
+- **Small screens:** None.
+- **Accessibility:** Hidden: the row says it in `says`.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `day` | `string` | needed |  |
+
+### DateSquares
+
+The squares of a row, one for each period in sight, in their order. The colour has a figure in it, so that it is never alone. The squares of a row of a map, one for each period.
+
+- **Interaction:** Each is a button.
+- **States:** `unknown` is hatched, never 0. `dip` is short for some days and right again at the end.
+- **Small screens:** They keep their width and scroll.
+- **Accessibility:** Each says its period and its `label`; the figure stands in it, so the colour is never alone.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `items` | `{ level: DateLevel; /** What stands in it. */ says?: ReactNode; label: string; }[]` | needed |  |
+
+### DateLevels
+
+What the colours of the squares say, from enough to most of it missing. What the colours of the squares mean, under the map.
+
+- **Interaction:** None.
+- **States:** Only the levels that have words.
+- **Small screens:** Wraps.
+- **Accessibility:** A list.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `words` | `Partial<Record<DateLevel, string>>` | needed |  |
+
+## Two side by side
+
+### Facing
+
+Two of a kind held against each other: both names on top, what comes of it in one sentence, and under it each fact with its name in the middle and a figure on both sides. The better figure is ticked where one is better. Two of a kind that somebody chooses between.
+
+- **Interaction:** `pick` changes one side, `onSwap` changes their places.
+- **States:** `facts` and `verdict` null: they are read, and the names stay. A fact neither has is left out; a dash where one has none. Equal: neither is ticked.
+- **Small screens:** The two choosers one under the other, each fact with both figures under its name.
+- **Accessibility:** A table whose rows are the facts; the better one is said in words too.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed |  |
+| `a` | `FacingSide` | needed |  |
+| `b` | `FacingSide` | needed |  |
+| `onSwap` | `() => void` |  |  |
+| `hints` | `ReactNode` |  | Others that are worth holding against the first one, as small buttons with their reason. |
+| `verdict` | `string \| null` | needed | What comes of it: “The first can start 6 days earlier, and waits for one answer less.” Null while it is read. |
+| `facts` | `FacingFact[] \| null` | needed | Null while they are read: the two names stay where they are. |
+| `note` | `ReactNode` |  |  |
+
+## A page of cards a person makes
+
+### OwnDashboard
+
+A dashboard that a person makes: ready cards side by side in rows that always fill the width. In `Arrange` a card is pulled by its head, the line between two shares their width, the line under a row sets its height; the same is in each card's menu for the keyboard and for a phone. Each card can be drawn in the ways that fit its figures. Every change can be taken back. The application keeps `value`, and reads what was kept through `rowsOf`. One page a person puts together, beside the pages of the work and never in their place.
+
+- **Interaction:** Arrange: a card is pulled by its head, the line between two shares their width, the line under a row its height. The same is in each card's menu for the keyboard. Every change can be undone.
+- **States:** Nothing on it yet: the cards to choose from. `instead` of a card: it is read, it failed. `readOnly`: somebody else's.
+- **Small screens:** One card under the other, with arrows to move them.
+- **Accessibility:** Every card is named; nothing needs a pulling hand.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `cards` | `ReadyCard[]` | needed |  |
+| `value` | `CardRow[]` | needed |  |
+| `onChange` | `(rows: CardRow[]) => void` | needed |  |
+| `tools` | `ReactNode` |  | Over the cards: the filters that go through all of them, and sharing. |
+| `readOnly` | `boolean` |  | Somebody else's: it is looked at. |
+
+## The large screen
+
+### Wall
+
+The large screen: a television in the plant, or a meeting. The same figures as in the application, a few on each page, and the pages turn by themselves. It holds the screen awake, its buttons come when somebody moves the mouse, and Escape leaves. Give it a page of its own, without the menu. A television in the plant, or a meeting. A page of its own without the menu.
+
+- **Interaction:** The pages turn by themselves. The buttons come when somebody moves the mouse. Arrows, Page Up and Down, Space holds, Escape closes the settings, then leaves.
+- **States:** `facts` say how old the data is; with `tone` in its colour. What this screen shows is kept in this browser alone.
+- **Small screens:** Under 960px the same pages one under the other, for whoever opens the link on a phone.
+- **Accessibility:** The page in sight is marked; with less movement asked for it turns without sliding.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `name` | `string` | needed | Where the choices of this screen are kept: in this browser alone, because the television and the desk of one person want different things. |
+| `pages` | `WallPage[]` | needed |  |
+| `logo` | `ReactNode` |  | The mark of the application. |
+| `facts` | `{ says: ReactNode; tone?: Tone; }[]` |  | Of what and of when the figures are: the months, the plant, the hour of the data. `tone` where the data is old. |
+| `onLeave` | `() => void` | needed |  |
+| `every` | `10 \| 20 \| 30 \| 60` |  | Seconds for each page at first. |
+
+### WallStand
+
+The first page of a large screen: the one figure that matters, what it is against, and up to five others beside it. The first page of a large screen: the one figure, what it is against, and up to five others.
+
+- **Interaction:** None.
+- **States:** What `than` says takes the colour of its `tone`.
+- **Small screens:** One under the other.
+- **Accessibility:** Headings and figures in order.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `main` | `{ name: string; tone?: Tone; figure: ReactNode; /** “of 212 orders”. */ of?: ReactNode; /** Against last time, in words: “12 more than on 18 Dec”. */ than?: { says: string; tone?: Tone; }; /** A chart of how it came ther` | needed |  |
+| `others` | `{ name: string; figure: ReactNode; says?: string; tone?: Tone; }[]` | needed |  |
+
+### WallRows
+
+The worst ones on a large screen: seven rows at most, the figure they stand in order of as a bar, and how many more there are. The worst ones on a large screen, seven at most.
+
+- **Interaction:** None.
+- **States:** `empty` is good news and says so. `left` says how many more there are.
+- **Small screens:** Each row is a block, with the names of its figures.
+- **Accessibility:** A real table.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `heads` | `{ name: string; state?: string; figure: string; more?: string[]; }` | needed | The name of the first column, of the state, of the figure, then of each fact in `more`. |
+| `rows` | `WallRow[]` | needed |  |
+| `tone` | `Tone` |  |  |
+| `left` | `string` |  | “and 14 more materials”. |
+| `empty` | `string` | needed | What is said when there is none: that is good news. |
 
 ## Small charts
 
@@ -1037,19 +1597,6 @@ A box whose content can be made larger and smaller, and moved by dragging: a tab
 
 ## The assistant
 
-### RichText
-
-Words written by a model or a person, with lists, tables and links. Drawn as text: HTML in it is never run, and a link opens only a page. Words written by a model or a person, with lists, tables and links.
-
-- **Interaction:** Links open pages only.
-- **States:** None. Anything it does not know stays as words.
-- **Small screens:** Tables and code scroll.
-- **Accessibility:** HTML in it is never run.
-
-| Prop | Type | | |
-|---|---|---|---|
-| `text` | `string` | needed |  |
-
 ### AssistantButton
 
 Opens the assistant from the top bar. The same sign and place in every application. The one way to the assistant, last in the top bar.
@@ -1068,10 +1615,10 @@ Opens the assistant from the top bar. The same sign and place in every applicati
 
 ### Answer
 
-One answer: what it looked at, the words, what they rest on, and what to do with them. `Assistant` draws it; use it alone where one answer stands in a page. One answer: what it looked at, the words, what they rest on. `Assistant` draws it.
+One answer: what it looked at, the words, what they rest on, and what to do with them. `Assistant` draws it; use it alone where one answer stands in a page. One answer: what it looked at, what it says in its parts, what it rests on. `Assistant` draws it.
 
-- **Interaction:** Copy, ask again, helped or not.
-- **States:** Writing, done, stopped, failed. The steps fold once it is done.
+- **Interaction:** Copy, ask again, helped or not, share.
+- **States:** Writing, done, stopped, failed. The steps fold once it is done, and with `answer` the sources too.
 - **Small screens:** Tables inside it scroll.
 - **Accessibility:** Busy while it is written.
 
@@ -1080,13 +1627,14 @@ One answer: what it looked at, the words, what they rest on, and what to do with
 | `turn` | `Turn` | needed |  |
 | `onRetry` | `(turn: Turn) => void` |  |  |
 | `onRate` | `(turn: Turn, good: boolean) => void` |  |  |
+| `onShare` | `(turn: Turn) => void` |  |  |
 | `extra` | `(turn: Turn) => ReactNode` |  | Buttons of the application's own after these. |
 
 ### Assistant
 
 The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. The conversation beside the page. `AppShell` takes it as `panel`.
 
-- **Interaction:** Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing.
+- **Interaction:** Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing; one of `next`, under the last answer, is a whole question and is sent. With `talks` the conversations stand behind one button, with `onFull` it fills the window.
 - **States:** `busy` turns send into stop. `blocked` closes the box with its reason. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.
 - **Small screens:** Over the page under 1280px, the whole window on a phone.
 - **Accessibility:** A complementary part with a log; the focus goes to the box and back.
@@ -1101,15 +1649,27 @@ The assistant beside the page: the conversation, what it can see, and the box to
 | `onStop` | `() => void` |  |  |
 | `about` | `{ label: string; /** Takes it out of the question. */ onRemove?: () => void; }` |  | What it can see now, such as "Orders, 9 late". |
 | `suggestions` | `string[]` |  | First questions for this page, or what to ask next. A press puts the words in the box and never sends them. |
+| `next` | `string[]` |  | Two or three questions that follow from the last answer, whole as they stand. A press sends one at once. |
+| `title` | `string` |  | The name of the open conversation, in place of the assistant's. |
 | `blocked` | `ReactNode` |  | Why it cannot answer now: the month's limit, no connection. The box is closed and the page goes on without it. |
 | `onNew` | `() => void` |  |  |
-| `talks` | `Talk[]` |  | Earlier conversations. |
+| `talks` | `Talk[]` |  | The conversations of this person, and those shared with them. |
 | `onTalk` | `(id: string) => void` |  |  |
+| `talk` | `string` |  | The one that is open. |
+| `onFindTalks` | `(words: string) => void` |  | Searches them on the server. Without it their names and first words are searched here. |
+| `onPinTalk` | `(talk: Talk, pinned: boolean) => void` |  |  |
+| `onNameTalk` | `(talk: Talk, title: string) => void` |  |  |
+| `onRemoveTalk` | `(talk: Talk) => void` |  | The person is asked before it is called. |
+| `full` | `boolean` |  | Over the whole window, with the conversations at its side. Without `onFull` there is no button for it. Never on a phone, which the panel fills already. |
+| `onFull` | `(full: boolean) => void` |  |  |
+| `length` | `"short" \| "detailed"` |  | Short answers or detailed ones: a switch in the box, and the choice goes with the next question. |
+| `onLength` | `(length: "short" \| "detailed") => void` |  |  |
+| `onShare` | `(turn: Turn) => void` |  | Opens a `ShareDialog` for an answer. |
 | `onRetry` | `(turn: Turn) => void` |  |  |
 | `onRate` | `(turn: Turn, good: boolean) => void` |  |  |
 | `accept` | `string` |  | Allows files with a question, such as "image/*,.pdf,.xlsx". |
 | `note` | `ReactNode` |  | One line under the box. Default: that it can be wrong. `false` leaves it out, for a page that says so elsewhere. |
-| `tools` | `(box: { add: (words: string) => void; }) => ReactNode` |  | Buttons of the application's own beside the send button, such as a microphone. `add` puts words in the box where the cursor stands: nothing typed is lost, nothing is sent, and the focus stays where it is. It goes away with the box, so what listens stops when it unmounts. |
+| `tools` | `(box: { add: (words: string) => void; text: string; }) => ReactNode` |  | Buttons of the application's own beside the send button, such as a microphone. `add` puts words in the box where the cursor stands: nothing typed is lost, nothing is sent, and the focus stays where it is; `text` is what stands in it. It goes away with the box, so what listens stops when it unmounts. |
 | `extra` | `(turn: Turn) => ReactNode` |  | Buttons of the application's own under an answer that has ended, such as "Read it aloud". Also under one that was stopped: see `turn.state`. |
 
 ### Proposal
@@ -1179,6 +1739,286 @@ Marks what the assistant wrote and saved: who checked it, or that nobody has yet
 |---|---|---|---|
 | `checkedBy` | `string` |  |  |
 | `className` | `string` |  |  |
+
+## An answer in its parts
+
+### Said
+
+The parts of an answer in their order. `Answer` draws them, with what they rest on and the buttons under them. The parts of an answer, wherever one is shown.
+
+- **Interaction:** Its links open pages.
+- **States:** A part that is not there is left out.
+- **Small screens:** Tables in it scroll.
+- **Accessibility:** It reads in the direction of its own language.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `of` | `AnswerParts` | needed |  |
+
+### ShareDialog
+
+Who else sees an answer, or a report. It asks before it closes with a change, and says plainly what they see and what they do not. Who else sees an answer or a report.
+
+- **Interaction:** Asks before it closes with a change.
+- **States:** Being saved, failed with everything still there.
+- **Small screens:** As `Dialog`.
+- **Accessibility:** Says plainly what they see and what they do not.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `title` | `string` | needed |  |
+| `says` | `string` | needed | Its first line, so nobody shares another one. |
+| `people` | `Colleague[] \| null` | needed | Null: they are being read. |
+| `means` | `ReactNode` |  | What they see, and what stays with this person. |
+| `busy` | `boolean` |  |  |
+| `fault` | `ReactNode` |  |  |
+| `onSave` | `(ids: string[]) => void` | needed | Everybody who sees it from now on. |
+| `onClose` | `() => void` | needed |  |
+
+## Conversations that are kept
+
+### Talks
+
+The conversations of a person: found by words, pinned, named, deleted, and those shared with them. `Assistant` shows it. The conversations of a person. `Assistant` shows it.
+
+- **Interaction:** Search, pin, name, delete with a question.
+- **States:** None yet, none found, not reached.
+- **Small screens:** The whole panel.
+- **Accessibility:** A list in groups with their names; the open one is marked.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `talks` | `Talk[]` | needed |  |
+| `open` | `string` |  | The one that is open. |
+| `onOpen` | `(id: string) => void` | needed |  |
+| `onFind` | `(words: string) => void` |  | Finds them on the server, by the words in them too. Without it the names and first words of those given are searched. |
+| `onPin` | `(talk: Talk, pinned: boolean) => void` |  |  |
+| `onName` | `(talk: Talk, title: string) => void` |  |  |
+| `onRemove` | `(talk: Talk) => void` |  | Asked for before it is called. |
+
+## What to know first
+
+### Brief
+
+Two to four sentences above the first page of the day: what changed, what is worst, where to begin. The application works them out from its own figures, and each name in them opens its rows. A person folds it away; it stays folded and says when there is something new. Two to four sentences above the first page of the day. The application works them out from its own figures.
+
+- **Interaction:** Folds away and stays so; every name in it opens its rows.
+- **States:** `items={null}`: it is read. Folded, it says when there is something new since.
+- **Small screens:** The same.
+- **Accessibility:** A named part of the page.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `name` | `string` | needed | Under this name the browser keeps that it was folded. |
+| `title` | `string` |  | Default: "This morning". |
+| `of` | `string \| number` | needed | Which data it speaks of, such as the number of the file: folded, it says when there is another one. |
+| `items` | `{ name: string; says: ReactNode; }[] \| null` | needed | Null: being worked out. Its room is kept. |
+| `onMore` | `() => void` |  | Opens the assistant on it. |
+| `more` | `string` |  |  |
+
+## By voice
+
+### Microphone
+
+Speaks a question in place of typing it: `tools={(box) => <Microphone {...box} />}` of `Assistant`. The words land in the box, where the person reads them before they are sent. The browser turns the sound into words at its maker (Google in Chrome, Apple in Safari): the owner of the application has to know that before it is put in. It is not there in other browsers. Speaks a question in place of typing it, in `tools` of `Assistant`.
+
+- **Interaction:** A press listens, another ends it. The words land in the box, and the person sends them.
+- **States:** Not allowed, nothing heard, no network: each in words. In a browser that does not say where the sound goes it is not there.
+- **Small screens:** The same.
+- **Accessibility:** Says when it listens. **The maker of the browser turns the sound into words: the owner has to know before it is put in.**
+
+| Prop | Type | | |
+|---|---|---|---|
+| `add` | `(words: string) => void` | needed |  |
+| `text` | `string` |  | What stands in the box now. |
+| `tongues` | `{ value: string; label: string; }[]` |  | The languages people speak here. Default: Arabic of Egypt, and English. |
+
+### ReadAloud
+
+Reads an answer aloud, with a voice that is on the device: one from the browser's maker would send the words away. Nothing is drawn where the device has none for their language. `extra={(turn) => <ReadAloud text={plainAnswer(turn.answer ?? turn.text ?? "")} />}` Reads an answer aloud, in `extra` of `Assistant`.
+
+- **Interaction:** A press reads, another stops.
+- **States:** Without a voice on the device for the language it is not there.
+- **Small screens:** The same.
+- **Accessibility:** Named, and says whether it reads.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `text` | `string` | needed |  |
+
+## Work done on the page, and rounds
+
+### StepBar
+
+Pages one after the other, at the foot of the page: a morning round, the suppliers to call. The page stays free under the hand, and the bar says where the person is. The application goes to each step. Pages one after the other: a morning round, the suppliers to call.
+
+- **Interaction:** Next, back, any step from its list, stop. The application goes to the page.
+- **States:** The last step ends it.
+- **Small screens:** At the foot, over the menu there.
+- **Accessibility:** Says which of how many.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed | The name of the round: "My morning". |
+| `steps` | `string[] \| null` | needed | What each step is called. Null: they are being looked up, and `reads` says so. |
+| `at` | `number` | needed |  |
+| `reads` | `string` |  |  |
+| `onStep` | `(at: number) => void` | needed | To the step with this number. One past the last ends it. |
+| `onStop` | `() => void` | needed |  |
+
+### StepMaker
+
+Makes a round of pages of one's own: the person goes from page to page as always, and adds each one as it stands. A person makes a round of their own.
+
+- **Interaction:** They go from page to page as always and add each as it stands.
+- **States:** Being kept, failed.
+- **Small screens:** At the foot.
+- **Accessibility:** A named group with a list.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `page` | `() => Step` | needed | The page as it is set up now, with what it is called: asked for when "Add" is pressed. |
+| `most` | `number` |  |  |
+| `busy` | `boolean` |  |  |
+| `fault` | `ReactNode` |  |  |
+| `onKeep` | `(name: string, steps: Step[]) => void` | needed |  |
+| `onClose` | `() => void` | needed |  |
+
+### RingPlaces
+
+Which actions stand in the ring of a page, chosen by each person. An action that stands somewhere already changes places. Which actions stand in a person's ring.
+
+- **Interaction:** Choose a place, then the action; one that stands somewhere already changes places. Back to the usual ones.
+- **States:** Being saved, failed.
+- **Small screens:** As `Dialog`.
+- **Accessibility:** Lists, no drawing needed.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `places` | `string[]` | needed | The ids of the actions, place by place. |
+| `usual` | `string[]` | needed | As the application begins. |
+| `all` | `Pick<RingItem, "id" \| "label">[]` | needed | Everything that can stand in it. |
+| `own` | `{ id: string; label: string; says?: string; }[]` |  | The rounds of pages this person made: each can be deleted here. |
+| `ownTitle` | `string` |  |  |
+| `busy` | `boolean` |  |  |
+| `fault` | `ReactNode` |  |  |
+| `onSave` | `(places: string[], own: string[]) => void` | needed |  |
+| `onClose` | `() => void` | needed |  |
+
+### useWalk
+
+Steps on the page that the assistant carries out before the person's eyes, with their own rights. They can stop it at any moment; a press of theirs on the page takes over. What would change something for others is filled in, and the last press is theirs. Give what it returns to `WalkBar`, and to `WalkCard` under the answer. Work the assistant carries out on the page before the person's eyes, with their own rights.
+
+- **Interaction:** A press or a key of the person takes over; Escape stops.
+- **States:** ready, runs, paused, waits, done, stopped. What would change something for others is filled in, and `waits` for the person's own press.
+- **Small screens:** The same.
+- **Accessibility:** Each step is said.
+
+### WalkBar
+
+What everybody sees while the assistant works on the page: its hand, a ring round what it presses, a frame round the page, and a bar with Stop. Escape stops it too. One of it stands in the application, inside `HadiProvider`. One for the whole application, inside `HadiProvider`: the hand, a frame round the page, and Stop.
+
+- **Interaction:** Stop, go on.
+- **States:** Shows only while there is a walk.
+- **Small screens:** The bar at the foot.
+- **Accessibility:** The steps are said as they come.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `walk` | `Walk` | needed |  |
+| `name` | `string` |  | Of the assistant. |
+
+### WalkCard
+
+Under the words of an answer: every step it carries out on the page, and what became of each. Before it runs it says that nothing is done yet; the person's press begins it. The steps under the answer that asks for them.
+
+- **Interaction:** The person's press begins it.
+- **States:** Before it runs it says that nothing is done yet; after it, what became of each step.
+- **Small screens:** The same.
+- **Accessibility:** A list; each step says its state in words.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `title` | `string` | needed |  |
+| `steps` | `string[]` | needed | What each step is called. |
+| `mode` | `WalkMode` |  |  |
+| `at` | `number` |  | So many are done. |
+| `said` | `ReactNode` |  | Why it stopped. |
+| `old` | `ReactNode` |  | What it was made for is another one by now, so it is not carried out any more: why, in words. |
+| `onBegin` | `() => void` |  |  |
+| `children` | `ReactNode` |  | More buttons once it is done, such as "Keep as a round of pages". |
+
+## The ring of actions
+
+### ActionRing
+
+A round menu of the actions people take most, where their hand already is: the wheel of the mouse, Ctrl and ".", or a finger that rests on a row. One of it stands in the application, inside `HadiProvider`. It opens nothing that has no other way, and gives nobody more than their rights. One for the whole application: up to nine actions where the hand is.
+
+- **Interaction:** The wheel of the mouse, Ctrl and `.`, or a finger that rests on a row; the menu key gives the same as a list. A direction or a number chooses.
+- **States:** Closed while a window stands over the page. An action that is not allowed here is off and says why.
+- **Small screens:** A list from the foot.
+- **Accessibility:** A menu. **Nothing may be in the ring alone:** each action has its place on the page too.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `find` | `(at: Element \| null) => RingOf` | needed | What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page. |
+| `holds` | `string` |  | On these a finger that rests opens it. Elsewhere the finger is the browser's, which marks words and asks about links. Default: rows and cards. |
+
+### RingIcon
+
+Eight pieces round a middle: the ring itself. The sign of the ring, for a place of the application's own.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** None.
+- **Accessibility:** Hidden.
+
+### RingButton
+
+The button of the ring, for whoever does not know the wheel and the keys: in the menu's foot at a desk, in the bar of a phone. There it opens the list. It is about the open side panel, else about the page. The way to the ring for whoever does not know the wheel: at the foot of the menu, in the bar of a phone.
+
+- **Interaction:** About the open side panel, else about the page.
+- **States:** None.
+- **Small screens:** Opens the list.
+- **Accessibility:** Named.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` |  |  |
+
+## The size of the letters
+
+### SizeDialog
+
+Each person chooses the size of the words and the room between the rows, and sees the page change behind it: every press counts at once. The application keeps it, with `useStored` or on the account, and hands it to `HadiProvider` as `textSize` and `density`. A person chooses the size of the words and the room between rows.
+
+- **Interaction:** Every press counts at once, and the page behind it shows it.
+- **States:** None.
+- **Small screens:** As `Dialog`.
+- **Accessibility:** Choices with their names.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `open` | `boolean` | needed |  |
+| `onClose` | `() => void` | needed |  |
+| `value` | `Sizes` | needed |  |
+| `usual` | `Sizes` | needed | As the application begins. |
+| `onChange` | `(next: Sizes) => void` | needed |  |
+
+## Words with emphasis
+
+### RichText
+
+Words written by a model or a person, with lists, tables and links. Drawn as text: HTML in it is never run, and a link opens only a page. Words written by a model or a person, with lists, tables and links.
+
+- **Interaction:** Links open pages only.
+- **States:** None. Anything it does not know stays as words.
+- **Small screens:** Tables and code scroll.
+- **Accessibility:** HTML in it is never run.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `text` | `string` | needed |  |
 
 ## Entry on the floor and in a row
 

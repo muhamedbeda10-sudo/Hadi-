@@ -4,6 +4,7 @@
 //   npx --no -- hadi-check --warn     the same, without failing
 //   npx --no -- hadi-check --all      lists the accepted ones too
 //   npx --no -- hadi-check --save     accepts what is there now (.hadi-check.json), so that only new ones are told
+//   npx --no -- hadi-check --pieces   says which pieces of the library the application has, by the list "What every application takes" of the guide
 //   … --skip apps/other               leaves out a folder, such as another application in the same repository; with --save for good
 // A line that has to be so carries its reason: hadi-ok: the colours of the customer's logo
 import { createHash } from "node:crypto";
@@ -68,6 +69,90 @@ export const RULES = [
       /<select(?=[\s>])|<input[^>]*type=["'](?:date|datetime-local)["']/.test(line) && !/hd-input/.test(line),
   },
 ];
+/** The pieces every application takes, in the order of the guide's list: what each is made of. "A.b" is `b` given to `A`. */
+export const PIECES = [
+  ["Signs of its own things", ["Sign"]],
+  ["One first line", ["DataStamp", "AppShell.top"]],
+  ["States as a sign and a word", ["Status", "Badge"]],
+  ["A card that explains whatever the hand rests on", ["Explains", "about"]],
+  ["The row beside its list", ["SidePanel", "Beside.name", "SidePanel.steps", "Sums"]],
+  ["The bell, with what was given to this person", ["Notifications.tasks"]],
+  ["The story of each page", ["StoryButton", "Story", "Tour"]],
+  ["What to know first", ["Brief"]],
+  ["The assistant whole", ["Assistant", "readAnswer", "WalkBar", "WalkCard"]],
+  ["The actions where the hand is", ["ActionRing", "RingButton"]],
+  ["Rounds", ["StepBar"]],
+  ["Drawings that answer", ["Chart", "useNearer"]],
+  ["Who holds what", ["FlowChart", "LinkMap"]],
+  ["Time as rows", ["DateRows"]],
+  ["Two side by side", ["Facing"]],
+  ["A page of one's own", ["OwnDashboard"]],
+  ["The large screen", ["Wall"]],
+  ["Larger words", ["SizeDialog"]],
+];
+/** Of each piece which parts the application has and which not. A name counts only when it is taken from the library: an application may have a `Wall` of its own. It reads the code: whether a piece is used well is seen on the pages. */
+export function pieces(root, skip = []) {
+  const all = files(root, root, skip)
+      .filter((f) => /\.(tsx|jsx|ts|js|mjs)$/.test(f))
+      .map((f) => {
+        let note = false;
+        return readFileSync(join(root, f), "utf8")
+          .split("\n")
+          .map((line) => {
+            let bare;
+            [bare, note] = code(line, note);
+            return /^\s*\/\//.test(bare) ? "" : bare;
+          })
+          .join("\n");
+      }),
+    /** By its name in the library: what the application calls it. */
+    taken = new Map(),
+    take = (name, as = name) => taken.set(name, (taken.get(name) ?? new Set()).add(as));
+  for (const text of all) {
+    for (const [, names] of text.matchAll(
+      /\b(?:import|export)\s*(?:\w+\s*,\s*)?\{([^}]*)\}\s*from\s*["']hadi-ui(?:\/[^"']*)?["']/g,
+    ))
+      for (const one of names.split(",")) {
+        const [, name, as] = /^\s*(\w+)(?:\s+as\s+(\w+))?\s*$/.exec(one) ?? [];
+        if (name) take(name, as);
+      }
+    for (const [, all] of text.matchAll(/\bimport\s*\*\s*as\s+(\w+)\s+from\s*["']hadi-ui(?:\/[^"']*)?["']/g))
+      for (const [, name] of text.matchAll(new RegExp(`(?<![\\w$.])${all}\\.(\\w+)`, "g")))
+        take(name, `${all}.${name}`);
+  }
+  const there = (part) => {
+    if (part === "about")
+      return taken.has("Explains") && all.some((text) => /(?<![\w$.])(?:about:\s|about\(|explain\()/.test(text));
+    const [name, prop] = part.split("."),
+      own = [...(taken.get(name) ?? [])];
+    if (!prop) return !!own.length;
+    return own.some((as) =>
+      all.some((text) =>
+        text
+          .split(new RegExp(`<${as.replace(".", "\\.")}(?=\\s)`))
+          .slice(1)
+          .some((rest) => new RegExp(`\\b${prop}=`).test(head(rest))),
+      ),
+    );
+  };
+  return PIECES.map(([name, parts]) => ({
+    name,
+    has: parts.filter(there),
+    not: parts.filter((p) => !there(p)),
+  }));
+}
+/** The props of a tag, from after its name to its end, without what stands inside braces. */
+const head = (text) => {
+  let deep = 0,
+    out = "";
+  for (const c of text) {
+    if (c === "{") deep++;
+    else if (c === "}") deep--;
+    else if (!deep && c === ">") break;
+    else if (!deep) out += c;
+  }
+  return out;
+};
 const KITS =
   /^(@mui\/|@material-ui\/|antd$|@chakra-ui\/|@mantine\/|bootstrap$|react-bootstrap$|semantic-ui|primereact$|@fluentui\/|react-icons$|@heroicons\/|@fortawesome\/|@tabler\/icons|ag-grid|react-data-grid$)/;
 const SKIP = new Set([
@@ -201,6 +286,21 @@ if (
   const skip = [...new Set([...(kept.skip ?? []), ...skipped])],
     found = look(root, skip),
     now = book(found);
+  if (args.includes("--pieces")) {
+    const all = pieces(root, skip),
+      said = (part) => (part === "about" ? "about on the columns" : part.replace(/^(\w+)\.(\w+)$/, "$2 on $1"));
+    all.forEach(({ name, has, not }, i) =>
+      console.log(
+        `${String(i + 1).padStart(2)}. ${name}: ${!not.length ? "there" : !has.length ? "not there" : `in part, without ${not.map(said).join(", ")}`}`,
+      ),
+    );
+    const whole = all.filter((p) => !p.not.length).length,
+      none = all.filter((p) => !p.has.length).length;
+    console.log(
+      `\n${whole} there, ${all.length - whole - none} in part, ${none} not there. One that does not fit has its reason in docs/hadi.md.`,
+    );
+    process.exit(0);
+  }
   if (args.includes("--save")) {
     const known = book(found, (f) => f.mark);
     for (const inFiles of Object.values(known)) for (const marks of Object.values(inFiles)) marks.sort();
