@@ -76,4 +76,4 @@ Stop only when nothing is ready, or when the same check failed three times and t
 
 ## Report
 
-In short Egyptian Arabic: releases out and tasks done out of all, what was left as remarks, what was not run, what waits for an answer with your recommendation, and what the line learned. One report for the whole work: whoever finishes the last release gathers it from the text of every pull request of this work, each ask, what looks different, what was assumed, what was not tried, and each of the five with how to go back.
+In short Egyptian Arabic: releases out and tasks done out of all, what was left as remarks, what was not run, what waits for an answer with your recommendation, and what the line learned. One report for the whole work: whoever finishes the last release that does not wait gathers it from `docs/asks.md`, the list of tasks and the text of every pull request of this work: each ask, also one taken out or put off and why, what waits and its question, what was proposed and not built (written in the text of the pull request when it turns up), what looks different, what was assumed, what was not tried, and each of the five with how to go back.
