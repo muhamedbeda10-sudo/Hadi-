@@ -16,6 +16,13 @@ The way of working, in force since it stands on the main version:
   - **A look or an order asked for alone goes by `skills/hadi/small.md` first,** so it has its trial and its reader: they are what stands between it and the people now.
   - Not tried on an application yet.
 
+- **Three papers that an application keeps, so that no job starts from nothing,** by the owner's word of 25 December 2026. They are tried in one application first; another goes on as before until the first lines of `tryout.md` say otherwise.
+  - **The tryout sheet,** a skill of the application itself, `.claude/skills/tryout/SKILL.md`: how it is started apart from the real data, the accounts, its three main tasks, and how to try to break it. `skills/hadi/tryout.md`.
+  - **A number for speed:** measured first, then set, then one change after the other until it is reached or three in a row gain nothing. `skills/hadi/speed.md`, with a small program that measures.
+  - **One page on security,** `docs/security.md`: what is protected, from whom, and what is no worry, so that nobody asks twice. `skills/hadi/security-page.md`. The reader holds each new "not a worry" against the owner's word that it names.
+  - Tried once, on an invented application of one page: written, and followed from an empty copy by who wrote it. Writing them showed a wrong total and a way past the sign-in there that nobody had told of. **No real application has them yet.**
+  - **How to move over:** nothing to do.
+
 - **A last look right before the merge.** Whoever merges opens the results of the tests and the build on the very version that is merged, and the reader's answer, and the report says so in one line. That a merge needs them was a rule already; that Claude looks itself was not said, and since `hadi-gate` left no program does it. `skills/hadi/small.md`, step 5; it holds for large work too.
 
 - **Four things made plain,** by the owner's word of 26 December 2026 that an application follows Hadi to the end:

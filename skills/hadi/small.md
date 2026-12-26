@@ -11,7 +11,7 @@ The one page for a change that needs no drawing first. It names what else is ope
 ## 1. Asked
 
 - **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
-- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`.
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
 ```md
@@ -31,7 +31,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 
 ## 3. Built, and tried
 
-- **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`).
+- **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`). Something slow: `speed.md`.
 - **Everywhere the thing appears:** the page, other pages with the same figure, the search and the filters, the export, the print, permissions at the server, the history, alerts, links to other systems.
 - **What the browser sends is not believed:** who someone is and what they may comes from the server's own sign-in, never from the address or the form.
 - **The worst day:** pressed twice, two at once, no answer, half done, empty, too many, a very long name, `<b>x</b>`, `=1+1`, a limit just under, on and over it, someone who may not, and **rows from before the change.**
@@ -53,7 +53,7 @@ One reader who built none of it, for all but what stands under "Without a reader
 
 - **The changed files decide, and not what anybody says of them.** Go through `git diff origin/main...HEAD`: every line that changed is words people read, a style (a colour, a place or a size, as a prop too, that hides and cuts nothing), or something that only moved, with what it does, its question before a delete and the conditions around it as they were; and it shows only where it was asked for. Rows in `docs/asks.md`, `docs/shots/`, its note in the file of news (with the address and the right of that same page) and a test that only follows the new word do not count. One line of anything else (a condition, a call, a figure, a query, a setting, a package, a test made weaker) and it has its reader.
 - **Not simple:** a word that carries a meaning of its own (the name of a state, a unit, a safety instruction, a rule, a controlled form), or that a program reads (compared in the code, a heading of an exported file); a colour that means a state; a new style, logo or colours for a page or the whole application; the order of a page. In doubt it has its reader. A delete button made red and moved to the other side passes: what it does and asks is as before.
-- **An application with no automatic tests** keeps the reader for these too, and so does a page that none of its tests opens.
+- **An application with no automatic tests** keeps the reader for these too, and so does a page that none of its tests opens. So does a change of words in `docs/system.md`, `docs/system/`, `docs/design.md`, `docs/security.md` and anything in `.claude/`.
 - The text of the pull request says `no reader: words only`, and the report says that nobody else read it. A small fault that nobody saw may pass so: the owner chose that for the time it saves. One that was seen is repaired, and in doubt whether it is one, it has its reader.
 
 **Until it is right.** Wait for both, the reader and the round. Then every fault in what was asked and in what the change touched is repaired, a small one of the look too: a commit for each ask, with a test where there can be one, tried again on the temporary version. The reader looks again, and so on until nothing is open. By the owner's word of 26 December 2026 nothing goes out unfinished or with a fault that is known.

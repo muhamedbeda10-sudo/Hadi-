@@ -23,6 +23,8 @@ One line means that nothing is new. Otherwise it says all there is to do about i
 | Building an agreed plan, or carrying on earlier work: ابدأ التنفيذ, قسم الشغل, كمل لوحدك | `skills/build-line/SKILL.md` |
 | The look alone: same look, modern look | `skills/hadi/small.md`, whole, then `skills/hadi-look/SKILL.md` |
 | The order: رتب الشاشات, الفلو, زحمة, hard to read, empty space, a slow form, a review | `skills/hadi/small.md`, whole (a page divided anew: `skills/hadi/SKILL.md`), then `skills/arrange-screens/SKILL.md` |
+| Something is slow to open or to answer: بطيء, سرّع | `skills/hadi/small.md`, then `skills/hadi/speed.md` |
+| The tryout sheet or the page on security of an application: ورقة التجربة, صفحة الأمان | `skills/hadi/small.md`, then `skills/hadi/tryout.md`, `skills/hadi/security-page.md` |
 | Reports, figures against a target | "Actual against plan" in `docs/guide.md` |
 
 This repository is the only copy: the owner's account holds one skill, `hadi`, which has no rules of its own and sends here.
