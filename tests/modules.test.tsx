@@ -230,6 +230,28 @@ it("a double press approves the request that was open, and not the next one unre
   press(1, 1700);
   expect(f.mock.calls).toEqual([["R1"], ["R2"]]);
 });
+it("does not come back to a request that was answered while a slow server still lists it", () => {
+  const f = vi.fn();
+  show(
+    <ApprovalPage
+      title="Q"
+      queue={[{ id: "R1" }, { id: "R2" }]}
+      line={(r) => r.id}
+      detail={() => "d"}
+      empty="none"
+      onDecide={(r) => f(r.id)}
+      words={{ approve: "Yes", refuse: "No", reason: "Reason", needReason: "Say why" }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+  fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+  expect(f.mock.calls).toEqual([["R1"], ["R2"]]);
+  expect(screen.queryByRole("button", { name: "Yes" })).toBeNull();
+  // Sent back by the server: the person opens it.
+  fireEvent.click(screen.getByRole("button", { name: "R1" }));
+  fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+  expect(f).toHaveBeenCalledTimes(3);
+});
 describe("shifts", () => {
   const shifts: Pr.Shift[] = [{ id: "1", name: "Day", planned: 10, made: 5, good: 5, stopMinutes: 0, people: 3 }];
   const foot = () => document.querySelector("tfoot")?.textContent;

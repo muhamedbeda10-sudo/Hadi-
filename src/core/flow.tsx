@@ -11,7 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { toUnread } from "../foundation/hooks";
+import { toUnread, useSwap } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { type Option, Select } from "./field";
@@ -52,7 +52,8 @@ export function Wizard({
     [told, setTold] = useState(false),
     head = useRef<HTMLHeadingElement>(null),
     body = useRef<HTMLDivElement>(null),
-    seen = useRef(at);
+    seen = useRef(at),
+    swap = useSwap();
   useEffect(() => {
     if (seen.current === at) return;
     seen.current = at;
@@ -61,9 +62,10 @@ export function Wizard({
   }, [at]);
   // Leaving a step throws its boxes away: a number that cannot be read is put right or emptied first, going back too.
   const go = (to: number) => {
-    if (toUnread(body.current)) return;
+    if (toUnread(body.current)) return false;
     if (to < steps.length) onStep(to);
     else onFinish();
+    return true;
   };
   return (
     <section className="hd-wizard" aria-label={label}>
@@ -104,7 +106,16 @@ export function Wizard({
               {t.back}
             </Button>
           )}
-          <Button variant="main" busy={busy} onClick={() => (step.stop ? setTold(true) : go(at + 1))}>
+          <Button
+            variant="main"
+            busy={busy}
+            onClick={(e) => {
+              // "Next" becomes the last press of all under the same hand: a double one does not finish unread.
+              if (last && swap.late(e)) return;
+              if (step.stop) setTold(true);
+              else if (go(at + 1)) swap.now(e);
+            }}
+          >
             {last ? finishLabel : t.next}
           </Button>
         </span>

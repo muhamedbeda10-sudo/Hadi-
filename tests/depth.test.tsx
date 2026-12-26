@@ -365,6 +365,104 @@ describe("the side panel", () => {
     await u.click(screen.getByRole("button", { name: "Discard" }));
     await waitFor(() => expect(go.mock.calls).toEqual([["D"]]));
   });
+  it("goes nowhere when the open row and the one it was going to have both left the list", async () => {
+    const u = userEvent.setup(),
+      go = vi.fn(),
+      panel = (keys: string[]) => (
+        <H.HadiProvider theme="light">
+          <H.SidePanel title="F" dirty onClose={() => {}} steps={{ keys, now: "F", onGo: go }} children="body" />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(panel(["E", "F", "G", "H"]));
+    await u.click(screen.getByRole("button", { name: "The row after" }));
+    await screen.findByRole("button", { name: "Discard" });
+    rerender(panel(["E", "H"]));
+    await u.click(screen.getByRole("button", { name: "Discard" }));
+    await act(async () => {});
+    expect(go).not.toHaveBeenCalled();
+  });
+  it("goes on from the row that was opened from the list, and not from where a step was going", async () => {
+    const u = userEvent.setup(),
+      go = vi.fn(),
+      panel = (now: string) => (
+        <H.HadiProvider theme="light">
+          <H.SidePanel
+            title={now}
+            onClose={() => {}}
+            steps={{ keys: ["p", "q", "r", "s", "t"], now, onGo: go }}
+            children="body"
+          />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(panel("p"));
+    const next = () => u.click(screen.getByRole("button", { name: "The row after" }));
+    // Faster than it is drawn.
+    await next();
+    await next();
+    rerender(panel("q"));
+    await next();
+    expect(go.mock.calls).toEqual([["q"], ["r"], ["s"]]);
+    rerender(panel("p"));
+    rerender(panel("s"));
+    rerender(panel("t"));
+    await u.click(screen.getByRole("button", { name: "The row before" }));
+    expect(go).toHaveBeenLastCalledWith("s");
+  });
+  it("does not take the second press of a double one for what came under the hand", () => {
+    const finish = vi.fn(),
+      gone = vi.fn(),
+      cancel = vi.fn();
+    function All() {
+      const [at, setAt] = useState(0),
+        [left, setLeft] = useState(["1", "2", "3"]);
+      return (
+        <>
+          <H.Wizard
+            label="Import"
+            at={at}
+            onStep={setAt}
+            onFinish={finish}
+            finishLabel="Import all"
+            steps={["a", "b"].map((id) => ({ id, label: id, body: id }))}
+          />
+          <H.Comments
+            label="Said"
+            comments={left.map((id) => ({
+              id,
+              who: "Nour",
+              when: "2026-12-01T08:00:00Z",
+              text: id,
+              onDelete: () => {
+                gone(id);
+                setLeft(left.filter((x) => x !== id));
+              },
+            }))}
+          />
+        </>
+      );
+    }
+    const { unmount } = show(<All />);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }), { detail: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Import all" }), { detail: 2 });
+    expect(finish).not.toHaveBeenCalled();
+    // From the keyboard it is always meant.
+    fireEvent.click(screen.getByRole("button", { name: "Import all" }));
+    expect(finish).toHaveBeenCalledTimes(1);
+    const bin = () => screen.getAllByRole("button", { name: "Delete" })[0]!;
+    fireEvent.click(bin(), { detail: 1 });
+    fireEvent.click(bin(), { detail: 2 });
+    expect(gone.mock.calls).toEqual([["1"]]);
+    unmount();
+    show(
+      <H.Dialog open dirty title="Change" onClose={() => {}} actions={<H.Button onClick={cancel}>Cancel</H.Button>}>
+        form
+      </H.Dialog>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }), { detail: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }), { detail: 2 });
+    expect(cancel).not.toHaveBeenCalled();
+  });
   it("takes the question of a window back when another record comes into it", async () => {
     const u = userEvent.setup(),
       close = vi.fn(),

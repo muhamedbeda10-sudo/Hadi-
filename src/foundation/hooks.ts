@@ -47,6 +47,18 @@ const inBrowser: HadiStore = {
     }
   },
 };
+/** For a button under which the next record, step or question comes at once, so that the second press of a double one is not taken for what came: `const swap = useSwap()`, `if (swap.late(e)) return` before it acts and `swap.now(e)` when it did. A phone may count each tap as a first one, so the time counts too; the keyboard and a screen reader count none. */
+export function useSwap() {
+  const [swap] = useState(() => {
+    let at = Number.NEGATIVE_INFINITY;
+    return {
+      now: (e: { timeStamp: number }) => void (at = e.timeStamp),
+      late: (e: { detail: number; timeStamp: number }) =>
+        e.detail > 0 && e.timeStamp - at < (e.detail > 1 ? 1000 : 350),
+    };
+  });
+  return swap;
+}
 const never = () => () => {};
 /** True while what the server sent is taken over, and only then: for what has to be drawn as it was sent. */
 export const useDrawnByServer = () =>
