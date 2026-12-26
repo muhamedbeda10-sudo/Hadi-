@@ -531,3 +531,27 @@ describe("the word of a span", () => {
     expect(word([600, 960], { near: true }, [[900, 924]])).toEqual({ at: "before", by: 6 });
   });
 });
+
+describe("what is expected", () => {
+  it("goes on dashed in the colour of the line before it, and says so in the names", () => {
+    const { container } = render(
+      <H.HadiProvider theme="light">
+        <H.Chart
+          title="The month"
+          kind="line"
+          labels={["1", "2", "3"]}
+          target={{ value: 9, label: "Plan" }}
+          series={[
+            { name: "Finished", values: [1, 2, null] },
+            { name: "Expected", expected: true, values: [null, 2, 4] },
+            { name: "Last month", values: [1, 1, 1] },
+          ]}
+        />
+      </H.HadiProvider>,
+    );
+    const lines = [...container.querySelectorAll(".hd-plot g[data-hue]:has(> .hd-line)")];
+    expect(lines.map((g) => g.getAttribute("data-hue"))).toEqual(["ink", "ink", "2"]);
+    expect(lines.map((g) => g.hasAttribute("data-expected"))).toEqual([false, true, false]);
+    expect(container.querySelectorAll(".hd-legend [data-expected]")).toHaveLength(1);
+  });
+});

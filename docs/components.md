@@ -1158,7 +1158,7 @@ Bars beside each other along the time, those under zero under the line. Where th
 Bars, stacked bars, lines and areas on one axis, also over each other, with a value on hover and by the arrow keys, and the same numbers as a table. A comparison or a course over time. The title says the finding.
 
 - **Interaction:** Hover, or Tab and the arrows, to a point; `onOpen` goes to its rows. With `time` one goes into a month and out again, with `choose` a press or the slider shows another moment.
-- **States:** A missing value is a gap, not 0. `busy` of `time`: the next figures are on their way.
+- **States:** A missing value is a gap, not 0. A series that is `expected` is a dashed line with open points, in the colour of the line it goes on. `busy` of `time`: the next figures are on their way.
 - **Small screens:** Drawn at its real width; labels thin out, and more of them than fit move in their own frame while the axis stays.
 - **Accessibility:** One stop for Tab; every point is named, and the same numbers stand as a table.
 
@@ -2306,22 +2306,6 @@ The keys of this application, in one list. Opened by "?" and from the account's 
 | `onClose` | `() => void` | needed |  |
 | `items` | `Shortcut[]` | needed |  |
 
-### WhatsNew
-
-What changed in the application since this person last opened it, in the words of their work. Shown once, and kept in the account's menu. What changed, in the words of the work. Shown once for each version.
-
-- **Interaction:** The application remembers who has seen it.
-- **States:** Nothing new: do not open it.
-- **Small screens:** From the foot.
-- **Accessibility:** As `Dialog`.
-
-| Prop | Type | | |
-|---|---|---|---|
-| `open` | `boolean` | needed |  |
-| `onClose` | `() => void` | needed |  |
-| `items` | `News[]` | needed |  |
-| `link` | `(item: News) => ReactNode` |  | Draws the way to it. |
-
 ## People, papers and boards
 
 ### Person
@@ -2568,4 +2552,37 @@ That a thing stands otherwise than before, such as in the plan or the files befo
 | `turn` | `"better" \| "worse" \| "new"` |  | What became of it. Only where the application knows which way is better; else it is left out, and the line says what was. |
 | `says` | `string` |  | The whole change in a sentence, on hover and for a screen reader, beside a `state` or a `turn`: “Its start was 3 Jan, now 10 Jan”. A finger does not see it: in a panel it is written out under the line. |
 | `alone` | `boolean` |  | The sign without the words, beside something in a long list. Its words are then heard and shown on hover. |
+
+## What is new in the application
+
+### useNews
+
+What came out since this person was last here, once for each person: it opens by itself on the first quiet page. `const news = useNews({ items, since })`; put `<WhatsNew {...news.window} />` in the frame and `news.again` in the account's menu. Seen is kept in the `store` of `HadiProvider`, so it does not come again on the phone; without a `store`, in this browser. Once in the frame, with the application's file of notes and the day this person came.
+
+- **Interaction:** It opens `WhatsNew` by itself on the first quiet page; `again` stands in the account's menu.
+- **States:** `hold` while the person's settings have not come. `left` is what they have not seen.
+- **Small screens:** None.
+- **Accessibility:** It never takes the focus out of a field in which something was typed.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `items` | `News[]` | needed | What came out, from the application's own file, in the person's language, and only what they may use. |
+| `since` | `string` | needed | The day this person came to the application. What is older is not news to them. |
+| `hold` | `boolean` |  | Not now: something is being filled in, or what is kept of this person has not come yet. |
+
+### WhatsNew
+
+What changed in the application since this person last opened it, in the words of their work. `useNews` opens it, once for each person, and it is read again from the account's menu. What came out since this person was last here, in the words of their work. `useNews` opens it, once for each person, and the account's menu opens it again.
+
+- **Interaction:** “Got it”, the cross and Escape all say that it was seen. “Take me there” leads to the page and says so too.
+- **States:** Nothing new: it stays away. Something is being typed, or a window is open: it waits for the next page. More than six: the rest behind one button.
+- **Small screens:** From the foot.
+- **Accessibility:** As `Dialog`; the focus stands on “Got it”, and each way is named with its note.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `open` | `boolean` | needed |  |
+| `onClose` | `() => void` | needed |  |
+| `items` | `News[]` | needed | The newest first. Those of one day stand together. |
+| `link` | `(item: News) => ReactNode` |  | Draws the way to it in place of “Take me there”, such as a button that starts a `Tour`. |
 

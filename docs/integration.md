@@ -237,7 +237,7 @@ addEventListener("pagehide", send);
 - **It is asked while the page is drawn,** so fetch the settings with the page. When they come later, give a new object then: it is read again.
 - **Make it once,** outside the component that draws the provider, and one for each person: another object is read again, and what the first did not keep is lost.
 - **`write` is called at every step of a drag.** Keep the value for `read` at once and send it a little later. In `saveSettings` use a request that outlives the page (`keepalive`), and say so when it fails.
-- **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>`, `panel.<name>`, `menu.narrow` and `news.seen`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
+- **The names** are `table.<name>`, `views.<name>`, `zoom.table.<name>`, `panel.<name>`, `brief.<name>`, `menu.narrow`, `speaks` and `news.seen`. On the server, take the person from their sign-in and not from the request, and limit how many names there are and how long a value is.
 - What was kept in the browser before is not moved over.
 - **A saved view holds the table's layout, and the page's own filters where the page hands them over:** `pageFilters={{ value: { line, day }, onPick: (kept) => { setLine(…); setDay(…); } }}`. Plain values only (a day as text, not as a `Date`), since a view is kept as JSON. A view can be older than the page: hold each value to what the page knows today. Views saved before have none, and leave the page's filters as they stand.
 - One table alone: `state` and `onState` hand over its layout, without its views and its size.

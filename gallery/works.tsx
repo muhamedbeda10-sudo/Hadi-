@@ -1,4 +1,4 @@
-import { ListPlus, Sparkles } from "lucide-react";
+import { ListPlus, Sparkles, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import * as H from "../src";
 import { TODAY, type L } from "./data";
@@ -264,12 +264,7 @@ export function Works({ l, page }: { l: L; page: string }) {
         <>
           <H.RingButton />
           <H.Menu
-            trigger={
-              <H.IconButton
-                label={l("Account of Mona Adel", "حساب منى عادل")}
-                icon={<H.Person small name={l("Mona Adel", "منى عادل")} />}
-              />
-            }
+            trigger={<H.IconButton label={l("Account of Mona Adel", "حساب منى عادل")} icon={<UserRound />} />}
             items={[{ label: l("What is new", "ما الجديد"), icon: <Sparkles />, onSelect: news.again }]}
           />
         </>

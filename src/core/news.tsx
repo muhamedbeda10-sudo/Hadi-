@@ -19,10 +19,10 @@ export interface News {
   href?: string;
 }
 
-/** What a person has seen: everything up to a day, and after it these. */
+/** What a person has seen: everything up to a day, and after it these, each with its day. */
 interface Seen {
   until: string;
-  ids: string[];
+  ids: Record<string, string>;
 }
 const day = (date: string) => date.slice(0, 10);
 /** A month back: so long a note with an earlier day may still come after one with a later day. */
@@ -32,12 +32,12 @@ const before = (date: string) => {
   return d.toISOString().slice(0, 10);
 };
 const isSeen = (x: unknown): x is Seen =>
-  !!x && typeof (x as Seen).until === "string" && Array.isArray((x as Seen).ids);
+  !!x && typeof (x as Seen).until === "string" && !!(x as Seen).ids && typeof (x as Seen).ids === "object";
 
 /** What of these a person has not seen, the newest first. */
 export function newsLeft(items: News[], seen: Seen): News[] {
   return items
-    .filter((n) => day(n.date) > seen.until && !seen.ids.includes(n.id))
+    .filter((n) => day(n.date) > seen.until && !Object.hasOwn(seen.ids, n.id))
     .sort((a, b) => day(b.date).localeCompare(day(a.date)));
 }
 /** What is kept once all of these were seen. It stays short however many there have been. */
@@ -45,8 +45,9 @@ export function newsSeen(items: News[], seen: Seen): Seen {
   const last = items.reduce((d, n) => (day(n.date) > d ? day(n.date) : d), "");
   if (!last) return seen;
   const until = before(last) > seen.until ? before(last) : seen.until,
-    ids = new Set([...seen.ids, ...items.map((n) => n.id)]);
-  return { until, ids: items.filter((n) => day(n.date) > until && ids.has(n.id)).map((n) => n.id) };
+    all = [...Object.entries(seen.ids), ...items.map((n) => [n.id, day(n.date)] as const)];
+  // Also one that this person may not see today: it does not come up when they may again.
+  return { until, ids: Object.fromEntries(all.filter(([, d]) => d > until)) };
 }
 
 /** Something stands over the page already, or takes the person round it. */
@@ -71,7 +72,7 @@ export function useNews({ items, since, hold }: NewsOptions): {
   window: { open: boolean; onClose: () => void; items: News[] };
 } {
   const [kept, keep] = useStored<Seen | null>("news.seen", null),
-    seen = useMemo(() => (isSeen(kept) ? kept : { until: day(since), ids: [] }), [kept, since]),
+    seen = useMemo(() => (isSeen(kept) ? kept : { until: day(since), ids: {} }), [kept, since]),
     left = useMemo(() => newsLeft(items, seen), [items, seen]),
     // What the window shows stays as it was opened, whatever comes in meanwhile, and until it has gone.
     [open, setOpen] = useState(false),
@@ -107,7 +108,7 @@ export function useNews({ items, since, hold }: NewsOptions): {
   }, [waits, look]);
   return {
     left,
-    again: () => show(newsLeft(items, { until: "", ids: [] })),
+    again: () => show(newsLeft(items, { until: "", ids: {} })),
     window: {
       open,
       onClose: () => {

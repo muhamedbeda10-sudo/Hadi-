@@ -945,6 +945,13 @@ export const behaviour = {
     "As `Dialog`.",
     "Lists, no drawing needed.",
   ],
+  useNews: [
+    "Once in the frame, with the application's file of notes and the day this person came.",
+    "It opens `WhatsNew` by itself on the first quiet page; `again` stands in the account's menu.",
+    "`hold` while the person's settings have not come. `left` is what they have not seen.",
+    "None.",
+    "It never takes the focus out of a field in which something was typed.",
+  ],
   useWalk: [
     "Work the assistant carries out on the page before the person's eyes, with their own rights.",
     "A press or a key of the person takes over; Escape stops.",

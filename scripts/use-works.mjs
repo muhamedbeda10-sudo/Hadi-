@@ -94,6 +94,36 @@ const marks = async (how) => {
   }
   await leave();
 };
+/** What came out since the person was last here: it comes by itself, once, and again from the account. */
+const news = async (how) => {
+  const { page, who, phone, clean, within, leave, stuck } = await enter("news", how),
+    box = page.locator(".hd-news");
+  const has = (n) => comes(async () => (await box.count()) === n);
+  try {
+    await page.waitForTimeout(900);
+    say(`${who} it stays away where it is held`, (await box.count()) === 0);
+    await page.goto(page.url().replace("?bare", "?bare&news"));
+    say(`${who} it comes by itself`, await has(1));
+    say(`${who} its button is in view`, await within(".hd-dialog .hd-btn-main"));
+    say(
+      `${who} and has the focus`,
+      await page.evaluate(() => document.activeElement?.matches(".hd-dialog .hd-btn-main")),
+    );
+    await clean("window");
+    await page.locator(".hd-dialog .hd-btn-main").click();
+    say(`${who} it goes`, await has(0));
+    await page.reload();
+    await page.waitForTimeout(1200);
+    say(`${who} and does not come again`, (await box.count()) === 0);
+    if (phone) await page.locator(".hd-smallbar button").first().click();
+    await page.locator(".hd-side-foot [aria-haspopup=menu]").last().click();
+    await page.locator("[role=menuitem]").first().click();
+    say(`${who} the account opens it again`, await has(1));
+  } catch (e) {
+    stuck(e);
+  }
+  await leave();
+};
 /** What explains it: its card, its side panel, its story and its tour. */
 const works = async (how) => {
   const { page, who, phone, clean, within, leave, stuck } = await enter("works", how),
@@ -322,6 +352,7 @@ const windows = [
 await Promise.all(windows.map(works));
 await Promise.all(windows.map(helps));
 await Promise.all(windows.map(marks));
+await Promise.all(windows.map(news));
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
 if (failed.length) {
