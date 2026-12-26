@@ -163,7 +163,7 @@ describe("FlowChart", () => {
     const opened = vi.fn();
     show(flow(opened));
     expect(screen.queryByRole("button", { name: /Nothing in it/ })).toBeNull();
-    screen.getByRole("button", { name: /^Short: 3 orders/ }).focus();
+    screen.getByRole("button", { name: /^3 Short/ }).focus();
     await userEvent.keyboard("{Enter}");
     expect(opened).toHaveBeenCalledWith("s", [1, 2, 3]);
   });
@@ -268,7 +268,7 @@ describe("DateRows", () => {
     );
     const last = document.querySelectorAll(".hd-dates-cut");
     expect(last).toHaveLength(28);
-    expect(last[27]!.textContent).toBe("28");
+    expect(last[27]!.lastElementChild!.textContent).toBe("28");
   });
 });
 

@@ -309,15 +309,8 @@ export function DateRows<R>(props: DateRowsProps<R>) {
             <div role="columnheader" className="hd-dates-name">
               {names.head}
             </div>
-            <div
-              className="hd-dates-axis"
-              {...(cells
-                ? { role: "presentation" }
-                : {
-                    role: "columnheader",
-                    "aria-label": `${format.month(months[0])} – ${format.month(months.at(-1))}`,
-                  })}
-            >
+            <div className="hd-dates-axis" {...(cells ? { role: "presentation" } : { role: "columnheader" })}>
+              {!cells && <span className="hd-sr">{`${format.month(months[0])} – ${format.month(months.at(-1))}`}</span>}
               {days.months.map((m, i) => (
                 <span
                   key={m.key}
@@ -337,10 +330,11 @@ export function DateRows<R>(props: DateRowsProps<R>) {
                   key={c.key}
                   className="hd-dates-cut"
                   style={over(c.at, c.size)}
-                  {...(cells ? { role: "columnheader", "aria-label": c.key && c.label } : { "aria-hidden": true })}
+                  {...(cells ? { role: "columnheader" } : { "aria-hidden": true })}
                 >
+                  {cells && <span className="hd-sr">{c.label}</span>}
                   {time.cut !== "month" && i % every === 0 && (
-                    <span>{tight || cut === "day" ? c.short : c.label.replace(/^\S+ /, "")}</span>
+                    <span aria-hidden>{tight || cut === "day" ? c.short : c.label.replace(/^\S+ /, "")}</span>
                   )}
                 </span>
               ))}

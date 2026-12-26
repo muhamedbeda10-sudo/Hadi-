@@ -63,7 +63,13 @@ const among = (of: ReadonlySet<RowId>, rows: Iterable<RowId>) => {
   for (const r of rows) if (of.has(r)) n++;
   return n;
 };
-const cut = (words: string, most: number) => (words.length > most ? `${words.slice(0, most - 1).trimEnd()}…` : words);
+/** After a whole word where one ends in it. */
+const cut = (words: string, most: number) => {
+  if (words.length <= most) return words;
+  const part = words.slice(0, Math.max(1, most - 1)),
+    end = words[part.length] === " " ? part.length : part.lastIndexOf(" ");
+  return `${part.slice(0, end > 0 ? end : undefined).trimEnd()}…`;
+};
 
 /** Every thing has one height in all columns, so what flows keeps its thickness. */
 function place(nodes: FlowNode[], links: FlowLink[], rowsOf: Map<string, Set<RowId>>, w: number, h: number) {
@@ -225,7 +231,7 @@ export function FlowChart(props: FlowChartProps) {
                 two = ends && n.under && n.h > 34,
                 next = put.find((p) => p.column === n.column + 1)?.x ?? w,
                 width = first ? START + BAR : ends ? END + BAR : Math.min(250, next - n.x - 12),
-                name = cut(n.name, Math.floor((width - (first ? 58 : 66)) / 7)),
+                name = cut(n.name, Math.floor((width - (first ? 52 : 56)) / 6.6)),
                 number = (
                   <tspan key="n" className="hd-river-n">
                     {format.number(count)}
@@ -241,7 +247,12 @@ export function FlowChart(props: FlowChartProps) {
                   data-dim={(at && !among(at.rows, n.rows)) || undefined}
                   role="button"
                   tabIndex={0}
-                  aria-label={[`${n.name}: ${format.count(count, noun)}`, n.under].filter(Boolean).join(". ")}
+                  aria-label={[
+                    first ? `${n.name} ${format.number(count)}` : `${format.number(count)} ${n.name}`,
+                    n.under,
+                  ]
+                    .filter(Boolean)
+                    .join(". ")}
                   aria-pressed={open === n.id}
                   onPointerEnter={() => setOver(n.id)}
                   onFocus={() => setOver(n.id)}
@@ -249,7 +260,7 @@ export function FlowChart(props: FlowChartProps) {
                   onClick={() => onOpen(n.id, [...n.rows])}
                   onKeyDown={(e) => press(e, n)}
                 >
-                  <title>{n.under ? `${n.name}. ${n.under}` : n.name}</title>
+                  <title>{[`${n.name}: ${format.count(count, noun)}`, n.under].filter(Boolean).join(". ")}</title>
                   <rect
                     className="hd-node-hit"
                     x={side(first ? 0 : n.x - 4, width)}
@@ -279,6 +290,7 @@ export function FlowChart(props: FlowChartProps) {
                   >
                     {first ? [name, "  ", number] : [number, "  ", name]}
                   </text>
+                  {/* Without it a reader would run the two together. */ " "}
                   {two && (
                     <text
                       x={side(n.x + BAR + 9)}

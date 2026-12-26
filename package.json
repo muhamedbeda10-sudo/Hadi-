@@ -80,7 +80,7 @@
     "lint": "oxlint --deny-warnings src gallery tests",
     "test": "vitest run",
     "test:look": "node scripts/look.mjs",
-    "test:use": "node scripts/use.mjs && node scripts/use-works.mjs",
+    "test:use": "node scripts/use.mjs && node scripts/use-works.mjs && node scripts/use-draw.mjs",
     "test:beside": "node scripts/beside.mjs",
     "test:measure": "node scripts/measure.mjs",
     "docs": "node scripts/docs.mjs && node scripts/rules.mjs",

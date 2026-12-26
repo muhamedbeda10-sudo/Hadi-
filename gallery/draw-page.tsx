@@ -93,7 +93,7 @@ function Flow({ l }: { l: L }) {
       { id: "ready", column: 1, name: l("Can start", "يمكن أن يبدأ"), tone: "success" },
       { id: "short", column: 1, name: l("Material short", "خامة ناقصة"), tone: "danger" },
       { id: "date", column: 1, name: l("No delivery date", "بدون موعد توريد"), tone: "warning" },
-      { id: "floor", column: 2, name: l("Nobody", "لا أحد"), under: l("Release them", "أصدرها") },
+      { id: "floor", column: 2, name: l("Nobody", "لا أحد"), under: l("Release them", "ابدأ التنفيذ") },
       {
         id: "north",
         column: 2,

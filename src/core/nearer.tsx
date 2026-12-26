@@ -64,9 +64,10 @@ export function useTurns(
 ) {
   const step = useEvent((way: "in" | "out", x: number | null) => {
       if (!near || busy) return;
-      if (way === "out") return near.out();
+      // Asked on the way out too: what one stood on stays in sight, and keeps the focus.
       const month = monthAt(x);
-      if (month) near.into(month);
+      if (way === "out") near.out();
+      else if (month) near.into(month);
     }),
     can = useEvent((way: "in" | "out") => !!near && (way === "in" ? near.deeper : near.path.length > 1)),
     listens = !!near;

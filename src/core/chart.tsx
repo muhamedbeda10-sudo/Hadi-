@@ -131,7 +131,7 @@ export function Chart(props: ChartProps) {
   const press = (i: number) => {
     if (choose) choose.onChange(i);
     else if (onOpen) onOpen(labels[i]!, series[0]!.name);
-    else if (enters) time!.near.into(monthOf(time!.days[i]!));
+    else if (enters) time!.near.into(hold(i, true)!);
   };
   const go = (e: KeyboardEvent, i: number) => {
     const on = rtl ? -1 : 1,
@@ -162,15 +162,19 @@ export function Chart(props: ChartProps) {
     [last, setLast] = useState(drawn),
     pointed = useRef(""),
     byKey = useRef(false);
+  /** Keeps what one goes into, so that it is still there after the step. */
+  const hold = (i: number, keys: boolean) => {
+    if (!days[i]) return undefined;
+    setFrom((mid(i) / W) * 100);
+    byKey.current = keys && !!svg.current?.contains(document.activeElement);
+    pointed.current = days[i];
+    return monthOf(days[i]);
+  };
   const monthAt = (x: number | null) => {
     const left = svg.current?.getBoundingClientRect().left ?? 0,
       k = x === null ? Math.min(at ?? stop, labels.length - 1) : Math.floor((x - left) / step),
       i = x !== null && rtl ? labels.length - 1 - k : k;
-    if (!days[i]) return undefined;
-    setFrom(((mid(i) - 0) / W) * 100);
-    byKey.current = x === null && !!svg.current?.contains(document.activeElement);
-    pointed.current = days[i];
-    return monthOf(days[i]);
+    return hold(i, x === null);
   };
   useTurns(frame, time?.near, monthAt, { busy: time?.busy, again: table });
   if (last !== drawn) {

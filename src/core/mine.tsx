@@ -461,7 +461,7 @@ function CardFace({
         ];
   const legend = series && series.length > 1 && kind !== "table";
   return (
-    <section
+    <article
       className="hd-mine-card"
       data-card={c.id}
       data-fresh={fresh || undefined}
@@ -520,7 +520,7 @@ function CardFace({
           {ready.foot && <span className="hd-mine-foot">{ready.foot}</span>}
         </footer>
       )}
-    </section>
+    </article>
   );
 }
 function FigureOf({ of, title }: { of: NonNullable<ReadyCard["figure"]>; title: string }) {

@@ -64,7 +64,7 @@ function Screen({
   const { t, dir } = useHadi(),
     box = useRef<HTMLDivElement>(null),
     { w, h } = useRoom(box, { w: WIDE, h: HIGH }),
-    narrow = w < 700,
+    narrow = w < 960,
     scale = narrow ? 0.62 : Math.min(w / WIDE, h / HIGH),
     pages = all.filter((p) => !now.off.includes(p.id)),
     [turn, setTurn] = useState({ page: pages[0]?.id, n: 0 }),
