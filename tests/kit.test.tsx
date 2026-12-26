@@ -227,6 +227,92 @@ describe("entry", () => {
     expect(save).toHaveBeenCalledWith(7);
     expect(screen.getByRole("textbox")).toHaveValue("7");
   });
+  describe("a cell whose value somebody else changed while it was open", () => {
+    const at = (value: number, save: (v: unknown, version: number) => void, version = 1) => (
+      <H.HadiProvider theme="light">
+        <H.EditCell label="Count" value={value} kind="number" onSave={(v) => save(v, version)} />
+      </H.HadiProvider>
+    );
+    it("keeps nothing when nothing was written", async () => {
+      const u = userEvent.setup(),
+        save = vi.fn();
+      const { rerender } = render(at(10, save));
+      for (const leave of [() => u.tab(), () => u.keyboard("{Enter}")]) {
+        rerender(at(10, save));
+        await u.click(screen.getByRole("button"));
+        rerender(at(20, save, 2));
+        await leave();
+        expect(save).not.toHaveBeenCalled();
+        expect(screen.getByRole("button")).toHaveTextContent("20");
+      }
+    });
+    it("asks before it writes over it, and leaving the cell is no answer", async () => {
+      const u = userEvent.setup(),
+        save = vi.fn();
+      const { rerender } = render(at(10, save));
+      const write = async () => {
+        await u.click(screen.getByRole("button"));
+        await u.clear(screen.getByRole("textbox"));
+        await u.type(screen.getByRole("textbox"), "12");
+      };
+      await write();
+      rerender(at(20, save, 2));
+      await u.keyboard("{Enter}{Enter}");
+      await u.click(document.body);
+      expect(save).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert")).toHaveTextContent("Changed to 20 while you were writing");
+      expect(screen.getByRole("textbox")).toHaveValue("12");
+      await u.click(screen.getByRole("button", { name: "Leave 20" }));
+      expect(save).not.toHaveBeenCalled();
+      expect(screen.getByRole("button")).toHaveTextContent("20");
+      rerender(at(10, save, 3));
+      await write();
+      rerender(at(20, save, 4));
+      await u.keyboard("{Enter}");
+      await u.click(screen.getByRole("button", { name: "Save 12" }));
+      expect(save.mock.calls).toEqual([[12, 4]]);
+    });
+    it("does not ask when both wrote the same, nor when only the row around it is new", async () => {
+      const u = userEvent.setup(),
+        save = vi.fn();
+      const { rerender } = render(at(10, save));
+      await u.click(screen.getByRole("button"));
+      await u.clear(screen.getByRole("textbox"));
+      await u.type(screen.getByRole("textbox"), "20");
+      rerender(at(20, save, 2));
+      await u.keyboard("{Enter}");
+      expect(save).not.toHaveBeenCalled();
+      await u.click(screen.getByRole("button"));
+      await u.clear(screen.getByRole("textbox"));
+      await u.type(screen.getByRole("textbox"), "30");
+      rerender(at(20, save, 3));
+      await u.keyboard("{Enter}");
+      expect(save.mock.calls).toEqual([[30, 3]]);
+    });
+    it("asks a choice the same, with the names of the choices", async () => {
+      const u = userEvent.setup(),
+        save = vi.fn(),
+        line = (value: string) => (
+          <H.HadiProvider theme="light">
+            <H.EditCell
+              label="Line"
+              value={value}
+              options={["a", "b", "c"].map((v) => ({ value: v, label: `Line ${v.toUpperCase()}` }))}
+              onSave={save}
+            />
+          </H.HadiProvider>
+        );
+      const { rerender } = render(line("a"));
+      await u.click(screen.getByRole("button"));
+      await u.selectOptions(screen.getByRole("combobox"), "b");
+      rerender(line("c"));
+      await u.tab();
+      expect(save).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert")).toHaveTextContent("Changed to Line C");
+      await u.click(screen.getByRole("button", { name: "Save Line B" }));
+      expect(save.mock.calls).toEqual([["b"]]);
+    });
+  });
   it("a cell refuses what is not a number, and Escape puts the old value back", async () => {
     const u = userEvent.setup(),
       save = vi.fn();

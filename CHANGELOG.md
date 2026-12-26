@@ -39,6 +39,34 @@ The way of working, in force since it stands on the main version:
 
 **How to move over:** nothing to do for the library. An application's own line of 26 December 2026 or before that wants a reader for every change gives way for the very simple ones, and is corrected with the next change there. Rows `later: harmless` of releases that are out stay as they are; the next change to that page looks there first. A new look that was asked for and waits today for a yes to its picture goes on, unless the owner answered no or asked to see it. An application's own line of 26 December 2026 or before that wants a picture before a new look goes out gives way, and is corrected with the next change there.
 
+## 0.18.1 (2026-12-26)
+
+Two repairs for the library, and nothing else in it. No look, figure or permission is another one.
+
+**Urgent:** two faults that put a wrong record in place, both seen in the gallery and in tests; no loss was reported.
+
+- **A request approved unread.** `ApprovalPage`, in every version up to 0.18.0: the second press of a double one on "Approve", by mouse or finger, approves the next request too, which opens under the same button. A refusal cannot go twice, since the reason is empty again.
+- **A newer value written over.** `EditCell`, in every version from 0.7.0 to 0.18.0, on a page that takes new data while it stands open (live, every so often, or when the window is come back to). A cell that was opened, and left with nothing written in it, saves the value from before over the one somebody else saved meanwhile. With something written, it is saved over theirs without a word, and a check of the row's version in the application lets it through where `onSave` reads that version from the refreshed row.
+- **Who is not reached:** an application that uses neither name, and a page with `EditCell` whose data never changes while it stands open.
+- **Until this version is taken,** as a small change that is taken out with it: a second decision within half a second is not taken (the page has gone past that request, and it stays in the list), and a new value from outside closes the cell (what was being typed is lost, and nothing is written over).
+  ```tsx
+  const last = useRef(0);
+  <ApprovalPage onDecide={(r, yes, reason) => {
+    if (Date.now() - last.current < 500) return;
+    last.current = Date.now();
+    decide(r, yes, reason); // what stood here before
+  }} … />
+  <EditCell key={String(row.quantity)} value={row.quantity} … />
+  ```
+- **What is saved already** may be wrong, and only the application's log of changes can show it. For approvals: two by the same person within two seconds, the second for the next request of the list. For cells: a field that one person took from one value to another, and somebody else straight back to the first; and, less surely, one field changed by two people within a few minutes. Such a line is a question for whoever signed it and no proof: nothing is put back without them.
+
+What changed in the library:
+
+- **`ApprovalPage`:** the second press of a double one does nothing; Enter and a screen reader work as before. The page does not go back by itself to a request that was answered and that a slow server still lists; whoever wants it opens it from the list.
+- **`EditCell`:** left as it was, it saves nothing. Where `value` changed while somebody typed, it says "Changed to 20 while you were writing", with "Save 12" and "Leave 20"; Enter or leaving the cell is no answer, and Escape leaves theirs. `onSave` is the one of the row as it is then.
+
+**How to move over:** nothing to do for most. What was put in place of this version, above, is taken out. An application that passes a whole set of `strings` of its own adds `changedTo`, `putMine` and `leaveTheirs`. A test that decides two requests within a third of a second waits in between.
+
 ## 0.18.0 (2026-12-26)
 
 ### What was better in one application, for all of them

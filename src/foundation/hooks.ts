@@ -47,6 +47,18 @@ const inBrowser: HadiStore = {
     }
   },
 };
+/** For a button under which the next record, step or question comes at once, so that the second press of a double one is not taken for what came: `const swap = useSwap()`, `if (swap.late(e)) return` before it acts and `swap.now(e)` when it did. A phone may count each tap as a first one, so the time counts too; the keyboard and a screen reader count none. */
+export function useSwap() {
+  const [swap] = useState(() => {
+    let at = Number.NEGATIVE_INFINITY;
+    return {
+      now: (e: { timeStamp: number }) => void (at = e.timeStamp),
+      late: (e: { detail: number; timeStamp: number }) =>
+        e.detail > 0 && e.timeStamp - at < (e.detail > 1 ? 1000 : 350),
+    };
+  });
+  return swap;
+}
 const never = () => () => {};
 /** State kept under a name: in the application's `store` where `HadiProvider` has one, else in this browser. Falls back to memory where storage is blocked. */
 export function useStored<T>(key: string | undefined, initial: T): [T, (next: T) => void] {

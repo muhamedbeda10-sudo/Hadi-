@@ -2098,8 +2098,8 @@ A signature by finger, pen or mouse, given back as a picture. The name is typed 
 
 A cell of a table that is corrected in its place, as in a spreadsheet: press, type, Enter. It says while it is being kept and when that failed. Use it as a column's `cell`. One value corrected in its row. As a column's `cell`.
 
-- **Interaction:** Press, type, Enter or leave the cell to keep it; Escape puts it back.
-- **States:** Being kept, kept, wrong with its reason, not kept with what was typed still there.
+- **Interaction:** Press, type, Enter or leave the cell to keep it; Escape puts it back. Left as it was, it keeps nothing. Where `value` became another one while somebody typed, it says so and asks which of the two stays.
+- **States:** Being kept, kept, wrong with its reason, changed meanwhile, not kept with what was typed still there.
 - **Small screens:** The pencil is always in sight.
 - **Accessibility:** The button says the column, the row and the value; the reason is read out.
 

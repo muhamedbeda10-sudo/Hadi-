@@ -464,8 +464,8 @@ export const behaviour = {
   ],
   EditCell: [
     "One value corrected in its row. As a column's `cell`.",
-    "Press, type, Enter or leave the cell to keep it; Escape puts it back.",
-    "Being kept, kept, wrong with its reason, not kept with what was typed still there.",
+    "Press, type, Enter or leave the cell to keep it; Escape puts it back. Left as it was, it keeps nothing. Where `value` became another one while somebody typed, it says so and asks which of the two stays.",
+    "Being kept, kept, wrong with its reason, changed meanwhile, not kept with what was typed still there.",
     "The pencil is always in sight.",
     "The button says the column, the row and the value; the reason is read out.",
   ],

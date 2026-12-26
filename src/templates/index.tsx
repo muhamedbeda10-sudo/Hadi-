@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useRef, useState } from "react";
 import { Button } from "../core/button";
 import { Field, FileUpload, Textarea, TextInput } from "../core/field";
 import { ColumnMatch, type MatchField, Wizard } from "../core/flow";
@@ -7,7 +7,7 @@ import { Beside, SidePanel } from "../core/overlay";
 import { type Change, Facts, Figure, Figures, History, Notice, Section, type Step, Steps } from "../core/show";
 import { DataTable } from "../core/table";
 import type { Noun } from "../foundation/format";
-import { cx, useFootRoom, useMedia } from "../foundation/hooks";
+import { cx, useFootRoom, useMedia, useSwap } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 
 /** The page's ground and margins. Every template stands in it. */
@@ -276,7 +276,10 @@ export function ApprovalPage<T extends { id: string }>({
     [open, setOpen] = useState<string | null>(small ? null : (queue[0]?.id ?? null)),
     [touched, setTouched] = useState(false),
     [reason, setReason] = useState(""),
-    [wrong, setWrong] = useState(false);
+    [wrong, setWrong] = useState(false),
+    swap = useSwap(),
+    // Told to the application, which may still be sending it: the page does not come back to it by itself.
+    decided = useRef(new Set<string>());
   const now = queue.find((q) => q.id === open);
   const pick = (id: string | null) => {
     setTouched(true);
@@ -284,12 +287,17 @@ export function ApprovalPage<T extends { id: string }>({
     setReason("");
     setWrong(false);
   };
-  const decide = (yes: boolean) => {
+  const decide = (yes: boolean, e: MouseEvent) => {
     if (!now) return;
+    // The next request stands under the same button at once.
+    if (swap.late(e)) return;
     if (!yes && !reason.trim()) return setWrong(true);
-    const i = queue.indexOf(now);
+    const i = queue.indexOf(now),
+      left = (r: T) => !decided.current.has(r.id);
+    decided.current.add(now.id);
+    swap.now(e);
     onDecide(now, yes, reason.trim());
-    pick(queue[i + 1]?.id ?? queue[i - 1]?.id ?? null);
+    pick((queue.slice(i + 1).find(left) ?? queue.slice(0, i).findLast(left))?.id ?? null);
   };
   return (
     <Page fill>
@@ -310,8 +318,8 @@ export function ApprovalPage<T extends { id: string }>({
                 onClose={() => pick(null)}
                 actions={
                   <>
-                    <Button onClick={() => decide(false)}>{words.refuse}</Button>
-                    <Button variant="main" onClick={() => decide(true)}>
+                    <Button onClick={(e) => decide(false, e)}>{words.refuse}</Button>
+                    <Button variant="main" onClick={(e) => decide(true, e)}>
                       {words.approve}
                     </Button>
                   </>
