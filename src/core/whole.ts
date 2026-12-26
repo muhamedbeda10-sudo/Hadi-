@@ -50,7 +50,7 @@ const within = (el: Element, w: Element) => {
 const inReach = (w: Element) =>
   (w.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true) &&
   (!document.elementFromPoint ||
-    [w, ...w.querySelectorAll("*")].some((el) => {
+    [w, ...[...w.querySelectorAll("*")].slice(0, 200)].some((el) => {
       const r = el.getBoundingClientRect(),
         [left, right] = [Math.max(0, r.left), Math.min(innerWidth, r.right)],
         [top, bottom] = [Math.max(0, r.top), Math.min(innerHeight, r.bottom)];
@@ -65,6 +65,14 @@ const inReach = (w: Element) =>
         )
       );
     }));
+/** Opened with `showModal()`: the rest of the page is out of reach, wherever the focus is. */
+const isModal = (d: Element) => {
+  try {
+    return d.matches(":modal");
+  } catch {
+    return false; // An older browser does not know the word.
+  }
+};
 /** What is hit there lies over `el`: something else, or a picture that is drawn inside it and fixed over the window. */
 const isOver = (at: Element | null, el: Element) => {
   if (!at || within(el, at)) return false;
@@ -78,6 +86,7 @@ export const liesOver = (el: Element | null) => {
   const own = document.activeElement?.closest("[role=dialog],[role=alertdialog],[popover],dialog");
   if (
     el.closest('[inert],[aria-hidden="true"]') ||
+    [...document.querySelectorAll("dialog[open]")].some((d) => !within(el, d) && isModal(d)) ||
     [...document.querySelectorAll('[aria-modal="true"]'), ...(own ? [own] : [])].some(
       (w) => !within(el, w) && inReach(w),
     )
