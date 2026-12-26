@@ -17,6 +17,9 @@ interface Order {
   steel: number;
   stock: number;
   coming: number;
+  /** How it stood in the files before these. */
+  was?: State;
+  turn?: H.WasProps["turn"];
 }
 const TONE = { ready: "success", dated: "info", held: "danger", unsure: "unknown" } as const;
 const names = (l: L): Record<State, string> => ({
@@ -51,6 +54,13 @@ const orders = (l: L): Order[] => {
       steel,
       stock,
       coming: state === "dated" ? steel - stock : 0,
+      ...(i % 11 === 4
+        ? { turn: "new" as const }
+        : i % 6 === 1 && state === "ready"
+          ? { was: "held" as const, turn: "better" as const }
+          : i % 6 === 2 && state !== "ready"
+            ? { was: "ready" as const, turn: "worse" as const }
+            : {}),
     };
   });
 };
@@ -106,6 +116,7 @@ export function Works({ l, page }: { l: L; page: string }) {
     [q, setQ] = useState(""),
     [open, setOpen] = useState<string | null>(null),
     [keys, setKeys] = useState<string[]>([]),
+    [stars, setStars] = useState<ReadonlySet<string>>(new Set(["WO-1043", "WO-1047"])),
     [story, setStory] = useState(false),
     [tour, setTour] = useState(false),
     [asking, setAsking] = useState(false),
@@ -117,6 +128,21 @@ export function Works({ l, page }: { l: L; page: string }) {
     now = rows.find((r) => r.id === open),
     held = of("held"),
     kg = l("kg", "كجم");
+  const follow = (r: Order, long = false) => (
+    <H.Follow
+      name={r.id}
+      long={long}
+      on={stars.has(r.id)}
+      onFollow={(on) =>
+        setStars((was) => {
+          const now = new Set(was);
+          if (on) now.add(r.id);
+          else now.delete(r.id);
+          return now;
+        })
+      }
+    />
+  );
   const need = (r: Order): H.Meaning => ({
     title: l("Steel it needs", "الصلب المطلوب"),
     sign: <H.Sign name="reel" />,
@@ -240,7 +266,12 @@ export function Works({ l, page }: { l: L; page: string }) {
               <H.SidePanel
                 panelKey={now.id}
                 title={now.id}
-                sub={now.product}
+                sub={
+                  <>
+                    {now.product}
+                    {follow(now, true)}
+                  </>
+                }
                 onClose={() => setOpen(null)}
                 steps={{ keys, now: now.id, onGo: setOpen }}
                 actions={
@@ -249,7 +280,10 @@ export function Works({ l, page }: { l: L; page: string }) {
                   </H.Button>
                 }
               >
-                <H.Status tone={TONE[now.state]}>{n[now.state]}</H.Status>
+                <div>
+                  <H.Status tone={TONE[now.state]}>{n[now.state]}</H.Status>
+                  <H.Was state={now.was && n[now.was]} turn={now.turn} />
+                </div>
                 <H.Facts
                   items={[
                     { label: l("Line", "الخط"), value: now.line },
@@ -350,6 +384,13 @@ export function Works({ l, page }: { l: L; page: string }) {
                       }
                     : { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") },
               },
+              {
+                id: "follow",
+                header: l("Following", "المتابعة"),
+                width: 96,
+                value: (r) => (stars.has(r.id) ? l("Following", "تتابعه") : ""),
+                cell: (r) => follow(r),
+              },
               { id: "product", header: l("Product", "المنتج"), width: 230, value: (r) => r.product },
               { id: "line", header: l("Line", "الخط"), width: 110, value: (r) => r.line },
               { id: "start", header: l("Start", "البداية"), kind: "date", width: 130, value: (r) => r.start },
@@ -358,7 +399,12 @@ export function Works({ l, page }: { l: L; page: string }) {
                 header: l("State", "الحالة"),
                 width: 210,
                 value: (r) => n[r.state],
-                cell: (r) => <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>,
+                cell: (r) => (
+                  <>
+                    <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>
+                    <H.Was state={r.was && n[r.was]} turn={r.turn} />
+                  </>
+                ),
               },
               { id: "holds", header: l("Held by", "ينقصه"), width: 180, value: (r) => r.holds },
               {

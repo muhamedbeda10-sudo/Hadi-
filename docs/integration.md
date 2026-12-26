@@ -145,6 +145,21 @@ An application that keeps a layer of its own finds the column in `data-column` o
 - `Brief` is two to four such sentences over the first page. `of` is the number of the data they speak of, so that somebody who folded it is told when there is something new.
 - `Tour` shows a new person round, or everybody what is new. Keep for each person that it was shown.
 
+## What changed, and what somebody follows
+
+```tsx
+// In the columns of the list, and the same two in its panel.
+{ id: "follow", header: "Following", width: 96, value: (r) => (stars.has(r.id) ? "Following" : ""),
+  cell: (r) => <Follow name={r.id} on={stars.has(r.id)} onFollow={(on) => keep(r.id, on)} /> },
+{ id: "state", header: "State", value: (r) => name[r.state],
+  cell: (r) => <><Status tone={tone[r.state]}>{name[r.state]}</Status><Was state={r.was && name[r.was]} turn={r.turn} /></> },
+```
+
+- **The star is the application's to keep:** one row for each person and thing in its database, and not in the browser, or it is lost on the next computer. `keep` sends it, gives the star back when the server refuses, and says so.
+- **What it brings is told:** when a new plan or new files change a thing that is followed, whoever follows it gets a line in `Notifications`. A star that nobody ever hears of is left out.
+- **What it was** is held against what the people worked with before: the files, the plan or the shift before this one. The application keeps the state of each thing when it puts the new one in place, and works out `turn` by a rule that is written down: which state is better than which. Without such a rule leave `turn` out, and the line says only what it was.
+- The star stands in a column of its own: with `onOpen` the whole first cell is a button, and a button holds no other.
+
 ## The actions where the hand is
 
 ```tsx

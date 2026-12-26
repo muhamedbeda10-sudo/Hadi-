@@ -1,4 +1,5 @@
 import type { BRIEF } from "../words/brief";
+import type { MARKS } from "../words/marks";
 import type { MINE } from "../words/mine";
 import type { NEARER } from "../words/nearer";
 import type { SIZES } from "../words/sizes";
@@ -274,6 +275,7 @@ export type Words = typeof en;
 /** Every built-in word: those of a piece stand in `src/words/` and come with it, so that a page without it does not carry them. */
 export type Strings = Words &
   typeof BRIEF.en &
+  typeof MARKS.en &
   typeof MINE.en &
   typeof NEARER.en &
   typeof SIZES.en &

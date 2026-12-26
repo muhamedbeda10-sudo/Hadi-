@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { type ReactElement, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
+import { DataPage } from "../src/templates";
 import { besideOf } from "../src/core/story";
 import { subjectOf } from "../src/core/explains";
 
@@ -342,6 +343,18 @@ describe("the side panel", () => {
     fireEvent.doubleClick(grip);
     expect(grip).toHaveAttribute("aria-valuenow", "400");
   });
+  it("has the same edge on a list page made from the template", () => {
+    show(
+      <DataPage
+        title="Orders"
+        name="orders"
+        table="list"
+        panel={<H.SidePanel title="x" onClose={() => {}} children="" />}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole("separator", { name: "Width of the side panel" }), { key: "ArrowLeft" });
+    expect(localStorage.getItem("hadi.panel.orders")).toBe("416");
+  });
   it("has no edge without a name", async () => {
     show(<H.Beside panel={<H.SidePanel title="x" onClose={() => {}} children="" />}>list</H.Beside>);
     expect(screen.queryByRole("separator")).toBeNull();
@@ -372,6 +385,36 @@ describe("the frame", () => {
     unmount();
     show(frame(<p>no bar here</p>));
     expect(document.querySelector(".hd-corner .hd-stamp")).toBeInTheDocument();
+  });
+  it("draws the day of the data at one place at a time, also where the page's bar comes later or goes", () => {
+    const now = new Set<Element>(),
+      told: (Element | null)[] = [];
+    let most = 0;
+    const watch = (e: HTMLElement | null) => {
+      told.push(e);
+      if (!e) return;
+      now.add(e);
+      most = Math.max(most, document.querySelectorAll(".slot").length);
+    };
+    const start = <span className="slot" ref={watch} />,
+      frame = (page: ReactElement) => (
+        <H.HadiProvider theme="light">
+          <H.AppShell title="Orders" brand="Desk" items={items} top="corner" start={start} onSearch={() => {}}>
+            {page}
+          </H.AppShell>
+        </H.HadiProvider>
+      ),
+      last = () => told[told.length - 1];
+    const { rerender } = render(frame(<H.PageBar label="Bar" />));
+    // On a page with its bar it is made once and stays.
+    expect(told).toHaveLength(1);
+    expect(last()).toBe(document.querySelector(".hd-pagebar .slot"));
+    rerender(frame(<p>it is being fetched</p>));
+    expect(last()).toBe(document.querySelector(".hd-corner .slot"));
+    rerender(frame(<H.PageBar label="Bar" />));
+    expect(last()).toBe(document.querySelector(".hd-pagebar .slot"));
+    expect(last()).not.toBeNull();
+    expect(most).toBe(1);
   });
   it("keeps its bar when nothing is said", () => {
     show(<H.AppShell title="Orders" brand="Desk" items={items} onSearch={() => {}} children="x" />);

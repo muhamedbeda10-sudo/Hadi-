@@ -11,6 +11,7 @@ import {
 import * as RD from "@radix-ui/react-dialog";
 import {
   createContext,
+  useCallback,
   type CSSProperties,
   Fragment,
   type KeyboardEvent,
@@ -41,8 +42,8 @@ export interface NavItem {
 const groups = (items: NavItem[]) =>
   [...new Set(items.map((i) => i.group ?? ""))].map((g) => items.filter((i) => (i.group ?? "") === g));
 
-/** What the corner of the frame leaves to the first line of a page: the day of the data stands at its start. */
-const Corner = createContext<{ start: ReactNode; take: (by: 1 | -1) => void } | null>(null);
+/** What the corner of the frame leaves to the first line of a page: the day of the data stands at its start. `start` is there only while it is the page's to draw, so that it never stands in two places at once: what an application puts into it would be told that it is gone. */
+const Corner = createContext<{ start?: ReactNode; take: (by: 1 | -1) => void } | null>(null);
 export interface AppShellProps {
   /** Logo and name of the application. */
   brand: ReactNode;
@@ -56,7 +57,7 @@ export interface AppShellProps {
   children: ReactNode;
   /** `corner` for `nav="side"`: no bar on top. The search, the story, the assistant and the bell stand in the corner at the end of the page's first line, at one place on every page, and `PageBar` leaves their room free and begins with `start`. It gives a page of a long list one line more. Default: `bar`. */
   top?: "bar" | "corner";
-  /** At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. */
+  /** At the start of the top bar, or after the pages when they stand on top: the day and shift, or the date and age of the data with its Import. It stands at one place at a time and moves with the page and the width: whoever fills a place in it from elsewhere (a portal) takes that place with a `ref` that is a function, and is told of the new one. */
   start?: ReactNode;
   /** Opens the command palette, from the top bar. */
   onSearch?: () => void;
@@ -165,8 +166,14 @@ export function AppShell({
     corner = !small && nav === "side" && top === "corner" && any,
     bared = !small && nav === "side" && !corner && any;
   // A page whose first line takes the day of the data draws it there; on any other it stands in the corner.
-  const [taken, take] = useState(0),
-    room = useMemo(() => (corner ? { start, take: (by: 1 | -1) => take((n) => n + by) } : null), [corner, start]);
+  // Before the page was asked it is left to the page: there it stands most of the time, and it does not move then.
+  const [taken, setTaken] = useState(0),
+    [asked, setAsked] = useState(false),
+    inPage = taken > 0 || !asked,
+    take = useCallback((by: 1 | -1) => setTaken((n) => n + by), []),
+    room = useMemo(() => (corner ? { start: inPage ? start : undefined, take } : null), [corner, inPage, start, take]);
+  // After the page's own: what stands inside is asked first.
+  useLayoutEffect(() => setAsked(corner), [corner]);
   const cornerBox = useRef<HTMLDivElement>(null),
     mainBox = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -321,7 +328,7 @@ export function AppShell({
         <main id="hd-main" className="hd-main" tabIndex={-1} ref={mainBox}>
           {corner && (
             <div className="hd-corner" role="group" aria-label={t.topBar} ref={cornerBox}>
-              {start && !taken && <div className="hd-row">{start}</div>}
+              {start && !inPage && <div className="hd-row">{start}</div>}
               {onSearch && (
                 <IconButton label={t.search} icon={<Search />} onClick={onSearch} aria-keyshortcuts="Control+K" />
               )}

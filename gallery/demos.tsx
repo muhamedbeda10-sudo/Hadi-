@@ -223,6 +223,7 @@ function MaterialsPage({ l }: { l: L }) {
     );
   return (
     <T.DataPage
+      name="gallery-materials"
       title={l("Materials", "المواد")}
       strip={
         <H.Tabs
