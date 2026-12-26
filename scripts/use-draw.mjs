@@ -131,7 +131,14 @@ const tried = async ([lang, theme, width]) => {
         const words = [...g.querySelectorAll(".hd-date-span>b")].filter((b) => b.offsetWidth),
           hit = words.filter((b) => {
             const w = b.getBoundingClientRect();
-            return [...b.closest(".hd-dates-axis").querySelectorAll(".hd-date-dot")].some((d) => {
+            const row = b.closest(".hd-dates-axis"),
+              own = b.parentElement.getBoundingClientRect(),
+              begins = (d) =>
+                d.matches(".hd-date-start") &&
+                d.getBoundingClientRect().left < own.right &&
+                d.getBoundingClientRect().right > own.left;
+            return [...row.querySelectorAll(".hd-date-dot,.hd-date-start,.hd-date-span>b")].some((d) => {
+              if (d === b || begins(d)) return false;
               const r = d.getBoundingClientRect();
               return r.left < w.right - 4 && r.right > w.left + 4;
             });
