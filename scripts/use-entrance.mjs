@@ -20,7 +20,26 @@ const card = () => {
     return getContext.call(this, kind, { ...more, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true });
   };
 };
-const open = async ({ width, height = 768, drawn, calm, query = "", at, before }) => {
+/** Counts what is drawn and draws nothing, so that the loop runs as fast as with a card. `slow`: each picture seems to take half a second. */
+const counted = (slow) => {
+  window.drawn = 0;
+  window.contexts = [];
+  WebGL2RenderingContext.prototype.drawArrays = function () {
+    window.drawn++;
+    if (!window.contexts.includes(this)) window.contexts.push(this);
+  };
+  if (slow) {
+    const { requestAnimationFrame } = window;
+    window.requestAnimationFrame = (run) => requestAnimationFrame.call(window, () => run(performance.now() * 30));
+  }
+};
+/** How many pieces are drawn in so many milliseconds. */
+const drawnIn = async (page, ms) => {
+  const before = await page.evaluate(() => window.drawn);
+  await page.waitForTimeout(ms);
+  return (await page.evaluate(() => window.drawn)) - before;
+};
+const open = async ({ width, height = 768, drawn, count, calm, query = "", at, before }) => {
   const context = await browser.newContext({
     viewport: { width, height },
     hasTouch: width < 600,
@@ -28,7 +47,8 @@ const open = async ({ width, height = 768, drawn, calm, query = "", at, before }
     reducedMotion: calm ? "reduce" : "no-preference",
   });
   await context.addInitScript(axeSource);
-  if (drawn) await context.addInitScript(card);
+  if (drawn || count) await context.addInitScript(card);
+  if (count) await context.addInitScript(counted, count === "slow");
   const page = await context.newPage(),
     errors = [],
     fetched = [];
@@ -56,6 +76,52 @@ const seen = (page) =>
   });
 
 const tries = [
+  async () => {
+    const { page, end } = await open({ width: 1366, count: true, at: "demo-quality-signin" });
+    await settled(page);
+    say("[loop] it runs", (await drawnIn(page, 700)) > 1000);
+    await page.getByLabel("User name").fill("ann");
+    await page.getByLabel("Password", { exact: true }).fill("hadi");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".hd-shell");
+    say("[loop] it ends when somebody is in", (await drawnIn(page, 500)) === 0);
+    say(
+      "[loop] and the card is given back",
+      await page.evaluate(() => window.contexts.every((gl) => gl.isContextLost())),
+    );
+    await end();
+  },
+  async () => {
+    const { page, end } = await open({ width: 1366, count: true, calm: true, at: "demo-quality-signin" });
+    await settled(page);
+    await page.waitForTimeout(400);
+    say("[calm] one moment was drawn", (await page.evaluate(() => window.drawn)) > 100);
+    say("[calm] and nothing after it", (await drawnIn(page, 700)) === 0);
+    await page.setViewportSize({ width: 1200, height: 700 });
+    say("[calm] again for another size", (await drawnIn(page, 700)) > 100);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.waitForTimeout(400);
+    say("[calm] it goes on when movement is allowed again", (await drawnIn(page, 500)) > 1000);
+    await end();
+  },
+  async () => {
+    const { page, end } = await open({ width: 1366, count: "slow", at: "demo-quality-signin" });
+    await settled(page);
+    await page.waitForTimeout(500);
+    say("[slow] it was drawn", (await page.evaluate(() => window.drawn)) > 100);
+    say("[slow] a computer that cannot keep up gets a still picture", (await drawnIn(page, 700)) === 0);
+    await end();
+  },
+  ...[320, 360, 761, 844].map((width) => async () => {
+    const { page, end } = await open({ width, height: 500, at: "demo-quality-signin" });
+    await settled(page);
+    await page.evaluate(() => {
+      document.querySelector(".hd-signin h1").textContent = "Manufacturing Administration";
+    });
+    const bad = await page.evaluate(faults);
+    say(`[title ${width}] a long word stays in the form`, !bad.length, bad.join(" | ").slice(0, 300));
+    await end();
+  }),
   ...[
     ["en", "light", 1366, "planning"],
     ["ar", "dark", 1366, "quality"],
@@ -145,6 +211,37 @@ const tries = [
     const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
     say("[logo] no faults", !bad.length, bad.join(" | ").slice(0, 500));
     say("[logo] no errors", !errors.length, errors.join(" | ").slice(0, 300));
+    await end();
+  },
+  async () => {
+    const { page, end } = await open({ width: 1366, query: "&theme=dark", at: "entrance" });
+    const shows = (on) =>
+      page.evaluate(
+        (on) =>
+          [...document.querySelectorAll(`.hd-logo [data-on=${on}]`)].filter(
+            (e) => getComputedStyle(e).display !== "none",
+          ).length,
+        on,
+      );
+    say("[logo] its dark drawing in the dark", (await shows("light")) === 0 && (await shows("dark")) > 10);
+    await page.emulateMedia({ media: "print" });
+    say("[logo] its light one on paper", (await shows("dark")) === 0 && (await shows("light")) > 10);
+    await page.emulateMedia({ media: "screen" });
+    await page.evaluate(() => {
+      const inner = document.createElement("div");
+      inner.className = "hd-root";
+      inner.dataset.theme = "light";
+      const row = document.querySelector(".hd-logo").parentElement;
+      row.replaceWith(inner);
+      inner.append(row);
+    });
+    say("[logo] a light part inside a dark page has the light one", (await shows("dark")) === 0);
+    await end();
+  },
+  async () => {
+    const { page, end } = await open({ width: 1366, calm: true, at: "entrance" });
+    const word = page.getByRole("img", { name: "A word", exact: true });
+    say("[calm] a logo that would come in is simply there", (await word.getAttribute("data-moves")) === "lives");
     await end();
   },
   async () => {

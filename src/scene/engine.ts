@@ -293,15 +293,15 @@ function play(it: SceneProps, { canvas, paint, covered, moment, small }: Stage):
   };
   addEventListener("pointermove", follow, { passive: true });
   document.addEventListener("visibilitychange", back);
+  let rest: ReturnType<typeof setTimeout> | undefined;
   const again = (now: number) => {
-    frame = requestAnimationFrame(again);
     const took = last ? now - last : 16,
       still = calm.matches || held || moment !== undefined;
     last = now;
     // Its own clock: after a stop of the page or of the computer it goes on where it stood, and does not jump.
     if (!still) at += Math.min(took, 100) / 1000;
     count++;
-    if (many++ % 20 === 0) p = paint();
+    if (still || many++ % 20 === 0) p = paint();
     if (!still) {
       // A computer that cannot keep up gets fewer points, and at last a picture that stands still.
       // Thirty in a second are enough: so many a phone draws that saves its battery.
@@ -324,14 +324,20 @@ function play(it: SceneProps, { canvas, paint, covered, moment, small }: Stage):
     }
     if (!still) {
       draw(at);
+      frame = requestAnimationFrame(again);
       return;
     }
     const how = `${canvas.clientWidth} ${canvas.clientHeight} ${covered()} ${devicePixelRatio} ${JSON.stringify(p)}`;
     if (how !== seen && draw(moment ?? it.held)) seen = how;
+    // What stands still is looked after now and then: another size, another theme, movement allowed again.
+    rest = setTimeout(() => {
+      frame = requestAnimationFrame(again);
+    }, 250);
   };
   frame = requestAnimationFrame(again);
   return () => {
     cancelAnimationFrame(frame);
+    clearTimeout(rest);
     removeEventListener("pointermove", follow);
     document.removeEventListener("visibilitychange", back);
     leave();

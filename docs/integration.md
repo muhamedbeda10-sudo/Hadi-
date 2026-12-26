@@ -166,7 +166,7 @@ An application that keeps a layer of its own finds the column in `data-column` o
 // logo.tsx: the logo in its parts, what lies behind first. The paths and the colours are those of the logo's own file.
 "use client";
 import { Logo, type LogoPart } from "hadi-ui";
-const parts: LogoPart[] = [
+export const parts: LogoPart[] = [
   { draw: <path d="M4 3h5v26H4z" fill="#0b6e4f" />, dark: <path d="M4 3h5v26H4z" fill="#35a37c" />, to: [-1, 0] },
   { draw: <path d="M23 3h5v26h-5z" fill="#0b6e4f" />, dark: <path d="M23 3h5v26h-5z" fill="#35a37c" />, to: [1, 0] },
   { draw: <path d="M9 13h14v4H9z" fill="#d9834a" /> },
@@ -199,11 +199,11 @@ export const PlantLogo = (p: { size?: number; name?: string; opens?: boolean; mo
   }} />
   ```
 
-  The `@keyframes` stand in the application's css, with names of its own, and are moved in `transform` and `opacity` alone; `var(--n)` is the number of the part. With `motion` every part moves but one that says `stays`. The standing and the working movement begin and end with the logo as it is.
+  The `@keyframes` stand in the application's css, with names of its own, and are moved in `transform` and `opacity` alone; `var(--n)` is the number of the part. With `motion` every part moves but one that says `stays`; a movement that is left out is Hadi's, along each part's `to`, or a little upwards. The standing and the working movement begin and end with the logo as it is.
 - **Only a picture there is?** `src`, and `darkSrc`: it moves as a whole. An SVG of the logo is better.
 - **`Entrance` goes round the page, not into it.** The scene is a file of its own (about 8 kB as it travels, no package behind it), fetched after the form is there. It takes `brand` or the `look`, light and dark. Where the computer has no graphics card, the network does not bring it, or somebody saves their data, the logo stands in its place; where less movement is asked for, one moment of it stands still; in a tab nobody sees it rests; a computer that cannot keep up gets fewer points and then a still picture. On a phone it is the upper part of the page.
 - **Another page at the door,** such as a first password: give it `<main className="hd-signin"><div className="hd-signin-box">`, the logo first in it, and put the same `Entrance` round it.
-- **Its colours** are worked out from the brand. One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"]`.
+- **Its colours** are worked out from the brand. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
 - **An application with a policy for scripts (CSP)** needs nothing for it: the scene is a file like its others.
 - **Another factory's scene:** `docs/scenes.md`.
 

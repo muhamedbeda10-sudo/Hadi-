@@ -1,4 +1,4 @@
-import { type AnimationEvent, type CSSProperties, type ReactNode, useState } from "react";
+import { type AnimationEvent, type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { cx } from "../foundation/hooks";
 import { useWords } from "../foundation/provider";
 import { ENTRANCE } from "../words/entrance";
@@ -14,7 +14,7 @@ export interface LogoPart {
   /** Stays where it is, also in the application's own `motion`: a ground, a line under the letters. */
   stays?: boolean;
 }
-/** An application's own movements for its logo, each a CSS `animation` that names `@keyframes` of its own. `var(--n)` is the number of the part, from 0, so that one follows the other: `"beam-in .5s calc(var(--n) * 90ms) both"`. What is left out is Hadi's. */
+/** An application's own movements for its logo, each a CSS `animation` that names `@keyframes` of its own. `var(--n)` is the number of the part, from 0, so that one follows the other: `"beam-in .5s calc(var(--n) * 90ms) both"`. What is left out is Hadi's: a part without a `to` of its own rises a little. */
 export interface LogoMotion {
   /** Once, when the logo is first there. It has an end, and `both` where a part is out of sight before its turn. */
   opens?: string;
@@ -62,6 +62,13 @@ export function Logo({
   if (coming && moves !== "lives") setComing(false);
   const [, , w = 32, h = 32] = box.split(/[\s,]+/).map(Number),
     say = name ? { role: "img", "aria-label": name } : { "aria-hidden": true };
+  const drawn = useRef<Element>(null),
+    /** Whether every part has come into its place. True too where nothing moves, or where a page from the server came alive after it. */
+    come = (e: Element | null) =>
+      !!e?.getAnimations && e.getAnimations({ subtree: true }).every((a) => a.playState === "finished");
+  useEffect(() => {
+    if (opens && come(drawn.current)) setComing(false);
+  }, [opens]);
   const own = {
       "--hd-logo-opens": motion?.opens,
       "--hd-logo-lives": motion?.lives,
@@ -71,14 +78,17 @@ export function Logo({
       className: cx("hd-logo", className),
       "data-moves": coming && moves === "lives" ? "opens" : moves,
       onAnimationEnd: (e: AnimationEvent<Element>) => {
-        const rest = e.currentTarget.getAnimations?.({ subtree: true }) ?? [];
-        if (coming && rest.every((a) => a.playState === "finished")) setComing(false);
+        if (coming && come(e.currentTarget)) setComing(false);
       },
       ...say,
     };
   if (!parts)
     return (
-      <span {...all} style={{ blockSize: size, "--hd-logo-size": size } as CSSProperties}>
+      <span
+        ref={drawn as Ref<HTMLSpanElement>}
+        {...all}
+        style={{ blockSize: size, "--hd-logo-size": size } as CSSProperties}
+      >
         <span data-part="" style={{ "--n": 0, "--x": 0, "--y": -0.6, ...own } as CSSProperties}>
           <img src={src} alt="" data-on={darkSrc ? "light" : undefined} />
           {darkSrc && <img src={darkSrc} alt="" data-on="dark" />}
@@ -87,6 +97,7 @@ export function Logo({
     );
   return (
     <svg
+      ref={drawn as Ref<SVGSVGElement>}
       {...all}
       viewBox={box}
       width={Math.round((size * w) / h)}
@@ -97,7 +108,7 @@ export function Logo({
         <g
           key={i}
           data-part={!stays && (to || motion) ? "" : undefined}
-          style={{ "--n": i, "--x": to?.[0] ?? 0, "--y": to?.[1] ?? 0, ...own } as CSSProperties}
+          style={{ "--n": i, "--x": to?.[0] ?? 0, "--y": to?.[1] ?? (motion ? -0.6 : 0), ...own } as CSSProperties}
         >
           {dark ? (
             <>
@@ -122,9 +133,16 @@ export function LogoOpens({
 }: Omit<LogoProps, "moves" | "opens" | "className"> & {
   /** Over the page, for a second. Put it once, in the frame of the application. */ over?: boolean;
 }) {
-  const t = useWords(ENTRANCE);
+  const t = useWords(ENTRANCE),
+    [gone, setGone] = useState(false);
+  if (gone) return null;
   return (
-    <div className={cx("hd-opens", over && "hd-opens-over")} role={over ? undefined : "status"} aria-hidden={over}>
+    <div
+      className={cx("hd-opens", over && "hd-opens-over")}
+      role={over ? undefined : "status"}
+      aria-hidden={over}
+      onAnimationEnd={(e) => over && e.target === e.currentTarget && setGone(true)}
+    >
       {!over && <span className="hd-sr">{t.opens(name)}</span>}
       <Logo {...logo} name="" size={size} moves="works" />
       <b aria-hidden>{name}</b>

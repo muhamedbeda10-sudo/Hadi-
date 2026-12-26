@@ -109,7 +109,7 @@ describe("Entrance", () => {
     await new Promise((r) => setTimeout(r, 120));
     expect(play).not.toHaveBeenCalled();
   });
-  it("says where the way in stands, and begins again for another moment only", async () => {
+  it("says where the way in stands, on either side", async () => {
     let told: Parameters<Scene["play"]>[0] | undefined;
     play.mockImplementation((s) => {
       told = s;
@@ -173,6 +173,19 @@ describe("Logo", () => {
     rerender(<Logo key="2" name="Plant" parts={PARTS} opens />);
     expect(screen.getByRole("img")).toHaveAttribute("data-moves", "lives");
   });
+  it("lives at once where its coming was over before the page came alive, or where nothing moves", () => {
+    const all = [{ playState: "finished" }];
+    Object.assign(Element.prototype, { getAnimations: () => all });
+    try {
+      render(<Logo name="Late" parts={PARTS} opens />);
+      expect(screen.getByRole("img", { name: "Late" })).toHaveAttribute("data-moves", "lives");
+      all[0]!.playState = "running";
+      render(<Logo name="In time" parts={PARTS} opens />);
+      expect(screen.getByRole("img", { name: "In time" })).toHaveAttribute("data-moves", "opens");
+    } finally {
+      Reflect.deleteProperty(Element.prototype, "getAnimations");
+    }
+  });
   it("takes the application's own movements for every part but those that stay", () => {
     const wave = "wave 5.5s calc(var(--n) * 90ms) infinite";
     render(
@@ -182,6 +195,8 @@ describe("Logo", () => {
     expect(moving).toHaveLength(2);
     expect(moving[1]!.style.getPropertyValue("--hd-logo-lives")).toBe(wave);
     expect(moving[1]!.style.getPropertyValue("--hd-logo-works")).toBe("");
+    // Hadi's own movement for what is left out goes along `to`: a part without one rises a little.
+    expect(moving[1]!.style.getPropertyValue("--y")).toBe("-0.6");
   });
   it("takes a picture too", () => {
     render(<Logo name="Plant" src="/a.svg" darkSrc="/b.svg" moves="still" />);

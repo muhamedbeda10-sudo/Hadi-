@@ -14,7 +14,7 @@ Write it in one sentence before any code: **what comes in, what is done to it, h
 
 - **The factory's own work, in its own order.** Somebody from the floor recognises the machine and the piece. Look at photographs of the plant, not at pictures of factories.
 - **One round of 10 to 15 seconds, and its end is its beginning.** What is done rides out while the next comes in.
-- **Nothing appears or goes in sight.** It comes out of a machine, down from a crane or along a belt that is longer than the picture.
+- **Nothing appears or goes in sight.** It comes out of a machine, down from a crane from above the picture, or along a belt that is longer than it. At the side, stock may stand up on its plinth while the eye is on the middle.
 - **One thing at a time in the middle,** and quiet stock around it.
 - **No name, no number, no sign of a customer.** Whoever is not signed in sees it.
 - **It says nothing about today:** no state, no figure.
@@ -23,7 +23,7 @@ Write it in one sentence before any code: **what comes in, what is done to it, h
 
 ```ts
 // scene.ts, in the application, by itself: what it imports is fetched with it, and nothing else may import it.
-import { belt, box, evenly, joined, machine, move, ON_BELT, scene, settle, soft, span, turned } from "hadi-ui/scene";
+import { belt, box, evenly, joined, machine, move, ON_BELT, scene, soft, span, turned } from "hadi-ui/scene";
 
 const ROUND = 12;
 // Shapes are made once, out here.
@@ -34,20 +34,25 @@ const CORE = joined([
   [box(0.5, 1.6, 0.5), move(1.2, 1.2, 0)],
 ]);
 
+/** Where the core is, `s` seconds after it set out: it rides in, stands from 2.5 to 9, and rides out for the first two seconds of the next round too. */
+const along = (s: number) => -19 * (1 - soft(span(s, 0, 2.5))) + 28 * span(s, 9, 14) ** 2;
+
 export default scene({
   round: ROUND,
   held: 7, // the second that stands where nothing may move: the piece is whole
   draw(t, put) {
-    belt(put, t, { from: [-17, 0, 0], long: 40, speed: evenly(1.6, ROUND) });
     machine(put, { long: 4.6, high: 3.7, wide: 2.7 }, move(-19, 0, 0));
-    // The core rides in during the first two seconds, stands, and rides out at the end
-    const x = -19 * (1 - soft(span(t, 0, 2))) + 26 * soft(span(t, 9, ROUND));
-    put(CORE, "steel", move(x, ON_BELT, 0));
-    // A coil comes down on each limb
-    [-1.2, 1.2].forEach((limb, i) => {
-      const down = settle(span(t, 3 + i, 4 + i));
-      if (down > 0) put(COIL, "warm", move(x + limb, ON_BELT + 0.4 + 5 * (1 - down), 0));
-    });
+    belt(put, t, { from: [-17, 0, 0], long: 45, speed: evenly(1.6, ROUND) });
+    // This round's, and the one of the round before that still rides out
+    for (const s of [t, t + ROUND]) {
+      if (s > 14) continue;
+      put(CORE, "steel", move(along(s), ON_BELT, 0));
+      // A coil comes down on each limb, from above the picture
+      [-1.2, 1.2].forEach((limb, i) => {
+        const down = soft(span(s, 3 + i, 4.4 + i));
+        if (down > 0) put(COIL, "warm", move(along(s) + limb, ON_BELT + 0.4 + 18 * (1 - down), 0));
+      });
+    }
   },
 });
 ```
@@ -69,6 +74,7 @@ export default scene({
 | 3.3 to 4.1 | The upper yoke comes down | `settle` |
 | 3.7 to 9.7 | The crane fetches the tank, then the lid | one line for the trolley and one for the hook, and the piece follows the hook |
 | 9.3 to 10.8 | It turns once; a ring runs over the floor | `turn(soft(span(…)) * 2 * Math.PI)`, `ring` |
+| 9.9 to 10.9 | At the side a new tank stands up on its plinth (the lid at 5) | `settle`, `grow` |
 | 10.9 on | It rides out, and through the first seconds of the next round | `away`, drawn at the beginning of the round too |
 
 ## Before it goes out
