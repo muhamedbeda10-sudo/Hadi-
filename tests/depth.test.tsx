@@ -529,6 +529,60 @@ describe("the side panel", () => {
     press(save(), 300);
     expect(send).toHaveBeenCalledTimes(1);
   });
+  it.each(["a button", "a form", "an answer that was waited for"])(
+    "takes nothing of a double press in a step that %s led out of, and Next goes on as fast as it is pressed",
+    async (way) => {
+      const chosen = vi.fn();
+      function Steps() {
+        const [at, setAt] = useState(0),
+          lead = () =>
+            way === "an answer that was waited for" ? void Promise.resolve().then(() => setAt(1)) : setAt(1);
+        return (
+          <H.Wizard
+            label="Count"
+            at={at}
+            onStep={setAt}
+            onFinish={() => {}}
+            finishLabel="Finish"
+            steps={["a", "b", "c", "d"].map((id, i) => ({
+              id,
+              label: `Step ${id}`,
+              body:
+                i > 0 ? (
+                  <button type="button" onClick={() => chosen(id)}>
+                    Take {id}
+                  </button>
+                ) : way === "a form" ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      lead();
+                    }}
+                  >
+                    <button type="submit">Lead on</button>
+                  </form>
+                ) : (
+                  <button type="button" onClick={lead}>
+                    Lead on
+                  </button>
+                ),
+            }))}
+          />
+        );
+      }
+      show(<Steps />);
+      press(screen.getByRole("button", { name: "Lead on" }), 100);
+      const take = await screen.findByRole("button", { name: "Take b" });
+      press(take, 100);
+      expect(chosen).not.toHaveBeenCalled();
+      // Pressed in its own place it is meant.
+      press(take, 300);
+      expect(chosen.mock.calls).toEqual([["b"]]);
+      press(screen.getByRole("button", { name: "Next" }), 500);
+      press(screen.getByRole("button", { name: "Next" }), 500);
+      expect(screen.getByRole("button", { name: "Take d" })).toBeInTheDocument();
+    },
+  );
   it("takes nothing of a double tap that a busy page heard as two touches and then two clicks", () => {
     const send = vi.fn(),
       at = { clientX: 200, clientY: 100, isPrimary: true, bubbles: true, cancelable: true };

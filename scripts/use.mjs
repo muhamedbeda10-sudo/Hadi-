@@ -784,9 +784,13 @@ const person = async ([lang, theme, width]) => {
     // The button of its first step stands where the second has its submit button: one press is one step.
     const count = page.locator(".hd-wizard").nth(1),
       saved = page.getByText(L("The count is saved.", "تم حفظ الجرد."));
-    await count.locator(".hd-wizard-body button").click();
+    await count.locator(".hd-wizard-body button").dblclick();
     await count.locator('.hd-wizard-body button[type="submit"]').waitFor();
-    say(`${who} a press that leads to the next step does not send it`, !(await saved.isVisible()));
+    say(
+      `${who} a press that leads to the next step does not send it, nor does a double one`,
+      !(await saved.isVisible()),
+    );
+    await page.waitForTimeout(700);
     await count.locator('.hd-wizard-body button[type="submit"]').click();
     say(`${who} and its own press does`, await saved.isVisible());
   });
@@ -2536,6 +2540,15 @@ const partBars = async ([lang, theme, width, forced]) => {
     (b) => !b.startsWith('axe region: <div class="hd-portal"'),
   );
   if (!forced) say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  if (phone) {
+    // The longest words are in the last order: the line of the part that holds it is read whole.
+    await page.keyboard.press("Escape");
+    await page.locator(".hd-partbars").last().tap();
+    await panel.waitFor();
+    await page.waitForTimeout(250);
+    const [has, needs] = await panel.evaluate((e) => [e.clientWidth, e.scrollWidth]);
+    say(`${who} the longest line is whole too`, needs <= has, `${needs} in ${has}`);
+  }
   if (!phone) {
     await page.mouse.move(2, 2);
     const gone = await comes(async () => (await panel.count()) === 0);
@@ -2554,6 +2567,7 @@ await Promise.all(
     ["ar", "dark", 1280],
     ["ar", "light", 360],
     ["en", "dark", 375],
+    ["en", "light", 360],
     ["en", "light", 1280, true],
   ].map(partBars),
 );

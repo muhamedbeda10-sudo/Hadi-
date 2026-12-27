@@ -84,6 +84,15 @@ describe("where the work stopped", () => {
     expect(panel).toHaveTextContent("E Part Enot in this order");
     expect(container.querySelectorAll("[data-held]")).toHaveLength(1);
   });
+  it("takes figures that came as text for figures", () => {
+    const text = (n: string) => n as unknown as number;
+    expect(Pr.stoppedAt(text("100"), [{ name: "Cut", done: text("9") }])).toEqual({ at: 1, name: "Cut", left: 91 });
+    const { container } = show(
+      <Pr.PartBars name="a" quantity={text("100")} parts={[{ name: "x", short: "x", done: text("9") }]} />,
+    );
+    expect(container.querySelector("[aria-hidden][data-state]")).toHaveAttribute("data-state", "some");
+    expect(screen.getByRole("button", { name: "a: x 9 of 100 (91 left)" })).toBeInTheDocument();
+  });
   it("marks no part by itself, nor one the order does not have; nothing asked for is a dash unless something was made", () => {
     const { container } = show(
       <>

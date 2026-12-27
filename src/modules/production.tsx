@@ -110,7 +110,8 @@ export function StageCell({ quantity, stages, heldAt }: { quantity: number; stag
 }
 /** Where the work stopped: the first stage that has not made all of it, and what is left there. `at` is the number of the stage, from 1, so that a column sorts in the order of the work. Null when no stage lacks any, so also where nothing was asked for: leave such a row out with `applies`, or it reads as finished. */
 export const stoppedAt = (quantity: number, stages: Stage[]): { at: number; name: string; left: number } | null => {
-  const i = stages.findIndex((s) => s.done < quantity),
+  // Some databases hand figures over as text, and "9" is not less than "100" there.
+  const i = stages.findIndex((s) => Number(s.done) < Number(quantity)),
     s = stages[i];
   return s ? { at: i + 1, name: s.name, left: quantity - s.done } : null;
 };
@@ -180,7 +181,7 @@ export interface OrderPart {
 }
 /** One small upright bar for each part of an order, as high as its finished units of the quantity. The part that holds the order is marked. */
 export function PartBars({
-  quantity,
+  quantity: asked,
   parts,
   name,
   heldAt,
@@ -198,11 +199,14 @@ export function PartBars({
   const w = useWords(W, words),
     { format, t } = useHadi(),
     n = format.number;
-  const list = parts.map(({ name, short, done, applies }) => {
+  // As in `stoppedAt`: a figure may come as text.
+  const quantity = Number(asked);
+  const list = parts.map(({ name, short, done: made, applies }) => {
+    const done = made == null ? null : Number(made);
     const state =
       applies === false
         ? "none"
-        : done == null || Number.isNaN(done)
+        : done === null || Number.isNaN(done)
           ? "unknown"
           : done <= 0
             ? "zero"

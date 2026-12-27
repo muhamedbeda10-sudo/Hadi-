@@ -55,12 +55,18 @@ export function Wizard({
     body = useRef<HTMLDivElement>(null),
     seen = useRef(at),
     pressed = useRef<{ event: Event; on: HTMLButtonElement | HTMLInputElement } | null>(null),
+    drawn = useRef(at),
+    own = useRef(false),
     swap = useSwap();
   // A button in a step that leads to the next: when a submit button stands there in its place, React makes the one out of the other while the press is still on, and the browser would send the step that nobody has read. No key on the body instead: it would empty what a step shared with the next holds.
   useLayoutEffect(() => {
     const was = pressed.current;
     pressed.current = null;
     if (was?.event.eventPhase && was.on.isConnected && was.on.type === "submit") was.event.preventDefault();
+    // And the second press of a double one, whatever in the step led on, a form or an answer that was waited for too. "Next", "Back" and the names above say it for themselves.
+    if (drawn.current !== at && !own.current) movedUnder();
+    drawn.current = at;
+    own.current = false;
   }, [at]);
   useEffect(() => {
     if (seen.current === at) return;
@@ -71,6 +77,7 @@ export function Wizard({
   // Leaving a step throws its boxes away: a number that cannot be read is put right or emptied first, going back too.
   const go = (to: number) => {
     if (toUnread(body.current)) return false;
+    own.current = to < steps.length;
     if (to < steps.length) onStep(to);
     else onFinish();
     return true;
@@ -100,6 +107,7 @@ export function Wizard({
         // One that sends a form of its own step may go on doing so.
         onClickCapture={(e) => {
           const on = (e.target as Element).closest<HTMLButtonElement | HTMLInputElement>("button,input");
+          own.current = false;
           pressed.current = on && !(on.type === "submit" && on.form) ? { event: e.nativeEvent, on } : null;
         }}
       >

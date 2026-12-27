@@ -81,7 +81,7 @@ Proof, on <the commit that goes out>:
 - Tests: <how many ran>, <how many skipped>, green, <link>. (None in this application: tried by hand, <what>.)
 - Reader: did not build it, <link to each answer>, read <commit>; each file changed since needs no reading or was read again; nothing open. (Or `no reader: words only`.)
 - Asked: A001 done, A002 done, each held against the owner's own words. (Or `no ask: library <version>`.)
-- Agreed before: <which lines of the record this reaches>, all stand. New to people: <each thing>, from <its ask, its line, the page of Hadi or the version of the library>.
+- Agreed before: <which lines of the record this reaches>, all stand (but for <line>, replaced by <the owner's newer word, or the look of the library's version>). New to people: <each thing>, from <its ask, its line, the page of Hadi or the version of the library>.
 ```
 
 The reader's answer gives the last two; for what goes without a reader, whoever merges looks and writes them. No table, and nothing in it is a yes of the owner's: theirs stands in the conversation and never on GitHub.
