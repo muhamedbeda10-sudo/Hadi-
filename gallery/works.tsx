@@ -64,27 +64,27 @@ const orders = (l: L): Order[] => {
     };
   });
 };
+/** The states, the worst first. */
+const STEPS = ["held", "unsure", "dated", "ready"] as const;
+/** For the choices and the names of colours outside the list. In it each state has its own card, `since`. */
 const words = (l: L): Record<string, H.Meaning> => {
   const n = names(l),
-    all = (Object.keys(n) as State[]).toReversed(),
-    of = (s: State, counts: string, rule?: string): H.Meaning => ({
+    all = ["held", "unsure", "dated"] as const,
+    of = (s: State, counts: string): H.Meaning => ({
       tone: TONE[s],
       counts,
-      rule,
       scale: {
-        steps: (["held", "unsure", "dated", "ready"] as const).map((x) => ({ label: n[x], tone: TONE[x] })),
-        at: ["held", "unsure", "dated", "ready"].indexOf(s),
+        steps: STEPS.map((x) => ({ label: n[x], tone: TONE[x] })),
+        at: STEPS.indexOf(s),
       },
-      source: l("Stock and purchase files, 21 Dec", "ملفات المخزن والمشتريات، 21 ديسمبر"),
     });
   return Object.fromEntries(
     all.map((s) => [
       n[s],
       {
-        ready: of("ready", l("Everything this order needs lies in the store.", "كل ما يحتاجه الأمر موجود في المخزن.")),
         dated: of(
           "dated",
-          l("What is missing is ordered, and arrives before it is needed.", "الناقص تم طلبه، ويصل قبل الحاجة إليه."),
+          l("What is missing is ordered, and its day is known.", "الناقص تم طلبه، وموعد وصوله معروف."),
         ),
         held: of(
           "held",
@@ -92,7 +92,6 @@ const words = (l: L): Record<string, H.Meaning> => {
             "At least one material is neither in the store nor on its way.",
             "مادة واحدة على الأقل ليست في المخزن ولا في الطريق.",
           ),
-          l("Needed is more than in the store and on its way.", "المطلوب أكبر من الموجود والقادم معًا."),
         ),
         unsure: of(
           "unsure",
@@ -187,12 +186,66 @@ export function Works({ l, page }: { l: L; page: string }) {
       }
     />
   );
+  /** How far this very order has come: what its row does not show. */
+  const whole = (r: Order): H.Meaning => ({
+    title: r.id,
+    sign: <H.Sign name="core" />,
+    shares: [
+      {
+        label: l("Its units", "وحداته"),
+        of: [
+          { label: l("Finished", "انتهت"), amount: r.done, tone: "success" },
+          { label: l("Left", "الباقي"), amount: r.count - r.done },
+        ],
+      },
+    ],
+    facts: [
+      {
+        label: l("Last entry", "آخر تسجيل"),
+        value: r.done ? format.date(H.addDays(TODAY, -(Number(r.id.slice(3)) % 3))) : l("None yet", "لا يوجد بعد"),
+        by: r.done ? l("Karim Nabil", "كريم نبيل") : undefined,
+      },
+    ],
+    press: l("Opens the order", "يفتح الأمر"),
+  });
+  /** What happened to this very order, and not what its state means. */
+  const since = (r: Order): H.Meaning => {
+    const no = Number(r.id.slice(3)),
+      short = r.steel - r.stock - r.coming;
+    return {
+      title: n[r.state],
+      tone: TONE[r.state],
+      of: r.id,
+      scale: {
+        steps: STEPS.map((x) => ({ label: n[x], tone: TONE[x] })),
+        at: STEPS.indexOf(r.state),
+      },
+      facts: [
+        { label: l("So since", "كذلك منذ"), value: format.date(H.addDays(TODAY, -2 - (no % 9))) },
+        ...(short > 0
+          ? [
+              {
+                label: l("Steel still missing", "الصلب الناقص"),
+                value: `${format.number(short)} ${kg}`,
+                tone: "danger" as const,
+              },
+            ]
+          : r.coming
+            ? [{ label: l("Steel arrives", "وصول الصلب"), value: format.date(H.addDays(TODAY, 1 + (no % 5))) }]
+            : []),
+        {
+          label: l("Last checked", "آخر مراجعة"),
+          value: format.date(H.addDays(TODAY, -(no % 2))),
+          by: no % 3 ? l("Mona Adel", "منى عادل") : l("Karim Nabil", "كريم نبيل"),
+        },
+      ],
+    };
+  };
   const need = (r: Order): H.Meaning => ({
     title: l("Steel it needs", "الصلب المطلوب"),
     sign: <H.Sign name="reel" />,
     of: `${r.id}${l(", ", "، ")}${r.product}`,
     value: { text: format.number(r.steel), unit: kg },
-    counts: l("What this order takes, and where it comes from.", "ما يأخذه هذا الأمر، ومن أين يأتي."),
     lines: [
       { label: l("Needed", "المطلوب"), amount: r.steel, tone: "neutral" },
       { label: l("In the store", "في المخزن"), amount: -Math.min(r.stock, r.steel), tone: "success" },
@@ -328,7 +381,9 @@ export function Works({ l, page }: { l: L; page: string }) {
                 }
               >
                 <div>
-                  <H.Status tone={TONE[now.state]}>{n[now.state]}</H.Status>
+                  <span ref={H.explain(() => since(now))}>
+                    <H.Status tone={TONE[now.state]}>{n[now.state]}</H.Status>
+                  </span>
                   <H.Was state={now.was && n[now.was]} turn={now.turn} />
                 </div>
                 <H.Facts
@@ -408,28 +463,7 @@ export function Works({ l, page }: { l: L; page: string }) {
                 pinned: true,
                 value: (r) => r.id,
                 about: (r) =>
-                  r
-                    ? {
-                        title: r.id,
-                        sign: <H.Sign name="core" />,
-                        of: r.product,
-                        states: [{ label: n[r.state], tone: TONE[r.state] }],
-                        counts: r.holds
-                          ? l(`${r.holds} holds it.`, `ينقصه ${r.holds}.`)
-                          : l("Nothing holds it.", "لا ينقصه شيء."),
-                        days: [
-                          { label: l("Data", "البيانات"), date: "2026-12-21" },
-                          { label: l("Start", "البداية"), date: r.start, tone: "neutral" },
-                          {
-                            label: l("Can start", "يمكن أن يبدأ"),
-                            date: H.addDays(r.start, r.state === "ready" ? 0 : 9),
-                            tone: r.state === "ready" ? "success" : "warning",
-                            note: r.state === "ready" ? undefined : l("9 days late", "متأخر 9 أيام"),
-                          },
-                        ],
-                        press: l("Opens the order", "يفتح الأمر"),
-                      }
-                    : { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") },
+                  !r ? { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") } : whole(r),
               },
               {
                 id: "follow",
@@ -446,6 +480,15 @@ export function Works({ l, page }: { l: L; page: string }) {
                 header: l("State", "الحالة"),
                 width: 210,
                 value: (r) => n[r.state],
+                about: (r) =>
+                  !r
+                    ? {
+                        counts: l(
+                          "Whether what the order needs is in the store, or on its way with a day.",
+                          "هل ما يحتاجه الأمر في المخزن، أم في الطريق وله موعد.",
+                        ),
+                      }
+                    : since(r),
                 cell: (r) => (
                   <>
                     <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>
@@ -461,9 +504,15 @@ export function Works({ l, page }: { l: L; page: string }) {
                 width: 110,
                 value: (r) => r.count,
                 total: "sum",
-                about: {
-                  counts: l("Pieces of this order that are still to be made.", "القطع التي لم تُصنع بعد من هذا الأمر."),
-                },
+                about: (r) =>
+                  r
+                    ? null
+                    : {
+                        counts: l(
+                          "Pieces the order asks for, finished ones included.",
+                          "كل قطع الأمر، ومنها ما انتهى.",
+                        ),
+                      },
               },
               {
                 id: "steel",

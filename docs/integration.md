@@ -149,6 +149,31 @@ const every = parts.flatMap(({ id, name }) => {
 - A cell that is only a dash is pale by itself when `cell` gives the dash as plain text, not inside an element.
 - Leave the ground of the cells, their lines and their alignment to the table: css of the application's own that greys cells or centres figures goes.
 
+## Life in a table of figures
+
+For figures of one kind beside each other, such as machines by day. Each part stands alone, and a table that gives none of them looks as it did.
+
+```tsx
+<DataTable
+  groupBy={{ key: (r) => r.hall, hue: (hall) => halls.indexOf(hall) + 1 }}
+  columns={[
+    machineColumn,
+    ...days.map((d) => ({ id: d.id, header: d.name, kind: "number", width: 80,
+      value: (r) => r.made[d.id],
+      level: { usual: (r) => (d.off ? null : r.usualDay) },
+      now: d.id === today })),
+  ]}
+  …
+/>
+```
+
+- **`level` holds each figure to the usual of its row.** The cell fills from its foot and is full at the usual. Under half of it and over double it, the figure is bold with an arrow and the colour of a warning, and a screen reader hears "under half of the usual 120". Exactly half and exactly double are still usual. The foot of the table says how to read it, so the page writes no key of its own.
+- **What is usual is the application's to say,** and a rule of its own: over which days, with or without the days off. Say it once, in `about` of the column. Null where it is not known or nothing is expected: no fill and no arrow. A 0 on a day of work is under half; a day nobody recorded is null in `value`, and stays a dash.
+- `better: "more"` where much is good, `"less"` where little is, such as scrap: the good side keeps its arrow and has no warning. Left out, both sides warn, which suits a page that asks whether a day was recorded right.
+- **`hue` gives a group a colour,** 1 to 4 and then again, with a line of it down its rows. Tie the number to the group in a list of the application's own, not to the place it has on the page. A tone, such as `"danger"`, only where the group itself is a state. The colour stands beside the name and never in its place.
+- **`now`** marks one column, from its head to the foot. One in a table.
+- `level` and `of` do not go together in one column: `of` is how far a figure has come to what was asked, `level` how it stands to what is usual. A total shows no level. Both want numbers: a figure that comes from the server as text shows neither.
+
 ## The parts of an order in one cell
 
 One small upright bar for each part, as high as its finished units of the quantity, for a list of orders.
@@ -203,19 +228,37 @@ import { Button, Gauges, LyingBars, Sign, Slots, Tabs, Tile, Tiles } from "hadi-
 One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.
 
 ```tsx
-const words = { Late: { tone: "danger", counts: "The day it was promised is over and it is not finished." } };
+const words: Record<string, Meaning> = { "On hold": { tone: "warning", counts: "Quality has stopped it: nobody moves it." } };
 <HadiProvider …><Explains words={words} find={find} />…</HadiProvider>
 
-{ id: "short", head: "Short", value: (r) => r.short, about: (r) => r && { counts: "Needed and neither here nor coming.",
-  lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "Short", amount: r.short }] } }
-<li ref={explain(() => ({ title: "Waits for a date", counts: "…" }))}>
+{ id: "short", header: "Short", kind: "number", value: (r) => r.short, about: (r) =>
+  // The head: what it means, once.
+  !r ? { counts: "Needed and neither here nor coming." }
+  // A row with nothing to add: no card.
+  : !r.short ? null
+  // A row: its own sum, and what happened to it.
+  : { lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "On its way", amount: -r.coming }, { label: "Short", amount: r.short }],
+      facts: [{ label: "Last counted", value: format.date(r.countedOn), by: r.countedBy }, { label: "Short since", value: format.date(r.shortSince) }] } }
+// One function makes the card of an order, for every page, with a drawing of how far it has come.
+const orderCard = (o): Meaning => ({ title: o.id, sign: <Sign name="core" />,
+  shares: [{ label: "Its units", of: [{ label: "Finished", amount: o.done, tone: "success" }, { label: "Left", amount: o.count - o.done }] }],
+  facts: [{ label: "Held by", value: o.heldBy ?? "Nothing" }, { label: "Last entry", value: format.date(o.lastAt), by: o.lastBy }] });
+
+// A link to an order, wherever it stands: outside the component, or in useCallback.
+const find = (el) => { const id = el.getAttribute("href")?.match(/^\/orders\/([^/?#]+)(?:[?#].*)?$/)?.[1], o = id && orders.get(id); return o ? orderCard(o) : null; };
+
+// A figure over a page or in a report: its last days. In place of `how`, which holds words and a sum and no drawing.
+<Figure value="112" label="units made today" about={() => ({ title: "Made today", counts: "Whole units that passed painting.",
+  course: { label: "Last 5 days", names: ["Mon", "Tue", "Wed", "Thu", "Fri"], values: [96, 104, null, 98, 112], bars: true } })} />
 ```
 
-- A table says it once for a column with `about`: plain words for its head and its total, or a function of the row, which gets `null` there. Over a cell a card opens only where it tells a fact of that row (`facts`, `lines`, `course`, `stages` and the like) or a sentence that the head does not have. The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
-- `words` goes by a word as it is drawn, in the language of the page. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
-- `find` is for what the library cannot know, such as a link to an order. Keep it one function from one drawing to the next.
+- **Every figure, state, record and link has a card with news in it, and a small drawing where it helps;** which one for what: rule 8 of "Every figure explains itself" in `docs/guide.md`. The library itself puts the name of the column, the name of the row and, in a column with a `kind`, the figure at the top of the card of a cell. These are in sight already, so an `about` that adds only a definition or a `source` is a card with nothing new.
+- `about` of a column is a function of the row, which gets `null` on the head and on a total: there it gives the definition, for a row its facts, and `null` for a row that has none. Given as plain words it stands on the head and the total alone: over a cell a card opens only where it tells a fact of that row (`facts`, `lines`, `course`, `stages` and the like) or a sentence that the head does not have. A fact that the row does not hold yet is fetched when the card opens, by a component in `body`, and only where the row says that there is something to fetch: the card is open before the answer comes.
+- The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
+- `words` goes by a word as it is drawn, in the language of the page, and says the same wherever that word stands. So it is for a word that somebody new cannot guess, in one short line. In a table the `about` of the state's column stands above it, and says since when this one is so and what holds it; where that gives null, the line in `words` opens, the same in every row. So a state that can have nothing to add in a list has no line in `words`: the head of its column explains it. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
+- `find` is for what the library cannot know: a link to an order, and a cell of `TreeTable`, by its `data-column` and `data-key`. Keep it one function from one drawing to the next.
 - `title` on an element and hover words of the application's own come off what it explains, or both open. `headTitle={false}` does that for the heads of a table.
-- **A figure or a link outside a table** has its card too: `about` of `Figure`, or `About` round it. For links of one kind all over the application, `find` once.
+- **A figure or a link outside a table** has its card too: `about` of `Figure`, or `About` round it. For links of one kind all over the application, `find` once, as above.
 
   ```tsx
   <Figure value="342" label="finished this month" about={() => ({
@@ -229,11 +272,12 @@ const words = { Late: { tone: "danger", counts: "The day it was promised is over
     facts: [{ label: "Stands there since", value: "4 days", tone: "warning" }] })}>
     <Link href="/orders/1042">WO-1042</Link>
   </About>
-  const find = (el) => el.matches('a[href^="/orders/"]') ? orderCard(el.getAttribute("href")) : null;
   ```
 
+  Where nothing in `About` can be reached by the keyboard, give what stands in it `tabIndex={0}`; `Figure` does it by itself.
+
   What a card can draw: `course` (a line, or `bars`), `stages`, `lines` of a sum, `shares`, `days` between two dates, `scale`, `facts`, and in `body` a part of the application's own.
-- It is never the only place something is said: what a person needs for the work stands on the page.
+- It is never the only place something is said: what a person needs for the work stands on the page. A phone's cards have no heads, so a definition on the head is not read there.
 
 An application that keeps a layer of its own finds the column in `data-column` on heads, cells, totals and phone cards, and the row in `data-key`. Keep the key and not the element, since a long list takes rows out while it scrolls; draw it in `useHadi().portal`, and let one listener on `window` in the capture phase close it with Escape.
 

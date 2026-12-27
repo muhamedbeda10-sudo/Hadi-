@@ -33,7 +33,7 @@ import {
 import { type Noun, UNKNOWN } from "../foundation/format";
 import { useMedia, usePrinting, useStored } from "../foundation/hooks";
 import { goesWith } from "../foundation/press";
-import { useHadi } from "../foundation/provider";
+import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
@@ -64,12 +64,22 @@ export interface Column<T> {
   group?: string;
   /** `sum` adds the column up at the foot. Only where the units are the same. With `server` nothing is added up here, since the table holds one page: the figure comes from `server.totals`, and a function gets the rows of that page only. */
   total?: "sum" | ((rows: T[]) => ReactNode);
-  /** What the column means, for the card of `Explains`: over its head and its total. A function gets the row, or null for the head, so that over a cell it gives facts about that very row, such as what its figure is made of or who checked it last. Over a cell what would stand over any row (`rule`, `source`, the sentence of the head) opens nothing by itself, and null says nothing. */
+  /** For the card of `Explains`. A function gets the row and gives news of that very row that is not in sight, such as what its figure is made of, its last days, who checked it last, what holds it; for the head and the total it gets null, and gives what the column means. Over a cell what would stand over any row (`rule`, `source`, the sentence of the head) opens nothing by itself, so plain words stand on the head alone. Null opens no card. */
   about?: Meaning | ((row: T | null) => Meaning | null);
   /** Whether the column has anything to say about this row. Where it gives false the cell is empty, a card leaves the line out, and the row counts nowhere for this column: not in the filters, the total or the export, and in the sort it comes last. A `total` that is a function gets the other rows alone, and where there is none no total is shown. For a part an order does not have; what is not known yet stays a dash. */
   applies?: (row: T) => boolean;
   /** What the figure is held to, such as what was asked for beside what a station made. The cell fills up as the figure comes near it: full when it is reached, bold where it stopped on the way, pale at 0. Null leaves the cell as it is. */
   of?: (row: T) => number | null | undefined;
+  /** Shows how the figure stands to what is usual for its row, such as a machine's day beside its usual day: the cell fills from its foot, up to the top at the usual. Under half of the usual and over double it, an arrow and a colour say so; all between stays calm. The foot of the table says how to read it. Not together with `of`, which goes before it. */
+  level?: Level<T>;
+  /** The column of now, such as today among the days: its head and a line at its two sides mark it. */
+  now?: boolean;
+}
+export interface Level<T> {
+  /** What is usual for the row. Null where that is not known, or where nothing is expected, such as a day off: the cell stays as it is. */
+  usual: (row: T) => number | null | undefined;
+  /** Which side is the good one: only the other one then has the colour of a warning. Left out, both have it, for figures where either may be a mistake. */
+  better?: "more" | "less";
 }
 export interface Sort {
   id: string;
@@ -102,6 +112,8 @@ export interface Grouping<T> {
   head?: (key: string, rows: T[]) => ReactNode;
   /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. */
   closed?: (key: string, rows: T[]) => boolean;
+  /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a warning, then again from the first), or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
+  hue?: (key: string, rows: T[]) => number | Tone | undefined;
 }
 
 export interface DataTableProps<T> {
@@ -171,6 +183,7 @@ const BLANK = "\u0000",
 /** A group with its rows: all that pass the filters, or with a server those of the page. */
 interface Group<T> {
   key: string;
+  hue?: string;
   rows: T[];
   closed: boolean;
 }
@@ -186,7 +199,7 @@ const gather = <T,>(rows: T[], key: (row: T) => string) => {
   return all;
 };
 /** What a line of the body holds: a row, or the head of a group. */
-type Line<T> = { r: T; g?: undefined } | { g: Group<T>; r?: undefined };
+type Line<T> = { r: T; g?: undefined; hue?: string } | { g: Group<T>; r?: undefined };
 const missing = <T,>(c: Column<T>, r: T) => !!c.applies && !c.applies(r);
 /** How far a figure has come to what it is held to, from 0 to 1. A figure under 0, such as pieces sent back, is on no such way. */
 const reachOf = <T,>(c: Column<T>, r: T) => {
@@ -195,8 +208,29 @@ const reachOf = <T,>(c: Column<T>, r: T) => {
     of = c.of(r);
   return typeof n === "number" && typeof of === "number" && of > 0 && n >= 0 ? Math.min(1, n / of) : undefined;
 };
-/** What a cell says of itself for the css: that it is empty, and how far its figure has come. One that has only begun, or lacks one piece, looks neither empty nor done. */
-const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode) => {
+/** How a figure stands to the usual of its row. Half and double are still usual. */
+const levelOf = <T,>(c: Column<T>, r: T) => {
+  if (!c.level || c.of || missing(c, r)) return undefined;
+  const n = c.value(r),
+    usual = c.level.usual(r);
+  if (typeof n !== "number" || !Number.isFinite(n) || typeof usual !== "number" || !(usual > 0)) return undefined;
+  const side = n < usual / 2 ? "under" : n > usual * 2 ? "over" : "usual",
+    good = side === (c.level.better === "more" ? "over" : c.level.better === "less" ? "under" : "");
+  return { side, usual, good, share: Math.min(1, Math.max(0, n / usual)) } as const;
+};
+/** Without the second, which is near the colour of a warning. */
+const HUES = ["1", "3", "4", "5"];
+/** The colour of a group as the css knows it. */
+const hueOf = (hue: number | Tone | undefined) =>
+  typeof hue === "number" ? HUES[(Math.floor(hue) - 1) % HUES.length] : hue;
+/** What a cell says of itself for the css: that it is empty, how far its figure has come, and how it stands to the usual. One that has only begun, or lacks one piece, looks neither empty nor done. */
+const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode, level: ReturnType<typeof levelOf<T>>) => {
+  if (level)
+    return {
+      "data-level": level.side,
+      "data-good": level.good || undefined,
+      style: { "--hd-level": `${Math.round(level.share * 100)}%` } as CSSProperties,
+    };
   const at = reachOf(c, r);
   return {
     "data-empty": at === 0 || (typeof body === "string" && /^[-–—]$/.test(body)) || undefined,
@@ -298,7 +332,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     () => (size && !fromServer ? passed.slice((page - 1) * size, page * size) : passed),
     [passed, size, fromServer, page],
   );
-  const startsClosed = p.groupBy?.closed;
+  const startsClosed = p.groupBy?.closed,
+    groupHue = p.groupBy?.hue;
   const lines = useMemo((): Line<T>[] => {
     if (!grouped || !groupOf) return rows.map((r) => ({ r }));
     // Settled once for a group, by all of its rows: a filter, or a row that was just finished, does not close it under the person's hands.
@@ -306,9 +341,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
       for (const [k, all] of gather(p.rows, groupOf)) if (!starts.has(k)) starts.set(k, startsClosed(k, all));
     return [...grouped].flatMap(([key, rows]): Line<T>[] => {
       const closed = turned.get(key) ?? starts.get(key) ?? false;
-      return [{ g: { key, rows, closed } }, ...(closed ? [] : rows.map((r) => ({ r })))];
+      const hue = hueOf(groupHue?.(key, rows));
+      return [{ g: { key, hue, rows, closed } }, ...(closed ? [] : rows.map((r) => ({ r, hue })))];
     });
-  }, [rows, grouped, groupOf, startsClosed, starts, turned, p.rows]);
+  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, p.rows]);
 
   // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
   const wantsCards = phone && p.phone === "cards",
@@ -545,6 +581,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
           : (c.value(r) ?? "—")))
     );
 
+  /** What the arrow of a cell says, for who does not see it. */
+  const levelWords = (l: ReturnType<typeof levelOf<T>>) =>
+    l && l.side !== "usual" ? (
+      <span className="hd-sr">
+        {t.comma}
+        {(l.side === "under" ? t.underUsual : t.overUsual)(format.number(l.usual))}
+      </span>
+    ) : null;
   const nameOf = (c: Column<T>) => (c.group ? `${c.group}${t.comma}${c.header}` : c.header);
 
   /** Puts the focus in a column of a line, which need not be drawn yet. */
@@ -791,9 +835,26 @@ export function DataTable<T>(p: DataTableProps<T>) {
         action={filtersOn ? <Button onClick={() => set({ filters: {} })}>{t.clearFilters}</Button> : undefined}
       />
     ));
+  // The good side of all of them, where they agree on one.
+  const levelled = shown.filter((c) => c.level && !c.of),
+    better = levelled.every((c) => c.level!.better === levelled[0]!.level!.better) && levelled[0]?.level!.better;
   const foot = (p.note || count > 0) && (
     <div className="hd-table-foot">
       <span>{p.note}</span>
+      {rows.length > 0 && levelled.length > 0 && (
+        <span className="hd-level-key">
+          <span>
+            <i aria-hidden />
+            {t.levelFull}
+          </span>
+          <span data-level="under" data-good={better === "less" || undefined}>
+            {t.levelUnder}
+          </span>
+          <span data-level="over" data-good={better === "more" || undefined}>
+            {t.levelOver}
+          </span>
+        </span>
+      )}
       {grouped && rows.length > 0 && (
         <span className="hd-row">
           <Button variant="quiet" onClick={() => turnAll(false)}>
@@ -865,7 +926,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
   // The name of a group takes the columns up to the first that has a total, and of pinned columns no more than those.
   const nameTo = (!phone && pin.size) || shown.length,
     nameEnd = shown.findIndex((c, i) => i > 0 && (c.total || i >= nameTo)),
-    nameSpan = nameEnd < 0 ? shown.length : nameEnd;
+    nameSpan = nameEnd < 0 ? shown.length : nameEnd,
+    // Beside a pinned name the columns up to the first total are empty in a group's row: the name runs on over them.
+    firstTotal = shown.findIndex((c, i) => i > 0 && c.total && !fromServer),
+    nameRoom = firstTotal < 0 ? shown.length : firstTotal,
+    runsOn = nameRoom > nameSpan;
   const groupName = (g: Group<T>) => {
     // With a server the rows of a group may go on on the next page: no count, and no totals.
     const many = fromServer ? null : format.count(g.rows.length, noun);
@@ -914,7 +979,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
   // On paper the rows have other heights.
   const sized = virtual && !printing ? v.measureElement : undefined;
   const groupRow = (g: Group<T>, i: number) => (
-    <tr className="hd-group" aria-rowindex={virtual ? i + 2 : undefined} data-row data-index={i} ref={sized}>
+    <tr
+      className="hd-group"
+      data-hue={g.hue}
+      aria-rowindex={virtual ? i + 2 : undefined}
+      data-row
+      data-index={i}
+      ref={sized}
+    >
       {p.expand && <td className="hd-lead" tabIndex={-1} {...openPin} />}
       {p.bulk && (
         <td className="hd-lead" {...tickPin}>
@@ -925,18 +997,26 @@ export function DataTable<T>(p: DataTableProps<T>) {
         scope="row"
         colSpan={nameSpan}
         data-pin={pin.size > 0 || undefined}
-        style={stick(shown[0]!)}
+        data-runs={runsOn || undefined}
+        style={
+          {
+            ...stick(shown[0]!),
+            "--hd-room": runsOn ? `${shown.slice(0, nameRoom).reduce((n, c) => n + width(c), 0)}px` : undefined,
+          } as CSSProperties
+        }
         tabIndex={-1}
         data-copy={g.key}
       >
         {groupName(g)}
       </th>
-      {shown.slice(nameSpan).map((c) => (
+      {shown.slice(nameSpan).map((c, i) => (
         <td
           key={c.id}
+          data-under={nameSpan + i < nameRoom || undefined}
           data-column={c.id}
           data-kind={c.kind}
           data-part={partOf(c)}
+          data-now={c.now || undefined}
           data-pin={pin.has(c.id) || undefined}
           style={stick(c)}
           tabIndex={-1}
@@ -968,7 +1048,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
             {lines.map((l, i) => {
               if (l.g)
                 return (
-                  <li key={lineKey(l)} className="hd-group">
+                  <li key={lineKey(l)} className="hd-group" data-hue={l.g.hue}>
                     <div className="hd-card-head">
                       {p.bulk && groupBox(l.g)}
                       {groupName(l.g)}
@@ -977,10 +1057,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   </li>
                 );
               const { r } = l,
+                tone = p.rowTone?.(r),
                 is = !!p.expand && opened.has(p.rowKey(r)),
                 more = `${id}-${i}`;
               return (
-                <li key={p.rowKey(r)} data-key={p.rowKey(r)} data-tone={p.rowTone?.(r)}>
+                <li key={p.rowKey(r)} data-key={p.rowKey(r)} data-tone={tone} data-hue={tone ? undefined : l.hue}>
                   <div className="hd-card-head">
                     {p.expand && opener(r, more)}
                     {p.bulk && (
@@ -1004,11 +1085,15 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   <dl>
                     {shown.slice(1).map((c) => {
                       if (missing(c, r)) return null;
-                      const body = face(c, r);
+                      const body = face(c, r),
+                        level = levelOf(c, r);
                       return (
-                        <div key={c.id} data-column={c.id}>
+                        <div key={c.id} data-column={c.id} data-now={c.now || undefined}>
                           <dt>{nameOf(c)}</dt>
-                          <dd {...marksOf(c, r, body)}>{body}</dd>
+                          <dd {...marksOf(c, r, body, level)}>
+                            {body}
+                            {levelWords(level)}
+                          </dd>
                         </div>
                       );
                     })}
@@ -1112,6 +1197,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         data-kind={c.kind}
                         data-part={partOf(c)}
                         data-pin={pin.has(c.id) || undefined}
+                        data-now={c.now || undefined}
+                        aria-current={c.now || undefined}
                         style={stick(c)}
                         aria-sort={
                           s ? (s.desc ? "descending" : "ascending") : c.sortable === false ? undefined : "none"
@@ -1212,6 +1299,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     );
                   const r = l.r,
                     k = p.rowKey(r),
+                    tone = p.rowTone?.(r),
                     is = opened.has(k),
                     more = `${id}-${i}`;
                   return (
@@ -1220,7 +1308,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       <tr
                         aria-selected={p.bulk ? chosen.has(k) : undefined}
                         data-open={p.openKey === k || undefined}
-                        data-tone={p.rowTone?.(r)}
+                        data-tone={tone}
+                        data-hue={tone ? undefined : l.hue}
                         aria-rowindex={virtual ? i + 2 : undefined}
                         data-row
                         data-key={k}
@@ -1246,7 +1335,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         {shown.map((c, j) => {
                           const Cell = j === 0 ? "th" : "td",
                             body = face(c, r),
-                            { style, ...marks } = marksOf(c, r, body);
+                            level = levelOf(c, r),
+                            { style, ...marks } = marksOf(c, r, body, level);
                           return (
                             <Cell
                               key={c.id}
@@ -1255,6 +1345,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                               data-kind={c.kind}
                               data-part={partOf(c)}
                               data-pin={pin.has(c.id) || undefined}
+                              data-now={c.now || undefined}
                               {...marks}
                               style={{ ...style, ...stick(c) }}
                               tabIndex={-1}
@@ -1267,6 +1358,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                               ) : (
                                 body
                               )}
+                              {levelWords(level)}
                             </Cell>
                           );
                         })}
@@ -1292,6 +1384,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         data-column={c.id}
                         data-kind={c.kind}
                         data-part={partOf(c)}
+                        data-now={c.now || undefined}
                         data-pin={pin.has(c.id) || undefined}
                         style={stick(c)}
                       >

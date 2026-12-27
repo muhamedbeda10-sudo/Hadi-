@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactElement, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -1216,6 +1216,128 @@ describe("a table with many columns", () => {
     table({ groupBy: { key: (r) => (r.has ? "with" : "without") } });
     const totals = [...document.querySelectorAll('tr.hd-group [data-column="cut"]')].map((e) => e.textContent);
     expect(totals).toEqual(["1,013", ""]);
+  });
+  const levels = (
+    list: [string, number | null, number | null][],
+    more: Partial<H.Column<(typeof list)[number]>> = {},
+  ) =>
+    show(
+      <H.DataTable
+        label="Machines"
+        rows={list}
+        rowKey={(r) => r[0]}
+        columns={[
+          { id: "id", header: "Machine", value: (r) => r[0] },
+          { id: "day", header: "Monday", kind: "number", value: (r) => r[1], level: { usual: (r) => r[2] }, ...more },
+        ]}
+      />,
+    );
+  const day = (key: string) => document.querySelector<HTMLElement>(`tr[data-key="${key}"] [data-column="day"]`)!;
+  it("a figure beside its usual: half and double are still usual, and under and over say so in words", () => {
+    levels([
+      ["half", 50, 100],
+      ["under", 49, 100],
+      ["double", 200, 100],
+      ["over", 201, 100],
+      ["zero", 0, 100],
+      ["back", -5, 100],
+      ["unknown", null, 100],
+      ["no usual", 70, null],
+      ["usual 0", 70, 0],
+    ]);
+    const told = (k: string) => [day(k).dataset.level, day(k).style.getPropertyValue("--hd-level"), day(k).textContent];
+    expect(told("half")).toEqual(["usual", "50%", "50"]);
+    expect(told("under")).toEqual(["under", "49%", "49, under half of the usual 100"]);
+    expect(told("double")).toEqual(["usual", "100%", "200"]);
+    expect(told("over")).toEqual(["over", "100%", "201, over double the usual 100"]);
+    expect(told("zero").slice(0, 2)).toEqual(["under", "0%"]);
+    expect(told("back").slice(0, 2)).toEqual(["under", "0%"]);
+    for (const k of ["unknown", "no usual", "usual 0"]) expect(day(k)).not.toHaveAttribute("data-level");
+    // What is copied is the figure, without the words.
+    expect(day("over").dataset.copy).toBe("201");
+    expect(screen.getByText("Full: the usual")).toBeInTheDocument();
+  });
+  it("only the side that is not the good one has the colour of a warning", () => {
+    const list: [string, number, number][] = [
+      ["under", 10, 100],
+      ["over", 300, 100],
+    ];
+    const good = () => ["under", "over"].map((k) => day(k).hasAttribute("data-good"));
+    levels(list).unmount();
+    levels(list, { level: { usual: (r) => r[2], better: "more" } });
+    expect(good()).toEqual([false, true]);
+    expect(screen.getByText("Over double")).toHaveAttribute("data-good");
+    expect(screen.getByText("Under half")).not.toHaveAttribute("data-good");
+    cleanup();
+    levels(list, { level: { usual: (r) => r[2], better: "less" } });
+    expect(good()).toEqual([true, false]);
+    cleanup();
+    levels(list);
+    expect(good()).toEqual([false, false]);
+  });
+  it("a level gives way to `of`, asks nothing of a row the column does not speak of, and leaves no key without itself", () => {
+    const usual = vi.fn(() => 100);
+    levels([["a", 10, 100]], { level: { usual }, of: () => 20 });
+    expect(day("a")).not.toHaveAttribute("data-level");
+    expect(day("a").dataset.reach).toBe("part");
+    expect(screen.queryByText("Full: the usual")).toBeNull();
+    cleanup();
+    levels([["a", 10, 100]], { level: { usual }, applies: () => false });
+    expect(day("a")).not.toHaveAttribute("data-level");
+    expect(usual).not.toHaveBeenCalled();
+  });
+  it("the column of now is marked from its head to its cells, and said", () => {
+    levels([["a", 10, 100]], { now: true });
+    expect(screen.getByRole("columnheader", { name: /Monday/ })).toHaveAttribute("aria-current", "true");
+    expect(day("a")).toHaveAttribute("data-now");
+  });
+  it("the name of a group runs on over the columns beside a pinned one, up to the first total", () => {
+    const list = ["a", "b"].map((id) => ({ id }));
+    const runs = (total: number, more: Partial<H.DataTableProps<{ id: string }>> = {}) => {
+      show(
+        <H.DataTable
+          label="Orders"
+          rows={list}
+          rowKey={(r) => r.id}
+          groupBy={{ key: () => "all" }}
+          columns={["w", "x", "y", "z"].map((id, i) => ({
+            id,
+            header: id,
+            width: 100,
+            pinned: i === 0,
+            value: (r: { id: string }) => r.id,
+            total: i === total ? () => 1 : undefined,
+          }))}
+          {...more}
+        />,
+      );
+      const name = document.querySelector<HTMLElement>("tr.hd-group th")!,
+        told = [name.style.getPropertyValue("--hd-room"), document.querySelectorAll("[data-under]").length];
+      cleanup();
+      return told;
+    };
+    expect(runs(3)).toEqual(["300px", 2]);
+    expect(runs(-1)).toEqual(["400px", 3]);
+    expect(runs(1)).toEqual(["", 0]);
+    // No total is shown for the groups of a page: all of the row is free.
+    expect(runs(1, { server: { total: 2, pageSize: 5 } })).toEqual(["400px", 3]);
+  });
+  it("a group has its colour, its rows the line of it, and a row with a state of its own keeps that", () => {
+    const hues: Record<string, number | "danger"> = { one: 1, seven: 7, none: 0, late: "danger" };
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={["one", "seven", "none", "late", "one"].map((g, i) => ({ id: `${i}`, g }))}
+        rowKey={(r) => r.id}
+        groupBy={{ key: (r) => r.g, hue: (k) => hues[k] }}
+        rowTone={(r) => (r.id === "4" ? "warning" : undefined)}
+        columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+      />,
+    );
+    const of = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].map((e) => e.dataset.hue);
+    expect(of("tr.hd-group")).toEqual(["1", "4", undefined, "danger"]);
+    expect(of("tr[data-key]")).toEqual(["1", undefined, "4", undefined, "danger"]);
+    expect(document.querySelector<HTMLElement>('tr[data-key="4"]')!.dataset.tone).toBe("warning");
   });
   it("lines come with the tenth column", () => {
     const of = (n: number) =>

@@ -12,6 +12,12 @@ By the owner's word of 27 December 2026, who said yes that day to pictures of bo
 - **Any figure and any link has such a card,** outside a table too: `about` of `Figure`, and `About` round anything else.
 - **The rule on rings** gives way in one place: half rings in a card of `Tiles`, two to four of them. Elsewhere on a page of the application's own it stands.
 
+### What a card says, and the way of working
+
+- **Every figure, link and record has a card, and there is news in it,** by the owner's words of 27 December 2026 in two applications: the cards repeated the number, said what the column means in general and named the file, had no drawing, and on the page of reports none opened. A card says facts about that very record that are not in sight, with a small drawing where it helps; a definition is one short line at most and stands on the head of the column; a card is left out only where there is truly nothing new. Which news and which drawing for what: rule 8 of "Every figure explains itself" in `docs/guide.md`. Also in the fourth piece of "What every application takes", the examples in "A layer that explains" in `docs/integration.md`, S13, the reader's page, and the fault H014. Until now the rules asked for an `about` on every worked-out column and a line for every state, and that filled the cards with definitions.
+- **Nothing is built on what is not out yet,** by the owner's words of the same day: five pieces stood one on top of the other, and all waited for the first. Every piece starts from the main version and goes out as soon as it is ready; what truly needs a part of another has that part sent out first; pieces that stand on each other are taken apart. `skills/hadi/together.md`.
+- **`hadi-check --pieces` finds `about` on the columns.** It looked beside `head:`, and a column has `header:`, so an application that had it was told that it had not.
+
 ### Told by applications on 0.19.0
 
 - **A card over a cell of a table opens only where it tells something of that row.** `about` given as plain words stood over every cell of the column, the same in each. Over a cell the table now asks for a fact (`facts`, `lines`, `shares`, `course`, `days`, `scale`, `states` or `body`) or for a `counts` that is not the sentence of the head. Without one the card stays closed there, and a word of `words` in that cell is explained as before. The head and the total say what the column means, as they did.
@@ -19,7 +25,7 @@ By the owner's word of 27 December 2026, who said yes that day to pictures of bo
 - **`inside` of `PageBar`:** for a bar over one section or one list inside the page. The day of the data (`start` of `AppShell` with `top="corner"`) stays at the head of the page, and the bar leaves no room for the corner.
 - **The edge that is pulled lies on the panel and no longer on the page.** The grip of the assistant and of a side panel covered 6 pixels of what stands beside it: half of a table's scroll bar, and the edge of a button there. It covers 2 now. The line and the handle look as they did, 4 pixels further in.
 
-**How to move over:** nothing has to change, and no page looks different by itself. A page that is opened first in the morning takes `Tiles` for what stands above its table, with "What wants a decision, at the top of a page" in the guide; the views of a whole page take `look="filled"`, with `waits` in place of `count` where somebody has to do something. "Cards at the top of a page" in `docs/integration.md`. A column whose `about` is plain words has its card on the head and the total alone from now on; where a row has something to tell, make it a function of the row (`about: (r) => (r ? { facts: […] } : { counts: "…" })`), and a browser test that rests on such a cell looks at the head. A `PageBar` that stands inside a section takes `inside`, and css of the application's own that hid the day there goes. A browser test that takes hold of the edge of a panel takes hold of the element `.hd-edge` and not of a point in the window: its middle lies 4 pixels further into the panel. Told by one application and not seen here: tests on pinned tick boxes that broke with 0.19.0. All of them can be pressed; since 0.17.7 the cell of the tick box has `data-pin` too, so a test that counts `[data-pin]` in a row counts one more.
+**How to move over:** nothing has to change, and no page looks different by itself. A page that is opened first in the morning takes `Tiles` for what stands above its table, with "What wants a decision, at the top of a page" in the guide; the views of a whole page take `look="filled"`, with `waits` in place of `count` where somebody has to do something. "Cards at the top of a page" in `docs/integration.md`. A column whose `about` is plain words has its card on the head and the total alone from now on, and a browser test that rests on such a cell looks at the head. A `PageBar` that stands inside a section takes `inside`, and css of the application's own that hid the day there goes. A browser test that takes hold of the edge of a panel takes hold of the element `.hd-edge` and not of a point in the window: its middle lies 4 pixels further into the panel. Told by one application and not seen here: tests on pinned tick boxes that broke with 0.19.0. All of them can be pressed; since 0.17.7 the cell of the tick box has `data-pin` too, so a test that counts `[data-pin]` in a row counts one more. The cards that are there are looked through once, with H014: `about` of a column becomes a function that gives the definition for `null`, the news of the row for a row, and `null` only where there is none. A line of `words` for a word that everybody understands goes, and so does one for a state in a list, since it would open in each row whose `about` gives nothing. Links, and the figures of reports, get their cards with `find`, `about` of `Figure` and `About`: with the next work on that page, or as a piece of its own where there are many. What a card should say and the application does not keep yet, such as who checked last, is a proposal in the report.
 
 ## 0.22.0 (2026-12-27)
 
@@ -31,6 +37,21 @@ A new dark, by the owner's word of 27 December 2026: "the dark look is greenish 
 - **The steel of the signs and of the scene behind the way in** is plain grey in the dark, and so is the floor of the scene, which took the brand's colour before. What the factory makes keeps the brand's.
 
 **How to move over.** Nothing to write. In the dark, every page of an application on Hadi's own colours looks different; the light and paper do not. An application that gives its own `look` changes only where it leaves a colour to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some greys of the dark and leaves others gives all ten now (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) or none. One that wrote neutral greys of its own over the green ones, as the same shade, takes them out. A test that holds a dark colour of Hadi as a number is written anew.
+
+## 0.21.0 (2026-12-27)
+
+Out on the day it was asked for, by the owner's word of 27 December not to wait for the Thursday.
+
+**Life in the tables,** by the owner's word of 27 December 2026 about a table of plain figures on white. Off until an application gives it. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`level` of a column:** the cell fills up to the usual of its row. What is usual is calm; under half and over double have an arrow, bold figures and the colour of a warning, with words for a screen reader. `better` says which side is the good one and takes the warning from it. The foot of the table says how to read it. On a phone's card it is a bar under the figure, and paper keeps it.
+- **`hue` of `groupBy`:** a colour for the row of each group, with a line of it down the side of its rows.
+- **`now` of a column:** today among the days, marked from its head to the foot.
+- **The name of a group runs on** over the empty cells beside a pinned column, up to the first column with a total. It was squeezed into the pinned column and wrapped there. This one comes by itself. Where the first column after the name has a total, the name still keeps to its own column: give that `width`.
+- Marking cells or cards with the mouse and copying them takes the figures alone, without what is said only to a screen reader. This one comes by itself.
+- In a list of 5,000 rows with 14 such columns, scrolling was 10 to 20% slower than with plain figures. A table without them is as it was.
+
+**How to move over:** nothing has to change. A page of figures by day or by week gives `level`, `hue` and `now`, and drops its own colours and its own key. "Life in a table of figures" in `docs/integration.md`.
 
 ## 0.20.0 (2026-12-27)
 

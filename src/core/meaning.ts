@@ -56,7 +56,7 @@ type Ask = () => Meaning | null | undefined;
 type AskTable = (column: string, row: string | null) => Meaning | null | undefined;
 const marks = new WeakMap<Element, Ask>(),
   tables = new WeakMap<Element, AskTable>();
-/** Says what one thing means, for the card of `Explains`: `<li ref={explain(() => ({ title, counts }))}>`. It is asked only when somebody rests on it. */
+/** Says what is not in sight about one thing, for the card of `Explains`: `<li ref={explain(() => ({ title, facts }))}>`. It is asked only when somebody rests on it. */
 export const explain = (ask: Ask) => (el: Element | null) => {
   if (el) marks.set(el, ask);
 };

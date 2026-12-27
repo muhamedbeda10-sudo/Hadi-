@@ -105,6 +105,8 @@ export {
   type Column,
   DataTable,
   type DataTableProps,
+  type Grouping,
+  type Level,
   emptyState,
   type Sort,
   type PageFilters,

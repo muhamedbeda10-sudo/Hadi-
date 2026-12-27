@@ -521,7 +521,7 @@ The lines a figure is made of. The last one is the figure. How a figure is worke
 
 ### Explained
 
-A worked-out figure in a line of words or a table cell. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. A figure people doubt.
+A worked-out figure in a line of words; in a table it is `about` of the column. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. A figure people doubt.
 
 - **Interaction:** Press it for the sum, the rule, the source and the time.
 - **States:** None.
@@ -899,7 +899,7 @@ What happened that this person should know, and over it what waits for them. The
 The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. Any list with columns.
 
 - **Interaction:** Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. The head of the column under the hand is lit. Arrows move between cells, and the cell they reach stands clear of the heads, the totals and the pinned columns; Ctrl+C copies a cell. A finger holds the edge of a head for a moment before it makes the column wider: a swipe from there scrolls. With `full` a button puts the table over the whole window, and the same button or Escape puts it back: filters, order, chosen rows, what is open and the row in view stay. With `name` a person keeps views of it; `pageFilters` puts the page's own search, line or day into them, and a view saved without those leaves the page as it stands.
-- **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, each at its own height, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say.
+- **States:** `loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, each at its own height, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say. `hue` gives a group a colour with a line of it down its rows. `level` of a column fills each cell up to the usual of its row, with an arrow under half and over double, and the foot says how to read it; `now` marks the column of today.
 - **Small screens:** `phone="scroll"` keeps the first column in place, `cards` makes a card of each row, with the totals under them. Cards have no heads, so nobody sorts or filters by a column there, though a view kept under `name` still does. A page gives them a place of its own through `state` with `onState`, and then keeps the layout itself. With `fill` they scroll in their frame. `expand` opens in the card as it does under a row; while one is open the list keeps its shape when the phone is turned, and once it is closed the list changes and that row stays in view. A head that does not fit takes a second line, and past that ends in dots and says all of it on hover. A pinned column takes the ticks and the arrows before it along. Paper gets every row, the heads on each page and the total once, at the end. Call `window.print()` from the press itself: in an effect it is too early, and only the rows in view are printed.
 - **Accessibility:** A real table; the sort and the counts are said. Heads, cells and cards carry `data-column`, rows and cards `data-key`, for a layer of the application's own that explains them. A file it writes cannot carry a formula. `onShown` gets the keys of the rows that pass the filters, for figures of the page's own over the same rows. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight, on another page or in a closed group. The tick in the head takes the rows in view; the tick of a group takes all of its rows, closed or not.
 
@@ -1037,16 +1037,16 @@ A small model of a thing from the application's own work, seen from one corner i
 
 ### Explains
 
-One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what the figure, the state or the name there is and what it is made of, beside it and never over it. A column says it with `about`, one thing with `explain`, the application's words with `words`. One for the whole application, once inside `HadiProvider`: what the figure, the state or the name under the hand is, and what it is made of.
+One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what is not in sight about the figure, the state or the name there, beside it and never over it; with nothing new to say it stays closed. A column says it with `about`, one thing with `explain`, the application's words with `words`. One for the whole application, once inside `HadiProvider`: what is not in sight about the figure, the state or the name under the hand. Over a row, facts about that very row; never the number and a definition alone.
 
 - **Interaction:** A mouse that rests, a finger that taps what does nothing else, `?` on what has the focus. Escape closes. It never lies over what it explains, and stays closed where a menu or a window is open.
-- **States:** Nothing to say, no card. `about` of a column, `explain` on one thing, `words` for the application's own.
+- **States:** Nothing new to say, no card: give null. `about` of a column, `explain` on one thing, `words` for the application's own.
 - **Small screens:** At the foot of a phone, by a tap; a tap on something that opens still opens it.
 - **Accessibility:** Read out when it opens by the keyboard; the focus stays where it was.
 
 | Prop | Type | | |
 |---|---|---|---|
-| `words` | `Record<string, Meaning>` |  | What the words of the application mean, by the words as they are drawn: a state, a tab, a choice, a name beside its value. |
+| `words` | `Record<string, Meaning>` |  | One short line for a word that somebody new cannot guess, by the word as it is drawn: a tab, a choice, a name beside its value. It says the same wherever the word stands, over every row too. |
 | `find` | `(el: Element) => Meaning \| null \| undefined` |  | For what the library cannot know, such as a link to an order: gets each element from the inside out until it answers. Keep it the same function from one drawing to the next. |
 
 ### About

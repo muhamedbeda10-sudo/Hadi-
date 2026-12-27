@@ -130,7 +130,12 @@ export function Figure({
   const name = how?.label ?? (typeof label === "string" ? label : ""),
     gap = against ? difference(against.actual, against.plan) : null;
   const body = (button?: ReactNode) => (
-    <div className="hd-fig" ref={explain(() => (how ? null : typeof about === "function" ? about() : about))}>
+    <div
+      className="hd-fig"
+      // Where nothing in it takes the focus, "?" would never reach its card.
+      tabIndex={about && !how && !href && !onOpen ? 0 : undefined}
+      ref={explain(() => (how ? null : typeof about === "function" ? about() : about))}
+    >
       <div className="hd-fig-value">
         {opens}
         {button}
@@ -210,7 +215,7 @@ export interface ExplainedProps extends How {
   /** Name of the figure, in the card and for a screen reader. */ label: string;
   children: ReactNode;
 }
-/** A worked-out figure in a line of words or a table cell. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. */
+/** A worked-out figure in a line of words; in a table it is `about` of the column. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. */
 export function Explained({ label, children, ...how }: ExplainedProps) {
   const { t } = useHadi();
   return (

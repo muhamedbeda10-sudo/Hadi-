@@ -51,7 +51,7 @@ Planned; **waiting** (a question, or a task before it, is open); **ready** (no o
 
 ### Releases side by side
 
-- **At the same time** only what touches other files, tables and rules. Write down for each what it touches before starting, and compare. What two need (the menu, a shared function, a change to one table) goes out first, as a small release of its own. In doubt, one after the other. Two or three to begin with.
+- **At the same time** only what touches other files, tables and rules. Write down for each what it touches before starting, and compare. What two need (the menu, a shared function, a change to one table) goes out first, as a small release of its own. In doubt, one after the other. Two or three to begin with. None starts from the branch of another: "Nothing is built on what is not out yet" in `together.md` of `hadi`.
 - **Each has its own** branch, conversation, version to try and reader. The numbers of asks, rules and tasks are given out before they separate, and where two wrote in one paper the rows of both stay. Small tasks go to one builder, one after the other: in a trial three took as long, at over four times the use.
 - **One release at a time adds a change to the database,** and the next takes the fresh main version before it adds its own.
 - **They go out one after the other** (`release.md`): each takes in the main version when its turn has come. What is read again: "After the answer" in `reader.md`.
