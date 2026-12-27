@@ -6,11 +6,11 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ### The way of working
 
-- **The owner is answered with charts and drawings, as far as it can be,** by their word of 27 December 2026, in every application. A plan, the report after a release, "where are we" and a comparison of before and after carry a drawing inside the reply, with one or two lines beside it. It takes the place of words, its figures are real, it waits for no yes, and what is answered in a word stays a word. The report no longer keeps its pictures for when they were asked for. "Drawn, as far as it can be" in `skills/hadi/small.md`.
+- **The owner is answered with charts and drawings, as far as it can be,** by their word of 27 December 2026, in every application. A plan, the report after a release, "where are we" and a comparison of before and after carry a drawing inside the reply, with one or two lines beside it. It takes the place of words, but a question, a line for each of the five, and what was assumed, not tried, still wrong or waits for the owner stay in words. Its figures are real, it waits for no yes, and what is answered in a word stays a word. The report no longer keeps its pictures for when they were asked for. "Drawn, as far as it can be" in `skills/hadi/small.md`.
 
 From what the owner asked for and decided, and what was seen, in the applications between 23 and 27 December 2026:
 
-- **What people do by habit stays.** "Lose no function, and no habit" in "Applying Hadi to an application that exists": the page people record on all day, the entries of the menu they know with their order and grouping, until the owner asks for another, or picks one on the card, printed forms, labels and addresses that are out.
+- **What people do by habit stays.** "Lose no function, and no habit" in "Applying Hadi to an application that exists": the page people record on all day, the entries of the menu they know with their order and grouping (until the owner asks for another, or picks one on the card), printed forms, labels and addresses that are out.
 - **A page taken out is closed for everyone, and its rows stay** unless the owner says that the data goes too. `skills/hadi/gates.md`.
 - **What was not given is not guessed.** `skills/plan-system/SKILL.md`.
 - **No bar stands empty** over a page: S01 in `skills/hadi/checklist.md`.

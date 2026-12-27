@@ -80,7 +80,7 @@ One release at a time. After it look only whether the new version runs and the s
 By the owner's word of 27 December 2026, for whatever they are told, in small work and large, in the conversation of an application too: **the thought is shown in a chart or a drawing inside the reply, with one or two lines beside it.**
 
 - **What is drawn:** a plan (its steps, or its pages), the report after a release (each ask and its state), an answer to "where are we" (done out of all, what is on, what waits), before beside after, and figures held against each other.
-- **In place of words, never on top of them.** What the drawing says is not said again. In words stay a question, the line for each of the five and how to go back, what was assumed, what was not tried, what is still wrong and what waits for the owner: nobody should have to find those in a drawing.
+- **In place of words, never on top of them.** What the drawing says is not said again. In words stay a question, the line for each of the five and how to go back, what was assumed, what was not tried, what is still wrong and what waits for the owner: nobody should have to find those in a drawing. It may mark that something waits; what it is, and what is wanted of them, stands in words.
 - **Its figures are real:** counted or measured, with their unit and their day. One that is not known is written as not known, and never drawn from a guess. A page whose rows are made up says so.
 - **What is answered in a word stays a word.** One figure, a yes, "done" and a fault told at once need no drawing.
 - **It explains, and asks for nothing.** It waits for no yes, holds no work up, and is no reason to write before the work is finished: "Asked once, at the start" in `gates.md` stands as it is.

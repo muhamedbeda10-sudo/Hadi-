@@ -73,7 +73,7 @@ Stops the person for one decision or a short form. Focus goes in, stays in and c
 | `title` | `string` | needed | Asks the question, or names the form. |
 | `children` | `ReactNode` |  | One sentence: what will change. |
 | `actions` | `ReactNode` |  | Buttons, the safe one first. |
-| `dirty` | `boolean` |  | There is typed text: closing asks first. A window that goes from one record to another while it is open needs a `key` for each, or the answer about one is taken for the next. |
+| `dirty` | `boolean` |  | There is typed text: closing asks first. |
 | `wide` | `boolean` |  |  |
 | `kind` | `"dialog" \| "drawer" \| "alert"` |  | `drawer` comes in from the end edge, for a phone menu or a long form. |
 
@@ -151,7 +151,7 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 | `onClose` | `() => void` | needed |  |
 | `children` | `ReactNode` | needed |  |
 | `actions` | `ReactNode` |  |  |
-| `panelKey` | `string` |  | Change it when another row is opened, so the focus moves to the new title, and with `dirty` an answer about one row does not close the next. |
+| `panelKey` | `string` |  | Change it when another row is opened, so the focus moves to the new title. |
 | `quiet` | `boolean` |  | Leaves the focus where it is, for a panel that is there from the start. |
 | `steps` | `{ keys: string[]; now: string; onGo: (key: string) => void; }` |  | From the open row to the one before and the one after it, without going back to the list. `keys` are those of the list in its order: `onShown` of `DataTable` gives them. The table brings the row into view by its `openKey`. |
 | `dirty` | `boolean` |  | There is typed text: closing, and going on to another row, asks first. |
@@ -1329,7 +1329,7 @@ Rows over dates: the names stay at the side and the dates on top, and only the r
 | `names` | `{ head: string; wide?: number; }` | needed | The heads of the columns beside the dates and their widths. `last` stays in sight at the far edge, such as what has no date yet. |
 | `last` | `{ head: string; wide?: number; }` |  |  |
 | `high` | `number` |  | The height of a row. |
-| `today` | `string` |  | A line over all rows on this day: `2026-12-26`. While it is in sight, the button that goes into the time goes into its month. |
+| `today` | `string` |  | A line over all rows on this day: `2026-12-26`. |
 | `draw` | `(row: R) => { name: ReactNode; /** What more there is to say of the row, for whoever hears it. */ says?: string; dates: ReactNode; last?: ReactNode; }` | needed | What stands in a row: `DateSpan`, `DateDot`, `DateStart` or `DateSquare` in `dates`. Give the same function as long as nothing in the rows changes, or each move draws all of them anew. |
 | `tell` | `(row: R, mark: string) => ReactNode` |  | What is said of a mark when it is pointed at or reached, or of the row where nothing is marked (`""`). |
 | `onOpen` | `(row: R, mark: string) => void` | needed |  |
