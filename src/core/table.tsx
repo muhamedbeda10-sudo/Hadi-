@@ -1856,7 +1856,11 @@ function HeadMenu<T>({
                 <input
                   type="checkbox"
                   checked={on.has(v)}
-                  onChange={() => onFilter(on.has(v) ? value.filter((x) => x !== v) : [...value, v])}
+                  onChange={() => {
+                    // In no row any more: its line goes with it, and another comes under the hand.
+                    if (on.has(v) && (server ? !choices?.includes(v) : n === 0)) movedUnder();
+                    onFilter(on.has(v) ? value.filter((x) => x !== v) : [...value, v]);
+                  }}
                 />
                 <span className="hd-grow hd-clip">{show(v)}</span>
                 {n !== null && <span className="hd-muted">{format.number(n)}</span>}

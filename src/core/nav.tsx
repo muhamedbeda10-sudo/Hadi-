@@ -538,8 +538,9 @@ export function Tabs({
 }) {
   const { dir, format } = useHadi();
   const linked = tabs.some((t) => t.href),
-    row = useRef<HTMLElement>(null);
-  // The open one stays in sight: when it is opened from elsewhere, and when the row or its names get another width.
+    row = useRef<HTMLElement>(null),
+    list = JSON.stringify(tabs.map((t) => t.value));
+  // The open one stays in sight: when it is opened from elsewhere, when tabs come or go, and when the row gets another width.
   // Only the row is scrolled, never the page. Whoever scrolls it by hand is left where they are.
   useLayoutEffect(() => {
     const el = row.current,
@@ -566,7 +567,7 @@ export function Tabs({
     see.observe(el);
     see.observe(open);
     return () => see.disconnect();
-  }, [value, linked]);
+  }, [value, linked, list]);
   const body = (t: Tab) => (
     <>
       {t.icon}

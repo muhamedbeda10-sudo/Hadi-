@@ -14,7 +14,7 @@ import {
   useState,
 } from "react";
 import { cx, useMedia } from "../foundation/hooks";
-import { goesWith } from "../foundation/press";
+import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { type Option, useControl } from "./field";
@@ -49,7 +49,7 @@ const keyed = (options: Option[], values: string[]) => options.filter((o) => val
 /** The choices, and at the end those that are on though they are offered no more, as when the last row of one is closed. What holds a list back stays in sight under its own name, and can be taken off. */
 function useKept(options: Option[], chosen: string[], on: boolean): Option[] {
   const [seen, setSeen] = useState<Option[]>([]),
-    key = chosen.join("\n");
+    key = JSON.stringify(chosen);
   useEffect(() => {
     if (!on) return;
     const now = keyed(options, chosen);
@@ -67,7 +67,7 @@ function useKept(options: Option[], chosen: string[], on: boolean): Option[] {
     return [
       ...options,
       ...gone.map((value) => ({
-        label: value,
+        label: value || "—",
         ...seen.find((o) => o.value === value),
         value,
         count: counted ? 0 : undefined,
@@ -90,8 +90,8 @@ export interface ComboboxProps extends Common {
 export function Combobox({ value, onChange, placeholder, look = "field", all, ...own }: ComboboxProps) {
   const p = useControl(own);
   const filter = look === "filter",
-    options = useKept(p.options, value === null ? [] : [value], filter),
-    shown = options.find((o) => o.value === value)?.label,
+    options = useKept(p.options, value ? [value] : [], filter),
+    shown = options.find((o) => o.value === value)?.label ?? (filter && value !== null ? value : undefined),
     none = all ?? placeholder ?? (filter ? p.label : undefined);
   return (
     <Chooser
@@ -129,7 +129,7 @@ export function MultiSelect({ value, onChange, look = "filter", ...own }: MultiS
       value.length === 0
         ? null
         : value.length === 1
-          ? options.find((o) => o.value === value[0])!.label
+          ? (options.find((o) => o.value === value[0])?.label ?? value[0])
           : t.selected(value.length);
   return (
     <Chooser
@@ -142,7 +142,13 @@ export function MultiSelect({ value, onChange, look = "filter", ...own }: MultiS
       faces={() => [t.selected(options.length), ...options.map((o) => o.label)].map((w) => `${p.label}: ${w}`)}
       spoken={words ?? undefined}
       chosen={value}
-      onPick={(v) => v !== null && onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])}
+      onPick={(v) => {
+        if (v === null) return;
+        const off = value.includes(v);
+        // Offered no more, its line goes with it, and another comes under the hand.
+        if (off && !p.options.some((o) => o.value === v)) movedUnder();
+        onChange(off ? value.filter((x) => x !== v) : [...value, v]);
+      }}
       onAll={(vs) => onChange([...new Set([...value, ...vs])])}
       onNone={() => onChange([])}
     />

@@ -278,6 +278,18 @@ describe("a list to choose from", () => {
       expect(screen.getByRole("button", { name: "Line" })).toBeInTheDocument();
     },
   );
+  it("an empty value taken from a saved view is a dash, and the page stands", async () => {
+    const options = [{ value: "a", label: "Line A" }],
+      at = (value: string[]) => (
+        <H.HadiProvider theme="light">
+          <H.MultiSelect label="Line" options={options} value={value} onChange={() => {}} />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(at([]));
+    rerender(at([""]));
+    await userEvent.click(screen.getByRole("button", { name: "Line: —" }));
+    expect(screen.getByRole("option", { selected: true })).toHaveTextContent("—");
+  });
   it("a field says nothing of a value that is not among its choices, as before", async () => {
     show(<H.Combobox label="Line" options={[{ value: "a", label: "Line A" }]} value="old" onChange={() => {}} />);
     await userEvent.click(screen.getByRole("button"));
@@ -2026,6 +2038,17 @@ describe("chart and navigation", () => {
       room = 200;
       watched.at(-1)!();
       expect(by()).toEqual([128, 228]);
+      // Tabs that come after the first drawing.
+      scrolled.mockClear();
+      const late = (list: H.Tab[]) => (
+        <H.HadiProvider theme="light">
+          <H.Tabs label="Late" tabs={list} value="d" />
+        </H.HadiProvider>
+      );
+      rerender(late([]));
+      expect(by()).toEqual([]);
+      rerender(late(tabs));
+      expect(by()).toEqual([228]);
     } finally {
       vi.restoreAllMocks();
       vi.unstubAllGlobals();

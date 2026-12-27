@@ -115,6 +115,26 @@ const round = async ([lang, theme, width]) => {
     say(`${who} and stands in the list, chosen`, (await lines.last().getAttribute("aria-selected")) === "true");
     await lines.last().click();
     say(`${who} and can be taken off`, (await lines.count()) === 2 && !(await filter.innerText()).includes(":"));
+    // Two are chosen and one of them has no row: its line goes at the first press, and another lies under the hand.
+    await at(1);
+    await filter.click();
+    await lines.nth(1).click();
+    await lines.nth(2).click();
+    await page.keyboard.press("Escape");
+    await page.locator(".hd-page .hd-row .hd-btn").first().click();
+    const toast = page.locator(".hd-toast").first();
+    await toast.waitFor();
+    await page.waitForTimeout(300);
+    const [told, foot2] = [await toast.boundingBox(), await bar.boundingBox()];
+    say(
+      `${who} a message stands clear of the bar`,
+      told.y + told.height <= foot2.y || told.x >= foot2.x + foot2.width || told.x + told.width <= foot2.x,
+      JSON.stringify([told, foot2]),
+    );
+    await filter.click();
+    await twice(lines.last());
+    const left = await lines.evaluateAll((all) => all.map((x) => x.getAttribute("aria-selected")));
+    say(`${who} a double press on it takes that one off alone`, `${left}` === "false,true", left);
 
     if (!phone) {
       await open("table", ".hd-table");

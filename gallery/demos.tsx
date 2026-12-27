@@ -409,6 +409,7 @@ function Quality({ l, page }: { l: L; page: string }) {
 }
 /** A morning round over a page that has its menu at the foot on a phone: `#demo-quality-round`. The lines in the filter are those that still have a defect. */
 function Round({ l }: { l: L }) {
+  const toast = H.useToast();
   const [at, setAt] = useState<number | null>(0),
     [view, setView] = useState("late"),
     [lines, setLines] = useState<string[]>([]),
@@ -430,6 +431,18 @@ function Round({ l }: { l: L }) {
     ] as const;
   return (
     <div className="hd-page">
+      {at !== null && (
+        <H.StepBar
+          label={l("My morning", "صباحي")}
+          steps={names}
+          at={at}
+          onStep={(n) => {
+            setAt(n < names.length ? n : null);
+            if (n < names.length) setView(["new", "again", "late"][n]!);
+          }}
+          onStop={() => setAt(null)}
+        />
+      )}
       <H.Tabs
         look="filled"
         label={l("Views", "العروض")}
@@ -457,19 +470,17 @@ function Round({ l }: { l: L }) {
               <span className="hd-grow">
                 <bdi>{row.slice(0, -2)}</bdi> · {lineName(lineOf(row))}
               </span>
-              <H.Button onClick={() => setOpen(open.filter((x) => x !== row))}>{l("Close", "اقفل")}</H.Button>
+              <H.Button
+                onClick={() => {
+                  setOpen(open.filter((x) => x !== row));
+                  toast(l("The defect is closed", "العيب اتقفل"), { undo: () => setOpen(open) });
+                }}
+              >
+                {l("Close", "اقفل")}
+              </H.Button>
             </div>
           ))}
       </H.Section>
-      {at !== null && (
-        <H.StepBar
-          label={l("My morning", "صباحي")}
-          steps={names}
-          at={at}
-          onStep={(n) => setAt(n < names.length ? n : null)}
-          onStop={() => setAt(null)}
-        />
-      )}
     </div>
   );
 }

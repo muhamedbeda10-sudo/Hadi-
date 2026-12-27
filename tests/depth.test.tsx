@@ -1,6 +1,16 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Component, type FormEvent, lazy, type ReactElement, type ReactNode, Suspense, useState, version } from "react";
+import {
+  Component,
+  type FormEvent,
+  lazy,
+  type ReactElement,
+  type ReactNode,
+  Suspense,
+  useLayoutEffect,
+  useState,
+  version,
+} from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToReadableStream } from "react-dom/server.browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +18,7 @@ import * as H from "../src";
 import { DataPage } from "../src/templates";
 import { besideOf } from "../src/core/story";
 import { subjectOf } from "../src/core/explains";
+import { movedUnder } from "../src/foundation/press";
 
 const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) =>
   render(
@@ -830,6 +841,71 @@ describe("the side panel", () => {
     expect(went.mock.calls).toEqual([[1], [2]]);
     press(button("Beneath"), 500);
     expect(went).toHaveBeenLastCalledWith("beneath");
+  });
+  it("the stricter of two that move things by one press holds for both", () => {
+    const went = vi.fn();
+    function Two() {
+      const [at, setAt] = useState(0);
+      // As the tabs of a page that are drawn after the bar of steps.
+      useLayoutEffect(() => movedUnder(), [at]);
+      useLayoutEffect(() => movedUnder(true), [at]);
+      return (
+        <button type="button" onClick={() => (went(), setAt(at + 1))}>
+          Go on
+        </button>
+      );
+    }
+    show(<Two />);
+    press(screen.getByRole("button"), 100);
+    press(screen.getByRole("button"), 100);
+    expect(went).toHaveBeenCalledTimes(1);
+    press(screen.getByRole("button"), 300);
+    expect(went).toHaveBeenCalledTimes(2);
+  });
+  it("takes one value off that no row has any more by a double press, in a filter and in a table", async () => {
+    const orders = ["A", "B", "C", "D"].map((line) => ({ id: line, line }));
+    function Both() {
+      const [lines, setLines] = useState(["A", "B", "C"]),
+        [closed, setClosed] = useState(false),
+        left = orders.filter((o) => !closed || !["B", "C"].includes(o.line));
+      return (
+        <>
+          <button type="button" onClick={() => setClosed(true)}>
+            Close two
+          </button>
+          <H.MultiSelect
+            label="Lines"
+            value={lines}
+            onChange={setLines}
+            options={left.map((o) => ({ value: o.line, label: `Line ${o.line}` }))}
+          />
+          <H.DataTable
+            label="Orders"
+            rows={left}
+            rowKey={(o) => o.id}
+            columns={[
+              { id: "id", header: "Order", value: (o) => o.id },
+              { id: "line", header: "Line", value: (o) => o.line },
+            ]}
+          />
+        </>
+      );
+    }
+    show(<Both />);
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Line" }));
+    for (const name of [/^A/, /^B/, /^C/]) await userEvent.click(screen.getByRole("checkbox", { name }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Close two" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Line" }));
+    press(screen.getByRole("checkbox", { name: /^B/ }), 100);
+    press(screen.getByRole("checkbox", { name: /^C/ }), 100);
+    expect(screen.queryByRole("checkbox", { name: /^B/ })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: /^C/ })).toBeChecked();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: /^Lines/ }));
+    press(screen.getByRole("option", { name: "Line B" }), 300);
+    press(screen.getByRole("option", { name: "Line C" }), 300);
+    expect(screen.getAllByRole("option", { selected: true }).map((o) => o.textContent)).toEqual(["Line A", "Line C"]);
   });
   it("chooses all of a filter, and moves a column, once by a double press", async () => {
     const orders = [
