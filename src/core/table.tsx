@@ -64,7 +64,7 @@ export interface Column<T> {
   group?: string;
   /** `sum` adds the column up at the foot. Only where the units are the same. With `server` nothing is added up here, since the table holds one page: the figure comes from `server.totals`, and a function gets the rows of that page only. */
   total?: "sum" | ((rows: T[]) => ReactNode);
-  /** What the column means, for the card of `Explains`: over its head, and over each of its cells with the name of the row and the figure. A function gets the row, or null for the head, so that a cell says what its own figure is made of; null says nothing. */
+  /** What the column means, for the card of `Explains`: over its head and its total. A function gets the row, or null for the head, so that over a cell it gives facts about that very row, such as what its figure is made of or who checked it last. Over a cell what would stand over any row (`rule`, `source`, the sentence of the head) opens nothing by itself, and null says nothing. */
   about?: Meaning | ((row: T | null) => Meaning | null);
   /** Whether the column has anything to say about this row. Where it gives false the cell is empty, a card leaves the line out, and the row counts nowhere for this column: not in the filters, the total or the export, and in the sort it comes last. A `total` that is a function gets the other rows alone, and where there is none no total is shown. For a part an order does not have; what is not known yet stays a dash. */
   applies?: (row: T) => boolean;
@@ -208,6 +208,13 @@ const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode) => {
   };
 };
 const textOf = (v: Plain) => (v === null || v === undefined || v === "" ? BLANK : String(v));
+
+/** What a card says besides the words and names that would stand over any row. */
+const FACTS = ["states", "stages", "lines", "shares", "course", "days", "scale", "facts", "body"] as const;
+/** Whether what is said over a cell tells of its own row: a fact, or a sentence that its head does not have. */
+const tellsOf = (said: Meaning, head: Meaning | null) =>
+  FACTS.some((k) => (Array.isArray(said[k]) ? said[k].length > 0 : !!said[k])) ||
+  (!!said.counts && said.counts !== head?.counts);
 
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
 export function DataTable<T>(p: DataTableProps<T>) {
@@ -599,8 +606,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
             if (!c?.about) return null;
             const r = k === null ? null : p.rows.find((x) => rowKey(x) === k);
             if (r && missing(c, r)) return null;
-            const said = typeof c.about === "function" ? (r === undefined ? null : c.about(r)) : c.about;
-            return said && { title: c.header, ...said };
+            const about = c.about,
+              said = typeof about !== "function" ? about : r === undefined ? null : about(r);
+            if (!said || (r && !tellsOf(said, typeof about === "function" ? about(null) : about))) return null;
+            return { title: c.header, ...said };
           }
         : undefined,
     );

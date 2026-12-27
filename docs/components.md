@@ -782,7 +782,7 @@ What stands at the top of a page: a line about it and its actions. The page's na
 
 ### PageBar
 
-The one bar above a page's work: its views, then what narrows the rows, then its actions, always in that order and from the same edge. The one bar above a page's work: views, then what narrows the rows, then actions.
+The one bar above a page's work: its views, then what narrows the rows, then its actions, always in that order and from the same edge. The one bar above a page's work: views, then what narrows the rows, then actions. One over a section of the page takes `inside`, and leaves the day of the data at the head of the page.
 
 - **Interaction:** As the controls in it.
 - **States:** None.
@@ -796,6 +796,7 @@ The one bar above a page's work: its views, then what narrows the rows, then its
 | `filters` | `ReactNode` |  | What narrows the rows, in this order: the line or the day, the search, then the filters. On a narrow screen they wait behind one button. |
 | `on` | `number` |  | How many filters are on. That button says it. |
 | `actions` | `ReactNode` |  | At the far end, the main action last. |
+| `inside` | `boolean` |  | A bar inside the page, over one section or one list of it, and not the page's own: the day of the data (`start` of `AppShell`) stays at the head of the page. |
 
 ### Breadcrumbs
 

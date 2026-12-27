@@ -109,6 +109,26 @@ describe("the card that explains", () => {
     expect(of(screen.getByText("old"))).toMatchObject({ title: "Late" });
     expect(of(cell("A-1", "id"))).toBeUndefined();
   });
+  it("over a cell says what is of its own row, and leaves what would stand over any row to the head", () => {
+    const over = (about: H.Column<Row>["about"]) => {
+      const { unmount } = show(
+        table({ columns: [{ id: "need", header: "Needed", value: (r) => r.need, total: "sum", about }] }),
+      );
+      const ask = (q: string) => !!subjectOf(document.querySelector(`${q} [data-column="need"]`), {}),
+        is = [ask("thead"), ask('tr[data-key="A-1"]'), ask("tfoot")];
+      unmount();
+      return is;
+    };
+    const counts = "What each order takes";
+    expect(over({ counts, rule: "a", source: "b", press: "c", tone: "danger" })).toEqual([true, false, true]);
+    expect(over(() => ({ counts, value: { text: "4" }, of: "d" }))).toEqual([true, false, true]);
+    expect(over((r) => (r ? { facts: [], source: "b" } : { counts }))).toEqual([true, false, true]);
+    // A sentence of its own is news, and so is any fact, though it is the same in every row.
+    expect(over((r) => ({ counts: r ? `${r.id} waits for coil` : counts }))).toEqual([true, true, true]);
+    expect(over((r) => (r ? { stages: { names: ["Cut", "Weld"], at: 1 } } : { counts }))).toEqual([true, true, true]);
+    expect(over({ counts, facts: [{ label: "Counted", value: "3 Dec" }] })).toEqual([true, true, true]);
+    expect(over((r) => (r ? null : { counts }))).toEqual([true, false, true]);
+  });
   it("opens where the mouse rests, puts the browser's own hint by, and leaves with Escape", () => {
     show(
       <>
@@ -877,8 +897,24 @@ describe("the frame", () => {
     expect(document.querySelector(".hd-pagebar .hd-stamp")).toHaveTextContent("Stock file, 9 days old");
     expect(document.querySelector(".hd-stamp")).toHaveAttribute("data-tone", "warning");
     unmount();
-    show(frame(<p>no bar here</p>));
+    const bare = show(frame(<p>no bar here</p>));
     expect(document.querySelector(".hd-corner .hd-stamp")).toBeInTheDocument();
+    bare.unmount();
+    // A bar over one section leaves the day at the head of the page, and the page's own bar keeps it.
+    const section = show(frame(<H.PageBar label="Late" inside />));
+    expect(document.querySelector(".hd-corner .hd-stamp")).toBeInTheDocument();
+    expect(document.querySelector(".hd-pagebar .hd-stamp")).toBeNull();
+    section.unmount();
+    show(
+      frame(
+        <>
+          <H.PageBar label="Bar" />
+          <H.PageBar label="Late" inside />
+        </>,
+      ),
+    );
+    expect(document.querySelectorAll(".hd-stamp")).toHaveLength(1);
+    expect(screen.getByRole("group", { name: "Bar" }).querySelector(".hd-stamp")).toBeInTheDocument();
   });
   it("draws the day of the data at one place at a time, also where the page's bar comes later or goes", () => {
     const now = new Set<Element>(),

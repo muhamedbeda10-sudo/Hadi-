@@ -307,7 +307,7 @@ export const behaviour = {
     "The page's one first-level heading, heard also when it is not drawn.",
   ],
   PageBar: [
-    "The one bar above a page's work: views, then what narrows the rows, then actions.",
+    "The one bar above a page's work: views, then what narrows the rows, then actions. One over a section of the page takes `inside`, and leaves the day of the data at the head of the page.",
     "As the controls in it.",
     "None.",
     "Where it does not fit on one line, the filters take the second line whole. Under 900px they wait behind one button that says how many are on. Under 640px the actions take a row of their own.",
