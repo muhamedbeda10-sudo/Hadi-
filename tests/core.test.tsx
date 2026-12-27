@@ -920,6 +920,71 @@ describe("table", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(heads()).toEqual(["A 2 things", "B 1 things", "Cabinet"]);
   });
+  it("closed by hand under a filter, a group opens again under the same filter later, and stays open when only its rows are left", async () => {
+    const at = (list = rows) => (
+      <H.HadiProvider theme="light">
+        <H.DataTable
+          label="t"
+          noun={{ one: "row", other: "rows" }}
+          rows={list}
+          columns={columns}
+          rowKey={(r) => r.id}
+          groupBy={{ key: (r) => r.line, closed: () => true }}
+        />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(at());
+    const tank = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Filter: Name" }));
+      await userEvent.click(screen.getByRole("checkbox", { name: /^Tank/ }));
+      await userEvent.keyboard("{Escape}");
+    };
+    await tank();
+    await userEvent.click(screen.getByRole("button", { name: "Close all" }));
+    expect(heads()).toEqual(["A 1 row"]);
+    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(heads()).toEqual(["A 2 rows", "B 1 row"]);
+    await tank();
+    expect(heads()).toEqual(["A 1 row", "Tank"]);
+    rerender(at(rows.slice(0, 1)));
+    expect(heads()).toEqual(["A 1 row", "Tank"]);
+  });
+  it("a row opened under a filter is still in sight when the filter goes, and one that leaves and comes back opens nothing", async () => {
+    const seen = vi.fn(),
+      was = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = seen;
+    try {
+      const at = (openKey: string | null, filters: Record<string, string[]>, list = rows) => (
+        <H.HadiProvider theme="light">
+          <H.DataTable
+            label="t"
+            noun={{ one: "row", other: "rows" }}
+            rows={list}
+            columns={columns}
+            rowKey={(r) => r.id}
+            openKey={openKey}
+            state={{ ...H.emptyState, filters }}
+            onState={() => {}}
+            groupBy={{ key: (r) => r.line, closed: () => true }}
+          />
+        </H.HadiProvider>
+      );
+      const { rerender } = render(at(null, { name: ["Tank"] }));
+      rerender(at("a", { name: ["Tank"] }));
+      rerender(at("a", {}));
+      expect(heads()).toEqual(["A 2 rows", "Tank", "Radiator", "B 1 row"]);
+      await userEvent.click(screen.getByRole("button", { name: /^A:/ }));
+      await act(() => new Promise((r) => setTimeout(r, 300)));
+      seen.mockClear();
+      rerender(at("a", {}, rows.slice(1)));
+      rerender(at("a", {}));
+      await act(() => new Promise((r) => setTimeout(r, 300)));
+      expect(heads()).toEqual(["A 2 rows", "B 1 row"]);
+      expect(seen).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = was;
+    }
+  });
   it("the group of the row in the side panel opens with it, also when the rows come later, and can be closed", async () => {
     const at = (openKey: string | null, list = rows) => (
       <H.HadiProvider theme="light">

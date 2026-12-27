@@ -163,6 +163,7 @@ const groups = {
   voice: "By voice",
   walk: "Work done on the page, and rounds",
   ring: "The ring of actions",
+  "ring-button": "The button of the ring",
   sizes: "The size of the letters",
   rich: "Words with emphasis",
   entry: "Entry on the floor and in a row",

@@ -2097,6 +2097,30 @@ A round menu of the actions people take most, where their hand already is: the w
 | `find` | `(at: Element \| null) => RingOf` | needed | What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page; with no `items` nothing opens, and the press is the browser's. |
 | `holds` | `string` |  | On these a finger that rests opens it. Elsewhere the finger is the browser's, which marks words and asks about links. Default: rows and cards. |
 
+## The button of the ring
+
+### RingIcon
+
+Eight pieces round a middle: the ring itself. The sign of the ring, for a place of the application's own.
+
+- **Interaction:** None.
+- **States:** None.
+- **Small screens:** None.
+- **Accessibility:** Hidden.
+
+### RingButton
+
+The button of the ring, for whoever does not know the wheel and the keys: in the menu's foot at a desk, in the bar of a phone. There it opens the list. It is about the open side panel, else about the page. The way to the ring for whoever does not know the wheel: at the foot of the menu, in the bar of a phone.
+
+- **Interaction:** About the open side panel, else about the page.
+- **States:** None.
+- **Small screens:** Opens the list.
+- **Accessibility:** Named.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` |  |  |
+
 ## The size of the letters
 
 ### SizeDialog

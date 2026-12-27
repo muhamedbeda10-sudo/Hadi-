@@ -292,8 +292,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()),
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),
     [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(NONE_TURNED),
-    // What was opened and closed by hand under these filters, and no others.
-    [turnedHere, setTurnedHere] = useState({ filters: "", of: NONE_TURNED }),
+    // Under the filters that are on: whether they have held rows back, and what was opened and closed by hand.
+    [under, setUnder] = useState({ filters: "", narrow: false, of: NONE_TURNED }),
+    /** The `openKey` whose row has been here: it is brought into sight once, not each time it comes back. */
+    [met, setMet] = useState<string | null>(null),
     [starts] = useState(() => new Map<string, boolean>()),
     [said, say] = useState(""),
     [writing, setWriting] = useState(false);
@@ -358,27 +360,41 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const startsClosed = p.groupBy?.closed,
     groupHue = p.groupBy?.hue;
   const filtersOn = Object.values(state.filters).some((f) => f.length),
-    // A row that was looked for and lies in a closed group reads as if there were none.
-    narrowed = !!grouped && filtersOn && (fromServer || sorted.length < p.rows.length),
-    filters = narrowed ? JSON.stringify(state.filters) : "",
-    handed = turnedHere.filters === filters ? turnedHere.of : NONE_TURNED;
-  const turnGroups = (keys: Iterable<string>, closed: boolean, both = false) => {
+    filters = filtersOn ? JSON.stringify(state.filters) : "",
+    sameFilters = under.filters === filters,
+    byHand = sameFilters ? under.of : NONE_TURNED,
+    // A row that was looked for and lies in a closed group reads as if there were none. It stays so when only such rows are left.
+    narrowed = !!grouped && filtersOn && (fromServer || sorted.length < p.rows.length || (sameFilters && under.narrow));
+  if (!sameFilters || under.narrow !== narrowed) setUnder({ filters, narrow: narrowed, of: byHand });
+  const turnGroups = (keys: Iterable<string>, closed: boolean) => {
     const turn = (was: ReadonlyMap<string, boolean>) =>
       new Map([...was, ...[...keys].map((k) => [k, closed] as const)]);
-    if (narrowed) setTurnedHere({ filters, of: turn(handed) });
-    if (!narrowed || both) setTurned(turn(turned));
+    if (narrowed) setUnder({ filters, narrow: true, of: turn(byHand) });
+    else setTurned(turn(turned));
   };
+  // Fetched later than the page was opened, the row is met once it is there.
+  const openKey = p.openKey ?? null,
+    openRow = openKey !== null && met !== openKey ? passed.find((r) => p.rowKey(r) === openKey) : undefined;
+  if (openRow) {
+    setMet(openKey);
+    // Its group opens with it, and stays so when a filter is taken off.
+    const group = groupOf && (groupOf(openRow) || UNKNOWN);
+    if (group !== undefined) {
+      setTurned(new Map(turned).set(group, false));
+      if (byHand.get(group)) setUnder({ filters, narrow: narrowed, of: new Map(byHand).set(group, false) });
+    }
+  } else if (openKey === null && met !== null) setMet(null);
   const lines = useMemo((): Line<T>[] => {
     if (!grouped || !groupOf) return rows.map((r) => ({ r }));
     // Settled once for a group, by all of its rows: a filter, or a row that was just finished, does not close it under the person's hands.
     if (startsClosed && [...grouped.keys()].some((k) => !starts.has(k)))
       for (const [k, all] of gather(p.rows, groupOf)) if (!starts.has(k)) starts.set(k, startsClosed(k, all));
     return [...grouped].flatMap(([key, rows]): Line<T>[] => {
-      const closed = narrowed ? (handed.get(key) ?? false) : (turned.get(key) ?? starts.get(key) ?? false);
+      const closed = narrowed ? (byHand.get(key) ?? false) : (turned.get(key) ?? starts.get(key) ?? false);
       const hue = hueOf(groupHue?.(key, rows));
       return [{ g: { key, hue, rows, closed } }, ...(closed ? [] : rows.map((r) => ({ r, hue })))];
     });
-  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, narrowed, handed, p.rows]);
+  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, narrowed, byHand, p.rows]);
 
   // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
   const wantsCards = phone && p.phone === "cards",
@@ -785,8 +801,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useColumnAt(wrap);
   useOpened({
     openKey: p.openKey,
-    // Fetched later than the page was opened, it is found once it is there.
-    known: !!p.openKey && passed.some((r) => rowKey(r) === p.openKey),
+    known: openKey !== null && met === openKey,
     find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
     drawn: (i) =>
       asCards
@@ -794,8 +809,6 @@ export function DataTable<T>(p: DataTableProps<T>) {
         : rowsDrawn(scroller.current).find((el) => el.dataset.index === `${i}`),
     go: (i) => virtual && v.scrollToIndex(i, { align: "center" }),
     turn: (k) => {
-      const r = groupOf && passed.find((x) => rowKey(x) === k);
-      if (r) return turnGroups([groupOf(r) || UNKNOWN], false, true);
       const i = size && !fromServer ? passed.findIndex((r) => rowKey(r) === k) : -1;
       if (i >= 0) set({ page: Math.floor(i / size!) + 1 });
     },
