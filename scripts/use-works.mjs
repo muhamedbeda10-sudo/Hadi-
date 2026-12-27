@@ -170,16 +170,42 @@ const works = async (how) => {
         grip = page.locator("[role=separator].hd-edge, .hd-edge[role=separator]").first(),
         before = await page.locator(".hd-panel").evaluate((e) => e.getBoundingClientRect().width);
       const g = await grip.boundingBox(),
-        way = lang === "ar" ? 1 : -1;
+        // Narrower: at first it is as wide as the list lets it.
+        way = lang === "ar" ? -1 : 1;
       await page.mouse.move(g.x + g.width / 2, g.y + 200);
       await page.mouse.down();
       await page.mouse.move(g.x + g.width / 2 + way * 60, g.y + 200, { steps: 5 });
       await page.mouse.up();
       const after = await page.locator(".hd-panel").evaluate((e) => e.getBoundingClientRect().width);
-      say(`${who} the panel follows the hand`, Math.abs(after - before - 60) <= 6, `${before} to ${after}`);
+      say(`${who} the panel follows the hand`, Math.abs(before - after - 60) <= 6, `${before} to ${after}`);
       await page.locator(".hd-panel-steps button").nth(1).click();
       say(`${who} the panel goes on to the next row`, await comes(async () => (await title.textContent()) !== first));
       await clean("panel");
+      // One thing leads to another in the same panel, and back.
+      const order = await title.textContent();
+      await page.locator(".hd-panel .hd-partgrid .hd-open").first().click();
+      say(`${who} a part opens in the same panel`, await comes(async () => (await title.textContent()) !== order));
+      await clean("panel of a part");
+      await page.locator(".hd-panel-back").click();
+      say(`${who} and Back names the order again`, await comes(async () => (await title.textContent()) === order));
+      const days = page.locator(".hd-panel input[type=range]"),
+        grid = page.locator(".hd-panel .hd-partgrid tbody"),
+        today = await grid.textContent();
+      await days.focus();
+      await page.keyboard.press("Home");
+      say(
+        `${who} the slider shows the parts on another day`,
+        await comes(async () => (await grid.textContent()) !== today),
+      );
+      // Enlarged it is a page with an address, and the browser's Back opens the list again.
+      await page.locator(".hd-panel-ends a").click();
+      say(
+        `${who} enlarged it is a page of the same order`,
+        await comes(async () => (await page.locator("h1").first().textContent()) === order && !(await title.count())),
+      );
+      await clean("page of the order");
+      await page.goBack();
+      say(`${who} and Back leads to the list`, await comes(() => page.locator("tbody tr").first().isVisible()));
       await page.keyboard.press("Escape");
       await comes(async () => (await title.count()) === 0);
     } else {

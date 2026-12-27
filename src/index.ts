@@ -133,6 +133,7 @@ export { LyingBars, RingChart, type Share } from "./core/shapes";
 export { type Cut, periodName, periodsOf, type Period, type Sight } from "./core/sight";
 export { Wall, type WallPage, type WallProps, type WallRow, WallRows, WallStand } from "./core/wall";
 export { type Talk, Talks, type TalksProps } from "./core/talks";
+export { BeforeAfter, type BeforeAfterProps } from "./core/change";
 export * from "./core/toast";
 export * from "./core/trend";
 export { Microphone, ReadAloud } from "./core/voice";

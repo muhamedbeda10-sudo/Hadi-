@@ -3,7 +3,7 @@ import * as RD from "@radix-ui/react-dialog";
 import * as Drop from "@radix-ui/react-dropdown-menu";
 import * as Pop from "@radix-ui/react-popover";
 import * as Tip from "@radix-ui/react-tooltip";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import {
   Fragment,
   type CSSProperties,
@@ -30,8 +30,8 @@ import {
   useStored,
   useSwap,
 } from "../foundation/hooks";
-import { movedUnder } from "../foundation/press";
-import { useHadi } from "../foundation/provider";
+import { goesWith, movedUnder } from "../foundation/press";
+import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { liesOver, showOver } from "./whole";
 
@@ -433,7 +433,12 @@ export interface SidePanelProps {
   /** Leaves the focus where it is, for a panel that is there from the start. */ quiet?: boolean;
   /** From the open row to the one before and the one after it, without going back to the list. `keys` are those of the list in its order: `onShown` of `DataTable` gives them. The table brings the row into view by its `openKey`. */
   steps?: { keys: string[]; now: string; onGo: (key: string) => void };
-  /** There is typed text: closing, and going on to another row, asks first. */ dirty?: boolean;
+  /** Opens the same thing as a page of its own: the address of that page. It is a link, so it can be sent, opened in another tab, and the browser's Back comes back here. */
+  full?: string;
+  /** What was open in this panel before, when one thing in it led to another. `to` names it. Left out, there is nothing to go back to. */
+  back?: { to: string; onBack: () => void };
+  /** The rest is still on its way: the title and whatever is known already stand, with quiet lines under them. */ waiting?: boolean;
+  /** There is typed text: closing, going on to another row, going back and opening the page all ask first. */ dirty?: boolean;
 }
 /** The row that was stepped to last, and which way: the panel of the next row may be another one, and its button takes the focus. */
 let stepped: {
@@ -442,8 +447,30 @@ let stepped: {
   when: number;
   /** The rows passed on the way, which may be drawn yet: the next press goes on from `key`. */ via: string[];
 } | null = null;
+/** Quiet lines where the rest will stand. */
+const Waiting = ({ label }: { label: string }) => (
+  <div className="hd-loading" role="status">
+    <span className="hd-sr">{label}</span>
+    {[88, 64, 80, 58].map((w) => (
+      <i key={w} style={{ inlineSize: `${w}%` }} aria-hidden />
+    ))}
+  </div>
+);
 /** The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. */
-export function SidePanel({ title, sub, onClose, children, actions, panelKey, quiet, steps, dirty }: SidePanelProps) {
+export function SidePanel({
+  title,
+  sub,
+  onClose,
+  children,
+  actions,
+  panelKey,
+  quiet,
+  steps,
+  full,
+  back,
+  waiting,
+  dirty,
+}: SidePanelProps) {
   const { t, format, dir } = useHadi();
   const [confirm, question] = useConfirm();
   const shown = steps?.now ?? panelKey,
@@ -458,6 +485,18 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     if (yes && latest.current.shown === shown) go();
   };
   const close0 = () => void leave(onClose);
+  const asked = useRef(false);
+  /** The link of the page. In this tab what was typed is asked about first, and then the same link is pressed again, so that the router has it. */
+  const enlarge = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!dirty || asked.current || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const link = e.currentTarget;
+    void leave(() => {
+      asked.current = true;
+      link.click();
+      asked.current = false;
+    });
+  };
   const place = steps ? steps.keys.indexOf(steps.now) : -1,
     goes = useRef<HTMLDivElement>(null),
     nowKey = useRef<string | null>(null);
@@ -487,10 +526,16 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
     head = useRef<HTMLHeadingElement>(null),
     panel = useRef<HTMLElement>(null),
     close = useRef(onClose),
+    go = useRef<(by: 1 | -1) => boolean>(() => false),
     before = useRef<HTMLElement[]>([]),
     small = useMedia("(max-width: 900px)");
   useEffect(() => {
     close.current = close0;
+    go.current = (by) => {
+      if (place < 0) return false;
+      step(by);
+      return true;
+    };
     if (steps) nowKey.current = steps.now;
   });
   // Before the title takes the focus.
@@ -534,6 +579,13 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
         if (e.key === "Escape") was = over();
       },
       key = (e: KeyboardEvent) => {
+        const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        // In a field these keys are the field's: they open a list, and on a Mac they go over a paragraph.
+        if (by && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.defaultPrevented) {
+          const at = e.target instanceof HTMLElement ? e.target : null;
+          if (at?.isContentEditable || at?.matches("input,textarea,select,[role=combobox]") || over()) return;
+          if (go.current(by)) e.preventDefault();
+        }
         if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && !was && !over()) close.current();
       };
     window.addEventListener("keydown", before, true);
@@ -545,13 +597,25 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   }, []);
   return (
     <aside className="hd-panel" aria-labelledby={id} ref={panel}>
-      <header className="hd-panel-head" data-steps={place >= 0 || undefined}>
+      <header className="hd-panel-head" data-steps={place >= 0 || !!back || undefined}>
+        {back && (
+          <Button
+            variant="quiet"
+            className="hd-panel-back"
+            icon={dir === "rtl" ? <ArrowRight /> : <ArrowLeft />}
+            aria-label={`${t.back}: ${back.to}`}
+            onClick={goesWith(() => void leave(back.onBack))}
+          >
+            <span className="hd-clip">{back.to}</span>
+          </Button>
+        )}
         {place >= 0 && (
           <div className="hd-panel-steps" ref={goes}>
             <IconButton
               tip={false}
               label={t.previousRow}
-              title={t.previousRow}
+              title={`${t.previousRow} (Alt ↑)`}
+              aria-keyshortcuts="Alt+ArrowUp"
               icon={dir === "rtl" ? <ChevronRight /> : <ChevronLeft />}
               disabled={place === 0}
               onClick={() => step(-1)}
@@ -559,7 +623,8 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
             <IconButton
               tip={false}
               label={t.nextRow}
-              title={t.nextRow}
+              title={`${t.nextRow} (Alt ↓)`}
+              aria-keyshortcuts="Alt+ArrowDown"
               icon={dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
               disabled={place === steps!.keys.length - 1}
               onClick={() => step(1)}
@@ -575,9 +640,25 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
           </h2>
           {sub && <p className="hd-muted">{sub}</p>}
         </div>
-        <IconButton label={t.close} icon={<X />} onClick={close0} />
+        <div className="hd-panel-ends">
+          {full && (
+            <Link
+              href={full}
+              className="hd-btn hd-btn-quiet hd-btn-icon"
+              aria-label={t.wholePage}
+              title={t.wholePage}
+              onClick={enlarge}
+            >
+              <Maximize2 aria-hidden />
+            </Link>
+          )}
+          <IconButton label={t.close} icon={<X />} onClick={close0} />
+        </div>
       </header>
-      <div className="hd-panel-body">{children}</div>
+      <div className="hd-panel-body" aria-busy={waiting || undefined}>
+        {children}
+        {waiting && <Waiting label={t.loading} />}
+      </div>
       {actions && <footer className="hd-actions">{actions}</footer>}
       {question}
     </aside>

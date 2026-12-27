@@ -84,6 +84,35 @@ describe("where the work stopped", () => {
     expect(panel).toHaveTextContent("E Part Enot in this order");
     expect(container.querySelectorAll("[data-held]")).toHaveLength(1);
   });
+  it("lays the parts of an order over its stations, and the one that holds it is said in words", async () => {
+    const open = vi.fn(),
+      { container } = show(
+        <Pr.PartGrid
+          label="Parts of WO-1"
+          stations={["Cut", "Weld", "Paint"]}
+          onOpen={open}
+          parts={[
+            { name: "Frame", quantity: 40, done: { Cut: 40, Weld: 39, Paint: 1 } },
+            { name: "Lid", quantity: 40, done: { Cut: 9, Paint: null }, heldAt: "Cut" },
+            // It does not pass there, so it holds nothing there.
+            { name: "Pin", quantity: 40, done: { Cut: 0 }, heldAt: "Weld" },
+          ]}
+        />,
+      ),
+      cells = [...container.querySelectorAll<HTMLElement>("tbody td")];
+    expect(cells.map((c) => c.dataset.state)).toEqual([
+      ...["full", "some", "some"],
+      ...["some", "none", "unknown"],
+      ...["zero", "none", "none"],
+    ]);
+    const high = (i: number) => cells[i]!.querySelector("i")!.style.blockSize;
+    expect([high(0), high(1), high(2)]).toEqual(["100%", "90%", "10%"]);
+    expect(container.querySelectorAll("td[data-held]")).toHaveLength(1);
+    expect(container.querySelector(".hd-partgrid-held")).toHaveTextContent("Lid, Cut: 31 left");
+    expect(container.querySelector(".hd-partgrid-held")).not.toHaveTextContent("Pin");
+    await userEvent.click(screen.getByRole("button", { name: "Lid" }));
+    expect(open).toHaveBeenCalledWith("Lid");
+  });
   it("takes figures that came as text for figures", () => {
     const text = (n: string) => n as unknown as number;
     expect(Pr.stoppedAt(text("100"), [{ name: "Cut", done: text("9") }])).toEqual({ at: 1, name: "Cut", left: 91 });

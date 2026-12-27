@@ -283,6 +283,38 @@ export function modulePages(l: L): Leaf[] {
         node: <PartOrders l={l} />,
       },
       {
+        name: "PartGrid",
+        wide: true,
+        note: l(
+          "The parts of one order by the stations they pass. The red cell is the one that holds the order.",
+          "أجزاء أمر واحد على المحطات التي تمر بها. الخلية الحمراء هي التي تعطل الأمر.",
+        ),
+        node: (
+          <P.PartGrid
+            label={l("Parts of WO-1042", "أجزاء WO-1042")}
+            stations={[l("Cutting", "القص"), l("Welding", "اللحام"), l("Paint", "الدهان")]}
+            parts={[
+              {
+                name: l("Frame", "الهيكل"),
+                quantity: 40,
+                done: { [l("Cutting", "القص")]: 40, [l("Welding", "اللحام")]: 31, [l("Paint", "الدهان")]: 12 },
+              },
+              {
+                name: l("Lid", "الغطاء"),
+                quantity: 40,
+                done: { [l("Cutting", "القص")]: 9, [l("Paint", "الدهان")]: 0 },
+                heldAt: l("Cutting", "القص"),
+              },
+              {
+                name: l("Hinge", "المفصلة"),
+                quantity: 80,
+                done: { [l("Welding", "اللحام")]: null, [l("Paint", "الدهان")]: 80 },
+              },
+            ]}
+          />
+        ),
+      },
+      {
         name: "WorkCenters",
         node: <P.WorkCenters label={l("Work centers", "مراكز العمل")} centers={D.centers(l)} onOpen={noop} />,
       },

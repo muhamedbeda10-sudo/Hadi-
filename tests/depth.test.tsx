@@ -335,6 +335,85 @@ describe("the side panel", () => {
     await u.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "A-2" })).toHaveFocus());
   });
+  it("steps by the keys too, but never from a field or under a window", async () => {
+    const u = userEvent.setup(),
+      go = vi.fn();
+    show(
+      <H.SidePanel title="B" onClose={() => {}} steps={{ keys: ["A", "B", "C"], now: "B", onGo: go }}>
+        <input aria-label="note" />
+      </H.SidePanel>,
+    );
+    await u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(go.mock.calls).toEqual([["C"]]);
+    await u.keyboard("{ArrowUp}");
+    await u.click(screen.getByRole("textbox", { name: "note" }));
+    await u.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    expect(go).toHaveBeenCalledTimes(1);
+  });
+  it("becomes a page by a link, which asks about typed words in this tab and not for a new one", async () => {
+    const u = userEvent.setup(),
+      pressed = vi.fn(),
+      App = ({ href, onClick, ...rest }: React.ComponentProps<"a">) => (
+        <a
+          href={href}
+          {...rest}
+          onClick={(e) => {
+            onClick?.(e);
+            if (!e.defaultPrevented) pressed(href, e.ctrlKey);
+            e.preventDefault();
+          }}
+        />
+      ),
+      panel = (dirty: boolean) => (
+        <H.HadiProvider theme="light" link={App}>
+          <H.SidePanel title="A" full="/orders/A" dirty={dirty} onClose={() => {}} children="body" />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(panel(false)),
+      link = () => screen.getByRole("link", { name: "Open as a page" });
+    expect(link()).toHaveAttribute("href", "/orders/A");
+    await u.click(link());
+    expect(pressed).toHaveBeenCalledTimes(1);
+    rerender(panel(true));
+    await u.keyboard("{Control>}");
+    await u.click(link());
+    await u.keyboard("{/Control}");
+    expect(pressed).toHaveBeenLastCalledWith("/orders/A", true);
+    await u.click(link());
+    expect(pressed).toHaveBeenCalledTimes(2);
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(pressed).toHaveBeenCalledTimes(2);
+    await u.click(link());
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(pressed).toHaveBeenCalledTimes(3));
+  });
+  it("goes back to what was open in it before, and asks first", async () => {
+    const u = userEvent.setup(),
+      back = vi.fn(),
+      panel = (dirty: boolean) => (
+        <H.HadiProvider theme="light">
+          <H.SidePanel title="Lid" dirty={dirty} back={{ to: "WO-1", onBack: back }} onClose={() => {}} children="x" />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(panel(true));
+    await u.click(screen.getByRole("button", { name: "Back: WO-1" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(back).not.toHaveBeenCalled();
+    rerender(panel(false));
+    await new Promise((r) => setTimeout(r, 450));
+    await u.click(screen.getByRole("button", { name: "Back: WO-1" }));
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+  it("says that the rest is on its way", () => {
+    const { container } = show(
+      <H.SidePanel title="A" waiting onClose={() => {}}>
+        known
+      </H.SidePanel>,
+    );
+    expect(container.querySelector(".hd-panel-body")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByText("known")).toBeInTheDocument();
+    expect(screen.getByText("Loading")).toBeInTheDocument();
+  });
   it("asks before typed words are lost", async () => {
     const u = userEvent.setup();
     show(<List dirty />);
@@ -1110,5 +1189,24 @@ describe("sums and sizes", () => {
     expect(button).toHaveAttribute("aria-busy", "true");
     await act(async () => done());
     expect(button).not.toHaveAttribute("aria-busy");
+  });
+});
+describe("before and after", () => {
+  const by = (c: HTMLElement) => c.querySelector<HTMLElement>(".hd-change-by");
+  it("draws both on one scale and says the difference, good only by `better`", () => {
+    const { container } = show(<H.BeforeAfter label="Days" before={14} after={7} better="less" />);
+    const bars = [...container.querySelectorAll<HTMLElement>(".hd-change-track > i")];
+    expect(bars.map((b) => b.style.inlineSize)).toEqual(["100%", "50%"]);
+    expect(by(container)).toHaveTextContent("−7");
+    expect(by(container)!.dataset.tone).toBe("success");
+    const plain = show(<H.BeforeAfter label="Days" before={7} after={14} />).container;
+    expect(by(plain)).toHaveTextContent("+7");
+    expect(by(plain)!.dataset.tone).toBeUndefined();
+  });
+  it("has no difference where one is not known, and says when nothing changed", () => {
+    const one = show(<H.BeforeAfter label="Days" before={null} after={7} />).container;
+    expect(by(one)).toBeNull();
+    expect(one).toHaveTextContent("—");
+    expect(by(show(<H.BeforeAfter label="Days" before={0} after={0} />).container)).toHaveTextContent("no change");
   });
 });

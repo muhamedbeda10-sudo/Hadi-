@@ -169,9 +169,26 @@ One small upright bar for each part of an order, as high as its finished units o
 | `heldAt` | `string` |  | Name of the part that holds the order. Left out, none is marked: the shortest bar is not always the one that holds it. |
 | `words` | `Partial<(typeof W)["en"]>` |  |  |
 
+### PartGrid
+
+The parts of one order by the stations they pass: each cell fills as far as its units have come, and the one that holds the order is red and named under the grid. For a side panel or a page of one order. The parts of one order by the stations they pass, in its panel or on its page: where each one stands and which one holds the order.
+
+- **Interaction:** With `onOpen` the name of a part is a button that opens it.
+- **States:** Not begun is an empty cell with 0, not known a dashed one with ?, and a station the part does not pass has no cell. Begun never looks empty, nor almost finished full. The red cell comes only from `heldAt`, and is named in words under the grid with what is left.
+- **Small screens:** It moves sideways in its own frame, and the names of the parts stay.
+- **Accessibility:** A table with heads: each cell says its figures of how many, and which one holds the order.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed | What the parts belong to: "Parts of WO-1042". |
+| `stations` | `string[]` | needed | In the order of the work. |
+| `parts` | `GridPart[]` | needed |  |
+| `onOpen` | `(name: string) => void` |  | Opens one part, such as in the same side panel, with `back` to the order. |
+| `words` | `Partial<(typeof W)["en"]>` |  |  |
+
 ### ProductionOrders
 
-Production orders with their stages, the late ones marked in words.
+
 
 - **Behaviour:** Everything `DataTable` does: sort, filter, columns, keys, loading, empty and error.
 

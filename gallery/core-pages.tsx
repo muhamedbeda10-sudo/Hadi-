@@ -124,16 +124,22 @@ function Dialogs({ l }: { l: L }) {
   );
 }
 function Panels({ l }: { l: L }) {
-  const [on, setOn] = useState(true);
+  const [on, setOn] = useState(true),
+    [part, setPart] = useState(false),
+    [waiting, setWaiting] = useState(false);
   return (
     <div className="g-frame">
       <H.Beside
         panel={
           on && (
             <H.SidePanel
-              title="WO-1042"
+              title={part ? l("Lid", "الغطاء") : "WO-1042"}
+              panelKey={part ? "lid" : "order"}
               sub={l("Small tank", "خزان صغير")}
               onClose={() => setOn(false)}
+              full={part ? undefined : "#demo-works-order1042"}
+              back={part ? { to: "WO-1042", onBack: () => setPart(false) } : undefined}
+              waiting={waiting}
               actions={<H.Button variant="main">{l("Record a delivery", "تسجيل تسليم")}</H.Button>}
             >
               <H.Facts
@@ -143,6 +149,21 @@ function Panels({ l }: { l: L }) {
                   { label: l("Due", "التسليم"), value: l("10 Dec 2026", "10 ديسمبر 2026") },
                 ]}
               />
+              {!part && !waiting && (
+                <H.BeforeAfter
+                  label={l("Days to deliver", "أيام التسليم")}
+                  before={14}
+                  after={9}
+                  better="less"
+                  names={[l("Last month", "الشهر الماضي"), l("This month", "هذا الشهر")]}
+                />
+              )}
+              <div className="hd-row">
+                {!part && <H.Button onClick={() => setPart(true)}>{l("Open its lid", "فتح الغطاء")}</H.Button>}
+                <H.Button onClick={() => setWaiting(!waiting)}>
+                  {waiting ? l("It came", "وصلت") : l("Still on its way", "ما زالت في الطريق")}
+                </H.Button>
+              </div>
             </H.SidePanel>
           )
         }
@@ -1317,11 +1338,27 @@ export function corePages(l: L): Leaf[] {
         {
           name: "SidePanel, Beside",
           note: l(
-            "Details open beside the list, so the list stays in sight.",
-            "التفاصيل تفتح بجانب القائمة لتظل القائمة ظاهرة.",
+            "Whatever is pressed opens here first, beside the list. The sign with two arrows makes it a page.",
+            "أي شيء تضغطه يفتح هنا أولًا بجانب القائمة، والعلامة ذات السهمين تجعله صفحة كاملة.",
           ),
           wide: true,
           node: <Panels l={l} />,
+        },
+        {
+          name: "BeforeAfter",
+          note: l(
+            "One figure at two moments on one scale, with the difference.",
+            "رقم واحد في وقتين على مقياس واحد، ومعه الفرق.",
+          ),
+          node: (
+            <H.BeforeAfter
+              label={l("Scrap of the week", "هالك الأسبوع")}
+              unit={l("kg", "كجم")}
+              before={1240}
+              after={860}
+              better="less"
+            />
+          ),
         },
       ],
     },

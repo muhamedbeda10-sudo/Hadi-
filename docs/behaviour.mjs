@@ -81,14 +81,14 @@ export const behaviour = {
   ],
   SidePanel: [
     "Details of a row while the list stays usable.",
-    "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.",
-    "The content shows its own loading. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.",
+    "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before. With `dirty` each of these asks first.",
+    "`waiting`: the title and what is known already stand, with quiet lines where the rest will be. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.",
     "Under 900px it takes the page and the list is hidden.",
     "Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.",
   ],
   Beside: [
     "The frame that holds a list and a `SidePanel`.",
-    "`width` is how wide the panel is, 400px where nothing is said. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.",
+    "`width` is how wide the panel is, 400px where nothing is said; a panel full of drawings takes 760. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.",
     "No panel, no empty space. The panel takes at least 300px and leaves the list 480px.",
     "One of the two at a time, without a grip. The list and the page are where they were once the panel closes.",
     "The grip says its width.",
@@ -384,6 +384,13 @@ export const behaviour = {
     "On a card it takes the whole line. In a column too narrow for it the bars go on under each other; seven want about 200 pixels.",
     "The button is named by every part with its whole name, its figures and what is left, so two letters never stand alone.",
   ],
+  PartGrid: [
+    "The parts of one order by the stations they pass, in its panel or on its page: where each one stands and which one holds the order.",
+    "With `onOpen` the name of a part is a button that opens it.",
+    "Not begun is an empty cell with 0, not known a dashed one with ?, and a station the part does not pass has no cell. Begun never looks empty, nor almost finished full. The red cell comes only from `heldAt`, and is named in words under the grid with what is left.",
+    "It moves sideways in its own frame, and the names of the parts stay.",
+    "A table with heads: each cell says its figures of how many, and which one holds the order.",
+  ],
   AvailabilityMatrix: [
     "Which materials run short, and when. Short rows come first, by their first short period.",
     `${T} \`onExplain\` opens the sum behind a balance.`,
@@ -678,6 +685,13 @@ export const behaviour = {
     "None.",
     "Narrower edges.",
     "Headings and facts, in order.",
+  ],
+  BeforeAfter: [
+    "One figure at two moments, or in two plans: a bar for each on one scale, and what changed.",
+    "None.",
+    "Not known is a dash without a bar, and then there is no difference. The same twice says so in words.",
+    "None.",
+    "The names, the figures and the difference are words; the bars are hidden. The colour of the difference comes only with `better`.",
   ],
   Spark: [
     "The way a figure went, beside it.",

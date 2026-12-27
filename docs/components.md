@@ -139,8 +139,8 @@ The same list on a right click, or the keyboard's menu key. Every action must al
 
 The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. Details of a row while the list stays usable.
 
-- **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.
-- **States:** The content shows its own loading. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.
+- **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before. With `dirty` each of these asks first.
+- **States:** `waiting`: the title and what is known already stand, with quiet lines where the rest will be. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.
 - **Small screens:** Under 900px it takes the page and the list is hidden.
 - **Accessibility:** Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.
 
@@ -154,13 +154,16 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 | `panelKey` | `string` |  | Change it when another row is opened, so the focus moves to the new title, and with `dirty` an answer about one row does not close the next. |
 | `quiet` | `boolean` |  | Leaves the focus where it is, for a panel that is there from the start. |
 | `steps` | `{ keys: string[]; now: string; onGo: (key: string) => void; }` |  | From the open row to the one before and the one after it, without going back to the list. `keys` are those of the list in its order: `onShown` of `DataTable` gives them. The table brings the row into view by its `openKey`. |
-| `dirty` | `boolean` |  | There is typed text: closing, and going on to another row, asks first. |
+| `full` | `string` |  | Opens the same thing as a page of its own: the address of that page. It is a link, so it can be sent, opened in another tab, and the browser's Back comes back here. |
+| `back` | `{ to: string; onBack: () => void; }` |  | What was open in this panel before, when one thing in it led to another. `to` names it. Left out, there is nothing to go back to. |
+| `waiting` | `boolean` |  | The rest is still on its way: the title and whatever is known already stand, with quiet lines under them. |
+| `dirty` | `boolean` |  | There is typed text: closing, going on to another row, going back and opening the page all ask first. |
 
 ### Beside
 
 A list and, when there is one, its side panel. The frame that holds a list and a `SidePanel`.
 
-- **Interaction:** `width` is how wide the panel is, 400px where nothing is said. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.
+- **Interaction:** `width` is how wide the panel is, 400px where nothing is said; a panel full of drawings takes 760. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.
 - **States:** No panel, no empty space. The panel takes at least 300px and leaves the list 480px.
 - **Small screens:** One of the two at a time, without a grip. The list and the page are where they were once the panel closes.
 - **Accessibility:** The grip says its width.

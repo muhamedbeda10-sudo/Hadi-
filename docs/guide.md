@@ -62,7 +62,7 @@ What was tried in one application and is better there belongs to all of them. Ea
 2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the assistant and the bell, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
 3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
 4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application. Every column that is worked out has its `about`, every state its line in `words`, and what the library cannot know is told with `explain`. It takes the place of hover words of the application's own.
-5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, and with `steps` to go to the next row without going back. A wide table has `full`, and the bar of chosen rows begins with `Sums`.
+5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, with `steps` to go to the next row without going back, and with `full` to make it a page. Whatever is pressed opens there first: "Beside first, a page when enlarged". A wide table has `full`, and the bar of chosen rows begins with `Sums`.
 6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
 7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
 8. **What to know first.** Two to four sentences over the first page of the day, worked out by the application: `Brief`.
@@ -325,6 +325,8 @@ One kind of thing has one shape in every application. Before drawing something n
 | Many figures of one kind, a few of them unusual, such as machines by day | `DataTable` with `level`: each cell full at the usual of its row, an arrow under half and over double | Plain figures to compare in the head, or a colour on every cell |
 | How far each part of an order is, side by side | `PartBars`: a small upright bar for each part, the one that holds the order marked | Seven columns of figures, or red for the shortest |
 | Rows that go through stages, one part or several | `StageStop`: where it stopped and what is left there, a press shows every stage | A column for each stage of each part |
+| Where each part of one order stands, and which one holds it | `PartGrid`: parts by stations, in the panel or on the page of the order | `PartBars`, which is for a list of orders |
+| One figure before and after | `BeforeAfter`: two bars on one scale and the difference | Two figures the reader takes from each other |
 | A worked-out figure in words or in a cell | `Explained` | A footnote |
 | One sentence to read before going on | `Notice` | A dialog |
 | Nothing yet, loading, failed | `Empty`, `Loading`, `Failed` | A blank block, a spinner over the page |
@@ -456,12 +458,27 @@ Every report, chart and file writes these three the same way, so nobody has to l
 |---|---|---|---|
 | How a figure is worked out, a hint | A card on hover or a press: `how`, `Explained`, `Tooltip` | Words only, no controls, up to 300px wide | Moving away, Escape |
 | Something small tied to a control: a filter, a date, a short menu | `Popover`, `Menu` | A few controls | A press outside, Escape |
-| The details of a row, and fixing it | `SidePanel` beside the list, which stays in use | Facts, the source, a short form, the row's actions | Its close button, Escape, opening another row |
+| Whatever is pressed: a row, a figure, a part, a bar | `SidePanel` beside the list, which stays in use | Its drawings first, then facts, the source, a short form, the actions | Its close button, Escape, opening another row |
 | One decision that cannot be undone, or a short form with no list behind it | `Dialog` | One question, the safe answer first, the result named on its button | An answer |
 | The assistant | A panel beside the page, which stays in use | The conversation, its proposals, the box to ask in | Its close button, Escape |
 | A picture or a paper | `Viewer` over the whole window | It, larger and smaller, turned, the next one | Its close button, Escape |
 | Something few people need on a page | `Fold`, closed, with its count | Older rows, notes, rare settings | A press |
-| A record people share by its address | Its own page | Everything about it | Going back |
+| The same record enlarged, or opened by its address | Its own page, from `full` in the panel | The same pieces as the panel, with more room | Going back |
+
+### Beside first, a page when enlarged
+
+One way in every application, by the owner's word of 27 December 2026: whatever a person presses opens in the side panel, and becomes a page only when they enlarge it.
+
+1. **A press never takes the person off the page.** A row, a figure, a part, a bar of a drawing: `SidePanel` in `Beside`. Links of the menu, and a link somebody was sent, open pages as ever.
+2. **The panel shows before it tells.** First where the thing stands, drawn (`PartGrid`, `RingChart`, `Gauges`, `Chart` with its `target`, `BeforeAfter`), then its facts, then what to do. Two to four drawings, each with something this record alone says; a drawing that only repeats a figure is left out. `Beside` takes `width={760}` where drawings stand.
+3. **`full` makes it a page,** with an address of its own. The panel and the page draw the same component, so that they never say two things.
+4. **One thing leads to another in the same panel,** never a panel over a panel: a part of the order takes the order's place, and `back` names the order.
+5. **The list goes on beside it.** `steps` goes to the next row, and the panel says which of how many.
+6. **It opens at once** with what the list knows, and `waiting` until the rest is there.
+7. **A slider only looks at another moment:** the days of a chart with `choose`. It changes nothing that is kept.
+8. **What was typed is never lost unasked:** `dirty`, while something stands in a form.
+
+Not in the panel: a window that asks one question (`Dialog`), a plan or a table that needs the whole width, and work that is done step by step.
 
 A dialog never opens another. What can be undone is done at once and offers undo, with no question. An action on many rows at once says how many and what before it runs.
 
