@@ -38,7 +38,7 @@ export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps 
 export * from "./core/date";
 export { Entrance, type EntranceProps } from "./core/entrance";
 export * from "./core/entry";
-export { type ExplainsProps, Explains, MeaningCard } from "./core/explains";
+export { About, type ExplainsProps, Explains, MeaningCard } from "./core/explains";
 export * from "./core/field";
 export * from "./core/flow";
 export { Logo, type LogoMotion, type LogoMoves, LogoOpens, type LogoPart, type LogoProps } from "./core/logo";
@@ -107,6 +107,7 @@ export {
   type DataTableProps,
   type Grouping,
   type Level,
+  type Bar,
   emptyState,
   type Sort,
   type PageFilters,
@@ -130,12 +131,14 @@ export { LinkMap, type LinkMapProps, type MapColumn, type MapPiece, type MapTie 
 export { type Nearer, TimeSteps, useNearer } from "./core/nearer";
 export { FlowChart, type FlowChartProps, type FlowLink, type FlowNode, type RowId } from "./core/river";
 export { LyingBars, RingChart, type Share } from "./core/shapes";
+export { type GaugeItem, Gauges, Slots, Tile, type TileProps, Tiles } from "./core/tiles";
 export { type Cut, periodName, periodsOf, type Period, type Sight } from "./core/sight";
 export { Wall, type WallPage, type WallProps, type WallRow, WallRows, WallStand } from "./core/wall";
 export { type Talk, Talks, type TalksProps } from "./core/talks";
 export { BeforeAfter, type BeforeAfterProps } from "./core/change";
 export * from "./core/toast";
 export * from "./core/trend";
+export { type Hue } from "./core/hue";
 export { Microphone, ReadAloud } from "./core/voice";
 export {
   RingPlaces,

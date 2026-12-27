@@ -22,7 +22,20 @@ export interface Meaning {
   /** What it is made of: each list is one bar with its parts named under it. */
   shares?: { label?: string; of: { label: string; amount: number; tone?: Ink }[] }[];
   /** How it goes over the months, weeks or days: under zero is missing, null is not known. `at` is the one the figure is of. The line is grey, since the card cannot know whether more is better: `tone` says it, `success` for a balance, `danger` for a rate of rejects. */
-  course?: { label: string; names: string[]; values: (number | null)[]; at?: number; tone?: Ink };
+  course?: {
+    label: string;
+    names: string[];
+    values: (number | null)[];
+    at?: number;
+    tone?: Ink;
+    /** What it is held to, as a dashed line with its words: the pace that is needed, a limit, the plan of a day. */ held?: {
+      value: number;
+      label: string;
+    };
+    /** A bar for each in place of the line: for what is counted anew each day, such as pieces made. */ bars?: boolean;
+  };
+  /** The stages it goes through, in their order, and where it stands: `at` is the place of that stage from 0, and as many as there are stages means that all are done. */
+  stages?: { names: string[]; at: number; tone?: Ink };
   /** Two days on one line, and what lies between them: planned and actual, asked and promised. */
   days?: { label: string; date: string; tone?: Ink; note?: string }[];
   /** Where a state stands among the others, the worst first. */
@@ -43,7 +56,7 @@ type Ask = () => Meaning | null | undefined;
 type AskTable = (column: string, row: string | null) => Meaning | null | undefined;
 const marks = new WeakMap<Element, Ask>(),
   tables = new WeakMap<Element, AskTable>();
-/** Says what one thing means, for the card of `Explains`: `<li ref={explain(() => ({ title, counts }))}>`. It is asked only when somebody rests on it. */
+/** Says what is not in sight about one thing, for the card of `Explains`: `<li ref={explain(() => ({ title, facts }))}>`. It is asked only when somebody rests on it. */
 export const explain = (ask: Ask) => (el: Element | null) => {
   if (el) marks.set(el, ask);
 };

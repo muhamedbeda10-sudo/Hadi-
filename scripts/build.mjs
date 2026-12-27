@@ -18,7 +18,7 @@ const modules = readdirSync(at("src/modules"))
   .map((f) => f.slice(0, -4));
 const entry = {
   index: at("src/index.ts"),
-  templates: at("src/templates/index.tsx"),
+  templates: at("src/templates/index.ts"),
   ...Object.fromEntries(modules.map((m) => [m, at(`src/modules/${m}.tsx`)])),
   scene: at("src/scene/index.ts"),
   "scenes/racks": at("src/scene/racks.ts"),
@@ -69,6 +69,7 @@ const css = [
   "src/styles/smart.css",
   "src/styles/draw.css",
   "src/styles/entrance.css",
+  "src/styles/tiles.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n");
@@ -89,6 +90,7 @@ const adopt = [
   "src/styles/smart.css",
   "src/styles/draw.css",
   "src/styles/entrance.css",
+  "src/styles/tiles.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n")

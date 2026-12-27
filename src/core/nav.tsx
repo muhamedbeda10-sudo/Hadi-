@@ -191,7 +191,7 @@ export function AppShell({
   useLayoutEffect(() => {
     const main = mainBox.current;
     if (!corner || asked || !main) return;
-    const ask = () => main.querySelector(".hd-pagebar") || setAsked(true);
+    const ask = () => main.querySelector(".hd-pagebar:not([data-inside])") || setAsked(true);
     ask();
     const see = new MutationObserver(ask);
     see.observe(main, { childList: true, subtree: true });
@@ -435,12 +435,15 @@ export interface PageBarProps {
   on?: number;
   /** At the far end, the main action last. */
   actions?: ReactNode;
+  /** A bar inside the page, over one section or one list of it, and not the page's own: the day of the data (`start` of `AppShell`) stays at the head of the page. */
+  inside?: boolean;
 }
 /** The one bar above a page's work: its views, then what narrows the rows, then its actions, always in that order and from the same edge. */
-export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps) {
+export function PageBar({ label, views, filters, on = 0, actions, inside }: PageBarProps) {
   const { t } = useHadi(),
     small = useMedia("(max-width: 900px)"),
-    corner = useContext(Corner),
+    frame = useContext(Corner),
+    corner = inside ? null : frame,
     take = corner?.take,
     drawnByServer = useDrawnByServer(),
     // What the server sent is first drawn as it was sent, also when the frame shows the day elsewhere by now. Then the frame is told, and it has one place again.
@@ -450,7 +453,7 @@ export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps
     return () => take?.(-1);
   }, [take]);
   return (
-    <div className="hd-pagebar" role="group" aria-label={label}>
+    <div className="hd-pagebar" data-inside={inside || undefined} role="group" aria-label={label}>
       {(views || day) && (
         <div className="hd-pagebar-views">
           {day && <Fragment key={corner?.inPage ? "own" : "sent"}>{day}</Fragment>}
@@ -506,7 +509,12 @@ export function Breadcrumbs({ path }: { path: Crumb[] }) {
 export interface Tab {
   value: string;
   label: string;
+  /** How many there are. With `look="filled"` it is not drawn: there a figure means that work waits. */
   count?: number;
+  /** A sign before the name, from `lucide-react` or a `Sign`. */
+  icon?: ReactNode;
+  /** What waits for somebody there: 11, or in words "11 to answer". In the colour of what waits; 0 draws nothing. */
+  waits?: number | string;
   href?: string;
 }
 /** Pages of one menu entry, or views of one thing. With `href` they are links, without it arrow keys move between them. */
@@ -515,23 +523,34 @@ export function Tabs({
   value,
   onChange,
   label,
+  look = "line",
 }: {
   tabs: Tab[];
   value: string;
   onChange?: (value: string) => void;
   label: string;
+  /** `filled`: the open one is a filled button on a quiet track, for the views of a whole page. At most one row of them on a page. */
+  look?: "line" | "filled";
 }) {
-  const { dir } = useHadi();
+  const { dir, format } = useHadi();
   const linked = tabs.some((t) => t.href);
   const body = (t: Tab) => (
     <>
+      {t.icon}
       {t.label}
-      {t.count !== undefined && <b>{t.count}</b>}
+      {look === "line" && t.count !== undefined && <b>{t.count}</b>}
+      {/* A database may hand a count over as text. The space is for who hears it: "Papers 2 missing". */}
+      {!!t.waits && Number(t.waits) !== 0 && (
+        <>
+          {" "}
+          <b data-waits>{Number.isNaN(Number(t.waits)) ? t.waits : format.number(t.waits)}</b>
+        </>
+      )}
     </>
   );
   if (linked)
     return (
-      <nav className="hd-tabs" aria-label={label}>
+      <nav className="hd-tabs" data-look={look} aria-label={label}>
         {tabs.map((t) => (
           <Link key={t.value} href={t.href ?? "#"} aria-current={t.value === value ? "page" : undefined}>
             {body(t)}
@@ -540,7 +559,13 @@ export function Tabs({
       </nav>
     );
   return (
-    <div className="hd-tabs" role="tablist" aria-label={label} onKeyDown={(e) => arrows(e, dir, "tab")}>
+    <div
+      className="hd-tabs"
+      data-look={look}
+      role="tablist"
+      aria-label={label}
+      onKeyDown={(e) => arrows(e, dir, "tab")}
+    >
       {tabs.map((t) => (
         <button
           key={t.value}

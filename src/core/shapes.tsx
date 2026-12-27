@@ -38,6 +38,7 @@ export function LyingBars({ label, items, unit }: { label: string; items: Share[
             <span className="hd-lying-track" aria-hidden>
               <i
                 data-hue={i.tone ?? ((i.value ?? 0) < 0 ? "danger" : "0")}
+                data-none={!Number(i.value) || undefined}
                 style={{ inlineSize: `${(100 * Math.abs(i.value ?? 0)) / most}%` }}
               />
             </span>

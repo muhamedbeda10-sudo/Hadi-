@@ -35,6 +35,7 @@ const pages = [
   "templates",
   "signs",
   "explains",
+  "tiles",
   "help",
   "entrance",
   "drawings",

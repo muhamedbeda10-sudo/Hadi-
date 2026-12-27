@@ -2,6 +2,60 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.24.0 (2026-12-27)
+
+Whatever is pressed opens beside first, full of drawings, and becomes a page when it is enlarged. By the owner's word of 27 December 2026, for all applications. Not urgent. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`SidePanel` with `full`:** a sign in its head that makes it a page of its own. It is a link to an address: it goes through the application's router, opens in another tab, and the browser's Back comes back.
+- **`back`:** one thing opened from another takes its place in the same panel, and the way back names it.
+- **`waiting`:** the panel stands at once with its title and what is known, and quiet lines where the rest will be.
+- **Alt with ↑ or ↓** goes to the row before and the one after, where there are `steps`. In a field these keys stay the field's.
+- **`dirty` asks first** on every one of these ways out, as it did for closing and stepping.
+- **`PartGrid`** (`hadi-ui/production`): the parts of one order by the stations they pass, each cell filled as far as it has come, and the one that holds the order in red and named in words. `onOpen` opens a part.
+- **`BeforeAfter`:** one figure at two moments or in two plans, two bars on one scale, and the difference.
+- **The rule for all applications** is "Beside first, a page when enlarged" in `docs/guide.md`, with its code in `docs/integration.md`. The wide size is `width={760}` of `Beside`; a slider over days is `choose` of `Chart`, as before.
+
+**How to move over.** Nothing changes by itself, but for the two keys. For each page of the application: give its panel `width={760}`, two to four drawings, and `full` where the record has a page of its own; let what is pressed inside open in the same panel with `back`. A page that opened at a press of a row now opens from the panel. A test that finds the panel's head by its children, or presses Alt with an arrow for something of its own, is looked at once.
+
+## 0.23.0 (2026-12-27)
+
+Cards and tabs that show what waits, drawings in the tables, and news in every card under the hand. Not urgent. Out on the day of the owner's yes, without waiting for the Thursday.
+
+**Tabs, and cards at the top of a page,** by the owner's word of 27 December 2026, who said yes that day to pictures of both in one application and wants what is good in one in all. Off until an application asks. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`Tabs` with `look="filled"`:** the open one is a filled button in the application's own colour, on a quiet track. `icon` gives each a sign, and `waits` a figure, or words such as "11 to answer", only where work waits, in amber. `count` is not drawn in this look: a figure on every tab made them all alike.
+- **`Tiles` and `Tile`, cards of different sizes at the top of a page:** one problem, one drawing and one button each, a large figure beside its sign, clearer quiet words, and a soft light at the foot in the application's own `brand`, in the light and in the dark. In them stand `LyingBars` and `Spark`, which fill the card there, and two new drawings: **`Gauges`**, how far two to four lines have come, and **`Slots`**, a place for each paper or machine and an empty one where it is missing.
+- **The card that explains holds more:** `course` draws a bar for each day with `bars`, and with `held` the pace that is needed as a dashed line with its words; `stages` says where a thing stands on its way.
+- **Each opening of a card starts anew.** From one card straight to the next, a component in `body` kept what it had fetched for the last row under the name of the new one. This one comes by itself.
+- **Any figure and any link has such a card,** outside a table too: `about` of `Figure`, and `About` round anything else.
+- **The rule on rings** gives way in one place: half rings in a card of `Tiles`, two to four of them. Elsewhere on a page of the application's own it stands.
+
+**Drawings in a table,** by the owner's word of 27 December 2026 on the tables of one application. Off until an application gives them. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`sign` of a column, `mark` of a column and of `groupBy`:** a small drawing over the word of a head, and before the name in a cell or in the row of a group.
+- **`hue` of the table:** a colour for one of several on a page, under its heads and in what `of`, `level` and `bar` fill, on paper and on the cards of a phone too.
+- **`bar` of a column:** a figure as a bar beside it, for days late and hours, held to the largest, to a number, or to the row's own whole.
+- **`paleZero` of a column:** a 0 is pale.
+- **`none`:** one sentence in place of a table without rows.
+- **`Tally`:** one mark for each person or thing, with the figure before it; who is absent is a red diamond, who is on leave a ring. `hue` of `groupBy` takes `"main"` too, the colour of the application.
+- **`Spark`** fits its cell, where a narrow column showed two stray dots after it; a day with nothing known on either side is a dot, where it was not drawn; and with one value known it is a dot in place of a dash. These come by themselves.
+- In a list of 5,000 rows with two bar columns, a line and dots, scrolling was about 5% slower than with plain figures, and about 15% where money is written in the cells.
+
+### What a card says, and the way of working
+
+- **Every figure, link and record has a card, and there is news in it,** by the owner's words of 27 December 2026 in two applications: the cards repeated the number, said what the column means in general and named the file, had no drawing, and on the page of reports none opened. A card says facts about that very record that are not in sight, with a small drawing where it helps; a definition is one short line at most and stands on the head of the column; a card is left out only where there is truly nothing new. Which news and which drawing for what: rule 8 of "Every figure explains itself" in `docs/guide.md`. Also in the fourth piece of "What every application takes", the examples in "A layer that explains" in `docs/integration.md`, S13, the reader's page, and the fault H014. Two lessons of its first use: what a card fetches it fetches afresh each time it opens, or it contradicts its own row after a save (H015), and where several stand equal at the top it names none as the highest. Until now the rules asked for an `about` on every worked-out column and a line for every state, and that filled the cards with definitions.
+- **Nothing is built on what is not out yet,** by the owner's words of the same day: five pieces stood one on top of the other, and all waited for the first. Every piece starts from the main version and goes out as soon as it is ready; what truly needs a part of another has that part sent out first; pieces that stand on each other are taken apart. `skills/hadi/together.md`.
+- **`hadi-check --pieces` finds `about` on the columns.** It looked beside `head:`, and a column has `header:`, so an application that had it was told that it had not.
+
+### Told by applications on 0.19.0
+
+- **A card over a cell of a table opens only where it tells something of that row.** `about` given as plain words stood over every cell of the column, the same in each. Over a cell the table now asks for a fact (`facts`, `lines`, `shares`, `course`, `stages`, `days`, `scale`, `states` or `body`) or for a `counts` that is not the sentence of the head. Without one the card stays closed there, and a word of `words` in that cell is explained as before. The head and the total say what the column means, as they did.
+- **A page takes only the ready page it uses.** `hadi-ui/templates` stood in one file, so an application with several of them gave each page the table, the wizard and the sign-in too. Each has a file of its own now. Measured in a trial application with six of them, compressed: every page 74 kB before; now `Page` 2, `DataPage` 39, `RecordPage` 43, `ApprovalPage` 43, `SignInPage` 45 and `ImportPage`, which has the table and the wizard, 77.
+- **`inside` of `PageBar`:** for a bar over one section or one list inside the page. The day of the data (`start` of `AppShell` with `top="corner"`) stays at the head of the page, and the bar leaves no room for the corner.
+- **The edge that is pulled lies on the panel and no longer on the page.** The grip of the assistant and of a side panel covered 6 pixels of what stands beside it: half of a table's scroll bar, and the edge of a button there. It covers 2 now. The line and the handle look as they did, 4 pixels further in.
+
+**How to move over:** nothing has to change, and no page looks different by itself but for `Spark` in a column: look at those once. A page that is opened first in the morning takes `Tiles` for what stands above its table, with "What wants a decision, at the top of a page" in the guide; the views of a whole page take `look="filled"`, with `waits` in place of `count` where somebody has to do something. "Cards at the top of a page" in `docs/integration.md`. A table takes its signs, a colour and bars from "Drawings in a table" there. A column whose `about` is plain words has its card on the head and the total alone from now on, and a browser test that rests on such a cell looks at the head. A `PageBar` that stands inside a section takes `inside`, and css of the application's own that hid the day there goes. A browser test that takes hold of the edge of a panel takes hold of the element `.hd-edge` and not of a point in the window: its middle lies 4 pixels further into the panel. Told by one application and not seen here: tests on pinned tick boxes that broke with 0.19.0. All of them can be pressed; since 0.17.7 the cell of the tick box has `data-pin` too, so a test that counts `[data-pin]` in a row counts one more. The cards that are there are looked through once, with H014: `about` of a column becomes a function that gives the definition for `null`, the news of the row for a row, and `null` only where there is none. A line of `words` for a word that everybody understands goes, and so does one for a state in a list, since it would open in each row whose `about` gives nothing. Links, and the figures of reports, get their cards with `find`, `about` of `Figure` and `About`: with the next work on that page, or as a piece of its own where there are many. What a card should say and the application does not keep yet, such as who checked last, is a proposal in the report.
+
 ## 0.22.0 (2026-12-27)
 
 A new dark, and clearer words and figures in the light too. By the owner's words of 27 December 2026: "the dark look is greenish and I do not like it", the shade they chose that day, and "make the figures and the writing clearer". Tried on the gallery alone, in Chrome. Not urgent.

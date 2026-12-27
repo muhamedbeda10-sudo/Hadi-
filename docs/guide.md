@@ -61,7 +61,7 @@ What was tried in one application and is better there belongs to all of them. Ea
 1. **Signs of its own things.** Each page has a small model of what it is about, from the application's own work: `Sign` in the menu, and the same one wherever that page is named. A thing that is not there yet is put together from `SignBox`, `SignDrum` and `SignLine`. Fits every application whose menu stands at the side. With the pages on top (`nav="top"`) a wide screen shows their names alone, and the signs stand in the menu of a small screen: there it is worth it only where the application names its pages in other places too.
 2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the assistant and the bell, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
 3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
-4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application. Every column that is worked out has its `about`, every state its line in `words`, and what the library cannot know is told with `explain`. It takes the place of hover words of the application's own.
+4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application, and takes the place of hover words of the application's own. **On every page, over each figure, state, record and link, it says what is not in sight already:** facts about that very record, such as who checked it last and when, what holds it, how it moved, what its figure is made of, with a small drawing where it helps. A definition is one short line at most, and for a column it stands on the head. A card is left out only where there is truly nothing new. `about` of the column, `explain` and `find` say it, `words` what a word means. Rule 8 of "Every figure explains itself" in `docs/guide.md`.
 5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, with `steps` to go to the next row without going back, and with `full` to make it a page. Whatever is pressed opens there first: "Beside first, a page when enlarged". A wide table has `full`, and the bar of chosen rows begins with `Sums`.
 6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
 7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
@@ -240,11 +240,23 @@ What stands above the work is the same on every page, so nobody has to look for 
 
 1. The page's name is not written on the page. The menu marks which page is open, and writing it again spends the best line of the screen on something known. `PageHead` draws its title only with `named`: for a record (an order, a machine), or a page the menu does not show. A screen reader hears it either way.
 2. A view never repeats the page's name. Under "Orders" the views are "By station", "Weekly plan" and "Delays", not "Orders" again.
-3. One bar with three places, after the day of the data where the first line begins with it (`DataStamp`), in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them.
+3. One bar with three places, after the day of the data where the first line begins with it (`DataStamp`), in this order on every page: the views of the page at the start, then what narrows the rows (the line or the day first, the search, then the filters), and the actions at the far end with the main one last. `PageBar` holds them. A bar over one section inside the page takes `inside`, so that the day of the data stays at the head of the page.
 4. One kind of control for one kind of choice, on every page: views are `Tabs` or a `Segmented`, a choice of two to five is a `Segmented`, a yes or no is a button that stays pressed and says how many (`CountFilter`), a choice of many is a `Select`. A tick box, a pill and a dropdown side by side are three shapes for one thing.
 5. The bar is one line where it fits. Where it does not, it is two whole lines and never a ragged third: the views and the actions on the first, what narrows the rows on the second. Under it stands the line that says what needs a look, and nothing else above the table. On a narrow screen the filters wait behind one button that says how many are on. `PageBar` does all of this by itself.
 6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
 7. On a phone: the views, then what needs a look, then the rows. The filters wait behind their button, and the actions take one row of their own.
+
+**Views that do not look alike.** `Tabs` with `look="filled"` is for the views of a whole page: the open one is a filled button, each has its sign (`icon`), and a figure stands only where work waits for somebody (`waits`: 11, or "11 to answer"). How many rows a view holds is not written there. One such row on a page; inside a window or a panel they stay lines.
+
+## What wants a decision, at the top of a page
+
+`Tiles` is for the page somebody opens first in the morning, by the owner's word of 27 December 2026.
+
+1. One card, one problem: a sentence with its figure as its title, one drawing, one button to where it is answered. Where there is no problem there is no card.
+2. The most pressing one stands first, `tall`, and its button alone is the main one. What needs width is `wide`. The rest are alike. Three to seven in all.
+3. Red for late and amber for what waits, on figures and bars only. The light at the foot of a card is the application's own colour and says nothing.
+4. The drawing says what the title cannot: where it is most, how far it has come, which one is missing. No drawing of one figure alone.
+5. Each figure is worked out by the function that the page behind the button uses, so that both say the same.
 
 ## Arrange a page
 
@@ -294,7 +306,23 @@ A figure nobody can check is not believed, and two figures that disagree stop th
 4. A day or a month still running is held to the plan up to now.
 5. Not known is a dash. No plan says "no plan".
 6. A figure with nothing to do when it is bad belongs in a report, not on a daily page.
-7. In a line of words a worked-out figure is `Explained`. In a table the column says it once with `about`, and `Explains` shows it over each cell with the figures of that row. A column's head says the unit once; its cells do not repeat it.
+7. In a line of words a worked-out figure is `Explained`. In a table `about` of the column says it: over the head what the column counts, over a cell what the figure of that row is made of. A column's head says the unit once; its cells do not repeat it.
+8. **Every figure, link and record has a card, and there is news in it,** by the owner's words of 27 December 2026 in two applications: the cards held nothing that was not in sight and no drawing, and on the page of reports none opened. So on every page, reports too, ask of each figure, each state and each link to an order, a material or a person: what would somebody want to know next, without leaving this page? That is the card, with a small drawing where one shows more than words.
+
+   | Over | The news | Its drawing (the prop) |
+   |---|---|---|
+   | A figure of a record | What it is made of, how it moved and by how much, what is left against the pace that is needed | The sum in steps (`lines`), the last days or weeks (`course`; `bars` for what is counted anew each day, `held` for the pace that is needed) |
+   | A state | Since when, what holds it, when it was last checked and by whom | Where it stands among the others (`scale`), planned and actual (`days`) |
+   | A record, or a link to one | How far it has come, what holds it, what comes next | Which stage it stands in (`stages`), finished, in work and not begun (`shares`), its days (`days`) |
+   | A figure over a page or in a report | What is counted in one short line, the plan, what weighs most in it | The last days or weeks (`course`), its parts (`shares`) |
+   | The head of a column, a word nobody can guess that stands outside a list | What it means, in one short line | None |
+
+   - **Not in a card:** the number, the state or the name of the column over again; a definition or a source with nothing else. Words that would stand over any row are a definition, and it belongs on the head.
+   - **One drawing, two at most,** and three or four facts: a card is read in a few seconds.
+   - **First find the news, and leave a card out only where there is truly none.** The facts come from what the application has kept, and are never made up to fill a card. What it does not keep yet and people would want is a proposal in the report.
+   - **What a card fetches, it fetches afresh each time it opens;** what the row holds comes from the row. An earlier answer that was kept contradicts the row after a save.
+   - **Several that stand equal at the top:** the card names none of them as the highest, and says how many share it.
+   - **The same record has the same card on every page:** one function makes it. It shows nobody what they may not see elsewhere, a name and a price above all.
 
 ## Which shape for what
 
@@ -315,6 +343,9 @@ One kind of thing has one shape in every application. Before drawing something n
 | Two of a kind to choose between | `Facing` | Two windows |
 | A whole in its parts | `Parts`, `WipFlow`: one divided bar with its words. On a dashboard somebody makes for themselves they may choose `RingChart`, for two to six parts | A pie or a ring on a page of the application's own |
 | Things with long names, by size | `LyingBars` | Bars with cut names under them |
+| What wants a decision when a page opens | `Tiles` with a `Tile` for each: one problem, one drawing, one button | A row of figures all alike, a list of notices |
+| How far two to four lines have come, in a `Tile` | `Gauges`: half rings with the share in the middle | Rings outside a `Tile`, or for more than four: `Against` |
+| Which of a known set came in and which is missing | `Slots` in a `Tile`: a place for each, empty where it is missing | A share alone |
 | Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
 | Rows that belong under something, such as orders under their product | `DataTable` with `groupBy`; what is finished starts closed | A table for each, the name repeated in every row |
 | The state of a thing | `Status`: a sign and a word | A colour alone |
@@ -327,7 +358,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | Rows that go through stages, one part or several | `StageStop`: where it stopped and what is left there, a press shows every stage | A column for each stage of each part |
 | Where each part of one order stands, and which one holds it | `PartGrid`: parts by stations, in the panel or on the page of the order | `PartBars`, which is for a list of orders |
 | One figure before and after | `BeforeAfter`: two bars on one scale and the difference | Two figures the reader takes from each other |
-| A worked-out figure in words or in a cell | `Explained` | A footnote |
+| A worked-out figure in a line of words | `Explained`; in a table `about` of the column | A footnote |
 | One sentence to read before going on | `Notice` | A dialog |
 | Nothing yet, loading, failed | `Empty`, `Loading`, `Failed` | A blank block, a spinner over the page |
 | How old the data is | `DataAge` | Nothing |
@@ -375,7 +406,7 @@ Left out on purpose:
 | | Why |
 |---|---|
 | A slider for a number | A number cannot be hit with it. `NumberInput`. To look at another day of the same drawing, `Chart` with `choose` has one |
-| A gauge, a pie, a radar, a ring on a page of the application's own | They take room and cannot be compared. `Figure`, `Against`, `Parts` |
+| A pie, a radar, a ring on a page of the application's own | They take room and cannot be compared. `Figure`, `Against`, `Parts`. Half rings stand in a card of `Tiles` alone, two to four of them (`Gauges`) |
 | A table people pivot by hand | That is Excel's work: give the export |
 | An editor with fonts and colours | Words in a record are plain. `Textarea` |
 | A chat between people | `Comments` stand with the record they speak of |

@@ -7,6 +7,7 @@ import { type L, TODAY } from "./data";
 import { drawPages } from "./draw-page";
 import { CHECKS, DESK, entrancePage } from "./entrance-page";
 import { helpPage } from "./help-page";
+import { tilesPage } from "./tiles-page";
 
 const noop = () => {};
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -486,7 +487,6 @@ function Explaining({ l }: { l: L }) {
       sign: <H.Sign name="gap" />,
       of: l("Copper sheet 2 mm", "لوح نحاس 2 مم"),
       value: { text: "165", unit: kg, tone: "danger" },
-      counts: l("What the open orders need and nothing covers.", "ما تحتاجه الأوامر المفتوحة ولا يغطيه شيء."),
       lines: [
         { label: l("Needed", "المطلوب"), amount: 420, tone: "neutral" },
         { label: l("In the store", "في المخزن"), amount: -85, tone: "success" },
@@ -500,7 +500,6 @@ function Explaining({ l }: { l: L }) {
     {
       title: l("What is left", "الرصيد المتبقي"),
       sign: <H.Sign name="months" />,
-      counts: l("The balance at the end of each month.", "الرصيد في نهاية كل شهر."),
       course: {
         label: l("Balance, kg", "الرصيد، كجم"),
         names: [l("Dec", "ديسمبر"), l("Jan", "يناير"), l("Feb", "فبراير"), l("Mar", "مارس"), l("Apr", "أبريل")],
@@ -520,7 +519,7 @@ function Explaining({ l }: { l: L }) {
     {
       title: l("Late", "متأخر"),
       tone: "danger",
-      counts: l("The day it was promised has passed.", "اليوم الموعود مر."),
+      of: "WO-1042",
       scale: {
         at: 0,
         steps: [
@@ -531,24 +530,31 @@ function Explaining({ l }: { l: L }) {
       },
       shares: [
         {
-          label: l("Orders by state", "الأوامر حسب الحالة"),
+          label: l("Its 12 units", "وحداته الـ 12"),
           of: [
-            { label: l("Late", "متأخر"), amount: 9, tone: "danger" },
-            { label: l("At risk", "مهدد"), amount: 14, tone: "warning" },
-            { label: l("On time", "في موعده"), amount: 41, tone: "success" },
+            { label: l("Finished", "انتهت"), amount: 5, tone: "success" },
+            { label: l("In work", "في العمل"), amount: 3, tone: "info" },
+            { label: l("Not begun", "لم تبدأ"), amount: 4, tone: "rest" },
           ],
         },
+      ],
+      facts: [
+        { label: l("Late since", "متأخر منذ"), value: l("16 Dec", "16 ديسمبر"), tone: "danger" },
+        { label: l("Held by", "ينقصه"), value: l("Copper sheet 2 mm", "لوح نحاس 2 مم") },
+        { label: l("Last checked", "آخر مراجعة"), value: l("21 Dec", "21 ديسمبر"), by: l("Mona Adel", "منى عادل") },
       ],
     },
   ];
   return (
     <>
-      <H.Explains words={{ [cards[2]!.title!]: cards[2]! }} />
+      <H.Explains />
       <p className="hd-row g-gap">
         <span ref={H.explain(() => cards[0])} tabIndex={0}>
           {l("Missing", "الناقص")} <b>165</b> {kg}
         </span>
-        <H.Status tone="danger">{l("Late", "متأخر")}</H.Status>
+        <span ref={H.explain(() => cards[2])} tabIndex={0}>
+          WO-1042 <H.Status tone="danger">{l("Late", "متأخر")}</H.Status>
+        </span>
       </p>
       <div className="g-meanings">
         {cards.map((m) => (
@@ -618,6 +624,7 @@ export function kitPages(l: L): Leaf[] {
         },
       ],
     },
+    tilesPage(l, group),
     helpPage(l, group),
     entrancePage(l, group),
     ...drawPages(l, group),
