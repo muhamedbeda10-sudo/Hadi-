@@ -109,6 +109,38 @@ describe("colours", () => {
         }
     expect(low).toEqual([]);
   });
+  it("has greys without a colour of their own in the dark, a clear step apart", () => {
+    const d = LOOK.dark as Record<string, string>,
+      greys = ["bg", "surface", "quiet", "border", "track", "rule", "edge", "muted", "soft", "text"];
+    for (const name of greys) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(d[name]!.slice(i, i + 2), 16)) as [number, number, number];
+      expect(Math.max(r, g, b) - Math.min(r, g, b), name).toBeLessThanOrEqual(2);
+    }
+    const [bg, surface, quiet, border, rule] = greys.filter((n) => n !== "track").map((n) => d[n]!);
+    expect(contrast(bg!, surface!)).toBeGreaterThan(1.1);
+    expect(contrast(surface!, quiet!)).toBeGreaterThan(1.15);
+    expect(contrast(quiet!, border!)).toBeGreaterThan(1.2);
+    expect(contrast(border!, rule!)).toBeGreaterThan(1.2);
+    for (const ground of [bg!, surface!, quiet!])
+      for (const name of ["muted", "soft", "text"]) expect(contrast(d[name]!, ground)).toBeGreaterThan(8.5);
+  });
+  it("types no grey with a colour in the styles of the dark", () => {
+    const styles = readdirSync("src/styles")
+      .map((f) => readFileSync(`src/styles/${f}`, "utf8"))
+      .join("\n");
+    const dark = [...styles.matchAll(/\.hd-root\[data-theme="dark"\][^{]*\{([^}]*)\}/g)].map((m) => m[1]).join(";");
+    const parts = [...dark.matchAll(/--hd-(?:sign-(?:steel|ink)|scene)[\w-]*:[^;]*?#([0-9a-f]{6})/g)].map((m) => m[1]!);
+    expect(parts.length).toBeGreaterThan(5);
+    for (const hex of parts) {
+      const of = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      expect(Math.max(...of) - Math.min(...of), hex).toBeLessThanOrEqual(2);
+    }
+  });
+  it("draws the edge of a card with the line an application gives", () => {
+    expect(lookVars({ dark: { border: "#334455" } }, true)["--hd-card-line"]).toBe("#334455");
+    expect(lookVars({ dark: { rule: "#334455" } }, true)).not.toHaveProperty("--hd-card-line");
+    expect(lookVars({ light: { border: "#ddeeff" } }, false)).not.toHaveProperty("--hd-card-line");
+  });
   it("refuses a colour it cannot read", () =>
     expect(() => brandVars({ color: "red" }, LOOK.light as Record<string, string>, false)).toThrow(/#rrggbb/));
 });

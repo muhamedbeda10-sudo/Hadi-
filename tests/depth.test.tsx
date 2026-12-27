@@ -78,8 +78,8 @@ const cell = (row: string, column: string) =>
 
 describe("the card that explains", () => {
   const words = { Late: { counts: "Its day has passed", tone: "danger" as const } };
-  const rest = (el: Element) => {
-    fireEvent.pointerMove(el, { pointerType: "mouse", clientX: 40, clientY: 40 });
+  const rest = (el: Element, at = 40) => {
+    fireEvent.pointerMove(el, { pointerType: "mouse", clientX: at, clientY: 40 });
     act(() => void vi.advanceTimersByTime(800));
   };
   // jsdom has no PointerEvent of its own with these.
@@ -109,6 +109,40 @@ describe("the card that explains", () => {
     expect(of(screen.getByText("old"))).toMatchObject({ title: "Late" });
     expect(of(cell("A-1", "id"))).toBeUndefined();
   });
+  it("over a cell says what is of its own row, and leaves what would stand over any row to the head", () => {
+    const over = (about: H.Column<Row>["about"]) => {
+      const { unmount } = show(
+        table({ columns: [{ id: "need", header: "Needed", value: (r) => r.need, total: "sum", about }] }),
+      );
+      const ask = (q: string) => !!subjectOf(document.querySelector(`${q} [data-column="need"]`), {}),
+        is = [ask("thead"), ask('tr[data-key="A-1"]'), ask("tfoot")];
+      unmount();
+      return is;
+    };
+    const counts = "What each order takes";
+    expect(over({ counts, rule: "a", source: "b", press: "c", tone: "danger" })).toEqual([true, false, true]);
+    expect(over(() => ({ counts, value: { text: "4" }, of: "d" }))).toEqual([true, false, true]);
+    expect(over((r) => (r ? { facts: [], source: "b" } : { counts }))).toEqual([true, false, true]);
+    const line = { label: "a", amount: 1 };
+    for (const fact of [
+      { lines: [line] },
+      { shares: [{ of: [line] }] },
+      { course: { label: "a", names: ["1", "2"], values: [1, 2] } },
+      { days: [{ label: "a", date: "2026-12-01" }] },
+      { scale: { steps: [{ label: "a", tone: "main" as const }], at: 0 } },
+      { states: [{ label: "a", tone: "info" as const }] },
+      { body: "more" },
+    ])
+      expect(
+        over((r) => (r ? fact : { counts })),
+        Object.keys(fact)[0],
+      ).toEqual([true, true, true]);
+    // A sentence of its own is news, and so is any fact, though it is the same in every row.
+    expect(over((r) => ({ counts: r ? `${r.id} waits for coil` : counts }))).toEqual([true, true, true]);
+    expect(over((r) => (r ? { stages: { names: ["Cut", "Weld"], at: 1 } } : { counts }))).toEqual([true, true, true]);
+    expect(over({ counts, facts: [{ label: "Counted", value: "3 Dec" }] })).toEqual([true, true, true]);
+    expect(over((r) => (r ? null : { counts }))).toEqual([true, false, true]);
+  });
   it("opens where the mouse rests, puts the browser's own hint by, and leaves with Escape", () => {
     show(
       <>
@@ -124,6 +158,25 @@ describe("the card that explains", () => {
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(screen.queryByRole("tooltip")).toBeNull();
     expect(head).toHaveAttribute("title", "Needed");
+  });
+  it("a card straight after another keeps nothing of what the last one held", () => {
+    // What it was given first stays with it, as an answer that was fetched does.
+    const Fetched = ({ id }: { id: string }) => <p>{useState(`answer of ${id}`)[0]}</p>;
+    show(
+      <>
+        {["a", "b"].map((id) => (
+          <H.About key={id} of={() => ({ title: id, body: <Fetched id={id} /> })}>
+            <span>{`name ${id}`}</span>
+          </H.About>
+        ))}
+        <H.Explains />
+      </>,
+    );
+    vi.useFakeTimers();
+    rest(screen.getByText("name a"));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("answer of a");
+    rest(screen.getByText("name b"), 80);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("answer of b");
   });
   it("draws a sum only when its lines make it", () => {
     const { container } = show(
@@ -877,8 +930,24 @@ describe("the frame", () => {
     expect(document.querySelector(".hd-pagebar .hd-stamp")).toHaveTextContent("Stock file, 9 days old");
     expect(document.querySelector(".hd-stamp")).toHaveAttribute("data-tone", "warning");
     unmount();
-    show(frame(<p>no bar here</p>));
+    const bare = show(frame(<p>no bar here</p>));
     expect(document.querySelector(".hd-corner .hd-stamp")).toBeInTheDocument();
+    bare.unmount();
+    // A bar over one section leaves the day at the head of the page, and the page's own bar keeps it.
+    const section = show(frame(<H.PageBar label="Late" inside />));
+    expect(document.querySelector(".hd-corner .hd-stamp")).toBeInTheDocument();
+    expect(document.querySelector(".hd-pagebar .hd-stamp")).toBeNull();
+    section.unmount();
+    show(
+      frame(
+        <>
+          <H.PageBar label="Bar" />
+          <H.PageBar label="Late" inside />
+        </>,
+      ),
+    );
+    expect(document.querySelectorAll(".hd-stamp")).toHaveLength(1);
+    expect(screen.getByRole("group", { name: "Bar" }).querySelector(".hd-stamp")).toBeInTheDocument();
   });
   it("draws the day of the data at one place at a time, also where the page's bar comes later or goes", () => {
     const now = new Set<Element>(),

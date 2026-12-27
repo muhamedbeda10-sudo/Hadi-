@@ -84,7 +84,7 @@ for (const [sheet, marks] of pages)
     const given = look === own,
       seen = [await read("screen"), await read("print")],
       right = [
-        `${given ? "#010101 #ccddee" : "#0d1411 #edf3ef"} #151d19 #e3ebe7 dark`,
+        `${given ? "#010101 #ccddee" : "#141414 #f2f2f2"} #1e1e1f #e8e8e9 dark`,
         `${given ? "#fefefe #112233" : "#f7f9f8 #13201a"} #ffffff #d5deda light`,
       ];
     say(

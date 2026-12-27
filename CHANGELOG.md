@@ -12,6 +12,75 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
   - **The page on security** is shorter: it points to `docs/system.md` in place of telling it again, and a line says only what was sent to the server and what it answered. In a public repository nothing on it, or beside it, says that a weak spot is open.
 
 **How to move over:** only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, and carry over only your addresses, names and labels. What is true in the page is written anew, by one cell, and the opening screen goes into `OPENING`. Measure once again before you compare, since a wait is counted until the page is drawn and the figures of a long table come out higher. The page: take out what `docs/system.md` already says, and in a public repository also the sentence "Not whole yet."; while the repair of a weak spot is open there, all of this waits until it runs.
+## 0.23.0 (2026-12-27)
+
+Cards and tabs that show what waits, drawings in the tables, and news in every card under the hand. Not urgent. Out on the day of the owner's yes, without waiting for the Thursday.
+
+**Tabs, and cards at the top of a page,** by the owner's word of 27 December 2026, who said yes that day to pictures of both in one application and wants what is good in one in all. Off until an application asks. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`Tabs` with `look="filled"`:** the open one is a filled button in the application's own colour, on a quiet track. `icon` gives each a sign, and `waits` a figure, or words such as "11 to answer", only where work waits, in amber. `count` is not drawn in this look: a figure on every tab made them all alike.
+- **`Tiles` and `Tile`, cards of different sizes at the top of a page:** one problem, one drawing and one button each, a large figure beside its sign, clearer quiet words, and a soft light at the foot in the application's own `brand`, in the light and in the dark. In them stand `LyingBars` and `Spark`, which fill the card there, and two new drawings: **`Gauges`**, how far two to four lines have come, and **`Slots`**, a place for each paper or machine and an empty one where it is missing.
+- **The card that explains holds more:** `course` draws a bar for each day with `bars`, and with `held` the pace that is needed as a dashed line with its words; `stages` says where a thing stands on its way.
+- **Each opening of a card starts anew.** From one card straight to the next, a component in `body` kept what it had fetched for the last row under the name of the new one. This one comes by itself.
+- **Any figure and any link has such a card,** outside a table too: `about` of `Figure`, and `About` round anything else.
+- **The rule on rings** gives way in one place: half rings in a card of `Tiles`, two to four of them. Elsewhere on a page of the application's own it stands.
+
+**Drawings in a table,** by the owner's word of 27 December 2026 on the tables of one application. Off until an application gives them. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`sign` of a column, `mark` of a column and of `groupBy`:** a small drawing over the word of a head, and before the name in a cell or in the row of a group.
+- **`hue` of the table:** a colour for one of several on a page, under its heads and in what `of`, `level` and `bar` fill, on paper and on the cards of a phone too.
+- **`bar` of a column:** a figure as a bar beside it, for days late and hours, held to the largest, to a number, or to the row's own whole.
+- **`paleZero` of a column:** a 0 is pale.
+- **`none`:** one sentence in place of a table without rows.
+- **`Tally`:** one mark for each person or thing, with the figure before it; who is absent is a red diamond, who is on leave a ring. `hue` of `groupBy` takes `"main"` too, the colour of the application.
+- **`Spark`** fits its cell, where a narrow column showed two stray dots after it; a day with nothing known on either side is a dot, where it was not drawn; and with one value known it is a dot in place of a dash. These come by themselves.
+- In a list of 5,000 rows with two bar columns, a line and dots, scrolling was about 5% slower than with plain figures, and about 15% where money is written in the cells.
+
+### What a card says, and the way of working
+
+- **Every figure, link and record has a card, and there is news in it,** by the owner's words of 27 December 2026 in two applications: the cards repeated the number, said what the column means in general and named the file, had no drawing, and on the page of reports none opened. A card says facts about that very record that are not in sight, with a small drawing where it helps; a definition is one short line at most and stands on the head of the column; a card is left out only where there is truly nothing new. Which news and which drawing for what: rule 8 of "Every figure explains itself" in `docs/guide.md`. Also in the fourth piece of "What every application takes", the examples in "A layer that explains" in `docs/integration.md`, S13, the reader's page, and the fault H014. Two lessons of its first use: what a card fetches it fetches afresh each time it opens, or it contradicts its own row after a save (H015), and where several stand equal at the top it names none as the highest. Until now the rules asked for an `about` on every worked-out column and a line for every state, and that filled the cards with definitions.
+- **Nothing is built on what is not out yet,** by the owner's words of the same day: five pieces stood one on top of the other, and all waited for the first. Every piece starts from the main version and goes out as soon as it is ready; what truly needs a part of another has that part sent out first; pieces that stand on each other are taken apart. `skills/hadi/together.md`.
+- **`hadi-check --pieces` finds `about` on the columns.** It looked beside `head:`, and a column has `header:`, so an application that had it was told that it had not.
+
+### Told by applications on 0.19.0
+
+- **A card over a cell of a table opens only where it tells something of that row.** `about` given as plain words stood over every cell of the column, the same in each. Over a cell the table now asks for a fact (`facts`, `lines`, `shares`, `course`, `stages`, `days`, `scale`, `states` or `body`) or for a `counts` that is not the sentence of the head. Without one the card stays closed there, and a word of `words` in that cell is explained as before. The head and the total say what the column means, as they did.
+- **A page takes only the ready page it uses.** `hadi-ui/templates` stood in one file, so an application with several of them gave each page the table, the wizard and the sign-in too. Each has a file of its own now. Measured in a trial application with six of them, compressed: every page 74 kB before; now `Page` 2, `DataPage` 39, `RecordPage` 43, `ApprovalPage` 43, `SignInPage` 45 and `ImportPage`, which has the table and the wizard, 77.
+- **`inside` of `PageBar`:** for a bar over one section or one list inside the page. The day of the data (`start` of `AppShell` with `top="corner"`) stays at the head of the page, and the bar leaves no room for the corner.
+- **The edge that is pulled lies on the panel and no longer on the page.** The grip of the assistant and of a side panel covered 6 pixels of what stands beside it: half of a table's scroll bar, and the edge of a button there. It covers 2 now. The line and the handle look as they did, 4 pixels further in.
+
+**How to move over:** nothing has to change, and no page looks different by itself but for `Spark` in a column: look at those once. A page that is opened first in the morning takes `Tiles` for what stands above its table, with "What wants a decision, at the top of a page" in the guide; the views of a whole page take `look="filled"`, with `waits` in place of `count` where somebody has to do something. "Cards at the top of a page" in `docs/integration.md`. A table takes its signs, a colour and bars from "Drawings in a table" there. A column whose `about` is plain words has its card on the head and the total alone from now on, and a browser test that rests on such a cell looks at the head. A `PageBar` that stands inside a section takes `inside`, and css of the application's own that hid the day there goes. A browser test that takes hold of the edge of a panel takes hold of the element `.hd-edge` and not of a point in the window: its middle lies 4 pixels further into the panel. Told by one application and not seen here: tests on pinned tick boxes that broke with 0.19.0. All of them can be pressed; since 0.17.7 the cell of the tick box has `data-pin` too, so a test that counts `[data-pin]` in a row counts one more. The cards that are there are looked through once, with H014: `about` of a column becomes a function that gives the definition for `null`, the news of the row for a row, and `null` only where there is none. A line of `words` for a word that everybody understands goes, and so does one for a state in a list, since it would open in each row whose `about` gives nothing. Links, and the figures of reports, get their cards with `find`, `about` of `Figure` and `About`: with the next work on that page, or as a piece of its own where there are many. What a card should say and the application does not keep yet, such as who checked last, is a proposal in the report.
+
+## 0.22.0 (2026-12-27)
+
+A new dark, and clearer words and figures in the light too. By the owner's words of 27 December 2026: "the dark look is greenish and I do not like it", the shade they chose that day, and "make the figures and the writing clearer". Tried on the gallery alone, in Chrome. Not urgent.
+
+- **The greys of the dark have no colour in them.** Every grey of Hadi's dark leaned to green. Now they are a soft charcoal: ground `#141414`, card and table `#1e1e1f`, head of a table `#2a2a2b`, lines `#383839`, words `#f2f2f2`, quiet words `#c8c8c9`. Green is left for the brand, what is pressed and what is good.
+- **The edge of a card and of a table is seen in the dark.** A card hardly differs from its ground there (1.11, 1.09 before), so its edge is the stronger line now: 2.02 on the ground and 1.83 on the card, 1.40 and 1.29 before. It has a name of its own, `--hd-card-line`.
+- **Quiet words are clearer:** 9.96 on a card in the dark (7.32 before) and 8.23 in the light (6.23). `soft` moves with them.
+- **Words and figures are larger on the screen, in the light and the dark.** Quiet words are 14 px. Smaller are still, for want of room: the heads and the second lines of a compact table and the axes of a chart (13, were 12), the menu at the foot of a phone (12, was 11), the words under the signs of a narrow menu (11 and 12, as they were), and words inside small drawings (12 or 13).
+
+| | Comfortable | Compact |
+|---|---|---|
+| Notes, heads of a table (`fs-note`) | 14, was 12 | 14, was 12; in a table 13 |
+| Tables (`fs-table`) | 15, was 14 | 14, was 13 |
+| Words (`fs-body`) | 15, was 14 | 15, was 14 |
+| Headings (`fs-heading`), titles (`fs-title`) | 18 and 24, as before | 17 and 21, were 16 and 20 |
+| Large figures (`fs-figure`) | 36, was 32 | 28, was 24 |
+
+  Figures in a `DataTable` weigh 600 (500 before); one that reached what it is held to (`of`) stays at 500, so the one that stopped on the way stands out. Large and larger text, which a person chooses, grew with them. The board keeps its sizes. A row of `DateRows` is 46 high in place of 40, unless `high` is given.
+- **The signs have more depth in the dark:** a fuller colour, and more between their three sides. Their steel is plain grey.
+- **The scene behind the way in stands on the ground of the page** in the dark, `--hd-bg`, with lines that take a little of the brand, and the form over it has an edge. The floor was the brand's colour before. What the factory makes keeps the brand's.
+- **The faint grounds of the states** (badges, notices, a chosen row) are a little lighter in the dark, so that they stand out from the lighter card as they did.
+
+**How to move over.** Nothing to write. What looks different, and is to be looked at once in the application:
+
+- **Every page, in the light and the dark:** words and rows are a little larger. A row of one line in a table grows by a pixel or less, one with a word under a word by three to six. Look at the heads of narrow columns first: one that just fitted is cut a letter or two sooner, so give it a few pixels. An application that wrote sizes over Hadi's (`--hd-fs-…`) keeps its own.
+- **Every page in the dark.**
+- **Paper keeps its sizes,** so a sheet that just fitted still does. Its quiet words are darker.
+- **An application with its own `look`** keeps its colours and gets the sizes. In the dark its colours change only where it leaves one to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some of the ten greys (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) and leaves others now gives all of them, or none. The edge of its cards is its own `border`. What `lookLeft` does not name: the floor of the scene behind the way in is its own `bg`, the steel there is plain grey, and the signs are fuller. One that wrote `--hd-border` in a stylesheet of its own, and not in a `look`, writes `--hd-card-line` beside it.
+- **An application that already laid grey over Hadi's green** in the dark can delete that.
+- A test that holds a dark colour or a size of Hadi as a number is written anew.
 
 ## 0.21.0 (2026-12-27)
 

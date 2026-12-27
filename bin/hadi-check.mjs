@@ -149,7 +149,8 @@ export function pieces(root, skip = []) {
     if (part === "about")
       return (
         taken.has("Explains") &&
-        (taken.has("explain") || all.some(({ text }) => /\bhead:/.test(text) && /(?<![\w$.])about\s*[:,(}]/.test(text)))
+        (taken.has("explain") ||
+          all.some(({ text }) => /\bheader:/.test(text) && /(?<![\w$.])about\s*[:,(}]/.test(text)))
       );
     const [name, prop] = part.split("."),
       own = [...(taken.get(name) ?? [])];

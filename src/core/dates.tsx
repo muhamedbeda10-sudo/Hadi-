@@ -62,7 +62,7 @@ export interface DateRowsProps<R> {
   /** The heads of the columns beside the dates and their widths. `last` stays in sight at the far edge, such as what has no date yet. */
   names: { head: string; wide?: number };
   last?: { head: string; wide?: number };
-  /** The height of a row. */
+  /** The height of a row, 46 when left out. */
   high?: number;
   /** A line over all rows on this day: `2026-12-26`. While it is in sight, the button that goes into the time goes into its month. */
   today?: string;
@@ -161,7 +161,7 @@ const MORE = 6,
 
 /** Rows over dates: the names stay at the side and the dates on top, and only the rows in sight are drawn, so a thousand orders move as easily as ten. A timeline of what happens when, or a map of squares that shows where it runs short. A grid for the keyboard: arrows, Page Up and Down, Home and End. */
 export function DateRows<R>(props: DateRowsProps<R>) {
-  const { label, rows, rowKey, time, by = "days", least: needs, names, last, high: tall = 40 } = props,
+  const { label, rows, rowKey, time, by = "days", least: needs, names, last, high: tall = 46 } = props,
     { today, draw, tell, onOpen, openKey } = props,
     { format, t, wider: larger, dir } = useHadi(),
     rtl = dir === "rtl",

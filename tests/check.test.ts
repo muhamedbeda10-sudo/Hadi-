@@ -230,7 +230,7 @@ describe("hadi-check --pieces", () => {
         }).root,
       );
     const bar = with_('"bar"', ""),
-      corner = with_('{"corner"}', `const columns = [{ id: "n", head: "Name", about }];`);
+      corner = with_('{"corner"}', `const columns = [{ id: "n", header: "Name", about }];`);
     expect(bar["One first line"]!.not).toEqual(["AppShell.top"]);
     expect(corner["One first line"]!.not).toEqual([]);
     expect(bar["A card that explains whatever the hand rests on"]!.not).toEqual(["about"]);

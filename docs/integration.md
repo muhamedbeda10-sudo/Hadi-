@@ -174,6 +174,42 @@ For figures of one kind beside each other, such as machines by day. Each part st
 - **`now`** marks one column, from its head to the foot. One in a table.
 - `level` and `of` do not go together in one column: `of` is how far a figure has come to what was asked, `level` how it stands to what is usual. A total shows no level. Both want numbers: a figure that comes from the server as text shows neither.
 
+## Drawings in a table
+
+What makes one table of several easy to tell apart and quick to read. Each part stands alone, and a table that gives none of them looks as it did.
+
+```tsx
+<DataTable
+  hue={lines.indexOf(line) + 1}
+  none="No open orders in this line."
+  groupBy={{ key: (r) => r.product, mark: (id) => <Sign name="transformer" /> }}
+  columns={[
+    { id: "id", header: "Order", value: (r) => r.id, pinned: true, mark: (r) => <PartSign of={r} /> },
+    ...stages.map((s) => ({ id: s.id, header: s.name, sign: s.sign, kind: "number", paleZero: true,
+      value: (r) => r.made[s.id], of: (r) => r.quantity })),
+    { id: "made", header: "Made", kind: "number", width: 170, value: (r) => r.made.done, bar: { to: (r) => r.quantity } },
+    { id: "late", header: "Days late", kind: "number", width: 150, value: (r) => r.daysLate, paleZero: true, bar: { hue: "danger" } },
+    { id: "week", header: "Last 7 days", width: 116, value: (r) => r.week.at(-1),
+      cell: (r) => <Spark values={r.week} label="Made, last 7 days" /> },
+    { id: "people", header: "People", width: 130, value: (r) => r.came,
+      cell: (r) => <Tally label="People" figure={r.came} items={[
+        { label: "came", count: r.came, hue: "success" },
+        { label: "absent", count: r.absent, hue: "danger" },
+        { label: "on leave", count: r.leave, hollow: true } ]} /> },
+  ]}
+  …
+/>
+```
+
+- **`hue` of the table** is for one of several on a page, such as a line of products: `"main"` for the colour of the application, or a number from 1 on. It stands under the heads and in what `of`, `level` and `bar` fill, on paper too, and on a phone's card `of` is a line under the figure. A tone, such as `"danger"`, only where the table itself is a state.
+- **`sign` of a column** is a drawing over the word of its head, and **`mark`** one before what a cell or a group is called. They say nothing to a screen reader, so the word stays. Give the first column about 40 px more, for a name of a group keeps to it where a total follows.
+- **`bar`** draws a figure beside itself. Without `to`, the longest is the largest figure of all the rows, which says who has most; with a number, such as 24 for hours, it says how much of that; with a function, the whole is the row's own and what is left of it is drawn too. With `server` give `to`, for the table knows one page alone. `hue` may be a function, for a limit of the application's own. No bar where the figure is not known, is 0 with no whole of its own, or arrives as text. Where the column has a `cell`, let it return words, such as "12.5 h": the bars then keep the room of the longest and stay as long as their figures say. An element, such as a field to type in, takes that room from its own bar alone, and the longest bars come out shorter: no `bar` there.
+- **`paleZero`** where most rows have a 0 and the others are what counts. Not where a 0 is the bad news, nor beside `level`, which says by itself how a 0 stands.
+- **`of` or `bar`, not both,** for the same figure in one table: they say the same.
+- **`Spark`** shrinks with its column. A day nobody recorded is null: a gap, and never a 0.
+- **`Tally`** is for what a person can count, up to about forty. Things rather than people: `shape="bar"`. The figure goes before it, in `figure`. A mark in the colour of danger is a diamond and one of `hollow` a ring, so that no kind is told by its colour alone; give two other kinds in one cell no other colours without a figure for each.
+- **`none`** is one sentence in place of the whole table, while it has no rows, is not loading and has not failed, is not filtered by its own heads and does not fill the window. `toolbar` stays over it, so a choice there can be taken back. Use `empty` where there is something to do about it.
+
 ## The parts of an order in one cell
 
 One small upright bar for each part, as high as its finished units of the quantity, for a list of orders.
@@ -194,24 +230,90 @@ import { PartBars } from "hadi-ui/production";
 - `value` is what the column sorts, filters and exports by. Where a file has to hold the figures, give `toCsv` a column for each part in its place.
 - The cell opens its own words, so its column takes no `about`.
 
+## Cards at the top of a page
+
+```tsx
+import { Button, Gauges, LyingBars, Sign, Slots, Tabs, Tile, Tiles } from "hadi-ui";
+
+<Tabs look="filled" label="Records" value={view} onChange={setView} tabs={[
+  { value: "look", label: "To look at", icon: <Eye />, waits: open.length },
+  { value: "papers", label: "Papers", icon: <FileText />, waits: missing ? `${missing} missing` : 0 },
+  { value: "rows", label: "All rows", icon: <Rows3 /> }]} />
+
+<Tiles label="Decide first">
+  {late.length > 0 && <Tile size="tall" title={`${late.length} orders are late`} note="The oldest 21 days"
+    sign={<Sign name="core" />} figure={{ value: format.number(left), label: "units left", tone: "danger" }}
+    foot={<b>Cutting holds 8 of them</b>} action={<Button variant="main" onClick={call}>See who to call</Button>}>
+    <LyingBars label="Late orders by size" items={bySize} />
+  </Tile>}
+  <Tile size="wide" title="This month will not finish at this pace" note="6 working days left">
+    <Gauges label="Finished of the plan" items={[{ label: "Panels", done: 90, of: 250, hue: 1, note: "Needs 27 a day" }]} />
+  </Tile>
+  <Tile title="1 paper of 24 is missing" note="Bending, day" action={<Button onClick={openPapers}>See the papers</Button>}>
+    <Slots label="Papers of 23 December" items={papers} />
+  </Tile>
+</Tiles>
+```
+
+- The light and the open tab take `brand` of the application, in the light and in the dark. Nothing to set.
+- `done` of `Gauges` is null where nobody knows and `of` null where there is no plan: both a dash. `hue` is the colour a line has on every page.
+- A gap in the grid is filled by a later card, so the order on the page may differ a little from the order in the code. Three columns from 1000 pixels of the place it stands in, two from 640.
+
 ## A layer that explains
 
 One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.
 
 ```tsx
-const words = { Late: { tone: "danger", counts: "The day it was promised is over and it is not finished." } };
+const words: Record<string, Meaning> = { "On hold": { tone: "warning", counts: "Quality has stopped it: nobody moves it." } };
 <HadiProvider …><Explains words={words} find={find} />…</HadiProvider>
 
-{ id: "short", head: "Short", value: (r) => r.short, about: (r) => r && { counts: "Needed and neither here nor coming.",
-  lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "Short", amount: r.short }] } }
-<li ref={explain(() => ({ title: "Waits for a date", counts: "…" }))}>
+{ id: "short", header: "Short", kind: "number", value: (r) => r.short, about: (r) =>
+  // The head: what it means, once.
+  !r ? { counts: "Needed and neither here nor coming." }
+  // A row with nothing to add: no card.
+  : !r.short ? null
+  // A row: its own sum, and what happened to it.
+  : { lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "On its way", amount: -r.coming }, { label: "Short", amount: r.short }],
+      facts: [{ label: "Last counted", value: format.date(r.countedOn), by: r.countedBy }, { label: "Short since", value: format.date(r.shortSince) }] } }
+// One function makes the card of an order, for every page, with a drawing of how far it has come.
+const orderCard = (o): Meaning => ({ title: o.id, sign: <Sign name="core" />,
+  shares: [{ label: "Its units", of: [{ label: "Finished", amount: o.done, tone: "success" }, { label: "Left", amount: o.count - o.done }] }],
+  facts: [{ label: "Held by", value: o.heldBy ?? "Nothing" }, { label: "Last entry", value: format.date(o.lastAt), by: o.lastBy }] });
+
+// A link to an order, wherever it stands: outside the component, or in useCallback.
+const find = (el) => { const id = el.getAttribute("href")?.match(/^\/orders\/([^/?#]+)(?:[?#].*)?$/)?.[1], o = id && orders.get(id); return o ? orderCard(o) : null; };
+
+// A figure over a page or in a report: its last days. In place of `how`, which holds words and a sum and no drawing.
+<Figure value="112" label="units made today" about={() => ({ title: "Made today", counts: "Whole units that passed painting.",
+  course: { label: "Last 5 days", names: ["Mon", "Tue", "Wed", "Thu", "Fri"], values: [96, 104, null, 98, 112], bars: true } })} />
 ```
 
-- A table says it once for a column with `about`: words for all its cells, or a function of the row, which gets `null` on the head and on a total. The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
-- `words` goes by a word as it is drawn, in the language of the page. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
-- `find` is for what the library cannot know, such as a link to an order. Keep it one function from one drawing to the next.
+- **Every figure, state, record and link has a card with news in it, and a small drawing where it helps;** which one for what: rule 8 of "Every figure explains itself" in `docs/guide.md`. The library itself puts the name of the column, the name of the row and, in a column with a `kind`, the figure at the top of the card of a cell. These are in sight already, so an `about` that adds only a definition or a `source` is a card with nothing new.
+- `about` of a column is a function of the row, which gets `null` on the head and on a total: there it gives the definition, for a row its facts, and `null` for a row that has none. Given as plain words it stands on the head and the total alone: over a cell a card opens only where it tells a fact of that row (`facts`, `lines`, `course`, `stages` and the like) or a sentence that the head does not have. A fact that the row does not hold yet is fetched when the card opens, by a component in `body`, and only where the row says that there is something to fetch: the card is open before the answer comes. It is fetched at each opening, and what an earlier opening brought is not shown: each opening starts that component anew, also from one card straight to the next.
+- The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
+- `words` goes by a word as it is drawn, in the language of the page, and says the same wherever that word stands. So it is for a word that somebody new cannot guess, in one short line. In a table the `about` of the state's column stands above it, and says since when this one is so and what holds it; where that gives null, the line in `words` opens, the same in every row. So a state that can have nothing to add in a list has no line in `words`: the head of its column explains it. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
+- `find` is for what the library cannot know: a link to an order, and a cell of `TreeTable`, by its `data-column` and `data-key`. Keep it one function from one drawing to the next.
 - `title` on an element and hover words of the application's own come off what it explains, or both open. `headTitle={false}` does that for the heads of a table.
-- It is never the only place something is said: what a person needs for the work stands on the page.
+- **A figure or a link outside a table** has its card too: `about` of `Figure`, or `About` round it. For links of one kind all over the application, `find` once, as above.
+
+  ```tsx
+  <Figure value="342" label="finished this month" about={() => ({
+    title: "This month",
+    // A bar for each day, and the pace that is needed as a dashed line with its words.
+    course: { label: "Finished each day", names: days, values: made, bars: true, held: { value: 40, label: "Needed 40" } },
+    facts: [{ label: "Days left", value: "6" }] })} />
+  <About of={() => ({ title: "WO-1042", of: "Panel B",
+    // The third of five, counted from 0. As many as there are stages: all are done.
+    stages: { names: ["Cutting", "Bending", "Welding", "Painting", "Packing"], at: 2 },
+    facts: [{ label: "Stands there since", value: "4 days", tone: "warning" }] })}>
+    <Link href="/orders/1042">WO-1042</Link>
+  </About>
+  ```
+
+  Where nothing in `About` can be reached by the keyboard, give what stands in it `tabIndex={0}`; `Figure` does it by itself. Inside a link or a button, and in each row of a long table, that is a stop too many for the Tab key: there the `about` of the column, or `About` round the link, takes its place.
+
+  What a card can draw: `course` (a line, or `bars`), `stages`, `lines` of a sum, `shares`, `days` between two dates, `scale`, `facts`, and in `body` a part of the application's own.
+- It is never the only place something is said: what a person needs for the work stands on the page. A phone's cards have no heads, so a definition on the head is not read there.
 
 An application that keeps a layer of its own finds the column in `data-column` on heads, cells, totals and phone cards, and the row in `data-key`. Keep the key and not the element, since a long list takes rows out while it scrolls; draw it in `useHadi().portal`, and let one listener on `window` in the capture phase close it with Escape.
 
@@ -290,7 +392,7 @@ export const PlantLogo = (p: { size?: number; name?: string; opens?: boolean; mo
 - **Only a picture there is?** `src`, and `darkSrc`: it moves as a whole. An SVG of the logo is better.
 - **`Entrance` goes round the page, not into it.** The scene is a file of its own (about 8 kB as it travels, no package behind it), fetched after the form is there. It takes `brand` or the `look`, light and dark. Where the computer has no graphics card, the network does not bring it, or somebody saves their data, the logo stands in its place; where less movement is asked for, one moment of it stands still; in a tab nobody sees it rests; a computer that cannot keep up gets fewer points and then a still picture. On a phone it is the upper part of the page.
 - **Another page at the door,** such as a first password: give it `<main className="hd-signin"><div className="hd-signin-box">`, the logo first in it, and put the same `Entrance` round it.
-- **Its colours** are worked out from the brand. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
+- **Its colours** are worked out from the brand; in the dark the floor is the ground of the page and the steel plain grey. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
 - **An application with a policy for scripts (CSP)** needs nothing for it: the scene is a file like its others.
 - **Another factory's scene:** `docs/scenes.md`.
 ## What came out since the person was last here
@@ -385,7 +487,7 @@ addEventListener("pagehide", send);
 
 Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the `hd-*` components and styles no plain element, so the screens you have keep their layout. Put `class="hd-root" data-density="compact"` on `<html>`, set the dark theme with `data-theme="dark"` or a class `dark` there, and point your own colour names at the `--hd-*` tokens.
 
-**Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's green ones. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
+**Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's: green for what is pressed, and greys. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
 
 ```ts
 import { lookCss } from "hadi-ui";

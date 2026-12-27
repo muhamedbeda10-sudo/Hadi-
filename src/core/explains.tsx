@@ -1,9 +1,18 @@
 import { FileText, MousePointerClick } from "lucide-react";
-import { type CSSProperties, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { daysBetween } from "../foundation/format";
 import { useHadi } from "../foundation/provider";
-import { askMark, askTable, type Meaning } from "./meaning";
+import { askMark, askTable, explain, type Meaning } from "./meaning";
 import { Badge } from "./show";
 
 /** A hand that rests so long wants to know. Where a card was open a moment ago the next comes sooner; a head is passed more often than asked. In milliseconds. */
@@ -38,6 +47,13 @@ const drawnIn = (el: Element): string[] => {
     .trim();
   return [own, ...[...el.children].flatMap(drawnIn)].filter(Boolean);
 };
+/** The words of a tab or a choice, without those that say what waits there. */
+const namedBy = (e: Element) => {
+  const waits = [...e.querySelectorAll("[data-waits]")].map(textOf);
+  return drawnIn(e)
+    .filter((w) => !waits.includes(w))
+    .join(" ");
+};
 type Words = Record<string, Meaning>;
 type Find = (el: Element) => Meaning | null | undefined;
 
@@ -58,7 +74,7 @@ export function subjectOf(from: Element | null, words: Words, find?: Find): Subj
       if (what) state = { el: e, row, what };
     }
     if (e.matches("[role=tab],.hd-tabs>a,.hd-segmented>*,.hd-legend li,.hd-parts li")) {
-      const [, name = "", count] = /^(.*?)\s*([\d.,٠-٩]+)?$/.exec(drawnIn(e).join(" ")) ?? [],
+      const [, name = "", count] = /^(.*?)\s*([\d.,٠-٩]+)?$/.exec(namedBy(e)) ?? [],
         what = known(name);
       if (what) return { el: e, row: e, what: { ...what, value: what.value ?? (count ? { text: count } : undefined) } };
       if (state) return state;
@@ -96,15 +112,15 @@ function ofCell(e: HTMLElement, column: string): Meaning | null {
 }
 
 export interface ExplainsProps {
-  /** What the words of the application mean, by the words as they are drawn: a state, a tab, a choice, a name beside its value. */
+  /** One short line for a word that somebody new cannot guess, by the word as it is drawn: a tab, a choice, a name beside its value. It says the same wherever the word stands, over every row too. */
   words?: Record<string, Meaning>;
   /** For what the library cannot know, such as a link to an order: gets each element from the inside out until it answers. Keep it the same function from one drawing to the next. */
   find?: (el: Element) => Meaning | null | undefined;
 }
-/** One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what the figure, the state or the name there is and what it is made of, beside it and never over it. A column says it with `about`, one thing with `explain`, the application's words with `words`. */
+/** One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what is not in sight about the figure, the state or the name there, beside it and never over it; with nothing new to say it stays closed. A column says it with `about`, one thing with `explain`, the application's words with `words`. */
 export function Explains({ words = {}, find }: ExplainsProps) {
   const { portal, dir } = useHadi();
-  const [on, setOn] = useState<(Subject & { keys: boolean }) | null>(null);
+  const [on, setOn] = useState<(Subject & { keys: boolean; nth: number }) | null>(null);
   const card = useRef<HTMLDivElement>(null),
     now = useRef({ on, words, find }),
     /** Puts the card where it belongs again. False: what it speaks of is no longer in sight. */
@@ -115,7 +131,9 @@ export function Explains({ words = {}, find }: ExplainsProps) {
   const show = useCallback(
     (next: Subject | null, keys = false) =>
       setOn((was) =>
-        next && was?.el === next.el && (was.keys || !keys) && was.el.isConnected ? was : next && { ...next, keys },
+        next && was?.el === next.el && (was.keys || !keys) && was.el.isConnected
+          ? was
+          : next && { ...next, keys, nth: (was?.nth ?? 0) + 1 },
       ),
     [],
   );
@@ -306,7 +324,8 @@ export function Explains({ words = {}, find }: ExplainsProps) {
   if (!portal) return null;
   const drawn = on && (
     <div className="hd-meaning" ref={card} role={on.keys ? undefined : "tooltip"}>
-      <MeaningCard of={on.what} />
+      {/* From one card straight to the next: what a `body` fetched for the last one does not stay under the new name. */}
+      <MeaningCard key={on.nth} of={on.what} />
     </div>
   );
   // Whoever asks by the keyboard hears it: the region is there before the words come.
@@ -318,6 +337,15 @@ export function Explains({ words = {}, find }: ExplainsProps) {
       {!on?.keys && drawn}
     </>,
     portal,
+  );
+}
+
+/** Gives a card of `Explains` to whatever stands in it, outside a table too: a figure, a name, a link. `of` is asked when somebody rests on it, and null opens nothing. */
+export function About({ of, children }: { of: Meaning | (() => Meaning | null); children: ReactNode }) {
+  return (
+    <span className="hd-about" ref={explain(() => (typeof of === "function" ? of() : of))}>
+      {children}
+    </span>
   );
 }
 
@@ -359,6 +387,7 @@ export function MeaningCard({ of: m }: { of: Meaning }) {
       )}
       {m.counts && <p>{m.counts}</p>}
       {m.scale && <Scale {...m.scale} />}
+      {m.stages && <Stages {...m.stages} />}
       {m.lines && <SumBars of={m.lines} />}
       {m.shares?.map((s, i) => (
         <Shares key={i} {...s} />
@@ -468,17 +497,19 @@ function Shares({ label, of }: NonNullable<Meaning["shares"]>[number]) {
   );
 }
 const W = 312,
-  H = 106,
-  SIDE = 16,
-  HEAD = 14,
-  FOOT = 40;
-function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Meaning["course"]>) {
+  SIDE = 16;
+function Course({ label, names, values, at, tone = "neutral", held, bars }: NonNullable<Meaning["course"]>) {
   const { format, dir, t } = useHadi(),
     id = useId(),
-    known = values.filter((v): v is number => v !== null);
-  if (known.length < 2) return null;
-  const low = Math.min(0, ...known),
-    high = Math.max(0, ...known),
+    known = values.filter((v): v is number => v !== null),
+    // Over bars there is room for the figure of the highest one: on the bar itself it could not be read.
+    HEAD = bars ? 24 : 14;
+  if (known.length < (bars ? 1 : 2)) return null;
+  const low = Math.min(0, held?.value ?? 0, ...known),
+    high = Math.max(0, held?.value ?? 0, ...known),
+    // Under the days a figure below zero has its room; bars that all stand use it for themselves.
+    H = HEAD + 92,
+    FOOT = bars && low === 0 ? 20 : 40,
     turn = (x: number) => (dir === "rtl" ? W - x : x),
     x = (i: number) => turn(SIDE + (i * (W - 2 * SIDE)) / Math.max(1, values.length - 1)),
     y = (v: number) => HEAD + ((high - v) / (high - low || 1)) * (H - HEAD - FOOT);
@@ -487,12 +518,24 @@ function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Mean
     .reduce<number[][]>((all, v, i) => (v === null ? [...all, []] : [...all.slice(0, -1), [...all.at(-1)!, i]]), [[]])
     .filter((r) => r.length);
   const path = (r: number[]) => r.map((i, k) => `${k ? "L" : "M"}${x(i)} ${y(values[i]!)}`).join(""),
-    mark = at ?? values.indexOf(Math.min(...known)),
+    // Of a balance the lowest says most. Of what is made each day the least is mostly today, not yet over: there it is the last one known.
+    mark = at ?? (bars ? values.findLastIndex((v) => v !== null) : values.indexOf(Math.min(...known))),
     here = values[mark],
-    every = Math.ceil(values.length / 6);
+    // A figure stands over its own bar, also over the last one: only its half width keeps it from the edge.
+    room = bars ? format.number(here ?? 0).length * 3.5 : 30,
+    every = Math.ceil(values.length / 6),
+    wide = Math.min(22, ((W - 2 * SIDE) / Math.max(1, values.length - 1)) * 0.62);
   return (
     <figure className="hd-meaning-course">
-      <figcaption>{label}</figcaption>
+      <figcaption>
+        {label}
+        {held && (
+          <span>
+            <i aria-hidden />
+            {held.label}
+          </span>
+        )}
+      </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
@@ -506,24 +549,43 @@ function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Mean
             <rect y={y(0)} width={W} height={H - y(0)} />
           </clipPath>
         </defs>
-        {(["o", "u"] as const).map((side) => (
-          <g key={side} clipPath={`url(#${id}${side})`} data-tone={side === "o" ? tone : "danger"}>
-            {runs.map((r) => (
-              <path key={r[0]} className="hd-area" d={`${path(r)}L${x(r.at(-1)!)} ${y(0)}L${x(r[0]!)} ${y(0)}Z`} />
-            ))}
-            {runs.map((r) => (
-              // One that stands alone between two that are not known is a dot.
-              <path key={r[0]} className="hd-stroke" d={r.length > 1 ? path(r) : `${path(r)}h.01`} />
-            ))}
-          </g>
-        ))}
+        {bars &&
+          values.map(
+            (v, i) =>
+              v !== null && (
+                <rect
+                  key={i}
+                  className="hd-meaning-bars"
+                  data-tone={v < 0 ? "danger" : tone}
+                  data-here={i === mark || undefined}
+                  x={x(i) - wide / 2}
+                  width={wide}
+                  y={Math.min(y(0), y(v))}
+                  height={Math.max(v ? 1.5 : 0, Math.abs(y(v) - y(0)))}
+                  rx={2}
+                />
+              ),
+          )}
+        {!bars &&
+          (["o", "u"] as const).map((side) => (
+            <g key={side} clipPath={`url(#${id}${side})`} data-tone={side === "o" ? tone : "danger"}>
+              {runs.map((r) => (
+                <path key={r[0]} className="hd-area" d={`${path(r)}L${x(r.at(-1)!)} ${y(0)}L${x(r[0]!)} ${y(0)}Z`} />
+              ))}
+              {runs.map((r) => (
+                // One that stands alone between two that are not known is a dot.
+                <path key={r[0]} className="hd-stroke" d={r.length > 1 ? path(r) : `${path(r)}h.01`} />
+              ))}
+            </g>
+          ))}
         <line x1={0} x2={W} y1={y(0)} y2={y(0)} />
+        {held && <line data-held x1={0} x2={W} y1={y(held.value)} y2={y(held.value)} />}
         {here !== null && here !== undefined && (
           <>
-            <circle cx={x(mark)} cy={y(here)} r={4.5} data-tone={here < 0 ? "danger" : tone} />
+            {!bars && <circle cx={x(mark)} cy={y(here)} r={4.5} data-tone={here < 0 ? "danger" : tone} />}
             <text
               data-here
-              x={Math.min(W - 30, Math.max(30, x(mark)))}
+              x={Math.min(W - room, Math.max(room, x(mark)))}
               y={y(here) - 9 < 11 || (here < 0 && y(here) - y(0) < 22) ? y(here) + 17 : y(here) - 9}
               textAnchor="middle"
             >
@@ -541,6 +603,28 @@ function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Mean
         )}
       </svg>
     </figure>
+  );
+}
+/** The stages as a chain: those behind it filled, the one it stands in marked, and in words which one that is. */
+function Stages({ names, at, tone = "warning" }: NonNullable<Meaning["stages"]>) {
+  const { format, t } = useHadi(),
+    last = names.length - 1,
+    all = at > last;
+  if (last < 0) return null;
+  return (
+    <div className="hd-meaning-stages">
+      <span aria-hidden>
+        {names.map((s, i) => (
+          <i key={s} data-tone={i < at ? "success" : i === at ? tone : undefined} data-on={i === at || undefined} />
+        ))}
+      </span>
+      <p>
+        <b>{all ? t.done : names[Math.max(0, at)]}</b>
+        <small>
+          {format.number(Math.min(at, last) + 1)} {t.of} {format.number(names.length)}
+        </small>
+      </p>
+    </div>
   );
 }
 function Scale({ steps, at }: NonNullable<Meaning["scale"]>) {

@@ -37,12 +37,60 @@ const tried = async ([lang, theme, width]) => {
   };
   const clean = async (name) => {
     await page.waitForTimeout(260);
-    const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+    const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
+      // As in use-works.mjs: the card is told beside what it is about, so it is no part of the page's places.
+      (b) => !(name.startsWith("card") && b.startsWith("axe region:")),
+    );
     say(`${who} ${name}: no faults`, bad.length === 0, bad.join(" | ").slice(0, 500));
     await page.screenshot({ path: join(out, `draw-${name.replace(/ /g, "-")}-${lang}-${theme}-${width}.png`) });
   };
   const press = (at) => (phone ? at.tap() : at.click());
   try {
+    await go("tiles");
+    const tab = page.locator(".hd-tabs[data-look=filled]").first(),
+      open = () => tab.locator("[aria-selected=true]").evaluate((e) => getComputedStyle(e).backgroundColor),
+      shut = () =>
+        tab
+          .locator("[aria-selected=false]")
+          .first()
+          .evaluate((e) => getComputedStyle(e).backgroundColor);
+    await press(tab.locator("[role=tab]").nth(1));
+    say(
+      `${who} the open tab is a filled button`,
+      await comes(async () => (await open()) !== "rgba(0, 0, 0, 0)" && (await shut()) === "rgba(0, 0, 0, 0)"),
+    );
+    say(`${who} no figure where nothing waits`, (await tab.locator("[role=tab]").nth(3).locator("b").count()) === 0);
+    const boxes = await page.locator(".hd-tile").evaluateAll((all) =>
+      all.map((e) => {
+        const r = e.getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
+      }),
+    );
+    const wide = new Set(boxes.map((b) => b[0])).size;
+    say(`${who} the cards stand as the room allows`, wide === (phone ? 1 : 3), String(wide));
+    say(
+      `${who} and none lies over another`,
+      boxes.every((a, i) =>
+        boxes.every((b, k) => k <= i || a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1]),
+      ),
+    );
+    const card = page.locator("[role=tooltip].hd-meaning"),
+      figure = page.locator(".hd-fig", { hasText: "342" }),
+      link = page.locator(".hd-about a");
+    if (phone) await figure.tap();
+    else await figure.hover();
+    say(`${who} a figure outside a table opens its card`, await comes(async () => (await card.count()) === 1));
+    say(`${who} with a bar for each day`, (await card.locator("rect.hd-meaning-bars").count()) === 7);
+    await clean("card of a figure");
+    await page.keyboard.press("Escape");
+    if (!phone) {
+      await link.hover();
+      say(`${who} so does a link`, await comes(async () => (await card.locator(".hd-meaning-stages").count()) === 1));
+      await page.keyboard.press("Escape");
+    } else {
+      await link.tap();
+      say(`${who} a tap on a link only follows it`, !(await comes(async () => (await card.count()) === 1)));
+    }
     await go("drawings");
     const chart = page.locator(".hd-chart").first(),
       steps = () => chart.locator(".hd-where ol > li").count(),
@@ -152,7 +200,7 @@ const tried = async ([lang, theme, width]) => {
       });
     const first = await covered();
     say(`${who} no dot lies on a word`, first.words > 1 && first.moved > 0 && !first.hit, JSON.stringify(first));
-    await grid.evaluate((g) => g.scrollTo({ top: 4000 }));
+    await grid.evaluate((g) => g.scrollTo({ top: 4600 }));
     const holes = await comes(() =>
       grid.evaluate((g) => {
         const r = g.getBoundingClientRect(),

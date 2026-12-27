@@ -153,6 +153,7 @@ const groups = {
   mine: "A page of cards a person makes",
   wall: "The large screen",
   trend: "Small charts",
+  tiles: "Cards at the top of a page",
   zoom: "Larger and smaller",
   assistant: "The assistant",
   said: "An answer in its parts",
@@ -195,10 +196,11 @@ for (const f of ["materials", "production", "procurement", "scheduling", "nestin
   }
 }
 let tem = `${head}# Page templates\n\n\`import { DataPage } from "hadi-ui/templates"\`. Each can be seen in the gallery.\n\n`;
-for (const c of parse("templates/index")) {
-  tem += entry(c);
-  count.templates++;
-}
+for (const [, f] of read("src/templates/index.ts").matchAll(/from "\.\/([\w-]+)"/g))
+  for (const c of parse(`templates/${f}`)) {
+    tem += entry(c);
+    count.templates++;
+  }
 writeFileSync(at("docs/components.md"), core);
 writeFileSync(at("docs/modules.md"), mod);
 writeFileSync(at("docs/templates.md"), tem);
