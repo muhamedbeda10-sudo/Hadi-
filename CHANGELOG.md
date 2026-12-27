@@ -2,6 +2,15 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.3 (2026-12-27)
+
+A long `DataTable` scrolls with about 40% less work for the browser. Nothing looks different. Asked for by one application, which found both causes. Not urgent. Measured on a made-up table of 2,400 rows and 22 columns with signs in its heads, 40 steps of the wheel at 1833 x 926 in Chromium; on no application yet.
+
+- **One rule of the heads with a `sign` made the browser work out the look of every cell anew at every step.** The row of the heads says so itself now (`data-signs`). That part went from about 560 to 130 ms. It costs a page with such a table whenever something on it is drawn, so opening one may gain too: on the made-up page it did not.
+- **A row that stays in view keeps its cells while the table scrolls.** Until now each step made all of them anew. The table's own code went from about 310 to 190 ms. The same holds when a row is chosen or opened. Any new drawing by the page, other columns, widths, words or sizes make every cell anew, as before.
+
+**How to move over.** Nothing has to change, with one thing to look at: a `cell` that reads a figure from outside its row, such as the time now or a variable that no state holds, showed the newer one whenever the table was scrolled, by chance. It now shows it when the page draws the table again, so such a figure belongs in the rows or in a state of the page. An application that took the rule with `:has(>th>.hd-th-sign)` out by its own CSS, or put a patched `DataTable` in place, takes that out.
+
 ## 0.26.2 (2026-12-27)
 
 `Microphone` can begin in another language than the application's. Asked for by one application whose screen is English and whose people speak Arabic. Not urgent. Tried in Chromium with a recognition that is played, not with a real microphone.

@@ -52,7 +52,7 @@ export interface Column<T> {
   header: string;
   /** Plain value: sorting, filtering, copying and export read it. */
   value: (row: T) => Plain;
-  /** What the cell shows. Default: the value, formatted. */
+  /** What the cell shows. Default: the value, formatted. It is asked again whenever the page draws the table, and not while the table only scrolls or a row is chosen: a figure from outside the row that changes has to draw the page. */
   cell?: (row: T) => ReactNode;
   /** `number` lines up at the end. */
   kind?: "text" | "number" | "date";
@@ -277,7 +277,8 @@ const tellsOf = (said: Meaning, head: Meaning | null) =>
 
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
 export function DataTable<T>(p: DataTableProps<T>) {
-  const { t, format, dir, density, wider } = useHadi();
+  const hadi = useHadi(),
+    { t, format, dir, density, wider } = hadi;
   // What a column does not say about a row counts nowhere.
   const columns = useMemo(
     () =>
@@ -748,7 +749,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const beside = useOpenBeside();
   /** With typed words in the panel beside it the panel asks first, at the open row too: a press on it may close the panel, or lead back from a part of it. */
-  const opens = (r: T) => beside(() => p.onOpen!(r));
+  const opens = (r: T) => beside(() => p.onOpen!(r)),
+    opensNow = useRef(opens);
+  useLayoutEffect(() => {
+    opensNow.current = opens;
+  });
+  /** The cells of the rows that were drawn last. While only the scroll draws the table again, a row that stays keeps them as they are. All that they are made of stands here: with anything else of it changed they are made anew. */
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- not read inside: they say how long it holds
+  const made = useMemo(() => ({ of: new Map<T, ReactNode[]>() }), [p, hadi, kept, phone]);
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
     // Those of the panel beside it: the row before and the one after.
@@ -883,6 +891,47 @@ export function DataTable<T>(p: DataTableProps<T>) {
       />
     );
   };
+  /** The cells of a row: those it had, or new ones. Only the rows in view are kept, however long the list. */
+  const last = made.of,
+    drawnNow = new Map<T, ReactNode[]>(),
+    cellsOf = (r: T) => {
+      const cells =
+        drawnNow.get(r) ??
+        last.get(r) ??
+        shown.map((c, j) => {
+          const Cell = j === 0 ? "th" : "td",
+            body = face(c, r),
+            level = levelOf(c, r),
+            { style, ...marks } = marksOf(c, r, body, level);
+          return (
+            <Cell
+              key={c.id}
+              scope={j === 0 ? "row" : undefined}
+              data-column={c.id}
+              data-kind={c.kind}
+              data-part={partOf(c)}
+              data-pin={pin.has(c.id) || undefined}
+              data-now={c.now || undefined}
+              {...marks}
+              style={{ ...style, ...stick(c) }}
+              tabIndex={-1}
+              data-copy={String(c.value(r) ?? "")}
+            >
+              {j === 0 && p.onOpen ? (
+                <button type="button" className="hd-open" onClick={() => opensNow.current(r)}>
+                  {dress(c, r, body)}
+                </button>
+              ) : (
+                dress(c, r, body)
+              )}
+              {levelWords(level)}
+            </Cell>
+          );
+        });
+      drawnNow.set(r, cells);
+      return cells;
+    };
+  made.of = drawnNow;
   const bar = (p.toolbar || p.name || p.onExport || p.full || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
@@ -1339,7 +1388,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       )}
                   </tr>
                 )}
-                <tr>
+                <tr data-signs={shown.some((c) => c.sign) || undefined}>
                   {p.expand && (
                     <th scope="col" className="hd-lead" {...openPin}>
                       <span className="hd-sr">{t.details}</span>
@@ -1499,36 +1548,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             />
                           </td>
                         )}
-                        {shown.map((c, j) => {
-                          const Cell = j === 0 ? "th" : "td",
-                            body = face(c, r),
-                            level = levelOf(c, r),
-                            { style, ...marks } = marksOf(c, r, body, level);
-                          return (
-                            <Cell
-                              key={c.id}
-                              scope={j === 0 ? "row" : undefined}
-                              data-column={c.id}
-                              data-kind={c.kind}
-                              data-part={partOf(c)}
-                              data-pin={pin.has(c.id) || undefined}
-                              data-now={c.now || undefined}
-                              {...marks}
-                              style={{ ...style, ...stick(c) }}
-                              tabIndex={-1}
-                              data-copy={String(c.value(r) ?? "")}
-                            >
-                              {j === 0 && p.onOpen ? (
-                                <button type="button" className="hd-open" onClick={() => opens(r)}>
-                                  {dress(c, r, body)}
-                                </button>
-                              ) : (
-                                dress(c, r, body)
-                              )}
-                              {levelWords(level)}
-                            </Cell>
-                          );
-                        })}
+                        {cellsOf(r)}
                       </tr>
                       {is && (
                         <tr className="hd-expanded" id={more} data-index={i} ref={sized}>
