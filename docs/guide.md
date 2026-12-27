@@ -299,7 +299,7 @@ A figure nobody can check is not believed, and two figures that disagree stop th
    | Over | The card says | Not |
    |---|---|---|
    | A cell or a state of a record | Facts about that very record that its row does not show: when it was last checked and by whom, since when it stands so and what holds it, how it moved and by how much, what the figure is made of, what comes next | The number, the state or the name of the column over again; a definition or a source with nothing else |
-   | The head of a column, a figure over a page, a word nobody can guess | What is counted and what is left out, in one short line | What the name says already |
+   | The head of a column, a figure over a page, a word nobody can guess that stands outside a list | What is counted and what is left out, in one short line | What the name says already |
 
    Words that would stand over any row are a definition, and it belongs on the head. The facts come from what the application has kept, and are never made up to fill a card: where a row has none, nothing opens. A card shows nobody what they may not see elsewhere, a name and a price above all.
 
@@ -331,7 +331,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | Progress through stages | `StageCell`, `Progress` | A percentage alone |
 | How far each part of an order is, side by side | `PartBars`: a small upright bar for each part, the one that holds the order marked | Seven columns of figures, or red for the shortest |
 | Rows that go through stages, one part or several | `StageStop`: where it stopped and what is left there, a press shows every stage | A column for each stage of each part |
-| A worked-out figure in words or in a cell | `Explained` | A footnote |
+| A worked-out figure in a line of words | `Explained`; in a table `about` of the column | A footnote |
 | One sentence to read before going on | `Notice` | A dialog |
 | Nothing yet, loading, failed | `Empty`, `Loading`, `Failed` | A blank block, a spinner over the page |
 | How old the data is | `DataAge` | Nothing |

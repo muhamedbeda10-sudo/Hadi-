@@ -64,24 +64,22 @@ const orders = (l: L): Order[] => {
     };
   });
 };
+/** For the choices and the names of colours over the list. "Ready" has none: over a row that is ready there is nothing to add. */
 const words = (l: L): Record<string, H.Meaning> => {
   const n = names(l),
-    all = (Object.keys(n) as State[]).toReversed(),
-    of = (s: State, counts: string, rule?: string): H.Meaning => ({
+    all = ["held", "unsure", "dated"] as const,
+    of = (s: State, counts: string): H.Meaning => ({
       tone: TONE[s],
       counts,
-      rule,
       scale: {
         steps: (["held", "unsure", "dated", "ready"] as const).map((x) => ({ label: n[x], tone: TONE[x] })),
         at: ["held", "unsure", "dated", "ready"].indexOf(s),
       },
-      source: l("Stock and purchase files, 21 Dec", "ملفات المخزن والمشتريات، 21 ديسمبر"),
     });
   return Object.fromEntries(
     all.map((s) => [
       n[s],
       {
-        ready: of("ready", l("Everything this order needs lies in the store.", "كل ما يحتاجه الأمر موجود في المخزن.")),
         dated: of(
           "dated",
           l("What is missing is ordered, and arrives before it is needed.", "الناقص تم طلبه، ويصل قبل الحاجة إليه."),
@@ -92,7 +90,6 @@ const words = (l: L): Record<string, H.Meaning> => {
             "At least one material is neither in the store nor on its way.",
             "مادة واحدة على الأقل ليست في المخزن ولا في الطريق.",
           ),
-          l("Needed is more than in the store and on its way.", "المطلوب أكبر من الموجود والقادم معًا."),
         ),
         unsure: of(
           "unsure",
@@ -187,6 +184,31 @@ export function Works({ l, page }: { l: L; page: string }) {
       }
     />
   );
+  /** What happened to this very order, and not what its state means. */
+  const since = (r: Order): H.Meaning => {
+    const no = Number(r.id.slice(3)),
+      short = r.steel - r.stock - r.coming;
+    return {
+      title: n[r.state],
+      tone: TONE[r.state],
+      of: r.id,
+      facts: [
+        { label: l("So since", "كذلك منذ"), value: format.date(H.addDays(TODAY, -2 - (no % 9))) },
+        short > 0
+          ? {
+              label: l("Steel still missing", "الصلب الناقص"),
+              value: `${format.number(short)} ${kg}`,
+              tone: "danger",
+            }
+          : { label: l("Steel arrives", "وصول الصلب"), value: format.date(H.addDays(TODAY, 1 + (no % 5))) },
+        {
+          label: l("Last checked", "آخر مراجعة"),
+          value: format.date(H.addDays(TODAY, -(no % 2))),
+          by: no % 3 ? l("Mona Adel", "منى عادل") : l("Karim Nabil", "كريم نبيل"),
+        },
+      ],
+    };
+  };
   const need = (r: Order): H.Meaning => ({
     title: l("Steel it needs", "الصلب المطلوب"),
     sign: <H.Sign name="reel" />,
@@ -407,23 +429,24 @@ export function Works({ l, page }: { l: L; page: string }) {
                 pinned: true,
                 value: (r) => r.id,
                 about: (r) =>
-                  r
-                    ? {
-                        title: r.id,
-                        sign: <H.Sign name="core" />,
-                        days: [
-                          { label: l("Data", "البيانات"), date: "2026-12-21" },
-                          { label: l("Start", "البداية"), date: r.start, tone: "neutral" },
-                          {
-                            label: l("Can start", "يمكن أن يبدأ"),
-                            date: H.addDays(r.start, r.state === "ready" ? 0 : 9),
-                            tone: r.state === "ready" ? "success" : "warning",
-                            note: r.state === "ready" ? undefined : l("9 days late", "متأخر 9 أيام"),
-                          },
-                        ],
-                        press: l("Opens the order", "يفتح الأمر"),
-                      }
-                    : { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") },
+                  !r
+                    ? { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") }
+                    : r.state === "ready"
+                      ? null
+                      : {
+                          title: r.id,
+                          sign: <H.Sign name="core" />,
+                          days: [
+                            { label: l("Start", "البداية"), date: r.start, tone: "neutral" },
+                            {
+                              label: l("Can start", "يمكن أن يبدأ"),
+                              date: H.addDays(r.start, 9),
+                              tone: "warning",
+                              note: l("9 days late", "متأخر 9 أيام"),
+                            },
+                          ],
+                          press: l("Opens the order", "يفتح الأمر"),
+                        },
               },
               {
                 id: "follow",
@@ -440,6 +463,17 @@ export function Works({ l, page }: { l: L; page: string }) {
                 header: l("State", "الحالة"),
                 width: 210,
                 value: (r) => n[r.state],
+                about: (r) =>
+                  !r
+                    ? {
+                        counts: l(
+                          "Whether what the order needs is in the store, or on its way with a day.",
+                          "هل ما يحتاجه الأمر في المخزن، أم في الطريق وله موعد.",
+                        ),
+                      }
+                    : r.state === "ready"
+                      ? null
+                      : since(r),
                 cell: (r) => (
                   <>
                     <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>

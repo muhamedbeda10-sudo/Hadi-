@@ -520,7 +520,7 @@ The lines a figure is made of. The last one is the figure. How a figure is worke
 
 ### Explained
 
-A worked-out figure in a line of words or a table cell. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. A figure people doubt.
+A worked-out figure in a line of words; in a table it is `about` of the column. A mouse resting on it shows how it is worked out, and a press keeps the card open: what it counts, the lines of its sum, the rule, the source and when. A figure people doubt.
 
 - **Interaction:** Press it for the sum, the rule, the source and the time.
 - **States:** None.
@@ -1034,7 +1034,7 @@ A small model of a thing from the application's own work, seen from one corner i
 
 ### Explains
 
-One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what the figure, the state or the name there is and what it is made of, beside it and never over it. A column says it with `about`, one thing with `explain`, the application's words with `words`. One for the whole application, once inside `HadiProvider`: what is not in sight about the figure, the state or the name under the hand. Over a row, facts about that very row; never the number and a definition alone.
+One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what is not in sight about the figure, the state or the name there, beside it and never over it; with nothing new to say it stays closed. A column says it with `about`, one thing with `explain`, the application's words with `words`. One for the whole application, once inside `HadiProvider`: what is not in sight about the figure, the state or the name under the hand. Over a row, facts about that very row; never the number and a definition alone.
 
 - **Interaction:** A mouse that rests, a finger that taps what does nothing else, `?` on what has the focus. Escape closes. It never lies over what it explains, and stays closed where a menu or a window is open.
 - **States:** Nothing new to say, no card: give null. `about` of a column, `explain` on one thing, `words` for the application's own.
@@ -1043,7 +1043,7 @@ One card for the whole application, once inside `HadiProvider`: a mouse that res
 
 | Prop | Type | | |
 |---|---|---|---|
-| `words` | `Record<string, Meaning>` |  | What the words of the application mean, by the words as they are drawn: a state, a tab, a choice, a name beside its value. |
+| `words` | `Record<string, Meaning>` |  | One short line for a word that somebody new cannot guess, by the word as it is drawn: a tab, a choice, a name beside its value. It says the same wherever the word stands, over every row too. |
 | `find` | `(el: Element) => Meaning \| null \| undefined` |  | For what the library cannot know, such as a link to an order: gets each element from the inside out until it answers. Keep it the same function from one drawing to the next. |
 
 ### MeaningCard

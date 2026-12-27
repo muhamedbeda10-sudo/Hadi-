@@ -53,7 +53,7 @@ Write a short table before proposing anything: what is wrong, where it was seen,
 
 ### Figures and charts
 
-- A figure stands beside what it is judged against, says what it counts and how it is worked out when the mouse rests on it, and opens its rows. If nothing is done when it is bad, it belongs in a report.
+- A figure over a page stands beside what it is judged against, says what it counts and how it is worked out when the mouse rests on it, and opens its rows. If nothing is done when it is bad, it belongs in a report.
 - Actual solid and dark, plan an empty outline, the difference with its sign in green or red, the same on every page, chart and file. Know which side is good, and hold a day still running to the plan up to now.
 - One value is a figure, a change over time a line, a comparison of a few things bars, what people act on row by row a table. A chart's title says the finding. Bars start at 0; one chart never has two scales.
 - Say how old the data is where it is not live, and mark what is incomplete.

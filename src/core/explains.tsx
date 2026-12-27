@@ -96,12 +96,12 @@ function ofCell(e: HTMLElement, column: string): Meaning | null {
 }
 
 export interface ExplainsProps {
-  /** What the words of the application mean, by the words as they are drawn: a state, a tab, a choice, a name beside its value. */
+  /** One short line for a word that somebody new cannot guess, by the word as it is drawn: a tab, a choice, a name beside its value. It says the same wherever the word stands, over every row too. */
   words?: Record<string, Meaning>;
   /** For what the library cannot know, such as a link to an order: gets each element from the inside out until it answers. Keep it the same function from one drawing to the next. */
   find?: (el: Element) => Meaning | null | undefined;
 }
-/** One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what the figure, the state or the name there is and what it is made of, beside it and never over it. A column says it with `about`, one thing with `explain`, the application's words with `words`. */
+/** One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what is not in sight about the figure, the state or the name there, beside it and never over it; with nothing new to say it stays closed. A column says it with `about`, one thing with `explain`, the application's words with `words`. */
 export function Explains({ words = {}, find }: ExplainsProps) {
   const { portal, dir } = useHadi();
   const [on, setOn] = useState<(Subject & { keys: boolean }) | null>(null);
