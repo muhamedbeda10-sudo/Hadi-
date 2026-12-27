@@ -11,7 +11,7 @@ The one page for a change that needs no drawing first. It names what else is ope
 ## 1. Asked
 
 - **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
-- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks; no `Agreed, gathered up to` in it: in work that has a reader and is not urgent, gather what was agreed first, by `record.md`) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is none, `tryout.md` says when it is written. Where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks; no `Agreed, gathered up to` in it: in work that has a reader and is not urgent, gather what was agreed first, by `record.md`) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is none, `tryout.md` says when it is written. Where there is a `docs/security.md`, it says from whom, what was tried, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
 ```md
@@ -32,7 +32,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 ## 3. Built, and tried
 
 - **Side by side, whatever does not wait for another:** "At every step" in `SKILL.md` names what does and what keeps its order.
-- **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`). Something slow: `speed.md`.
+- **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`). Something slow, or large work on a page with a long list: `speed.md`.
 - **Everywhere the thing appears:** the page, other pages with the same figure, the search and the filters, the export, the print, permissions at the server, the history, alerts, links to other systems.
 - **What the browser sends is not believed:** who someone is and what they may comes from the server's own sign-in, never from the address or the form.
 - **The worst day:** pressed twice, two at once, no answer, half done, empty, too many, a very long name, `<b>x</b>`, `=1+1`, a limit just under, on and over it, someone who may not, and **rows from before the change.**

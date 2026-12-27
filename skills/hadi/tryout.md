@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`. How this one application is started, signed in to, tried and broken, so that no job finds it out again.
 
-**When it is written:** with the application's next work that has a reader and is not urgent, since it is started and tried then anyway. The other two papers wait for their day: the figures of `speed.md` for a complaint that it is slow, or for large work on a page with a long list; `security-page.md` for a change to what its first lines name.
+**When it is written:** with the application's next work that has a reader and is not urgent, since it is started and tried then anyway. The other two papers wait for their day: the figures of `speed.md` for a complaint that it is slow, or for large work on a page with a long list (step 3 of `small.md`); `security-page.md` for a change to what its first lines name.
 
 It is a skill of the application itself, `.claude/skills/tryout/SKILL.md`, so that every session there finds it. It is written by doing it: the commands of parts 1, 2 and 6 were typed from an empty copy, and part 3 was walked once. **Part 4 is not walked for the sheet's own sake:** a line there is seen when a change touches it, and says "not seen yet" until then. `README.md` keeps its few commands for a person; in `docs/release.md` and `docs/tests.md` a line that this sheet answers says "in the tryout sheet".
 
@@ -13,7 +13,7 @@ description: Start <application> apart from the real data, do its three main tas
 ---
 
 # Trying <application>
-Followed from its first line to its last: <date>, on <commit>.
+Parts 1, 2, 3 and 6 followed: <date>, on <commit>.
 
 ## 1. Start
 <The packages and the settings, as they are typed.>

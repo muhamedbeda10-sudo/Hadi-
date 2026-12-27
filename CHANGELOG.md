@@ -7,9 +7,11 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 ### The way of working
 
 - **The tryout sheet, the figures of speed and the page on security are for every application now.** They were tried in one, and its remarks are in the texts. None of the three is a job of its own: `tryout.md` says with which work each is written.
-  - **Speed:** one program measures waiting and scrolling, signs in, closes the window of news, and measures a second time without an opening screen, which hides every repair under it. A search that finds nothing no longer counts as an answer, and the count of one scroll stops before the next. Tried on a made-up page only. An application that holds the older `scripts/speed.mjs` looks at its search and at its scrolling.
+  - **Speed:** the program is a file now, `skills/hadi/speed.mjs`. It measures scrolling beside waiting, signs in, closes the window of news, and measures again without an opening screen, which hides every repair under it. It ends a wait when the page is drawn and not when the rows are in it, and a search or a list that finds nothing is no longer an answer. Tried on made-up pages only.
   - **The tryout sheet** names the browser of the tests, and what they change on an account. What breaks the application is seen when a change touches it, no longer all of it for the sheet.
-  - **The page on security** is shorter: it points to `docs/system.md` in place of telling it again, a line says only what was sent to the server and what it answered, and it says what a public repository may hold of a weak spot that is still open.
+  - **The page on security** is shorter: it points to `docs/system.md` in place of telling it again, and a line says only what was sent to the server and what it answered. In a public repository nothing on it, or beside it, says that a weak spot is open.
+
+**How to move over:** only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, keep your own lines in its upper part, and measure once again before you compare, since a long table is counted until it is drawn and its figures come out higher. The page: take out the sentence "Not whole yet." in a public repository, and what `docs/system.md` says too.
 
 ## 0.21.0 (2026-12-27)
 

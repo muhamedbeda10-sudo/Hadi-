@@ -29,7 +29,7 @@ Part of the skill `hadi`. One who did not build any of it reads each release, on
    git diff origin/main...HEAD -- docs/system.md docs/system docs/design.md docs/security.md .claude .github
    ```
 
-   The first shows a file that is gone, the third a rule that reads differently and a check that changed. A line under "Not a worry" in `docs/security.md` that is new or reads differently is held against the owner's word that it names, and a line there that says what was refused is tried again. The words are a start: other names for a delete or a permission in this application, and changes to many rows at once, are searched for too.
+   The first shows a file that is gone, the third a rule that reads differently and a check that changed. A line under "Not a worry" in `docs/security.md` that is new or reads differently is held against the owner's word that it names, and a line under "From whom" that is new or changed is tried again; the others are not. The words are a start: other names for a delete or a permission in this application, and changes to many rows at once, are searched for too.
 2. **The change, whole:** the difference from the version before, every file, tests and papers too. What was right before and is no longer? In large work look above all between the tasks: what one wrote and another reads, a layer that was jumped, another part's table written.
 3. **Try it, do not only read it.** The tryout sheet says how it is started; it does not say what is enough. Do each ask as the owner would. Then break it, straight at the server and not only on the page:
 
