@@ -148,7 +148,7 @@ For a control that opens something else in the `SidePanel`, in the panel itself 
 
 The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. Details of a row while the list stays usable.
 
-- **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before, at the place that was read. With `dirty` each of these asks first, and so does a press on another row of the `DataTable` beside it; a control of your own that opens something in the panel asks through `useLeave`. Alt with an arrow is left alone in a field, a list and a slider.
+- **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before, at the place that was read. With `dirty` each of these asks first, and so does a press on another row of the `DataTable` beside it; a control of your own that opens something in the panel asks through `useLeave`. Alt with an arrow is left alone in a field, a list and a slider. One that is kept hidden behind another hears no key.
 - **States:** `waiting`: the title and what is known already stand, with quiet lines where the rest will be. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.
 - **Small screens:** Under 900px it takes the page and the list is hidden.
 - **Accessibility:** Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.
@@ -172,7 +172,7 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 
 A list and, when there is one, its side panel. The frame that holds a list and a `SidePanel`.
 
-- **Interaction:** `width` is how wide the panel is, 400px where nothing is said; a panel full of drawings takes 760. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.
+- **Interaction:** `width` is how wide the panel is, 400px where nothing is said; a panel full of drawings takes 760. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept. The grip stands at the middle of the panel, also beside a long list.
 - **States:** No panel, no empty space. The panel takes at least 300px and leaves the list 480px.
 - **Small screens:** One of the two at a time, without a grip. The list and the page are where they were once the panel closes.
 - **Accessibility:** The grip says its width.

@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
   useEffect,
+  useInsertionEffect,
 } from "react";
 import { type Brand, brandVars } from "./brand";
 import { type AppLook, lookVars } from "./look";
@@ -124,7 +125,8 @@ export function HadiProvider({
     }),
     [shown, density, locale, direction, link, portal, look, brand, wider, strings, digits],
   );
-  useEffect(guardPresses, []);
+  // Before any effect of the application, so that a listener it adds in one hears a press after the guard. No layout effect: the server warns of one.
+  useInsertionEffect(guardPresses, []);
   // A whole page tells the browser its language and side too, for readers and for the scroll bar.
   useEffect(() => {
     if (!fullPage) return;

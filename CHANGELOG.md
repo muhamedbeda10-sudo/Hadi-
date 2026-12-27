@@ -2,6 +2,21 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.25.2 (2026-12-27)
+
+The side panel after its first use in an application: six repairs, all by themselves. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
+
+- **A `SidePanel` that is kept hidden behind another hears no key.** It stepped to another row out of sight with Alt and an arrow, and Escape closed it together with the one in front.
+- **Typed words in the hidden one are asked about** (`dirty`) when a row pressed in the list takes its place. Only the panel that was drawn last was asked, so they went without a word.
+- **The way back (`back`) takes the room its row has.** It was cut after some 20 letters. A long name has a row of its own, over the arrows.
+- **The grip of the edge stands at the middle of the panel.** Beside a list longer than the window it stood at the middle of the list, out of sight.
+- **The wheel over the head or the foot of the panel reads the panel** and leaves the page, as over its middle. With nothing more to read in the panel the page moves.
+- **The second press of a double one is stopped before the application's own listeners on the window hear it,** also those added in an effect. One of them opened the link that lay under a window that had just closed. A listener added at the top of a file still hears it, and one outside a `HadiProvider` that was put back: "Windows" in `docs/integration.md`.
+
+**How to move over.** Nothing has to change. An application that added its listener later, held the hidden panel's keys, moved the grip or widened the way back takes that out.
+
+Left, harmless: in a card with `overflow: hidden` the panel goes with the page, and its grip stands at the panel's middle there, as before.
+
 ## 0.25.1 (2026-12-27)
 
 What a filter finds is no longer hidden in a closed group, and three small things. Asked for by one application. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.

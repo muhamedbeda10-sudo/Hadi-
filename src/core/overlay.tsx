@@ -37,7 +37,7 @@ import {
 import { goesWith, movedUnder } from "../foundation/press";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
-import { liesOver, showOver } from "./whole";
+import { isHidden, liesOver, showOver } from "./whole";
 
 /** Words shown on hover and focus. Never the only place something is said. */
 export function Tooltip({
@@ -455,15 +455,26 @@ let stepped: {
   /** The rows passed on the way, which may be drawn yet: the next press goes on from `key`. */ via: string[];
 } | null = null;
 type Leave = (go: () => void) => void;
+/** A panel's question, and whether something typed waits in it now. */
+interface Asks {
+  leave: Leave;
+  dirty: boolean;
+}
 interface LeavingFrom {
   from: "list" | "panel";
-  ask: RefObject<Leave | null>;
+  /** All that stand there: one may be kept, hidden, behind another. */ panels: Set<RefObject<Asks | null>>;
   /** The one round it, for a list whose own frame has no panel open. */ outer?: LeavingFrom | null;
 }
 /** The open panel's own question before typed words are lost, for what takes its place: a row pressed in the list beside it, or a part pressed in it. */
 const Leaving = createContext<LeavingFrom | null>(null);
 const askOf = (at: LeavingFrom | null): Leave | null =>
-  at ? (at.ask.current ?? (at.from === "list" && at.outer?.from === "list" ? askOf(at.outer) : null)) : null;
+  at
+    ? at.panels.size
+      ? (([...at.panels].find((one) => one.current?.dirty) ?? [...at.panels].at(-1))!.current?.leave ?? null)
+      : at.from === "list" && at.outer?.from === "list"
+        ? askOf(at.outer)
+        : null
+    : null;
 /** For a control that opens something else in the `SidePanel`, in the panel itself or in the list beside it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once. */
 export function useLeave(): Leave {
   const at = useContext(Leaving);
@@ -525,17 +536,16 @@ export function SidePanel({
   };
   const close0 = () => void leave(onClose);
   const around = useContext(Leaving),
-    own = useRef<Leave | null>(null);
+    beside = around?.from === "panel" ? around.panels : null,
+    own = useRef<Asks | null>(null);
   useLayoutEffect(() => {
-    const ask: Leave = (go) => void leave(go),
-      list = around?.from === "panel" ? around.ask : null;
-    own.current = ask;
-    if (list) list.current = ask;
-    return () => {
-      if (list?.current === ask) list.current = null;
-    };
+    own.current = { leave: (go) => void leave(go), dirty: !!dirty };
   });
-  const [inside] = useState(() => ({ from: "panel" as const, ask: own }));
+  useLayoutEffect(() => {
+    beside?.add(own);
+    return () => void beside?.delete(own);
+  }, [beside]);
+  const [inside] = useState(() => ({ from: "panel" as const, panels: new Set([own]) }));
   const asked = useRef(false);
   /** The link of the page. In this tab what was typed is asked about first, and then the same link is pressed again, so that the router has it. */
   const enlarge = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -617,6 +627,7 @@ export function SidePanel({
     if (!el || small || !beside?.matches(".hd-beside")) return;
     let next = 0,
       was = "",
+      mid = "",
       sized = true,
       area: HTMLElement | null = null,
       bar: HTMLElement | null = null,
@@ -657,9 +668,12 @@ export function SidePanel({
           end = area ? Math.min(top + tall, window.innerHeight) : window.innerHeight - foot,
           room = Math.ceil(end - Math.max(first, el.getBoundingClientRect().top)),
           high = area && follows ? "none" : `${Math.max(Math.min(320, end - first), room)}px`;
-        if (high === was) return;
+        if (high !== was) el.style.setProperty("--hd-panel-room", high);
         was = high;
-        el.style.setProperty("--hd-panel-room", high);
+        // The grip of the edge stands at the middle of the panel, wherever that is beside a long list.
+        const at = `${Math.round(el.getBoundingClientRect().top - top + el.offsetHeight / 2)}px`;
+        if (at !== mid && beside.querySelector(":scope>.hd-edge")) beside.style.setProperty("--hd-grip-at", at);
+        mid = at;
       },
       soon = () => {
         cancelAnimationFrame(next);
@@ -672,7 +686,7 @@ export function SidePanel({
       see = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(again);
     place();
     // Whatever changes its place changes the size of one of these.
-    for (let up: HTMLElement | null = beside; up; up = up.parentElement) see?.observe(up);
+    for (let up: HTMLElement | null = el; up; up = up.parentElement) see?.observe(up);
     window.addEventListener("scroll", soon, { capture: true, passive: true });
     window.addEventListener("resize", again);
     return () => {
@@ -682,6 +696,7 @@ export function SidePanel({
       window.removeEventListener("resize", again);
       el.style.removeProperty("--hd-beside-top");
       el.style.removeProperty("--hd-panel-room");
+      beside.style.removeProperty("--hd-grip-at");
     };
   }, [small]);
   useEffect(() => {
@@ -726,7 +741,9 @@ export function SidePanel({
     }
   }, [panelKey, small, quiet, steps?.now]);
   useEffect(() => {
-    const over = () => !!document.querySelector(".hd-dialog,.hd-drawer,.hd-float") || liesOver(panel.current);
+    // One that is kept, hidden, behind another has no key of its own.
+    const over = () =>
+      !!document.querySelector(".hd-dialog,.hd-drawer,.hd-float") || isHidden(panel.current) || liesOver(panel.current);
     let was = false;
     // Looked at before anything takes the key: a window that it closes may be gone by the time the key arrives here.
     const before = (e: KeyboardEvent) => {
@@ -749,9 +766,24 @@ export function SidePanel({
       window.removeEventListener("keydown", key);
     };
   }, []);
+  // The wheel over its head or its foot reads the panel as well, and leaves the page. React would hear it too late to hold the page.
+  const reads = useCallback((part: HTMLElement | null) => {
+    part?.addEventListener(
+      "wheel",
+      (e) => {
+        const to = body.current,
+          line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (to?.clientHeight ?? 0) : 1;
+        if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (!to || to.scrollHeight <= to.clientHeight + 1 || getComputedStyle(to).overflowY === "visible") return;
+        e.preventDefault();
+        to.scrollBy({ top: e.deltaY * line, behavior: "instant" });
+      },
+      { passive: false },
+    );
+  }, []);
   return (
     <aside className="hd-panel" aria-labelledby={id} ref={panel}>
-      <header className="hd-panel-head" data-steps={place >= 0 || !!back || undefined}>
+      <header ref={reads} className="hd-panel-head" data-steps={place >= 0 || !!back || undefined}>
         {back && (
           <Button
             variant="quiet"
@@ -838,7 +870,11 @@ export function SidePanel({
         <Leaving.Provider value={inside}>{children}</Leaving.Provider>
         {waiting && <Waiting label={t.loading} />}
       </div>
-      {actions && <footer className="hd-actions">{actions}</footer>}
+      {actions && (
+        <footer ref={reads} className="hd-actions">
+          {actions}
+        </footer>
+      )}
       {question}
     </aside>
   );
@@ -873,10 +909,10 @@ export function Beside({
     usual = width && width > 0 && Number.isFinite(width) ? width : USUAL,
     now = size ?? (usual === USUAL ? null : usual),
     both = useRef<HTMLDivElement>(null),
-    ask = useRef<Leave | null>(null),
+    [panels] = useState(() => new Set<RefObject<Asks | null>>()),
     outer = useContext(Leaving),
-    list = useMemo(() => ({ from: "list" as const, ask, outer }), [outer]),
-    [side] = useState(() => ({ from: "panel" as const, ask })),
+    list = useMemo(() => ({ from: "list" as const, panels, outer }), [panels, outer]),
+    [side] = useState(() => ({ from: "panel" as const, panels })),
     open = !!panel,
     [was, setWas] = useState(open),
     [place] = useState(() => ({ all: [] as ReturnType<typeof placesOf> }));
