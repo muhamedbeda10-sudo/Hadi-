@@ -29,6 +29,7 @@ import {
 import { flushSync } from "react-dom";
 import type { Noun } from "../foundation/format";
 import { useRoom } from "../foundation/hooks";
+import { movedUnder } from "../foundation/press";
 import { Link, type Tone, useHadi, useWords } from "../foundation/provider";
 import { MINE } from "../words/mine";
 import {
@@ -154,6 +155,8 @@ export function OwnDashboard({
   };
   const off = (id: string, title: string) => {
     const was = value;
+    // The next card comes to stand where this one lay.
+    movedUnder();
     change(takeOff(value, id));
     toast(t.cardGone(title), { undo: () => onChange(was) });
   };

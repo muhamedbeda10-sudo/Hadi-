@@ -59,7 +59,9 @@ let users = 0,
 /** For a press by which a row comes or goes in a window that stays, as the question before typed words are thrown away: all else in it moves, and lies under a second press unread. A page too busy to draw it is waited for. `stays`: the button itself may go on being pressed, as "Next" in a row of steps. */
 export const movedUnder = (stays = false) => {
   if (!last) return;
-  const moved: Moved = { until: Number.POSITIVE_INFINITY, stays };
+  // By one press two things may move, a step and the tabs of its page: the stricter word holds for both.
+  const strict = !!last.moved && !last.moved.stays && performance.now() < last.moved.until,
+    moved: Moved = { until: Number.POSITIVE_INFINITY, stays: stays && !strict };
   last.moved = moved;
   if (click) went = { ...click, moved };
   // A step after the frame, so that it is on the screen.

@@ -139,7 +139,7 @@ export const behaviour = {
   Combobox: [
     'One of several or of many. `look="filter"` for a filter in a bar, with `all` for the line that stands for none.',
     "Arrows, a letter, Enter, Escape. From nine lines on there is a search, where Arabic letter forms and marks do not matter.",
-    "A filter that is on is coloured and has a cross that takes it off. `count` beside a choice is the application's own figure: the rows it would leave with every other filter as it is, and without this one. Says when nothing is found.",
+    "A filter that is on is coloured and has a cross that takes it off. `count` beside a choice is the application's own figure: the rows it would leave with every other filter as it is, and without this one. Says when nothing is found. What a filter is on stays in the list, with 0, when no row has it any more.",
     "A sheet from the foot of a phone, which stands on the keyboard. A tap beside it only closes it. The search does not take the focus there by itself.",
     "The search has the role `combobox` with a list box. What is chosen is in the spoken name of a filter.",
   ],
@@ -318,7 +318,7 @@ export const behaviour = {
     "Views of one thing, or pages with `href`.",
     "Arrows move and open.",
     'Counts beside the names. `look="filled"`: the open one is a filled button, and a figure stands only where work waits (`waits`).',
-    "Scrolls sideways.",
+    "Scrolls sideways; the open one is brought into sight when it is opened or the row gets another width.",
     "Role `tablist`, or plain links.",
   ],
   Segmented: [
@@ -1026,7 +1026,7 @@ export const behaviour = {
     "Pages one after the other: a morning round, the suppliers to call.",
     "Next, back, any step from its list, stop. The application goes to the page.",
     "The last step ends it.",
-    "At the foot, over the menu there.",
+    "At the foot, over the menu there. An application with a menu of its own there gives its height as `--hd-foot-bar`.",
     "Says which of how many.",
   ],
   StepMaker: [
