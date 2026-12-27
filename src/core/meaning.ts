@@ -21,8 +21,8 @@ export interface Meaning {
   lines?: { label: string; amount: number; tone?: Ink }[];
   /** What it is made of: each list is one bar with its parts named under it. */
   shares?: { label?: string; of: { label: string; amount: number; tone?: Ink }[] }[];
-  /** How it goes over the months, weeks or days: under zero is missing, null is not known. `at` is the one the figure is of. */
-  course?: { label: string; names: string[]; values: (number | null)[]; at?: number };
+  /** How it goes over the months, weeks or days: under zero is missing, null is not known. `at` is the one the figure is of. The line is grey, since the card cannot know whether more is better: `tone` says it, `success` for a balance, `danger` for a rate of rejects. */
+  course?: { label: string; names: string[]; values: (number | null)[]; at?: number; tone?: Ink };
   /** Two days on one line, and what lies between them: planned and actual, asked and promised. */
   days?: { label: string; date: string; tone?: Ink; note?: string }[];
   /** Where a state stands among the others, the worst first. */

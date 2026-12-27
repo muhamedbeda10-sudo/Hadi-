@@ -765,7 +765,11 @@ const person = async ([lang, theme, width]) => {
       await clean(name);
       await page.keyboard.press("Escape");
     }
-    await button(L("Next", "التالي")).click();
+    const next = page
+      .locator(".hd-wizard")
+      .first()
+      .getByRole("button", { name: L("Next", "التالي"), exact: true });
+    await next.click();
     say(
       `${who} a step says why it cannot go on`,
       await page.getByText(L("Choose a file first", "اختر ملفًا أولًا")).isVisible(),
@@ -773,10 +777,18 @@ const person = async ([lang, theme, width]) => {
     await page
       .locator('.hd-wizard input[type="file"]')
       .setInputFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from("a") });
-    await button(L("Next", "التالي")).click();
+    await next.click();
     await clean("import columns");
-    await button(L("Next", "التالي")).click();
+    await next.click();
     await clean("import check");
+    // The button of its first step stands where the second has its submit button: one press is one step.
+    const count = page.locator(".hd-wizard").nth(1),
+      saved = page.getByText(L("The count is saved.", "تم حفظ الجرد."));
+    await count.locator(".hd-wizard-body button").click();
+    await count.locator('.hd-wizard-body button[type="submit"]').waitFor();
+    say(`${who} a press that leads to the next step does not send it`, !(await saved.isVisible()));
+    await count.locator('.hd-wizard-body button[type="submit"]').click();
+    say(`${who} and its own press does`, await saved.isVisible());
   });
   say(`${who} no script errors`, errors.length === 0, errors.join(" | ").slice(0, 300));
   await context.close();

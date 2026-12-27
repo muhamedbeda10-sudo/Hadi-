@@ -472,7 +472,7 @@ const W = 312,
   SIDE = 16,
   HEAD = 14,
   FOOT = 40;
-function Course({ label, names, values, at }: NonNullable<Meaning["course"]>) {
+function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Meaning["course"]>) {
   const { format, dir, t } = useHadi(),
     id = useId(),
     known = values.filter((v): v is number => v !== null);
@@ -507,7 +507,7 @@ function Course({ label, names, values, at }: NonNullable<Meaning["course"]>) {
           </clipPath>
         </defs>
         {(["o", "u"] as const).map((side) => (
-          <g key={side} clipPath={`url(#${id}${side})`} data-tone={side === "o" ? "success" : "danger"}>
+          <g key={side} clipPath={`url(#${id}${side})`} data-tone={side === "o" ? tone : "danger"}>
             {runs.map((r) => (
               <path key={r[0]} className="hd-area" d={`${path(r)}L${x(r.at(-1)!)} ${y(0)}L${x(r[0]!)} ${y(0)}Z`} />
             ))}
@@ -520,7 +520,7 @@ function Course({ label, names, values, at }: NonNullable<Meaning["course"]>) {
         <line x1={0} x2={W} y1={y(0)} y2={y(0)} />
         {here !== null && here !== undefined && (
           <>
-            <circle cx={x(mark)} cy={y(here)} r={4.5} data-tone={here < 0 ? "danger" : "success"} />
+            <circle cx={x(mark)} cy={y(here)} r={4.5} data-tone={here < 0 ? "danger" : tone} />
             <text
               data-here
               x={Math.min(W - 30, Math.max(30, x(mark)))}

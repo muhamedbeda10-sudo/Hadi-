@@ -10,7 +10,7 @@ import {
   TriangleAlert,
   Wrench,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toUnread, useSwap } from "../foundation/hooks";
 import { movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
@@ -54,7 +54,14 @@ export function Wizard({
     head = useRef<HTMLHeadingElement>(null),
     body = useRef<HTMLDivElement>(null),
     seen = useRef(at),
+    pressed = useRef<{ event: Event; on: HTMLButtonElement | HTMLInputElement } | null>(null),
     swap = useSwap();
+  // A button in a step that leads to the next: when a submit button stands there in its place, React makes the one out of the other while the press is still on, and the browser would send the step that nobody has read. No key on the body instead: it would empty what a step shared with the next holds.
+  useLayoutEffect(() => {
+    const was = pressed.current;
+    pressed.current = null;
+    if (was?.event.eventPhase && was.on.isConnected && was.on.type === "submit") was.event.preventDefault();
+  }, [at]);
   useEffect(() => {
     if (seen.current === at) return;
     seen.current = at;
@@ -87,7 +94,15 @@ export function Wizard({
       <h2 className="hd-title-2" ref={head} tabIndex={-1}>
         {step.label}
       </h2>
-      <div className="hd-wizard-body" ref={body}>
+      <div
+        className="hd-wizard-body"
+        ref={body}
+        // One that sends a form of its own step may go on doing so.
+        onClickCapture={(e) => {
+          const on = (e.target as Element).closest<HTMLButtonElement | HTMLInputElement>("button,input");
+          pressed.current = on && !(on.type === "submit" && on.form) ? { event: e.nativeEvent, on } : null;
+        }}
+      >
         {step.body}
       </div>
       <div className="hd-actions hd-start">

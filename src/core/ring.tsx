@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { useEvent } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
 import { IconButton } from "./button";
+import { isShut } from "./whole";
 
 export interface RingItem {
   id: string;
@@ -32,7 +33,7 @@ export interface RingOf {
   /** The row or card it was found in: it is marked while the ring is open. */ mark?: Element | null;
 }
 export interface ActionRingProps {
-  /** What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page. */
+  /** What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page; with no `items` nothing opens, and the press is the browser's. */
   find: (at: Element | null) => RingOf;
   /** On these a finger that rests opens it. Elsewhere the finger is the browser's, which marks words and asks about links. Default: rows and cards. */
   holds?: string;
@@ -64,7 +65,8 @@ const OUT = 166,
   DRIFT = 10,
   EDGE = 8;
 /** While one of these stands over the page, the ring stays closed. */
-const OVER = "[role=dialog],[role=alertdialog],[role=menu],.hd-ring-over,.hd-lit",
+const OVER =
+    "[role=alertdialog],[role=menu],.hd-ring-over,.hd-lit,.hd-listen,:is(.hd-dialog,.hd-drawer,.hd-float)[role=dialog]",
   TYPES = "input,select,textarea,[contenteditable]",
   /** Here the wheel stays the browser's: a new tab, or what a system pastes with it. */
   WHEELS = `a[href],:is(${TYPES})`,
@@ -440,8 +442,13 @@ function AsList({ of, how: { at, from }, onClose }: Shown) {
 }
 
 type How = Pick<Opened, "at" | "el"> & Partial<Opened>;
-/** The ways into the ring: the wheel of the mouse, Ctrl and ".", a long press; and the menu key into the same as a list. */
-function useOpening(holds: string, onOpen: (how: How) => void): void {
+/** Something stands over the page. A window of the application's own that leaves the page to be used, as a panel at its side does, is no reason, however wide it is. */
+const busy = () =>
+  !!document.querySelector(OVER) ||
+  (!!document.querySelector("[role=dialog],dialog[open]") &&
+    isShut(document.querySelector("#hd-main") ?? document.body, [0.05, 0.5, 0.95]));
+/** The ways into the ring: the wheel of the mouse, Ctrl and ".", a long press; and the menu key into the same as a list. `onOpen` says whether it opened: where nothing stands in it, the press stays the browser's. */
+function useOpening(holds: string, onOpen: (how: How) => boolean): void {
   const open = useEvent(onOpen),
     held = useEvent((el: Element) => !!el.closest(holds) && !el.closest("a[href]"));
   useEffect(() => {
@@ -452,8 +459,7 @@ function useOpening(holds: string, onOpen: (how: How) => void): void {
       took = false,
       /** The press of the wheel that is on opened the ring. */
       wheel = false;
-    const busy = () => !!document.querySelector(OVER),
-      on = (e: Event) => (e.target instanceof Element ? e.target : null);
+    const on = (e: Event) => (e.target instanceof Element ? e.target : null);
     const down = (e: PointerEvent) => {
       const el = on(e);
       Object.assign(last, { x: e.clientX, y: e.clientY, keys: false });
@@ -464,15 +470,17 @@ function useOpening(holds: string, onOpen: (how: How) => void): void {
         if (!e.isPrimary || busy() || !el?.closest("#hd-main") || el.closest(TYPES) || !held(el)) return;
         const at = (finger = { x: e.clientX, y: e.clientY });
         timer = setTimeout(() => {
-          if (busy()) return;
+          if (busy() || !open({ at, el, held: true })) return;
           took = true;
           if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(12); // else the browser refuses, and says so
-          open({ at, el, held: true });
         }, LONG);
         return;
       }
-      wheel = e.button === 1 && !busy() && !el?.closest(WHEELS);
-      if (wheel) open({ at: { x: e.clientX, y: e.clientY }, el, held: true });
+      wheel =
+        e.button === 1 &&
+        !busy() &&
+        !el?.closest(WHEELS) &&
+        open({ at: { x: e.clientX, y: e.clientY }, el, held: true });
     };
     /** Without this the browser begins to scroll by itself. */
     const mouse = (e: MouseEvent) => {
@@ -499,17 +507,20 @@ function useOpening(holds: string, onOpen: (how: How) => void): void {
       const at = document.activeElement;
       if (e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && e.code === "Period") {
         if (busy()) return;
-        e.preventDefault();
-        const row = last.keys ? at?.closest(ROW) : null;
-        if (at && row) {
-          const b = at.getBoundingClientRect();
-          open({ at: { x: b.left + Math.min(b.width, 80), y: b.top + b.height / 2 }, el: at, keys: true });
-        } else open({ at: { x: last.x, y: last.y }, el: document.elementFromPoint(last.x, last.y), keys: true });
+        const row = last.keys ? at?.closest(ROW) : null,
+          b = row && at!.getBoundingClientRect(),
+          opened = b
+            ? open({ at: { x: b.left + Math.min(b.width, 80), y: b.top + b.height / 2 }, el: at, keys: true })
+            : open({
+                at: { x: last.x, y: last.y },
+                el: document.elementFromPoint?.(last.x, last.y) ?? null,
+                keys: true,
+              });
+        if (opened) e.preventDefault();
       } else if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
         if (busy() || !at?.closest(ROW) || at.matches(TYPES)) return;
-        e.preventDefault();
         const b = at.getBoundingClientRect();
-        open({ at: { x: b.left + 12, y: b.bottom }, el: at, keys: true, list: true });
+        if (open({ at: { x: b.left + 12, y: b.bottom }, el: at, keys: true, list: true })) e.preventDefault();
       } else if (!["Control", "Shift", "Alt", "Meta"].includes(e.key)) last.keys = true;
     };
     const how = { capture: true };
@@ -541,11 +552,15 @@ let opener: ((how: How) => void) | null = null;
 export function ActionRing({ find, holds = "tr,li,[data-key]" }: ActionRingProps) {
   const { portal } = useHadi(),
     [how, setHow] = useState<Opened | null>(null);
-  const open = (now: How) => setHow({ from: document.activeElement, held: false, keys: false, list: false, ...now });
+  const open = (now: How) => {
+    if (!portal || !find(now.el).items.length) return false;
+    setHow({ from: document.activeElement, held: false, keys: false, list: false, ...now });
+    return true;
+  };
   useOpening(holds, open);
   const press = useEvent(open);
   useEffect(() => {
-    const mine = (now: How) => press(now);
+    const mine = (now: How) => void press(now);
     opener = mine;
     return () => {
       if (opener === mine) opener = null;
@@ -557,6 +572,11 @@ export function ActionRing({ find, holds = "tr,li,[data-key]" }: ActionRingProps
     mark?.setAttribute("data-ring", "");
     return () => mark?.removeAttribute("data-ring");
   }, [mark]);
+  // What was in it is gone: it is closed, and does not come back by itself on a page where there is something again.
+  const empty = !!how && !of?.items.length;
+  useEffect(() => {
+    if (empty) setHow(null);
+  }, [empty]);
   if (!how || !of?.items.length || !portal) return null;
   const shown = { of, how, onClose: () => setHow(null) };
   return createPortal(how.list ? <AsList {...shown} /> : <Round {...shown} />, portal);

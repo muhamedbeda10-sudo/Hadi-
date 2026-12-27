@@ -1011,7 +1011,7 @@ export const behaviour = {
   ActionRing: [
     "One for the whole application: up to nine actions where the hand is.",
     "The wheel of the mouse, Ctrl and `.`, or a finger that rests on a row; the menu key gives the same as a list. A direction or a number chooses.",
-    "Closed while a window stands over the page. An action that is not allowed here is off and says why.",
+    "Closed while a window stands over the page; one at its side that leaves the page to be used is no reason. Where `find` gives no `items` nothing opens. An action that is not allowed here is off and says why.",
     "A list from the foot.",
     "A menu. **Nothing may be in the ring alone:** each action has its place on the page too.",
   ],
