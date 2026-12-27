@@ -93,7 +93,7 @@ export function Gantt({
   const w = useWords(W),
     { format, dir, t: words } = useHadi();
   const small = useMedia("(max-width: 640px)"),
-    names = small ? 120 : 180,
+    names = small ? 132 : 180,
     // A day is never drawn under four pixels.
     fullDay = Math.max(4, wanted),
     // Today is one of the days drawn.

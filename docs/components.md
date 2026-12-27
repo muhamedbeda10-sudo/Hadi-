@@ -1328,7 +1328,7 @@ Rows over dates: the names stay at the side and the dates on top, and only the r
 | `least` | `number` |  | What one period needs at least, in pixels. With more room they fill the width. |
 | `names` | `{ head: string; wide?: number; }` | needed | The heads of the columns beside the dates and their widths. `last` stays in sight at the far edge, such as what has no date yet. |
 | `last` | `{ head: string; wide?: number; }` |  |  |
-| `high` | `number` |  | The height of a row. |
+| `high` | `number` |  | The height of a row, 46 when left out. |
 | `today` | `string` |  | A line over all rows on this day: `2026-12-26`. While it is in sight, the button that goes into the time goes into its month. |
 | `draw` | `(row: R) => { name: ReactNode; /** What more there is to say of the row, for whoever hears it. */ says?: string; dates: ReactNode; last?: ReactNode; }` | needed | What stands in a row: `DateSpan`, `DateDot`, `DateStart` or `DateSquare` in `dates`. Give the same function as long as nothing in the rows changes, or each move draws all of them anew. |
 | `tell` | `(row: R, mark: string) => ReactNode` |  | What is said of a mark when it is pointed at or reached, or of the row where nothing is marked (`""`). |
