@@ -230,6 +230,33 @@ export function useFootRoom(ref: RefObject<HTMLElement | null>, on = true) {
   }, [ref, on]);
 }
 
+/** How much of the window the keyboard of a phone covers, as `--hd-keys`, for what stands on it; and as `--hd-keys-top` how far the browser has moved the window down for it. On the page, or on `at` alone; `again` changes when that is another element. */
+export function useKeys(on: boolean, at?: RefObject<HTMLElement | null>, again?: unknown) {
+  useEffect(() => {
+    const seen = window.visualViewport,
+      el = at ? at.current : document.documentElement;
+    if (!on || !seen || !el) return;
+    const place = () => {
+      const covered = window.innerHeight - seen.height * seen.scale - seen.offsetTop,
+        // Enlarged with two fingers the window moves too, and nothing has to follow it.
+        moved = seen.scale > 1.01 ? 0 : seen.offsetTop;
+      el.style.setProperty("--hd-keys", `${Math.max(0, Math.round(covered))}px`);
+      el.style.setProperty("--hd-keys-top", `${Math.max(0, Math.round(moved))}px`);
+      el.toggleAttribute("data-keys-up", covered > 80);
+    };
+    place();
+    seen.addEventListener("resize", place);
+    seen.addEventListener("scroll", place);
+    return () => {
+      seen.removeEventListener("resize", place);
+      seen.removeEventListener("scroll", place);
+      el.style.removeProperty("--hd-keys");
+      el.style.removeProperty("--hd-keys-top");
+      el.removeAttribute("data-keys-up");
+    };
+  }, [on, at, again]);
+}
+
 /** Whether it can be seen on the screen: not hidden, and not in a closed section of no height. */
 const inSight = (el: HTMLElement | null) => {
   if (!el?.offsetHeight || el.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) === false)

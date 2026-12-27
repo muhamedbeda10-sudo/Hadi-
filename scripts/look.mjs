@@ -47,6 +47,7 @@ const pages = [
   "demo/planning/today",
   "demo/planning/materials",
   "demo/planning/schedule",
+  "demo/planning/ask",
   "demo/quality/signin",
   "demo/quality/overview",
   "demo/quality/inspection",

@@ -2,6 +2,42 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.25.0 (2026-12-27)
+
+The assistant on its own, as an application on a phone, and repairs that come by themselves: in the assistant, the side panel, the bar of steps, filters and tabs. Asked for by one application, with what it found while using 0.24.0. Not urgent. Tried on the gallery and on made-up pages in Chrome, with a played keyboard and a played notch; never on a real phone.
+
+**Two repairs come by themselves:**
+
+- **The button back to the newest answer** stood at a fixed height and covered the words in a box of several lines. It stands on the box now, however tall that is.
+- **A button with words among those under an answer** (`extra`) was cut to the width of a sign. It keeps its own, and the row goes on under itself where it is too long.
+
+**What `Assistant` takes, each only where it is asked for:**
+
+- **No `onClose`:** it is the whole page, with no button that closes it and nothing behind it, room at the notch and at the lower edge, and its end where the keyboard begins. `onClose` was required until now.
+- **`aboveKeys`:** the same steadiness over the keyboard for the panel that has a page behind it.
+- **`camera`:** a button that takes a photo, on a touch screen. The photo goes with the question among its files.
+- **`pictures`:** what was picked stands in the box as small pictures in place of names. It comes with `camera`. `pictures` of a `Turn` shows those of a sent question, and one that is pressed opens larger.
+- **`offline`:** a line over the box says that there is no connection. What was typed and picked stays, more can be written, and only sending waits. `blocked` closes the box as before, for the month's limit.
+- **How to put it together,** with the microphone and the opening, which were there already: "On its own, on a phone" in `docs/integration.md`.
+
+**Small things that come by themselves too:** whoever is at the end of the conversation stays there while the box grows or the keyboard opens; "Write a question" in the empty box stands at the right in Arabic; in the list of `FileUpload` two photos of one name no longer change pictures when the first is taken out; `Viewer` keeps clear of the notch; in a very low window the typed words give way, so that the button that sends stays in sight; and a very long name of what the assistant sees no longer pushes that button off the panel.
+
+**The panel beside a long list stays in the window.** On a page longer than the window the panel of `Beside` went up with the page, and a wheel over it moved the page. It stands under the bar now, as high as the window, reads in itself, and at its end the page stays where it is. From one application's first use of 0.24.0. On a page that fills the window, and on a phone, nothing changes. In a card that cuts what stands out of it (`overflow: hidden`) it goes with the page as before (`overflow: clip` lets it stay), and an application with a sticky head of its own, without `AppShell`, says how high that is in `--hd-beside-top`.
+
+**A double press in the assistant** no longer reaches what came under the hand: a next question pressed twice carried out the proposal of its answer, a conversation pressed twice pressed something in itself, and the second press on "Send" stopped the answer.
+
+- **The steps say it too: beside first, a page when enlarged.** Where pages are planned (`plan-app`), put in order (`arrange-screens`) and looked at (S14 in `checklist.md`). `plan-app` still said that a record has its own page, reached from a list.
+
+**What the same application found elsewhere, and its brothers.** They come by themselves.
+
+- **`StepBar` on a phone stands over the menu at the foot.** An application that moved it in its own CSS can take that out; its own `--hd-foot-bar` still wins.
+- **A double press on Next, Back or Done of a `StepBar` is one step.** Two presses less than half a second apart count as one. Enter is never held.
+- **The same second press elsewhere** reaches nothing any more: a card taken off `OwnDashboard`, "Choose all", "Clear" and the cross of a filter, moving a column, Full screen, Fit the width.
+- **`MultiSelect`, a `Combobox` with `look="filter"` and the filters of a table keep what is chosen in their list,** with 0, when no row has it any more, so that it can be taken off.
+- **`Tabs` bring the open one into sight in their own row,** also when the row gets another width or tabs come later.
+
+**How to move over.** Nothing has to change. An application that held the panel in the window with styles of its own takes them out. An application with a stylesheet of its own over `.hd-assistant-down` or `.hd-answer-tools` takes those lines out. One that built the standing alone by itself takes `onClose` out of `Assistant`, and its own rules for the window, the notch, the keyboard, the photos and the missing connection with it; `viewport-fit=cover` has to stand in its page, and no second `<main>` around it.
+
 ## 0.24.0 (2026-12-27)
 
 Whatever is pressed opens beside first, full of drawings, and becomes a page when it is enlarged. By the owner's word of 27 December 2026, for all applications. Not urgent. Tried on the gallery alone, in Chrome; on no application yet.

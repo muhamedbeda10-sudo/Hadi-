@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, useMedia } from "../foundation/hooks";
+import { cx, useKeys, useMedia } from "../foundation/hooks";
 import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button } from "./button";
@@ -155,26 +155,6 @@ export function MultiSelect({ value, onChange, look = "filter", ...own }: MultiS
   );
 }
 
-/** How much of the window the keyboard of a phone covers, for the sheet that stands on it. */
-function useKeys(open: boolean) {
-  useEffect(() => {
-    const seen = window.visualViewport,
-      root = document.documentElement;
-    if (!open || !seen) return;
-    const place = () => {
-      const covered = window.innerHeight - seen.height * seen.scale - seen.offsetTop;
-      root.style.setProperty("--hd-keys", `${Math.max(0, Math.round(covered))}px`);
-    };
-    place();
-    seen.addEventListener("resize", place);
-    seen.addEventListener("scroll", place);
-    return () => {
-      seen.removeEventListener("resize", place);
-      seen.removeEventListener("scroll", place);
-      root.style.removeProperty("--hd-keys");
-    };
-  }, [open]);
-}
 /** What was typed, marked in the name where it stands in it letter for letter. */
 function lit(name: string, text: string): ReactNode {
   const from = text ? name.toLowerCase().indexOf(text.toLowerCase()) : -1,

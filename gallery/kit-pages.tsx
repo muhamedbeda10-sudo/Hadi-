@@ -1,4 +1,4 @@
-import { Download, Mic, Plus, RefreshCw, Volume2 } from "lucide-react";
+import { Download, Mic, Plus, RefreshCw, Volume2, Wifi, WifiOff } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import * as H from "../src";
 import * as T from "../src/templates";
@@ -112,19 +112,71 @@ export function Door({ l, onIn, of = "transformers" }: { l: L; onIn: () => void;
     </H.Entrance>
   );
 }
+const isPicture = (f: File) => f.type.startsWith("image/");
+/** A paper label, as a camera would have taken it. */
+const label = (code: string, ground: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" fill="${ground}"/><g transform="rotate(-5 120 120)"><rect x="34" y="58" width="172" height="124" rx="6" fill="#fff"/><path d="M52 78h8v48h-8zm14 0h4v48h-4zm10 0h12v48H76zm18 0h4v48h-4zm10 0h8v48h-8zm14 0h4v48h-4zm8 0h14v48h-14zm20 0h4v48h-4zm10 0h8v48h-8zm14 0h4v48h-4z" fill="#1b1b1b"/><text x="120" y="162" font-family="sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#1b1b1b">${code}</text></g></svg>`,
+  )}`;
+/** The assistant as the whole of an application on a phone. The line can be cut, to see what stays. */
+export function AssistantAlone({ l }: { l: L }) {
+  const [cut, setCut] = useState(false);
+  return (
+    <TryAssistant
+      l={l}
+      offline={cut}
+      camera
+      extra={() => <H.Button>{l("Open the order", "افتح الأمر")}</H.Button>}
+      tools={(box) => (
+        <>
+          <H.IconButton
+            label={cut ? l("Connect again", "وصّل الاتصال") : l("Cut the connection", "اقطع الاتصال")}
+            icon={cut ? <Wifi /> : <WifiOff />}
+            onClick={() => setCut(!cut)}
+          />
+          <H.Microphone {...box} />
+        </>
+      )}
+      first={[
+        {
+          id: "p1",
+          from: "person",
+          text: l("Are these two for WO-1042?", "هل هاتان للأمر WO-1042؟"),
+          pictures: [
+            { id: "a", name: "label-1.svg", url: label("CT-28", "#b08a5a") },
+            { id: "b", name: "label-2.svg", url: label("CT-35", "#6f8794") },
+          ],
+        },
+        {
+          id: "p2",
+          from: "assistant",
+          text: l(
+            "**The first one is, the second is not.** The order takes copper tube CT-28. CT-35 belongs to WO-1050, which starts on Thursday.",
+            "**الأولى نعم، والثانية لا.** الأمر يأخذ ماسورة النحاس CT-28. أما CT-35 فللأمر WO-1050 الذي يبدأ الخميس.",
+          ),
+          sources: [{ label: l("Parts of WO-1042", "أجزاء WO-1042"), href: "#demo-planning-materials" }],
+          when: "2026-12-22T08:21:00",
+        },
+      ]}
+    />
+  );
+}
 /** An assistant that answers with ready words, to try the panel out. */
 export function TryAssistant({
   l,
   onClose,
   about,
   blocked,
+  first,
+  ...more
 }: {
   l: L;
-  onClose: () => void;
+  onClose?: () => void;
   about?: string;
   blocked?: ReactNode;
-}) {
-  const [turns, setTurns] = useState(() => talk(l)),
+  first?: H.Turn[];
+} & Pick<H.AssistantProps, "offline" | "camera" | "tools" | "extra">) {
+  const [turns, setTurns] = useState(() => first ?? talk(l)),
     [busy, setBusy] = useState(false),
     [seen, setSeen] = useState(true),
     timer = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -163,7 +215,15 @@ export function TryAssistant({
         const id = String(Date.now());
         setTurns([
           ...turns,
-          { id: `${id}q`, from: "person", text, files: files.map((f) => f.name) },
+          {
+            id: `${id}q`,
+            from: "person",
+            text,
+            files: files.filter((f) => !more.camera || !isPicture(f)).map((f) => f.name),
+            pictures: files
+              .filter((f) => more.camera && isPicture(f))
+              .map((f, i) => ({ id: `${id}${i}`, name: f.name, url: URL.createObjectURL(f) })),
+          },
           { id, from: "assistant", state: "writing" },
         ]);
         answer(id);
@@ -197,6 +257,7 @@ export function TryAssistant({
         { id: "b", title: l("Scrap on Line C", "هالك الخط ج"), when: "2026-12-19T14:20:00" },
       ]}
       onTalk={noop}
+      {...more}
     />
   );
 }

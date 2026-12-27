@@ -1765,11 +1765,11 @@ One answer: what it looked at, the words, what they rest on, and what to do with
 
 ### Assistant
 
-The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. The conversation beside the page. `AppShell` takes it as `panel`.
+The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. Without `onClose` it is a page of its own. The conversation beside the page. `AppShell` takes it as `panel`. Without `onClose` it is the page itself, for an application installed on a phone.
 
 - **Interaction:** Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing; one of `next`, under the last answer, is a whole question and is sent. With `talks` the conversations stand behind one button, with `onFull` it fills the window.
-- **States:** `busy` turns send into stop. `blocked` closes the box with its reason. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.
-- **Small screens:** Over the page under 1280px, the whole window on a phone.
+- **States:** `busy` turns send into stop. `blocked` closes the box with its reason. `offline` leaves the box open with what stands in it, and only sending waits. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.
+- **Small screens:** Over the page under 1280px, the whole window on a phone. With `aboveKeys`, and always without `onClose`, it ends where the keyboard begins.
 - **Accessibility:** A complementary part with a log; the focus goes to the box and back.
 
 | Prop | Type | | |
@@ -1777,14 +1777,15 @@ The assistant beside the page: the conversation, what it can see, and the box to
 | `name` | `string` |  | Its name in this application. Default: "Assistant". |
 | `turns` | `Turn[]` | needed |  |
 | `onSend` | `(text: string, files: File[]) => void` | needed |  |
-| `onClose` | `() => void` | needed |  |
+| `onClose` | `() => void` |  | Closes the panel. Without it the assistant stands alone: it is the whole page, with no button to close it and nothing behind it, as in an application installed on a phone. |
 | `busy` | `boolean` |  | An answer is being written: the send button stops it. |
 | `onStop` | `() => void` |  |  |
 | `about` | `{ label: string; /** Takes it out of the question. */ onRemove?: () => void; }` |  | What it can see now, such as "Orders, 9 late". |
 | `suggestions` | `string[]` |  | First questions for this page, or what to ask next. A press puts the words in the box and never sends them. |
 | `next` | `string[]` |  | Two or three questions that follow from the last answer, whole as they stand. A press sends one at once. |
 | `title` | `string` |  | The name of the open conversation, in place of the assistant's. |
-| `blocked` | `ReactNode` |  | Why it cannot answer now: the month's limit, no connection. The box is closed and the page goes on without it. |
+| `blocked` | `ReactNode` |  | Why it cannot answer now, such as the month's limit. The box is closed and the page goes on without it. |
+| `offline` | `ReactNode` |  | There is no connection: a line over the box says so. What was typed and picked stays, and more can be written; only sending waits. `true` for the usual words, or your own; `false` while there is one, so that a screen reader hears the line when it comes. |
 | `onNew` | `() => void` |  |  |
 | `talks` | `Talk[]` |  | The conversations of this person, and those shared with them. |
 | `onTalk` | `(id: string) => void` |  |  |
@@ -1801,6 +1802,9 @@ The assistant beside the page: the conversation, what it can see, and the box to
 | `onRetry` | `(turn: Turn) => void` |  |  |
 | `onRate` | `(turn: Turn, good: boolean) => void` |  |  |
 | `accept` | `string` |  | Allows files with a question, such as "image/*,.pdf,.xlsx". |
+| `camera` | `boolean` |  | A button that takes a photo, on a touch screen. The photo goes with the question, as a file does. |
+| `pictures` | `boolean` |  | Pictures that were picked stand in the box as small pictures in place of their names. Default: as `camera`. Those of a sent question are `pictures` of its `Turn`. |
+| `aboveKeys` | `boolean` |  | On a phone or a tablet it ends where the keyboard begins, so that its head and its box both stay in view. Always so without `onClose`. |
 | `note` | `ReactNode` |  | One line under the box. Default: that it can be wrong. `false` leaves it out, for a page that says so elsewhere. |
 | `tools` | `(box: { add: (words: string) => void; text: string; }) => ReactNode` |  | Buttons of the application's own beside the send button, such as a microphone. `add` puts words in the box where the cursor stands: nothing typed is lost, nothing is sent, and the focus stays where it is; `text` is what stands in it. It goes away with the box, so what listens stops when it unmounts. |
 | `extra` | `(turn: Turn) => ReactNode` |  | Buttons of the application's own under an answer that has ended, such as "Read it aloud". Also under one that was stopped: see `turn.state`. |

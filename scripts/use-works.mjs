@@ -377,6 +377,9 @@ const helps = async (how) => {
     await page.locator(".hd-assistant textarea").fill("");
     await page.locator(".hd-asks button").first().click();
     const begin = page.locator(".hd-walkcard .hd-btn-main");
+    // Read first, as a person does: a press right after the last one, on the same spot, is held back.
+    await begin.waitFor();
+    await page.waitForTimeout(700);
     await begin.click();
     say(`${who} the steps run on the page`, await here(".hd-stepbar"));
     // A short list in the middle of a page keeps its height: only the list that fills the page, or the page, makes room for the bar.
@@ -475,6 +478,82 @@ await Promise.all(
     ["en", "light", 800],
     ["ar", "light", 800],
   ].map(place),
+);
+/** Beside a list longer than the window the panel stays in it, and a wheel over it moves the panel alone. */
+const stays = async (how) => {
+  const { page, who, leave, stuck } = await enter("stays", how),
+    now = () =>
+      page.evaluate(() => {
+        const { top, bottom } = document.querySelector(".hd-panel").getBoundingClientRect(),
+          bar = document.querySelector(".hd-shell[data-bar]>*>.hd-workbar,.hd-smallbar")?.getBoundingClientRect(),
+          body = document.querySelector(".hd-panel-body");
+        return {
+          page: scrollY,
+          fits: top >= (bar?.bottom ?? 0) - 1 && bottom <= innerHeight + 1,
+          high: bottom - top,
+          left: body.scrollHeight - body.scrollTop - body.clientHeight,
+        };
+      });
+  try {
+    await page.addStyleTag({
+      content:
+        ".hd-fillpage{block-size:auto!important}.hd-beside-main{min-block-size:3000px}.hd-panel-body::after{content:'';block-size:900px}",
+    });
+    await page.locator(".hd-beside-main [data-key] .hd-open").nth(2).click();
+    await page.locator(".hd-panel").waitFor();
+    for (const at of [0, 700]) {
+      await page.evaluate((y) => scrollTo(0, y), at);
+      await page.waitForTimeout(150);
+      const is = await now();
+      say(`${who} the panel is whole in the window, the page at ${at}`, is.fits && is.high > 400, JSON.stringify(is));
+    }
+    const box = await page.locator(".hd-panel").boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(300);
+    const end = await now();
+    say(
+      `${who} a wheel over it reads it to its end and leaves the page`,
+      end.left < 2 && end.page === 700,
+      JSON.stringify(end),
+    );
+    // Over 1023 px the shell has another bar: a tablet turned, or a window pulled wider.
+    const { width, height } = page.viewportSize();
+    await page.setViewportSize({ width: width > 1023 ? 1000 : 1366, height });
+    await page.waitForTimeout(300);
+    const turned = await now();
+    say(
+      `${who} it stays whole when the shell changes its bar`,
+      turned.fits && turned.high > 400,
+      JSON.stringify(turned),
+    );
+    // In a card, which is as high as what is in it, the panel has no limit, so that a record that comes late is whole.
+    await page.setViewportSize({ width, height });
+    await page.addStyleTag({
+      content:
+        ".hd-beside{overflow:visible}:has(>.hd-beside){overflow:hidden;border:1px solid;block-size:auto!important;flex:none!important}.hd-beside-main{min-block-size:0!important;block-size:200px;overflow:hidden}.hd-panel-body>*{display:none}.hd-panel-body::after{block-size:20px}",
+    });
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    const short = await now();
+    await page.addStyleTag({ content: ".hd-panel-body::after{block-size:3000px!important}" });
+    await page.waitForTimeout(300);
+    const late = await now();
+    say(
+      `${who} a record that comes late in a card gets its room`,
+      short.high < 400 && late.high > 400,
+      `${short.high} ${late.high}`,
+    );
+  } catch (e) {
+    stuck(e);
+  }
+  await leave();
+};
+await Promise.all(
+  [
+    ["en", "light", 1366],
+    ["ar", "dark", 1000],
+  ].map(stays),
 );
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);

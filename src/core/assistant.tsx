@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Camera,
   Check,
   ChevronDown,
   Copy,
@@ -29,16 +30,19 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { cx, useMedia } from "../foundation/hooks";
-import { goesWith } from "../foundation/press";
+import { cx, useKeys, useMedia } from "../foundation/hooks";
+import { goesWith, movedUnder } from "../foundation/press";
 import { Link, useHadi, useWords } from "../foundation/provider";
 import { TALK } from "../words/talk";
 import { Button, IconButton } from "./button";
+
 import { Segmented } from "./nav";
+import { FilePicture } from "./picked";
 import { RichText } from "./rich";
 import { type AnswerParts, plainAnswer, Said } from "./said";
 import { Badge, Notice } from "./show";
 import { type Talk, Talks } from "./talks";
+import { type Paper, Viewer } from "./work";
 
 export interface Source {
   label: string;
@@ -60,6 +64,7 @@ export interface Turn {
   /** What it rests on, before its sources: "Files of 21 Dec". With `answer` the sources are folded under it. */ basis?: string;
   /** Under the words: a chart, a table, a `Proposal`. */ body?: ReactNode;
   /** Names of the files sent with a question. */ files?: string[];
+  /** Pictures sent with a question, small under its words. One that is pressed opens larger. */ pictures?: Paper[];
   /** What it looked at to answer. Folded once the answer is finished. */ steps?: WorkStep[];
   /** Where the answer comes from. An answer with figures always has them. */ sources?: Source[];
   /** Default: `done`. */ state?: "writing" | "done" | "stopped" | "failed";
@@ -71,7 +76,8 @@ export interface AssistantProps {
   name?: string;
   turns: Turn[];
   onSend: (text: string, files: File[]) => void;
-  onClose: () => void;
+  /** Closes the panel. Without it the assistant stands alone: it is the whole page, with no button to close it and nothing behind it, as in an application installed on a phone. */
+  onClose?: () => void;
   /** An answer is being written: the send button stops it. */
   busy?: boolean;
   onStop?: () => void;
@@ -83,8 +89,10 @@ export interface AssistantProps {
   next?: string[];
   /** The name of the open conversation, in place of the assistant's. */
   title?: string;
-  /** Why it cannot answer now: the month's limit, no connection. The box is closed and the page goes on without it. */
+  /** Why it cannot answer now, such as the month's limit. The box is closed and the page goes on without it. */
   blocked?: ReactNode;
+  /** There is no connection: a line over the box says so. What was typed and picked stays, and more can be written; only sending waits. `true` for the usual words, or your own; `false` while there is one, so that a screen reader hears the line when it comes. */
+  offline?: ReactNode;
   onNew?: () => void;
   /** The conversations of this person, and those shared with them. */
   talks?: Talk[];
@@ -109,6 +117,12 @@ export interface AssistantProps {
   onRate?: (turn: Turn, good: boolean) => void;
   /** Allows files with a question, such as "image/*,.pdf,.xlsx". */
   accept?: string;
+  /** A button that takes a photo, on a touch screen. The photo goes with the question, as a file does. */
+  camera?: boolean;
+  /** Pictures that were picked stand in the box as small pictures in place of their names. Default: as `camera`. Those of a sent question are `pictures` of its `Turn`. */
+  pictures?: boolean;
+  /** On a phone or a tablet it ends where the keyboard begins, so that its head and its box both stay in view. Always so without `onClose`. */
+  aboveKeys?: boolean;
   /** One line under the box. Default: that it can be wrong. `false` leaves it out, for a page that says so elsewhere. */
   note?: ReactNode;
   /** Buttons of the application's own beside the send button, such as a microphone. `add` puts words in the box where the cursor stands: nothing typed is lost, nothing is sent, and the focus stays where it is; `text` is what stands in it. It goes away with the box, so what listens stops when it unmounts. */
@@ -295,7 +309,23 @@ export function Answer({
   );
 }
 
-/** The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. */
+/** A picture of a sent question. One the browser cannot draw, as a HEIC is in most, stands there by its name. */
+function Sent({ picture, onOpen }: { picture: Paper; onOpen: () => void }) {
+  // Of this address: the next one, from the server, is tried anew.
+  const [lost, setLost] = useState<string>();
+  return lost === picture.url ? (
+    <span className="hd-chip">
+      <FileText aria-hidden />
+      <bdi className="hd-clip">{picture.name}</bdi>
+    </span>
+  ) : (
+    <button type="button" className="hd-shot" onClick={onOpen}>
+      <img src={picture.url} alt={picture.name} onError={() => setLost(picture.url)} />
+    </button>
+  );
+}
+
+/** The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. Without `onClose` it is a page of its own. */
 export function Assistant({
   name,
   turns,
@@ -306,6 +336,7 @@ export function Assistant({
   about,
   suggestions = [],
   blocked,
+  offline,
   onNew,
   next = [],
   title: named,
@@ -324,32 +355,44 @@ export function Assistant({
   onRetry,
   onRate,
   accept,
+  camera = false,
+  pictures = camera,
+  aboveKeys = false,
   note,
   tools,
   extra,
 }: AssistantProps) {
   const t = useWords(TALK);
+  const alone = !onClose,
+    keys = alone || aboveKeys;
   const touch = useMedia("(pointer: coarse)"),
     small = useMedia("(max-width: 640px)"),
-    full = wantsFull && !!onFull && !small;
+    wide = useMedia("(min-width: 900px) and (min-height: 501px)"),
+    // On its side a phone is wide too, and has no height to spare for a list beside the words.
+    full = alone ? wide : wantsFull && !!onFull && !small;
   const [text, setText] = useState(""),
     [files, setFiles] = useState<File[]>([]),
     [past, setPast] = useState(false),
-    [away, setAway] = useState(false);
+    [away, setAway] = useState(false),
+    [large, setLarge] = useState<{ of: Paper[]; at: string } | null>(null);
   const ask = useRef<HTMLTextAreaElement>(null),
     panel = useRef<HTMLElement>(null),
     list = useRef<HTMLDivElement>(null),
     picker = useRef<HTMLInputElement>(null),
+    withIt = useRef<HTMLDivElement>(null),
+    shutter = useRef<HTMLInputElement>(null),
     close = useRef(onClose),
     reading = useRef(away);
   useEffect(() => {
     close.current = onClose;
     reading.current = away;
   });
-  // The focus goes to the box, and back to where it was.
+  useKeys(keys, panel, alone);
+  // The focus goes to the box, and back to where it was. A page that opens on a phone keeps its keyboard down.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    ask.current?.focus({ preventScroll: true });
+    if (close.current || !window.matchMedia?.("(pointer: coarse)")?.matches)
+      ask.current?.focus({ preventScroll: true });
     return () => {
       requestAnimationFrame(() => {
         if (before?.isConnected && (document.activeElement === document.body || !document.activeElement))
@@ -360,7 +403,11 @@ export function Assistant({
   // What lies under it cannot be reached with the keyboard either.
   useEffect(() => {
     const off: HTMLElement[] = [];
-    for (let one = full ? panel.current : null; one && !one.classList.contains("hd-root"); one = one.parentElement)
+    for (
+      let one = full && !alone ? panel.current : null;
+      one && !one.classList.contains("hd-root");
+      one = one.parentElement
+    )
       for (const other of one.parentElement?.children ?? [])
         if (other !== one && other instanceof HTMLElement && !other.inert && !other.matches(".hd-portal,.hd-toasts")) {
           other.inert = true;
@@ -369,19 +416,36 @@ export function Assistant({
     return () => {
       for (const other of off) other.inert = false;
     };
-  }, [full]);
+  }, [full, alone]);
   // New words are followed only while the end is in view: a person reading further up is left there.
   const last = turns.at(-1);
   useEffect(() => {
     const el = list.current;
     if (el && !reading.current) el.scrollTop = el.scrollHeight;
   }, [turns.length, last?.text, last?.steps?.length, last?.state, past]);
+  // The keyboard or a taller box takes room from the words: who was at their end stays there.
+  useEffect(() => {
+    const el = list.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(() => {
+      if (!reading.current) el.scrollTop = el.scrollHeight;
+    });
+    see.observe(el);
+    return () => see.disconnect();
+  }, [alone]);
   useEffect(() => {
     const el = ask.current;
     if (!el) return;
     el.style.blockSize = "auto";
     el.style.blockSize = `${Math.min(el.scrollHeight + 2, 180)}px`;
-  }, [text]);
+  }, [text, blocked, alone]);
+  // What was just picked is in view, where the row is longer than the box.
+  const had = useRef(0);
+  useEffect(() => {
+    const more = files.length > had.current;
+    had.current = files.length;
+    if (more) withIt.current?.lastElementChild?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [files.length]);
   // Words from `tools`. The place is kept when the box is left: the cursor of a field without the focus is not to be trusted.
   const words = useRef(""),
     place = useRef<number | null>(null),
@@ -408,7 +472,7 @@ export function Assistant({
     setText(words.current);
   }, []);
   const send = () => {
-    if (busy || blocked || (!text.trim() && !files.length)) return;
+    if (busy || blocked || offline || (!text.trim() && !files.length)) return;
     onSend(text.trim(), files);
     setText("");
     place.current = null;
@@ -416,6 +480,15 @@ export function Assistant({
     setAway(false);
     setPast(false);
   };
+  const take = (picked: FileList | null) => {
+      // Read now: the list is empty as soon as the field is.
+      const more = Array.from(picked ?? []);
+      setFiles((now) => [...now, ...more]);
+    },
+    drop = (gone: File) =>
+      goesWith(() => {
+        setFiles((now) => now.filter((f) => f !== gone));
+      });
   const key = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // While a word is being composed Enter belongs to the keyboard, and on a touch screen it is a new line.
     if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || touch) return;
@@ -429,7 +502,8 @@ export function Assistant({
   /** What is hidden takes no focus, so the box has to be there first. */
   const toTalk = () => {
     flushSync(() => setPast(false));
-    ask.current?.focus();
+    // On its own on a phone the box would bring the keyboard over the words that were chosen.
+    (alone && touch ? list : ask).current?.focus();
   };
   const fresh = () => {
     onNew!();
@@ -440,6 +514,7 @@ export function Assistant({
       talks={talks}
       open={talk}
       onOpen={(x) => {
+        movedUnder();
         onTalk?.(x);
         toTalk();
       }}
@@ -456,11 +531,11 @@ export function Assistant({
           <button
             type="button"
             dir="auto"
-            onClick={() => {
+            onClick={goesWith(() => {
               setText(s);
               place.current = null;
               ask.current?.focus();
-            }}
+            })}
           >
             {s}
           </button>
@@ -468,19 +543,23 @@ export function Assistant({
       ))}
     </ul>
   );
+  const Panel = alone ? "main" : "aside",
+    Name = alone ? "h1" : "h2";
   return (
-    <aside
+    <Panel
       className="hd-assistant"
       data-full={full || undefined}
+      data-alone={alone || undefined}
+      data-keys={keys || undefined}
       aria-label={calledSo}
       ref={panel}
       onKeyDown={(e) => {
-        if (e.key !== "Escape" || e.defaultPrevented) return;
+        if (e.key !== "Escape" || e.defaultPrevented || (alone && !inside)) return;
         // It is taken here: a side panel under it stays open.
         e.preventDefault();
         if (full) onFull!(false);
         else if (inside) toTalk();
-        else close.current();
+        else close.current?.();
       }}
     >
       {full && talks && (
@@ -499,15 +578,16 @@ export function Assistant({
       <div className="hd-assistant-main">
         <header className="hd-assistant-head">
           {!named && <Sparkles aria-hidden />}
-          <h2 className="hd-title-2 hd-grow hd-clip" dir="auto" title={title}>
+          <Name className="hd-title-2 hd-grow hd-clip" dir="auto" title={title}>
             {inside ? t.yourTalks : title}
-          </h2>
+          </Name>
           {talks && !full && !inside && (
             <Button
               className="hd-assistant-talks"
               variant="quiet"
               icon={<MessagesSquare />}
               onClick={() => {
+                movedUnder();
                 flushSync(() => setPast(true));
                 // The button is gone with the conversation: the focus goes to the list that took its place.
                 (panel.current?.querySelector<HTMLElement>(".hd-talks-find input") ?? panel.current)?.focus();
@@ -517,14 +597,20 @@ export function Assistant({
             </Button>
           )}
           {onNew && !(full && talks) && <IconButton label={t.newTalk} icon={<SquarePen />} onClick={fresh} />}
-          {onFull && !small && (
+          {onFull && !small && !alone && (
             <IconButton
               label={full ? t.besidePage : t.wholeWindow}
               icon={full ? <Minimize2 /> : <Maximize2 />}
               onClick={() => onFull(!full)}
             />
           )}
-          <IconButton label={inside ? t.backToTalk : t.close} icon={<X />} onClick={inside ? toTalk : onClose} />
+          {(inside || !alone) && (
+            <IconButton
+              label={inside ? t.backToTalk : t.close}
+              icon={<X />}
+              onClick={inside ? goesWith(toTalk) : onClose}
+            />
+          )}
         </header>
         {inside && chats}
         <div
@@ -557,12 +643,19 @@ export function Assistant({
                     <bdi className="hd-clip">{f}</bdi>
                   </span>
                 ))}
+                {!!x.pictures?.length && (
+                  <span className="hd-shots">
+                    {x.pictures.map((p) => (
+                      <Sent key={p.id} picture={p} onOpen={() => setLarge({ of: x.pictures!, at: p.id })} />
+                    ))}
+                  </span>
+                )}
               </div>
             ) : (
               <Answer
                 key={x.id}
                 turn={x}
-                onRetry={busy ? undefined : onRetry}
+                onRetry={busy || offline ? undefined : onRetry}
                 onRate={onRate}
                 onShare={onShare}
                 extra={extra}
@@ -570,17 +663,17 @@ export function Assistant({
             ),
           )}
           {turns.length > 0 && chips}
-          {next.length > 0 && last?.from === "assistant" && !busy && !blocked && (
+          {next.length > 0 && last?.from === "assistant" && !busy && !blocked && !offline && (
             <ul className="hd-asks" aria-label={t.askNext}>
               {next.map((q) => (
                 <li key={q}>
                   <button
                     type="button"
                     dir="auto"
-                    onClick={() => {
+                    onClick={goesWith(() => {
                       onSend(q, []);
                       setAway(false);
-                    }}
+                    })}
                   >
                     {q}
                   </button>
@@ -589,26 +682,31 @@ export function Assistant({
             </ul>
           )}
         </div>
-        {away && !inside && (
-          <Button
-            className="hd-assistant-down"
-            icon={<ArrowDown />}
-            onClick={() => {
-              const el = list.current;
-              if (el) el.scrollTop = el.scrollHeight;
-              setAway(false);
-            }}
-          >
-            {t.latest}
-          </Button>
-        )}
         <div className="hd-assistant-foot" hidden={inside}>
+          {away && !inside && (
+            <Button
+              className="hd-assistant-down"
+              icon={<ArrowDown />}
+              onClick={() => {
+                const el = list.current;
+                if (el) el.scrollTop = el.scrollHeight;
+                setAway(false);
+              }}
+            >
+              {t.latest}
+            </Button>
+          )}
+          {offline !== undefined && !blocked && (
+            <div className="hd-assistant-line" role="status">
+              {offline && <Notice tone="warning">{offline === true ? t.waitsForLine : offline}</Notice>}
+            </div>
+          )}
           {blocked ? (
             <Notice tone="warning">{blocked}</Notice>
           ) : (
             <div className="hd-askbox">
               {(about || files.length > 0) && (
-                <div className="hd-row">
+                <div className="hd-row hd-askbox-with" ref={withIt}>
                   {about && (
                     <span className="hd-chip">
                       <span className="hd-clip">
@@ -621,25 +719,45 @@ export function Assistant({
                       )}
                     </span>
                   )}
-                  {files.map((f, i) => (
-                    <span key={i} className="hd-chip">
-                      <FileText aria-hidden />
-                      <bdi className="hd-clip">{f.name}</bdi>
+                  {files.map((f, i) => {
+                    // A phone calls every photo the same: from the second one on they have a number.
+                    const nth = files.slice(0, i + 1).filter((x) => x.name === f.name).length;
+                    const out = (
                       <button
                         type="button"
-                        aria-label={`${t.remove}: ${f.name}`}
-                        onClick={goesWith(() => setFiles(files.filter((_, j) => j !== i)))}
+                        aria-label={`${t.remove}: ${f.name}${nth > 1 ? ` (${nth})` : ""}`}
+                        onClick={drop(f)}
                       >
                         <X />
                       </button>
-                    </span>
-                  ))}
+                    );
+                    const byName = (
+                      <span key={i} className="hd-chip">
+                        <FileText aria-hidden />
+                        <bdi className="hd-clip">{f.name}</bdi>
+                        {out}
+                      </span>
+                    );
+                    return pictures && f.type.startsWith("image/") ? (
+                      <FilePicture key={i} file={f} instead={byName}>
+                        {(img) => (
+                          <span className="hd-shot">
+                            {img}
+                            {out}
+                          </span>
+                        )}
+                      </FilePicture>
+                    ) : (
+                      byName
+                    );
+                  })}
                 </div>
               )}
               <textarea
                 ref={ask}
                 rows={1}
-                dir="auto"
+                // An empty box has no words to take its side from: then it is the side of the page.
+                dir={text ? "auto" : undefined}
                 aria-label={t.ask}
                 placeholder={t.ask}
                 value={text}
@@ -669,7 +787,24 @@ export function Assistant({
                       accept={accept}
                       aria-label={t.addFile}
                       onChange={(e) => {
-                        setFiles([...files, ...Array.from(e.target.files ?? [])]);
+                        take(e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                  </>
+                )}
+                {camera && touch && (
+                  <>
+                    <IconButton label={t.takePhoto} icon={<Camera />} onClick={() => shutter.current?.click()} />
+                    <input
+                      ref={shutter}
+                      type="file"
+                      hidden
+                      accept="image/*"
+                      capture="environment"
+                      aria-label={t.takePhoto}
+                      onChange={(e) => {
+                        take(e.target.files);
                         e.target.value = "";
                       }}
                     />
@@ -684,8 +819,9 @@ export function Assistant({
                     variant="main"
                     label={t.send}
                     icon={<ArrowUp />}
-                    disabled={busy || (!text.trim() && !files.length)}
-                    onClick={send}
+                    disabled={busy || !!offline || (!text.trim() && !files.length)}
+                    // "Stop" takes its place: the second press of a double one would end the answer.
+                    onClick={goesWith(send)}
                   />
                 )}
               </div>
@@ -694,7 +830,15 @@ export function Assistant({
           {note !== false && <p className="hd-note">{note ?? t.canBeWrong}</p>}
         </div>
       </div>
-    </aside>
+      {large && (
+        <Viewer
+          papers={large.of.map((p) => ({ ...p, kind: "image" }))}
+          at={large.at}
+          onAt={(at) => setLarge({ ...large, at })}
+          onClose={() => setLarge(null)}
+        />
+      )}
+    </Panel>
   );
 }
 

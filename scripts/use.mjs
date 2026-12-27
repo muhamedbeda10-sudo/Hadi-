@@ -2955,6 +2955,103 @@ await Promise.all(
     ["en", "dark", 390],
   ].map(drawings),
 );
+/** The assistant as the whole of an application on a phone: the keyboard is played, the rest is pressed. */
+const assistantAlone = async ([lang, theme, width, height, keys]) => {
+  const who = `[${lang} ${theme} ${width}x${height} the assistant alone]`,
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+  await context.addInitScript(axeSource);
+  await context.addInitScript(() => {
+    const seen = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, scale: 1, offsetTop: 0 });
+    Object.defineProperty(window, "visualViewport", { value: seen });
+    window.keyboard = (size) => {
+      seen.height = innerHeight - size;
+      seen.dispatchEvent(new Event("resize"));
+    };
+  });
+  const page = await context.newPage(),
+    button = (name) => page.getByRole("button", { name, exact: true }),
+    box = page.getByRole("textbox"),
+    send = page.locator(".hd-askbox .hd-end"),
+    at = (q) =>
+      page.locator(q).evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, wide: r.width };
+      }),
+    fromEnd = () => page.locator(".hd-assistant-list").evaluate((e) => e.scrollHeight - e.scrollTop - e.clientHeight);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#demo-planning-ask`);
+  await page.locator("main.hd-assistant").waitFor();
+  say(`${who} nothing closes it`, (await button(L("Close", "إغلاق")).count()) === 0);
+  const own = page.locator(".hd-answer-tools .hd-btn:not(.hd-btn-icon)").first();
+  say(`${who} a button with words keeps its width`, await own.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+  const photo = (name) => ({
+    name,
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9"/></svg>',
+    ),
+  });
+  const camera = page.locator("input[capture]");
+  await camera.setInputFiles(photo("image.svg"));
+  await camera.setInputFiles(photo("image.svg"));
+  await box.fill(Array(9).fill(L("Is this the right label?", "هل هذه هي الملصقة الصحيحة؟")).join("\n"));
+  await button(L("Cut the connection", "اقطع الاتصال")).tap();
+  await page.locator(".hd-assistant-line .hd-notice").waitFor();
+  for (const [name, size] of [
+    ["", 0],
+    [" over the keyboard", keys],
+  ]) {
+    await page.evaluate((x) => keyboard(x), size);
+    await page.waitForTimeout(100);
+    const [title, foot, go] = [await at(".hd-assistant h1"), await at(".hd-askbox"), await at(".hd-askbox .hd-end")],
+      end = height - size;
+    say(
+      `${who} its name, the box and the button that sends are in sight${name}`,
+      title.top >= 0 && foot.bottom <= end && foot.left >= 0 && foot.right <= width && go.bottom <= end,
+      JSON.stringify([title, foot, go, end]),
+    );
+    say(`${who} who is at the end stays there${name}`, (await fromEnd()) < 2, String(await fromEnd()));
+  }
+  await page.evaluate(() => (document.querySelector(".hd-assistant-list").scrollTop = 0));
+  const latest = page.locator(".hd-assistant-down");
+  if (await comes(async () => (await latest.count()) === 1))
+    say(
+      `${who} the button to the newest answer stands on the box`,
+      (await at(".hd-assistant-down")).bottom <= (await at(".hd-assistant-foot")).top,
+    );
+  else say(`${who} the button to the newest answer comes`, false);
+  await page.evaluate(() => keyboard(0));
+  say(`${who} without a connection nothing is sent`, await send.isDisabled());
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+  say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  await button(L("Connect again", "وصّل الاتصال")).tap();
+  say(
+    `${who} the words and the photos are still there`,
+    (await box.inputValue()).split("\n").length === 9 && (await page.locator(".hd-askbox .hd-shot img").count()) === 2,
+  );
+  const r = await send.boundingBox();
+  for (const _ of [1, 2]) await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+  say(
+    `${who} a double press sends once and does not stop the answer`,
+    (await comes(async () => (await page.locator(".hd-question").count()) === 2)) &&
+      !(await page.getByText(L("Stopped", "توقف"), { exact: false }).count()),
+  );
+  await page.locator("button.hd-shot").last().tap();
+  say(`${who} a sent photo opens larger`, await comes(async () => (await page.getByRole("dialog").count()) === 1));
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 390, 780, 300],
+    ["ar", "dark", 360, 640, 280],
+    ["ar", "light", 320, 568, 230],
+  ].map(assistantAlone),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);

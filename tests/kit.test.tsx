@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type FormEvent, type ReactElement, useState } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 import { clampZoom, nextZoom } from "../src/core/zoom";
 
@@ -717,6 +717,274 @@ describe("the application's own buttons in the assistant", () => {
   it("are not there when the box is closed", () => {
     show(<T blocked="The month is used up" />);
     expect(screen.queryByRole("button", { name: "say" })).toBeNull();
+  });
+});
+describe("the assistant alone, on a phone", () => {
+  const touch = (on: boolean) => {
+      const before = window.matchMedia;
+      window.matchMedia = ((q: string) => ({
+        matches: on && q.includes("coarse"),
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      })) as unknown as typeof window.matchMedia;
+      return () => {
+        window.matchMedia = before;
+      };
+    },
+    photo = (name: string) => new File([name], name, { type: "image/jpeg" }),
+    pick = (label: string, files: File[]) =>
+      fireEvent.change(document.querySelector(`input[type=file][aria-label="${label}"]`)!, { target: { files } });
+  /** Which file each address belongs to: a picture has to be the one of the photo it stands for. */
+  const made = new Map<string, Blob>();
+  let back = () => {};
+  beforeEach(() => {
+    let n = 0;
+    back = touch(true);
+    made.clear();
+    URL.createObjectURL = vi.fn((of: Blob) => {
+      made.set(`blob:${++n}`, of);
+      return `blob:${n}`;
+    }) as typeof URL.createObjectURL;
+    URL.revokeObjectURL = vi.fn();
+  });
+  afterEach(() => {
+    back();
+    Reflect.deleteProperty(URL, "createObjectURL");
+    Reflect.deleteProperty(URL, "revokeObjectURL");
+  });
+  const T = (p: Partial<H.AssistantProps>) => <H.Assistant turns={[]} onSend={() => {}} {...p} />;
+
+  it("is the page itself: nothing closes it, and its keyboard stays down until it is asked for", async () => {
+    show(<T onFull={() => {}} />);
+    expect(screen.getByRole("main", { name: "Assistant" })).toHaveAttribute("data-alone");
+    expect(screen.getByRole("heading", { level: 1, name: "Assistant" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Full screen" })).toBeNull();
+    expect(document.body).toHaveFocus();
+    await userEvent.type(screen.getByRole("textbox"), "late{Escape}");
+    expect(screen.getByRole("textbox")).toHaveValue("late");
+  });
+  it("leads back from its conversations, by the button and by Escape", async () => {
+    show(<T talks={[{ id: "1", title: "First", when: "2026-12-20" }]} onTalk={() => {}} />);
+    for (const out of [
+      () => userEvent.click(screen.getByRole("button", { name: "Back to the chat" })),
+      () => userEvent.keyboard("{Escape}"),
+    ]) {
+      await userEvent.click(screen.getByRole("button", { name: "Chats" }));
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your chats");
+      await out();
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Assistant");
+    }
+  });
+  it("beside a page stays as it was: a panel with its close button, and the focus in its box", () => {
+    show(<T onClose={() => {}} />);
+    const panel = screen.getByRole("complementary", { name: "Assistant" });
+    expect(panel).not.toHaveAttribute("data-alone");
+    expect(panel).not.toHaveAttribute("data-keys");
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Take a photo" })).toBeNull();
+    expect(panel.querySelector('[role="status"]')).toBeNull();
+  });
+  it("takes photos one after the other, shows them small, and sends those that are left", async () => {
+    const sent = vi.fn();
+    show(<T camera onSend={sent} />);
+    expect(screen.getByRole("button", { name: "Take a photo" })).toBeInTheDocument();
+    const [a, b] = [photo("image.jpg"), photo("image.jpg")] as const;
+    pick("Take a photo", [a]);
+    pick("Take a photo", [b]);
+    const small = () => [...document.querySelectorAll(".hd-askbox img")].map((x) => x.getAttribute("src"));
+    expect(small()).toEqual(["blob:1", "blob:2"]);
+    // A phone calls every photo the same. The first goes, and the picture that stays is the second one's.
+    await userEvent.click(screen.getAllByRole("button", { name: "Remove: image.jpg" })[0]!);
+    expect(small()).toHaveLength(1);
+    expect(made.get(small()[0]!)).toBe(b);
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(sent).toHaveBeenCalledWith("", [b]);
+    // Every address that was made is given back.
+    expect(vi.mocked(URL.revokeObjectURL)).toHaveBeenCalledTimes(vi.mocked(URL.createObjectURL).mock.calls.length);
+  });
+  it("keeps each photo its own picture in a list of files too, where two have one name", async () => {
+    const [a, b] = [photo("image.jpg"), photo("image.jpg")] as const;
+    function Files() {
+      const [files, setFiles] = useState<File[]>([a, b]);
+      return <H.FileUpload label="Photos" files={files} onChange={setFiles} />;
+    }
+    show(<Files />);
+    await userEvent.click(screen.getAllByRole("button", { name: "Remove image.jpg" })[0]!);
+    const left = [...document.querySelectorAll(".hd-files img")].map((x) => made.get(x.getAttribute("src")!));
+    expect(left).toEqual([b]);
+    expect(left[0]).toBe(b);
+  });
+  it("names a picture that the browser cannot draw, and a file that is none", () => {
+    show(<T camera accept="image/*,.pdf" />);
+    pick("Add a file", [photo("a.heic"), new File(["x"], "b.pdf", { type: "application/pdf" })]);
+    fireEvent.error(document.querySelector(".hd-askbox img")!);
+    expect([...document.querySelectorAll(".hd-askbox .hd-chip bdi")].map((x) => x.textContent)).toEqual([
+      "a.heic",
+      "b.pdf",
+    ]);
+    expect(document.querySelector(".hd-askbox img")).toBeNull();
+  });
+  it("shows a picked picture by its name where nothing else was asked for", () => {
+    show(<T accept="image/*" onClose={() => {}} />);
+    pick("Add a file", [photo("a.jpg")]);
+    expect(document.querySelector(".hd-askbox img")).toBeNull();
+    expect(screen.getByText("a.jpg")).toBeInTheDocument();
+  });
+  it("shows the pictures of a sent question, and opens one larger", async () => {
+    const turns: H.Turn[] = [
+      { id: "1", from: "person", text: "Right?", pictures: [{ id: "a", name: "one", url: "blob:9" }] },
+    ];
+    show(<T turns={turns} />);
+    await userEvent.click(screen.getByRole("button", { name: "one" }));
+    const large = await screen.findByRole("dialog", { name: "one" });
+    expect(within(large).getByRole("img", { name: "one" })).toHaveAttribute("src", "blob:9");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("main")).toBeInTheDocument();
+  });
+  it.each([
+    ["en", "No connection. What you wrote stays here.", "Send"],
+    ["ar-EG", "لا يوجد اتصال. ما كتبته باقٍ هنا", "إرسال"],
+  ])("keeps what was typed while there is no connection, in %s", async (locale, words, name) => {
+    const sent = vi.fn(),
+      ui = (offline: boolean) => (
+        <H.HadiProvider theme="light" locale={locale}>
+          <T
+            camera
+            offline={offline}
+            onSend={sent}
+            next={["Which one?"]}
+            turns={[{ id: "1", from: "assistant", text: "a" }]}
+          />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(ui(false)),
+      box = () => screen.getByRole("textbox"),
+      go = () => screen.getByRole("button", { name });
+    back(); // so that Enter would send
+    await userEvent.type(box(), "one");
+    expect(go()).toBeEnabled();
+    rerender(ui(true));
+    expect(screen.getByRole("status")).toHaveTextContent(words);
+    await userEvent.type(box(), " two{Enter}");
+    expect(box()).toHaveValue("one two");
+    expect(go()).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Which one?" })).toBeNull();
+    expect(sent).not.toHaveBeenCalled();
+    rerender(ui(false));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    await userEvent.click(go());
+    expect(sent).toHaveBeenCalledWith("one two", []);
+  });
+  it("goes to what was just picked, and stays where it is when one is taken out", async () => {
+    const to = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+    show(<T camera />);
+    pick("Take a photo", [photo("a.jpg")]);
+    pick("Take a photo", [photo("a.jpg")]);
+    expect(to).toHaveBeenCalledTimes(2);
+    await userEvent.click(screen.getByRole("button", { name: "Remove: a.jpg" }));
+    expect(to).toHaveBeenCalledTimes(2);
+    to.mockRestore();
+  });
+  it("opens the camera at the back of a phone, and has no button for it beside a mouse", () => {
+    const { unmount } = show(<T camera />);
+    expect(document.querySelector("input[capture]")).toHaveAttribute("capture", "environment");
+    unmount();
+    back();
+    show(<T camera />);
+    expect(document.querySelector("input[capture]")).toBeNull();
+  });
+  it("tries the next address of a sent picture that could not be drawn", () => {
+    const turns = (url: string): H.Turn[] => [{ id: "1", from: "person", pictures: [{ id: "a", name: "one", url }] }],
+      ui = (url: string) => (
+        <H.HadiProvider theme="light">
+          <T turns={turns(url)} />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(ui("blob:heic"));
+    fireEvent.error(screen.getByRole("img", { name: "one" }));
+    expect(screen.queryByRole("img", { name: "one" })).toBeNull();
+    expect(screen.getByText("one")).toBeInTheDocument();
+    rerender(ui("/pictures/one.jpg"));
+    expect(screen.getByRole("img", { name: "one" })).toBeInTheDocument();
+  });
+  it("offers no second try while there is no connection, and takes the side of an empty box from the page", async () => {
+    const turns: H.Turn[] = [{ id: "1", from: "assistant", text: "a" }],
+      ui = (offline: boolean) => (
+        <H.HadiProvider theme="light">
+          <T turns={turns} offline={offline} onRetry={() => {}} />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(ui(false));
+    expect(screen.getByRole("button", { name: "Answer again" })).toBeInTheDocument();
+    rerender(ui(true));
+    expect(screen.queryByRole("button", { name: "Answer again" })).toBeNull();
+    expect(screen.getByRole("textbox")).not.toHaveAttribute("dir");
+    await userEvent.type(screen.getByRole("textbox"), "ما");
+    expect(screen.getByRole("textbox")).toHaveAttribute("dir", "auto");
+  });
+
+  describe("over the keyboard", () => {
+    const heard = new Map<string, () => void>(),
+      seen = { height: 768, scale: 1, offsetTop: 0 },
+      before = window.visualViewport,
+      keyboard = (now: Partial<typeof seen>) => {
+        Object.assign(seen, now);
+        act(() => heard.get("resize")!());
+      };
+    beforeEach(() => {
+      heard.clear();
+      Object.assign(seen, { height: 768, scale: 1, offsetTop: 0 });
+      Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        value: Object.assign(seen, {
+          addEventListener: (k: string, f: () => void) => heard.set(k, f),
+          removeEventListener: (k: string) => heard.delete(k),
+        }),
+      });
+    });
+    afterEach(() => {
+      Object.defineProperty(window, "visualViewport", { configurable: true, value: before });
+    });
+    const keys = (el: HTMLElement) => ["--hd-keys", "--hd-keys-top"].map((x) => el.style.getPropertyValue(x));
+
+    it("a panel that asks for it ends there, and takes its marks away with it", () => {
+      const { unmount } = show(<T onClose={() => {}} aboveKeys />),
+        panel = screen.getByRole("complementary");
+      expect(panel).not.toHaveAttribute("data-keys-up");
+      keyboard({ height: 400, offsetTop: 68 });
+      expect(keys(panel)).toEqual(["300px", "68px"]);
+      expect(panel).toHaveAttribute("data-keys-up");
+      expect(keys(document.documentElement)).toEqual(["", ""]);
+      // Two fingers enlarge the page: nothing covers it.
+      keyboard({ height: 384, scale: 2, offsetTop: 90 });
+      expect(keys(panel)).toEqual(["0px", "0px"]);
+      expect(panel).not.toHaveAttribute("data-keys-up");
+      unmount();
+      expect(heard.size).toBe(0);
+    });
+    it("one that does not ask for it hears nothing", () => {
+      show(<T onClose={() => {}} />);
+      expect(heard.size).toBe(0);
+    });
+    it("one that stands alone always does, also when it was a panel before", () => {
+      const ui = (onClose?: () => void) => (
+          <H.HadiProvider theme="light">
+            <T onClose={onClose} aboveKeys />
+          </H.HadiProvider>
+        ),
+        { rerender, unmount } = render(ui(() => {}));
+      rerender(ui());
+      keyboard({ height: 468 });
+      expect(keys(screen.getByRole("main"))).toEqual(["300px", "0px"]);
+      unmount();
+      show(<T />);
+      keyboard({ height: 568 });
+      expect(keys(screen.getByRole("main"))).toEqual(["200px", "0px"]);
+    });
   });
 });
 describe("the words of the assistant", () => {

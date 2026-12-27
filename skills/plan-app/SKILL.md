@@ -37,7 +37,7 @@ For each thing the cases a person must see: late, missing, too much, unusual, no
 
 ### 6. The pages
 
-One job of the day for each page, named by the job and not by the table behind it. The menu is the order of the day, up to seven (in an application that exists, the order and the grouping people know, until the owner asks for another, or picks one on the card); the first page answers "what needs me now". A record has its own page, reached from a list or the search. Tabs are views of one job.
+One job of the day for each page, named by the job and not by the table behind it. The menu is the order of the day, up to seven (in an application that exists, the order and the grouping people know, until the owner asks for another, or picks one on the card); the first page answers "what needs me now". A record is no entry of the menu: it is reached from a list or the search. Pressed, it opens beside the list; enlarged, or opened by its address, it is a page ("Beside first, a page when enlarged" in `docs/guide.md`). Tabs are views of one job.
 
 **Then how the work on each page is divided, and what it shows.** Here a page becomes easy or stays a table with filters: give it the most thought of all.
 
@@ -78,7 +78,7 @@ Five lines, in this order, before anything is drawn. A line with nothing to say 
 1. **Where we stand:** up to four figures or steps, each against its plan.
 2. **What needs a look:** the cases of step 5, counted by reason, the worst first.
 3. **The work:** the rows, and what they are grouped by.
-4. **Why:** what opens beside a row, and which figures explain themselves.
+4. **Why:** what opens beside a row, with the two to four drawings it begins with and what opens from it, and which figures explain themselves.
 5. **What to do:** the page's one main action, and each row's answer in that row.
 
 Beside it: what the page does not show, where it went and why, and the one thing that costs most to miss, which stands first with nothing competing.
