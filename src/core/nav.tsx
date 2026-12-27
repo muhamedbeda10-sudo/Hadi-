@@ -191,7 +191,7 @@ export function AppShell({
   useLayoutEffect(() => {
     const main = mainBox.current;
     if (!corner || asked || !main) return;
-    const ask = () => main.querySelector(".hd-pagebar") || setAsked(true);
+    const ask = () => main.querySelector(".hd-pagebar:not([data-inside])") || setAsked(true);
     ask();
     const see = new MutationObserver(ask);
     see.observe(main, { childList: true, subtree: true });
@@ -435,12 +435,15 @@ export interface PageBarProps {
   on?: number;
   /** At the far end, the main action last. */
   actions?: ReactNode;
+  /** A bar inside the page, over one section or one list of it, and not the page's own: the day of the data (`start` of `AppShell`) stays at the head of the page. */
+  inside?: boolean;
 }
 /** The one bar above a page's work: its views, then what narrows the rows, then its actions, always in that order and from the same edge. */
-export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps) {
+export function PageBar({ label, views, filters, on = 0, actions, inside }: PageBarProps) {
   const { t } = useHadi(),
     small = useMedia("(max-width: 900px)"),
-    corner = useContext(Corner),
+    frame = useContext(Corner),
+    corner = inside ? null : frame,
     take = corner?.take,
     drawnByServer = useDrawnByServer(),
     // What the server sent is first drawn as it was sent, also when the frame shows the day elsewhere by now. Then the frame is told, and it has one place again.
@@ -450,7 +453,7 @@ export function PageBar({ label, views, filters, on = 0, actions }: PageBarProps
     return () => take?.(-1);
   }, [take]);
   return (
-    <div className="hd-pagebar" role="group" aria-label={label}>
+    <div className="hd-pagebar" data-inside={inside || undefined} role="group" aria-label={label}>
       {(views || day) && (
         <div className="hd-pagebar-views">
           {day && <Fragment key={corner?.inPage ? "own" : "sent"}>{day}</Fragment>}

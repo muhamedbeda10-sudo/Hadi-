@@ -2,6 +2,17 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+Told by applications on 0.19.0. Nothing here is urgent.
+
+- **A card over a cell of a table opens only where it tells something of that row.** `about` given as plain words stood over every cell of the column, the same in each. Over a cell the table now asks for a fact (`facts`, `lines`, `shares`, `course`, `days`, `scale`, `states` or `body`) or for a `counts` that is not the sentence of the head. Without one the card stays closed there, and a word of `words` in that cell is explained as before. The head and the total say what the column means, as they did.
+- **A page takes only the ready page it uses.** `hadi-ui/templates` stood in one file, so an application with several of them gave each page the table, the wizard and the sign-in too. Each has a file of its own now. Measured in a trial application with six of them, compressed: every page 74 kB before; now `Page` 2, `DataPage` 39, `RecordPage` 43, `ApprovalPage` 43, `SignInPage` 45 and `ImportPage`, which has the table and the wizard, 77.
+- **`inside` of `PageBar`:** for a bar over one section or one list inside the page. The day of the data (`start` of `AppShell` with `top="corner"`) stays at the head of the page, and the bar leaves no room for the corner.
+- **The edge that is pulled lies on the panel and no longer on the page.** The grip of the assistant and of a side panel covered 6 pixels of what stands beside it: half of a table's scroll bar, and the edge of a button there. It covers 2 now. The line and the handle look as they did, 4 pixels further in.
+
+**How to move over:** nothing has to change. A column whose `about` is plain words has its card on the head and the total alone from now on; where a row has something to tell, make it a function of the row (`about: (r) => (r ? { facts: […] } : { counts: "…" })`), and a browser test that rests on such a cell looks at the head. A `PageBar` that stands inside a section takes `inside`, and css of the application's own that hid the day there goes. A browser test that takes hold of the edge of a panel takes hold of the element `.hd-edge` and not of a point in the window: its middle lies 4 pixels further into the panel. Told by one application and not seen here: tests on pinned tick boxes that broke with 0.19.0. All of them can be pressed; since 0.17.7 the cell of the tick box has `data-pin` too, so a test that counts `[data-pin]` in a row counts one more.
+
 ## 0.20.0 (2026-12-27)
 
 What was gathered for Thursday 31 December, out on 27 December by the owner's word of that day, for this batch alone: tables with many columns, a cell for the parts of an order, four repairs, and the way of working. Not urgent.

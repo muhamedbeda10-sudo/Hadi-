@@ -46,6 +46,12 @@ describe("scripts", () => {
       expect([...button].filter((f) => /words-|table|nav|chart|assistant|story|walk/.test(f))).toEqual([]);
       expect([...table].filter((f) => /words-|story|walk|assistant|dates|wall|river|chart/.test(f))).toEqual([]);
       expect(readFileSync(join(home, "dist/index.js"), "utf8")).not.toMatch(/^(function|const) /m);
+      // Nor does one kind of page carry the others: a plain page has no table, a table no wizard and no sign-in.
+      const page = reaches("parts/templates-page.js"),
+        data = reaches("parts/templates-data.js");
+      expect([...page].filter((f) => /table|flow|field|sign-in/.test(f))).toEqual([]);
+      expect([...data].filter((f) => /flow|sign-in|import/.test(f))).toEqual([]);
+      expect(readFileSync(join(home, "dist/templates.js"), "utf8")).not.toMatch(/^(function|const) /m);
       // What draws a scene comes with a scene alone.
       expect([...all].filter((f) => /scene/.test(f))).toEqual([]);
       for (const f of ["scene.js", "scenes/racks.js", "scenes/transformers.js", "types/scene/index.d.ts"])
