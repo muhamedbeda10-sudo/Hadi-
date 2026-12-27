@@ -517,6 +517,31 @@ const stays = async (how) => {
       end.left < 2 && end.page === 700,
       JSON.stringify(end),
     );
+    // Its grip is found where the panel is, and the wheel over its head reads it too.
+    const grip = await page.evaluate(() => {
+      const edge = document.querySelector(".hd-beside>.hd-edge"),
+        { top, bottom } = document.querySelector(".hd-panel").getBoundingClientRect();
+      if (!edge) return null;
+      const is = getComputedStyle(edge, "::after");
+      return { is: is.position, off: Math.round(parseFloat(is.top) + 22 - (top + bottom) / 2) };
+    });
+    if (grip)
+      say(
+        `${who} the grip stands at the middle of the panel`,
+        grip.is === "sticky" && Math.abs(grip.off) <= 1,
+        JSON.stringify(grip),
+      );
+    await page.evaluate(() => document.querySelector(".hd-panel-body").scrollTo(0, 0));
+    const top = await page.locator(".hd-panel-head").boundingBox();
+    await page.mouse.move(top.x + top.width / 2, top.y + 4);
+    for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(300);
+    const over = await now();
+    say(
+      `${who} a wheel over its head reads it too and leaves the page`,
+      over.left < 2 && over.page === 700,
+      JSON.stringify(over),
+    );
     // Over 1023 px the shell has another bar: a tablet turned, or a window pulled wider.
     const { width, height } = page.viewportSize();
     await page.setViewportSize({ width: width > 1023 ? 1000 : 1366, height });

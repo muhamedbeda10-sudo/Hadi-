@@ -101,6 +101,12 @@ export const isShut = (el: Element, across = [0.5]) => {
     )
   );
 };
+/** Taken off the page by a style, its own or of what it stands in, and kept there. */
+export const isHidden = (el: Element | null) => {
+  if (!el) return true;
+  for (let up: Element | null = el; up; up = up.parentElement) if (getComputedStyle(up).display === "none") return true;
+  return getComputedStyle(el).visibility === "hidden";
+};
 /** Escape is meant for something else than `el`: what keeps the hand from it, or a window of the application's own that has the focus (`role="dialog"`, `<dialog>`). */
 export const liesOver = (el: Element | null) => {
   if (!el) return false;

@@ -8,6 +8,7 @@ import {
   type ReactNode,
   Suspense,
   useLayoutEffect,
+  useEffect,
   useState,
   version,
 } from "react";
@@ -413,6 +414,119 @@ describe("the side panel", () => {
     await u.click(screen.getByRole("textbox", { name: "note" }));
     await u.keyboard("{Alt>}{ArrowUp}{/Alt}");
     expect(go).toHaveBeenCalledTimes(1);
+  });
+  it("hears no key while it is kept hidden behind another, and still asks about its typed words", async () => {
+    const u = userEvent.setup(),
+      go = vi.fn(),
+      closeA = vi.fn(),
+      closeB = vi.fn(),
+      open = vi.fn(),
+      frame = (hidden: boolean) => (
+        <H.HadiProvider theme="light">
+          <H.Beside
+            panel={
+              <>
+                <div style={{ display: hidden ? "none" : "contents" }}>
+                  <H.SidePanel
+                    title="Order"
+                    dirty
+                    onClose={closeA}
+                    steps={{ keys: ["A", "B"], now: "A", onGo: go }}
+                    children="body"
+                  />
+                </div>
+                {hidden && <H.SidePanel title="Part" onClose={closeB} children="body" />}
+              </>
+            }
+          >
+            <H.DataTable
+              label="Orders"
+              rows={[{ id: "A" }, { id: "B" }]}
+              rowKey={(r) => r.id}
+              columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+              onOpen={(r) => open(r.id)}
+            />
+          </H.Beside>
+        </H.HadiProvider>
+      ),
+      { rerender } = render(frame(true));
+    await u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await u.keyboard("{Escape}");
+    await waitFor(() => expect(closeB).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(closeA).not.toHaveBeenCalled();
+    await u.click(screen.getByRole("button", { name: "B" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(open).not.toHaveBeenCalled();
+    rerender(frame(false));
+    (document.activeElement as HTMLElement).blur();
+    await u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(go).toHaveBeenCalledWith("B"));
+  });
+  it("reads the panel by a wheel over its head, and leaves the page to a panel with nothing more to read", () => {
+    const { container } = show(
+        <H.SidePanel title="A" onClose={() => {}} actions={<textarea aria-label="note" />} children="body" />,
+      ),
+      body = container.querySelector<HTMLElement>(".hd-panel-body")!,
+      by = vi.fn(),
+      wheel = (on: string) => fireEvent.wheel(container.querySelector(on)!, { deltaY: 120 });
+    body.scrollBy = by;
+    expect(wheel(".hd-panel-head")).toBe(true);
+    Object.defineProperty(body, "scrollHeight", { value: 900 });
+    body.style.overflowY = "auto";
+    expect(wheel(".hd-panel-head")).toBe(false);
+    expect(wheel(".hd-actions")).toBe(false);
+    expect(by).toHaveBeenCalledTimes(2);
+    expect(by).toHaveBeenLastCalledWith({ top: 120, behavior: "instant" });
+    // A field in there that scrolls by itself goes first, to its end.
+    const note = screen.getByRole("textbox", { name: "note" });
+    note.style.overflowY = "auto";
+    Object.defineProperties(note, { scrollHeight: { value: 300 }, clientHeight: { value: 40 } });
+    expect(fireEvent.wheel(note, { deltaY: 120 })).toBe(true);
+    expect(by).toHaveBeenCalledTimes(2);
+    note.scrollTop = 260;
+    expect(fireEvent.wheel(note, { deltaY: 120 })).toBe(false);
+    expect(by).toHaveBeenCalledTimes(3);
+  });
+  it("stops the second press before a listener that a page adds to the window in an effect", () => {
+    const heard = vi.fn();
+    function Page() {
+      const [open, setOpen] = useState(true);
+      useEffect(() => {
+        window.addEventListener("click", heard, true);
+        return () => window.removeEventListener("click", heard, true);
+      }, []);
+      return (
+        <H.Dialog
+          open={open}
+          onClose={() => {}}
+          title="W"
+          actions={<button onClick={() => setOpen(false)}>Done</button>}
+        >
+          x
+        </H.Dialog>
+      );
+    }
+    const at = (key: string) => (
+        <H.HadiProvider key={key} theme="light">
+          <Page />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(at("1"));
+    // Another provider in its place listens anew, before what stands in it.
+    rerender(at("2"));
+    const press = (on: Element) => {
+      const at = { clientX: 40, clientY: 40, isPrimary: true, detail: 1 };
+      fireEvent.pointerDown(on, at);
+      fireEvent.pointerUp(on, at);
+      fireEvent.click(on, at);
+    };
+    press(screen.getByRole("button", { name: "Done" }));
+    expect(heard).toHaveBeenCalledTimes(1);
+    press(document.body);
+    expect(heard).toHaveBeenCalledTimes(1);
   });
   it("becomes a page by a link, which asks about typed words in this tab and not for a new one", async () => {
     const u = userEvent.setup(),
