@@ -2914,12 +2914,22 @@ const drawings = async ([lang, theme, width]) => {
           const a = e.querySelector(".hd-cellbar").lastElementChild;
           return a.scrollWidth <= a.clientWidth + 1 && a.offsetHeight < 1.8 * parseFloat(getComputedStyle(a).fontSize);
         });
+      // Narrower than its words: they take another line, and lose no digit.
+      const tight = cells.every((e) => {
+        const bar = e.querySelector(".hd-cellbar");
+        bar.style.inlineSize = "70px";
+        const words = document.createRange();
+        words.selectNodeContents(bar.lastElementChild);
+        const a = words.getBoundingClientRect(),
+          b = bar.getBoundingClientRect();
+        return a.left >= b.left - 1 && a.right <= b.right + 1;
+      });
       cells.forEach((e, i) => (e.innerHTML = was[i]));
-      return { long, whole };
+      return { long, whole, tight };
     });
     say(
       `${who} long figures leave the bars their lengths`,
-      narrow.whole && narrow.long.every((w, i) => Math.abs(w - narrow.long[0] * (1 - i / 10)) < 1),
+      narrow.whole && narrow.tight && narrow.long.every((w, i) => Math.abs(w - narrow.long[0] * (1 - i / 10)) < 1),
       JSON.stringify(narrow),
     );
   }

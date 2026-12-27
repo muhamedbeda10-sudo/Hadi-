@@ -1364,6 +1364,22 @@ describe("a table with many columns", () => {
     expect(room()).toBeCloseTo(9.3);
     expect(room((r) => `EGP ${r.n.toFixed(2)}`)).toBeCloseTo(13.5);
     expect(room((r) => <b>{r.n}</b>)).toBeCloseTo(9.3);
+    // One row without words does not end the asking.
+    expect(room((r) => (r.id === "a" ? null : `${r.n} hours of work`))).toBeCloseTo(18.3);
+    // Not every row of a long list is worded.
+    cleanup();
+    const cell = vi.fn((r: { id: string; n: number }) => `${r.n} h`);
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={Array.from({ length: 2000 }, (_, i) => ({ id: `${i}`, n: i === 1999 ? 1000 : 1 + (i % 7) }))}
+        rowKey={(r) => r.id}
+        pageSize={5}
+        columns={[{ id: "n", header: "Stopped", kind: "number", value: (r) => r.n, bar: {}, cell }]}
+      />,
+    );
+    expect(cell.mock.calls.some(([r]) => r.n === 1000)).toBe(true);
+    expect(cell.mock.calls.length).toBeLessThan(1900);
   });
   it("the colour of a table, of its application, and of a group whose row has a state of its own", () => {
     const { container } = show(
