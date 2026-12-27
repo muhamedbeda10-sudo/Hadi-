@@ -59,7 +59,8 @@ export const faults = () => {
       s.display !== "inline" &&
       e.clientWidth &&
       !e.querySelector(".hd-count") &&
-      !e.closest(".hd-gantt,.hd-sheet")
+      // The name of a group runs on over empty cells; use.mjs holds it to them.
+      !e.closest(".hd-gantt,.hd-sheet,[data-runs]")
     )
       bad.push(`spills: ${name(e)} by ${e.scrollWidth - e.clientWidth}`);
   }

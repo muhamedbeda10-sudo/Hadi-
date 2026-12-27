@@ -917,7 +917,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
   // The name of a group takes the columns up to the first that has a total, and of pinned columns no more than those.
   const nameTo = (!phone && pin.size) || shown.length,
     nameEnd = shown.findIndex((c, i) => i > 0 && (c.total || i >= nameTo)),
-    nameSpan = nameEnd < 0 ? shown.length : nameEnd;
+    nameSpan = nameEnd < 0 ? shown.length : nameEnd,
+    // Beside a pinned name the columns up to the first total are empty in a group's row: the name runs on over them.
+    firstTotal = shown.findIndex((c, i) => i > 0 && c.total && !fromServer),
+    nameRoom = firstTotal < 0 ? shown.length : firstTotal,
+    runsOn = nameRoom > nameSpan;
   const groupName = (g: Group<T>) => {
     // With a server the rows of a group may go on on the next page: no count, and no totals.
     const many = fromServer ? null : format.count(g.rows.length, noun);
@@ -984,15 +988,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
         scope="row"
         colSpan={nameSpan}
         data-pin={pin.size > 0 || undefined}
-        style={stick(shown[0]!)}
+        data-runs={runsOn || undefined}
+        style={
+          {
+            ...stick(shown[0]!),
+            "--hd-room": runsOn ? `${shown.slice(0, nameRoom).reduce((n, c) => n + width(c), 0)}px` : undefined,
+          } as CSSProperties
+        }
         tabIndex={-1}
         data-copy={g.key}
       >
         {groupName(g)}
       </th>
-      {shown.slice(nameSpan).map((c) => (
+      {shown.slice(nameSpan).map((c, i) => (
         <td
           key={c.id}
+          data-under={nameSpan + i < nameRoom || undefined}
           data-column={c.id}
           data-kind={c.kind}
           data-part={partOf(c)}

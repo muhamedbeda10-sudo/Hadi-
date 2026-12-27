@@ -1291,6 +1291,37 @@ describe("a table with many columns", () => {
     expect(screen.getByRole("columnheader", { name: /Monday/ })).toHaveAttribute("aria-current", "true");
     expect(day("a")).toHaveAttribute("data-now");
   });
+  it("the name of a group runs on over the columns beside a pinned one, up to the first total", () => {
+    const list = ["a", "b"].map((id) => ({ id }));
+    const runs = (total: number, more: Partial<H.DataTableProps<{ id: string }>> = {}) => {
+      show(
+        <H.DataTable
+          label="Orders"
+          rows={list}
+          rowKey={(r) => r.id}
+          groupBy={{ key: () => "all" }}
+          columns={["w", "x", "y", "z"].map((id, i) => ({
+            id,
+            header: id,
+            width: 100,
+            pinned: i === 0,
+            value: (r: { id: string }) => r.id,
+            total: i === total ? () => 1 : undefined,
+          }))}
+          {...more}
+        />,
+      );
+      const name = document.querySelector<HTMLElement>("tr.hd-group th")!,
+        told = [name.style.getPropertyValue("--hd-room"), document.querySelectorAll("[data-under]").length];
+      cleanup();
+      return told;
+    };
+    expect(runs(3)).toEqual(["300px", 2]);
+    expect(runs(-1)).toEqual(["400px", 3]);
+    expect(runs(1)).toEqual(["", 0]);
+    // No total is shown for the groups of a page: all of the row is free.
+    expect(runs(1, { server: { total: 2, pageSize: 5 } })).toEqual(["400px", 3]);
+  });
   it("a group has its colour, its rows the line of it, and a row with a state of its own keeps that", () => {
     const hues: Record<string, number | "danger"> = { one: 1, seven: 7, none: 0, late: "danger" };
     show(

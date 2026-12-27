@@ -11,6 +11,7 @@ Out on the day it was asked for, by the owner's word of 27 December not to wait 
 - **`level` of a column:** the cell fills up to the usual of its row. What is usual is calm; under half and over double have an arrow, bold figures and the colour of a warning, with words for a screen reader. `better` says which side is the good one and takes the warning from it. The foot of the table says how to read it. On a phone's card it is a bar under the figure, and paper keeps it.
 - **`hue` of `groupBy`:** a colour for the row of each group, with a line of it down the side of its rows.
 - **`now` of a column:** today among the days, marked from its head to the foot.
+- **The name of a group runs on** over the empty cells beside a pinned column, up to the first column with a total. It was squeezed into the pinned column and wrapped there. This one comes by itself. Where the first column after the name has a total, the name still keeps to its own column: give that `width`.
 - Marking cells or cards with the mouse and copying them takes the figures alone, without what is said only to a screen reader. This one comes by itself.
 - In a list of 5,000 rows with 14 such columns, scrolling was 10 to 20% slower than with plain figures. A table without them is as it was.
 

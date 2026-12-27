@@ -2786,6 +2786,15 @@ const levels = async ([lang, theme, width]) => {
       colours: new Set(grounds.length ? grounds : heads).size,
       now: wrap.querySelectorAll("[data-now]").length,
       words: odd.every((e) => e.querySelector(".hd-sr")),
+      // In one line, though the pinned column is narrower than its words.
+      ahead: [...wrap.querySelectorAll("tr.hd-group")].every((row) => {
+        const name = row.querySelector(".hd-group-name").getBoundingClientRect(),
+          total = row.querySelector("td:not([data-under],.hd-lead)").getBoundingClientRect();
+        return rtl ? name.left >= total.right : name.right <= total.left;
+      }),
+      oneLine: [...wrap.querySelectorAll("tr.hd-group .hd-group-name>:last-child")].every(
+        (e) => e.getClientRects().length === 1 && e.offsetHeight < 1.8 * parseFloat(getComputedStyle(e).fontSize),
+      ),
     };
   });
   say(
@@ -2793,6 +2802,7 @@ const levels = async ([lang, theme, width]) => {
     seen.odd > 5 && seen.arrows && seen.quiet && seen.apart && seen.clear && seen.words && seen.copied,
     JSON.stringify(seen),
   );
+  say(`${who} the name of a group stands in one line, clear of the totals`, seen.oneLine && seen.ahead);
   say(`${who} each group has its colour, and now is marked`, seen.colours === 3 && seen.now > 5, JSON.stringify(seen));
   const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
   say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));

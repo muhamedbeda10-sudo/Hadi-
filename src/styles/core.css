@@ -215,6 +215,8 @@ span.hd-figure[data-tone]{font-weight:700}.hd-fig{padding-inline:var(--hd-space-
 .hd-table>*>tr>[data-now]{box-shadow:inset 1px 0 0 var(--hd-brand),inset -1px 0 0 var(--hd-brand)}.hd-table thead th[data-now],.hd-cards [data-now]>dt{color:var(--hd-text);font-weight:700}
 /* the head of a group of rows */
 .hd-table tbody .hd-group>*{background:var(--hd-quiet)}.hd-group-name{display:flex;align-items:center;gap:var(--hd-space-1);font-weight:600}.hd-group-name>.hd-btn{inline-size:28px;min-block-size:28px;flex:none;margin-inline-start:-6px}.hd-cards>.hd-group{background:var(--hd-quiet)}
+/* the name runs on over the empty cells beside a pinned column, and keeps to its own once the table is moved sideways: the totals pass there */
+@media screen{.hd-table .hd-group>[data-runs]{overflow:visible}.hd-table .hd-group>[data-runs]>.hd-group-name{inline-size:max-content;max-inline-size:calc(var(--hd-room) - var(--hd-gutter) - 10px)}[data-moved] .hd-table .hd-group>[data-runs]>.hd-group-name{max-inline-size:100%}[data-moved] .hd-table .hd-group>[data-runs]>.hd-group-name>:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}[data-moved] .hd-table .hd-group>[data-runs] .hd-muted{display:inline-block}}.hd-table.hd-table .hd-group>[data-under]{border-inline-start-color:transparent}
 .hd-table tbody .hd-group[data-hue]>*,.hd-cards>.hd-group[data-hue]{background:color-mix(in srgb,var(--fill) 16%,var(--hd-surface));border-block-end-color:color-mix(in srgb,var(--fill) 45%,var(--hd-surface))}
 /* also inside an application whose own table styles take the last line away */
 .hd-root .hd-table tbody tr:last-child>:is(th,td){border-block-end:1px solid var(--hd-border)}

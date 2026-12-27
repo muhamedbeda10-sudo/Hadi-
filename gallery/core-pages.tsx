@@ -424,7 +424,7 @@ function Machines({ l }: { l: L }) {
       rowKey={(r) => r.id}
       groupBy={{ key: (r) => l(`Hall ${r.hall}`, `صالة ${r.hall}`), hue: life ? (_, of) => of[0]!.hall : undefined }}
       columns={[
-        { id: "id", header: l("Machine", "الماكينة"), value: (r) => r.id, width: 180, pinned: true },
+        { id: "id", header: l("Machine", "الماكينة"), value: (r) => r.id, width: 120, pinned: true },
         { id: "usual", header: l("Usual day", "اليوم المعتاد"), value: (r) => r.usual, kind: "number", width: 96 },
         ...days.map((day, d): H.Column<Machine> => ({
           id: day,
