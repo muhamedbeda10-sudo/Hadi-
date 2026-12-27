@@ -440,6 +440,149 @@ function Machines({ l }: { l: L }) {
     />
   );
 }
+interface Lot {
+  id: string;
+  kind: string;
+  sign: H.SignName;
+  plan: number;
+  made: number[];
+  late: number;
+  hours: number | null;
+  week: (number | null)[];
+}
+const KINDS: [string, string, H.SignName][] = [
+  ["Transformers", "المحولات", "transformer"],
+  ["Boxes", "الصناديق", "works"],
+  ["Tools", "العدد", "gauge"],
+];
+const LOTS: Lot[] = Array.from({ length: 12 }, (_, i) => {
+  const plan = 20 + ((i * 7) % 5) * 10;
+  return {
+    id: `B-${201 + i}`,
+    kind: KINDS[Math.floor(i / 4)]![0],
+    sign: (["reel", "core", "bolt", "plate"] as const)[i % 4]!,
+    plan,
+    made: [1, 0.8, 0.5].map((share, k) =>
+      Math.round(plan * Math.min(1, Math.max(0, share + 0.3 - ((i * 3 + k) % 5) / 4))),
+    ),
+    late: [0, 0, 3, 0, 12, 0, 1, 7, 0, 0, 5, 0][i]!,
+    hours: i === 9 ? null : ((i * 5) % 9) * 1.5,
+    week:
+      i === 5
+        ? [null, null, null, 4, null, null, null]
+        : Array.from({ length: 7 }, (_, d) => (i * i * 3 + d * d * 5 + i * d) % 11),
+  };
+});
+/** One line of products, with its own colour and the drawings of its stages. */
+function Lots({ l }: { l: L }) {
+  const [line, setLine] = useState("1"),
+    stages: [string, string, H.SignName][] = [
+      ["Windings", "الملفات", "reel"],
+      ["Core", "القلب", "core"],
+      ["Assembly", "التجميع", "bolt"],
+    ];
+  const kind = (k: string) => KINDS.find(([en]) => en === k)!;
+  return (
+    <H.DataTable
+      full
+      name="gallery-lots"
+      label={l("Orders with drawings", "أوامر برسوم")}
+      noun={orderNoun(l)}
+      phone="cards"
+      hue={line === "1" ? "main" : 2}
+      none={l("No late orders in this line today.", "لا أوامر متأخرة في هذا الخط اليوم.")}
+      toolbar={
+        <H.Segmented
+          label={l("Show", "عرض")}
+          value={line}
+          onChange={setLine}
+          options={[
+            { value: "1", label: l("Line 1", "الخط 1") },
+            { value: "2", label: l("Line 2", "الخط 2") },
+            { value: "3", label: l("A line without orders", "خط بلا أوامر") },
+          ]}
+        />
+      }
+      rows={line === "3" ? [] : LOTS}
+      rowKey={(r) => r.id}
+      groupBy={{
+        key: (r) => r.kind,
+        head: (k) => l(k, kind(k)[1]),
+        mark: (k) => <H.Sign name={kind(k)[2]} />,
+      }}
+      columns={[
+        {
+          id: "id",
+          header: l("Order", "الأمر"),
+          value: (r) => r.id,
+          width: 190,
+          pinned: true,
+          mark: (r) => <H.Sign name={r.sign} />,
+        },
+        ...stages.map(([en, ar, sign], k): H.Column<Lot> => ({
+          id: en,
+          header: l(en, ar),
+          sign: <H.Sign name={sign} />,
+          kind: "number",
+          width: 104,
+          value: (r) => r.made[k],
+          of: (r) => r.plan,
+          paleZero: true,
+          total: "sum",
+        })),
+        {
+          id: "whole",
+          header: l("Made of the plan", "المنجز من الخطة"),
+          kind: "number",
+          width: 170,
+          value: (r) => r.made[2],
+          bar: { to: (r) => r.plan },
+        },
+        {
+          id: "late",
+          header: l("Days late", "أيام التأخير"),
+          kind: "number",
+          width: 150,
+          value: (r) => r.late,
+          paleZero: true,
+          bar: { hue: "danger" },
+        },
+        {
+          id: "hours",
+          header: l("Hours stopped", "ساعات التوقف"),
+          kind: "number",
+          width: 150,
+          value: (r) => r.hours,
+          paleZero: true,
+          bar: { to: 24, hue: (r) => ((r.hours ?? 0) >= 9 ? "warning" : undefined) },
+        },
+        {
+          id: "week",
+          header: l("Last 7 days", "آخر 7 أيام"),
+          width: 116,
+          value: (r) => r.week.at(-1),
+          cell: (r) => <H.Spark values={r.week} label={l("Made, last 7 days", "المنجز، آخر 7 أيام")} />,
+        },
+        {
+          id: "people",
+          header: l("People", "العمال"),
+          width: 130,
+          value: (r) => r.plan / 10,
+          cell: (r) => (
+            <H.Tally
+              label={l("People", "العمال")}
+              items={[
+                { label: l("came", "حضر"), count: r.plan / 10 + 2, hue: "success" },
+                { label: l("absent", "غاب"), count: r.late > 4 ? 1 : 0, hue: "danger" },
+                { label: l("on leave", "إجازة"), count: r.plan > 40 ? 2 : 0, hollow: true },
+              ]}
+            />
+          ),
+        },
+      ]}
+    />
+  );
+}
 function Grouped({ l }: { l: L }) {
   const list = rows(l, 240).map((r, i) => ({
     ...r,
@@ -1388,6 +1531,15 @@ export function corePages(l: L): Leaf[] {
           ),
           wide: true,
           node: <Machines l={l} />,
+        },
+        {
+          name: l("Drawings in a table", "رسوم داخل الجدول"),
+          note: l(
+            "A small drawing over the name of a stage and before an order, a cell filled up to its plan in the colour of the line, bars for days late and hours stopped, the last seven days as a line, one dot for each person. A 0 is pale, and a line without orders is one sentence.",
+            "رسمة صغيرة فوق اسم المرحلة وقبل الأمر، وخانة تمتلئ حتى خطتها بلون الخط، وأعمدة لأيام التأخير وساعات التوقف، وآخر سبعة أيام كخط، ونقطة لكل عامل. الصفر باهت، والخط الذي بلا أوامر جملة واحدة.",
+          ),
+          wide: true,
+          node: <Lots l={l} />,
         },
         {
           name: l("Long heads", "رؤوس طويلة"),

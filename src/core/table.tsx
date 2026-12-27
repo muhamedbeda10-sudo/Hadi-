@@ -33,10 +33,11 @@ import {
 import { type Noun, UNKNOWN } from "../foundation/format";
 import { useMedia, usePrinting, useStored } from "../foundation/hooks";
 import { goesWith } from "../foundation/press";
-import { type Tone, useHadi } from "../foundation/provider";
+import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
+import { type Hue, hueOf } from "./hue";
 import { type Meaning, tellTable } from "./meaning";
 import { Popover } from "./overlay";
 import { Empty, Failed, Loading } from "./show";
@@ -74,6 +75,20 @@ export interface Column<T> {
   level?: Level<T>;
   /** The column of now, such as today among the days: its head and a line at its two sides mark it. */
   now?: boolean;
+  /** A small drawing over the word in the head, such as the `Sign` of the part the column is about. It says nothing by itself: the word stays. */
+  sign?: ReactNode;
+  /** A small drawing before what the cell shows, such as the `Sign` of the machine of the row. */
+  mark?: (row: T) => ReactNode;
+  /** Draws the figure as a bar beside it: days late, hours stopped. `value` has to be a number. */
+  bar?: Bar<T>;
+  /** Draws a 0 pale, where most rows have none and the others are what counts. */
+  paleZero?: boolean;
+}
+export interface Bar<T> {
+  /** What a full bar is. A function for a whole of each row's own, such as its plan: the rest of it is then drawn too. Left out, the longest bar is the largest figure of all the table's rows. With `server` give it, since the table knows one page alone. */
+  to?: number | ((row: T) => number | null | undefined);
+  /** Its colour. Left out: that of the row's group, or else that of the table. */
+  hue?: Hue | ((row: T) => Hue | undefined);
 }
 export interface Level<T> {
   /** What is usual for the row. Null where that is not known, or where nothing is expected, such as a day off: the cell stays as it is. */
@@ -112,8 +127,10 @@ export interface Grouping<T> {
   head?: (key: string, rows: T[]) => ReactNode;
   /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. */
   closed?: (key: string, rows: T[]) => boolean;
-  /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a warning, then again from the first), or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
-  hue?: (key: string, rows: T[]) => number | Tone | undefined;
+  /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a warning, then again from the first), `"main"` for the colour of the application, or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
+  hue?: (key: string, rows: T[]) => Hue | undefined;
+  /** A small drawing before the name of the group, such as a `Sign`. */
+  mark?: (key: string) => ReactNode;
 }
 
 export interface DataTableProps<T> {
@@ -145,6 +162,10 @@ export interface DataTableProps<T> {
   busy?: boolean;
   error?: { title: string; body?: ReactNode; onRetry?: () => void };
   empty?: ReactNode;
+  /** One plain sentence in place of the whole table, its heads too, while there are no rows: for one of several tables on a page. `toolbar` stays over it. */
+  none?: string;
+  /** A colour of the table's own, for one of several on a page, such as a line of products: under its heads, and in what `of`, `level` and `bar` fill. */
+  hue?: Hue;
   /** Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed or gone. Call `clear` when the action is done, and give a table that gets another list another `key`. */
   bulk?: (rows: T[], clear: () => void) => ReactNode;
   /** Opens a row, such as in the side panel. */
@@ -218,11 +239,9 @@ const levelOf = <T,>(c: Column<T>, r: T) => {
     good = side === (c.level.better === "more" ? "over" : c.level.better === "less" ? "under" : "");
   return { side, usual, good, share: Math.min(1, Math.max(0, n / usual)) } as const;
 };
-/** Without the second, which is near the colour of a warning. */
-const HUES = ["1", "3", "4", "5"];
-/** The colour of a group as the css knows it. */
-const hueOf = (hue: number | Tone | undefined) =>
-  typeof hue === "number" ? HUES[(Math.floor(hue) - 1) % HUES.length] : hue;
+/** The same colour as a value, for a row whose own mark is that of its state. */
+const fillOf = (hue: string | undefined) =>
+  hue && `var(--hd-${hue === "0" ? "brand" : /^\d$/.test(hue) ? `hue-${hue}` : `${hue}-fill`})`;
 /** What a cell says of itself for the css: that it is empty, how far its figure has come, and how it stands to the usual. One that has only begun, or lacks one piece, looks neither empty nor done. */
 const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode, level: ReturnType<typeof levelOf<T>>) => {
   if (level)
@@ -233,7 +252,8 @@ const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode, level: ReturnType<type
     };
   const at = reachOf(c, r);
   return {
-    "data-empty": at === 0 || (typeof body === "string" && /^[-–—]$/.test(body)) || undefined,
+    "data-empty":
+      at === 0 || (c.paleZero && c.value(r) === 0) || (typeof body === "string" && /^[-–—]$/.test(body)) || undefined,
     "data-reach": at ? (at < 1 ? "part" : "done") : undefined,
     style:
       at && at < 1
@@ -574,6 +594,65 @@ export function DataTable<T>(p: DataTableProps<T>) {
           : (c.value(r) ?? "—")))
     );
 
+  // Of each column of bars: what its longest stands for where the column does not say it, and the room its figures take, so that all its bars begin and end alike.
+  const bars = useMemo(
+    () =>
+      new Map(
+        columns
+          .filter((c) => c.bar)
+          .map((c) => {
+            let longest = 0,
+              part = 0;
+            for (const r of p.rows) {
+              const n = missing(c, r) ? 0 : Number(c.value(r)) || 0;
+              if (n > longest) longest = n;
+              if (!part) part = n % 1;
+            }
+            return [
+              c.id,
+              {
+                longest,
+                room: Math.max(format.number(longest).length, format.number(Math.floor(longest) + part).length),
+              },
+            ];
+          }),
+      ),
+    [columns, p.rows, format],
+  );
+  /** What a cell shows, with its drawing before it and its bar. */
+  const dress = (c: Column<T>, r: T, body: ReactNode) => {
+    if (missing(c, r)) return body;
+    const mark = c.mark?.(r);
+    let shown = body;
+    if (c.bar) {
+      const n = c.value(r),
+        { to, hue } = c.bar,
+        own = typeof to === "function",
+        full = own ? to(r) : (to ?? bars.get(c.id)?.longest),
+        known = typeof n === "number" && Number.isFinite(n) && typeof full === "number" && full > 0;
+      if (known && (own || n > 0))
+        shown = (
+          <span
+            className="hd-cellbar"
+            data-whole={own || undefined}
+            style={{ "--share": Math.min(1, Math.max(0, n / full)).toFixed(3) } as CSSProperties}
+          >
+            <span className="hd-cellbar-line" aria-hidden>
+              {n > 0 && <i data-hue={hueOf(typeof hue === "function" ? hue(r) : hue)} />}
+            </span>
+            <span style={{ minInlineSize: `${(bars.get(c.id)?.room ?? 1) + 0.3}ch` }}>{body}</span>
+          </span>
+        );
+    }
+    return mark ? (
+      <span className="hd-marked">
+        {mark}
+        <span>{shown}</span>
+      </span>
+    ) : (
+      shown
+    );
+  };
   /** What the arrow of a cell says, for who does not see it. */
   const levelWords = (l: ReturnType<typeof levelOf<T>>) =>
     l && l.side !== "usual" ? (
@@ -800,6 +879,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
         data-fill={p.fill || undefined}
         data-whole={whole || undefined}
         data-print={printing || undefined}
+        data-hue={hueOf(p.hue)}
         ref={wrap}
       >
         {bar}
@@ -826,6 +906,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
         action={filtersOn ? <Button onClick={() => set({ filters: {} })}>{t.clearFilters}</Button> : undefined}
       />
     ));
+  if (none && p.none && !p.error && !p.loading && !filtersOn)
+    return (
+      <div className="hd-table-none">
+        {p.toolbar && <div className="hd-toolbar">{p.toolbar}</div>}
+        <p>{p.none}</p>
+      </div>
+    );
   // The good side of all of them, where they agree on one.
   const levelled = shown.filter((c) => c.level && !c.of),
     better = levelled.every((c) => c.level!.better === levelled[0]!.level!.better) && levelled[0]?.level!.better;
@@ -934,6 +1021,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           icon={g.closed ? dir === "rtl" ? <ChevronLeft /> : <ChevronRight /> : <ChevronDown />}
           onClick={() => setTurned(new Map(turned).set(g.key, !g.closed))}
         />
+        {p.groupBy!.mark?.(g.key)}
         <span>
           {p.groupBy!.head?.(g.key, g.rows) ?? (
             <>
@@ -1052,7 +1140,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 is = !!p.expand && opened.has(p.rowKey(r)),
                 more = `${id}-${i}`;
               return (
-                <li key={p.rowKey(r)} data-key={p.rowKey(r)} data-tone={tone} data-hue={tone ? undefined : l.hue}>
+                <li
+                  key={p.rowKey(r)}
+                  data-key={p.rowKey(r)}
+                  data-tone={tone}
+                  data-hue={tone ? undefined : l.hue}
+                  style={tone && l.hue ? ({ "--row-hue": fillOf(l.hue) } as CSSProperties) : undefined}
+                >
                   <div className="hd-card-head">
                     {p.expand && opener(r, more)}
                     {p.bulk && (
@@ -1065,7 +1159,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       />
                     )}
                     <div className="hd-grow" data-column={shown[0]!.id}>
-                      {face(shown[0]!, r)}
+                      {dress(shown[0]!, r, face(shown[0]!, r))}
                     </div>
                     {p.onOpen && (
                       <Button variant="quiet" onClick={() => p.onOpen!(r)}>
@@ -1082,7 +1176,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         <div key={c.id} data-column={c.id} data-now={c.now || undefined}>
                           <dt>{nameOf(c)}</dt>
                           <dd {...marksOf(c, r, body, level)}>
-                            {body}
+                            {dress(c, r, body)}
                             {levelWords(level)}
                           </dd>
                         </div>
@@ -1195,6 +1289,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                           s ? (s.desc ? "descending" : "ascending") : c.sortable === false ? undefined : "none"
                         }
                       >
+                        {c.sign && <span className="hd-th-sign">{c.sign}</span>}
                         <div className="hd-th">
                           {c.sortable === false ? (
                             <span className="hd-clip" title={headTitle}>
@@ -1305,6 +1400,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         data-row
                         data-key={k}
                         data-index={i}
+                        style={tone && l.hue ? ({ "--row-hue": fillOf(l.hue) } as CSSProperties) : undefined}
                         ref={is ? undefined : sized}
                       >
                         {p.expand && (
@@ -1344,10 +1440,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             >
                               {j === 0 && p.onOpen ? (
                                 <button type="button" className="hd-open" onClick={() => p.onOpen!(r)}>
-                                  {body}
+                                  {dress(c, r, body)}
                                 </button>
                               ) : (
-                                body
+                                dress(c, r, body)
                               )}
                               {levelWords(level)}
                             </Cell>

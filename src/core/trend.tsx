@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useHadi } from "../foundation/provider";
+import { type Hue, hueOf } from "./hue";
 
 /** The way a figure went, as a small line in a cell or beside the figure. No axis: the figure itself stands next to it, and a chart says the rest. */
 export function Spark({
@@ -16,12 +17,12 @@ export function Spark({
 }) {
   const { format, t } = useHadi();
   const known = values.filter((v): v is number => v !== null);
-  if (known.length < 2) return <span className="hd-muted">—</span>;
+  if (!known.length) return <span className="hd-muted">—</span>;
   const all = limit === undefined ? known : [...known, limit],
     min = Math.min(...all),
     span = Math.max(...all) - min || 1;
-  const x = (i: number) => 3 + (i / (values.length - 1)) * 90,
-    y = (v: number) => 21 - ((v - min) / span) * 18;
+  const x = (i: number) => 3 + (i / Math.max(1, values.length - 1)) * 90,
+    y = (v: number) => (known.length > 1 || limit !== undefined ? 21 - ((v - min) / span) * 18 : 12);
   let line = "",
     gap = true;
   values.forEach((v, i) => {
@@ -37,12 +38,55 @@ export function Spark({
       className="hd-spark"
       viewBox="0 0 96 24"
       role="img"
-      aria-label={`${label}: ${t.from} ${format.number(known[0])} ${t.to} ${format.number(known.at(-1))}`}
+      aria-label={
+        known.length > 1
+          ? `${label}: ${t.from} ${format.number(known[0])} ${t.to} ${format.number(known.at(-1))}`
+          : `${label}: ${format.number(known[0])}`
+      }
     >
       {limit !== undefined && <line x1="0" x2="96" y1={y(limit)} y2={y(limit)} />}
       <path d={line} />
+      {/* A day with nothing known on either side has no line: it is a dot. */}
+      {values.map(
+        (v, i) =>
+          v !== null &&
+          i !== last &&
+          (values[i - 1] ?? null) === null &&
+          (values[i + 1] ?? null) === null && <circle key={i} cx={x(i)} cy={y(v)} r="1.5" />,
+      )}
       <circle cx={x(last)} cy={y(values[last]!)} r="2.5" />
     </svg>
+  );
+}
+
+/** So many of each, one mark for each: people who came, were absent or are on leave, orders that are late. For counts a person can take in, up to about forty; the figure stands beside it. */
+export function Tally({
+  items,
+  label,
+  shape = "dot",
+}: {
+  /** `hue` as in a table. `hollow` for who is not counted among the others, such as people on leave: a ring. */
+  items: { label: string; count: number; hue?: Hue; hollow?: boolean }[];
+  /** What is counted, for a reader: "Welding, who came". */
+  label: string;
+  /** `bar` is a short upright one, for things. */
+  shape?: "dot" | "bar";
+}) {
+  const { format, t } = useHadi();
+  const known = items.map((i) => ({ ...i, count: Math.max(0, Math.floor(i.count) || 0) })).filter((i) => i.count);
+  const all = known.reduce((n, i) => n + i.count, 0);
+  if (!all) return <span className="hd-muted">—</span>;
+  const says = `${label}: ${known.map((i) => `${i.label} ${format.number(i.count)}`).join(t.comma)}`;
+  // More than anybody counts, or a mistake in the data: in words.
+  if (all > 120) return <span>{known.map((i) => `${i.label} ${format.number(i.count)}`).join(t.comma)}</span>;
+  return (
+    <span className="hd-tally" role="img" aria-label={says} title={says} data-shape={shape}>
+      {known.flatMap((i, k) =>
+        Array.from({ length: i.count }, (_, j) => (
+          <i key={`${k}.${j}`} data-hue={hueOf(i.hue)} data-hollow={i.hollow || undefined} />
+        )),
+      )}
+    </span>
   );
 }
 
