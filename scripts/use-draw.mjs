@@ -152,7 +152,7 @@ const tried = async ([lang, theme, width]) => {
       });
     const first = await covered();
     say(`${who} no dot lies on a word`, first.words > 1 && first.moved > 0 && !first.hit, JSON.stringify(first));
-    await grid.evaluate((g) => g.scrollTo({ top: 4000 }));
+    await grid.evaluate((g) => g.scrollTo({ top: 4600 }));
     const holes = await comes(() =>
       grid.evaluate((g) => {
         const r = g.getBoundingClientRect(),
