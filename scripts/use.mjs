@@ -2905,14 +2905,14 @@ const drawings = async ([lang, theme, width]) => {
         was = cells.map((e) => e.innerHTML);
       cells.forEach((e, i) => {
         const bar = e.querySelector(".hd-cellbar");
-        bar.style.setProperty("--room", "6.3ch");
+        bar.style.setProperty("--room", "14.5ch");
         bar.style.setProperty("--share", `${1 - i / 10}`);
-        bar.lastElementChild.textContent = `${12500 - i * 1250}`;
+        bar.lastElementChild.textContent = `EGP ${(12500 - i * 1250).toLocaleString("en")}.00`;
       });
       const long = cells.map((e) => e.querySelector(".hd-cellbar-line").getBoundingClientRect().width),
         whole = cells.every((e) => {
           const a = e.querySelector(".hd-cellbar").lastElementChild;
-          return a.scrollWidth <= a.clientWidth + 1;
+          return a.scrollWidth <= a.clientWidth + 1 && a.offsetHeight < 1.8 * parseFloat(getComputedStyle(a).fontSize);
         });
       cells.forEach((e, i) => (e.innerHTML = was[i]));
       return { long, whole };

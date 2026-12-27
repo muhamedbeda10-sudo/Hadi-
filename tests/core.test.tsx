@@ -1334,6 +1334,36 @@ describe("a table with many columns", () => {
     expect(share(at("none"))).toBe("0.000");
     expect(at("none")!.querySelector("i")).toBeNull();
     expect(at("unknown")).toBeNull();
+    // An endless figure is no measure for the others.
+    at = bars(
+      [
+        ["most", 10, 0],
+        ["endless", Infinity, 0],
+      ],
+      {},
+    );
+    expect(share(at("most"))).toBe("1.000");
+  });
+  it("the bars leave the room of the longest words of their column", () => {
+    const room = (cell?: H.Column<{ id: string; n: number }>["cell"]) => {
+      cleanup();
+      const { container } = show(
+        <H.DataTable
+          label="Orders"
+          rows={[
+            { id: "a", n: 12500 },
+            { id: "b", n: 9.25 },
+          ]}
+          rowKey={(r) => r.id}
+          columns={[{ id: "n", header: "Cost", kind: "number", value: (r) => r.n, bar: {}, cell }]}
+        />,
+      );
+      return parseFloat(container.querySelector<HTMLElement>(".hd-cellbar")!.style.getPropertyValue("--room"));
+    };
+    // "12,500.25" at most, where the figures stand alone.
+    expect(room()).toBeCloseTo(9.3);
+    expect(room((r) => `EGP ${r.n.toFixed(2)}`)).toBeCloseTo(13.5);
+    expect(room((r) => <b>{r.n}</b>)).toBeCloseTo(9.3);
   });
   it("the colour of a table, of its application, and of a group whose row has a state of its own", () => {
     const { container } = show(
@@ -1430,8 +1460,10 @@ describe("a table with many columns", () => {
         <H.ToastProvider>{list([])}</H.ToastProvider>
       </H.HadiProvider>,
     );
-    expect(screen.queryByText("No late orders.")).toBeNull();
+    // The table stays, with its way back.
+    expect(screen.getByText("No late orders.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Back to the page" }));
+    expect(screen.queryByRole("button", { name: /page|Full screen/ })).toBeNull();
     expect(screen.getByText("No late orders.")).toBeInTheDocument();
   });
   it("one mark for each person, said once, and words where there are too many", () => {
@@ -1453,6 +1485,9 @@ describe("a table with many columns", () => {
     cleanup();
     show(<H.Tally label="Welding" items={[{ label: "came", count: Number.NaN }]} />);
     expect(screen.getByText("—")).toBeInTheDocument();
+    cleanup();
+    show(<H.Tally label="Welding" items={[{ label: "came", count: 0 }]} figure="0 of 4" />);
+    expect(screen.getByText("0 of 4")).toBeInTheDocument();
   });
   it("a day alone among unknown ones is a dot, and only nothing known is a dash", () => {
     const { container } = show(<H.Spark label="Made" values={[1, null, 5, null, 3, 4]} />);
