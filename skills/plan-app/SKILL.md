@@ -37,7 +37,7 @@ For each thing the cases a person must see: late, missing, too much, unusual, no
 
 ### 6. The pages
 
-One job of the day for each page, named by the job and not by the table behind it. The menu is the order of the day, up to seven (in an application that exists, the order and the grouping people know, until the owner picks another from a drawing); the first page answers "what needs me now". A record has its own page, reached from a list or the search. Tabs are views of one job.
+One job of the day for each page, named by the job and not by the table behind it. The menu is the order of the day, up to seven (in an application that exists, the order and the grouping people know, until the owner asks for another, or picks one on the card); the first page answers "what needs me now". A record has its own page, reached from a list or the search. Tabs are views of one job.
 
 **Then how the work on each page is divided, and what it shows.** Here a page becomes easy or stays a table with filters: give it the most thought of all.
 

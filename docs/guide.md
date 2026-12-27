@@ -436,7 +436,7 @@ Every report, chart and file writes these three the same way, so nobody has to l
 
 ## Menus
 
-1. The menu is the order of the day: the page that says what needs doing first, then the work in the order it is done, then reports. Settings stand apart, with the account. In an application that exists it keeps the order and the grouping people know, until the owner picks another from a drawing.
+1. The menu is the order of the day: the page that says what needs doing first, then the work in the order it is done, then reports. Settings stand apart, with the account. In an application that exists it keeps the order and the grouping people know, until the owner asks for another, or picks one on the card.
 2. Up to seven entries. More means two pages answer one question, or a record has an entry it does not need: an order or a machine is reached from a list or the search, never from the menu.
 3. Where it stands is part of the shape of the application (see "The shape of an application"). At the side is the usual first proposal: it starts narrow, a sign with its word under it, to leave the width to the tables, and the person may widen it; `menu="always-narrow"` leaves that out, where it was agreed. Give a long name a `short` word. Under 1024px it is a drawer, and on a phone up to five entries may stand at the foot.
 4. A count on an entry is work waiting there. While it is still being counted pass `count: null`: its room is kept, and the menu does not move when the number arrives.

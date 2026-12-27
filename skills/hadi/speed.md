@@ -2,7 +2,7 @@
 
 Part of the skill `hadi`. For "it is slow", and for giving an application its number. The figures stand in part 5 of its tryout sheet (`tryout.md`). **An application without that sheet** sets no number of its own; one that the owner named holds there too. Steps 1, 2, 4, 5 and 6, until what was complained of is gone. Both figures stand in the pull request, and the program stays out of the application.
 
-1. **What does somebody wait for?** One action of one person: "I press Orders until I can read the first rows". **Moving inside the page is one too:** a long table scrolled down and sideways, with all its rows. "It is slow" is asked of both, and a page that opens fast and drags under the hand is slow. Take the three main tasks and what people complain of, not the whole application.
+1. **What does somebody wait for?** One action of one person: "I press Orders until I can read the first rows". **Moving inside the page is one too:** a long table scrolled down and sideways, with all its rows. "It is slow" may mean either, so measure both: a page that opens fast and drags under the hand is slow. Take the three main tasks and what people complain of, not the whole application.
 2. **Measure before anything is changed,** with the program below: on the temporary version, built the way the real place builds it, as the person who sees most rows, with as many rows as there, and again with as many as there will be in two years. The figure is the ninth of ten in order, so that nine of ten are as quick or quicker. The first opening after a start is told beside it, measured once: run the program right after the start, and take "the first" of its first line.
 3. **The number.** After that you set it, marked "assumed", and go on without a question. To start from: a page opens or a search answers within one second, and what takes longer shows that it is at work. The report tells both figures, and a number of the owner's takes its place.
 4. **Find where the time goes** before you repair: the database, the server, the network, the drawing of the page. The largest part first. A guess is not a cause.
@@ -60,7 +60,7 @@ await browser.close();
 Scrolling is measured by the time between two pictures of the page, down and then sideways, on the table itself:
 
 ```js
-// await scroll(page, page.locator("<the box that scrolls>"), 0, 120), and 40, 0 for sideways
+// await scroll(page, page.locator("<the box that scrolls>"), 0, 120), and 40, 0 for sideways (-40, 0 where the page is Arabic)
 async function scroll(page, box, x, y) {
   await box.hover();
   const at = () => box.evaluate((b) => b.scrollTop + Math.abs(b.scrollLeft));
