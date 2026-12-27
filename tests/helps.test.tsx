@@ -252,10 +252,17 @@ describe("speaking", () => {
     Reflect.deleteProperty(navigator, "userAgentData");
     Reflect.deleteProperty(navigator, "vendor");
   });
-  const Box = ({ add, first }: { add: (words: string) => void; first?: string }) => (
+  const Box = ({
+    add,
+    ...more
+  }: {
+    add: (words: string) => void;
+    first?: string;
+    tongues?: { value: string; label: string }[];
+  }) => (
     <div className="hd-assistant">
       <div className="hd-assistant-foot">
-        <H.Microphone add={add} first={first} />
+        <H.Microphone add={add} {...more} />
       </div>
     </div>
   );
@@ -311,6 +318,17 @@ describe("speaking", () => {
     expect(Ear.last.lang).toBe("en-US");
     at.unmount();
     expect((await listens("ar")).lang).toBe("en-US");
+  });
+  it("leaves an application's own list as it was, and passes over a kept value that is no language", async () => {
+    withEar();
+    localStorage.setItem("hadi.speaks", "5");
+    const own = [
+      { value: "ar-EG", label: "A" },
+      { value: "EN-US", label: "E" },
+    ];
+    show(<Box add={() => {}} tongues={own} />);
+    await userEvent.click(await screen.findByRole("button"));
+    expect(Ear.last.lang).toBe("ar-EG");
   });
   it("is not there where nobody knows who hears it", () => {
     withEar("Somebody else");

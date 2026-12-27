@@ -66,6 +66,8 @@ function useListening(onWords: (words: string) => void) {
     [speaking, setSpeaking] = useState(false),
     [heard, setHeard] = useState({ sure: "", maybe: "" }),
     [why, setWhy] = useState<NotHeard | null>(null),
+    /** What it listens in now, whatever the application's language becomes meanwhile. */
+    [tongue, setTongue] = useState(""),
     running = useRef<Recognition | null>(null),
     say = useRef(onWords);
   useEffect(() => {
@@ -88,7 +90,7 @@ function useListening(onWords: (words: string) => void) {
     };
   }, [drop]);
   /** `goesOn`: what was heard so far stays, as when only the language changes. */
-  const begin = (tongue: string, goesOn = false) => {
+  const begin = (to: string, goesOn = false) => {
     const Made = recognition();
     if (!Made) return;
     drop();
@@ -97,7 +99,7 @@ function useListening(onWords: (words: string) => void) {
       mine = () => running.current === it;
     let last = { sure: before, maybe: "" },
       failed: NotHeard | null = null;
-    Object.assign(it, { lang: tongue, continuous: true, interimResults: true });
+    Object.assign(it, { lang: to, continuous: true, interimResults: true });
     it.onresult = (e) => {
       if (!mine()) return;
       const { sure, maybe } = wordsHeard(e.results);
@@ -118,6 +120,7 @@ function useListening(onWords: (words: string) => void) {
       else setWhy(failed ?? "nothing");
     };
     running.current = it;
+    setTongue(to);
     setHeard(last);
     setWhy(null);
     try {
@@ -128,7 +131,7 @@ function useListening(onWords: (words: string) => void) {
       setWhy("other");
     }
   };
-  return { on, speaking, ...heard, why, begin, drop, finish: () => running.current?.stop() };
+  return { on, speaking, tongue, ...heard, why, begin, drop, finish: () => running.current?.stop() };
 }
 
 const BARS = Array.from({ length: 24 }, (_, i) => i);
@@ -154,10 +157,15 @@ export function Microphone({
       { value: "en-US", label: "English" },
     ],
     named = (it = "") => all.find((x) => x.value.toLowerCase() === it.toLowerCase()),
-    spoken = (it = "") => all.find((x) => x.value.split("-")[0]!.toLowerCase() === it.split("-")[0]!.toLowerCase()),
-    usual = (named(first) ?? spoken(first) ?? spoken(locale) ?? all[0]!).value;
+    alone = (it = "") => it.split("-")[0]!.toLowerCase(),
+    usual = (
+      named(first) ??
+      all.find((x) => alone(x.value) === alone(first)) ??
+      all.find((x) => x.value.slice(0, 2) === locale.slice(0, 2)) ??
+      all[0]!
+    ).value;
   const [kept, setKept] = useStored<string>("speaks", ""),
-    tongue = named(kept)?.value ?? usual,
+    tongue = named(String(kept))?.value ?? usual,
     /** The words stand in the box. The line that asks to read them goes once they are sent or taken out. */
     [landed, setLanded] = useState(false),
     [place, setPlace] = useState<HTMLElement | null>(null),
@@ -208,7 +216,6 @@ export function Microphone({
         createPortal(
           <Listens
             of={it}
-            tongue={tongue}
             tongues={all}
             onTongue={(to) => {
               setKept(to);
@@ -224,13 +231,11 @@ export function Microphone({
 
 function Listens({
   of,
-  tongue,
   tongues,
   onTongue,
   onAway,
 }: {
   of: ReturnType<typeof useListening>;
-  tongue: string;
   tongues: { value: string; label: string }[];
   onTongue: (to: string) => void;
   onAway: () => void;
@@ -283,7 +288,7 @@ function Listens({
         </span>
       </div>
       {tongues.length > 1 && (
-        <Segmented label={t.tongue} options={tongues} value={tongue} onChange={(to) => onTongue(to as string)} />
+        <Segmented label={t.tongue} options={tongues} value={of.tongue} onChange={(to) => onTongue(to as string)} />
       )}
     </div>
   );
