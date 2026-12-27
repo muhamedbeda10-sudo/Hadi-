@@ -26,7 +26,7 @@ A new dark, and clearer words and figures in the light too. By the owner's words
 
 **How to move over.** Nothing to write. What looks different, and is to be looked at once in the application:
 
-- **Every page, in the light and the dark:** words and rows are a little larger. A row of one line in a table keeps its height; one with a word under a word grows by a few pixels, and a page shows about a row less. Look at the heads of narrow columns first: one that just fitted is cut a letter or two sooner, so give it a few pixels. An application that wrote sizes over Hadi's (`--hd-fs-…`) keeps its own.
+- **Every page, in the light and the dark:** words and rows are a little larger. A row of one line in a table grows by a pixel or less, one with a word under a word by about three. Look at the heads of narrow columns first: one that just fitted is cut a letter or two sooner, so give it a few pixels. An application that wrote sizes over Hadi's (`--hd-fs-…`) keeps its own.
 - **Every page in the dark.** Paper keeps its colours.
 - **An application with its own `look`** keeps its colours and gets the sizes. In the dark its colours change only where it leaves one to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some of the ten greys (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) and leaves others now gives all of them, or none. The edge of its cards is its own `border`. Two things change that `lookLeft` does not name: the floor of the scene behind the way in is its own `bg`, and the signs are fuller.
 - **An application that already laid grey over Hadi's green** in the dark can delete that.
