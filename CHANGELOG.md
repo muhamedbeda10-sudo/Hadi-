@@ -2,6 +2,20 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.25.1 (2026-12-27)
+
+What a filter finds is no longer hidden in a closed group, and three small things. Asked for by one application. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
+
+- **A filter in a column's head opens the closed groups of a `DataTable` that hold what it found.** They stayed closed, and the table looked as if nothing matched. When the filter goes, each group is as it was before. A group closed by hand stays closed until the filter is another one.
+- **`narrowed` of `groupBy`,** for a filter of the page's own in a strip over the table, which the table cannot see: `groupBy={{ key, closed, narrowed: line ?? "" }}`. Only where an application gives it.
+- **The group of the row in `openKey` opens with it,** also when the rows come later than the page, and it stays open when the panel closes.
+- **`RingButton` is a file apart from `ActionRing`:** a page that loads the ring later carries about 1 kB in place of 6. "The actions where the hand is" in `docs/integration.md`.
+- **`data-table`:** a `DataTable` with a `name` writes it in the page, so that an application's own rule can reach one table alone.
+
+**How to move over.** Nothing has to change. An application that opened the groups itself while a filter was on takes that out. One with its own strip of filters and closed groups gives `narrowed`. One that loads the ring later takes `RingButton` out of the file that is loaded later.
+
+Left, harmless: on a table without `fill`, a filter that leaves thousands of rows draws them all, as "Open all" does.
+
 ## 0.25.0 (2026-12-27)
 
 The assistant on its own, as an application on a phone, and repairs that come by themselves: in the assistant, the side panel, the bar of steps, filters and tabs. Asked for by one application, with what it found while using 0.24.0. Not urgent. Tried on the gallery and on made-up pages in Chrome, with a played keyboard and a played notch; never on a real phone.
