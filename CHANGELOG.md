@@ -11,6 +11,7 @@ Cards and tabs that show what waits, drawings in the tables, and news in every c
 - **`Tabs` with `look="filled"`:** the open one is a filled button in the application's own colour, on a quiet track. `icon` gives each a sign, and `waits` a figure, or words such as "11 to answer", only where work waits, in amber. `count` is not drawn in this look: a figure on every tab made them all alike.
 - **`Tiles` and `Tile`, cards of different sizes at the top of a page:** one problem, one drawing and one button each, a large figure beside its sign, clearer quiet words, and a soft light at the foot in the application's own `brand`, in the light and in the dark. In them stand `LyingBars` and `Spark`, which fill the card there, and two new drawings: **`Gauges`**, how far two to four lines have come, and **`Slots`**, a place for each paper or machine and an empty one where it is missing.
 - **The card that explains holds more:** `course` draws a bar for each day with `bars`, and with `held` the pace that is needed as a dashed line with its words; `stages` says where a thing stands on its way.
+- **Each opening of a card starts anew.** From one card straight to the next, a component in `body` kept what it had fetched for the last row under the name of the new one. This one comes by itself.
 - **Any figure and any link has such a card,** outside a table too: `about` of `Figure`, and `About` round anything else.
 - **The rule on rings** gives way in one place: half rings in a card of `Tiles`, two to four of them. Elsewhere on a page of the application's own it stands.
 

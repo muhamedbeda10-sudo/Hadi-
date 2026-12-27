@@ -120,7 +120,7 @@ export interface ExplainsProps {
 /** One card for the whole application, once inside `HadiProvider`: a mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it. It says what is not in sight about the figure, the state or the name there, beside it and never over it; with nothing new to say it stays closed. A column says it with `about`, one thing with `explain`, the application's words with `words`. */
 export function Explains({ words = {}, find }: ExplainsProps) {
   const { portal, dir } = useHadi();
-  const [on, setOn] = useState<(Subject & { keys: boolean }) | null>(null);
+  const [on, setOn] = useState<(Subject & { keys: boolean; nth: number }) | null>(null);
   const card = useRef<HTMLDivElement>(null),
     now = useRef({ on, words, find }),
     /** Puts the card where it belongs again. False: what it speaks of is no longer in sight. */
@@ -131,7 +131,9 @@ export function Explains({ words = {}, find }: ExplainsProps) {
   const show = useCallback(
     (next: Subject | null, keys = false) =>
       setOn((was) =>
-        next && was?.el === next.el && (was.keys || !keys) && was.el.isConnected ? was : next && { ...next, keys },
+        next && was?.el === next.el && (was.keys || !keys) && was.el.isConnected
+          ? was
+          : next && { ...next, keys, nth: (was?.nth ?? 0) + 1 },
       ),
     [],
   );
@@ -322,7 +324,8 @@ export function Explains({ words = {}, find }: ExplainsProps) {
   if (!portal) return null;
   const drawn = on && (
     <div className="hd-meaning" ref={card} role={on.keys ? undefined : "tooltip"}>
-      <MeaningCard of={on.what} />
+      {/* From one card straight to the next: what a `body` fetched for the last one does not stay under the new name. */}
+      <MeaningCard key={on.nth} of={on.what} />
     </div>
   );
   // Whoever asks by the keyboard hears it: the region is there before the words come.

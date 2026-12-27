@@ -78,8 +78,8 @@ const cell = (row: string, column: string) =>
 
 describe("the card that explains", () => {
   const words = { Late: { counts: "Its day has passed", tone: "danger" as const } };
-  const rest = (el: Element) => {
-    fireEvent.pointerMove(el, { pointerType: "mouse", clientX: 40, clientY: 40 });
+  const rest = (el: Element, at = 40) => {
+    fireEvent.pointerMove(el, { pointerType: "mouse", clientX: at, clientY: 40 });
     act(() => void vi.advanceTimersByTime(800));
   };
   // jsdom has no PointerEvent of its own with these.
@@ -158,6 +158,25 @@ describe("the card that explains", () => {
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(screen.queryByRole("tooltip")).toBeNull();
     expect(head).toHaveAttribute("title", "Needed");
+  });
+  it("a card straight after another keeps nothing of what the last one held", () => {
+    // What it was given first stays with it, as an answer that was fetched does.
+    const Fetched = ({ id }: { id: string }) => <p>{useState(`answer of ${id}`)[0]}</p>;
+    show(
+      <>
+        {["a", "b"].map((id) => (
+          <H.About key={id} of={() => ({ title: id, body: <Fetched id={id} /> })}>
+            <span>{`name ${id}`}</span>
+          </H.About>
+        ))}
+        <H.Explains />
+      </>,
+    );
+    vi.useFakeTimers();
+    rest(screen.getByText("name a"));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("answer of a");
+    rest(screen.getByText("name b"), 80);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("answer of b");
   });
   it("draws a sum only when its lines make it", () => {
     const { container } = show(
