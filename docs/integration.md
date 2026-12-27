@@ -174,16 +174,24 @@ import { PartBars } from "hadi-ui/production";
 One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.
 
 ```tsx
-const words = { Late: { tone: "danger", counts: "The day it was promised is over and it is not finished." } };
+const words = { "On hold": { tone: "warning", counts: "Quality has stopped it: nobody moves it." } };
 <HadiProvider …><Explains words={words} find={find} />…</HadiProvider>
 
-{ id: "short", head: "Short", value: (r) => r.short, about: (r) => r && { counts: "Needed and neither here nor coming.",
-  lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "Short", amount: r.short }] } }
-<li ref={explain(() => ({ title: "Waits for a date", counts: "…" }))}>
+{ id: "short", header: "Short", value: (r) => r.short, about: (r) =>
+  // The head: what it means, once.
+  !r ? { counts: "Needed and neither here nor coming." }
+  // A row with nothing to add: no card.
+  : !r.short ? null
+  // A row: its own sum, and what happened to it.
+  : { lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "Short", amount: r.short }],
+      facts: [{ label: "Last counted", value: format.date(r.countedOn), by: r.countedBy }, { label: "Short since", value: format.date(r.shortSince) }] } }
+<li ref={explain(() => ({ title: "Waits for a date", facts: [{ label: "Asked", value: "3 Dec", by: "Purchasing" }] }))}>
 ```
 
-- A table says it once for a column with `about`: words for all its cells, or a function of the row, which gets `null` on the head and on a total. The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
-- `words` goes by a word as it is drawn, in the language of the page. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
+- **A card says what is not in sight already, or none opens:** rule 8 of "Every figure explains itself" in `docs/guide.md`. The library itself puts the name of the column, the name of the row and the figure at the top of the card of a cell. These are in sight already, so an `about` that adds only a definition or a `source` is a card with nothing new.
+- `about` of a column is a function of the row, which gets `null` on the head and on a total: there it gives the definition, for a row its facts, and `null` for a row that has none. Given as plain words it stands over every cell of the column as well, the same in each. A fact that the row does not hold yet is fetched when the card opens, by a component in `body`.
+- The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
+- `words` goes by a word as it is drawn, in the language of the page, and says the same wherever that word stands. So it is for a word that somebody new cannot guess, in one short line. In a table the `about` of the state's column stands above it, and says since when this one is so and what holds it; where that gives null, the line in `words` opens. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
 - `find` is for what the library cannot know, such as a link to an order. Keep it one function from one drawing to the next.
 - `title` on an element and hover words of the application's own come off what it explains, or both open. `headTitle={false}` does that for the heads of a table.
 - It is never the only place something is said: what a person needs for the work stands on the page.

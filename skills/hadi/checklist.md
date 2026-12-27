@@ -40,7 +40,7 @@ The reader (`reader.md`), once, with touch switched on for the phone. They write
 | S10 | In five seconds you can say what needs doing now |
 | S11 | What changes no decision is not in sight |
 | S12 | A row that needs something says why in words, and its answer is a button in that row |
-| S13 | Each figure says what it counts, what it is held to and how it was worked out when the mouse rests on it. The same figure is the same number on every page |
+| S13 | Each figure says what it counts, what it is held to and how it was worked out when the mouse rests on it. The same figure is the same number on every page. Over a row a card says a fact of that very row that is not in sight, or none opens: rest on one column in two rows. Words that would stand over any row are a fault |
 | S14 | On a desk, details open beside the work and do not cover it |
 | S16 | No abbreviation or code that needs explaining, one word and one unit for one thing, the words of the floor |
 | S17 | The bar of each page has one order: views, what narrows the rows, actions at the far end. No ragged third line |

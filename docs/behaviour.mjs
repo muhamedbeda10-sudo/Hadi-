@@ -743,9 +743,9 @@ export const behaviour = {
     "Hidden beside a word; `label` where it stands alone.",
   ],
   Explains: [
-    "One for the whole application, once inside `HadiProvider`: what the figure, the state or the name under the hand is, and what it is made of.",
+    "One for the whole application, once inside `HadiProvider`: what is not in sight about the figure, the state or the name under the hand. Over a row, facts about that very row; never the number and a definition alone.",
     "A mouse that rests, a finger that taps what does nothing else, `?` on what has the focus. Escape closes. It never lies over what it explains, and stays closed where a menu or a window is open.",
-    "Nothing to say, no card. `about` of a column, `explain` on one thing, `words` for the application's own.",
+    "Nothing new to say, no card: give null. `about` of a column, `explain` on one thing, `words` for the application's own.",
     "At the foot of a phone, by a tap; a tap on something that opens still opens it.",
     "Read out when it opens by the keyboard; the focus stays where it was.",
   ],

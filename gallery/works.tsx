@@ -192,7 +192,6 @@ export function Works({ l, page }: { l: L; page: string }) {
     sign: <H.Sign name="reel" />,
     of: `${r.id}${l(", ", "، ")}${r.product}`,
     value: { text: format.number(r.steel), unit: kg },
-    counts: l("What this order takes, and where it comes from.", "ما يأخذه هذا الأمر، ومن أين يأتي."),
     lines: [
       { label: l("Needed", "المطلوب"), amount: r.steel, tone: "neutral" },
       { label: l("In the store", "في المخزن"), amount: -Math.min(r.stock, r.steel), tone: "success" },
@@ -412,11 +411,6 @@ export function Works({ l, page }: { l: L; page: string }) {
                     ? {
                         title: r.id,
                         sign: <H.Sign name="core" />,
-                        of: r.product,
-                        states: [{ label: n[r.state], tone: TONE[r.state] }],
-                        counts: r.holds
-                          ? l(`${r.holds} holds it.`, `ينقصه ${r.holds}.`)
-                          : l("Nothing holds it.", "لا ينقصه شيء."),
                         days: [
                           { label: l("Data", "البيانات"), date: "2026-12-21" },
                           { label: l("Start", "البداية"), date: r.start, tone: "neutral" },
@@ -461,9 +455,8 @@ export function Works({ l, page }: { l: L; page: string }) {
                 width: 110,
                 value: (r) => r.count,
                 total: "sum",
-                about: {
-                  counts: l("Pieces of this order that are still to be made.", "القطع التي لم تُصنع بعد من هذا الأمر."),
-                },
+                about: (r) =>
+                  r ? null : { counts: l("Pieces of the order still to be made.", "القطع التي لم تُصنع بعد من الأمر.") },
               },
               {
                 id: "steel",

@@ -64,7 +64,7 @@ export interface Column<T> {
   group?: string;
   /** `sum` adds the column up at the foot. Only where the units are the same. With `server` nothing is added up here, since the table holds one page: the figure comes from `server.totals`, and a function gets the rows of that page only. */
   total?: "sum" | ((rows: T[]) => ReactNode);
-  /** What the column means, for the card of `Explains`: over its head, and over each of its cells with the name of the row and the figure. A function gets the row, or null for the head, so that a cell says what its own figure is made of; null says nothing. */
+  /** For the card of `Explains`. A function gets the row and gives facts about that very row that are not in sight, such as what its figure is made of, who checked it last, what holds it; for the head it gets null, and gives what the column means. Null opens no card. Plain words stand over every cell too, the same in each. */
   about?: Meaning | ((row: T | null) => Meaning | null);
   /** Whether the column has anything to say about this row. Where it gives false the cell is empty, a card leaves the line out, and the row counts nowhere for this column: not in the filters, the total or the export, and in the sort it comes last. A `total` that is a function gets the other rows alone, and where there is none no total is shown. For a part an order does not have; what is not known yet stays a dash. */
   applies?: (row: T) => boolean;

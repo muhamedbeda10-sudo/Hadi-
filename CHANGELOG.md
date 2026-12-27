@@ -2,6 +2,13 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+- **A card under the hand says something new, or there is none,** by the owner's word of 27 December 2026, who met the same cards in two applications: they repeated the number, said what the column means in general and named the file. Over a cell or a state of a record a card says facts about that very record that its row does not show; a definition is one short line at most and stands on the head of the column; where there is nothing new, nothing opens. Rule 8 of "Every figure explains itself" in `docs/guide.md`, the fourth piece of "What every application takes", the example in "A layer that explains" in `docs/integration.md`, S13, the reader's page, and the fault H014. Until now the rules asked for an `about` on every worked-out column and a line for every state, and that filled the cards with definitions.
+- **`hadi-check --pieces` finds `about` on the columns.** It looked beside `head:`, and a column has `header:`, so an application that had it was told that it had not.
+
+**How to move over:** nothing has to change for the library. The cards that are there are looked through once, with H014: `about` of a column becomes a function that gives the definition for `null`, the facts of the row for a row, and `null` where there are none. A line of `words` for a word that everybody understands goes. What a card should say and the application does not keep yet, such as who checked last, is a proposal in the report.
+
 ## 0.20.0 (2026-12-27)
 
 What was gathered for Thursday 31 December, out on 27 December by the owner's word of that day, for this batch alone: tables with many columns, a cell for the parts of an order, four repairs, and the way of working. Not urgent.
