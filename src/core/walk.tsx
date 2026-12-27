@@ -11,10 +11,10 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEvent, useMedia } from "../foundation/hooks";
-import { goesWith } from "../foundation/press";
+import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi, useWords } from "../foundation/provider";
 import { WALK } from "../words/walk";
 import { Button, IconButton } from "./button";
@@ -44,6 +44,8 @@ export function StepBar({
 }) {
   const t = useWords(WALK),
     last = at + 1 === steps?.length;
+  // "Back" comes where "Next" was, "Next" where "Back" was, and "Done" in the place of "Next": a double press is one step.
+  useLayoutEffect(() => movedUnder(), [at, last]);
   return (
     <Bar label={t.macro(label)}>
       <Dots all={steps?.length ?? 0} done={at + 1} />
@@ -77,6 +79,11 @@ const Dots = ({ all, done, now = -1 }: { all: number; done: number; now?: number
 function Bar({ label, children, form }: { label: string; children: ReactNode; form?: () => void }) {
   const { portal } = useHadi(),
     bar = useRef<HTMLElement | null>(null);
+  // It comes over the page, and when it goes the page or the menu at the foot lies under the second press of a double one.
+  useLayoutEffect(() => {
+    movedUnder();
+    return () => movedUnder();
+  }, []);
   // How much the end of the page is moved up: the bar grows with larger words, a fault and the steps of a round.
   useEffect(() => {
     const el = bar.current,
@@ -93,6 +100,9 @@ function Bar({ label, children, form }: { label: string; children: ReactNode; fo
       },
       see = new ResizeObserver(later);
     see.observe(el);
+    // It stands on the menu at the foot of a phone, and moves with it.
+    const foot = document.querySelector(".hd-bottom");
+    if (foot) see.observe(foot);
     addEventListener("resize", later);
     return () => {
       see.disconnect();
@@ -161,7 +171,7 @@ export function StepMaker<Step extends { label: string }>({
         />
       )}
       <span className="hd-stepbar-ways">
-        <Button disabled={steps.length >= most} onClick={() => setSteps([...steps, page()])}>
+        <Button disabled={steps.length >= most} onClick={goesWith(() => setSteps([...steps, page()]))}>
           {t.addPage}
         </Button>
         {steps.length > 0 && (
@@ -169,7 +179,11 @@ export function StepMaker<Step extends { label: string }>({
             variant="quiet"
             icon={<Undo2 />}
             label={t.takeOffLast}
-            onClick={() => setSteps(steps.slice(0, -1))}
+            onClick={() => {
+              // It may be pressed again for the one before. After the last it is gone, and another button lies there.
+              movedUnder(true);
+              setSteps(steps.slice(0, -1));
+            }}
           />
         )}
         {steps.length > 0 && (
@@ -580,23 +594,23 @@ export function WalkBar({ walk, name }: { walk: Walk; /** Of the assistant. */ n
         </span>
         <span className="hd-stepbar-ways">
           {mode === "runs" && (
-            <Button icon={<CircleStop />} onClick={walk.stop}>
+            <Button icon={<CircleStop />} onClick={goesWith(walk.stop)}>
               {t.stop}
               {!small && <kbd>Esc</kbd>}
             </Button>
           )}
           {mode === "paused" && (
             <>
-              <Button variant="main" onClick={walk.goOn}>
+              <Button variant="main" onClick={goesWith(walk.goOn)}>
                 {t.walkOn}
               </Button>
-              <Button variant="quiet" onClick={walk.stop}>
+              <Button variant="quiet" onClick={goesWith(walk.stop)}>
                 {t.stop}
               </Button>
             </>
           )}
           {mode === "waits" && (
-            <Button variant="quiet" onClick={walk.stop}>
+            <Button variant="quiet" onClick={goesWith(walk.stop)}>
               {t.walkLeave}
             </Button>
           )}
@@ -696,7 +710,7 @@ export function WalkCard({
             <Button
               icon={mode === "ready" ? <Play /> : <RotateCcw />}
               variant={mode === "ready" ? "main" : "plain"}
-              onClick={onBegin}
+              onClick={goesWith(onBegin)}
             >
               {mode === "ready" ? t.walkBegin : t.walkAgain}
             </Button>

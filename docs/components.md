@@ -383,7 +383,7 @@ Drop or choose files. Refuses a wrong type or size with the reason, and shows sm
 One choice out of many. From nine lines on it is found by typing. One of several or of many. `look="filter"` for a filter in a bar, with `all` for the line that stands for none.
 
 - **Interaction:** Arrows, a letter, Enter, Escape. From nine lines on there is a search, where Arabic letter forms and marks do not matter.
-- **States:** A filter that is on is coloured and has a cross that takes it off. `count` beside a choice is the application's own figure: the rows it would leave with every other filter as it is, and without this one. Says when nothing is found.
+- **States:** A filter that is on is coloured and has a cross that takes it off. `count` beside a choice is the application's own figure: the rows it would leave with every other filter as it is, and without this one. Says when nothing is found. What a filter is on stays in the list, with 0, when no row has it any more.
 - **Small screens:** A sheet from the foot of a phone, which stands on the keyboard. A tap beside it only closes it. The search does not take the focus there by itself.
 - **Accessibility:** The search has the role `combobox` with a list box. What is chosen is in the spoken name of a filter.
 
@@ -829,7 +829,7 @@ Pages of one menu entry, or views of one thing. With `href` they are links, with
 
 - **Interaction:** Arrows move and open.
 - **States:** Counts beside the names. `look="filled"`: the open one is a filled button, and a figure stands only where work waits (`waits`).
-- **Small screens:** Scrolls sideways.
+- **Small screens:** Scrolls sideways; the open one is brought into sight when it is opened or the row gets another width.
 - **Accessibility:** Role `tablist`, or plain links.
 
 | Prop | Type | | |
@@ -1987,7 +1987,7 @@ Pages one after the other, at the foot of the page: a morning round, the supplie
 
 - **Interaction:** Next, back, any step from its list, stop. The application goes to the page.
 - **States:** The last step ends it.
-- **Small screens:** At the foot, over the menu there.
+- **Small screens:** At the foot, over the menu there. An application with a menu of its own there gives its height as `--hd-foot-bar`.
 - **Accessibility:** Says which of how many.
 
 | Prop | Type | | |

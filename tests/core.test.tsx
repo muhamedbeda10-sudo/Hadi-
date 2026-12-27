@@ -249,6 +249,40 @@ describe("a list to choose from", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(f).toHaveBeenLastCalledWith([]);
   });
+  it.each(["several", "one"])(
+    "a choice that no row has any more stays under its name, and can be taken off: %s",
+    async (many) => {
+      const f = vi.fn();
+      const Lines = ({ left }: { left: string[] }) => {
+        const [v, s] = useState(["b"]),
+          take = (x: string[]) => (s(x), f(x)),
+          own = { label: "Line", options: left.map((x) => ({ value: x, label: `Line ${x.toUpperCase()}`, count: 3 })) };
+        return many === "several" ? (
+          <H.MultiSelect {...own} value={v} onChange={take} />
+        ) : (
+          <H.Combobox {...own} look="filter" value={v[0] ?? null} onChange={(x) => take(x === null ? [] : [x])} />
+        );
+      };
+      const inside = (left: string[]) => (
+        <H.HadiProvider theme="light">
+          <Lines left={left} />
+        </H.HadiProvider>
+      );
+      const { rerender } = render(inside(["a", "b", "c"]));
+      rerender(inside(["a", "c"]));
+      await userEvent.click(screen.getByRole("button", { name: "Line: Line B" }));
+      const gone = screen.getByRole("option", { selected: true });
+      expect(gone).toHaveTextContent("Line B0");
+      await userEvent.click(gone);
+      expect(f.mock.calls).toEqual([[[]]]);
+      expect(screen.getByRole("button", { name: "Line" })).toBeInTheDocument();
+    },
+  );
+  it("a field says nothing of a value that is not among its choices, as before", async () => {
+    show(<H.Combobox label="Line" options={[{ value: "a", label: "Line A" }]} value="old" onChange={() => {}} />);
+    await userEvent.click(screen.getByRole("button"));
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
   it("up to two hundred lines are all drawn", async () => {
     show(
       <Stage f={() => {}} options={Array.from({ length: 200 }, (_, i) => ({ value: `${i}`, label: `Part ${i}` }))} />,
@@ -803,6 +837,24 @@ describe("table", () => {
     expect(heads()).toHaveLength(5);
     await userEvent.click(screen.getByRole("button", { name: "Close all" }));
     expect(heads()).toHaveLength(2);
+  });
+  it("a value the table is filtered by stays in the list when no row has it any more", async () => {
+    const at = (list: Row[]) => (
+      <H.HadiProvider theme="light">
+        <H.DataTable label="Orders" rows={list} columns={columns} rowKey={(r) => r.id} />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(at(rows));
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Line" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /^A/ }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /^B/ }));
+    rerender(at(rows.filter((r) => r.line !== "B")));
+    const gone = screen.getByRole("checkbox", { name: /^B/ });
+    expect(gone).toBeChecked();
+    expect(gone.closest("label")).toHaveTextContent("B0");
+    await userEvent.click(gone);
+    expect(screen.queryByRole("checkbox", { name: /^B/ })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: /^A/ })).toBeChecked();
   });
   it("a filter or a change of the rows does not close a group that is open", async () => {
     const T = () => {
@@ -1936,6 +1988,50 @@ describe("a table on a phone and on paper", () => {
   });
 });
 describe("chart and navigation", () => {
+  it("the open tab is brought into sight in its own row, again when the row gets another width, and not when it was scrolled by hand", () => {
+    const watched: (() => void)[] = [],
+      scrolled = vi.fn();
+    let room = 300;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(tell: () => void) {
+          watched.push(tell);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(() => room);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const i = [...(this.parentElement?.children ?? [])].indexOf(this);
+      return this.matches("button") ? new DOMRect(i * 100, 0, 100, 40) : new DOMRect(0, 0, room, 40);
+    });
+    Element.prototype.scrollBy = scrolled as never;
+    try {
+      const tabs = ["a", "b", "c", "d", "e"].map((value) => ({ value, label: value })),
+        at = (value: string) => (
+          <H.HadiProvider theme="light">
+            <H.Tabs label="Views" tabs={tabs} value={value} />
+          </H.HadiProvider>
+        ),
+        by = () => scrolled.mock.calls.map(([to]) => to.left);
+      const { rerender } = render(at("b"));
+      expect(by()).toEqual([]);
+      rerender(at("d"));
+      expect(by()).toEqual([128]);
+      // The same width: whoever scrolls the row is left there.
+      watched.at(-1)!();
+      expect(by()).toEqual([128]);
+      room = 200;
+      watched.at(-1)!();
+      expect(by()).toEqual([128, 228]);
+    } finally {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+      delete (Element.prototype as Partial<Element>).scrollBy;
+    }
+  });
   it("every point has its numbers in words, and there is a table", async () => {
     show(<H.Chart title="Made" labels={["Mon", "Tue"]} unit="pcs" series={[{ name: "Day", values: [4, null] }]} />);
     expect(screen.getByRole("img", { name: "Mon: Day 4 pcs" })).toBeInTheDocument();

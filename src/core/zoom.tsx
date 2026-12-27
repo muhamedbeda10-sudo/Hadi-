@@ -1,6 +1,7 @@
 import { Maximize, Minus, Plus } from "lucide-react";
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx, useStored } from "../foundation/hooks";
+import { goesWith } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { IconButton } from "./button";
 
@@ -191,7 +192,7 @@ export function ZoomControl({
         disabled={zoom.zoom >= zoom.max - 0.001}
         onClick={() => zoom.step(1)}
       />
-      {fit && <IconButton label={t.zoomFit} icon={<Maximize />} onClick={zoom.fit} />}
+      {fit && <IconButton label={t.zoomFit} icon={<Maximize />} onClick={goesWith(zoom.fit)} />}
     </div>
   );
 }

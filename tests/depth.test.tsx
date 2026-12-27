@@ -802,6 +802,67 @@ describe("the side panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }), { ...at, detail: 1 });
     expect(send).not.toHaveBeenCalled();
   });
+  it("goes one step of a round by a double press, whatever button came under the hand", () => {
+    const went = vi.fn();
+    function Round() {
+      const [at, setAt] = useState<number | null>(0);
+      return at === null ? (
+        <button type="button" onClick={() => went("beneath")}>
+          Beneath
+        </button>
+      ) : (
+        <H.StepBar
+          label="Morning"
+          steps={["a", "b"]}
+          at={at}
+          onStep={(n) => (went(n), setAt(n < 2 ? n : null))}
+          onStop={() => went("stop")}
+        />
+      );
+    }
+    show(<Round />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    press(button("Next"), 100);
+    press(button("Back"), 100);
+    expect(went.mock.calls).toEqual([[1]]);
+    press(button("Done"), 300);
+    press(button("Beneath"), 300);
+    expect(went.mock.calls).toEqual([[1], [2]]);
+    press(button("Beneath"), 500);
+    expect(went).toHaveBeenLastCalledWith("beneath");
+  });
+  it("chooses all of a filter, and moves a column, once by a double press", async () => {
+    const orders = [
+      { id: "1", line: "A", due: "x" },
+      { id: "2", line: "B", due: "y" },
+    ];
+    show(
+      <H.DataTable
+        name="twice"
+        label="Orders"
+        rows={orders}
+        rowKey={(r) => r.id}
+        columns={[
+          { id: "id", header: "Order", value: (r) => r.id, pinned: true },
+          { id: "line", header: "Line", value: (r) => r.line },
+          { id: "due", header: "Due", value: (r) => r.due },
+          { id: "more", header: "More", value: (r) => r.due },
+        ]}
+      />,
+    );
+    const heads = () => screen.getAllByRole("columnheader").map((h) => h.textContent!.trim());
+    press(screen.getByRole("button", { name: "Columns" }), 50);
+    press(screen.getByRole("button", { name: "Move to the end: Line" }), 100);
+    press(screen.getByRole("button", { name: "Move to the end: Due" }), 100);
+    expect(heads()).toEqual(["Order", "Due", "Line", "More"]);
+    press(screen.getByRole("button", { name: "Move to the end: Line" }), 300);
+    expect(heads()).toEqual(["Order", "Due", "More", "Line"]);
+    await userEvent.keyboard("{Escape}");
+    press(screen.getByRole("button", { name: "Filter: Line" }), 400);
+    press(screen.getByRole("button", { name: "Choose all" }), 500);
+    press(screen.getByRole("checkbox", { name: /^A/ }), 500);
+    expect(screen.getByRole("checkbox", { name: /^A/ })).toBeChecked();
+  });
   it("undoes, and deletes a line of a form, once by a double press", () => {
     const did = vi.fn();
     show(

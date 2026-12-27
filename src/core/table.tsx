@@ -32,7 +32,7 @@ import {
 } from "react";
 import { type Noun, UNKNOWN } from "../foundation/format";
 import { useMedia, usePrinting, useStored } from "../foundation/hooks";
-import { goesWith } from "../foundation/press";
+import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -397,6 +397,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     cards.current?.getBoundingClientRect().top ??
     0;
   const fillWindow = (on: boolean) => {
+    // A row comes to lie where the button was.
+    movedUnder(true);
     const row = firstInSight(cards.current ? [...cards.current.children] : rowsDrawn(scroller.current));
     inView.current = row && {
       row,
@@ -585,6 +587,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
       j = i + by;
     if (i < 0 || j < 0 || j >= free.length) return;
     [free[i], free[j]] = [free[j]!, free[i]!];
+    // The buttons go with the column: those of the one it changed places with lie under the hand.
+    movedUnder(true);
     set({ order: [...ordered.filter((x) => x.pinned).map((x) => x.id), ...free], page });
   };
   const resize = (c: Column<T>, w: number) =>
@@ -845,7 +849,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     <div className="hd-toolbar">
       {p.toolbar}
       {filtersOn && (
-        <Button variant="quiet" onClick={() => set({ filters: {} })}>
+        <Button variant="quiet" onClick={goesWith(() => set({ filters: {} }))}>
           {t.clearFilters}
           <b className="hd-pagebar-on" aria-hidden>
             {Object.values(state.filters).filter((f) => f.length).length}
@@ -1813,14 +1817,16 @@ function HeadMenu<T>({
   const { t, format } = useHadi();
   const [text, setText] = useState("");
   const all = useMemo(() => {
-    if (server) return (choices ?? []).map((x) => [x, null] as const);
+    if (server) return [...new Set([...(choices ?? []), ...value])].map((x) => [x, null] as const);
     const n = new Map<string, number>();
     for (const r of rows) {
       const v = textOf(c.value(r));
       n.set(v, (n.get(v) ?? 0) + 1);
     }
+    // Chosen, and no row has it any more: it still holds the table back, so it can be taken off.
+    for (const v of value) if (!n.has(v)) n.set(v, 0);
     return [...n].sort((a, b) => collator.compare(a[0], b[0]));
-  }, [rows, c, choices, server, collator]);
+  }, [rows, c, choices, server, collator, value]);
   const wanted = fold(text),
     found = wanted ? all.filter(([v]) => fold(show(v)).includes(wanted)) : all,
     on = new Set(value);
@@ -1859,10 +1865,14 @@ function HeadMenu<T>({
             {found.length === 0 && <p className="hd-muted">{t.noResults}</p>}
           </div>
           <div className="hd-row">
-            <Button variant="quiet" onClick={() => onFilter([...new Set([...value, ...found.map(([v]) => v)])])}>
+            <Button
+              variant="quiet"
+              // The line of filters that comes over the table moves the menu with it.
+              onClick={goesWith(() => onFilter([...new Set([...value, ...found.map(([v]) => v)])]))}
+            >
               {t.all}
             </Button>
-            <Button variant="quiet" disabled={!value.length} onClick={() => onFilter([])}>
+            <Button variant="quiet" disabled={!value.length} onClick={goesWith(() => onFilter([]))}>
               {t.clear}
             </Button>
           </div>

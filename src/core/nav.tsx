@@ -16,6 +16,7 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -24,6 +25,7 @@ import {
   useState,
 } from "react";
 import { cx, useDrawnByServer, useMedia, useOverPage, useShortcut, useStored } from "../foundation/hooks";
+import { movedUnder } from "../foundation/press";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -517,6 +519,8 @@ export interface Tab {
   waits?: number | string;
   href?: string;
 }
+/** How much of the tab beside the open one is brought in view with it. */
+const NEXT = 28;
 /** Pages of one menu entry, or views of one thing. With `href` they are links, without it arrow keys move between them. */
 export function Tabs({
   tabs,
@@ -533,7 +537,36 @@ export function Tabs({
   look?: "line" | "filled";
 }) {
   const { dir, format } = useHadi();
-  const linked = tabs.some((t) => t.href);
+  const linked = tabs.some((t) => t.href),
+    row = useRef<HTMLElement>(null);
+  // The open one stays in sight: when it is opened from elsewhere, and when the row or its names get another width.
+  // Only the row is scrolled, never the page. Whoever scrolls it by hand is left where they are.
+  useLayoutEffect(() => {
+    const el = row.current,
+      open = el?.querySelector<HTMLElement>('[aria-selected="true"],[aria-current]');
+    if (!el || !open) return;
+    let was = "";
+    const show = () => {
+      const now = `${el.clientWidth} ${open.offsetWidth}`;
+      if (now === was) return;
+      was = now;
+      const [a, b] = [el.getBoundingClientRect(), open.getBoundingClientRect()],
+        // A bit of the next one shows that there is more.
+        rest = Math.max(0, Math.min(NEXT, (a.width - b.width) / 2)),
+        before = b.left - rest - a.left,
+        after = b.right + rest - a.right;
+      if (before >= 0 && after <= 0) return;
+      // The next tab may lie under the hand now.
+      movedUnder(true);
+      el.scrollBy?.({ left: before < 0 ? before : after, behavior: "instant" });
+    };
+    show();
+    if (typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(show);
+    see.observe(el);
+    see.observe(open);
+    return () => see.disconnect();
+  }, [value, linked]);
   const body = (t: Tab) => (
     <>
       {t.icon}
@@ -550,7 +583,7 @@ export function Tabs({
   );
   if (linked)
     return (
-      <nav className="hd-tabs" data-look={look} aria-label={label}>
+      <nav ref={row} className="hd-tabs" data-look={look} aria-label={label}>
         {tabs.map((t) => (
           <Link key={t.value} href={t.href ?? "#"} aria-current={t.value === value ? "page" : undefined}>
             {body(t)}
@@ -560,6 +593,7 @@ export function Tabs({
     );
   return (
     <div
+      ref={row as RefObject<HTMLDivElement | null>}
       className="hd-tabs"
       data-look={look}
       role="tablist"
