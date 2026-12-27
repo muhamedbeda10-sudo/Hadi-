@@ -52,7 +52,7 @@ export interface Column<T> {
   header: string;
   /** Plain value: sorting, filtering, copying and export read it. */
   value: (row: T) => Plain;
-  /** What the cell shows. Default: the value, formatted. It is asked again whenever the page draws the table, and not while the table only scrolls or a row is chosen: a figure from outside the row that changes has to draw the page. */
+  /** What the cell shows. Default: the value, formatted. A row that stays in view is not asked again while the list scrolls, and is once it rests. */
   cell?: (row: T) => ReactNode;
   /** `number` lines up at the end. */
   kind?: "text" | "number" | "date";
@@ -274,6 +274,12 @@ const FACTS = ["states", "stages", "lines", "shares", "course", "days", "scale",
 const tellsOf = (said: Meaning, head: Meaning | null) =>
   FACTS.some((k) => (Array.isArray(said[k]) ? said[k].length > 0 : !!said[k])) ||
   (!!said.counts && said.counts !== head?.counts);
+
+/** Made out here: a function made in the table holds all of that drawing, the cells before it too, and those the ones before them. */
+const openOf =
+  <T,>(now: { current: (r: T) => void }, r: T) =>
+  () =>
+    now.current(r);
 
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
 export function DataTable<T>(p: DataTableProps<T>) {
@@ -754,7 +760,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useLayoutEffect(() => {
     opensNow.current = opens;
   });
-  /** The cells of the rows that were drawn last. While only the scroll draws the table again, a row that stays keeps them as they are. All that they are made of stands here: with anything else of it changed they are made anew. */
+  /** The cells of the rows that were drawn last. While the list scrolls, a row that stays keeps them as they are. All that they are made of stands here: with any of it changed they are made anew. */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- not read inside: they say how long it holds
   const made = useMemo(() => ({ of: new Map<T, ReactNode[]>() }), [p, hadi, kept, phone]);
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
@@ -891,13 +897,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
       />
     );
   };
-  /** The cells of a row: those it had, or new ones. Only the rows in view are kept, however long the list. */
-  const last = made.of,
+  /** The cells of a row: while the list moves, those it had, or new ones. Once it rests all are made anew, as at any other drawing: a row that the application changed without drawing the page shows it then. Only the rows in view are kept, however long the list. */
+  const last = virtual && v.isScrolling ? made.of : null,
     drawnNow = new Map<T, ReactNode[]>(),
     cellsOf = (r: T) => {
       const cells =
         drawnNow.get(r) ??
-        last.get(r) ??
+        last?.get(r) ??
         shown.map((c, j) => {
           const Cell = j === 0 ? "th" : "td",
             body = face(c, r),
@@ -918,7 +924,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
               data-copy={String(c.value(r) ?? "")}
             >
               {j === 0 && p.onOpen ? (
-                <button type="button" className="hd-open" onClick={() => opensNow.current(r)}>
+                <button type="button" className="hd-open" onClick={openOf(opensNow, r)}>
                   {dress(c, r, body)}
                 </button>
               ) : (

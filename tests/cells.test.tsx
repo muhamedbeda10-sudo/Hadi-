@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { StrictMode, useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 
 // While a table only scrolls, a row that stays keeps the cells it had. Whatever else happens to it, no cell may show an older figure.
@@ -14,13 +16,13 @@ interface Row {
   due: string;
 }
 const rowsOf = (seed = 0): Row[] =>
-  Array.from({ length: 14 }, (_, i) => ({
+  Array.from({ length: 100 }, (_, i) => ({
     id: `WO-${i}`,
     name: `Tank ${(i * 7) % 14}`,
     n: (i * 37 + seed) % 100,
     plan: 100 + i,
     line: "ABC"[i % 3]!,
-    due: `2026-12-${10 + i}`,
+    due: `2026-12-${10 + (i % 20)}`,
   }));
 const columnsOf = (now: string, about: string): H.Column<Row>[] => [
   { id: "id", header: "Order", value: (r) => r.id, pinned: true, width: 120 },
@@ -54,6 +56,7 @@ const table = (s: Setting) => (
       <H.DataTable
         name="cells"
         label="Orders"
+        fill
         rows={s.rows}
         rowKey={(r) => r.id}
         columns={columnsOf(s.now, s.about)}
@@ -71,16 +74,41 @@ const plain = (el: Element): string =>
     .filter((a) => a !== "style=")
     .sort()
     .join(" ")} [${[...el.childNodes].map((n) => (n instanceof Element ? plain(n) : n.textContent)).join("|")}]`;
-const cellsIn = (box: Element) =>
-  [...box.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("[data-column]")].map(plain));
+/** The rows that both draw: one of them has been scrolled a little further. */
+const sameCells = (box: Element, fresh: Element, when: string) => {
+  const cellsIn = (of: Element) =>
+      new Map(
+        [...of.querySelectorAll<HTMLElement>("tr[data-row]")].map((tr) => [
+          tr.dataset.key!,
+          [...tr.querySelectorAll("[data-column]")].map(plain),
+        ]),
+      ),
+    [now, anew] = [cellsIn(box), cellsIn(fresh)],
+    both = [...now.keys()].filter((k) => anew.has(k));
+  expect(both.length, when).toBeGreaterThan(8);
+  for (const k of both) expect(now.get(k), `${when}, ${k}`).toEqual(anew.get(k));
+};
+/** One step of the wheel: from here on the list counts as moving, for 150 ms. */
+const wheel = (box: Element, top: number) =>
+  act(() => {
+    const list = box.querySelector(".hd-scroll")!;
+    list.scrollTop = top;
+    list.dispatchEvent(new Event("scroll"));
+  });
 
+// A list has no height here, and draws nothing of a long one without it.
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(440);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(900);
+});
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
   kept = new Map();
   vi.unstubAllGlobals();
 });
 
-describe("the cells of a table are those of a table drawn anew", () => {
+describe("while the list scrolls its cells are those of a table drawn anew", () => {
   it.each([1, 2, 3])(
     "after any run of changes (%i)",
     (seed) => {
@@ -91,20 +119,20 @@ describe("the cells of a table are those of a table drawn anew", () => {
         again = (next: Partial<Setting>) => rerender(table((s = { ...s, ...next })));
       const heads = () => [...container.querySelectorAll<HTMLElement>("thead tr:last-child th[data-column]")];
       const steps: Record<string, () => void> = {
-        tick: () => fireEvent.click(container.querySelectorAll("tbody input")[pick(3)]!),
+        tick: () => fireEvent.click(container.querySelectorAll("tbody input")[pick(8)]!),
         sort: () => fireEvent.click(heads()[pick(heads().length)]!.querySelector(".hd-th-sort")!),
         wider: () => {
           const grip = heads()[pick(heads().length)]!.querySelector(".hd-grip")!;
           fireEvent.keyDown(grip, { key: "ArrowRight" });
         },
-        figure: () => again({ rows: s.rows.map((r, i) => (i === pick(14) ? { ...r, n: pick(400) } : r)) }),
+        figure: () => again({ rows: s.rows.map((r, i) => (i === pick(20) ? { ...r, n: pick(400) } : r)) }),
         // The same objects with another figure in them, as some applications do.
         inPlace: () => {
-          s.rows[pick(14)]!.n = pick(300);
+          s.rows[pick(20)]!.n = pick(300);
           again({ rows: [...s.rows] });
         },
         same: () => {
-          s.rows[pick(14)]!.n = pick(300);
+          s.rows[pick(20)]!.n = pick(300);
           again({});
         },
         anew: () => again({ rows: rowsOf(pick(90)) }),
@@ -112,16 +140,17 @@ describe("the cells of a table are those of a table drawn anew", () => {
         about: () => again({ about: "abc"[pick(3)]! }),
         words: () => again({ locale: s.locale === "en" ? "ar" : "en" }),
         size: () => again({ textSize: s.textSize === "usual" ? "large" : "usual" }),
-        open: () => again({ openKey: `WO-${pick(14)}` }),
+        open: () => again({ openKey: `WO-${pick(20)}` }),
       };
       const names = Object.keys(steps),
         met = new Set<string>();
       for (let i = 0; i < 60; i++) {
         const name = names[pick(names.length)]!;
         met.add(name);
+        wheel(container, i % 2 ? 0 : 88);
         steps[name]!();
         const fresh = render(table(s));
-        expect(cellsIn(container), `step ${i}: ${name}`).toEqual(cellsIn(fresh.container));
+        sameCells(container, fresh.container, `step ${i}: ${name}`);
         fresh.unmount();
       }
       expect(met.size).toBe(names.length);
@@ -133,16 +162,18 @@ describe("the cells of a table are those of a table drawn anew", () => {
     const { container } = render(table(s)),
       same = () => {
         const fresh = render(table(s));
-        expect(cellsIn(container)).toEqual(cellsIn(fresh.container));
+        sameCells(container, fresh.container, "after a column changed");
         fresh.unmount();
       };
     fireEvent.click(within(container).getByRole("button", { name: "Columns" }));
-    for (const act of [
+    let top = 0;
+    for (const change of [
       () => fireEvent.click(screen.getByRole("checkbox", { name: "Done" })),
       () => fireEvent.click(screen.getByRole("button", { name: "Move to the start: Due" })),
       () => fireEvent.click(screen.getByRole("checkbox", { name: "Done" })),
     ]) {
-      act();
+      wheel(container, (top = top ? 0 : 88));
+      change();
       expect(container.querySelectorAll("tbody tr:first-child [data-column]").length).toBeGreaterThan(5);
       same();
     }
@@ -151,6 +182,7 @@ describe("the cells of a table are those of a table drawn anew", () => {
     const still = (
         <H.DataTable
           label="Orders"
+          fill
           rows={rowsOf()}
           rowKey={(r) => r.id}
           columns={columnsOf("", "a")}
@@ -169,9 +201,10 @@ describe("the cells of a table are those of a table drawn anew", () => {
       ["ar", "large"],
       ["en", "large"],
     ] as const) {
+      wheel(container, container.querySelector(".hd-scroll")!.scrollTop ? 0 : 88);
       rerender(under(locale, size));
       const fresh = render(under(locale, size));
-      expect(cellsIn(container)).toEqual(cellsIn(fresh.container));
+      sameCells(container, fresh.container, `${locale} ${size}`);
       fresh.unmount();
     }
   });
@@ -190,6 +223,7 @@ describe("the cells of a table are those of a table drawn anew", () => {
     );
     const second = () => container.querySelector<HTMLElement>('tbody [data-column="line"]')!.style.insetInlineStart;
     expect(second()).toBe("160px");
+    wheel(container, 88);
     narrow = true;
     act(() => heard.forEach((f) => f()));
     expect(second()).toBe("");
@@ -197,21 +231,34 @@ describe("the cells of a table are those of a table drawn anew", () => {
 });
 describe("what a row keeps", () => {
   const list = rowsOf().slice(0, 4);
-  it("is not made again where only the table's own state changes", () => {
-    const cell = vi.fn((r: Row) => r.name),
-      columns: H.Column<Row>[] = [{ id: "id", header: "Order", value: (r) => r.id, cell }];
-    const Page = () => (
-      <H.DataTable label="Orders" rows={list} rowKey={(r) => r.id} columns={columns} bulk={() => null} />
-    );
+  it("is made anew when rows are chosen: an action on them may have changed them in place", () => {
+    const own = list.map((r) => ({ ...r }));
     render(
       <H.HadiProvider theme="light">
-        <Page />
+        <H.DataTable
+          label="Orders"
+          rows={own}
+          rowKey={(r) => r.id}
+          columns={[
+            { id: "id", header: "Order", value: (r) => r.id },
+            { id: "line", header: "Line", value: (r) => r.line },
+          ]}
+          bulk={(picked, clear) => (
+            <button
+              onClick={() => {
+                for (const r of picked) r.line = "Moved";
+                clear();
+              }}
+            >
+              Move
+            </button>
+          )}
+        />
       </H.HadiProvider>,
     );
-    const first = cell.mock.calls.length;
     fireEvent.click(screen.getByRole("checkbox", { name: "Choose row: WO-0" }));
-    expect(screen.getByRole("checkbox", { name: "Choose row: WO-0" })).toBeChecked();
-    expect(cell).toHaveBeenCalledTimes(first);
+    fireEvent.click(screen.getByText("Move"));
+    expect(screen.getAllByText("Moved")).toHaveLength(1);
   });
   it("one row that stands twice, and rows that are words alone, are each drawn", () => {
     render(
@@ -267,8 +314,6 @@ describe("what a row keeps", () => {
     expect(screen.getByLabelText("Note WO-1")).toHaveValue("wait");
   });
   it("a long list that scrolls makes the cells of the rows that come, and of no other", async () => {
-    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(440);
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(900);
     const many = Array.from({ length: 400 }, (_, i) => ({ ...list[0]!, id: `WO-${i}`, n: i })),
       made: string[] = [];
     render(
@@ -310,7 +355,49 @@ describe("what a row keeps", () => {
       for (const row of document.querySelectorAll<HTMLElement>("tr[data-row]"))
         expect(row.textContent).toBe(`${row.dataset.key} has ${row.dataset.key!.slice(3)}`);
     }
-    vi.restoreAllMocks();
+    // At rest all are made once more: one that was changed in place, without a word to the page, shows it.
+    const [first] = drawn();
+    many[Number(first!.slice(3))]!.n = 777;
+    await act(() => new Promise((r) => setTimeout(r, 250)));
+    expect(screen.getByText(`${first} has 777`)).toBeInTheDocument();
+  });
+  it("lets the cells go of the rows that are left behind", async () => {
+    setFlagsFromString("--expose-gc");
+    const clean = runInNewContext("gc") as () => void,
+      many = Array.from({ length: 2000 }, (_, i) => ({ ...list[0]!, id: `WO-${i}` })),
+      left: WeakRef<object>[] = [];
+    const { container } = render(
+      <H.HadiProvider theme="light">
+        <H.DataTable
+          label="Orders"
+          fill
+          rows={many}
+          rowKey={(r) => r.id}
+          onOpen={() => {}}
+          columns={[
+            {
+              id: "id",
+              header: "Order",
+              value: (r) => r.id,
+              cell: (r) => {
+                const shown = <span>{r.id}</span>;
+                left.push(new WeakRef(shown));
+                return shown;
+              },
+            },
+          ]}
+        />
+      </H.HadiProvider>,
+    );
+    for (let i = 1; i <= 80; i++) {
+      wheel(container, i * 1000);
+      await act(() => new Promise((r) => setTimeout(r, 5)));
+    }
+    clean();
+    const held = left.filter((w) => w.deref()).length;
+    expect(left.length).toBeGreaterThan(800);
+    // React's own build for tests holds some of them. With a function in a cell that holds its drawing it is every one.
+    expect(held).toBeLessThan(left.length * 0.75);
   });
   it("no rule of the table asks `:has()` for each of its cells: the browser then works out all of them at every step of the scroll", () => {
     const css = readFileSync("src/styles/core.css", "utf8");
