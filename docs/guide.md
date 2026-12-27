@@ -246,6 +246,18 @@ What stands above the work is the same on every page, so nobody has to look for 
 6. Everything starts from the same edge, and only the actions stand at the far end. Nothing is cut by the edge of the screen: a line that does not fit wraps, or waits behind the button.
 7. On a phone: the views, then what needs a look, then the rows. The filters wait behind their button, and the actions take one row of their own.
 
+**Views that do not look alike.** `Tabs` with `look="filled"` is for the views of a whole page: the open one is a filled button, each has its sign (`icon`), and a figure stands only where work waits for somebody (`waits`: 11, or "11 to answer"). How many rows a view holds is not written there. One such row on a page; inside a window or a panel they stay lines.
+
+## What wants a decision, at the top of a page
+
+`Tiles` is for the page somebody opens first in the morning, by the owner's word of 27 December 2026.
+
+1. One card, one problem: a sentence with its figure as its title, one drawing, one button to where it is answered. Where there is no problem there is no card.
+2. The most pressing one stands first, `tall`, and its button alone is the main one. What needs width is `wide`. The rest are alike. Three to seven in all.
+3. Red for late and amber for what waits, on figures and bars only. The light at the foot of a card is the application's own colour and says nothing.
+4. The drawing says what the title cannot: where it is most, how far it has come, which one is missing. No drawing of one figure alone.
+5. Each figure is worked out by the function that the page behind the button uses, so that both say the same.
+
 ## Arrange a page
 
 The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. A task that names only the look still gets a proposal for the order: say in the report what you would move and why.
@@ -315,6 +327,9 @@ One kind of thing has one shape in every application. Before drawing something n
 | Two of a kind to choose between | `Facing` | Two windows |
 | A whole in its parts | `Parts`, `WipFlow`: one divided bar with its words. On a dashboard somebody makes for themselves they may choose `RingChart`, for two to six parts | A pie or a ring on a page of the application's own |
 | Things with long names, by size | `LyingBars` | Bars with cut names under them |
+| What wants a decision when a page opens | `Tiles` with a `Tile` for each: one problem, one drawing, one button | A row of figures all alike, a list of notices |
+| How far two to four lines have come, in a `Tile` | `Gauges`: half rings with the share in the middle | Rings outside a `Tile`, or for more than four: `Against` |
+| Which of a known set came in and which is missing | `Slots` in a `Tile`: a place for each, empty where it is missing | A share alone |
 | Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
 | Rows that belong under something, such as orders under their product | `DataTable` with `groupBy`; what is finished starts closed | A table for each, the name repeated in every row |
 | The state of a thing | `Status`: a sign and a word | A colour alone |
@@ -372,7 +387,7 @@ Left out on purpose:
 | | Why |
 |---|---|
 | A slider for a number | A number cannot be hit with it. `NumberInput`. To look at another day of the same drawing, `Chart` with `choose` has one |
-| A gauge, a pie, a radar, a ring on a page of the application's own | They take room and cannot be compared. `Figure`, `Against`, `Parts` |
+| A pie, a radar, a ring on a page of the application's own | They take room and cannot be compared. `Figure`, `Against`, `Parts`. Half rings stand in a card of `Tiles` alone, two to four of them (`Gauges`) |
 | A table people pivot by hand | That is Excel's work: give the export |
 | An editor with fonts and colours | Words in a record are plain. `Textarea` |
 | A chat between people | `Comments` stand with the record they speak of |

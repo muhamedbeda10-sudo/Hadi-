@@ -153,6 +153,7 @@ const groups = {
   mine: "A page of cards a person makes",
   wall: "The large screen",
   trend: "Small charts",
+  tiles: "Cards at the top of a page",
   zoom: "Larger and smaller",
   assistant: "The assistant",
   said: "An answer in its parts",

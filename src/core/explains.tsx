@@ -1,9 +1,18 @@
 import { FileText, MousePointerClick } from "lucide-react";
-import { type CSSProperties, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { daysBetween } from "../foundation/format";
 import { useHadi } from "../foundation/provider";
-import { askMark, askTable, type Meaning } from "./meaning";
+import { askMark, askTable, explain, type Meaning } from "./meaning";
 import { Badge } from "./show";
 
 /** A hand that rests so long wants to know. Where a card was open a moment ago the next comes sooner; a head is passed more often than asked. In milliseconds. */
@@ -38,6 +47,13 @@ const drawnIn = (el: Element): string[] => {
     .trim();
   return [own, ...[...el.children].flatMap(drawnIn)].filter(Boolean);
 };
+/** The words of a tab or a choice, without those that say what waits there. */
+const namedBy = (e: Element) => {
+  const waits = [...e.querySelectorAll("[data-waits]")].map(textOf);
+  return drawnIn(e)
+    .filter((w) => !waits.includes(w))
+    .join(" ");
+};
 type Words = Record<string, Meaning>;
 type Find = (el: Element) => Meaning | null | undefined;
 
@@ -58,7 +74,7 @@ export function subjectOf(from: Element | null, words: Words, find?: Find): Subj
       if (what) state = { el: e, row, what };
     }
     if (e.matches("[role=tab],.hd-tabs>a,.hd-segmented>*,.hd-legend li,.hd-parts li")) {
-      const [, name = "", count] = /^(.*?)\s*([\d.,٠-٩]+)?$/.exec(drawnIn(e).join(" ")) ?? [],
+      const [, name = "", count] = /^(.*?)\s*([\d.,٠-٩]+)?$/.exec(namedBy(e)) ?? [],
         what = known(name);
       if (what) return { el: e, row: e, what: { ...what, value: what.value ?? (count ? { text: count } : undefined) } };
       if (state) return state;
@@ -321,6 +337,15 @@ export function Explains({ words = {}, find }: ExplainsProps) {
   );
 }
 
+/** Gives a card of `Explains` to whatever stands in it, outside a table too: a figure, a name, a link. `of` is asked when somebody rests on it, and null opens nothing. */
+export function About({ of, children }: { of: Meaning | (() => Meaning | null); children: ReactNode }) {
+  return (
+    <span className="hd-about" ref={explain(() => (typeof of === "function" ? of() : of))}>
+      {children}
+    </span>
+  );
+}
+
 /** What the card of `Explains` draws, for a place of its own such as a page of help. */
 export function MeaningCard({ of: m }: { of: Meaning }) {
   return (
@@ -359,6 +384,7 @@ export function MeaningCard({ of: m }: { of: Meaning }) {
       )}
       {m.counts && <p>{m.counts}</p>}
       {m.scale && <Scale {...m.scale} />}
+      {m.stages && <Stages {...m.stages} />}
       {m.lines && <SumBars of={m.lines} />}
       {m.shares?.map((s, i) => (
         <Shares key={i} {...s} />
@@ -472,13 +498,13 @@ const W = 312,
   SIDE = 16,
   HEAD = 14,
   FOOT = 40;
-function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Meaning["course"]>) {
+function Course({ label, names, values, at, tone = "neutral", held, bars }: NonNullable<Meaning["course"]>) {
   const { format, dir, t } = useHadi(),
     id = useId(),
     known = values.filter((v): v is number => v !== null);
   if (known.length < 2) return null;
-  const low = Math.min(0, ...known),
-    high = Math.max(0, ...known),
+  const low = Math.min(0, held?.value ?? 0, ...known),
+    high = Math.max(0, held?.value ?? 0, ...known),
     turn = (x: number) => (dir === "rtl" ? W - x : x),
     x = (i: number) => turn(SIDE + (i * (W - 2 * SIDE)) / Math.max(1, values.length - 1)),
     y = (v: number) => HEAD + ((high - v) / (high - low || 1)) * (H - HEAD - FOOT);
@@ -487,12 +513,22 @@ function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Mean
     .reduce<number[][]>((all, v, i) => (v === null ? [...all, []] : [...all.slice(0, -1), [...all.at(-1)!, i]]), [[]])
     .filter((r) => r.length);
   const path = (r: number[]) => r.map((i, k) => `${k ? "L" : "M"}${x(i)} ${y(values[i]!)}`).join(""),
-    mark = at ?? values.indexOf(Math.min(...known)),
+    mark = at ?? (bars ? values.findLastIndex((v) => v !== null) : values.indexOf(Math.min(...known))),
     here = values[mark],
-    every = Math.ceil(values.length / 6);
+    // The largest unless it was said: of what is made each day the least is mostly today, not yet over.
+    every = Math.ceil(values.length / 6),
+    wide = Math.min(22, ((W - 2 * SIDE) / Math.max(1, values.length - 1)) * 0.62);
   return (
     <figure className="hd-meaning-course">
-      <figcaption>{label}</figcaption>
+      <figcaption>
+        {label}
+        {held && (
+          <span>
+            <i aria-hidden />
+            {held.label}
+          </span>
+        )}
+      </figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
@@ -506,21 +542,40 @@ function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Mean
             <rect y={y(0)} width={W} height={H - y(0)} />
           </clipPath>
         </defs>
-        {(["o", "u"] as const).map((side) => (
-          <g key={side} clipPath={`url(#${id}${side})`} data-tone={side === "o" ? tone : "danger"}>
-            {runs.map((r) => (
-              <path key={r[0]} className="hd-area" d={`${path(r)}L${x(r.at(-1)!)} ${y(0)}L${x(r[0]!)} ${y(0)}Z`} />
-            ))}
-            {runs.map((r) => (
-              // One that stands alone between two that are not known is a dot.
-              <path key={r[0]} className="hd-stroke" d={r.length > 1 ? path(r) : `${path(r)}h.01`} />
-            ))}
-          </g>
-        ))}
+        {bars &&
+          values.map(
+            (v, i) =>
+              v !== null && (
+                <rect
+                  key={i}
+                  className="hd-meaning-bars"
+                  data-tone={v < 0 ? "danger" : tone}
+                  data-here={i === mark || undefined}
+                  x={x(i) - wide / 2}
+                  width={wide}
+                  y={Math.min(y(0), y(v))}
+                  height={Math.max(v ? 1.5 : 0, Math.abs(y(v) - y(0)))}
+                  rx={2}
+                />
+              ),
+          )}
+        {!bars &&
+          (["o", "u"] as const).map((side) => (
+            <g key={side} clipPath={`url(#${id}${side})`} data-tone={side === "o" ? tone : "danger"}>
+              {runs.map((r) => (
+                <path key={r[0]} className="hd-area" d={`${path(r)}L${x(r.at(-1)!)} ${y(0)}L${x(r[0]!)} ${y(0)}Z`} />
+              ))}
+              {runs.map((r) => (
+                // One that stands alone between two that are not known is a dot.
+                <path key={r[0]} className="hd-stroke" d={r.length > 1 ? path(r) : `${path(r)}h.01`} />
+              ))}
+            </g>
+          ))}
         <line x1={0} x2={W} y1={y(0)} y2={y(0)} />
+        {held && <line data-held x1={0} x2={W} y1={y(held.value)} y2={y(held.value)} />}
         {here !== null && here !== undefined && (
           <>
-            <circle cx={x(mark)} cy={y(here)} r={4.5} data-tone={here < 0 ? "danger" : tone} />
+            {!bars && <circle cx={x(mark)} cy={y(here)} r={4.5} data-tone={here < 0 ? "danger" : tone} />}
             <text
               data-here
               x={Math.min(W - 30, Math.max(30, x(mark)))}
@@ -541,6 +596,28 @@ function Course({ label, names, values, at, tone = "neutral" }: NonNullable<Mean
         )}
       </svg>
     </figure>
+  );
+}
+/** The stages as a chain: those behind it filled, the one it stands in marked, and in words which one that is. */
+function Stages({ names, at, tone = "warning" }: NonNullable<Meaning["stages"]>) {
+  const { format, t } = useHadi(),
+    last = names.length - 1,
+    all = at > last;
+  if (last < 0) return null;
+  return (
+    <div className="hd-meaning-stages">
+      <span aria-hidden>
+        {names.map((s, i) => (
+          <i key={s} data-tone={i < at ? "success" : i === at ? tone : undefined} data-on={i === at || undefined} />
+        ))}
+      </span>
+      <p>
+        <b>{all ? t.done : names[Math.max(0, at)]}</b>
+        <small>
+          {format.number(Math.min(at, last) + 1)} {t.of} {format.number(names.length)}
+        </small>
+      </p>
+    </div>
   );
 }
 function Scale({ steps, at }: NonNullable<Meaning["scale"]>) {

@@ -69,6 +69,7 @@ const css = [
   "src/styles/smart.css",
   "src/styles/draw.css",
   "src/styles/entrance.css",
+  "src/styles/tiles.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n");
@@ -89,6 +90,7 @@ const adopt = [
   "src/styles/smart.css",
   "src/styles/draw.css",
   "src/styles/entrance.css",
+  "src/styles/tiles.css",
 ]
   .map((f) => readFileSync(at(f), "utf8"))
   .join("\n")

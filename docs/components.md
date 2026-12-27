@@ -490,6 +490,7 @@ A number to read from a step away. Give it `href` or `onOpen` whenever rows stan
 | `note` | `ReactNode` |  |  |
 | `how` | `How & { label?: string; }` |  | How it is worked out. A mouse resting on the figure shows it, and so does the small button beside it, for touch and keys. |
 | `against` | `{ actual: number \| null; /** Null when there is no plan. */ plan: number \| null; /** After the plan's figure: "planned", "target", "limit", "yesterday". */ word?: string; /** `less` for scrap, stops or cost. */ better?` |  | What it is judged against. The difference stands under it with its sign, green or red; the figure itself takes no colour from it. |
+| `about` | `Meaning \| (() => Meaning \| null)` |  | For the card of `Explains`, as a column has it: what is not in sight about this figure, such as its last days. Not beside `how`, which has a card of its own. |
 
 ### Figures
 
@@ -814,7 +815,7 @@ Where a record stands. Only for depth of three or more; a phone shows the way ba
 Pages of one menu entry, or views of one thing. With `href` they are links, without it arrow keys move between them. Views of one thing, or pages with `href`.
 
 - **Interaction:** Arrows move and open.
-- **States:** Counts beside the names.
+- **States:** Counts beside the names. `look="filled"`: the open one is a filled button, and a figure stands only where work waits (`waits`).
 - **Small screens:** Scrolls sideways.
 - **Accessibility:** Role `tablist`, or plain links.
 
@@ -824,6 +825,7 @@ Pages of one menu entry, or views of one thing. With `href` they are links, with
 | `value` | `string` | needed |  |
 | `onChange` | `(value: string) => void` |  |  |
 | `label` | `string` | needed |  |
+| `look` | `"line" \| "filled"` |  | `filled`: the open one is a filled button on a quiet track, for the views of a whole page. At most one row of them on a page. |
 
 ### Segmented
 
@@ -1045,6 +1047,20 @@ One card for the whole application, once inside `HadiProvider`: a mouse that res
 |---|---|---|---|
 | `words` | `Record<string, Meaning>` |  | What the words of the application mean, by the words as they are drawn: a state, a tab, a choice, a name beside its value. |
 | `find` | `(el: Element) => Meaning \| null \| undefined` |  | For what the library cannot know, such as a link to an order: gets each element from the inside out until it answers. Keep it the same function from one drawing to the next. |
+
+### About
+
+Gives a card of `Explains` to whatever stands in it, outside a table too: a figure, a name, a link. `of` is asked when somebody rests on it, and null opens nothing. Gives a card of `Explains` to a figure, a name or a link outside a table.
+
+- **Interaction:** As `Explains`. What stands in it is pressed as before.
+- **States:** `of` gives null: nothing opens.
+- **Small screens:** As `Explains`.
+- **Accessibility:** `?` on a link in it opens its card.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `of` | `Meaning \| (() => Meaning \| null)` | needed |  |
+| `children` | `ReactNode` | needed |  |
 
 ### MeaningCard
 
@@ -1548,6 +1564,71 @@ What took one figure to the next: from last month to this one, from the plan to 
 | `unit` | `string` |  |  |
 | `better` | `"more" \| "less"` |  |  |
 
+## Cards at the top of a page
+
+### Tiles
+
+Cards of different sizes at the top of a page, one for each thing that wants a decision, the most pressing first. Three beside each other where there is room, two on a narrower page, one under the other on a phone. What wants a decision when a page opens: a card for each, the most pressing first.
+
+- **Interaction:** None.
+- **States:** A card stands only while there is something to decide.
+- **Small screens:** Three beside each other, two, or one: by the place it stands in.
+- **Accessibility:** A named group.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed | Names them for a screen reader: "Decide first". |
+| `children` | `ReactNode` | needed |  |
+
+### Tile
+
+One card of `Tiles`: one problem, one drawing, one button. A soft light stands at its foot, in the application's own colour. One problem: a sentence, one drawing, one button. `tall` for the most pressing, `wide` for what needs width.
+
+- **Interaction:** Its one button, and `figure` with `href` or `onOpen`.
+- **States:** Colour on the figure and the bars alone. The light at the foot is the application's own colour and says nothing; paper leaves it out.
+- **Small screens:** The figure goes under its sign where they do not fit beside each other.
+- **Accessibility:** A section named by its heading; `level` sets which.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `title` | `ReactNode` | needed | The finding, as a sentence with its figure: "18 orders are late". |
+| `note` | `ReactNode` |  | One quiet line under it: "The oldest 49 days". |
+| `size` | `"usual" \| "tall" \| "wide"` |  | `tall` takes two rows, for the most pressing one, and `wide` two columns. Where there is no room for it, it is as the others. |
+| `sign` | `ReactNode` |  | `Sign` of what it is about. It stands large beside `figure`, else small at the foot. |
+| `figure` | `{ value: ReactNode; label: ReactNode; tone?: Tone; href?: string; onOpen?: () => void; }` |  | One figure to read from a step away. Only the figure takes the colour: `danger` for late, `warning` for what waits. |
+| `children` | `ReactNode` |  | One drawing: `LyingBars`, `Gauges`, `Slots`, `Spark`, `Parts`. |
+| `foot` | `ReactNode` |  | Words at the foot: who to call, what holds it. |
+| `action` | `ReactNode` |  | One button, to where it is answered. `variant="main"` for the first card alone. |
+| `level` | `2 \| 3` |  |  |
+
+### Gauges
+
+How far up to four things have come, each as half a ring with its share in the middle. Only in a `Tile`: to compare many, or to read by how much, it is `Against`. How far two to four lines have come, in a `Tile`. To compare more, `Against`.
+
+- **Interaction:** With `href` a name opens its rows.
+- **States:** Not known is a dash; no plan says so; past the whole the ring is full and the figure goes on.
+- **Small screens:** Smaller, and then in two rows.
+- **Accessibility:** A list with its shares in words; the rings are hidden.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed |  |
+| `items` | `GaugeItem[]` | needed |  |
+
+### Slots
+
+One place for each thing that should be there, and an empty one where it is missing: the papers of a day, the machines that wrote in. Up to about 60. The words of the card name what is missing. A place for each thing that should be there, and an empty one where it is missing.
+
+- **Interaction:** A resting mouse names one.
+- **States:** Missing is a dashed edge and no fill, not a colour alone.
+- **Small screens:** Smaller places, as many beside each other.
+- **Accessibility:** A list of names; what is missing says so.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed | What they are: "Papers of 26 December". |
+| `items` | `{ label: string; done: boolean; }[]` | needed |  |
+
 ## Larger and smaller
 
 ### useZoom
@@ -1962,7 +2043,7 @@ A round menu of the actions people take most, where their hand already is: the w
 
 | Prop | Type | | |
 |---|---|---|---|
-| `find` | `(at: Element \| null) => RingOf` | needed | What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page. |
+| `find` | `(at: Element \| null) => RingOf` | needed | What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page; with no `items` nothing opens, and the press is the browser's. |
 | `holds` | `string` |  | On these a finger that rests opens it. Elsewhere the finger is the browser's, which marks words and asks about links. Default: rows and cards. |
 
 ### RingIcon

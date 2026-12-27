@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+By the owner's word of 27 December 2026, who said yes that day to pictures of both in one application and wants what is good in one in all. Off until an application asks. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`Tabs` with `look="filled"`:** the open one is a filled button in the application's own colour, on a quiet track. `icon` gives each a sign, and `waits` a figure, or words such as "11 to answer", only where work waits, in amber. `count` is not drawn in this look: a figure on every tab made them all alike.
+- **`Tiles` and `Tile`, cards of different sizes at the top of a page:** one problem, one drawing and one button each, a large figure beside its sign, clearer quiet words, and a soft light at the foot in the application's own `brand`, in the light and in the dark. In them stand `LyingBars` and `Spark`, which fill the card there, and two new drawings: **`Gauges`**, how far two to four lines have come, and **`Slots`**, a place for each paper or machine and an empty one where it is missing.
+- **The card that explains holds more:** `course` draws a bar for each day with `bars`, and with `held` the pace that is needed as a dashed line with its words; `stages` says where a thing stands on its way.
+- **Any figure and any link has such a card,** outside a table too: `about` of `Figure`, and `About` round anything else.
+- **The rule on rings** gives way in one place: half rings in a card of `Tiles`, two to four of them. Elsewhere on a page of the application's own it stands.
+
+**How to move over:** nothing has to change, and no page looks different by itself. A page that is opened first in the morning takes `Tiles` for what stands above its table, with "What wants a decision, at the top of a page" in the guide; the views of a whole page take `look="filled"`, with `waits` in place of `count` where somebody has to do something. "Cards at the top of a page" in `docs/integration.md`.
+
 ## 0.22.0 (2026-12-27)
 
 A new dark, by the owner's word of 27 December 2026: "the dark look is greenish and I do not like it", and by the shade they chose that day. Not urgent. The light is as it was.

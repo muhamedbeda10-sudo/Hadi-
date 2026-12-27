@@ -7,6 +7,7 @@ import { type L, TODAY } from "./data";
 import { drawPages } from "./draw-page";
 import { CHECKS, DESK, entrancePage } from "./entrance-page";
 import { helpPage } from "./help-page";
+import { tilesPage } from "./tiles-page";
 
 const noop = () => {};
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -618,6 +619,7 @@ export function kitPages(l: L): Leaf[] {
         },
       ],
     },
+    tilesPage(l, group),
     helpPage(l, group),
     entrancePage(l, group),
     ...drawPages(l, group),

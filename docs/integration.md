@@ -169,6 +169,35 @@ import { PartBars } from "hadi-ui/production";
 - `value` is what the column sorts, filters and exports by. Where a file has to hold the figures, give `toCsv` a column for each part in its place.
 - The cell opens its own words, so its column takes no `about`.
 
+## Cards at the top of a page
+
+```tsx
+import { Button, Gauges, LyingBars, Sign, Slots, Tabs, Tile, Tiles } from "hadi-ui";
+
+<Tabs look="filled" label="Records" value={view} onChange={setView} tabs={[
+  { value: "look", label: "To look at", icon: <Eye />, waits: open.length },
+  { value: "papers", label: "Papers", icon: <FileText />, waits: missing ? `${missing} missing` : 0 },
+  { value: "rows", label: "All rows", icon: <Rows3 /> }]} />
+
+<Tiles label="Decide first">
+  {late.length > 0 && <Tile size="tall" title={`${late.length} orders are late`} note="The oldest 21 days"
+    sign={<Sign name="core" />} figure={{ value: format.number(left), label: "units left", tone: "danger" }}
+    foot={<b>Cutting holds 8 of them</b>} action={<Button variant="main" onClick={call}>See who to call</Button>}>
+    <LyingBars label="Late orders by size" items={bySize} />
+  </Tile>}
+  <Tile size="wide" title="This month will not finish at this pace" note="6 working days left">
+    <Gauges label="Finished of the plan" items={[{ label: "Panels", done: 90, of: 250, hue: 1, note: "Needs 27 a day" }]} />
+  </Tile>
+  <Tile title="1 paper of 24 is missing" note="Bending, day" action={<Button onClick={papers}>See the papers</Button>}>
+    <Slots label="Papers of 23 December" items={papers} />
+  </Tile>
+</Tiles>
+```
+
+- The light and the open tab take `brand` of the application, in the light and in the dark. Nothing to set.
+- `done` of `Gauges` is null where nobody knows and `of` null where there is no plan: both a dash. `hue` is the colour a line has on every page.
+- A gap in the grid is filled by a later card, so the order on the page may differ a little from the order in the code. Three columns from 1000 pixels of the place it stands in, two from 640.
+
 ## A layer that explains
 
 One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.
@@ -186,6 +215,24 @@ const words = { Late: { tone: "danger", counts: "The day it was promised is over
 - `words` goes by a word as it is drawn, in the language of the page. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
 - `find` is for what the library cannot know, such as a link to an order. Keep it one function from one drawing to the next.
 - `title` on an element and hover words of the application's own come off what it explains, or both open. `headTitle={false}` does that for the heads of a table.
+- **A figure or a link outside a table** has its card too: `about` of `Figure`, or `About` round it. For links of one kind all over the application, `find` once.
+
+  ```tsx
+  <Figure value="342" label="finished this month" about={() => ({
+    title: "This month",
+    // A bar for each day, and the pace that is needed as a dashed line with its words.
+    course: { label: "Finished each day", names: days, values: made, bars: true, held: { value: 40, label: "Needed 40" } },
+    facts: [{ label: "Days left", value: "6" }] })} />
+  <About of={() => ({ title: "WO-1042", of: "Panel B",
+    // The third of five, counted from 0. As many as there are stages: all are done.
+    stages: { names: ["Cutting", "Bending", "Welding", "Painting", "Packing"], at: 2 },
+    facts: [{ label: "Stands there since", value: "4 days", tone: "warning" }] })}>
+    <Link href="/orders/1042">WO-1042</Link>
+  </About>
+  const find = (el) => el.matches('a[href^="/orders/"]') ? orderCard(el.getAttribute("href")) : null;
+  ```
+
+  What a card can draw: `course` (a line, or `bars`), `stages`, `lines` of a sum, `shares`, `days` between two dates, `scale`, `facts`, and in `body` a part of the application's own.
 - It is never the only place something is said: what a person needs for the work stands on the page.
 
 An application that keeps a layer of its own finds the column in `data-column` on heads, cells, totals and phone cards, and the row in `data-key`. Keep the key and not the element, since a long list takes rows out while it scrolls; draw it in `useHadi().portal`, and let one listener on `window` in the capture phase close it with Escape.
