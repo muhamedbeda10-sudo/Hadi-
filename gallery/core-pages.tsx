@@ -626,7 +626,7 @@ function Grouped({ l }: { l: L }) {
   });
   const parts = [l("Body", "الجسم"), l("Cover", "الغطاء"), l("Base", "القاعدة")];
   return (
-    <div className="g-frame g-tall">
+    <div className="g-frame g-tall" style={{ blockSize: 540 }}>
       <H.DataTable
         fill
         label={l("Orders by product", "الأوامر حسب المنتج")}
