@@ -249,7 +249,7 @@ import { Button, Gauges, LyingBars, Sign, Slots, Tabs, Tile, Tiles } from "hadi-
   <Tile size="wide" title="This month will not finish at this pace" note="6 working days left">
     <Gauges label="Finished of the plan" items={[{ label: "Panels", done: 90, of: 250, hue: 1, note: "Needs 27 a day" }]} />
   </Tile>
-  <Tile title="1 paper of 24 is missing" note="Bending, day" action={<Button onClick={papers}>See the papers</Button>}>
+  <Tile title="1 paper of 24 is missing" note="Bending, day" action={<Button onClick={openPapers}>See the papers</Button>}>
     <Slots label="Papers of 23 December" items={papers} />
   </Tile>
 </Tiles>
@@ -310,7 +310,7 @@ const find = (el) => { const id = el.getAttribute("href")?.match(/^\/orders\/([^
   </About>
   ```
 
-  Where nothing in `About` can be reached by the keyboard, give what stands in it `tabIndex={0}`; `Figure` does it by itself.
+  Where nothing in `About` can be reached by the keyboard, give what stands in it `tabIndex={0}`; `Figure` does it by itself. Inside a link or a button, and in each row of a long table, that is a stop too many for the Tab key: there the `about` of the column, or `About` round the link, takes its place.
 
   What a card can draw: `course` (a line, or `bars`), `stages`, `lines` of a sum, `shares`, `days` between two dates, `scale`, `facts`, and in `body` a part of the application's own.
 - It is never the only place something is said: what a person needs for the work stands on the page. A phone's cards have no heads, so a definition on the head is not read there.

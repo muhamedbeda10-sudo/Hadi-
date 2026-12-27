@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode, useId } from "react";
 import { Link, type Tone, useHadi, useWords } from "../foundation/provider";
 import { TILES } from "../words/tiles";
-import { Figure } from "./show";
+import { Figure, type FigureProps } from "./show";
 
 /** Cards of different sizes at the top of a page, one for each thing that wants a decision, the most pressing first. Three beside each other where there is room, two on a narrower page, one under the other on a phone. */
 export function Tiles({
@@ -27,7 +27,14 @@ export interface TileProps {
   /** `Sign` of what it is about. It stands large beside `figure`, else small at the foot. */
   sign?: ReactNode;
   /** One figure to read from a step away. Only the figure takes the colour: `danger` for late, `warning` for what waits. */
-  figure?: { value: ReactNode; label: ReactNode; tone?: Tone; href?: string; onOpen?: () => void };
+  figure?: {
+    value: ReactNode;
+    label: ReactNode;
+    tone?: Tone;
+    href?: string;
+    onOpen?: () => void;
+    about?: FigureProps["about"];
+  };
   /** One drawing: `LyingBars`, `Gauges`, `Slots`, `Spark`, `Parts`. */
   children?: ReactNode;
   /** Words at the foot: who to call, what holds it. */

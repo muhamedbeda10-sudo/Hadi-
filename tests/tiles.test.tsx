@@ -274,6 +274,27 @@ describe("a card for any figure and any link", () => {
     expect(bars.map((b) => b.getAttribute("data-tone"))).toEqual(["neutral", "neutral", "neutral"]);
     expect(container.querySelector(".hd-stroke")).toBeNull();
   });
+  it("the figure of the highest bar stands over it and not on it", () => {
+    const { container } = show(
+      <H.MeaningCard
+        of={{ title: "a", course: { label: "Made", names: ["1", "2"], values: [96, 112], bars: true } }}
+      />,
+    );
+    const foot = Number(container.querySelector("text[data-here]")!.getAttribute("y"));
+    expect(foot).toBeLessThan(Number(container.querySelector(".hd-meaning-bars[data-here]")!.getAttribute("y")));
+    expect(foot).toBeGreaterThan(10);
+  });
+  it("the figure of a card at the top has a card of its own", () => {
+    const { container } = show(
+      <H.Tile
+        title="Late"
+        figure={{ value: "160", label: "units left", about: { counts: "What is left of them." } }}
+      />,
+    );
+    expect(subjectOf(container.querySelector(".hd-figure")!, {})?.what).toMatchObject({
+      counts: "What is left of them.",
+    });
+  });
   it("says which stage a thing stands in, and that all are done", () => {
     const said = (at: number) => {
       const { container, unmount } = show(

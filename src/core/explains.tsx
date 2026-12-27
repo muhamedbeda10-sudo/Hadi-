@@ -494,14 +494,15 @@ function Shares({ label, of }: NonNullable<Meaning["shares"]>[number]) {
   );
 }
 const W = 312,
-  H = 106,
   SIDE = 16,
-  HEAD = 14,
   FOOT = 40;
 function Course({ label, names, values, at, tone = "neutral", held, bars }: NonNullable<Meaning["course"]>) {
   const { format, dir, t } = useHadi(),
     id = useId(),
-    known = values.filter((v): v is number => v !== null);
+    known = values.filter((v): v is number => v !== null),
+    // Over bars there is room for the figure of the highest one: on the bar itself it could not be read.
+    HEAD = bars ? 24 : 14,
+    H = HEAD + 92;
   if (known.length < (bars ? 1 : 2)) return null;
   const low = Math.min(0, held?.value ?? 0, ...known),
     high = Math.max(0, held?.value ?? 0, ...known),

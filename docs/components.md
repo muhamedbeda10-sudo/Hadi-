@@ -1614,7 +1614,7 @@ One card of `Tiles`: one problem, one drawing, one button. A soft light stands a
 | `note` | `ReactNode` |  | One quiet line under it: "The oldest 49 days". |
 | `size` | `"usual" \| "tall" \| "wide"` |  | `tall` takes two rows, for the most pressing one, and `wide` two columns. Where there is no room for it, it is as the others. |
 | `sign` | `ReactNode` |  | `Sign` of what it is about. It stands large beside `figure`, else small at the foot. |
-| `figure` | `{ value: ReactNode; label: ReactNode; tone?: Tone; href?: string; onOpen?: () => void; }` |  | One figure to read from a step away. Only the figure takes the colour: `danger` for late, `warning` for what waits. |
+| `figure` | `{ value: ReactNode; label: ReactNode; tone?: Tone; href?: string; onOpen?: () => void; about?: FigureProps["about"]; }` |  | One figure to read from a step away. Only the figure takes the colour: `danger` for late, `warning` for what waits. |
 | `children` | `ReactNode` |  | One drawing: `LyingBars`, `Gauges`, `Slots`, `Spark`, `Parts`. |
 | `foot` | `ReactNode` |  | Words at the foot: who to call, what holds it. |
 | `action` | `ReactNode` |  | One button, to where it is answered. `variant="main"` for the first card alone. |
