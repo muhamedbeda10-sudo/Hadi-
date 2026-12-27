@@ -23,6 +23,7 @@ Cards and tabs that show what waits, drawings in the tables, and news in every c
 - **`none`:** one sentence in place of a table without rows.
 - **`Tally`:** one mark for each person or thing, with the figure before it; who is absent is a red diamond, who is on leave a ring. `hue` of `groupBy` takes `"main"` too, the colour of the application.
 - **`Spark`** fits its cell, where a narrow column showed two stray dots after it; a day with nothing known on either side is a dot, where it was not drawn; and with one value known it is a dot in place of a dash. These come by themselves.
+- In a list of 5,000 rows with two bar columns, a line and dots, scrolling was about 5% slower than with plain figures, and about 15% where money is written in the cells.
 
 ### What a card says, and the way of working
 
