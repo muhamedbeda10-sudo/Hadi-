@@ -65,7 +65,8 @@ const OUT = 166,
   DRIFT = 10,
   EDGE = 8;
 /** While one of these stands over the page, the ring stays closed. */
-const OVER = "[role=alertdialog],[role=menu],.hd-ring-over,.hd-lit,:is(.hd-dialog,.hd-drawer,.hd-float)[role=dialog]",
+const OVER =
+    "[role=alertdialog],[role=menu],.hd-ring-over,.hd-lit,.hd-listen,:is(.hd-dialog,.hd-drawer,.hd-float)[role=dialog]",
   TYPES = "input,select,textarea,[contenteditable]",
   /** Here the wheel stays the browser's: a new tab, or what a system pastes with it. */
   WHEELS = `a[href],:is(${TYPES})`,
@@ -441,10 +442,11 @@ function AsList({ of, how: { at, from }, onClose }: Shown) {
 }
 
 type How = Pick<Opened, "at" | "el"> & Partial<Opened>;
-/** Something stands over the page. A window of the application's own that leaves the page to be used, as a panel at its side does, is no reason. */
+/** Something stands over the page. A window of the application's own that leaves the page to be used, as a panel at its side does, is no reason, however wide it is. */
 const busy = () =>
   !!document.querySelector(OVER) ||
-  (!!document.querySelector("[role=dialog]") && isShut(document.querySelector("#hd-main") ?? document.body));
+  (!!document.querySelector("[role=dialog],dialog[open]") &&
+    isShut(document.querySelector("#hd-main") ?? document.body, [0.05, 0.5, 0.95]));
 /** The ways into the ring: the wheel of the mouse, Ctrl and ".", a long press; and the menu key into the same as a list. `onOpen` says whether it opened: where nothing stands in it, the press stays the browser's. */
 function useOpening(holds: string, onOpen: (how: How) => boolean): void {
   const open = useEvent(onOpen),

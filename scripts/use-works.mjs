@@ -308,7 +308,17 @@ const helps = async (how) => {
         return opened;
       };
       say(`${who} the ring opens beside an application's own panel`, await own("inset:0 0 0 auto;width:260px", true));
+      say(`${who} however wide it is`, await own("inset:0 0 0 auto;width:62vw", true));
       say(`${who} and not behind its window over the page`, !(await own("inset:0", false)));
+      await page.evaluate(() => {
+        const box = document.body.appendChild(document.createElement("dialog"));
+        box.textContent = "Own";
+        box.showModal();
+      });
+      await page.keyboard.press("Control+Period");
+      await page.waitForTimeout(150);
+      say(`${who} nor under a modal one without a role`, (await count(".hd-ring")) === 0);
+      await page.evaluate(() => document.querySelector("dialog").remove());
     }
     await page.locator(".hd-assistant-open").first().click();
     await page.locator(".hd-said").waitFor();

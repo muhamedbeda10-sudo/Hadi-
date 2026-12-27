@@ -80,8 +80,8 @@ const isOver = (at: Element | null, el: Element) => {
     if (getComputedStyle(up).position === "fixed") return true;
   return !el.contains(at);
 };
-/** A window or a picture of the application's own keeps the hand from `el`: it is modal, it put the page out of reach, or it covers all of `el`. */
-export const isShut = (el: Element) => {
+/** A window or a picture of the application's own keeps the hand from `el`: it is modal, it put the page out of reach, or it covers all of `el`, looked at along its middle or along the lines given in `across`, from 0 to 1. */
+export const isShut = (el: Element, across = [0.5]) => {
   if (
     el.closest('[inert],[aria-hidden="true"]') ||
     [...document.querySelectorAll("dialog[open]")].some((d) => !within(el, d) && isModal(d)) ||
@@ -91,11 +91,14 @@ export const isShut = (el: Element) => {
   const r = el.getBoundingClientRect(),
     top = Math.max(0, r.top),
     high = Math.min(innerHeight, r.bottom) - top,
-    x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2;
+    left = Math.max(0, r.left),
+    wide = Math.min(innerWidth, r.right) - left;
   return (
     // Of one that is scrolled away a strip may be left, under a bar that stays.
     high > Math.min(innerHeight, r.height) / 3 &&
-    [0.1, 0.5, 0.9].every((part) => isOver(document.elementFromPoint?.(x, top + high * part) ?? null, el))
+    across.every((x) =>
+      [0.1, 0.5, 0.9].every((y) => isOver(document.elementFromPoint?.(left + wide * x, top + high * y) ?? null, el)),
+    )
   );
 };
 /** Escape is meant for something else than `el`: what keeps the hand from it, or a window of the application's own that has the focus (`role="dialog"`, `<dialog>`). */

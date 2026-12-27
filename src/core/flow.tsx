@@ -53,7 +53,7 @@ export function Wizard({
     head = useRef<HTMLHeadingElement>(null),
     body = useRef<HTMLDivElement>(null),
     seen = useRef(at),
-    pressed = useRef<{ event: Event; on: HTMLButtonElement } | null>(null),
+    pressed = useRef<{ event: Event; on: HTMLButtonElement | HTMLInputElement } | null>(null),
     swap = useSwap();
   // A button in a step that leads to the next: when a submit button stands there in its place, React makes the one out of the other while the press is still on, and the browser would send the step that nobody has read. No key on the body instead: it would empty what a step shared with the next holds.
   useLayoutEffect(() => {
@@ -96,9 +96,10 @@ export function Wizard({
       <div
         className="hd-wizard-body"
         ref={body}
+        // One that sends a form of its own step may go on doing so.
         onClickCapture={(e) => {
-          const on = (e.target as Element).closest("button");
-          pressed.current = on && on.type !== "submit" ? { event: e.nativeEvent, on } : null;
+          const on = (e.target as Element).closest<HTMLButtonElement | HTMLInputElement>("button,input");
+          pressed.current = on && !(on.type === "submit" && on.form) ? { event: e.nativeEvent, on } : null;
         }}
       >
         {step.body}
