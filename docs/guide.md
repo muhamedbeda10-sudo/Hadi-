@@ -487,7 +487,7 @@ Every report, chart and file writes these three the same way, so nobody has to l
 
 | What | Opens as | Holds | Closes by |
 |---|---|---|---|
-| How a figure is worked out, a hint | A card on hover or a press: `how`, `Explained`, `Tooltip` | Words only, no controls, up to 300px wide | Moving away, Escape |
+| How a figure is worked out, a hint | A card on hover or a press: `Explains`, `how`, `Explained`, `Tooltip` | News of that very thing, with a small drawing in `Explains`; a hint in a few words. No controls, up to about 350px wide | Moving away, Escape |
 | Something small tied to a control: a filter, a date, a short menu | `Popover`, `Menu` | A few controls | A press outside, Escape |
 | Whatever is pressed: a row, a figure, a part, a bar | `SidePanel` beside the list, which stays in use | Its drawings first, then facts, the source, a short form, the actions | Its close button, Escape, opening another row |
 | One decision that cannot be undone, or a short form with no list behind it | `Dialog` | One question, the safe answer first, the result named on its button | An answer |

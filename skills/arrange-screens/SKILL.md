@@ -24,7 +24,7 @@ Write a short table before proposing anything: what is wrong, where it was seen,
 - Up to four figures or steps at the top; each says what is missing and opens it.
 - Exceptions, not everything: "63 of 247 rows need a look", and the rest behind one press that says how many.
 - A row that needs something says why, in words, and its answer is a button in the same row.
-- One main action on a page. Details open beside the list, which stays usable; a dialog is for one decision or a short form.
+- One main action on a page. A row, a figure or a part that is pressed opens beside the list, which stays usable, its drawings first, and becomes a page only when it is enlarged: "Beside first, a page when enlarged" in `docs/guide.md`. A dialog is for one decision or a short form.
 - Unknown is a dash, never 0.
 - **Moving or hiding never loses a function.** Keep a list of every function and where it went, and give it to the person.
 

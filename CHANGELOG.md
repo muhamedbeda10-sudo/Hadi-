@@ -2,6 +2,12 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+- **The steps say it too: beside first, a page when enlarged.** Where pages are planned (`plan-app`), put in order (`arrange-screens`) and looked at (S14 in `checklist.md`). `plan-app` still said that a record has its own page, reached from a list.
+
+**How to move over:** nothing to do. These are the steps of the rule that came with 0.24.0.
+
 ## 0.24.0 (2026-12-27)
 
 Whatever is pressed opens beside first, full of drawings, and becomes a page when it is enlarged. By the owner's word of 27 December 2026, for all applications. Not urgent. Tried on the gallery alone, in Chrome; on no application yet.
