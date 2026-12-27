@@ -2,6 +2,16 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.1 (2026-12-27)
+
+Two small repairs from one application's use on a phone and at a desk. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
+
+- **The button to the newest answer in `Assistant` covers fewer words.** It was a button with a word, 91 px wide, over the conversation; now it is a round sign of 34 px with the word as its name and in its tip, and a finger still has 44 px. In the panel at a desk too.
+- **The wheel anywhere over a `SidePanel` reads the panel and keeps the page still,** also over a room that the application gives it, such as a `padding` over its head. Until now only its head, its body and its foot did.
+- **A panel in a scroll area of the application's own** lets the page move by the wheel again where the area is itself cut off at the top of the window, or lies under a bar at the bottom.
+
+**How to move over.** Nothing has to change. An application that made `.hd-assistant-down` small by its own CSS, or put `overscroll-behavior` and `overflow: hidden` on `.hd-panel` for the wheel, takes that out.
+
 ## 0.26.0 (2026-12-27)
 
 `DrawnFirst`: a tab opens on one drawing that answers its question, and the table with the same rows stands one press behind. Asked for by one application, whose owner would rather see drawings than tables that are hard to read. Not urgent, and nothing changes where it is not used. Tried on the gallery and on made-up pages in Chrome at six sizes; on no application yet.

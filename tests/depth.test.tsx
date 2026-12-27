@@ -705,6 +705,9 @@ describe("the side panel", () => {
     const beside = show(<H.Beside panel={<H.SidePanel title="B" onClose={() => {}} children="body" />}>list</H.Beside>);
     beside.container.querySelector<HTMLElement>(".hd-panel-body")!.scrollBy = vi.fn();
     expect(fireEvent.wheel(beside.container.querySelector(".hd-panel-head")!, { deltaY: 120 })).toBe(false);
+    // Over a room that the application gives the panel, too; its body has the browser's own way.
+    expect(fireEvent.wheel(beside.container.querySelector(".hd-panel")!, { deltaY: 120 })).toBe(false);
+    expect(fireEvent.wheel(beside.container.querySelector(".hd-panel-body")!, { deltaY: 120 })).toBe(true);
     Object.defineProperty(body, "scrollHeight", { value: 900 });
     body.style.overflowY = "auto";
     expect(wheel(".hd-panel-head")).toBe(false);

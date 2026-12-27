@@ -684,17 +684,17 @@ export function Assistant({
         </div>
         <div className="hd-assistant-foot" hidden={inside}>
           {away && !inside && (
-            <Button
+            <IconButton
               className="hd-assistant-down"
+              variant="plain"
+              label={t.latest}
               icon={<ArrowDown />}
               onClick={() => {
                 const el = list.current;
                 if (el) el.scrollTop = el.scrollHeight;
                 setAway(false);
               }}
-            >
-              {t.latest}
-            </Button>
+            />
           )}
           {offline !== undefined && !blocked && (
             <div className="hd-assistant-line" role="status">

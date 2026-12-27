@@ -3025,6 +3025,10 @@ const assistantAlone = async ([lang, theme, width, height, keys]) => {
       (await at(".hd-assistant-down")).bottom <= (await at(".hd-assistant-foot")).top,
     );
   else say(`${who} the button to the newest answer comes`, false);
+  say(
+    `${who} that button is a small round sign with a name`,
+    (await at(".hd-assistant-down")).wide <= 40 && (await latest.getAttribute("aria-label")) === L("Latest", "الأحدث"),
+  );
   await page.evaluate(() => keyboard(0));
   say(`${who} without a connection nothing is sent`, await send.isDisabled());
   const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];

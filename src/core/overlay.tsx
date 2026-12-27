@@ -730,7 +730,12 @@ export function SidePanel({
         was = high;
         // Whole in sight it keeps the wheel to itself. In a card, or with its head or foot out of sight, the page has to move for the rest of it.
         const seen = el.getBoundingClientRect();
-        el.toggleAttribute("data-stays", high !== "none" && seen.top >= first - 1 && seen.bottom <= end + 2);
+        el.toggleAttribute(
+          "data-stays",
+          high !== "none" &&
+            seen.top >= Math.max(first, 0) - 1 &&
+            seen.bottom <= Math.min(end, window.innerHeight - foot) + 2,
+        );
         // The grip of the edge stands at the middle of the panel, wherever that is beside a long list.
         const within = area ? area.clientTop + (parseFloat(getComputedStyle(area).paddingTop) || 0) : 0,
           at = `${Math.round(el.getBoundingClientRect().top - top - within + el.offsetHeight / 2)}px`;
@@ -838,32 +843,32 @@ export function SidePanel({
       window.removeEventListener("keydown", key);
     };
   }, []);
-  // The wheel over its head or its foot reads the panel as well, and leaves the page. React would hear it too late to hold the page.
-  const reads = useCallback((part: HTMLElement | null) => {
-    part?.addEventListener(
-      "wheel",
-      (e) => {
-        const to = body.current,
-          line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (to?.clientHeight ?? 0) : 1;
-        if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-        if (!to) return;
-        const more = (at: Element) =>
-          at.scrollHeight > at.clientHeight + 1 &&
-          /auto|scroll/.test(getComputedStyle(at).overflowY) &&
-          (e.deltaY < 0 ? at.scrollTop > 0 : at.scrollTop + at.clientHeight < at.scrollHeight - 1);
-        // A field or a list in there that scrolls by itself has the wheel first.
-        for (let at = e.target as Element | null; at && at !== part; at = at.parentElement) if (more(at)) return;
-        // With nothing more to read in the panel the page stays too, but where it has to move for the rest of the panel.
-        if (!more(to) && !panel.current?.hasAttribute("data-stays")) return;
-        e.preventDefault();
-        to.scrollBy({ top: e.deltaY * line, behavior: "instant" });
-      },
-      { passive: false },
-    );
+  // The wheel anywhere over it but over its body reads the panel as well, and leaves the page: over its head, its foot, and a room that the application gives it. React would hear it too late to hold the page.
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const reads = (e: WheelEvent) => {
+      const to = body.current,
+        line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (to?.clientHeight ?? 0) : 1;
+      if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (!to || !(e.target instanceof Element) || to.contains(e.target)) return;
+      const more = (at: Element) =>
+        at.scrollHeight > at.clientHeight + 1 &&
+        /auto|scroll/.test(getComputedStyle(at).overflowY) &&
+        (e.deltaY < 0 ? at.scrollTop > 0 : at.scrollTop + at.clientHeight < at.scrollHeight - 1);
+      // A field or a list in there that scrolls by itself has the wheel first.
+      for (let at: Element | null = e.target; at && at !== el; at = at.parentElement) if (more(at)) return;
+      // With nothing more to read in the panel the page stays too, but where it has to move for the rest of the panel.
+      if (!more(to) && !el.hasAttribute("data-stays")) return;
+      e.preventDefault();
+      to.scrollBy({ top: e.deltaY * line, behavior: "instant" });
+    };
+    el.addEventListener("wheel", reads, { passive: false });
+    return () => el.removeEventListener("wheel", reads);
   }, []);
   return (
     <aside className="hd-panel" aria-labelledby={id} ref={panel}>
-      <header ref={reads} className="hd-panel-head" data-steps={place >= 0 || !!back || undefined}>
+      <header className="hd-panel-head" data-steps={place >= 0 || !!back || undefined}>
         {back && (
           <Button
             variant="quiet"
@@ -949,11 +954,7 @@ export function SidePanel({
         <Leaving.Provider value={inside}>{children}</Leaving.Provider>
         {waiting && <Waiting label={t.loading} />}
       </div>
-      {actions && (
-        <footer ref={reads} className="hd-actions">
-          {actions}
-        </footer>
-      )}
+      {actions && <footer className="hd-actions">{actions}</footer>}
       {question}
     </aside>
   );
