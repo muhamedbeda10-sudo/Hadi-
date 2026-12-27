@@ -840,6 +840,49 @@ describe("the side panel", () => {
     press(screen.getByRole("button", { name: "Remove y.pdf" }), 300);
     expect(did.mock.calls.flat()).toEqual(["1", "bc", "yz"]);
   });
+  it("asks a next question, or opens a conversation, by a double press, and presses nothing of what comes there", () => {
+    const applied = vi.fn(),
+      asked = vi.fn();
+    function Talk() {
+      const [turns, setTurns] = useState<H.Turn[]>([{ id: "1", from: "assistant", text: "Two are late." }]);
+      const more = () =>
+        setTurns([
+          {
+            id: "2",
+            from: "assistant",
+            body: <H.Proposal title="Move it" applyLabel="Carry it out" onApply={applied} onDiscard={() => {}} />,
+          },
+        ]);
+      return (
+        <H.Assistant
+          turns={turns}
+          onSend={(q) => {
+            asked(q);
+            more();
+          }}
+          onClose={() => {}}
+          next={["Which ones?"]}
+          talks={[{ id: "t", title: "First", when: "2026-12-20" }]}
+          onTalk={more}
+        />
+      );
+    }
+    const carry = () => screen.getByRole("button", { name: "Carry it out" });
+    const { unmount } = show(<Talk />);
+    press(screen.getByRole("button", { name: "Which ones?" }), 100);
+    press(carry(), 100);
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(applied).not.toHaveBeenCalled();
+    unmount();
+    show(<Talk />);
+    press(screen.getByRole("button", { name: "Chats" }), 200);
+    press(screen.getByRole("button", { name: /First/ }), 300);
+    press(carry(), 300);
+    expect(applied).not.toHaveBeenCalled();
+    // Pressed in its own place it is meant.
+    press(carry(), 400);
+    expect(applied).toHaveBeenCalledTimes(1);
+  });
   it("applies one proposal of the assistant by a double press, and takes one value", () => {
     const used = vi.fn();
     show(

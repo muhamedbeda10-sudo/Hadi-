@@ -476,6 +476,55 @@ await Promise.all(
     ["ar", "light", 800],
   ].map(place),
 );
+/** Beside a list longer than the window the panel stays in it, and a wheel over it moves the panel alone. */
+const stays = async (how) => {
+  const { page, who, leave, stuck } = await enter("stays", how),
+    now = () =>
+      page.evaluate(() => {
+        const { top, bottom } = document.querySelector(".hd-panel").getBoundingClientRect(),
+          bar = document.querySelector(".hd-shell[data-bar]>*>.hd-workbar,.hd-smallbar")?.getBoundingClientRect(),
+          body = document.querySelector(".hd-panel-body");
+        return {
+          page: scrollY,
+          fits: top >= (bar?.bottom ?? 0) - 1 && bottom <= innerHeight + 1,
+          high: bottom - top,
+          left: body.scrollHeight - body.scrollTop - body.clientHeight,
+        };
+      });
+  try {
+    await page.addStyleTag({
+      content:
+        ".hd-fillpage{block-size:auto!important}.hd-beside-main{min-block-size:3000px}.hd-panel-body::after{content:'';block-size:900px}",
+    });
+    await page.locator(".hd-beside-main [data-key] .hd-open").nth(2).click();
+    await page.locator(".hd-panel").waitFor();
+    for (const at of [0, 700]) {
+      await page.evaluate((y) => scrollTo(0, y), at);
+      await page.waitForTimeout(150);
+      const is = await now();
+      say(`${who} the panel is whole in the window, the page at ${at}`, is.fits && is.high > 400, JSON.stringify(is));
+    }
+    const box = await page.locator(".hd-panel").boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(300);
+    const end = await now();
+    say(
+      `${who} a wheel over it reads it to its end and leaves the page`,
+      end.left < 2 && end.page === 700,
+      JSON.stringify(end),
+    );
+  } catch (e) {
+    stuck(e);
+  }
+  await leave();
+};
+await Promise.all(
+  [
+    ["en", "light", 1366],
+    ["ar", "dark", 1000],
+  ].map(stays),
+);
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
 if (failed.length) {

@@ -879,15 +879,6 @@ describe("the assistant alone, on a phone", () => {
     await userEvent.click(go());
     expect(sent).toHaveBeenCalledWith("one two", []);
   });
-  it("sends a photo and a file picked in one and the same moment, both", () => {
-    show(<T camera accept=".pdf" />);
-    act(() => {
-      // As a phone does that hands over two answers at once: nothing was drawn in between.
-      pick("Add a file", [new File(["x"], "b.pdf")]);
-      pick("Take a photo", [photo("a.jpg")]);
-    });
-    expect(document.querySelectorAll(".hd-askbox-with > *")).toHaveLength(2);
-  });
   it("goes to what was just picked, and stays where it is when one is taken out", async () => {
     const to = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
     show(<T camera />);

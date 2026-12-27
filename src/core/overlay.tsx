@@ -610,6 +610,35 @@ export function SidePanel({
   }, [panelKey]);
   // Before the title takes the focus.
   useLayoutEffect(() => showOver(panel.current), []);
+  // Beside a list longer than the window it is as high as what is left of the window under its top, and reads in itself.
+  useLayoutEffect(() => {
+    const el = panel.current,
+      beside = el?.parentElement;
+    if (!el || small || !beside?.matches(".hd-beside")) return;
+    let next = 0,
+      was = "";
+    const place = () => {
+        const now = `${Math.max(0, Math.floor(el.getBoundingClientRect().top))}px`;
+        if (now !== was) el.style.setProperty("--hd-panel-top", (was = now));
+      },
+      soon = () => {
+        cancelAnimationFrame(next);
+        next = requestAnimationFrame(place);
+      },
+      see = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(soon);
+    place();
+    see?.observe(beside);
+    see?.observe(document.body);
+    window.addEventListener("scroll", soon, { capture: true, passive: true });
+    window.addEventListener("resize", soon);
+    return () => {
+      cancelAnimationFrame(next);
+      see?.disconnect();
+      window.removeEventListener("scroll", soon, true);
+      window.removeEventListener("resize", soon);
+      el.style.removeProperty("--hd-panel-top");
+    };
+  }, [small]);
   useEffect(() => {
     return () => {
       requestAnimationFrame(() => {
