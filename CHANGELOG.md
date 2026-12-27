@@ -2,6 +2,61 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.20.0 (2026-12-27)
+
+What was gathered for Thursday 31 December, out on 27 December by the owner's word of that day, for this batch alone: tables with many columns, a cell for the parts of an order, four repairs, and the way of working. Not urgent.
+
+### The library
+
+**A table with many columns can be read,** by the owner's word of 27 December 2026 about a plan of 27 columns: the figures and the columns could not be told apart. Tried on the gallery alone, in Chrome; on no application yet.
+
+What comes by itself, in every `DataTable`, and the darker heads and bolder figures in `TreeTable` too:
+
+- **Columns that can be followed down.** In a table with heads in two lines, or with ten columns or more, a thin line stands between the columns and a stronger one where a group of columns ends, from the heads to the foot. The name of the group stands at its start and stays in view while the group does. The words of all heads are darker and bolder, and the head of the column under the hand is lit.
+- **The heads of narrow columns are whole.** The button of a head took 22 pixels from the word of a column of figures, seen or not. With a mouse it lies over the start of the head now, and only while the hand is there. Under a finger, where it always shows, it stands below the word in a column narrower than about 110 pixels, so the heads there are a line higher.
+- **Figures weigh more than what is not there.** Figures are a little bolder, and a cell that holds only a dash is pale.
+
+What an application gives:
+
+- **`StageStop`, one cell in place of a column for each stage:** where the work stopped, what is left there and a bar of the stages; a press shows every stage. `stoppedAt` gives the column its value, so that it filters by stage and sorts in the order of the work. In `hadi-ui/production`.
+- **`of` of a column:** what its figure is held to. The cell fills up as far as the figure has come, is bold where it stopped on the way and pale at 0, so a row shows without reading where it stands.
+- **`applies` of a column:** false for a row that has no such thing. The cell is empty in place of a grey block, a phone's card leaves the line out, and the row counts nowhere for that column, in a total of the application's own neither.
+- **The rule:** a row that goes through stages shows first where it stopped, and every stage second. "Use the space" in the guide.
+- **`PartBars`, the parts of an order in one cell:** a small upright bar for each part, as high as its finished units of the quantity, with two letters under it; the whole names and the figures on a press, under a resting mouse and for a screen reader. Not begun, not known and "this order has no such part" look different, and the part that holds the order is marked only where the application names it (`heldAt`). In `hadi-ui/production`; "The parts of an order in one cell" in `docs/integration.md`. Off until an application gives it.
+
+Four faults, three of them told by an application on 0.18.0.
+
+- **The line of a course says neither good nor bad by itself.** `course` in the card that explains was always green above zero, so a rate of rejects that rises read as good news. It is grey now, and `tone` says what the line means: `success` for a balance, `danger` for a rate of rejects. Under zero stays red, since there it means missing.
+- **The ring opens beside an application's own panel.** `ActionRing` stayed closed while anything with `role="dialog"` stood on the page, a panel at the side too. Now only what keeps the page from being used closes it: a window of the library, one that is modal, or one that covers the page. A native `<dialog>` opened with `showModal()` closes it too, which it did not.
+- **A ring with nothing in it does not stay open unseen.** Where `find` gave no `items` nothing was drawn, but the wheel, the finger or the keys were taken from the browser, and the ring came by itself on the next page that had something. Now it does not open, and the press is the browser's. One whose items go while it is open closes for good.
+- **A press in one step of a `Wizard` does not send the next.** When a step had a button of the application's own that led on, and the next step a submit button in the same place, one press did both, and a step that nobody had read was sent. "Next" and "Back" never did. What two steps share keeps what was typed. A button that sends a form of its own step (`type="submit"`, or none written) is left as it was: write `type="button"` on one that only leads on.
+
+### The way of working
+
+- **The owner is answered with charts and drawings, as far as it can be,** by their word of 27 December 2026, in every application. A plan, the report after a release, "where are we" and a comparison of before and after carry a drawing inside the reply, with one or two lines beside it. It takes the place of words, but a question, a line for each of the five, and what was assumed, not tried, still wrong or waits for the owner stay in words. Its figures are real, it waits for no yes, and what is answered in a word stays a word. The report no longer keeps its pictures for when they were asked for. "Drawn, as far as it can be" in `skills/hadi/small.md`.
+
+- **Three rules by the owner's word of 27 December 2026,** for every application. None was measured yet:
+  - **Nothing goes out without its proof in writing:** four lines in the text of the pull request, the tests, the reader, what was asked and what was agreed before. It is not the table of proofs that was taken out on 25 December: the lines are written from what the last look opens anyway. `skills/hadi/small.md`, step 5.
+  - **The reader holds a release against all that was agreed for the application,** and not the last ask alone: what was agreed still stands, and nothing new to people is in it that nobody asked for. The list is the record that is there, "Decisions" in `docs/hadi.md` with the features and the asks. An older application gathers its lines once. `skills/hadi/reader.md`, `skills/hadi/record.md`.
+  - **Whatever does not wait for another is done side by side,** the readings above all: in large work the asks, the code, the page and the figures are read at the same time, beside the tests, and repaired in one go. The merge and the deployment of one application stay in order, and a small change keeps its one reader. "Divided" in `skills/hadi/reader.md`, "At every step" in `skills/hadi/SKILL.md`.
+
+From what the owner asked for and decided, and what was seen, in the applications between 23 and 27 December 2026:
+
+- **What people do by habit stays.** "Lose no function, and no habit" in "Applying Hadi to an application that exists": the page people record on all day, the entries of the menu they know with their order and grouping (until the owner asks for another, or picks one on the card), printed forms, labels and addresses that are out.
+- **A page taken out is closed for everyone, and its rows stay** unless the owner says that the data goes too. `skills/hadi/gates.md`.
+- **What was not given is not guessed.** `skills/plan-system/SKILL.md`.
+- **No bar stands empty** over a page: S01 in `skills/hadi/checklist.md`.
+- **Slow is measured under the hand too:** scrolling a long table down and sideways, and not the opening alone. A small program for it stands in `skills/hadi/speed.md`, tried on made-up tables only.
+- **A question says how far it reaches,** this one alone or all of its kind, and what it does to a figure: `skills/hadi/questions.md`, and `skills/hadi/small.md`.
+- **A page keeps its filters when it is come back to by the menu,** not by Back alone: S21 in `skills/hadi/checklist.md`.
+- **Three more faults to look for:** H011, a worked-out date that moves when something else is edited; H012, a page left open over a release that is gone at the first answer of the new version; and H013, text typed for one record that is saved over the next.
+
+**How to move over:** the look of tables and of one line changes, and two things are worth a search.
+- **Tables:** nothing has to change. They look different by choice: darker heads, figures a little bolder, lines between the columns of wide tables, pale dashes. A figure in a column that it filled to the last pixel may now end in dots, since bolder digits are 1 to 2% wider and the line takes a pixel: look at the narrowest columns of figures and give those `width` a few pixels more. A page whose rows go through stages takes `StageStop` first and `of` and `applies` in its full table ("A table with many columns" in `docs/integration.md`), and drops its own css for grey cells, centred figures and lines between columns.
+- **The parts of an order side by side:** a drawing of the application's own for them gives way to `PartBars`; "The parts of an order in one cell" in `docs/integration.md`.
+- **The card that explains:** look for `course:` in the cards of `Explains`, and give `tone: "success"` where more is better or `tone: "danger"` where it is worse; left out, the line is grey, and that is what looks different. A temporary guard around the ring or a `key` on the body of a step, put there for these faults, can go.
+- **The record:** an application that is older than its list of agreements gathers them once, with its next work that has a reader: the column "Whose word, where" under "Decisions" in `docs/hadi.md`, and the line `Agreed, gathered up to`. `skills/hadi/record.md`.
+
 ## 0.19.1 (2026-12-27)
 
 One repair for the library, in each place where it was found, and nothing else in it. No look, figure or permission is another one.
