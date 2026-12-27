@@ -47,7 +47,7 @@ The reader (`reader.md`), once, with touch switched on for the phone. They write
 | S18 | Colours come from the application's own style, one meaning each, and a state has its sign and its word too |
 | S19 | The main task runs from its beginning to its end without leaving the application, nothing is typed twice, and it takes no more presses than before |
 | S20 | The records and figures make sense: nothing doubled, impossible, missing or different between two pages. What is odd is told, never corrected in silence |
-| S21 | Going back returns to the same place, with the same filters and the same row |
+| S21 | Going back, by the menu too, returns to the same place, with the same filters and the same row |
 | S22 | An action on many rows says how many before it runs, and one that cannot be undone asks |
 
 Only the lines the change can touch. The first release that puts an application on Hadi looks at all of its pages.

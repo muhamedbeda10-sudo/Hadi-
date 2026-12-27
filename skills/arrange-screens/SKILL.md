@@ -66,7 +66,7 @@ Write a short table before proposing anything: what is wrong, where it was seen,
 
 ### Moving around
 
-- Going back returns to the same place: filters, row, scroll. The day and the shift go along. The address holds the view, so a link opens what the sender saw.
+- Going back, by the menu too, returns to the same place: filters, row, scroll. The day and the shift go along. The address holds the view, so a link opens what the sender saw.
 - Anything with a number can be found from one search box on every page.
 - The menu keeps the place that was agreed for this application, and does not move when its counts arrive. A control that changes nothing on a page is not shown there.
 - An action on many rows says how many and what before it runs.
