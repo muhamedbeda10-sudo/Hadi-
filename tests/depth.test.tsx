@@ -724,6 +724,44 @@ describe("the side panel", () => {
     expect(fireEvent.wheel(note, { deltaY: 120 })).toBe(false);
     expect(by).toHaveBeenCalledTimes(3);
   });
+  it("keeps the page under a panel of the application's own frame that stands still, and under the assistant", () => {
+    const { container } = show(
+        <>
+          <div data-testid="frame">
+            <H.SidePanel title="A" onClose={() => {}} children="body" />
+          </div>
+          <H.Assistant turns={[]} onSend={() => {}} onClose={() => {}} />
+        </>,
+      ),
+      wheel = (on: string, more = {}) =>
+        fireEvent.wheel(container.querySelector(on)!, { deltaY: 120, ...more }) ? "page" : "held",
+      frame = screen.getByTestId("frame"),
+      assistant = container.querySelector<HTMLElement>(".hd-assistant")!;
+    for (const of of container.querySelectorAll<HTMLElement>(".hd-panel-body,.hd-assistant-list"))
+      of.scrollBy = vi.fn();
+    const all = () =>
+      [".hd-panel-head", ".hd-panel-body", ".hd-assistant-head", ".hd-assistant-list"].map((s) => wheel(s));
+    // One that goes up with the page leaves the page its wheel.
+    expect(all()).toEqual(["page", "page", "page", "page"]);
+    frame.style.position = "sticky";
+    assistant.style.position = "fixed";
+    expect(all()).toEqual(["held", "held", "held", "held"]);
+    // Ctrl and the wheel make the page larger, and sideways is not reading.
+    expect(wheel(".hd-panel-head", { ctrlKey: true })).toBe("page");
+    expect(wheel(".hd-panel-head", { deltaX: 300 })).toBe("page");
+    // What still has more to read is read by the browser's own way, and by the wheel over the head.
+    const body = container.querySelector<HTMLElement>(".hd-panel-body")!;
+    Object.defineProperty(body, "scrollHeight", { value: 900 });
+    body.style.overflowY = "auto";
+    expect(wheel(".hd-panel-body")).toBe("page");
+    expect(wheel(".hd-panel-head")).toBe("held");
+    expect(body.scrollBy).toHaveBeenLastCalledWith({ top: 120, behavior: "instant" });
+    // Where a part of it is out of sight the page has to move for the rest.
+    frame.querySelector<HTMLElement>(".hd-panel")!.getBoundingClientRect = () =>
+      ({ top: 200, bottom: window.innerHeight + 200 }) as DOMRect;
+    body.style.overflowY = "";
+    expect(wheel(".hd-panel-head")).toBe("page");
+  });
   it("stops the second press before a listener that a page adds to the window in an effect", () => {
     const heard = vi.fn();
     function Page() {

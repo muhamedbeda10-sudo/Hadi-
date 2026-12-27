@@ -33,6 +33,7 @@ import { flushSync } from "react-dom";
 import { cx, useKeys, useMedia } from "../foundation/hooks";
 import { goesWith, movedUnder } from "../foundation/press";
 import { Link, useHadi, useWords } from "../foundation/provider";
+import { useReadsAnywhere } from "../foundation/wheel";
 import { TALK } from "../words/talk";
 import { Button, IconButton } from "./button";
 
@@ -388,6 +389,15 @@ export function Assistant({
     reading.current = away;
   });
   useKeys(keys, panel, alone);
+  // The conversations in a room of their own are read there, and so are those that stand in the place of the words.
+  useReadsAnywhere(
+    panel,
+    (from) =>
+      from.closest(".hd-assistant-side") || list.current?.hidden
+        ? (panel.current?.querySelector<HTMLElement>(".hd-talks") ?? null)
+        : list.current,
+    alone,
+  );
   // The focus goes to the box, and back to where it was. A page that opens on a phone keeps its keyboard down.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;

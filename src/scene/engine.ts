@@ -117,6 +117,8 @@ const drawsByHand = (gl: WebGL2RenderingContext) => {
   const names = gl.getExtension("WEBGL_debug_renderer_info");
   return BY_HAND.test(String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
 };
+/** After three minutes in which nobody touches anything the scene stands still, so that a tablet left at the way in does not draw all night. */
+const REST = 180_000;
 interface Mesh {
   vao: WebGLVertexArrayObject;
   count: number;
@@ -281,25 +283,39 @@ function play(it: SceneProps, { canvas, paint, covered, moment, small }: Stage):
   };
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)"),
+    touched = () => {
+      alone = 0;
+      if (!rests) return;
+      rests = false;
+      last = 0;
+    },
     follow = (e: PointerEvent) => {
+      touched();
       pointer.x = (e.clientX / innerWidth) * 2 - 1;
       pointer.y = (e.clientY / innerHeight) * 2 - 1;
     };
   let [frame, last, at, slow, count, many, heavy] = [0, 0, 0.6, 16, 0, 0, 0],
-    [tired, held, seen] = [false, false, ""];
+    [tired, held, seen] = [false, false, ""],
+    [alone, rests] = [0, false];
   // A page that nobody saw was stopped by the browser: that says nothing of how fast this computer is.
   const back = () => {
     last = 0;
+    touched();
   };
-  addEventListener("pointermove", follow, { passive: true });
+  const always = { capture: true, passive: true };
+  addEventListener("pointermove", follow, always);
+  for (const by of ["pointerdown", "keydown", "wheel"] as const) addEventListener(by, touched, always);
   document.addEventListener("visibilitychange", back);
   let rest: ReturnType<typeof setTimeout> | undefined;
   const again = (now: number) => {
     const took = last ? now - last : 16,
-      still = calm.matches || held || moment !== undefined;
+      still = calm.matches || held || rests || moment !== undefined;
     last = now;
     // Its own clock: after a stop of the page or of the computer it goes on where it stood, and does not jump.
-    if (!still) at += Math.min(took, 100) / 1000;
+    if (!still) {
+      at += Math.min(took, 100) / 1000;
+      alone += took;
+    }
     count++;
     if (still || many++ % 20 === 0) p = paint();
     if (!still) {
@@ -319,10 +335,15 @@ function play(it: SceneProps, { canvas, paint, covered, moment, small }: Stage):
         slow = 16;
         count = 0;
       }
-      if (tired && at % it.round > it.held && at % it.round < it.held + 1) held = true;
+      // Both stand still at the second that shows the work best, when the round comes to it.
+      if (at % it.round > it.held && at % it.round < it.held + 1) {
+        if (tired) held = true;
+        else if (alone > REST) rests = true;
+      }
       if (held) fine = 1;
     }
     if (!still) {
+      seen = "";
       draw(at);
       frame = requestAnimationFrame(again);
       return;
@@ -338,7 +359,8 @@ function play(it: SceneProps, { canvas, paint, covered, moment, small }: Stage):
   return () => {
     cancelAnimationFrame(frame);
     clearTimeout(rest);
-    removeEventListener("pointermove", follow);
+    removeEventListener("pointermove", follow, always);
+    for (const by of ["pointerdown", "keydown", "wheel"] as const) removeEventListener(by, touched, always);
     document.removeEventListener("visibilitychange", back);
     leave();
   };

@@ -2,6 +2,18 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.4 (2026-12-31)
+
+Three small repairs from two applications. Not urgent, and nothing looks different where `styles.css` is used. Tried in Chromium on the gallery and on made-up pages; on no application, real tablet or real graphics card yet.
+
+- **The scene behind the way in rests when nobody is there.** `Entrance` drew for as long as the page stood open, so a tablet left signed out kept its graphics busy all night. After three minutes without a hand on the mouse, a finger or a key it finishes its round to the second that shows the work best and stands still. The first touch sets it going again, from where it stands.
+- **`adopt.css` holds the whole look of the way in.** It placed `hd-signin` inside `Entrance` and left out what that is made of: its grid, its surface, its spaces. The rules moved to where both stylesheets take them from.
+- **The wheel over a panel of the frame keeps the page still.** Over a `SidePanel` that stands in the application's own frame and not in `Beside`, the page moved once the panel had been read to its end, and over the head and the foot of `Assistant` it moved always. Now the wheel anywhere over them reads the panel and leaves the page, as in `Beside` since 0.26.1. That holds for one that is `fixed` or `sticky`, itself or by what it stands in, and whole in the window; one that goes up with the page leaves it the wheel.
+
+Left: a logo that `lives` goes on moving beside a scene that rests.
+
+**How to move over.** Nothing has to change. An application on `adopt.css` takes out the base it wrote for `.hd-signin` and `.hd-signin-box`. One that held the wheel over a panel of its frame by its own code takes that out, once the panel is a `SidePanel` or an `Assistant`.
+
 ## 0.26.3 (2026-12-27)
 
 A long `DataTable` with `fill` scrolls with about a third less work for the browser. Nothing looks different. Asked for by one application, which found both causes. Not urgent. Measured on a made-up page in the application shell: 2,400 rows, 22 columns, signs in the heads, 40 steps of the wheel at 1833 x 926 in Chromium. All the work went from 1,144 to 754 ms. On no application yet.

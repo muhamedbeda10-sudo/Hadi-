@@ -151,7 +151,7 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 - **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before, at the place that was read. With `dirty` each of these asks first, for the typed words of a panel that stands in it or is kept hidden behind it too, and so does a press on another row of the `DataTable` beside it; a control of your own that opens something in the panel asks through `useLeave`. Alt with an arrow is left alone in a field, a list and a slider. One that is kept hidden behind another hears no key.
 - **States:** `waiting`: the title and what is known already stand, with quiet lines where the rest will be. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.
 - **Small screens:** Under 900px it takes the page and the list is hidden.
-- **Accessibility:** Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.
+- **Accessibility:** The wheel anywhere over it reads it and leaves the page still, in `Beside` and in a frame of the application's own where it is `sticky` or `fixed`. Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -2756,7 +2756,7 @@ Also takes: `Omit<LogoProps, "moves" \| "opens" \| "className"> & { /** Over the
 The page before the menu: what the factory makes, being made, and the way in over it. Signing in waits for nothing of the scene: it comes by itself after the form, takes the application's colours in the light and in the dark, and where it cannot be drawn the logo stands in its place. Round `SignInPage`, and round any other page before the menu. Never round a page of the work.
 
 - **Interaction:** None of its own: the form can be used from the first moment. The scene turns a little with the pointer.
-- **States:** The scene comes, is drawn, or is not there and the logo stands in its place.
+- **States:** The scene comes, is drawn, or is not there and the logo stands in its place. After three minutes without a hand, a finger or a key it stands still, and the next touch sets it going again.
 - **Small screens:** The scene is the upper part of the page and has fewer points.
 - **Accessibility:** Hidden from a screen reader. One moment stands still where less movement is asked for.
 

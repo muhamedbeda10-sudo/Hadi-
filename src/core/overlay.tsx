@@ -35,6 +35,7 @@ import {
   useSwap,
 } from "../foundation/hooks";
 import { goesWith, movedUnder } from "../foundation/press";
+import { useReadsAnywhere } from "../foundation/wheel";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { isHidden, liesOver, showOver } from "./whole";
@@ -843,29 +844,7 @@ export function SidePanel({
       window.removeEventListener("keydown", key);
     };
   }, []);
-  // The wheel anywhere over it but over its body reads the panel as well, and leaves the page: over its head, its foot, and a room that the application gives it. React would hear it too late to hold the page.
-  useEffect(() => {
-    const el = panel.current;
-    if (!el) return;
-    const reads = (e: WheelEvent) => {
-      const to = body.current,
-        line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (to?.clientHeight ?? 0) : 1;
-      if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (!to || !(e.target instanceof Element) || to.contains(e.target)) return;
-      const more = (at: Element) =>
-        at.scrollHeight > at.clientHeight + 1 &&
-        /auto|scroll/.test(getComputedStyle(at).overflowY) &&
-        (e.deltaY < 0 ? at.scrollTop > 0 : at.scrollTop + at.clientHeight < at.scrollHeight - 1);
-      // A field or a list in there that scrolls by itself has the wheel first.
-      for (let at: Element | null = e.target; at && at !== el; at = at.parentElement) if (more(at)) return;
-      // With nothing more to read in the panel the page stays too, but where it has to move for the rest of the panel.
-      if (!more(to) && !el.hasAttribute("data-stays")) return;
-      e.preventDefault();
-      to.scrollBy({ top: e.deltaY * line, behavior: "instant" });
-    };
-    el.addEventListener("wheel", reads, { passive: false });
-    return () => el.removeEventListener("wheel", reads);
-  }, []);
+  useReadsAnywhere(panel, () => body.current);
   return (
     <aside className="hd-panel" aria-labelledby={id} ref={panel}>
       <header className="hd-panel-head" data-steps={place >= 0 || !!back || undefined}>
