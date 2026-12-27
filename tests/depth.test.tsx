@@ -465,6 +465,233 @@ describe("the side panel", () => {
     await u.click(await screen.findByRole("button", { name: "Discard" }));
     await waitFor(() => expect(go).toHaveBeenCalledWith("B"));
   });
+  describe("asks for typed words that another panel would take with it", () => {
+    const say = vi.fn(),
+      Quiet = ({ onClick, ...rest }: React.ComponentProps<"a">) => (
+        <a
+          {...rest}
+          onClick={(e) => {
+            onClick?.(e);
+            if (!e.defaultPrevented) say("page");
+            e.preventDefault();
+          }}
+        />
+      ),
+      table = (label: string, keys: string[]) => (
+        <H.DataTable
+          label={label}
+          rows={keys.map((id) => ({ id }))}
+          rowKey={(r) => r.id}
+          columns={[{ id: "id", header: "Id", value: (r) => r.id }]}
+          onOpen={(r) => say(r.id)}
+        />
+      ),
+      order = (more: Partial<H.SidePanelProps>, children: ReactNode = "order") => (
+        <H.SidePanel
+          title="Order 1"
+          panelKey="1"
+          full="/1"
+          steps={over(orders())}
+          onClose={() => say("closed")}
+          {...more}
+        >
+          {children}
+        </H.SidePanel>
+      ),
+      part = (more: Partial<H.SidePanelProps>) => (
+        <H.SidePanel title="Lid" panelKey="lid" full="/lid" onClose={() => say("part closed")} {...more}>
+          part
+        </H.SidePanel>
+      ),
+      kept = (front: Partial<H.SidePanelProps> | "orders" | "parts", dirty = true) => (
+        <H.Beside
+          panel={
+            <>
+              <div style={{ display: "none" }}>{order({ dirty })}</div>
+              {part(
+                front === "orders" ? { steps: over(orders()) } : front === "parts" ? { steps: over(parts()) } : front,
+              )}
+            </>
+          }
+        >
+          {table("Orders", ["1", "2"])}
+        </H.Beside>
+      ),
+      inIt = (outer: Partial<H.SidePanelProps>, dirty: boolean, straight = false) => (
+        <H.Beside
+          panel={order(
+            { back: { to: "List", onBack: () => say("back") }, ...outer },
+            straight ? part({ dirty }) : <H.Beside panel={part({ dirty })}>{table("Parts", ["lid", "base"])}</H.Beside>,
+          )}
+        >
+          {table("Orders", ["1", "2"])}
+        </H.Beside>
+      ),
+      draw = (page: ReactNode) =>
+        render(
+          <H.HadiProvider theme="light" link={Quiet}>
+            {page}
+          </H.HadiProvider>,
+        ),
+      press = (role: string, name: string, at = 0) => fireEvent.click(screen.getAllByRole(role, { name })[at]!),
+      /** The question says whose words they are, holds what was pressed, and lets it go on. */
+      asks = async (whose: string, then: string) => {
+        const ask = await screen.findByRole("alertdialog");
+        expect(ask).toHaveTextContent(whose);
+        expect(say).not.toHaveBeenCalled();
+        fireEvent.click(within(ask).getByRole("button", { name: "Discard" }));
+        await waitFor(() => expect(say.mock.calls).toEqual([[then]]));
+      },
+      goes = async (then: string) => {
+        await act(async () => {});
+        expect(screen.queryByRole("alertdialog")).toBeNull();
+        expect(say.mock.calls).toEqual([[then]]);
+      },
+      back = { to: "Order 1", onBack: () => say("back") },
+      over = (keys: string[]) => ({ keys, now: keys[0]!, onGo: () => say("on") });
+    // Keys of its own for each: a step just taken is gone on from.
+    let nth = 0;
+    const orders = () => [`first ${nth}`, `second ${nth}`],
+      parts = () => [`lid ${nth}`, `base ${nth}`];
+    beforeEach(() => {
+      nth++;
+      say.mockClear();
+    });
+    it.each([
+      ["the one in front becomes a page", {}, () => press("link", "Open as a page"), "page"],
+      ["it is closed and has a way back", { back }, () => press("button", "Close"), "part closed"],
+      ["both step over the same rows", "orders" as const, () => press("button", "The row after"), "on"],
+    ])("of a hidden one, when %s", async (_, front, act, then) => {
+      draw(kept(front));
+      act();
+      await asks("Order 1", then);
+    });
+    it.each([
+      ["it is closed alone", {}, true, () => press("button", "Close"), "part closed"],
+      ["it goes back", { back }, true, () => press("button", "Back: Order 1"), "back"],
+      ["it steps over its own parts", "parts" as const, true, () => press("button", "The row after"), "on"],
+      ["nothing is typed", { back }, false, () => press("button", "Close"), "part closed"],
+    ])("and not of a hidden one, when %s", async (_, front, dirty, act, then) => {
+      draw(kept(front, dirty));
+      act();
+      await goes(then);
+    });
+    it("of all of them in one question that names each", async () => {
+      draw(kept({ back, dirty: true }));
+      press("button", "Close");
+      expect(await screen.findByRole("alertdialog")).toHaveTextContent(/Lid.*Order 1/);
+      await asks("Lid", "part closed");
+    });
+    it("of one in the list of another frame, and of the page under a window", async () => {
+      const { unmount } = draw(
+        <H.Beside
+          panel={order(
+            {},
+            <H.Beside>{<H.Beside panel={part({ dirty: true })}>{table("Parts", ["lid"])}</H.Beside>}</H.Beside>,
+          )}
+        >
+          {table("Orders", ["1", "2"])}
+        </H.Beside>,
+      );
+      press("button", "Close");
+      await asks("Lid", "closed");
+      unmount();
+      say.mockClear();
+      draw(
+        <>
+          {order({ dirty: true })}
+          <H.Dialog open title="Window" onClose={() => {}}>
+            {part({})}
+          </H.Dialog>
+        </>,
+      );
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Open as a page" }));
+      await asks("Order 1", "page");
+    });
+    describe.each([
+      ["straight", true],
+      ["in a frame of its own", false],
+    ])("of one that stands in it, %s", (_, straight) => {
+      it.each([
+        ["closed", () => press("button", "Close"), "closed"],
+        ["stepped", () => press("button", "The row after"), "on"],
+        ["gone back", () => press("button", "Back: List"), "back"],
+        ["made a page", () => press("link", "Open as a page"), "page"],
+        ["left for another row", () => press("button", "2"), "2"],
+      ])("when the outer one is %s", async (_, act, then) => {
+        draw(inIt({}, true, straight));
+        act();
+        await asks("Lid", then);
+      });
+      it("of the outer one, when the inner one becomes a page, and nothing when nothing is typed", async () => {
+        const { unmount } = draw(inIt({ dirty: true }, false, straight));
+        press("link", "Open as a page", 1);
+        await asks("Order 1", "page");
+        unmount();
+        say.mockClear();
+        draw(inIt({}, false, straight));
+        press("button", "Close");
+        await goes("closed");
+      });
+    });
+  });
+  it("counts a step only once it was taken: after a no to the application's own question it asks for the same row", async () => {
+    const u = userEvent.setup(),
+      asked = vi.fn();
+    function Page() {
+      const [confirm, question] = H.useConfirm(),
+        [now, setNow] = useState("n1");
+      return (
+        <>
+          <H.SidePanel
+            title={now}
+            onClose={() => {}}
+            steps={{
+              keys: ["n1", "n2", "n3"],
+              now,
+              onGo: async (to) => {
+                asked(to);
+                if (await confirm({ title: "Leave it?", confirm: "Leave" })) setNow(to);
+              },
+            }}
+            children="body"
+          />
+          {question}
+        </>
+      );
+    }
+    show(<Page />);
+    const next = () => u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await next();
+    await u.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await next();
+    expect(asked.mock.calls).toEqual([["n2"], ["n2"]]);
+    await screen.findByRole("alertdialog");
+    await u.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await next();
+    expect(asked).toHaveBeenLastCalledWith("n2");
+    await u.click(await screen.findByRole("button", { name: "Leave" }));
+    await screen.findByRole("heading", { name: "n2" });
+    await next();
+    expect(asked).toHaveBeenLastCalledWith("n3");
+  });
+  it("goes on by fast presses from the row that is not drawn yet, with another panel on the page too", () => {
+    const went = vi.fn(),
+      steps = { keys: ["m1", "m2", "m3", "m4"], now: "m1", onGo: went };
+    show(
+      <>
+        <H.SidePanel title="Other" onClose={() => {}} children="other" />
+        <H.SidePanel title="Row" onClose={() => {}} steps={steps} children="row" />
+      </>,
+    );
+    const next = screen.getByRole("button", { name: "The row after" });
+    fireEvent.click(next);
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(went.mock.calls).toEqual([["m2"], ["m3"], ["m4"]]);
+  });
   it("reads the panel by a wheel over its head, and leaves the page to a panel with nothing more to read", () => {
     const { container } = show(
         <H.SidePanel title="A" onClose={() => {}} actions={<textarea aria-label="note" />} children="body" />,
@@ -474,6 +701,10 @@ describe("the side panel", () => {
       wheel = (on: string) => fireEvent.wheel(container.querySelector(on)!, { deltaY: 120 });
     body.scrollBy = by;
     expect(wheel(".hd-panel-head")).toBe(true);
+    // Whole in the window beside a list it keeps the page still all the same.
+    const beside = show(<H.Beside panel={<H.SidePanel title="B" onClose={() => {}} children="body" />}>list</H.Beside>);
+    beside.container.querySelector<HTMLElement>(".hd-panel-body")!.scrollBy = vi.fn();
+    expect(fireEvent.wheel(beside.container.querySelector(".hd-panel-head")!, { deltaY: 120 })).toBe(false);
     Object.defineProperty(body, "scrollHeight", { value: 900 });
     body.style.overflowY = "auto";
     expect(wheel(".hd-panel-head")).toBe(false);

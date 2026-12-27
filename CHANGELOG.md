@@ -14,7 +14,31 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 **How to move over.** Nothing has to change. An application that drew this switch by itself, with `Segmented` and a choice it kept with `useStored`, puts `DrawnFirst` there and takes its own line out; what each person had chosen begins anew.
 
-Left, harmless: on a page as long as what it holds the switch goes up with the page; on a phone with a bar of steps the page moves over that bar, as it does with a table; a chart in a window opened from inside the drawing has no table of its own.
+Left, harmless: on a page as long as what it holds the switch goes up with the page; on a phone with a bar of steps the page moves over that bar, as it does with a table; a chart in a window opened from inside the drawing has no table of its own; with a bar of steps, a table without `fill` that stands in a box of its own on such a page may end under that bar, as it does without `DrawnFirst`.
+
+## 0.25.3 (2026-12-27)
+
+Typed words in a `SidePanel` are asked about at every way out, also when what is pressed is another panel, and three small repairs of its steps and its wheel. Not urgent. Tried on made-up pages in Chrome; on no application yet.
+
+Until now each panel asked for its own words only, and those in another one went without a question. It comes by itself, wherever a panel says `dirty`:
+
+- **One that is kept hidden behind another:** before the one in front becomes a page; when that one has a way back (`back`) and is closed, since closing takes both away then; and when both step over the same rows. A row pressed in the list asked already.
+- **One that stands in another,** straight or in a `Beside` in it, also one in the list of another: before the outer one is closed, steps on, goes back or becomes a page, and before another row of the outer list is pressed.
+- **The outer one,** before the one in it becomes a page.
+- **Any other panel on the page,** in a window over it too, before one becomes a page.
+- **It stays one question,** and it says whose words they are, by the title of each panel, where they are not those of the pressed one alone.
+
+Nothing is asked where nothing goes: going back to the hidden one, closing the one in front alone, stepping over its own parts.
+
+**Three more, from the same application's use of 0.25.2:**
+
+- **A step is counted once it was taken.** Where the application asks in `onGo` and the person says no, the next step within a second and a half went one row too far. A no that comes at once and without a question is not seen: there the application leaves the row out of `keys`. Fast presses still go on from the row that is not drawn yet.
+- **A wheel over the panel does not move the page,** over its head and foot as over its middle, with nothing more to read in it too, as long as the whole panel is in sight.
+- **In a card with `overflow: hidden` the page moves again** by a wheel over the panel. Since 0.25.0 it stood still there, and the rest of a long panel was out of reach of the wheel.
+
+**How to move over.** Nothing has to change. An application that asked by itself before one of these takes that out, or the person is asked twice. One that said `dirty` on the outer panel for words in the inner one may leave it: one question comes.
+
+Left to the application, as before: its own links to other pages, and the browser's Back and Reload.
 
 ## 0.25.2 (2026-12-27)
 
