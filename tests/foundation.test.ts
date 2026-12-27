@@ -72,6 +72,12 @@ describe("colours", () => {
     expect(onPaper).toEqual([]);
     expect(kept).toBeGreaterThan(6);
   });
+  it("a head that is measured by its own width is so on a screen alone: on paper it would count as no width at all", () => {
+    const css = readFileSync("src/styles/core.css", "utf8").split("\n"),
+      heads = css.filter((l) => /\.hd-th\b[^{]*\{[^}]*container-type/.test(l));
+    expect(heads).toHaveLength(1);
+    expect(heads[0]).toMatch(/^@media screen and \(pointer:coarse\)\{/);
+  });
   it("any brand colour is turned into shades that can be read", () => {
     const low: string[] = [];
     for (const color of [

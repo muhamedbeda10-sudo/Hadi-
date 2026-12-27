@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Chart } from "../core/chart";
+import { Popover } from "../core/overlay";
 import { Notice, Progress, Status } from "../core/show";
 import { DataTable } from "../core/table";
 import { type Tone, useHadi } from "../foundation/provider";
-import { daysBetween, isoDay, type Noun } from "../foundation/format";
+import { daysBetween, isoDay, type Noun, UNKNOWN } from "../foundation/format";
 import { type TableRest, Two, useWords } from "./shared";
 
 export type OrderState = "planned" | "running" | "held" | "done" | "late";
@@ -43,6 +44,13 @@ const W = {
     line: "Line",
     noun: "orders",
     count: { one: "order", other: "orders" } as Noun,
+    left: (n: string) => `${n} left`,
+    all: "Finished",
+    of: (n: string, all: string) => `${n} of ${all}`,
+    over: (n: string) => `${n} over`,
+    holds: "holds the order",
+    none: "not in this order",
+    unknown: "not known",
   },
   ar: {
     planned: "مخطط",
@@ -58,6 +66,13 @@ const W = {
     line: "الخط",
     noun: "أمر",
     count: { one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" },
+    left: (n: string) => `باقي ${n}`,
+    all: "انتهى",
+    of: (n: string, all: string) => `${n} من ${all}`,
+    over: (n: string) => `زيادة ${n}`,
+    holds: "يعطل الأمر",
+    none: "ليس في هذا الأمر",
+    unknown: "غير معروف",
   },
 };
 export function ProductionStatus({ state, words }: { state: OrderState; words?: Partial<(typeof W)["en"]> }) {
@@ -65,6 +80,16 @@ export function ProductionStatus({ state, words }: { state: OrderState; words?: 
   return <Status tone={TONE[state]}>{w[state]}</Status>;
 }
 
+/** One segment for each stage, as full as the stage has come. Hidden from a screen reader where words beside it say it. */
+const Segments = ({ quantity, stages, label }: { quantity: number; stages: Stage[]; label?: string }) => (
+  <span className="hd-stages" role={label ? "img" : undefined} aria-label={label} aria-hidden={!label || undefined}>
+    {stages.map((s) => (
+      <i key={s.name}>
+        <i style={{ inlineSize: `${quantity ? Math.min(100, (s.done / quantity) * 100) : 0}%` }} />
+      </i>
+    ))}
+  </span>
+);
 /** Finished of ordered, over one segment per stage. The stage that holds the order is named. */
 export function StageCell({ quantity, stages, heldAt }: { quantity: number; stages: Stage[]; heldAt?: string }) {
   const { format, t } = useHadi(),
@@ -75,20 +100,167 @@ export function StageCell({ quantity, stages, heldAt }: { quantity: number; stag
         <b>{format.number(last)}</b>/{format.number(quantity)}
         {heldAt && <b className="hd-stage-held"> {heldAt}</b>}
       </span>
-      <span
-        className="hd-stages"
-        role="img"
-        aria-label={stages
-          .map((s) => `${s.name} ${format.number(s.done)} ${t.of} ${format.number(quantity)}`)
-          .join(t.comma)}
-      >
-        {stages.map((s) => (
-          <i key={s.name}>
-            <i style={{ inlineSize: `${quantity ? Math.min(100, (s.done / quantity) * 100) : 0}%` }} />
-          </i>
-        ))}
-      </span>
+      <Segments
+        quantity={quantity}
+        stages={stages}
+        label={stages.map((s) => `${s.name} ${format.number(s.done)} ${t.of} ${format.number(quantity)}`).join(t.comma)}
+      />
     </span>
+  );
+}
+/** Where the work stopped: the first stage that has not made all of it, and what is left there. `at` is the number of the stage, from 1, so that a column sorts in the order of the work. Null when no stage lacks any, so also where nothing was asked for: leave such a row out with `applies`, or it reads as finished. */
+export const stoppedAt = (quantity: number, stages: Stage[]): { at: number; name: string; left: number } | null => {
+  const i = stages.findIndex((s) => s.done < quantity),
+    s = stages[i];
+  return s ? { at: i + 1, name: s.name, left: quantity - s.done } : null;
+};
+/** One cell in place of a column for each stage: where the work stopped and what is left there, over one segment per stage. A press shows every stage. */
+export function StageStop({
+  quantity,
+  stages,
+  name,
+  stopped = stoppedAt(quantity, stages),
+  words,
+}: {
+  quantity: number;
+  stages: Stage[];
+  /** What the stages belong to, in words: the order and its part. It heads what a press opens. */
+  name: string;
+  /** Where the application says it stands, when that is not the first stage that lacks some. Null: all of it is finished. */
+  stopped?: { name: string; left: number } | null;
+  words?: Partial<(typeof W)["en"]>;
+}) {
+  const w = useWords(W, words),
+    { format } = useHadi(),
+    n = format.number;
+  // Nothing asked for, or no way to go: that is not "finished".
+  if (!stages.length || !(quantity > 0)) return UNKNOWN;
+  const leftAt = (s: Stage) => (!stopped ? 0 : s.name === stopped.name ? stopped.left : quantity - s.done);
+  return (
+    <Popover
+      label={name}
+      trigger={
+        <button type="button" className="hd-stagestop" data-done={!stopped || undefined}>
+          <span>
+            {stopped ? (
+              <>
+                <b title={stopped.name}>{stopped.name}</b> <span>{w.left(n(stopped.left))}</span>
+              </>
+            ) : (
+              w.all
+            )}
+          </span>
+          <Segments quantity={quantity} stages={stages} />
+        </button>
+      }
+    >
+      <div className="hd-stagelist">
+        <strong>{name}</strong>
+        <dl>
+          {stages.map((s) => (
+            <div key={s.name} data-at={s.name === stopped?.name || undefined}>
+              <dt>{s.name}</dt>
+              <dd>{w.of(n(s.done), n(quantity))}</dd>
+              <dd>{leftAt(s) > 0 && w.left(n(leftAt(s)))}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Popover>
+  );
+}
+export interface OrderPart {
+  /** The whole name, for what a press opens and for a screen reader. */ name: string;
+  /** Two letters under its bar. The application gives them: cut from the names, two parts often come out alike. */
+  short: string;
+  /** Units of the order that have this part finished. Null or left out: not known, which is not 0. */
+  done?: number | null;
+  /** False: the order has no such part. It keeps its place, so that a part stands in the same place in every row. */
+  applies?: boolean;
+}
+/** One small upright bar for each part of an order, as high as its finished units of the quantity. The part that holds the order is marked. */
+export function PartBars({
+  quantity,
+  parts,
+  name,
+  heldAt,
+  words,
+}: {
+  quantity: number;
+  /** The same parts in the same order in every row, up to about seven. */
+  parts: OrderPart[];
+  /** What the parts belong to, in words: the order. It heads what a press opens. */
+  name: string;
+  /** Name of the part that holds the order. Left out, none is marked: the shortest bar is not always the one that holds it. */
+  heldAt?: string;
+  words?: Partial<(typeof W)["en"]>;
+}) {
+  const w = useWords(W, words),
+    { format, t } = useHadi(),
+    n = format.number;
+  const list = parts.map(({ name, short, done, applies }) => {
+    const state =
+      applies === false
+        ? "none"
+        : done == null || Number.isNaN(done)
+          ? "unknown"
+          : done <= 0
+            ? "zero"
+            : done < quantity
+              ? "some"
+              : done > quantity
+                ? "over"
+                : "full";
+    const known = state !== "none" && state !== "unknown",
+      left = known ? quantity - done! : 0;
+    return {
+      name,
+      short,
+      state,
+      held: state !== "none" && name === heldAt,
+      // Begun is never drawn as empty, nor almost finished as finished.
+      high: state === "some" ? Math.min(90, Math.max(12, (done! / quantity) * 100)) : 100,
+      made: known ? w.of(n(done), n(quantity)) : w[state as "none" | "unknown"],
+      rest: left > 0 ? w.left(n(left)) : left < 0 ? w.over(n(-left)) : "",
+    };
+  });
+  // No parts, or nothing asked for and nothing made: that is not "finished".
+  if (!parts.length || (!(quantity > 0) && !list.some((p) => p.state === "over"))) return UNKNOWN;
+  return (
+    <Popover
+      hover
+      label={name}
+      trigger={
+        <button type="button" className="hd-partbars">
+          <span className="hd-sr">
+            {`${name}: ${list
+              .map((p) => [p.name, p.made, p.rest && `(${p.rest})`, p.held && `(${w.holds})`].filter(Boolean).join(" "))
+              .join(t.comma)}`}
+          </span>
+          {list.map((p, i) => (
+            <span key={i} data-state={p.state} data-held={p.held || undefined} aria-hidden>
+              <i>{p.state === "unknown" ? "?" : <i style={{ blockSize: `${p.high}%` }} />}</i>
+              <b>{p.short}</b>
+            </span>
+          ))}
+        </button>
+      }
+    >
+      <div className="hd-stagelist">
+        <strong>{name}</strong>
+        <dl>
+          {list.map((p, i) => (
+            <div key={i} data-at={p.held || undefined} data-none={p.state === "none" || undefined}>
+              <dt>
+                <span className="hd-muted">{p.short}</span> {p.name}
+              </dt>
+              <dd>{p.made}</dd>
+              <dd>{[p.rest, p.held && w.holds].filter(Boolean).join(t.comma)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Popover>
   );
 }
 /** Production orders with their stages, the late ones marked in words. */

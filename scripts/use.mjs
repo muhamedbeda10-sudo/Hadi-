@@ -1457,28 +1457,32 @@ const tables = async ([lang, theme, width]) => {
     // A long head: whole on two lines, and past that dots that can be seen. The lines of the figures end where the figures do.
     await go("table");
     const long = page.getByRole("region", { name: L("Orders with long heads", "أوامر برؤوس طويلة") });
-    const heads = await long.evaluate((box) => {
-      const all = [...box.querySelectorAll(".hd-th .hd-clip")],
-        at = (e) => {
-          const r = document.createRange();
-          r.selectNodeContents(e);
-          return r.getBoundingClientRect();
-        },
-        rtl = getComputedStyle(box).direction === "rtl",
-        end = (r) => (rtl ? r.left : r.right),
-        one = parseFloat(getComputedStyle(all[0]).lineHeight),
-        // A number's head of two words, in a column too narrow for both.
-        figures = all[2],
-        cell = box.querySelectorAll("tbody tr td")[1];
-      box.querySelectorAll("col")[2].style.width = "76px";
-      const two = {
-        lines: Math.round(figures.clientHeight / one),
-        cut: figures.scrollHeight > figures.clientHeight + 1 || figures.scrollWidth > figures.clientWidth + 1,
-        off: Math.abs(end(at(figures)) - end(at(cell))),
-      };
-      figures.textContent = "one two three four five six seven eight nine ten eleven twelve";
-      return { ...two, most: Math.round(figures.clientHeight / one), title: figures.closest("[title]")?.title ?? "" };
-    });
+    const heads = await long.evaluate(
+      (box, narrow) => {
+        const all = [...box.querySelectorAll(".hd-th .hd-clip")],
+          at = (e) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            return r.getBoundingClientRect();
+          },
+          rtl = getComputedStyle(box).direction === "rtl",
+          end = (r) => (rtl ? r.left : r.right),
+          one = parseFloat(getComputedStyle(all[0]).lineHeight),
+          // A number's head of two words, in a column too narrow for both.
+          figures = all[2],
+          cell = box.querySelectorAll("tbody tr td")[1];
+        box.querySelectorAll("col")[2].style.width = narrow;
+        const two = {
+          lines: Math.round(figures.clientHeight / one),
+          cut: figures.scrollHeight > figures.clientHeight + 1 || figures.scrollWidth > figures.clientWidth + 1,
+          off: Math.abs(end(at(figures)) - end(at(cell))),
+        };
+        figures.textContent = "one two three four five six seven eight nine ten eleven twelve";
+        return { ...two, most: Math.round(figures.clientHeight / one), title: figures.closest("[title]")?.title ?? "" };
+        // The Arabic words are shorter, and since the button takes no room from them 76 pixels hold both on one line.
+      },
+      L("76px", "62px"),
+    );
     say(
       `${who} a long head is whole on two lines, over its figures, and never takes three`,
       heads.lines === 2 && !heads.cut && heads.off < 2 && heads.most === 2 && heads.title.length > 5,
@@ -2456,6 +2460,248 @@ await Promise.all(
     ["en", "light"],
     ["ar", "dark"],
   ].map(layer),
+);
+/** The parts of an order in one cell: whole names under a resting mouse and on a press, one line on a phone, and what is not begun drawn apart from what is not there. */
+const partBars = async ([lang, theme, width, forced]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 900 },
+      ...(forced ? { forcedColors: "active" } : {}),
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    who = `[${lang} ${theme} ${width}${forced ? " high contrast" : ""} parts in a cell]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}&density=compact#/production`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const cell = page.locator(".hd-partbars").first();
+  await cell.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const drawn = await page.locator(".hd-partbars").evaluateAll((all) => {
+    const lines = all.map(
+        (e) =>
+          new Set([...e.querySelectorAll("[data-state]")].map((s) => Math.round(s.getBoundingClientRect().bottom)))
+            .size,
+      ),
+      look = (state, held = "") => {
+        const s = all.map((e) => e.querySelector(`[data-state="${state}"]${held}>i`)).find(Boolean),
+          c = getComputedStyle(s);
+        return `${c.borderTopStyle} ${c.borderTopWidth} ${c.borderBottomWidth}`;
+      },
+      framed = [...all[0].querySelectorAll("[data-state]")].map(
+        (s) => parseFloat(getComputedStyle(s.querySelector("b")).borderTopWidth) > 0,
+      );
+    return {
+      lines,
+      looks: new Set(["zero", "none", "unknown"].map((s) => look(s))).size,
+      framed: framed.join(),
+      tall: Math.min(...all.map((e) => e.getBoundingClientRect().height)),
+    };
+  });
+  say(
+    `${who} the bars stand in one line`,
+    drawn.lines.length === 5 && drawn.lines.every((n) => n === 1),
+    `${drawn.lines}`,
+  );
+  say(`${who} not begun, not there and not known differ without a colour`, drawn.looks === 3, `${drawn.looks}`);
+  say(
+    `${who} one part is marked, by a frame`,
+    drawn.framed === "false,true,false,false,false,false,false",
+    drawn.framed,
+  );
+  if (phone) say(`${who} it can be touched`, drawn.tall >= 44, `${drawn.tall}`);
+  const panel = page.locator(".hd-float:has(.hd-stagelist)");
+  if (phone) await cell.tap();
+  else await cell.hover();
+  await panel.waitFor();
+  await page.waitForTimeout(250);
+  const seen = await panel.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && e.querySelectorAll("dt").length === 7;
+  });
+  say(`${who} the whole names open inside the window`, seen);
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
+    (b) => !b.startsWith('axe region: <div class="hd-portal"'),
+  );
+  if (!forced) say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  if (!phone) {
+    await page.mouse.move(2, 2);
+    const gone = await comes(async () => (await panel.count()) === 0);
+    await cell.focus();
+    await page.keyboard.press("Enter");
+    await panel.waitFor();
+    await page.keyboard.press("Escape");
+    const back = await comes(() => cell.evaluate((e) => e === document.activeElement));
+    say(`${who} it closes when the mouse leaves; the keys open it and Escape gives the focus back`, gone && back);
+  }
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 360],
+    ["en", "dark", 375],
+    ["en", "light", 1280, true],
+  ].map(partBars),
+);
+/** A table with many columns: first where each part stopped, then every station, with whole heads, lines that stand over each other and the name of the part in view. */
+const manyColumns = async ([lang, theme, width]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 900 },
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} many columns]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}&density=compact#/table`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const region = page.getByRole("region", {
+      name: L("Orders by part and station", "الأوامر بالجزء والمحطة"),
+      exact: true,
+    }),
+    clean = async (what) => {
+      const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
+        (b) => !b.startsWith('axe region: <div class="hd-portal"'),
+      );
+      say(`${who} ${what}: no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+    };
+  // On a phone the first of them is a list of cards.
+  const cell = page.locator(".hd-stagestop").nth(phone ? 0 : 3);
+  await cell.evaluate((e) => e.scrollIntoView({ block: "center", inline: "center" }));
+  await (phone ? cell.tap() : cell.click());
+  const panel = page.locator(".hd-float:has(.hd-stagelist)");
+  await panel.waitFor();
+  await page.waitForTimeout(250);
+  const seen = await panel.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return [r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, e.querySelectorAll("dt").length];
+  });
+  // As narrow as a person can drag a column: the figure is whole, under the name.
+  const whole = await cell.evaluate((e) => {
+    const box = e.parentElement,
+      was = e.style.cssText;
+    e.style.inlineSize = "36px";
+    const words = e.querySelector("b + span");
+    words.textContent = words.textContent.replace(/\d+/, "1,000");
+    const fits = words.scrollWidth <= 37 && words.getBoundingClientRect().width <= 37;
+    e.style.cssText = was;
+    return fits && !!box;
+  });
+  say(`${who} what is left is whole in the narrowest column`, whole);
+  say(`${who} a press shows every stage, inside the window`, seen[0] && seen[1] === 5, `${seen}`);
+  await clean("the stages of one cell");
+  await page.keyboard.press("Escape");
+  const every = page.getByText(L("All stations", "كل المحطات"), { exact: true });
+  await (phone ? every.tap() : every.click());
+  await region.locator("thead .hd-part-name").first().waitFor();
+  await page.waitForTimeout(150);
+  const now = await region.evaluate(async (box) => {
+    const table = box.querySelector("table"),
+      rtl = getComputedStyle(box).direction === "rtl",
+      start = (e) => (rtl ? e.getBoundingClientRect().right : e.getBoundingClientRect().left),
+      row = (q) => [...table.querySelectorAll(`${q} > [data-part]`)].map((e) => Math.round(start(e))),
+      cut = [...table.querySelectorAll("thead .hd-clip")]
+        .filter((e) => e.scrollWidth > e.clientWidth + 1)
+        .map((e) => e.textContent),
+      figures = [...table.querySelectorAll("tbody td, tfoot td")]
+        .filter((e) => !e.querySelector(".hd-sr") && e.scrollWidth > e.clientWidth + 1)
+        .map((e) => e.textContent),
+      lines = [
+        row("thead tr:first-child"),
+        row("thead tr:last-child"),
+        row("tbody tr[data-key]:nth-child(3)"),
+        row("tfoot tr"),
+      ],
+      name = table.querySelectorAll(".hd-part-name")[1],
+      head = name.closest("th");
+    // Into the middle of the second part.
+    const pinned = table.querySelector("thead tr:last-child > [data-pin]").offsetWidth;
+    box.scrollLeft +=
+      (rtl ? -1 : 1) * (Math.abs(start(head) - start(box)) - (innerWidth < 640 ? 0 : pinned) + head.offsetWidth / 2);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const n = name.getBoundingClientRect(),
+      b = box.getBoundingClientRect(),
+      top = document.elementFromPoint((n.left + n.right) / 2, (n.top + n.bottom) / 2);
+    return { cut, figures, lines, inView: n.left >= b.left && n.right <= b.right && !!top?.closest(".hd-part-name") };
+  });
+  say(`${who} no head and no figure is cut`, !now.cut.length && !now.figures.length, `${now.cut} / ${now.figures}`);
+  say(
+    `${who} the line of a part is one from the heads to the foot`,
+    now.lines[0].length === 4 && now.lines.every((l) => `${l}` === `${now.lines[0]}`),
+    JSON.stringify(now.lines),
+  );
+  say(`${who} the name of a part stays in view while the part does`, now.inView);
+  // Where it stopped, what is done and what has not begun: by weight and ground, in a row that is open too.
+  const told = await region.evaluate((box) => {
+    const of = (q) => getComputedStyle(box.querySelector(`tbody ${q}`)),
+      part = box.querySelector('tbody [data-reach="part"]'),
+      row = part.closest("tr");
+    row.setAttribute("data-open", "");
+    const ground = [getComputedStyle(part).backgroundColor, getComputedStyle(part).backgroundImage];
+    row.removeAttribute("data-open");
+    return {
+      weights: [of('[data-reach="part"]'), of('[data-reach="done"]'), of("[data-empty]")].map((s) => +s.fontWeight),
+      drawn: ground[0] !== getComputedStyle(part).backgroundColor && ground[1].includes("gradient"),
+    };
+  });
+  // In places the gallery has none of: a group that holds the pinned column, and a table opened inside this one.
+  const kept = await region.evaluate((box) => {
+    const table = box.querySelector("table"),
+      rtl = getComputedStyle(box).direction === "rtl",
+      [, name] = table.querySelectorAll(".hd-part-name"),
+      head = name.closest("th"),
+      start = (e) => (rtl ? e.getBoundingClientRect().right : e.getBoundingClientRect().left),
+      pinned = head.hasAttribute("data-pin");
+    head.setAttribute("data-pin", "");
+    const off = Math.abs(start(name) - start(head));
+    if (!pinned) head.removeAttribute("data-pin");
+    const small = [...document.querySelectorAll(".hd-table:not([data-many])")]
+      .find((t) => t.querySelector("thead .hd-grip"))
+      .cloneNode(true);
+    table.querySelector("tbody td").append(small);
+    const lines = [...small.querySelectorAll("[data-column]")].filter(
+        (e) => parseFloat(getComputedStyle(e).borderInlineStartWidth) > 0,
+      ).length,
+      grip = getComputedStyle(small.querySelector("thead .hd-grip")).backgroundImage !== "none";
+    small.remove();
+    // The colour of what is pale against its ground, by the rule of WCAG.
+    const draw = document.createElement("canvas").getContext("2d", { willReadFrequently: true }),
+      light = (c) => {
+        draw.fillStyle = c;
+        draw.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...draw.getImageData(0, 0, 1, 1).data].map((v) =>
+          v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      },
+      pale = getComputedStyle(table.querySelector("tbody [data-empty]")),
+      [a, b] = [light(pale.color), light(pale.backgroundColor)].sort((x, y) => y - x);
+    return { off, lines, grip, contrast: (a + 0.05) / (b + 0.05) };
+  });
+  say(`${who} the name of a pinned group stands at its start`, kept.off <= 30, `${kept.off} px`);
+  say(`${who} a table opened inside keeps its own look`, kept.lines === 0 && kept.grip, JSON.stringify(kept));
+  say(`${who} what is pale can be read`, kept.contrast >= 4.5, `${kept.contrast}`);
+  say(
+    `${who} the weight says where it stopped`,
+    `${told.weights}` === "700,500,400" && told.drawn,
+    JSON.stringify(told),
+  );
+  await clean("every station");
+  await page.screenshot({ path: join(out, `use-many-columns-${lang}-${theme}-${width}.png`) });
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1880],
+    ["ar", "dark", 1880],
+    ["ar", "light", 1280],
+    ["en", "dark", 390],
+    ["ar", "light", 390],
+  ].map(manyColumns),
 );
 await turnsDark();
 await done();

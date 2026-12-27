@@ -1146,6 +1146,187 @@ describe("table", () => {
     expect(csv).not.toMatch(/(^|[,\n]|")=HYPER/);
   });
 });
+describe("a table with many columns", () => {
+  interface Part {
+    id: string;
+    asked: number;
+    cut: number | null;
+    has: boolean;
+  }
+  const parts: Part[] = [
+    { id: "a", asked: 10, cut: 10, has: true },
+    { id: "b", asked: 10, cut: 4, has: true },
+    { id: "c", asked: 10, cut: 0, has: true },
+    { id: "d", asked: 10, cut: null, has: true },
+    { id: "e", asked: 10, cut: 7, has: false },
+    { id: "f", asked: 1000, cut: 999, has: true },
+  ];
+  const cut: H.Column<Part> = {
+    id: "cut",
+    header: "Cut",
+    group: "Frame",
+    kind: "number",
+    value: (r) => r.cut,
+    applies: (r) => r.has,
+    of: (r) => r.asked,
+    total: "sum",
+    about: { counts: "Cut so far" },
+  };
+  const id: H.Column<Part> = { id: "id", header: "Order", value: (r) => r.id, pinned: true };
+  const table = (more: Partial<H.DataTableProps<Part>> = {}) =>
+    show(<H.DataTable label="Parts" rows={parts} rowKey={(r) => r.id} columns={[id, cut]} {...more} />);
+  const cell = (key: string) => document.querySelector<HTMLElement>(`tr[data-key="${key}"] [data-column="cut"]`)!;
+  it("a figure fills its cell as far as it has come, and one that lacks a piece does not look done", () => {
+    table();
+    expect(["a", "b", "c", "d", "e", "f"].map((k) => cell(k).dataset.reach)).toEqual([
+      "done",
+      "part",
+      undefined,
+      undefined,
+      undefined,
+      "part",
+    ]);
+    expect(cell("b").style.getPropertyValue("--hd-reach")).toBe("40%");
+    expect(cell("f").style.getPropertyValue("--hd-reach")).toBe("85%");
+    // 0 is said, what is not known is a dash, and both are pale.
+    expect([cell("c"), cell("d")].map((e) => [e.textContent, e.hasAttribute("data-empty")])).toEqual([
+      ["0", true],
+      ["—", true],
+    ]);
+  });
+  it("what a column does not say of a row is empty and counts nowhere: total, filter, export", async () => {
+    const onExport = vi.fn((all: Part[], columns: H.Column<Part>[]) => H.toCsv(all, columns));
+    table({ onExport });
+    expect(cell("e")).toHaveTextContent(/^Not part of this row$/);
+    expect(cell("e").dataset.copy).toBe("");
+    expect(document.querySelector('tfoot [data-column="cut"]')).toHaveTextContent(/^1,013$/);
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect(onExport.mock.results[0]!.value).not.toContain("7");
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Cut" }));
+    const offered = [...document.querySelectorAll(".hd-values label")].map((e) => e.textContent);
+    expect(offered).not.toContain("71");
+    // Under the dash stands what is not known, and not what does not belong.
+    expect(offered).toContain("—1");
+  });
+  it("a file written with the application's own columns leaves it out too", () => {
+    const own: H.Column<Part> = { ...cut, value: (r) => (r.has ? r.cut : Number.parseInt("asked", 10)) };
+    expect(H.toCsv(parts, [id, own]).trim().split(/\r?\n/)[5]).toBe("e,");
+  });
+  it("a total stands only where the column speaks of a row", () => {
+    table({ groupBy: { key: (r) => (r.has ? "with" : "without") } });
+    const totals = [...document.querySelectorAll('tr.hd-group [data-column="cut"]')].map((e) => e.textContent);
+    expect(totals).toEqual(["1,013", ""]);
+  });
+  it("lines come with the tenth column", () => {
+    const of = (n: number) =>
+      Array.from({ length: n }, (_, i): H.Column<Part> => ({ ...id, id: `c${i}`, pinned: false }));
+    const { unmount } = table({ columns: of(9) });
+    expect(document.querySelector("table")).not.toHaveAttribute("data-many");
+    unmount();
+    table({ columns: of(10) });
+    expect(document.querySelector("table")).toHaveAttribute("data-many");
+  });
+  it("nothing is asked about a row the column does not apply to, by a total or a filter either", async () => {
+    interface Order {
+      id: string;
+      part: { asked: number; made: number | null } | null;
+    }
+    const total = vi.fn((all: Order[]) => all.length),
+      list: Order[] = [
+        { id: "a", part: { asked: 10, made: 4 } },
+        { id: "b", part: null },
+        { id: "c", part: { asked: 10, made: null } },
+        { id: "d", part: { asked: 10, made: -3 } },
+      ];
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={list}
+        rowKey={(r) => r.id}
+        groupBy={{ key: () => "all" }}
+        columns={[
+          { id: "id", header: "Order", value: (r) => r.id },
+          {
+            id: "cut",
+            header: "Cut",
+            kind: "number",
+            applies: (r) => !!r.part,
+            value: (r) => r.part!.made,
+            of: (r) => r.part!.asked,
+            total,
+          },
+        ]}
+      />,
+    );
+    expect(total.mock.calls.every(([all]) => all.every((r) => r.part))).toBe(true);
+    // Pieces sent back are neither nothing nor a way gone.
+    expect(cell("d").dataset).not.toHaveProperty("empty");
+    expect(cell("d").dataset).not.toHaveProperty("reach");
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Cut" }));
+    await userEvent.click(
+      within(document.querySelector<HTMLElement>(".hd-values")!).getByRole("checkbox", { name: /^—/ }),
+    );
+    expect([...document.querySelectorAll("tr[data-key]")].map((e) => e.getAttribute("data-key"))).toEqual(["c"]);
+  });
+  it("a card leaves that line out", () => {
+    const was = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...was(q), matches: q.includes("max-width") })) as typeof was;
+    try {
+      table({ phone: "cards" });
+      expect(document.querySelectorAll('.hd-cards [data-key="a"] [data-column="cut"]')).toHaveLength(1);
+      expect(document.querySelectorAll('.hd-cards [data-key="e"] [data-column="cut"]')).toHaveLength(0);
+    } finally {
+      window.matchMedia = was;
+    }
+  });
+  it("a line stands where a group of columns ends, from the heads to the foot, and moves with the columns", () => {
+    const of = (name: string, group?: string): H.Column<Part> => ({
+      id: name,
+      header: name,
+      group,
+      value: () => 1,
+      total: "sum",
+    });
+    const columns = [id, of("x", "G"), of("y", "G"), of("z", "H"), of("w")];
+    const lines = () =>
+      ["thead tr:last-child", 'tr[data-key="a"]', "tfoot tr"].map((row) =>
+        [...document.querySelectorAll(`${row} > [data-part]`)].map((e) => e.getAttribute("data-column")),
+      );
+    const { rerender } = render(<H.DataTable label="Parts" rows={parts} rowKey={(r) => r.id} columns={columns} />, {
+      wrapper: ({ children }) => <H.HadiProvider>{children}</H.HadiProvider>,
+    });
+    expect(lines()).toEqual([
+      ["x", "z", "w"],
+      ["x", "z", "w"],
+      ["x", "z", "w"],
+    ]);
+    expect(document.querySelector("table")).toHaveAttribute("data-many");
+    rerender(
+      <H.DataTable
+        label="Parts"
+        rows={parts}
+        rowKey={(r) => r.id}
+        columns={columns.map((c) => (c.id === "x" ? { ...c, hidden: true } : c))}
+      />,
+    );
+    expect(lines()[1]).toEqual(["y", "z", "w"]);
+  });
+  it("a small table has no lines", () => {
+    show(<H.DataTable label="Parts" rows={parts} rowKey={(r) => r.id} columns={[id, { ...cut, group: undefined }]} />);
+    expect(document.querySelector("table")).not.toHaveAttribute("data-many");
+    expect(document.querySelector("[data-part]")).toBeNull();
+  });
+  it("the head of the column under the hand is lit, and one alone", () => {
+    table();
+    const lit = () => [...document.querySelectorAll("thead [data-at]")].map((e) => e.getAttribute("data-column"));
+    fireEvent.pointerOver(cell("a"));
+    expect(lit()).toEqual(["cut"]);
+    fireEvent.pointerOver(document.querySelector('tr[data-key="b"] [data-column="id"]')!);
+    expect(lit()).toEqual(["id"]);
+    fireEvent.pointerOver(document.querySelector(".hd-table-foot")!);
+    expect(lit()).toEqual([]);
+  });
+});
 describe("a table on a phone and on paper", () => {
   it("the name of a group stays with its pinned column, apart from the rest of the group", () => {
     const of = (id: string, pinned?: boolean): H.Column<Row> => ({

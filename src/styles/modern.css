@@ -58,7 +58,7 @@
 .hd-root .hd-timeline li{border-radius:0}
 
 /* tables: a quiet head, no heavy line */
-.hd-root .hd-table thead tr:last-child>*{background:var(--hd-quiet);border-block-end-color:var(--hd-border)}.hd-root .hd-table thead{font-weight:500}
+.hd-root .hd-table thead tr:last-child>*,.hd-root .hd-table .hd-groups>*{background:var(--hd-quiet);border-block-end-color:var(--hd-border)}.hd-root .hd-table thead{font-weight:500}
 .hd-root .hd-page .hd-table-wrap:not([data-fill]) .hd-table tbody tr:last-child>:is(th,td){border-block-end-color:transparent}
 .hd-root .hd-table-foot{border-block-start:1px solid var(--hd-border)}
 .hd-root .hd-savebar{border-block-start-color:var(--hd-border);box-shadow:0 -6px 20px -10px #0f1a1526}

@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import * as H from "../src";
 import * as D from "./data";
 import type { L } from "./data";
+import { StageStop, stoppedAt } from "../src/modules/production";
 
 export interface Specimen {
   name: string;
@@ -242,6 +243,134 @@ export const orderColumns = (l: L): H.Column<Row>[] => [
   { id: "qty", header: l("Quantity", "الكمية"), value: (r) => r.qty, kind: "number", width: 120, total: "sum" },
 ];
 
+/** Many columns: each part has what is asked of it and what each station made. */
+interface Load {
+  id: string;
+  item: string;
+  week: string;
+  /** For each part: how many are asked for, and what each station made. A part that is not there is not in the order. */
+  parts: (readonly [asked: number, made: readonly number[]] | null)[];
+}
+const LOADS: Load[] = Array.from({ length: 36 }, (_, i) => ({
+  id: `WO-${3100 + i * 7}`,
+  item: `K${10 + (i % 9)}-${200 + i * 3}`,
+  week: i < 14 ? "early" : "now",
+  parts: [0, 1, 2, 3].map((p) => {
+    if (p === 3 ? i % 3 : (i * 5 + p) % 11 === 0) return null;
+    const asked = 4 + ((i * 13 + p * 5) % 56),
+      reached = (i * 7 + p * 3) % 6;
+    return [
+      asked,
+      [0, 1, 2, 3, 4].map((s) => (s < reached ? asked : s > reached ? 0 : Math.floor((asked * ((i + p) % 4)) / 5))),
+    ] as const;
+  }),
+}));
+function Loads({ l }: { l: L }) {
+  const [every, setEvery] = useState(false);
+  const stations = [l("Cut", "قص"), l("Weld", "لحام"), l("Blast", "رملة"), l("Paint", "دهان"), l("Deliv.", "تسليم")],
+    stagesOf = (made: readonly number[]) => stations.map((name, s) => ({ name, done: made[s]! })),
+    parts = [l("Frame", "الهيكل"), l("Cover", "الغطاء"), l("Tank", "الخزان"), l("Box", "العلبة")];
+  return (
+    <div className="g-frame g-tall">
+      <H.DataTable
+        fill
+        full
+        label={l("Orders by part and station", "الأوامر بالجزء والمحطة")}
+        noun={orderNoun(l)}
+        name={every ? "gallery-loads-all" : "gallery-loads"}
+        key={`${every}`}
+        phone={every ? "scroll" : "cards"}
+        toolbar={
+          <H.Segmented
+            label={l("Show", "عرض")}
+            value={every ? "all" : "stop"}
+            onChange={(v) => setEvery(v === "all")}
+            options={[
+              { value: "stop", label: l("Where it stopped", "واقف فين") },
+              { value: "all", label: l("All stations", "كل المحطات") },
+            ]}
+          />
+        }
+        rows={LOADS}
+        rowKey={(r) => r.id}
+        groupBy={{
+          key: (r) => r.week,
+          head: (k, of) => (
+            <>
+              {k === "early" ? l("Left from earlier weeks", "باقي من أسابيع سابقة") : l("This week", "هذا الأسبوع")}{" "}
+              <span className="hd-muted">{of.length}</span>
+            </>
+          ),
+        }}
+        columns={[
+          {
+            id: "id",
+            header: l("Order", "الأمر"),
+            value: (r) => r.id,
+            cell: (r) => (
+              <>
+                {r.id}
+                <small>{r.item}</small>
+              </>
+            ),
+            width: 220,
+            pinned: true,
+          },
+          {
+            id: "left",
+            header: l("Left to deliver", "باقي للتسليم"),
+            value: (r) => r.parts.reduce((n, p) => n + (p ? p[0] - p[1][4]! : 0), 0),
+            kind: "number",
+            width: 84,
+          },
+          ...(every
+            ? parts.flatMap((group, p): H.Column<Load>[] => [
+                {
+                  id: `${p}`,
+                  header: l("Asked", "المطلوب"),
+                  group,
+                  kind: "number",
+                  width: 76,
+                  value: (r) => r.parts[p]?.[0],
+                  applies: (r) => (r.parts[p]?.[0] ?? 0) > 0,
+                  total: "sum",
+                },
+                ...stations.map((header, s): H.Column<Load> => ({
+                  id: `${p}.${s}`,
+                  header,
+                  group,
+                  kind: "number",
+                  width: 68,
+                  value: (r) => r.parts[p]?.[1][s],
+                  applies: (r) => (r.parts[p]?.[0] ?? 0) > 0,
+                  of: (r) => r.parts[p]?.[0],
+                  total: "sum",
+                })),
+              ])
+            : parts.map((header, p): H.Column<Load> => ({
+                id: `at-${p}`,
+                header,
+                width: 190,
+                value: (r) => {
+                  const part = r.parts[p];
+                  const at = part && stoppedAt(part[0], stagesOf(part[1]));
+                  return at ? `${at.at}. ${at.name}` : `${stations.length + 1}. ${l("Finished", "انتهى")}`;
+                },
+                applies: (r) => (r.parts[p]?.[0] ?? 0) > 0,
+                cell: (r) => (
+                  <StageStop
+                    name={l(`${r.id}, ${header}`, `${header}، ${r.id}`)}
+                    quantity={r.parts[p]![0]}
+                    stages={stagesOf(r.parts[p]![1])}
+                  />
+                ),
+              }))),
+        ]}
+        note={l("Empty: the order has no such part.", "الخانة الفارغة: الأمر ليس فيه هذا الجزء.")}
+      />
+    </div>
+  );
+}
 function Grouped({ l }: { l: L }) {
   const list = rows(l, 240).map((r, i) => ({
     ...r,
@@ -1172,6 +1301,15 @@ export function corePages(l: L): Leaf[] {
           ),
           wide: true,
           node: <Grouped l={l} />,
+        },
+        {
+          name: l("Many columns: how far each part is", "أعمدة كثيرة: كل جزء وصل لأين"),
+          note: l(
+            "First where each part stopped and what is left there; a press shows its stations. All stations stand one press away: a line where a part ends, and green as far as the work has come.",
+            "أولًا أين وقف كل جزء وكم بقي هناك، والضغطة تعرض محطاته. وكل المحطات على بعد ضغطة: خط عند نهاية كل جزء، والأخضر بقدر ما تم.",
+          ),
+          wide: true,
+          node: <Loads l={l} />,
         },
         {
           name: l("Long heads", "رؤوس طويلة"),

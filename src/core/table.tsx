@@ -66,6 +66,10 @@ export interface Column<T> {
   total?: "sum" | ((rows: T[]) => ReactNode);
   /** What the column means, for the card of `Explains`: over its head, and over each of its cells with the name of the row and the figure. A function gets the row, or null for the head, so that a cell says what its own figure is made of; null says nothing. */
   about?: Meaning | ((row: T | null) => Meaning | null);
+  /** Whether the column has anything to say about this row. Where it gives false the cell is empty, a card leaves the line out, and the row counts nowhere for this column: not in the filters, the total or the export, and in the sort it comes last. A `total` that is a function gets the other rows alone, and where there is none no total is shown. For a part an order does not have; what is not known yet stays a dash. */
+  applies?: (row: T) => boolean;
+  /** What the figure is held to, such as what was asked for beside what a station made. The cell fills up as the figure comes near it: full when it is reached, bold where it stopped on the way, pale at 0. Null leaves the cell as it is. */
+  of?: (row: T) => number | null | undefined;
 }
 export interface Sort {
   id: string;
@@ -161,6 +165,8 @@ export interface DataTableProps<T> {
 }
 const BLANK = "\u0000",
   VIRTUAL = 80,
+  // From so many columns on, a thin line between them keeps the eye in one.
+  MANY = 10,
   MIN = 56;
 /** A group with its rows: all that pass the filters, or with a server those of the page. */
 interface Group<T> {
@@ -181,11 +187,39 @@ const gather = <T,>(rows: T[], key: (row: T) => string) => {
 };
 /** What a line of the body holds: a row, or the head of a group. */
 type Line<T> = { r: T; g?: undefined } | { g: Group<T>; r?: undefined };
+const missing = <T,>(c: Column<T>, r: T) => !!c.applies && !c.applies(r);
+/** How far a figure has come to what it is held to, from 0 to 1. A figure under 0, such as pieces sent back, is on no such way. */
+const reachOf = <T,>(c: Column<T>, r: T) => {
+  if (!c.of || missing(c, r)) return undefined;
+  const n = c.value(r),
+    of = c.of(r);
+  return typeof n === "number" && typeof of === "number" && of > 0 && n >= 0 ? Math.min(1, n / of) : undefined;
+};
+/** What a cell says of itself for the css: that it is empty, and how far its figure has come. One that has only begun, or lacks one piece, looks neither empty nor done. */
+const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode) => {
+  const at = reachOf(c, r);
+  return {
+    "data-empty": at === 0 || (typeof body === "string" && /^[-–—]$/.test(body)) || undefined,
+    "data-reach": at ? (at < 1 ? "part" : "done") : undefined,
+    style:
+      at && at < 1
+        ? ({ "--hd-reach": `${Math.round(Math.min(85, Math.max(12, at * 100)))}%` } as CSSProperties)
+        : undefined,
+  };
+};
 const textOf = (v: Plain) => (v === null || v === undefined || v === "" ? BLANK : String(v));
 
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
 export function DataTable<T>(p: DataTableProps<T>) {
   const { t, format, dir, density, wider } = useHadi();
+  // What a column does not say about a row counts nowhere.
+  const columns = useMemo(
+    () =>
+      p.columns.some((c) => c.applies)
+        ? p.columns.map((c) => (c.applies ? { ...c, value: (r: T) => (c.applies!(r) ? c.value(r) : null) } : c))
+        : p.columns,
+    [p.columns],
+  );
   const [kept, keep] = useStored<TableState>(p.name && `table.${p.name}`, emptyState);
   const state = p.state ?? { ...emptyState, ...kept };
   const set = (next: Partial<TableState>) => {
@@ -209,9 +243,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
 
   const place = (c: Column<T>) => {
     const i = state.order.indexOf(c.id);
-    return i < 0 ? state.order.length + p.columns.indexOf(c) : i;
+    return i < 0 ? state.order.length + columns.indexOf(c) : i;
   };
-  const ordered = [...p.columns].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || place(a) - place(b));
+  const ordered = [...columns].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || place(a) - place(b));
   const shown = ordered.filter((c) => !(state.hidden[c.id] ?? c.hidden));
   const width = (c: Column<T>) =>
     state.widths[c.id] ?? Math.round((c.width ?? (c.kind === "number" ? 110 : 160)) * wider);
@@ -220,10 +254,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
     if (p.server) return p.rows;
     const on = Object.entries(state.filters)
       .filter(([, v]) => v.length)
-      .map(([k, v]) => [p.columns.find((c) => c.id === k), new Set(v)] as const);
-    let rows = on.length ? p.rows.filter((r) => on.every(([c, v]) => !c || v.has(textOf(c.value(r))))) : p.rows;
+      .map(([k, v]) => [columns.find((c) => c.id === k), new Set(v)] as const);
+    let rows = on.length
+      ? p.rows.filter((r) => on.every(([c, v]) => !c || (!missing(c, r) && v.has(textOf(c.value(r))))))
+      : p.rows;
     if (state.sort.length) {
-      const by = state.sort.map((s) => [p.columns.find((c) => c.id === s.id), s.desc ? -1 : 1] as const);
+      const by = state.sort.map((s) => [columns.find((c) => c.id === s.id), s.desc ? -1 : 1] as const);
       rows = [...rows].sort((a, b) => {
         for (const [c, f] of by) {
           if (!c) continue;
@@ -242,7 +278,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       });
     }
     return rows;
-  }, [p.rows, p.columns, p.server, state.filters, state.sort, collator]);
+  }, [p.rows, columns, p.server, state.filters, state.sort, collator]);
   const groupOf = p.groupBy?.key;
   const grouped = useMemo(() => (groupOf ? gather(sorted, groupOf) : null), [sorted, groupOf]);
   const passed = useMemo(() => (grouped ? [...grouped.values()].flat() : sorted), [grouped, sorted]);
@@ -455,15 +491,19 @@ export function DataTable<T>(p: DataTableProps<T>) {
     return n;
   }, [grouped, chosen, rowKey]);
   const addUp = useCallback(
-    (c: Column<T>, of: T[]): ReactNode =>
-      c.total === "sum" ? format.number(of.reduce((s, r) => s + (Number(c.value(r)) || 0), 0)) : c.total?.(of),
+    (c: Column<T>, all: T[]): ReactNode => {
+      const of = c.applies ? all.filter(c.applies) : all;
+      // Rows, and not one that the column speaks of: no total, and not a 0 or an average of nothing.
+      if (all.length && !of.length) return null;
+      return c.total === "sum" ? format.number(of.reduce((s, r) => s + (Number(c.value(r)) || 0), 0)) : c.total?.(of);
+    },
     [format],
   );
   const groupTotals = useMemo(() => {
     if (!grouped || fromServer) return null;
-    const cols = p.columns.filter((c) => c.total);
+    const cols = columns.filter((c) => c.total);
     return new Map([...grouped].map(([k, of]) => [k, new Map(cols.map((c) => [c.id, addUp(c, of)]))]));
-  }, [grouped, fromServer, p.columns, addUp]);
+  }, [grouped, fromServer, columns, addUp]);
   const toggle = (set0: ReadonlySet<string>, k: string) => {
     const n = new Set(set0);
     if (!n.delete(k)) n.add(k);
@@ -487,12 +527,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const resize = (c: Column<T>, w: number) =>
     set({ widths: { ...state.widths, [c.id]: Math.max(MIN, Math.round(w)) }, page });
   const face = (c: Column<T>, r: T) =>
-    c.cell?.(r) ??
-    (c.kind === "number"
-      ? format.number(c.value(r))
-      : c.kind === "date"
-        ? format.date(c.value(r) as string)
-        : (c.value(r) ?? "—"));
+    missing(c, r) ? (
+      <span className="hd-sr">{t.notApplicable}</span>
+    ) : (
+      (c.cell?.(r) ??
+      (c.kind === "number"
+        ? format.number(c.value(r))
+        : c.kind === "date"
+          ? format.date(c.value(r) as string)
+          : (c.value(r) ?? "—")))
+    );
 
   const nameOf = (c: Column<T>) => (c.group ? `${c.group}${t.comma}${c.header}` : c.header);
 
@@ -546,15 +590,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   // A cell is looked up when somebody rests on it, so columns may move and hide as they like.
   useEffect(() => {
-    const has = p.columns.some((c) => c.about);
+    const has = columns.some((c) => c.about);
     tellTable(
       wrap.current,
       has
         ? (id, k) => {
-            const c = p.columns.find((x) => x.id === id);
+            const c = columns.find((x) => x.id === id);
             if (!c?.about) return null;
-            const r = k === null ? null : p.rows.find((x) => rowKey(x) === k),
-              said = typeof c.about === "function" ? (r === undefined ? null : c.about(r)) : c.about;
+            const r = k === null ? null : p.rows.find((x) => rowKey(x) === k);
+            if (r && missing(c, r)) return null;
+            const said = typeof c.about === "function" ? (r === undefined ? null : c.about(r)) : c.about;
             return said && { title: c.header, ...said };
           }
         : undefined,
@@ -565,6 +610,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       ? (p.bulk ? 40 : 0) + (p.expand ? 40 : 0) + shown.reduce((n, c) => n + (c.pinned ? width(c) : 0), 0)
       : 0;
   useEdge(wrap, heldSize * z);
+  useColumnAt(wrap);
   useOpened({
     openKey: p.openKey,
     find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
@@ -612,6 +658,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
     }
   const stick = (c: Column<T>) => (pin.has(c.id) && !phone ? { insetInlineStart: pin.get(c.id) } : undefined),
     twoHeads = shown.some((c) => c.group);
+  // Where one group of columns ends and the next thing begins: a line runs there from the heads to the foot.
+  const parts = new Set(
+      shown.filter((c, i) => i > 0 && (c.group ?? "") !== (shown[i - 1]!.group ?? "")).map((c) => c.id),
+    ),
+    partOf = (c: Column<T>) => parts.has(c.id) || undefined;
   /** Opens what `expand` says about a row: `more` is the id it stands under. */
   const opener = (r: T, more: string) => {
     const k = p.rowKey(r),
@@ -876,6 +927,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           key={c.id}
           data-column={c.id}
           data-kind={c.kind}
+          data-part={partOf(c)}
           data-pin={pin.has(c.id) || undefined}
           style={stick(c)}
           tabIndex={-1}
@@ -941,12 +993,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
                     )}
                   </div>
                   <dl>
-                    {shown.slice(1).map((c) => (
-                      <div key={c.id} data-column={c.id}>
-                        <dt>{nameOf(c)}</dt>
-                        <dd>{face(c, r)}</dd>
-                      </div>
-                    ))}
+                    {shown.slice(1).map((c) => {
+                      if (missing(c, r)) return null;
+                      const body = face(c, r);
+                      return (
+                        <div key={c.id} data-column={c.id}>
+                          <dt>{nameOf(c)}</dt>
+                          <dd {...marksOf(c, r, body)}>{body}</dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                   {is && (
                     <div className="hd-card-more" id={more}>
@@ -968,6 +1024,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           >
             <table
               className="hd-table"
+              data-many={twoHeads || shown.length >= MANY || undefined}
               style={
                 {
                   inlineSize: shown.reduce((s, c) => s + width(c), leads),
@@ -1007,12 +1064,18 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             colSpan={g.n}
                             scope="colgroup"
                             data-pin={pin.has(g.first.id) || undefined}
+                            data-part={partOf(g.first)}
                             style={stick(g.first)}
                           >
-                            {g.g}
+                            <span className="hd-part-name">{g.g}</span>
                           </th>
                         ) : (
-                          <td key={g.first.id} data-pin={pin.has(g.first.id) || undefined} style={stick(g.first)} />
+                          <td
+                            key={g.first.id}
+                            data-pin={pin.has(g.first.id) || undefined}
+                            data-part={partOf(g.first)}
+                            style={stick(g.first)}
+                          />
                         ),
                       )}
                   </tr>
@@ -1038,6 +1101,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         scope="col"
                         data-column={c.id}
                         data-kind={c.kind}
+                        data-part={partOf(c)}
                         data-pin={pin.has(c.id) || undefined}
                         style={stick(c)}
                         aria-sort={
@@ -1078,7 +1142,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             {(close) => (
                               <HeadMenu
                                 column={c}
-                                rows={p.rows}
+                                rows={c.applies ? p.rows.filter(c.applies) : p.rows}
                                 choices={p.server?.choices?.[c.id]}
                                 server={!!p.server}
                                 value={state.filters[c.id] ?? []}
@@ -1172,15 +1236,18 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         )}
                         {shown.map((c, j) => {
                           const Cell = j === 0 ? "th" : "td",
-                            body = face(c, r);
+                            body = face(c, r),
+                            { style, ...marks } = marksOf(c, r, body);
                           return (
                             <Cell
                               key={c.id}
                               scope={j === 0 ? "row" : undefined}
                               data-column={c.id}
                               data-kind={c.kind}
+                              data-part={partOf(c)}
                               data-pin={pin.has(c.id) || undefined}
-                              style={stick(c)}
+                              {...marks}
+                              style={{ ...style, ...stick(c) }}
                               tabIndex={-1}
                               data-copy={String(c.value(r) ?? "")}
                             >
@@ -1215,6 +1282,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         key={c.id}
                         data-column={c.id}
                         data-kind={c.kind}
+                        data-part={partOf(c)}
                         data-pin={pin.has(c.id) || undefined}
                         style={stick(c)}
                       >
@@ -1397,6 +1465,30 @@ function useEdge(wrap: RefObject<HTMLElement | null>, held: number) {
       box.removeEventListener("scroll", more);
     };
   });
+}
+/** Lights the head of the column that the pointer or the focus is in: down a long table the eye loses which one it is. Written past React, which would draw every row again for it. */
+function useColumnAt(wrap: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const list = wrap.current;
+    if (!list) return;
+    const light = (e: Event) => {
+      const cell = e.type === "pointerleave" ? null : (e.target as Element).closest<HTMLElement>("tbody [data-column]"),
+        table = cell?.closest("table"),
+        head =
+          table && table.parentElement?.closest("table") === null
+            ? [...table.querySelectorAll<HTMLElement>("thead [data-column]")].find(
+                (th) => th.dataset.column === cell!.dataset.column,
+              )
+            : undefined;
+      for (const was of list.querySelectorAll("thead [data-at]")) if (was !== head) was.removeAttribute("data-at");
+      head?.setAttribute("data-at", "");
+    };
+    const on = ["pointerover", "pointerleave", "focusin"] as const;
+    for (const name of on) list.addEventListener(name, light);
+    return () => {
+      for (const name of on) list.removeEventListener(name, light);
+    };
+  }, [wrap]);
 }
 /** Brings the row that a page opened into view, such as with the steps of the side panel, and no further than it takes. Again when it closes on a phone, where the panel stood in place of the list. */
 function useOpened(p: {
@@ -1655,5 +1747,5 @@ export function toCsv<T>(rows: T[], columns: Column<T>[]): string {
       s = `'${s}`;
     return /[",;\t\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return `\ufeff${[columns.map((c) => q(c.group ? `${c.group} ${c.header}` : c.header)), ...rows.map((r) => columns.map((c) => q(c.value(r))))].map((l) => l.join(",")).join("\r\n")}`;
+  return `\ufeff${[columns.map((c) => q(c.group ? `${c.group} ${c.header}` : c.header)), ...rows.map((r) => columns.map((c) => q(missing(c, r) ? null : c.value(r))))].map((l) => l.join(",")).join("\r\n")}`;
 }

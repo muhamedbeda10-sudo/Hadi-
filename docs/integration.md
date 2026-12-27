@@ -107,6 +107,68 @@ const [shown, setShown] = useState<string[]>([]);
 - `full` adds the button; without it nothing changes. It fills the window of the browser, under menus, dialogs, messages and the side panel, which stands beside it; the browser's own full screen (F11) is something else. What the page holds round the table is out of reach until it is back, so what narrows the rows there and is needed meanwhile belongs in `toolbar`. None of the table's parents may have a `transform` or a `filter` in css. A window of the application's own opens over it when its place in the page is empty before, or made then, and its `z-index` is above `--hd-z-panel` by more than 7; Hadi's need nothing.
 - `onShown` is called when the rows, or their order, change, not on each drawing. The keys are of all the rows that pass, on other pages and in closed groups too; with `server`, of the page alone, so figures over all of them come from the server. For a long list keep the keys in a `Set`.
 
+## A table with many columns
+
+For rows that go through stages, one part or several. First where each part stopped, one cell a part; every stage behind a switch in `toolbar`.
+
+```tsx
+import { StageStop, stoppedAt } from "hadi-ui/production";
+
+// One order: { id, parts: { cover: { asked: 30, made: { cut: 30, weld: 22 } } } }. A part it does not have is not there.
+// `parts` and `stations` are lists of { id, name }, the stations in the order of the work; `view` is the page's own state, "first" or "every".
+const stagesOf = (p) => stations.map((s) => ({ name: s.name, done: p.made[s.id] ?? 0 }));
+
+// Neither a part that is not there nor one with nothing asked for.
+const has = (id) => (r) => !!r.parts[id] && r.parts[id].asked !== 0;
+
+const first = parts.map(({ id, name }) => ({ id, header: name, width: 190,
+  applies: has(id),
+  // Asked for, and not known yet how many: a dash.
+  value: (r) => { if (r.parts[id].asked == null) return null;
+    const at = stoppedAt(r.parts[id].asked, stagesOf(r.parts[id]));
+    return at ? `${at.at}. ${at.name}` : `${stations.length + 1}. Finished`; },
+  cell: (r) => <StageStop name={`${r.id}, ${name}`} quantity={r.parts[id].asked} stages={stagesOf(r.parts[id])} /> }));
+
+const every = parts.flatMap(({ id, name }) => {
+  const same = { group: name, kind: "number", applies: has(id) };
+  return [
+    { ...same, id: `${id}.asked`, header: "Asked", width: 76, value: (r) => r.parts[id].asked },
+    ...stations.map((s) => ({ ...same, id: `${id}.${s.id}`, header: s.name, width: 68,
+      value: (r) => r.parts[id].made[s.id], of: (r) => r.parts[id].asked })),
+  ];
+});
+
+<DataTable key={view} name={`plan-${view}`} phone={view === "first" ? "cards" : "scroll"} columns={[orderColumn, ...(view === "first" ? first : every)]} … />
+```
+
+- **It stops at the first stage that has not made all that was asked,** and what is left is what is left there, not at the last stage. Asked 30, cut 30, weld 22, painted 12: "Weld 8 left". An application that counts it another way gives `stopped`, and asks one function of its own for the cell and for `value`.
+- `value` is what the column sorts, filters and exports by. With the number of the stage in front it sorts in the order of the work, and what is finished comes last. It does not hold what is left: a file with the figures is written from the table with every stage.
+- The two tables have other columns, so each has its own `name` and `key`. A filter that both need stands in `toolbar`, on the page's own state.
+- `applies` is for a part the row does not have: `value`, `cell` and `of` are not asked for that row. The cell is empty, a card leaves the line out, and the row counts nowhere for that column. What is not known yet is not that: it stays a dash.
+- `of` fills the cell as far as the figure has come. Give the figure as it is, 0 too: 0 is drawn pale by itself, and a dash would say that nobody knows.
+- A cell that is only a dash is pale by itself when `cell` gives the dash as plain text, not inside an element.
+- Leave the ground of the cells, their lines and their alignment to the table: css of the application's own that greys cells or centres figures goes.
+
+## The parts of an order in one cell
+
+One small upright bar for each part, as high as its finished units of the quantity, for a list of orders.
+
+```tsx
+import { PartBars } from "hadi-ui/production";
+
+// `parts` is the application's one list of { id, name, short }, the same for every row; `short` is two letters.
+{ id: "parts", header: "Parts", width: 210,
+  value: (o) => o.heldAt ?? "",
+  cell: (o) => <PartBars name={o.id} quantity={o.quantity} heldAt={o.heldAt}
+    parts={parts.map(({ id, name, short }) =>
+      id in o.made ? { name, short, done: o.made[id] } : { name, short, applies: false })} /> }
+```
+
+- `done` is 0 where nothing is made, and `null` where nobody knows yet: they are drawn apart. `applies: false` is for a part the order does not have; it keeps its place, so that a part stands in the same place in every row.
+- `heldAt` is the name of the part that holds the order, by the application's own rule. The shortest bar is not marked by itself: it would mark a part in every order, those on time too.
+- `value` is what the column sorts, filters and exports by. Where a file has to hold the figures, give `toCsv` a column for each part in its place.
+- The cell opens its own words, so its column takes no `about`.
+
 ## A layer that explains
 
 One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.

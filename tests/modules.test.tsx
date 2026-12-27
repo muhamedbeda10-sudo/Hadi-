@@ -19,6 +19,111 @@ const mat = (code: string, ...v: (number | null | [number])[]): M.PlannedMateria
   available: 0,
   balances: v.map((x) => (Array.isArray(x) ? { value: x[0], unconfirmed: true } : { value: x })),
 });
+describe("where the work stopped", () => {
+  const stages = (...done: number[]) => done.map((n, i) => ({ name: ["Cut", "Weld", "Blast", "Paint"][i]!, done: n }));
+  it("is the first stage that lacks some, with what is left there and not at the end", () => {
+    expect(Pr.stoppedAt(30, stages(30, 30, 22, 12))).toEqual({ at: 3, name: "Blast", left: 8 });
+    expect(Pr.stoppedAt(30, stages(0, 0, 0, 0))).toEqual({ at: 1, name: "Cut", left: 30 });
+    // One piece short is short.
+    expect(Pr.stoppedAt(30, stages(30, 30, 30, 29))).toEqual({ at: 4, name: "Paint", left: 1 });
+    // A stage before it that lacks some comes first, also where a later one was written down already.
+    expect(Pr.stoppedAt(10, stages(10, 4, 10, 0))).toEqual({ at: 2, name: "Weld", left: 6 });
+    expect(Pr.stoppedAt(30, stages(30, 30, 30, 31))).toBeNull();
+  });
+  it("says it in one cell and shows every stage on a press", async () => {
+    show(<Pr.StageStop name="WO-1, Cover" quantity={30} stages={stages(30, 30, 22, 12)} />);
+    await userEvent.click(screen.getByRole("button", { name: "Blast 8 left" }));
+    const panel = screen.getByRole("dialog", { name: "WO-1, Cover" });
+    expect(panel).toHaveTextContent("Cut30 of 30Weld30 of 30Blast22 of 308 leftPaint12 of 3018 left");
+    expect(panel.querySelector("[data-at]")).toHaveTextContent("Blast");
+  });
+  it("finished is a word, no stages is a dash, and the application's own place wins", () => {
+    show(
+      <>
+        <Pr.StageStop name="a" quantity={5} stages={stages(5, 5)} />
+        <p data-testid="none">
+          <Pr.StageStop name="b" quantity={5} stages={[]} />
+          <Pr.StageStop name="d" quantity={0} stages={stages(0, 0)} />
+        </p>
+        <Pr.StageStop name="c" quantity={5} stages={stages(5, 1)} stopped={{ name: "Gate", left: 2 }} />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Finished" })).toBeInTheDocument();
+    expect(screen.getByTestId("none")).toHaveTextContent("——");
+    expect(screen.getByRole("button", { name: "Gate 2 left" })).toBeInTheDocument();
+  });
+  it("a bar for each part: not begun, not known and not there stay apart, and only the named one holds the order", async () => {
+    const part = (short: string, done?: number | null, applies?: boolean) => ({
+      name: `Part ${short}`,
+      short,
+      done,
+      applies,
+    });
+    const all = [
+      part("A", 40),
+      part("B", 39),
+      part("C", 0),
+      part("D", null),
+      part("E", 5, false),
+      part("F", 44),
+      part("G", 1),
+    ];
+    const { container } = show(<Pr.PartBars name="WO-1" quantity={40} parts={all} heldAt="Part B" />);
+    const cell = screen.getByRole("button", {
+      name: "WO-1: Part A 40 of 40, Part B 39 of 40 (1 left) (holds the order), Part C 0 of 40 (40 left), Part D not known, Part E not in this order, Part F 44 of 40 (4 over), Part G 1 of 40 (39 left)",
+    });
+    const bars = [...cell.querySelectorAll<HTMLElement>("[data-state]")];
+    expect(bars.map((b) => b.dataset.state)).toEqual(["full", "some", "zero", "unknown", "none", "over", "some"]);
+    expect(bars.map((b) => "held" in b.dataset)).toEqual([false, true, false, false, false, false, false]);
+    // Almost finished is not drawn full, nor begun empty.
+    const high = (i: number) => bars[i]!.querySelector<HTMLElement>("i > i")!.style.blockSize;
+    expect([high(0), high(1), high(5), high(6)]).toEqual(["100%", "90%", "100%", "12%"]);
+    await userEvent.click(cell);
+    const panel = screen.getByRole("dialog", { name: "WO-1" });
+    expect(panel).toHaveTextContent("B Part B39 of 401 left, holds the order");
+    expect(panel).toHaveTextContent("E Part Enot in this order");
+    expect(container.querySelectorAll("[data-held]")).toHaveLength(1);
+  });
+  it("marks no part by itself, nor one the order does not have; nothing asked for is a dash unless something was made", () => {
+    const { container } = show(
+      <>
+        <Pr.PartBars
+          name="a"
+          quantity={9}
+          parts={[
+            { name: "x", short: "x", done: 1 },
+            { name: "y", short: "y", done: 9 },
+          ]}
+        />
+        <Pr.PartBars
+          name="b"
+          quantity={9}
+          heldAt="y"
+          parts={[
+            { name: "x", short: "x", done: 1 },
+            { name: "y", short: "y", applies: false },
+          ]}
+        />
+        <p data-testid="none">
+          <Pr.PartBars name="c" quantity={9} parts={[]} />
+          <Pr.PartBars name="d" quantity={0} parts={[{ name: "x", short: "x", done: 0 }]} />
+        </p>
+        <Pr.PartBars name="e" quantity={0} parts={[{ name: "x", short: "x", done: 3 }]} />
+      </>,
+    );
+    expect(container.querySelector("[data-held]")).toBeNull();
+    expect(screen.getByTestId("none")).toHaveTextContent("——");
+    expect(screen.getByRole("button", { name: "e: x 3 of 0 (3 over)" })).toBeInTheDocument();
+  });
+  it("what is left is one figure, in the cell and in what it opens", async () => {
+    show(<Pr.StageStop name="a" quantity={10} stages={stages(10, 6)} stopped={{ name: "Weld", left: 2 }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Weld 2 left" }));
+    expect(screen.getByRole("dialog", { name: "a" })).toHaveTextContent("Cut10 of 10Weld6 of 102 left");
+    show(<Pr.StageStop name="b" quantity={10} stages={stages(10, 6)} stopped={null} />);
+    await userEvent.click(screen.getByRole("button", { name: "Finished", hidden: true }));
+    expect(screen.getByRole("dialog", { name: "b" })).not.toHaveTextContent("left");
+  });
+});
 describe("materials", () => {
   it("below zero is short even when supply is not confirmed; unknown is not zero", () => {
     expect(M.balanceState({ value: -1, unconfirmed: true })).toBe("short");

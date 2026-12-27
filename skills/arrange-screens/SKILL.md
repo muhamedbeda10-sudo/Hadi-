@@ -84,7 +84,8 @@ Draw each page also empty (what will stand here and how to start), loading, fail
 4. A code, a date and a figure keep to one line. Only words wrap. A second line stands on the edge of its own column.
 5. An empty or one-line block is a sentence, not a card.
 6. Work tables use the compact density.
-7. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
+7. A row that goes through stages shows first where it stopped and what is left there, one cell for each part. The table with every stage stays one press away: `of` fills each cell as far as the work has come, `applies` leaves empty what the row does not have, `group` draws the line between the parts. A figure that repeats the one beside it, a dash and a grey block say nothing: none of them may weigh as much as the figure that does.
+8. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
 <!-- /guide -->
 
 ## 4. Draw it before building it
