@@ -517,6 +517,33 @@ const stays = async (how) => {
       end.left < 2 && end.page === 700,
       JSON.stringify(end),
     );
+    // Over 1023 px the shell has another bar: a tablet turned, or a window pulled wider.
+    const { width, height } = page.viewportSize();
+    await page.setViewportSize({ width: width > 1023 ? 1000 : 1366, height });
+    await page.waitForTimeout(300);
+    const turned = await now();
+    say(
+      `${who} it stays whole when the shell changes its bar`,
+      turned.fits && turned.high > 400,
+      JSON.stringify(turned),
+    );
+    // In a card, which is as high as what is in it, a record that comes late gets its room.
+    await page.setViewportSize({ width, height });
+    await page.addStyleTag({
+      content:
+        ".hd-beside{overflow:visible}:has(>.hd-beside){overflow:hidden;border:1px solid;block-size:auto!important;flex:none!important}.hd-beside-main{min-block-size:0!important;block-size:200px;overflow:hidden}.hd-panel-body>*{display:none}.hd-panel-body::after{block-size:20px}",
+    });
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    const short = await now();
+    await page.addStyleTag({ content: ".hd-panel-body::after{block-size:3000px!important}" });
+    await page.waitForTimeout(300);
+    const late = await now();
+    say(
+      `${who} a record that comes late in a card gets its room`,
+      short.high < 400 && late.high > 400,
+      `${short.high} ${late.high}`,
+    );
   } catch (e) {
     stuck(e);
   }

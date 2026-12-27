@@ -615,43 +615,73 @@ export function SidePanel({
     const el = panel.current,
       beside = el?.parentElement;
     if (!el || small || !beside?.matches(".hd-beside")) return;
-    // What it scrolls in: an area of the application's own, the panel it lies in, or the page, where the bar on top covers a part.
-    let area = beside.parentElement;
-    while (area && area !== document.body && !/auto|scroll|hidden/.test(getComputedStyle(area).overflowY))
-      area = area.parentElement;
-    if (area === document.body) area = null;
-    const bar = area ? null : (el.closest(".hd-shell")?.querySelector<HTMLElement>(".hd-workbar,.hd-smallbar") ?? null);
     let next = 0,
-      was = "";
-    const place = () => {
-        const box = area?.getBoundingClientRect(),
-          under = bar?.offsetHeight ?? 0,
-          first = box ? box.top : under,
+      was = "",
+      sized = true,
+      area: HTMLElement | null = null,
+      bar: HTMLElement | null = null,
+      tall = 0;
+    const inner = body.current,
+      // What it scrolls in: an area of the application's own, the panel it lies in, or the page, where the bar on top covers a part.
+      measure = () => {
+        area = beside.parentElement;
+        while (area && area !== document.body && !/auto|scroll|hidden/.test(getComputedStyle(area).overflowY))
+          area = area.parentElement;
+        if (area === document.body) area = null;
+        if (!area) return;
+        // How high the area can get, asked with a panel as high as the window: one that follows its content, such as a card, is no limit.
+        const read = inner?.scrollTop ?? 0,
+          room = el.style.getPropertyValue("--hd-panel-room");
+        el.style.minBlockSize = `${window.innerHeight}px`;
+        el.style.setProperty("--hd-panel-room", `${window.innerHeight}px`);
+        tall = area.getBoundingClientRect().height;
+        el.style.minBlockSize = "";
+        if (room) el.style.setProperty("--hd-panel-room", room);
+        else el.style.removeProperty("--hd-panel-room");
+        if (inner && inner.scrollTop !== read) inner.scrollTop = read;
+      },
+      place = () => {
+        if (sized) measure();
+        sized = false;
+        // Asked each time: the shell changes its bar with the width of the window.
+        const now = area
+          ? null
+          : (el.closest(".hd-shell")?.querySelector<HTMLElement>(".hd-workbar,.hd-smallbar") ?? null);
+        if (now && now !== bar) see?.observe(now);
+        bar = now;
+        if (area) el.style.setProperty("--hd-beside-top", "0px");
+        else if (bar) el.style.setProperty("--hd-beside-top", `${bar.offsetHeight}px`);
+        // Without a bar of the shell the application may say it itself, for a head of its own.
+        else el.style.removeProperty("--hd-beside-top");
+        const top = area?.getBoundingClientRect().top ?? 0,
+          first = Math.max(top, 0) + (parseFloat(getComputedStyle(el).insetBlockStart) || 0),
           foot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hd-bottom-size")) || 0,
-          end = box ? Math.min(box.bottom, window.innerHeight) : window.innerHeight - foot,
+          end = area ? Math.min(top + tall, window.innerHeight) : window.innerHeight - foot,
           room = Math.ceil(end - Math.max(first, el.getBoundingClientRect().top)),
-          now = `${Math.max(Math.min(320, end - first), room)}px`;
-        if (`${under} ${now}` === was) return;
-        was = `${under} ${now}`;
-        el.style.setProperty("--hd-beside-top", `${under}px`);
-        el.style.setProperty("--hd-panel-room", now);
+          high = `${Math.max(Math.min(320, end - first), room)}px`;
+        if (high === was) return;
+        was = high;
+        el.style.setProperty("--hd-panel-room", high);
       },
       soon = () => {
         cancelAnimationFrame(next);
         next = requestAnimationFrame(place);
       },
-      see = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(soon);
+      again = () => {
+        sized = true;
+        soon();
+      },
+      see = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(again);
     place();
-    see?.observe(beside);
-    see?.observe(document.body);
-    if (bar) see?.observe(bar);
+    // Whatever changes its place changes the size of one of these.
+    for (let up: HTMLElement | null = beside; up; up = up.parentElement) see?.observe(up);
     window.addEventListener("scroll", soon, { capture: true, passive: true });
-    window.addEventListener("resize", soon);
+    window.addEventListener("resize", again);
     return () => {
       cancelAnimationFrame(next);
       see?.disconnect();
       window.removeEventListener("scroll", soon, true);
-      window.removeEventListener("resize", soon);
+      window.removeEventListener("resize", again);
       el.style.removeProperty("--hd-beside-top");
       el.style.removeProperty("--hd-panel-room");
     };
