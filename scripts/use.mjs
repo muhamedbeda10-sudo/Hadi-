@@ -1457,28 +1457,32 @@ const tables = async ([lang, theme, width]) => {
     // A long head: whole on two lines, and past that dots that can be seen. The lines of the figures end where the figures do.
     await go("table");
     const long = page.getByRole("region", { name: L("Orders with long heads", "أوامر برؤوس طويلة") });
-    const heads = await long.evaluate((box) => {
-      const all = [...box.querySelectorAll(".hd-th .hd-clip")],
-        at = (e) => {
-          const r = document.createRange();
-          r.selectNodeContents(e);
-          return r.getBoundingClientRect();
-        },
-        rtl = getComputedStyle(box).direction === "rtl",
-        end = (r) => (rtl ? r.left : r.right),
-        one = parseFloat(getComputedStyle(all[0]).lineHeight),
-        // A number's head of two words, in a column too narrow for both.
-        figures = all[2],
-        cell = box.querySelectorAll("tbody tr td")[1];
-      box.querySelectorAll("col")[2].style.width = "76px";
-      const two = {
-        lines: Math.round(figures.clientHeight / one),
-        cut: figures.scrollHeight > figures.clientHeight + 1 || figures.scrollWidth > figures.clientWidth + 1,
-        off: Math.abs(end(at(figures)) - end(at(cell))),
-      };
-      figures.textContent = "one two three four five six seven eight nine ten eleven twelve";
-      return { ...two, most: Math.round(figures.clientHeight / one), title: figures.closest("[title]")?.title ?? "" };
-    });
+    const heads = await long.evaluate(
+      (box, narrow) => {
+        const all = [...box.querySelectorAll(".hd-th .hd-clip")],
+          at = (e) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            return r.getBoundingClientRect();
+          },
+          rtl = getComputedStyle(box).direction === "rtl",
+          end = (r) => (rtl ? r.left : r.right),
+          one = parseFloat(getComputedStyle(all[0]).lineHeight),
+          // A number's head of two words, in a column too narrow for both.
+          figures = all[2],
+          cell = box.querySelectorAll("tbody tr td")[1];
+        box.querySelectorAll("col")[2].style.width = narrow;
+        const two = {
+          lines: Math.round(figures.clientHeight / one),
+          cut: figures.scrollHeight > figures.clientHeight + 1 || figures.scrollWidth > figures.clientWidth + 1,
+          off: Math.abs(end(at(figures)) - end(at(cell))),
+        };
+        figures.textContent = "one two three four five six seven eight nine ten eleven twelve";
+        return { ...two, most: Math.round(figures.clientHeight / one), title: figures.closest("[title]")?.title ?? "" };
+        // The Arabic words are shorter, and since the button takes no room from them 76 pixels hold both on one line.
+      },
+      L("76px", "62px"),
+    );
     say(
       `${who} a long head is whole on two lines, over its figures, and never takes three`,
       heads.lines === 2 && !heads.cut && heads.off < 2 && heads.most === 2 && heads.title.length > 5,
