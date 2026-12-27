@@ -86,7 +86,7 @@ export function Gantt({
   onMove,
   onOpen,
   weekend = [5],
-  dayWidth: fullDay = 34,
+  dayWidth: wanted = 34,
   name,
   aside,
 }: GanttProps) {
@@ -94,12 +94,13 @@ export function Gantt({
     { format, dir, t: words } = useHadi();
   const small = useMedia("(max-width: 640px)"),
     names = small ? 120 : 180,
+    // A day is never drawn under four pixels.
+    fullDay = Math.max(4, wanted),
     // Today is one of the days drawn.
     ahead = today ? daysBetween(from, today) : -1,
     zoom = useZoom({
       name: name && `plan.${name}`,
-      // A day is never drawn under four pixels.
-      min: Math.max(0.25, Math.min(1, 4 / fullDay)),
+      min: Math.max(0.25, 4 / fullDay),
       max: 4,
       axis: "x",
       fixed: names,

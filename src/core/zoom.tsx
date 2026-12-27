@@ -61,7 +61,7 @@ export function useZoom({
   // The point that must not move: where it lies in the content at 100%, and where it shows in the box.
   const hold = useRef<{ x: number; y: number; px: number; py: number; to: number } | null>(null);
   // Where the buttons mean `stays` to stand, and how far the box was moved for it: at an end of the content it cannot stand there, and the way back leads to where it was.
-  const meant = useRef<{ px: number; left: number } | null>(null);
+  const meant = useRef<{ px: number; left: number; stays: number } | null>(null);
   const rtl = () => !!el && getComputedStyle(el).direction === "rtl";
   const change = (next: number, at?: { x: number; y: number }) => {
     const to = clampZoom(next, min, max);
@@ -70,12 +70,13 @@ export function useZoom({
       const r = el.getBoundingClientRect();
       // Buttons keep the start and the top in place, or what `stays`; the wheel and the fingers keep what they point at.
       const left = Math.abs(el.scrollLeft),
-        same = !at && meant.current && Math.abs(meant.current.left - left) < 2 ? meant.current.px : null,
+        was = meant.current,
+        same = !at && was && was.stays === stays && Math.abs(was.left - left) < 2 ? was.px : null,
         there = stays == null ? -Infinity : (same ?? fixed + stays * zoom - left),
         kept = !at && there >= fixed && there <= el.clientWidth,
         px = at ? Math.max(fixed, rtl() ? r.right - at.x : at.x - r.left) : kept ? there : fixed,
         py = at ? at.y - r.top : 0;
-      meant.current = kept ? { px, left } : null;
+      meant.current = kept ? { px, left, stays: stays! } : null;
       hold.current = { x: kept ? stays! : (left + px - fixed) / zoom, y: (el.scrollTop + py) / zoom, px, py, to };
     }
     keep(to);
