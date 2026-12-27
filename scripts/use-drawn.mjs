@@ -119,6 +119,13 @@ const drawn = async ([lang, theme, width, height]) => {
         return row ? row.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom : NaN;
       }, next);
       say(`${who} another one opened behind it is brought into sight`, at <= 1, at);
+      // The same one, closed and opened again behind it.
+      await rows.evaluate((e) => (e.scrollTop = 0));
+      await turn(0);
+      await close();
+      await other.click();
+      await turn(1);
+      say(`${who} the same one opened again is brought into sight`, (await top(rows)) > 0, await top(rows));
       await turn(0);
     } else {
       const was = await top(bars).catch(() => -1);
@@ -205,6 +212,18 @@ const drawn = async ([lang, theme, width, height]) => {
       `${who} the table comes back in its place`,
       (await rows.isVisible()) && !(await page.locator("[data-whole]").count()),
     );
+    // A table as long as its rows, on the same page.
+    await open("demo/quality/drawnlong");
+    await turn(1);
+    await side("table").evaluate((e) => (e.scrollTop = e.scrollHeight));
+    await page.evaluate(() => scrollTo(0, 99999));
+    await page.waitForTimeout(200);
+    const end = await side("table").evaluate((e) => {
+      const all = [...e.querySelectorAll("tbody tr, .hd-cards > li")].filter((r) => r.offsetHeight);
+      return all.at(-1).getBoundingClientRect().bottom;
+    });
+    const over = (await steps.boundingBox()).y;
+    say(`${who} the last row of a long table comes clear of the bar`, end <= over + 1, `${end} ${over}`);
     // In a card of a page that is as long as what it holds.
     await open("tiles");
     say(

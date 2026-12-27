@@ -1781,7 +1781,9 @@ function useOpened(p: {
     const at = `${p.known} ${p.openKey ?? ""}`,
       { left } = before.current;
     if (!p.seen) {
-      before.current.left ??= before.current.in;
+      // Something else was open meanwhile: also the same row, closed and opened again.
+      const was = left ?? before.current.in;
+      before.current.left = at === was ? was : "other";
       return;
     }
     before.current = { in: at };

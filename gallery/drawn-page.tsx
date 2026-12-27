@@ -17,8 +17,8 @@ const ORDERS: Order[] = Array.from({ length: 42 }, (_, i) => ({
 })).sort((a, b) => b.late - a.late);
 
 /** The drawing first and its table behind one press, over the same rows, with the filters above both and the same panel from both: `#/demo/quality/drawn`. Every order is made up.
- * `#/demo/quality/drawnsteps` has a bar of steps over it, a chart that takes the height that is left, and a choice that the browser's Back undoes. */
-export function Drawn({ l, steps }: { l: L; steps?: boolean }) {
+ * `#/demo/quality/drawnsteps` has a bar of steps over it, a chart that takes the height that is left, and a choice that the browser's Back undoes; `drawnlong` the same with a table as long as its rows. */
+export function Drawn({ l, steps, long }: { l: L; steps?: boolean; long?: boolean }) {
   const [lines, setLines] = useState<string[]>([]),
     [open, setOpen] = useState<string | null>(null),
     [view, setView] = useState<H.DrawnView>("drawing");
@@ -118,7 +118,7 @@ export function Drawn({ l, steps }: { l: L; steps?: boolean }) {
               noun={{ one: l("order", "أمر"), other: l("orders", "أمر") }}
               rows={rows}
               rowKey={(o) => o.id}
-              fill
+              fill={!long}
               full
               phone="cards"
               onOpen={(o) => setOpen(o.id)}
