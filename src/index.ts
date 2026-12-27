@@ -107,6 +107,7 @@ export {
   type DataTableProps,
   type Grouping,
   type Level,
+  type Bar,
   emptyState,
   type Sort,
   type PageFilters,
@@ -136,6 +137,7 @@ export { Wall, type WallPage, type WallProps, type WallRow, WallRows, WallStand 
 export { type Talk, Talks, type TalksProps } from "./core/talks";
 export * from "./core/toast";
 export * from "./core/trend";
+export { type Hue } from "./core/hue";
 export { Microphone, ReadAloud } from "./core/voice";
 export {
   RingPlaces,

@@ -174,6 +174,42 @@ For figures of one kind beside each other, such as machines by day. Each part st
 - **`now`** marks one column, from its head to the foot. One in a table.
 - `level` and `of` do not go together in one column: `of` is how far a figure has come to what was asked, `level` how it stands to what is usual. A total shows no level. Both want numbers: a figure that comes from the server as text shows neither.
 
+## Drawings in a table
+
+What makes one table of several easy to tell apart and quick to read. Each part stands alone, and a table that gives none of them looks as it did.
+
+```tsx
+<DataTable
+  hue={lines.indexOf(line) + 1}
+  none="No open orders in this line."
+  groupBy={{ key: (r) => r.product, mark: (id) => <Sign name="transformer" /> }}
+  columns={[
+    { id: "id", header: "Order", value: (r) => r.id, pinned: true, mark: (r) => <PartSign of={r} /> },
+    ...stages.map((s) => ({ id: s.id, header: s.name, sign: s.sign, kind: "number", paleZero: true,
+      value: (r) => r.made[s.id], of: (r) => r.quantity })),
+    { id: "made", header: "Made", kind: "number", width: 170, value: (r) => r.made.done, bar: { to: (r) => r.quantity } },
+    { id: "late", header: "Days late", kind: "number", width: 150, value: (r) => r.daysLate, paleZero: true, bar: { hue: "danger" } },
+    { id: "week", header: "Last 7 days", width: 116, value: (r) => r.week.at(-1),
+      cell: (r) => <Spark values={r.week} label="Made, last 7 days" /> },
+    { id: "people", header: "People", width: 130, value: (r) => r.came,
+      cell: (r) => <Tally label="People" figure={r.came} items={[
+        { label: "came", count: r.came, hue: "success" },
+        { label: "absent", count: r.absent, hue: "danger" },
+        { label: "on leave", count: r.leave, hollow: true } ]} /> },
+  ]}
+  …
+/>
+```
+
+- **`hue` of the table** is for one of several on a page, such as a line of products: `"main"` for the colour of the application, or a number from 1 on. It stands under the heads and in what `of`, `level` and `bar` fill, on paper too, and on a phone's card `of` is a line under the figure. A tone, such as `"danger"`, only where the table itself is a state.
+- **`sign` of a column** is a drawing over the word of its head, and **`mark`** one before what a cell or a group is called. They say nothing to a screen reader, so the word stays. Give the first column about 40 px more, for a name of a group keeps to it where a total follows.
+- **`bar`** draws a figure beside itself. Without `to`, the longest is the largest figure of all the rows, which says who has most; with a number, such as 24 for hours, it says how much of that; with a function, the whole is the row's own and what is left of it is drawn too. With `server` give `to`, for the table knows one page alone. `hue` may be a function, for a limit of the application's own. No bar where the figure is not known, is 0 with no whole of its own, or arrives as text. Give the column room for its longest words: a longer `cell` takes a second line, and the bars stay as long as their figures say.
+- **`paleZero`** where most rows have a 0 and the others are what counts. Not where a 0 is the bad news, nor beside `level`, which says by itself how a 0 stands.
+- **`of` or `bar`, not both,** for the same figure in one table: they say the same.
+- **`Spark`** shrinks with its column. A day nobody recorded is null: a gap, and never a 0.
+- **`Tally`** is for what a person can count, up to about forty. Things rather than people: `shape="bar"`. The figure goes before it, in `figure`. A mark in the colour of danger is a diamond and one of `hollow` a ring, so that no kind is told by its colour alone; give two other kinds in one cell no other colours without a figure for each.
+- **`none`** is one sentence in place of the whole table, while it has no rows, is not loading and has not failed, is not filtered by its own heads and does not fill the window. `toolbar` stays over it, so a choice there can be taken back. Use `empty` where there is something to do about it.
+
 ## The parts of an order in one cell
 
 One small upright bar for each part, as high as its finished units of the quantity, for a list of orders.
