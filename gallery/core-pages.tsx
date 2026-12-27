@@ -613,6 +613,7 @@ function Grouped({ l }: { l: L }) {
     weld: Math.max(0, r.qty - (i % 6) * 2),
     done: i % 24 < 8,
   }));
+  const [behind, setBehind] = useState(false);
   type Order = (typeof list)[number];
   const stage = (part: string, id: "cut" | "weld", header: string): H.Column<Order> => ({
     id: `${part}-${id}`,
@@ -629,10 +630,22 @@ function Grouped({ l }: { l: L }) {
       <H.DataTable
         fill
         label={l("Orders by product", "الأوامر حسب المنتج")}
+        name="gallery-by-product"
         noun={orderNoun(l)}
-        rows={list}
+        rows={behind ? list.filter((r) => r.weld < r.qty) : list}
         rowKey={(r) => r.id}
-        groupBy={{ key: (r) => r.product, closed: (_, of) => of.every((r) => r.done) }}
+        toolbar={
+          <H.Segmented
+            label={l("Show", "عرض")}
+            value={behind ? "behind" : "all"}
+            onChange={(v) => setBehind(v === "behind")}
+            options={[
+              { value: "all", label: l("All", "الكل") },
+              { value: "behind", label: l("Welding behind", "اللحام متأخر") },
+            ]}
+          />
+        }
+        groupBy={{ key: (r) => r.product, closed: (_, of) => of.every((r) => r.done), narrowed: behind }}
         columns={[
           { id: "id", header: l("Order", "الأمر"), value: (r) => r.id, width: 210, pinned: true },
           { id: "due", header: l("Due", "التسليم"), value: (r) => r.due, kind: "date", width: 130 },

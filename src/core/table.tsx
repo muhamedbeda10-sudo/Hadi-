@@ -127,6 +127,8 @@ export interface Grouping<T> {
   head?: (key: string, rows: T[]) => ReactNode;
   /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. While the heads' filters hold rows back, every group with a row that is left stands open, and afterwards each is as it was. The group of the row in `openKey` is opened with it. */
   closed?: (key: string, rows: T[]) => boolean;
+  /** While filters of the page's own hold rows back, which the table cannot know: the closed groups open then too, and go back as they were when it is empty or `false`. Best the filter itself as a text, such as `line`: a group closed by hand opens again when that becomes another one. The filters of the heads need nothing here. */
+  narrowed?: boolean | string;
   /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a warning, then again from the first), `"main"` for the colour of the application, or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
   hue?: (key: string, rows: T[]) => Hue | undefined;
   /** A small drawing before the name of the group, such as a `Sign`. */
@@ -360,11 +362,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const startsClosed = p.groupBy?.closed,
     groupHue = p.groupBy?.hue;
   const filtersOn = Object.values(state.filters).some((f) => f.length),
-    filters = filtersOn ? JSON.stringify(state.filters) : "",
+    byPage = p.groupBy?.narrowed || false,
+    filters = filtersOn || byPage ? JSON.stringify([state.filters, byPage]) : "",
     sameFilters = under.filters === filters,
     byHand = sameFilters ? under.of : NONE_TURNED,
     // A row that was looked for and lies in a closed group reads as if there were none. It stays so when only such rows are left.
-    narrowed = !!grouped && filtersOn && (fromServer || sorted.length < p.rows.length || (sameFilters && under.narrow));
+    narrowed =
+      !!grouped &&
+      (!!byPage || (filtersOn && (fromServer || sorted.length < p.rows.length || (sameFilters && under.narrow))));
   if (!sameFilters || under.narrow !== narrowed) setUnder({ filters, narrow: narrowed, of: byHand });
   const turnGroups = (keys: Iterable<string>, closed: boolean) => {
     const turn = (was: ReadonlyMap<string, boolean>) =>
@@ -383,18 +388,19 @@ export function DataTable<T>(p: DataTableProps<T>) {
       setTurned(new Map(turned).set(group, false));
       if (byHand.get(group)) setUnder({ filters, narrow: narrowed, of: new Map(byHand).set(group, false) });
     }
-  } else if (openKey === null && met !== null) setMet(null);
+  } else if (met !== null && met !== openKey) setMet(null);
   const lines = useMemo((): Line<T>[] => {
     if (!grouped || !groupOf) return rows.map((r) => ({ r }));
     // Settled once for a group, by all of its rows: a filter, or a row that was just finished, does not close it under the person's hands.
-    if (startsClosed && [...grouped.keys()].some((k) => !starts.has(k)))
+    // Of the rows that a filter of the page leaves, it is not asked.
+    if (startsClosed && !byPage && [...grouped.keys()].some((k) => !starts.has(k)))
       for (const [k, all] of gather(p.rows, groupOf)) if (!starts.has(k)) starts.set(k, startsClosed(k, all));
     return [...grouped].flatMap(([key, rows]): Line<T>[] => {
       const closed = narrowed ? (byHand.get(key) ?? false) : (turned.get(key) ?? starts.get(key) ?? false);
       const hue = hueOf(groupHue?.(key, rows));
       return [{ g: { key, hue, rows, closed } }, ...(closed ? [] : rows.map((r) => ({ r, hue })))];
     });
-  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, narrowed, byHand, p.rows]);
+  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, narrowed, byPage, byHand, p.rows]);
 
   // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
   const wantsCards = phone && p.phone === "cards",

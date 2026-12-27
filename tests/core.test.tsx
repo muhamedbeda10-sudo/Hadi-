@@ -985,6 +985,34 @@ describe("table", () => {
       Element.prototype.scrollIntoView = was;
     }
   });
+  it("a filter of the page's own opens the groups too, from the start as well, and which start closed is asked of all rows", async () => {
+    const asked = vi.fn((_: string, of: Row[]) => of.length === 2),
+      at = (name: string) => (
+        <H.HadiProvider theme="light">
+          <H.DataTable
+            label="t"
+            noun={{ one: "row", other: "rows" }}
+            rows={rows.filter((r) => r.name.includes(name))}
+            columns={columns}
+            rowKey={(r) => r.id}
+            groupBy={{ key: (r) => r.line, closed: asked, narrowed: name }}
+          />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(at("Tank"));
+    expect(heads()).toEqual(["A 1 row", "Tank"]);
+    expect(asked).not.toHaveBeenCalled();
+    rerender(at(""));
+    expect(heads()).toEqual(["A 2 rows", "B 1 row", "Cabinet"]);
+    rerender(at("a"));
+    expect(heads()).toHaveLength(5);
+    await userEvent.click(screen.getByRole("button", { name: /^A:/ }));
+    expect(heads()).toEqual(["A 2 rows", "B 1 row", "Cabinet"]);
+    rerender(at("Radiator"));
+    expect(heads()).toEqual(["A 1 row", "Radiator"]);
+    rerender(at(""));
+    expect(heads()).toEqual(["A 2 rows", "B 1 row", "Cabinet"]);
+  });
   it("the group of the row in the side panel opens with it, also when the rows come later, and can be closed", async () => {
     const at = (openKey: string | null, list = rows) => (
       <H.HadiProvider theme="light">

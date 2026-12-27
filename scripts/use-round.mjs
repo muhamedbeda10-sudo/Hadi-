@@ -164,13 +164,7 @@ const round = async ([lang, theme, width]) => {
     // A row that a filter finds in a closed group is in sight, and the group is closed again afterwards.
     if (!phone) {
       await open("table", ".hd-table");
-      await page.evaluate(() =>
-        document
-          .querySelector('.hd-group-name [aria-expanded="false"]')
-          .closest(".hd-table-wrap")
-          .setAttribute("data-tried", ""),
-      );
-      const table = page.locator("[data-tried]"),
+      const table = page.locator('[data-table="gallery-by-product"]'),
         shut = () => table.locator('.hd-group-name [aria-expanded="false"]').count(),
         rows = () => table.locator("tr[data-key]").count(),
         before = await shut();
@@ -198,6 +192,13 @@ const round = async ([lang, theme, width]) => {
         (await rows()) === 0 && (await shut()) > before,
         `${await rows()}`,
       );
+      const strip = table.locator(".hd-segmented>*");
+      await strip.last().click();
+      await page.waitForTimeout(300);
+      say(`${who} the page's own filter opens them too`, (await shut()) === 0 && (await rows()) > 0, await shut());
+      await strip.first().click();
+      await page.waitForTimeout(300);
+      say(`${who} and they are closed again after it`, (await rows()) === 0, `${await rows()}`);
     }
     await open("own", ".hd-mine");
     await page.locator(".hd-mine-top .hd-btn").last().click();
