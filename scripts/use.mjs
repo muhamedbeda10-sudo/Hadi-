@@ -2844,6 +2844,82 @@ await Promise.all(
     ["en", "dark", 390],
   ].map(levels),
 );
+// Drawings in a table: over a head, before a name, bars, the last days as a line, a mark for each person.
+const drawings = async ([lang, theme, width]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 900 },
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} drawings]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}&density=compact#/table`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const table = page.locator(".hd-table-wrap", { has: page.locator(".hd-cellbar") }).first(),
+    fill = () =>
+      table.evaluate(
+        (wrap) =>
+          getComputedStyle(wrap.querySelector("[data-reach]:not([data-reach='none'])")).backgroundImage +
+          getComputedStyle(wrap.querySelector(".hd-cellbar[data-whole] i")).backgroundColor,
+      );
+  await table.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const seen = await table.evaluate((wrap) => {
+    const near = (all) => Math.max(...all) - Math.min(...all) < 1,
+      wide = (e) => e.getBoundingClientRect().width,
+      inside = (e) => {
+        const a = e.getBoundingClientRect(),
+          b = e.closest("td,dd").getBoundingClientRect();
+        return a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
+      },
+      of = (id) => [...wrap.querySelectorAll(`[data-column="${id}"] .hd-cellbar`)],
+      late = wrap.querySelector(".hd-table") ? of("late") : [];
+    return {
+      // In one column all wholes are as long, and a bar is as long as its figure says.
+      tracks: near([...wrap.querySelectorAll(".hd-cellbar[data-whole] .hd-cellbar-line")].map(wide)),
+      lengths: near(
+        late
+          .filter((e) => +e.textContent > 1)
+          .map((e) => (wide(e.firstElementChild) / +e.textContent) * 10)
+          .concat(late.length ? [] : [0]),
+      ),
+      inside: [...wrap.querySelectorAll(".hd-spark,.hd-tally,.hd-cellbar")].every(inside),
+      uncut: [...wrap.querySelectorAll("td:has(>.hd-spark),td:has(>.hd-tally),td:has(>.hd-cellbar)")].every(
+        (e) => e.scrollWidth <= e.clientWidth,
+      ),
+      signs: wrap.querySelectorAll(".hd-marked>.hd-sign").length,
+      heads: wrap.querySelectorAll(".hd-th-sign").length,
+    };
+  });
+  say(
+    `${who} bars are as long as their figures say, and every drawing stands inside its cell`,
+    seen.tracks && seen.lengths && seen.inside && seen.uncut && seen.signs > 5 && (phone || seen.heads === 3),
+    JSON.stringify(seen),
+  );
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+  say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  const first = await fill();
+  await table.getByText(L("Line 2", "الخط 2"), { exact: true }).click();
+  const second = await fill();
+  say(`${who} each line fills in its own colour`, first !== second, `${first} ${second}`);
+  await table.getByText(L("A line without orders", "خط بلا أوامر"), { exact: true }).click();
+  const none = page.locator(".hd-table-none"),
+    alone = (await none.locator("table,ul").count()) === 0 && (await none.evaluate((e) => e.offsetHeight)) < 160;
+  await none.getByText(L("Line 1", "الخط 1"), { exact: true }).click();
+  await table.waitFor();
+  say(`${who} a line without orders is one sentence, with the way back over it`, alone);
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 390],
+    ["en", "dark", 390],
+  ].map(drawings),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);

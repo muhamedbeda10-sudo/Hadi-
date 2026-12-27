@@ -2,6 +2,20 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+**Drawings in a table,** by the owner's word of 27 December 2026 on the tables of one application. Off until an application gives them. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`sign` of a column, `mark` of a column and of `groupBy`:** a small drawing over the word of a head, and before the name in a cell or in the row of a group.
+- **`hue` of the table:** a colour for one of several on a page, under its heads and in what `of`, `level` and `bar` fill.
+- **`bar` of a column:** a figure as a bar beside it, for days late and hours, held to the largest, to a number, or to the row's own whole.
+- **`paleZero` of a column:** a 0 is pale.
+- **`none`:** one sentence in place of a table without rows.
+- **`Tally`:** one mark for each person or thing. `hue` of `groupBy` takes `"main"` too, the colour of the application.
+- **`Spark`** fits its cell, where a narrow column showed two stray dots after it; a day with nothing known on either side is a dot, where it was not drawn; and with one value known it is a dot in place of a dash. These come by themselves.
+
+**How to move over:** nothing has to change. "Drawings in a table" in `docs/integration.md`.
+
 ## 0.21.0 (2026-12-27)
 
 Out on the day it was asked for, by the owner's word of 27 December not to wait for the Thursday.

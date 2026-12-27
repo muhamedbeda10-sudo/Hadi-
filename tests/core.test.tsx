@@ -1291,6 +1291,111 @@ describe("a table with many columns", () => {
     expect(screen.getByRole("columnheader", { name: /Monday/ })).toHaveAttribute("aria-current", "true");
     expect(day("a")).toHaveAttribute("data-now");
   });
+  const bars = (list: [string, number | null, number][], bar: H.Bar<(typeof list)[number]>) => {
+    cleanup();
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={list}
+        rowKey={(r) => r[0]}
+        columns={[
+          { id: "id", header: "Order", value: (r) => r[0] },
+          { id: "day", header: "Days late", kind: "number", value: (r) => r[1], bar, paleZero: true },
+        ]}
+      />,
+    );
+    return (key: string) => day(key).querySelector<HTMLElement>(".hd-cellbar");
+  };
+  it("a figure as a bar: held to the largest, to a number, or to the row's own whole", () => {
+    const list: [string, number | null, number][] = [
+        ["most", 10, 20],
+        ["half", 5, 20],
+        ["none", 0, 20],
+        ["unknown", null, 20],
+        ["past", 30, 20],
+      ],
+      share = (e: HTMLElement | null) => e?.style.getPropertyValue("--share");
+    let at = bars(list.slice(0, 4), {});
+    expect(["most", "half", "none", "unknown"].map((k) => share(at(k)))).toEqual([
+      "1.000",
+      "0.500",
+      undefined,
+      undefined,
+    ]);
+    expect(day("none")).toHaveAttribute("data-empty");
+    expect(day("most").textContent).toBe("10");
+    at = bars(list, { to: 20, hue: (r) => (r[1]! > 9 ? "danger" : 2) });
+    expect(share(at("half"))).toBe("0.250");
+    expect(share(at("past"))).toBe("1.000");
+    expect(at("past")!.querySelector("i")).toHaveAttribute("data-hue", "danger");
+    expect(at("half")!.querySelector("i")).toHaveAttribute("data-hue", "3");
+    // What is left of a whole is drawn, so a 0 of it has its track and nothing in it.
+    at = bars(list, { to: (r) => r[2] });
+    expect(share(at("none"))).toBe("0.000");
+    expect(at("none")!.querySelector("i")).toBeNull();
+    expect(at("unknown")).toBeNull();
+  });
+  it("a drawing stands over the word of a head and before a name, and the word stays the name", () => {
+    levels([["a", 10, 100]], {
+      sign: <H.Sign name="core" />,
+      mark: () => <H.Sign name="reel" />,
+      level: undefined,
+    });
+    const head = screen.getByRole("columnheader", { name: /Monday/ });
+    expect(head.querySelector(".hd-th-sign .hd-sign")).toHaveAttribute("aria-hidden", "true");
+    expect(day("a").querySelector(".hd-marked>.hd-sign")).not.toBeNull();
+    expect(day("a").textContent).toBe("10");
+  });
+  it("a table without rows is one sentence, but not while it loads, has failed or is only filtered", () => {
+    const none = (more: Partial<H.DataTableProps<{ id: string }>>) => {
+      cleanup();
+      show(
+        <H.DataTable
+          label="Orders"
+          rows={[]}
+          rowKey={(r) => r.id}
+          columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+          none="No late orders."
+          toolbar={<button>Line 2</button>}
+          {...more}
+        />,
+      );
+      return !!screen.queryByText("No late orders.") && !screen.queryByRole("table");
+    };
+    expect(none({})).toBe(true);
+    expect(screen.getByRole("button", { name: "Line 2" })).toBeInTheDocument();
+    expect(none({ rows: [{ id: "a" }] })).toBe(false);
+    expect(none({ loading: true })).toBe(false);
+    expect(none({ error: { title: "Not read" } })).toBe(false);
+    expect(screen.getByText("Not read")).toBeInTheDocument();
+  });
+  it("one mark for each person, said once, and words where there are too many", () => {
+    const items = [
+      { label: "came", count: 3, hue: "success" as const },
+      { label: "on leave", count: 1, hollow: true },
+      { label: "absent", count: 0 },
+    ];
+    show(<H.Tally label="Welding" items={items} />);
+    const all = screen.getByRole("img", { name: "Welding: came 3, on leave 1" });
+    expect(all.children).toHaveLength(4);
+    cleanup();
+    show(<H.Tally label="Welding" items={[{ label: "came", count: 5000 }]} />);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText("came 5,000")).toBeInTheDocument();
+    cleanup();
+    show(<H.Tally label="Welding" items={[{ label: "came", count: Number.NaN }]} />);
+    expect(screen.getByText("—")).toBeInTheDocument();
+  });
+  it("a day alone among unknown ones is a dot, and only nothing known is a dash", () => {
+    const { container } = show(<H.Spark label="Made" values={[1, null, 5, null, 3, 4]} />);
+    expect(container.querySelectorAll("circle")).toHaveLength(3);
+    cleanup();
+    show(<H.Spark label="Made" values={[null, 5, null]} />);
+    expect(screen.getByRole("img", { name: "Made: 5" }).querySelectorAll("circle")).toHaveLength(1);
+    cleanup();
+    show(<H.Spark label="Made" values={[null, null]} />);
+    expect(screen.getByText("—")).toBeInTheDocument();
+  });
   it("the name of a group runs on over the columns beside a pinned one, up to the first total", () => {
     const list = ["a", "b"].map((id) => ({ id }));
     const runs = (total: number, more: Partial<H.DataTableProps<{ id: string }>> = {}) => {
