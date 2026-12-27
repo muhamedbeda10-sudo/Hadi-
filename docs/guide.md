@@ -61,7 +61,7 @@ What was tried in one application and is better there belongs to all of them. Ea
 1. **Signs of its own things.** Each page has a small model of what it is about, from the application's own work: `Sign` in the menu, and the same one wherever that page is named. A thing that is not there yet is put together from `SignBox`, `SignDrum` and `SignLine`. Fits every application whose menu stands at the side. With the pages on top (`nav="top"`) a wide screen shows their names alone, and the signs stand in the menu of a small screen: there it is worth it only where the application names its pages in other places too.
 2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the assistant and the bell, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
 3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
-4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application, and takes the place of hover words of the application's own. **It says what is not in sight already.** Over a cell or a state of a record: facts about that very record, such as who checked it last and when, what holds it, how it moved, what its figure is made of. A definition is one short line at most, and for a column it stands on the head. Where there is nothing new to say, no card opens. `about` of the column and `explain` say it, `words` what a word means. Rule 8 of "Every figure explains itself" in `docs/guide.md`.
+4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application, and takes the place of hover words of the application's own. **On every page, over each figure, state, record and link, it says what is not in sight already:** facts about that very record, such as who checked it last and when, what holds it, how it moved, what its figure is made of, with a small drawing where it helps. A definition is one short line at most, and for a column it stands on the head. A card is left out only where there is truly nothing new. `about` of the column, `explain` and `find` say it, `words` what a word means. Rule 8 of "Every figure explains itself" in `docs/guide.md`.
 5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, and with `steps` to go to the next row without going back. A wide table has `full`, and the bar of chosen rows begins with `Sums`.
 6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
 7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
@@ -294,14 +294,20 @@ A figure nobody can check is not believed, and two figures that disagree stop th
 5. Not known is a dash. No plan says "no plan".
 6. A figure with nothing to do when it is bad belongs in a report, not on a daily page.
 7. In a line of words a worked-out figure is `Explained`. In a table `about` of the column says it: over the head what the column counts, over a cell what the figure of that row is made of. A column's head says the unit once; its cells do not repeat it.
-8. **A card says something new, or there is none,** by the owner's word of 27 December 2026, who met the same cards in two applications: they repeated the number, said what the column means in general and named the file.
+8. **Every figure, link and record has a card, and there is news in it,** by the owner's words of 27 December 2026 in two applications: the cards held nothing that was not in sight and no drawing, and on the page of reports none opened. So on every page, reports too, ask of each figure, each state and each link to an order, a material or a person: what would somebody want to know next, without leaving this page? That is the card, with a small drawing where one shows more than words.
 
-   | Over | The card says | Not |
+   | Over | The news | Its drawing (the prop) |
    |---|---|---|
-   | A cell or a state of a record | Facts about that very record that its row does not show: when it was last checked and by whom, since when it stands so and what holds it, how it moved and by how much, what the figure is made of, what comes next | The number, the state or the name of the column over again; a definition or a source with nothing else |
-   | The head of a column, a figure over a page, a word nobody can guess that stands outside a list | What is counted and what is left out, in one short line | What the name says already |
+   | A figure of a record | What it is made of, how it moved and by how much, what is left against the pace that is needed | The sum in steps (`lines`), the last days or weeks (`course`) |
+   | A state | Since when, what holds it, when it was last checked and by whom | Where it stands among the others (`scale`), planned and actual (`days`) |
+   | A record, or a link to one | How far it has come, what holds it, what comes next | Finished, in work and not begun (`shares`), its days (`days`) |
+   | A figure over a page or in a report | What is counted in one short line, the plan, what weighs most in it | The last days or weeks (`course`), its parts (`shares`) |
+   | The head of a column, a word nobody can guess that stands outside a list | What it means, in one short line | None |
 
-   Words that would stand over any row are a definition, and it belongs on the head. The facts come from what the application has kept, and are never made up to fill a card: where a row has none, nothing opens. A card shows nobody what they may not see elsewhere, a name and a price above all.
+   - **Not in a card:** the number, the state or the name of the column over again; a definition or a source with nothing else. Words that would stand over any row are a definition, and it belongs on the head.
+   - **One drawing, two at most,** and three or four facts: a card is read in a few seconds.
+   - **First find the news, and leave a card out only where there is truly none.** The facts come from what the application has kept, and are never made up to fill a card. What it does not keep yet and people would want is a proposal in the report.
+   - **The same record has the same card on every page:** one function makes it. It shows nobody what they may not see elsewhere, a name and a price above all.
 
 ## Which shape for what
 

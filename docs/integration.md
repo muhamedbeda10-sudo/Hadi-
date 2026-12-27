@@ -185,14 +185,26 @@ const words: Record<string, Meaning> = { "On hold": { tone: "warning", counts: "
   // A row: its own sum, and what happened to it.
   : { lines: [{ label: "Needed", amount: r.need }, { label: "In the store", amount: -r.stock }, { label: "On its way", amount: -r.coming }, { label: "Short", amount: r.short }],
       facts: [{ label: "Last counted", value: format.date(r.countedOn), by: r.countedBy }, { label: "Short since", value: format.date(r.shortSince) }] } }
-<li ref={explain(() => ({ title: "Waits for a date", facts: [{ label: "Asked", value: "3 Dec", by: "Purchasing" }] }))}>
+// One function makes the card of an order, for every page, with a drawing of how far it has come.
+const orderCard = (o): Meaning => ({ title: o.id, sign: <Sign name="core" />,
+  shares: [{ label: "Its units", of: [{ label: "Finished", amount: o.done, tone: "success" }, { label: "Left", amount: o.count - o.done }] }],
+  facts: [{ label: "Held by", value: o.heldBy ?? "Nothing" }, { label: "Last entry", value: format.date(o.lastAt), by: o.lastBy }] });
+
+// A link to an order, wherever it stands: outside the component, or in useCallback.
+const find = (el) => { const id = el.getAttribute("href")?.match(/^\/orders\/([^/?#]+)$/)?.[1], o = id && orders.get(id); return o ? orderCard(o) : null; };
+
+// A figure over a page or in a report: its last days. In place of `how`, which holds words and a sum and no drawing.
+<div ref={explain(() => ({ title: "Made today", counts: "Whole units that passed painting.",
+  course: { label: "Last 5 days", names: ["Mon", "Tue", "Wed", "Thu", "Fri"], values: [96, 104, null, 98, 112], at: 4 } }))}>
+  <Figure value="112" label="units made today" />
+</div>
 ```
 
-- **A card says what is not in sight already, or none opens:** rule 8 of "Every figure explains itself" in `docs/guide.md`. The library itself puts the name of the column, the name of the row and, in a column with a `kind`, the figure at the top of the card of a cell. These are in sight already, so an `about` that adds only a definition or a `source` is a card with nothing new.
+- **Every figure, state, record and link has a card with news in it, and a small drawing where it helps;** which one for what: rule 8 of "Every figure explains itself" in `docs/guide.md`. The library itself puts the name of the column, the name of the row and, in a column with a `kind`, the figure at the top of the card of a cell. These are in sight already, so an `about` that adds only a definition or a `source` is a card with nothing new.
 - `about` of a column is a function of the row, which gets `null` on the head and on a total: there it gives the definition, for a row its facts, and `null` for a row that has none. Given as plain words it stands over every cell of the column as well, the same in each. A fact that the row does not hold yet is fetched when the card opens, by a component in `body`, and only where the row says that there is something to fetch: the card is open before the answer comes.
 - The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
 - `words` goes by a word as it is drawn, in the language of the page, and says the same wherever that word stands. So it is for a word that somebody new cannot guess, in one short line. In a table the `about` of the state's column stands above it, and says since when this one is so and what holds it; where that gives null, the line in `words` opens, the same in every row. So a state that can have nothing to add in a list has no line in `words`: the head of its column explains it. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
-- `find` is for what the library cannot know, such as a link to an order. Keep it one function from one drawing to the next.
+- `find` is for what the library cannot know: a link to an order, and a cell of `TreeTable`, by its `data-column` and `data-key`. Keep it one function from one drawing to the next.
 - `title` on an element and hover words of the application's own come off what it explains, or both open. `headTitle={false}` does that for the heads of a table.
 - It is never the only place something is said: what a person needs for the work stands on the page. A phone's cards have no heads, so a definition on the head is not read there.
 

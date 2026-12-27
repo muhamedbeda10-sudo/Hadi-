@@ -64,7 +64,9 @@ const orders = (l: L): Order[] => {
     };
   });
 };
-/** For the choices and the names of colours over the list. "Ready" has none: over a row that is ready there is nothing to add. */
+/** The states, the worst first. */
+const STEPS = ["held", "unsure", "dated", "ready"] as const;
+/** For the choices and the names of colours outside the list. In it each state has its own card, `since`. */
 const words = (l: L): Record<string, H.Meaning> => {
   const n = names(l),
     all = ["held", "unsure", "dated"] as const,
@@ -72,8 +74,8 @@ const words = (l: L): Record<string, H.Meaning> => {
       tone: TONE[s],
       counts,
       scale: {
-        steps: (["held", "unsure", "dated", "ready"] as const).map((x) => ({ label: n[x], tone: TONE[x] })),
-        at: ["held", "unsure", "dated", "ready"].indexOf(s),
+        steps: STEPS.map((x) => ({ label: n[x], tone: TONE[x] })),
+        at: STEPS.indexOf(s),
       },
     });
   return Object.fromEntries(
@@ -82,7 +84,7 @@ const words = (l: L): Record<string, H.Meaning> => {
       {
         dated: of(
           "dated",
-          l("What is missing is ordered, and arrives before it is needed.", "الناقص تم طلبه، ويصل قبل الحاجة إليه."),
+          l("What is missing is ordered, and its day is known.", "الناقص تم طلبه، وموعد وصوله معروف."),
         ),
         held: of(
           "held",
@@ -184,6 +186,28 @@ export function Works({ l, page }: { l: L; page: string }) {
       }
     />
   );
+  /** How far this very order has come: what its row does not show. */
+  const whole = (r: Order): H.Meaning => ({
+    title: r.id,
+    sign: <H.Sign name="core" />,
+    shares: [
+      {
+        label: l("Its units", "وحداته"),
+        of: [
+          { label: l("Finished", "انتهت"), amount: r.done, tone: "success" },
+          { label: l("Left", "الباقي"), amount: r.count - r.done },
+        ],
+      },
+    ],
+    facts: [
+      {
+        label: l("Last entry", "آخر تسجيل"),
+        value: r.done ? format.date(H.addDays(TODAY, -(Number(r.id.slice(3)) % 3))) : l("None yet", "لا يوجد بعد"),
+        by: r.done ? l("Karim Nabil", "كريم نبيل") : undefined,
+      },
+    ],
+    press: l("Opens the order", "يفتح الأمر"),
+  });
   /** What happened to this very order, and not what its state means. */
   const since = (r: Order): H.Meaning => {
     const no = Number(r.id.slice(3)),
@@ -192,15 +216,23 @@ export function Works({ l, page }: { l: L; page: string }) {
       title: n[r.state],
       tone: TONE[r.state],
       of: r.id,
+      scale: {
+        steps: STEPS.map((x) => ({ label: n[x], tone: TONE[x] })),
+        at: STEPS.indexOf(r.state),
+      },
       facts: [
         { label: l("So since", "كذلك منذ"), value: format.date(H.addDays(TODAY, -2 - (no % 9))) },
-        short > 0
-          ? {
-              label: l("Steel still missing", "الصلب الناقص"),
-              value: `${format.number(short)} ${kg}`,
-              tone: "danger",
-            }
-          : { label: l("Steel arrives", "وصول الصلب"), value: format.date(H.addDays(TODAY, 1 + (no % 5))) },
+        ...(short > 0
+          ? [
+              {
+                label: l("Steel still missing", "الصلب الناقص"),
+                value: `${format.number(short)} ${kg}`,
+                tone: "danger" as const,
+              },
+            ]
+          : r.coming
+            ? [{ label: l("Steel arrives", "وصول الصلب"), value: format.date(H.addDays(TODAY, 1 + (no % 5))) }]
+            : []),
         {
           label: l("Last checked", "آخر مراجعة"),
           value: format.date(H.addDays(TODAY, -(no % 2))),
@@ -349,7 +381,9 @@ export function Works({ l, page }: { l: L; page: string }) {
                 }
               >
                 <div>
-                  <H.Status tone={TONE[now.state]}>{n[now.state]}</H.Status>
+                  <span ref={H.explain(() => since(now))}>
+                    <H.Status tone={TONE[now.state]}>{n[now.state]}</H.Status>
+                  </span>
                   <H.Was state={now.was && n[now.was]} turn={now.turn} />
                 </div>
                 <H.Facts
@@ -429,24 +463,7 @@ export function Works({ l, page }: { l: L; page: string }) {
                 pinned: true,
                 value: (r) => r.id,
                 about: (r) =>
-                  !r
-                    ? { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") }
-                    : r.state === "ready"
-                      ? null
-                      : {
-                          title: r.id,
-                          sign: <H.Sign name="core" />,
-                          days: [
-                            { label: l("Start", "البداية"), date: r.start, tone: "neutral" },
-                            {
-                              label: l("Can start", "يمكن أن يبدأ"),
-                              date: H.addDays(r.start, 9),
-                              tone: "warning",
-                              note: l("9 days late", "متأخر 9 أيام"),
-                            },
-                          ],
-                          press: l("Opens the order", "يفتح الأمر"),
-                        },
+                  !r ? { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") } : whole(r),
               },
               {
                 id: "follow",
@@ -471,9 +488,7 @@ export function Works({ l, page }: { l: L; page: string }) {
                           "هل ما يحتاجه الأمر في المخزن، أم في الطريق وله موعد.",
                         ),
                       }
-                    : r.state === "ready"
-                      ? null
-                      : since(r),
+                    : since(r),
                 cell: (r) => (
                   <>
                     <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>
