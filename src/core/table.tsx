@@ -612,16 +612,20 @@ export function DataTable<T>(p: DataTableProps<T>) {
               part = 0,
               // The longest words of the column's own, such as "12,500.00 EGP", as long as they are words. A capital is wider than a digit.
               said = 0,
-              words = !!c.cell;
+              words = !!c.cell,
+              asked = 0;
             for (const r of p.rows) {
               const n = missing(c, r) ? 0 : Number(c.value(r)) || 0;
-              if (n > longest && n < Infinity) longest = n;
+              const most = n > longest && n < Infinity;
+              if (most) longest = n;
               if (!part) part = n % 1;
-              if (!words || !n) continue;
+              // In a long list the first rows and the largest figures speak for the others: to word every one of them would be slow.
+              if (!words || !n || (asked >= 300 && !most)) continue;
+              asked++;
               const own = c.cell!(r);
               if (typeof own === "string")
                 said = Math.max(said, own.length + 0.4 * (own.match(/[A-Z%]/g)?.length ?? 0));
-              else words = false;
+              else if (own !== null && own !== undefined) words = false;
             }
             return [
               c.id,
