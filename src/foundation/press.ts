@@ -135,8 +135,11 @@ const hear = (e: Event) => {
       !(went.moved.stays && went.on?.isConnected && went.on.contains(target as Node))
     )
       held = true;
-    else if (e.type === "click")
+    else if (e.type === "click") {
+      // Pressed elsewhere since: what comes next is no part of that press.
+      went = null;
       click = { at, x, y, on: target instanceof Element ? (target.closest("button") ?? target) : null };
+    }
   }
   // The window went while the finger was still down.
   const slipped = e.type === "click" && !!last?.over && !last.over.isConnected && over(e.target) !== last.over;

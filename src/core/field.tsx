@@ -488,7 +488,7 @@ export function FileUpload({
               <IconButton
                 label={`${t.remove} ${f.name}`}
                 icon={<X />}
-                onClick={() => onChange(files.filter((_, j) => j !== i))}
+                onClick={goesWith(() => onChange(files.filter((_, j) => j !== i)))}
               />
             </li>
           ))}
