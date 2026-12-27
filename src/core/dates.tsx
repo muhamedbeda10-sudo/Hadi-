@@ -176,6 +176,7 @@ export function DateRows<R>(props: DateRowsProps<R>) {
     /** Of the rows and the dates that are there now: a mark of others can be one that is gone. */
     tip = pointed && pointed.r === rows[pointed.row] && pointed.draw === draw ? pointed : null,
     /** What the keys reached, when, and in which month it stands. */
+    wantsNow = useRef(false),
     reached = useRef<{ el: HTMLElement; row: number; at: number; month: string | null } | null>(null);
   const grown = paper ? 1 : larger,
     { first: begins, months: long, cut } = time,
@@ -247,7 +248,7 @@ export function DateRows<R>(props: DateRowsProps<R>) {
     onOpen(r, it.mark);
   };
   const go = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && tip) {
+    if (e.key === "Escape" && said) {
       e.preventDefault(); // it closes what is said, and nothing under it
       e.stopPropagation();
       return setTip(null);
@@ -290,14 +291,18 @@ export function DateRows<R>(props: DateRowsProps<R>) {
       share = rtl ? (right - (x ?? start)) / width : ((x ?? start) - left) / width;
     return months.filter((m) => days.months.find((d) => d.key === m)!.at <= share).at(-1) ?? months[0]!;
   };
-  /** Where the button goes in: the month of today while its line is in sight, else the first in sight. */
-  const monthNow = () => {
+  /** How far the line of today is from the middle of the dates in sight, and whether it is one of them. */
+  const fromNow = () => {
     const line = box.current!.querySelector(".hd-dates-head .hd-dates-now")?.getBoundingClientRect().left,
       view = box.current!.getBoundingClientRect(),
-      [from, to] = rtl
-        ? [view.left + (narrow ? 0 : lastWide), view.right - namesWide]
-        : [view.left + namesWide, view.right - (narrow ? 0 : lastWide)];
-    return line !== undefined && line >= from && line <= to ? monthOf(today!) : monthAt(null);
+      end = narrow ? 0 : lastWide,
+      [from, to] = rtl ? [view.left + end, view.right - namesWide] : [view.left + namesWide, view.right - end];
+    return line === undefined ? null : { off: line - (from + to) / 2, seen: line >= from && line <= to };
+  };
+  /** Where the button goes in: the month of today while its line is in sight, else the first in sight. */
+  const monthNow = () => {
+    wantsNow.current = !!fromNow()?.seen;
+    return wantsNow.current ? monthOf(today!) : monthAt(null);
   };
   const monthOfMark = (mark: Element) => {
     const { left, right } = mark.getBoundingClientRect();
@@ -329,6 +334,13 @@ export function DateRows<R>(props: DateRowsProps<R>) {
     )?.focus();
   });
   useLayoutEffect(() => hold(), [draw, days, hold]);
+  // Gone into for today: its line stays in sight, where the box stood moved sideways.
+  const showNow = useEvent(() => {
+    const now = wantsNow.current ? fromNow() : null;
+    wantsNow.current = false;
+    if (now && !now.seen) box.current!.scrollLeft += now.off;
+  });
+  useLayoutEffect(() => showNow(), [days, showNow]);
   // After each drawing: the rows in sight, the dates and the width of a word can all have changed.
   useLayoutEffect(() => placeWords(box.current!, rtl));
   // The row whose panel is open is brought into sight: next and previous in the panel go through it.
@@ -365,7 +377,7 @@ export function DateRows<R>(props: DateRowsProps<R>) {
         ref={box}
         className="hd-scroll hd-dates"
         data-time={near ? "" : undefined}
-        data-escape={tip ? "" : undefined}
+        data-escape={said ? "" : undefined}
         data-narrow={narrow || undefined}
         role="grid"
         aria-label={label}

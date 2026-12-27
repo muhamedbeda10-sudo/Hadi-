@@ -60,6 +60,8 @@ export function useZoom({
   const [el, box] = useState<HTMLElement | null>(null);
   // The point that must not move: where it lies in the content at 100%, and where it shows in the box.
   const hold = useRef<{ x: number; y: number; px: number; py: number; to: number } | null>(null);
+  // Where the buttons mean `stays` to stand, and how far the box was moved for it: at an end of the content it cannot stand there, and the way back leads to where it was.
+  const meant = useRef<{ px: number; left: number } | null>(null);
   const rtl = () => !!el && getComputedStyle(el).direction === "rtl";
   const change = (next: number, at?: { x: number; y: number }) => {
     const to = clampZoom(next, min, max);
@@ -67,14 +69,14 @@ export function useZoom({
     if (el) {
       const r = el.getBoundingClientRect();
       // Buttons keep the start and the top in place, or what `stays`; the wheel and the fingers keep what they point at.
-      const there = fixed + (stays ?? -Infinity) * zoom - Math.abs(el.scrollLeft),
-        px = at
-          ? Math.max(fixed, rtl() ? r.right - at.x : at.x - r.left)
-          : there >= fixed && there <= el.clientWidth
-            ? there
-            : fixed,
+      const left = Math.abs(el.scrollLeft),
+        same = !at && meant.current && Math.abs(meant.current.left - left) < 2 ? meant.current.px : null,
+        there = stays == null ? -Infinity : (same ?? fixed + stays * zoom - left),
+        kept = !at && there >= fixed && there <= el.clientWidth,
+        px = at ? Math.max(fixed, rtl() ? r.right - at.x : at.x - r.left) : kept ? there : fixed,
         py = at ? at.y - r.top : 0;
-      hold.current = { x: (Math.abs(el.scrollLeft) + px - fixed) / zoom, y: (el.scrollTop + py) / zoom, px, py, to };
+      meant.current = kept ? { px, left } : null;
+      hold.current = { x: kept ? stays! : (left + px - fixed) / zoom, y: (el.scrollTop + py) / zoom, px, py, to };
     }
     keep(to);
   };
@@ -84,6 +86,7 @@ export function useZoom({
     if (!el || !h || Math.abs(h.to - zoom) > 0.001) return;
     el.scrollLeft = Math.max(0, h.x * zoom + fixed - h.px) * (rtl() ? -1 : 1);
     if (axis === "both") el.scrollTop = Math.max(0, h.y * zoom - h.py);
+    if (meant.current) meant.current.left = Math.abs(el.scrollLeft);
     requestAnimationFrame(() => {
       if (hold.current === h) hold.current = null;
     });

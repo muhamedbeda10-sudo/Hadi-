@@ -95,10 +95,11 @@ export function Gantt({
   const small = useMedia("(max-width: 640px)"),
     names = small ? 120 : 180,
     // Today is one of the days drawn.
-    ahead = daysBetween(from, today),
+    ahead = today ? daysBetween(from, today) : -1,
     zoom = useZoom({
       name: name && `plan.${name}`,
-      min: 0.25,
+      // A day is never drawn under four pixels.
+      min: Math.max(0.25, Math.min(1, 4 / fullDay)),
       max: 4,
       axis: "x",
       fixed: names,

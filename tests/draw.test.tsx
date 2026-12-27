@@ -326,6 +326,31 @@ describe("DateRows", () => {
       rects.mockRestore();
     }
   });
+  it("leaves Escape to the dialog it stands in where nothing is said, and takes it where something is", async () => {
+    for (const tell of [undefined, () => "Said"]) {
+      const close = vi.fn();
+      const { unmount } = show(
+        <H.Dialog open title="Rows" onClose={close}>
+          <H.DateRows
+            label="Time"
+            rows={rows}
+            rowKey={(r) => r}
+            time={YEAR}
+            names={{ head: "Row" }}
+            draw={draw}
+            tell={tell}
+            onOpen={() => {}}
+          />
+        </H.Dialog>,
+      );
+      screen.getByRole("button", { name: /^R0/ }).focus();
+      await userEvent.keyboard("{ArrowDown}{Escape}");
+      expect(close).toHaveBeenCalledTimes(tell ? 0 : 1);
+      await userEvent.keyboard("{Escape}");
+      expect(close).toHaveBeenCalledTimes(tell ? 1 : 2);
+      unmount();
+    }
+  });
   it("names the days of a map by their number, in Arabic too", () => {
     show(
       <H.DateRows

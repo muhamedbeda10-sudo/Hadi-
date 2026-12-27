@@ -393,6 +393,19 @@ const person = async ([lang, theme, width]) => {
         Math.abs((await today()) - stood) < 3,
         `${(await today()) - stood}`,
       );
+      const zoomed = page.locator(".hd-gantt-foot .hd-zoom button"),
+        moved = () => page.locator(".hd-gantt > .hd-scroll").evaluate((e) => Math.abs(e.scrollLeft));
+      await zoomed.nth(1).click();
+      await page.locator(".hd-gantt > .hd-scroll").evaluate((e) => (e.scrollLeft = 0));
+      await zoomed.nth(3).click();
+      await page.waitForTimeout(120);
+      await zoomed.nth(1).click();
+      await page.waitForTimeout(120);
+      say(
+        `${who} and back from the whole of it, it stands at its start again`,
+        (await moved()) < 3,
+        `${await moved()}`,
+      );
       await go("demo/planning/materials");
       await filled();
       await page
