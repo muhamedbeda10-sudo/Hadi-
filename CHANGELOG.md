@@ -47,7 +47,7 @@ A new dark, and clearer words and figures in the light too. By the owner's words
 - **The greys of the dark have no colour in them.** Every grey of Hadi's dark leaned to green. Now they are a soft charcoal: ground `#141414`, card and table `#1e1e1f`, head of a table `#2a2a2b`, lines `#383839`, words `#f2f2f2`, quiet words `#c8c8c9`. Green is left for the brand, what is pressed and what is good.
 - **The edge of a card and of a table is seen in the dark.** A card hardly differs from its ground there (1.11, 1.09 before), so its edge is the stronger line now: 2.02 on the ground and 1.83 on the card, 1.40 and 1.29 before. It has a name of its own, `--hd-card-line`.
 - **Quiet words are clearer:** 9.96 on a card in the dark (7.32 before) and 8.23 in the light (6.23). `soft` moves with them.
-- **Words and figures are larger, in the light and the dark.** Nothing that is read in quiet words is under 14 px any more but three: the heads and the second lines of a compact table (13, were 12), the words of the axes in a chart (13, were 12), and the words under the signs of a narrow menu (as they were).
+- **Words and figures are larger on the screen, in the light and the dark.** Quiet words are 14 px. Smaller are still, for want of room: the heads and the second lines of a compact table and the axes of a chart (13, were 12), the menu at the foot of a phone (12, was 11), the words under the signs of a narrow menu (11 and 12, as they were), and words inside small drawings (12 or 13).
 
 | | Comfortable | Compact |
 |---|---|---|
@@ -57,16 +57,17 @@ A new dark, and clearer words and figures in the light too. By the owner's words
 | Headings (`fs-heading`), titles (`fs-title`) | 18 and 24, as before | 17 and 21, were 16 and 20 |
 | Large figures (`fs-figure`) | 36, was 32 | 28, was 24 |
 
-  Figures in a `DataTable` weigh 600 (500 before). Large and larger text, which a person chooses, grew with them. The board is as it was.
+  Figures in a `DataTable` weigh 600 (500 before); one that reached what it is held to (`of`) stays at 500, so the one that stopped on the way stands out. Large and larger text, which a person chooses, grew with them. The board keeps its sizes. A row of `DateRows` is 46 high in place of 40, unless `high` is given.
 - **The signs have more depth in the dark:** a fuller colour, and more between their three sides. Their steel is plain grey.
-- **The scene behind the way in stands on the ground of the page** in the dark, `--hd-bg`, with lines that take a little of the brand. The floor was the brand's colour before. What the factory makes keeps the brand's.
+- **The scene behind the way in stands on the ground of the page** in the dark, `--hd-bg`, with lines that take a little of the brand, and the form over it has an edge. The floor was the brand's colour before. What the factory makes keeps the brand's.
 - **The faint grounds of the states** (badges, notices, a chosen row) are a little lighter in the dark, so that they stand out from the lighter card as they did.
 
 **How to move over.** Nothing to write. What looks different, and is to be looked at once in the application:
 
-- **Every page, in the light and the dark:** words and rows are a little larger. A row of one line in a table grows by a pixel or less, one with a word under a word by about three. Look at the heads of narrow columns first: one that just fitted is cut a letter or two sooner, so give it a few pixels. An application that wrote sizes over Hadi's (`--hd-fs-…`) keeps its own.
-- **Every page in the dark.** Paper keeps its colours.
-- **An application with its own `look`** keeps its colours and gets the sizes. In the dark its colours change only where it leaves one to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some of the ten greys (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) and leaves others now gives all of them, or none. The edge of its cards is its own `border`. Two things change that `lookLeft` does not name: the floor of the scene behind the way in is its own `bg`, and the signs are fuller.
+- **Every page, in the light and the dark:** words and rows are a little larger. A row of one line in a table grows by a pixel or less, one with a word under a word by three to six. Look at the heads of narrow columns first: one that just fitted is cut a letter or two sooner, so give it a few pixels. An application that wrote sizes over Hadi's (`--hd-fs-…`) keeps its own.
+- **Every page in the dark.**
+- **Paper keeps its sizes,** so a sheet that just fitted still does. Its quiet words are darker.
+- **An application with its own `look`** keeps its colours and gets the sizes. In the dark its colours change only where it leaves one to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some of the ten greys (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) and leaves others now gives all of them, or none. The edge of its cards is its own `border`. What `lookLeft` does not name: the floor of the scene behind the way in is its own `bg`, the steel there is plain grey, and the signs are fuller. One that wrote `--hd-border` in a stylesheet of its own, and not in a `look`, writes `--hd-card-line` beside it.
 - **An application that already laid grey over Hadi's green** in the dark can delete that.
 - A test that holds a dark colour or a size of Hadi as a number is written anew.
 
