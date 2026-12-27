@@ -18,7 +18,7 @@ import * as S from "../src/modules/scheduling";
 import * as T from "../src/templates";
 import * as D from "./data";
 import { CHECKS, DESK } from "./entrance-page";
-import { Door, TryAssistant } from "./kit-pages";
+import { AssistantAlone, Door, TryAssistant } from "./kit-pages";
 import type { L } from "./data";
 import { Works } from "./works";
 import { defects, loads, measures, resources, startTasks } from "./module-pages";
@@ -43,6 +43,7 @@ export const demos = (l: L): DemoInfo[] => [
       { id: "today", template: "OperationalDashboard", title: l("A day in the plant", "يوم العمل في المصنع") },
       { id: "materials", template: "DataPage", title: l("200 materials in one table", "200 مادة في جدول واحد") },
       { id: "schedule", template: "PlanningWorkspace", title: l("A plan to move by hand", "خطة تتحرك بالسحب") },
+      { id: "ask", template: "Assistant", title: l("The assistant alone, on a phone", "المساعد لوحده على الموبايل") },
     ],
   },
   {
@@ -95,6 +96,10 @@ const Notes = ({ l }: { l: L }) => (
 );
 
 function Planning({ l, page }: { l: L; page: string }) {
+  if (page === "ask") return <AssistantAlone l={l} />;
+  return <PlanningPages l={l} page={page} />;
+}
+function PlanningPages({ l, page }: { l: L; page: string }) {
   const to = (p: string) => `#demo-planning-${p}`,
     names = {
       today: l("Today", "اليوم"),

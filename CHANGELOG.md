@@ -2,11 +2,29 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.25.0 (2026-12-27)
+
+The assistant on its own, as an application on a phone, and two repairs in the one beside a page. Asked for by one application. Not urgent. Tried on the gallery and on made-up pages in Chrome, with a played keyboard and a played notch; never on a real phone.
+
+**Two repairs come by themselves:**
+
+- **The button back to the newest answer** stood at a fixed height and covered the words in a box of several lines. It stands on the box now, however tall that is.
+- **A button with words among those under an answer** (`extra`) was cut to the width of a sign. It keeps its own, and the row goes on under itself where it is too long.
+
+**What `Assistant` takes, each only where it is asked for:**
+
+- **No `onClose`:** it is the whole page, with no button that closes it and nothing behind it, room at the notch and at the lower edge, and its end where the keyboard begins. `onClose` was required until now.
+- **`aboveKeys`:** the same steadiness over the keyboard for the panel that has a page behind it.
+- **`camera`:** a button that takes a photo, on a touch screen. The photo goes with the question among its files.
+- **`pictures`:** what was picked stands in the box as small pictures in place of names. It comes with `camera`. `pictures` of a `Turn` shows those of a sent question, and one that is pressed opens larger.
+- **`offline`:** a line over the box says that there is no connection. What was typed and picked stays, more can be written, and only sending waits. `blocked` closes the box as before, for the month's limit.
+- **How to put it together,** with the microphone and the opening, which were there already: "On its own, on a phone" in `docs/integration.md`.
+
+**Small things that come by themselves too:** whoever is at the end of the conversation stays there while the box grows or the keyboard opens; "Write a question" in the empty box stands at the right in Arabic; files picked one right after the other all arrive; in the list of `FileUpload` two photos of one name no longer change pictures when the first is taken out; and `Viewer` keeps clear of the notch.
 
 - **The steps say it too: beside first, a page when enlarged.** Where pages are planned (`plan-app`), put in order (`arrange-screens`) and looked at (S14 in `checklist.md`). `plan-app` still said that a record has its own page, reached from a list.
 
-**How to move over:** nothing to do. These are the steps of the rule that came with 0.24.0.
+**How to move over.** Nothing has to change. An application with a stylesheet of its own over `.hd-assistant-down` or `.hd-answer-tools` takes those lines out. One that built the standing alone by itself takes `onClose` out of `Assistant`, and its own rules for the window, the notch, the keyboard, the photos and the missing connection with it; `viewport-fit=cover` has to stand in its page, and no second `<main>` around it.
 
 ## 0.24.0 (2026-12-27)
 

@@ -15,3 +15,4 @@
 @keyframes g-wave{8%{transform:translateY(-3px)}18%{transform:none}}
 @keyframes g-rise{30%{transform:translateY(-7px)}65%{transform:none}}
 .g-whole{display:grid;align-content:start;gap:var(--hd-space-5);flex:1;min-block-size:0;overflow:auto;padding:var(--hd-space-4) var(--hd-gutter)}
+.hd-root:has([data-alone]) .g-back{inset-block:auto 180px}

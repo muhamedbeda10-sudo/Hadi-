@@ -1,6 +1,8 @@
 /** The words of the conversations, and what stands under an answer. */
 const en = {
   firstStep: "First step",
+  takePhoto: "Take a photo",
+  waitsForLine: "No connection. What you wrote stays here. Send it when the connection is back.",
   askNext: "Ask next",
   shareAnswer: "Share this answer",
   whoSees: "Who sees it",
@@ -39,6 +41,8 @@ const en = {
 };
 const ar: typeof en = {
   firstStep: "أول خطوة",
+  takePhoto: "التقط صورة",
+  waitsForLine: "لا يوجد اتصال. ما كتبته باقٍ هنا، فأرسله عند عودة الاتصال.",
   askNext: "اسأل بعدها",
   shareAnswer: "شارك هذه الإجابة",
   whoSees: "من يراها",

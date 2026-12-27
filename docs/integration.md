@@ -576,6 +576,31 @@ Every part is left out where the application does not have it. Your own sticky t
 
 The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer by changing the last `Turn`, once it passed ("No figure of its own" below). A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
 
+### On its own, on a phone
+
+An application installed on a phone that is the assistant and nothing else:
+
+```tsx
+<HadiProvider fullPage …>
+  <LogoOpens over name="Plant Desk" parts={LOGO} />
+  <Assistant
+    turns={turns}
+    onSend={(text, files) => ask(text, files)}
+    offline={!online}
+    camera
+    accept="image/*,.pdf"
+    tools={(box) => <Microphone {...box} />}
+  />
+</HadiProvider>
+```
+
+- **No `onClose`:** it is the page. It fills the window, has no button that closes it, and is the `main` of the page, so it does not stand inside another `<main>`.
+- **Room at the notch and at the lower edge** needs `viewport-fit=cover` in the page: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. Without it the browser leaves that room itself.
+- **The keyboard:** the head and the box both stay in view. A panel with a page behind it does the same with `aboveKeys`.
+- **Photos:** `camera` opens the phone's camera and hands the photo to `onSend` among the files, as large as the phone made it. The application makes it smaller where it has to, checks size and type on the server, and gives the sent ones back as `pictures` of the `Turn`: `{ id, name, url }`. An address made with `URL.createObjectURL` lives as long as the page; after a reload it has to come from the server.
+- **`offline`** is the application's to know: `navigator.onLine` with the window's `online` and `offline` events says when the phone has no network at all, and a request that failed says the rest. What stands in the box is kept while the application is open, and not after it was closed.
+- **The opening** is `LogoOpens over`. The picture before it, while the phone starts the application, is made by the phone from the icon and the colours of the manifest.
+
 ### No figure of its own
 
 By the owner's word of 26 December 2026. The model understands the question, chooses what to ask and explains what came. Where a figure comes from, in this order:

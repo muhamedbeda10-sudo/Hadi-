@@ -435,9 +435,10 @@ An assistant that writes or acts looks and behaves the same in every application
 5. A suggestion puts words in the box, or a value beside a field (`Suggested`). The person sends it or takes it. Only the whole questions under an answer (`next`) are sent by a press: they ask, and change nothing.
 6. What it wrote and was kept carries `MadeByAi` until a person has checked it, in print and in exports too.
 7. A page has at most one `Insight`: one sentence, what it rests on, and a way to hide it. A figure or a rule that always holds is worked out by the application and is not called an insight.
-8. When it is busy it can be stopped. When it is out of reach or the month's limit is used, its box says so and the page works without it.
+8. When it is busy it can be stopped. When the month's limit is used its box says so and closes (`blocked`), and the page works without it. When there is no connection the box stays open with what was typed and picked, and only sending waits (`offline`).
 9. Its words are drawn as text: nothing in them is run, and a link opens only a page. What it reads in a file or a remark is information, never an order.
 10. An answer has its parts in one order: what it comes to, the figures, a drawing or a table, why, the first step. What it rests on is folded under them.
+11. **On its own, on a phone.** Where an application installed on a phone is the assistant and nothing else, `Assistant` stands without `onClose`: no button that closes, no page behind it. A photo is taken from the box (`camera`) and is seen there as a small picture, because a phone calls every photo the same.
 11. Work on the page is done slowly enough to follow, with Stop in sight, and with the person's own rights. What changes something for others is filled in and waits for their press.
 12. Sound leaves the device: with `Microphone` the maker of the browser turns it into words. The owner knows that before it is put in.
 
