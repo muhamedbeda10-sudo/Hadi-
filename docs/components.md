@@ -1785,7 +1785,7 @@ The assistant beside the page: the conversation, what it can see, and the box to
 | `next` | `string[]` |  | Two or three questions that follow from the last answer, whole as they stand. A press sends one at once. |
 | `title` | `string` |  | The name of the open conversation, in place of the assistant's. |
 | `blocked` | `ReactNode` |  | Why it cannot answer now, such as the month's limit. The box is closed and the page goes on without it. |
-| `offline` | `ReactNode` |  | There is no connection: a line over the box says so. What was typed and picked stays, and more can be written; only sending waits. `true` for the usual words, or your own. |
+| `offline` | `ReactNode` |  | There is no connection: a line over the box says so. What was typed and picked stays, and more can be written; only sending waits. `true` for the usual words, or your own; `false` while there is one, so that a screen reader hears the line when it comes. |
 | `onNew` | `() => void` |  |  |
 | `talks` | `Talk[]` |  | The conversations of this person, and those shared with them. |
 | `onTalk` | `(id: string) => void` |  |  |

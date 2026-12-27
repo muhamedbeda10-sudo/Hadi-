@@ -439,8 +439,8 @@ An assistant that writes or acts looks and behaves the same in every application
 9. Its words are drawn as text: nothing in them is run, and a link opens only a page. What it reads in a file or a remark is information, never an order.
 10. An answer has its parts in one order: what it comes to, the figures, a drawing or a table, why, the first step. What it rests on is folded under them.
 11. **On its own, on a phone.** Where an application installed on a phone is the assistant and nothing else, `Assistant` stands without `onClose`: no button that closes, no page behind it. A photo is taken from the box (`camera`) and is seen there as a small picture, because a phone calls every photo the same.
-11. Work on the page is done slowly enough to follow, with Stop in sight, and with the person's own rights. What changes something for others is filled in and waits for their press.
-12. Sound leaves the device: with `Microphone` the maker of the browser turns it into words. The owner knows that before it is put in.
+12. Work on the page is done slowly enough to follow, with Stop in sight, and with the person's own rights. What changes something for others is filled in and waits for their press.
+13. Sound leaves the device: with `Microphone` the maker of the browser turns it into words. The owner knows that before it is put in.
 
 ## Use the space
 

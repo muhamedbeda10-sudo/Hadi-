@@ -230,8 +230,8 @@ export function useFootRoom(ref: RefObject<HTMLElement | null>, on = true) {
   }, [ref, on]);
 }
 
-/** How much of the window the keyboard of a phone covers, as `--hd-keys`, for what stands on it; and as `--hd-keys-top` how far the browser has moved the window down for it. On the page, or on `at` alone. */
-export function useKeys(on: boolean, at?: RefObject<HTMLElement | null>) {
+/** How much of the window the keyboard of a phone covers, as `--hd-keys`, for what stands on it; and as `--hd-keys-top` how far the browser has moved the window down for it. On the page, or on `at` alone; `again` changes when that is another element. */
+export function useKeys(on: boolean, at?: RefObject<HTMLElement | null>, again?: unknown) {
   useEffect(() => {
     const seen = window.visualViewport,
       el = at ? at.current : document.documentElement;
@@ -254,7 +254,7 @@ export function useKeys(on: boolean, at?: RefObject<HTMLElement | null>) {
       el.style.removeProperty("--hd-keys-top");
       el.removeAttribute("data-keys-up");
     };
-  }, [on, at]);
+  }, [on, at, again]);
 }
 
 /** Whether it can be seen on the screen: not hidden, and not in a closed section of no height. */

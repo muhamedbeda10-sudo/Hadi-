@@ -879,34 +879,121 @@ describe("the assistant alone, on a phone", () => {
     await userEvent.click(go());
     expect(sent).toHaveBeenCalledWith("one two", []);
   });
-  it("ends where the keyboard begins, and takes its marks away with it", () => {
+  it("sends a photo and a file picked in one and the same moment, both", () => {
+    show(<T camera accept=".pdf" />);
+    act(() => {
+      // As a phone does that hands over two answers at once: nothing was drawn in between.
+      pick("Add a file", [new File(["x"], "b.pdf")]);
+      pick("Take a photo", [photo("a.jpg")]);
+    });
+    expect(document.querySelectorAll(".hd-askbox-with > *")).toHaveLength(2);
+  });
+  it("goes to what was just picked, and stays where it is when one is taken out", async () => {
+    const to = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+    show(<T camera />);
+    pick("Take a photo", [photo("a.jpg")]);
+    pick("Take a photo", [photo("a.jpg")]);
+    expect(to).toHaveBeenCalledTimes(2);
+    await userEvent.click(screen.getByRole("button", { name: "Remove: a.jpg" }));
+    expect(to).toHaveBeenCalledTimes(2);
+    to.mockRestore();
+  });
+  it("opens the camera at the back of a phone, and has no button for it beside a mouse", () => {
+    const { unmount } = show(<T camera />);
+    expect(document.querySelector("input[capture]")).toHaveAttribute("capture", "environment");
+    unmount();
+    back();
+    show(<T camera />);
+    expect(document.querySelector("input[capture]")).toBeNull();
+  });
+  it("tries the next address of a sent picture that could not be drawn", () => {
+    const turns = (url: string): H.Turn[] => [{ id: "1", from: "person", pictures: [{ id: "a", name: "one", url }] }],
+      ui = (url: string) => (
+        <H.HadiProvider theme="light">
+          <T turns={turns(url)} />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(ui("blob:heic"));
+    fireEvent.error(screen.getByRole("img", { name: "one" }));
+    expect(screen.queryByRole("img", { name: "one" })).toBeNull();
+    expect(screen.getByText("one")).toBeInTheDocument();
+    rerender(ui("/pictures/one.jpg"));
+    expect(screen.getByRole("img", { name: "one" })).toBeInTheDocument();
+  });
+  it("offers no second try while there is no connection, and takes the side of an empty box from the page", async () => {
+    const turns: H.Turn[] = [{ id: "1", from: "assistant", text: "a" }],
+      ui = (offline: boolean) => (
+        <H.HadiProvider theme="light">
+          <T turns={turns} offline={offline} onRetry={() => {}} />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(ui(false));
+    expect(screen.getByRole("button", { name: "Answer again" })).toBeInTheDocument();
+    rerender(ui(true));
+    expect(screen.queryByRole("button", { name: "Answer again" })).toBeNull();
+    expect(screen.getByRole("textbox")).not.toHaveAttribute("dir");
+    await userEvent.type(screen.getByRole("textbox"), "ما");
+    expect(screen.getByRole("textbox")).toHaveAttribute("dir", "auto");
+  });
+
+  describe("over the keyboard", () => {
     const heard = new Map<string, () => void>(),
       seen = { height: 768, scale: 1, offsetTop: 0 },
-      before = window.visualViewport;
-    Object.defineProperty(window, "visualViewport", {
-      configurable: true,
-      value: Object.assign(seen, {
-        addEventListener: (k: string, f: () => void) => heard.set(k, f),
-        removeEventListener: (k: string) => heard.delete(k),
-      }),
+      before = window.visualViewport,
+      keyboard = (now: Partial<typeof seen>) => {
+        Object.assign(seen, now);
+        act(() => heard.get("resize")!());
+      };
+    beforeEach(() => {
+      heard.clear();
+      Object.assign(seen, { height: 768, scale: 1, offsetTop: 0 });
+      Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        value: Object.assign(seen, {
+          addEventListener: (k: string, f: () => void) => heard.set(k, f),
+          removeEventListener: (k: string) => heard.delete(k),
+        }),
+      });
     });
-    const { unmount } = show(<T onClose={() => {}} aboveKeys />),
-      panel = screen.getByRole("complementary");
-    expect(panel).not.toHaveAttribute("data-keys-up");
-    Object.assign(seen, { height: 400, offsetTop: 68 });
-    heard.get("resize")!();
-    expect(panel.style.getPropertyValue("--hd-keys")).toBe("300px");
-    expect(panel.style.getPropertyValue("--hd-keys-top")).toBe("68px");
-    expect(panel).toHaveAttribute("data-keys-up");
-    expect(document.documentElement.style.getPropertyValue("--hd-keys")).toBe("");
-    // Two fingers enlarge the page: nothing covers it.
-    Object.assign(seen, { height: 384, scale: 2, offsetTop: 90 });
-    heard.get("scroll")!();
-    expect(panel.style.getPropertyValue("--hd-keys")).toBe("0px");
-    expect(panel.style.getPropertyValue("--hd-keys-top")).toBe("0px");
-    unmount();
-    expect(heard.size).toBe(0);
-    Object.defineProperty(window, "visualViewport", { configurable: true, value: before });
+    afterEach(() => {
+      Object.defineProperty(window, "visualViewport", { configurable: true, value: before });
+    });
+    const keys = (el: HTMLElement) => ["--hd-keys", "--hd-keys-top"].map((x) => el.style.getPropertyValue(x));
+
+    it("a panel that asks for it ends there, and takes its marks away with it", () => {
+      const { unmount } = show(<T onClose={() => {}} aboveKeys />),
+        panel = screen.getByRole("complementary");
+      expect(panel).not.toHaveAttribute("data-keys-up");
+      keyboard({ height: 400, offsetTop: 68 });
+      expect(keys(panel)).toEqual(["300px", "68px"]);
+      expect(panel).toHaveAttribute("data-keys-up");
+      expect(keys(document.documentElement)).toEqual(["", ""]);
+      // Two fingers enlarge the page: nothing covers it.
+      keyboard({ height: 384, scale: 2, offsetTop: 90 });
+      expect(keys(panel)).toEqual(["0px", "0px"]);
+      expect(panel).not.toHaveAttribute("data-keys-up");
+      unmount();
+      expect(heard.size).toBe(0);
+    });
+    it("one that does not ask for it hears nothing", () => {
+      show(<T onClose={() => {}} />);
+      expect(heard.size).toBe(0);
+    });
+    it("one that stands alone always does, also when it was a panel before", () => {
+      const ui = (onClose?: () => void) => (
+          <H.HadiProvider theme="light">
+            <T onClose={onClose} aboveKeys />
+          </H.HadiProvider>
+        ),
+        { rerender, unmount } = render(ui(() => {}));
+      rerender(ui());
+      keyboard({ height: 468 });
+      expect(keys(screen.getByRole("main"))).toEqual(["300px", "0px"]);
+      unmount();
+      show(<T />);
+      keyboard({ height: 568 });
+      expect(keys(screen.getByRole("main"))).toEqual(["200px", "0px"]);
+    });
   });
 });
 describe("the words of the assistant", () => {

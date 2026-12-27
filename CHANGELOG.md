@@ -20,7 +20,9 @@ The assistant on its own, as an application on a phone, and two repairs in the o
 - **`offline`:** a line over the box says that there is no connection. What was typed and picked stays, more can be written, and only sending waits. `blocked` closes the box as before, for the month's limit.
 - **How to put it together,** with the microphone and the opening, which were there already: "On its own, on a phone" in `docs/integration.md`.
 
-**Small things that come by themselves too:** whoever is at the end of the conversation stays there while the box grows or the keyboard opens; "Write a question" in the empty box stands at the right in Arabic; files picked one right after the other all arrive; in the list of `FileUpload` two photos of one name no longer change pictures when the first is taken out; and `Viewer` keeps clear of the notch.
+**Small things that come by themselves too:** whoever is at the end of the conversation stays there while the box grows or the keyboard opens; "Write a question" in the empty box stands at the right in Arabic; files picked one right after the other all arrive; in the list of `FileUpload` two photos of one name no longer change pictures when the first is taken out; `Viewer` keeps clear of the notch; and in a very low window the typed words give way, so that the button that sends stays in sight.
+
+**A double press in the assistant** no longer reaches what came under the hand: a next question pressed twice carried out the proposal of its answer, a conversation pressed twice pressed something in itself, and the second press on "Send" stopped the answer.
 
 - **The steps say it too: beside first, a page when enlarged.** Where pages are planned (`plan-app`), put in order (`arrange-screens`) and looked at (S14 in `checklist.md`). `plan-app` still said that a record has its own page, reached from a list.
 

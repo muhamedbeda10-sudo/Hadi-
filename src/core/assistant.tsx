@@ -31,7 +31,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cx, useKeys, useMedia } from "../foundation/hooks";
-import { goesWith } from "../foundation/press";
+import { goesWith, movedUnder } from "../foundation/press";
 import { Link, useHadi, useWords } from "../foundation/provider";
 import { TALK } from "../words/talk";
 import { Button, IconButton } from "./button";
@@ -91,7 +91,7 @@ export interface AssistantProps {
   title?: string;
   /** Why it cannot answer now, such as the month's limit. The box is closed and the page goes on without it. */
   blocked?: ReactNode;
-  /** There is no connection: a line over the box says so. What was typed and picked stays, and more can be written; only sending waits. `true` for the usual words, or your own. */
+  /** There is no connection: a line over the box says so. What was typed and picked stays, and more can be written; only sending waits. `true` for the usual words, or your own; `false` while there is one, so that a screen reader hears the line when it comes. */
   offline?: ReactNode;
   onNew?: () => void;
   /** The conversations of this person, and those shared with them. */
@@ -311,15 +311,16 @@ export function Answer({
 
 /** A picture of a sent question. One the browser cannot draw, as a HEIC is in most, stands there by its name. */
 function Sent({ picture, onOpen }: { picture: Paper; onOpen: () => void }) {
-  const [lost, setLost] = useState(false);
-  return lost ? (
+  // Of this address: the next one, from the server, is tried anew.
+  const [lost, setLost] = useState<string>();
+  return lost === picture.url ? (
     <span className="hd-chip">
       <FileText aria-hidden />
       <bdi className="hd-clip">{picture.name}</bdi>
     </span>
   ) : (
     <button type="button" className="hd-shot" onClick={onOpen}>
-      <img src={picture.url} alt={picture.name} onError={() => setLost(true)} />
+      <img src={picture.url} alt={picture.name} onError={() => setLost(picture.url)} />
     </button>
   );
 }
@@ -386,7 +387,7 @@ export function Assistant({
     close.current = onClose;
     reading.current = away;
   });
-  useKeys(keys, panel);
+  useKeys(keys, panel, alone);
   // The focus goes to the box, and back to where it was. A page that opens on a phone keeps its keyboard down.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -431,16 +432,19 @@ export function Assistant({
     });
     see.observe(el);
     return () => see.disconnect();
-  }, []);
+  }, [alone]);
   useEffect(() => {
     const el = ask.current;
     if (!el) return;
     el.style.blockSize = "auto";
     el.style.blockSize = `${Math.min(el.scrollHeight + 2, 180)}px`;
-  }, [text]);
+  }, [text, blocked, alone]);
   // What was just picked is in view, where the row is longer than the box.
+  const had = useRef(0);
   useEffect(() => {
-    if (files.length) withIt.current?.lastElementChild?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    const more = files.length > had.current;
+    had.current = files.length;
+    if (more) withIt.current?.lastElementChild?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [files.length]);
   // Words from `tools`. The place is kept when the box is left: the cursor of a field without the focus is not to be trusted.
   const words = useRef(""),
@@ -498,7 +502,8 @@ export function Assistant({
   /** What is hidden takes no focus, so the box has to be there first. */
   const toTalk = () => {
     flushSync(() => setPast(false));
-    ask.current?.focus();
+    // On its own on a phone the box would bring the keyboard over the words that were chosen.
+    (alone && touch ? list : ask).current?.focus();
   };
   const fresh = () => {
     onNew!();
@@ -509,6 +514,7 @@ export function Assistant({
       talks={talks}
       open={talk}
       onOpen={(x) => {
+        movedUnder();
         onTalk?.(x);
         toTalk();
       }}
@@ -525,11 +531,11 @@ export function Assistant({
           <button
             type="button"
             dir="auto"
-            onClick={() => {
+            onClick={goesWith(() => {
               setText(s);
               place.current = null;
               ask.current?.focus();
-            }}
+            })}
           >
             {s}
           </button>
@@ -581,6 +587,7 @@ export function Assistant({
               variant="quiet"
               icon={<MessagesSquare />}
               onClick={() => {
+                movedUnder();
                 flushSync(() => setPast(true));
                 // The button is gone with the conversation: the focus goes to the list that took its place.
                 (panel.current?.querySelector<HTMLElement>(".hd-talks-find input") ?? panel.current)?.focus();
@@ -598,7 +605,11 @@ export function Assistant({
             />
           )}
           {(inside || !alone) && (
-            <IconButton label={inside ? t.backToTalk : t.close} icon={<X />} onClick={inside ? toTalk : onClose} />
+            <IconButton
+              label={inside ? t.backToTalk : t.close}
+              icon={<X />}
+              onClick={inside ? goesWith(toTalk) : onClose}
+            />
           )}
         </header>
         {inside && chats}
@@ -659,10 +670,10 @@ export function Assistant({
                   <button
                     type="button"
                     dir="auto"
-                    onClick={() => {
+                    onClick={goesWith(() => {
                       onSend(q, []);
                       setAway(false);
-                    }}
+                    })}
                   >
                     {q}
                   </button>
@@ -709,8 +720,14 @@ export function Assistant({
                     </span>
                   )}
                   {files.map((f, i) => {
+                    // A phone calls every photo the same: from the second one on they have a number.
+                    const nth = files.slice(0, i + 1).filter((x) => x.name === f.name).length;
                     const out = (
-                      <button type="button" aria-label={`${t.remove}: ${f.name}`} onClick={drop(f)}>
+                      <button
+                        type="button"
+                        aria-label={`${t.remove}: ${f.name}${nth > 1 ? ` (${nth})` : ""}`}
+                        onClick={drop(f)}
+                      >
                         <X />
                       </button>
                     );
@@ -803,7 +820,8 @@ export function Assistant({
                     label={t.send}
                     icon={<ArrowUp />}
                     disabled={busy || !!offline || (!text.trim() && !files.length)}
-                    onClick={send}
+                    // "Stop" takes its place: the second press of a double one would end the answer.
+                    onClick={goesWith(send)}
                   />
                 )}
               </div>

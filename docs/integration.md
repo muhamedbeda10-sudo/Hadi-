@@ -596,8 +596,9 @@ An application installed on a phone that is the assistant and nothing else:
 
 - **No `onClose`:** it is the page. It fills the window, has no button that closes it, and is the `main` of the page, so it does not stand inside another `<main>`.
 - **Room at the notch and at the lower edge** needs `viewport-fit=cover` in the page: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. Without it the browser leaves that room itself.
-- **The keyboard:** the head and the box both stay in view. A panel with a page behind it does the same with `aboveKeys`.
+- **The keyboard:** the page ends where it begins, so the head and the box both stay in view. In a low window the typed words give way first, then the pictures become smaller; where even that has no room, as on a phone on its side with its keyboard open, the head goes and the box with its button stays. A panel with a page behind it does the same with `aboveKeys`.
 - **Photos:** `camera` opens the phone's camera and hands the photo to `onSend` among the files, as large as the phone made it. The application makes it smaller where it has to, checks size and type on the server, and gives the sent ones back as `pictures` of the `Turn`: `{ id, name, url }`. An address made with `URL.createObjectURL` lives as long as the page; after a reload it has to come from the server.
+- **On paper** it prints the conversation, without the box and the buttons.
 - **`offline`** is the application's to know: `navigator.onLine` with the window's `online` and `offline` events says when the phone has no network at all, and a request that failed says the rest. What stands in the box is kept while the application is open, and not after it was closed.
 - **The opening** is `LogoOpens over`. The picture before it, while the phone starts the application, is made by the phone from the icon and the colours of the manifest.
 

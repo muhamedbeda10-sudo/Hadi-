@@ -126,6 +126,7 @@ export function AssistantAlone({ l }: { l: L }) {
       l={l}
       offline={cut}
       camera
+      extra={() => <H.Button>{l("Open the order", "افتح الأمر")}</H.Button>}
       tools={(box) => (
         <>
           <H.IconButton
@@ -174,7 +175,7 @@ export function TryAssistant({
   about?: string;
   blocked?: ReactNode;
   first?: H.Turn[];
-} & Pick<H.AssistantProps, "offline" | "camera" | "tools">) {
+} & Pick<H.AssistantProps, "offline" | "camera" | "tools" | "extra">) {
   const [turns, setTurns] = useState(() => first ?? talk(l)),
     [busy, setBusy] = useState(false),
     [seen, setSeen] = useState(true),
