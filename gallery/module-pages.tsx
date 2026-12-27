@@ -10,6 +10,59 @@ import * as S from "../src/modules/scheduling";
 import * as D from "./data";
 import type { L } from "./data";
 import type { Leaf } from "./core-pages";
+/** Orders with one small bar for each part: held, not begun, more than asked for, not known, and parts an order does not have. */
+function PartOrders({ l }: { l: L }) {
+  const parts: [string, string][] = [
+    [l("Cover", "الغطاء"), l("Cv", "غط")],
+    [l("Frame", "الإطار"), l("Fr", "إط")],
+    [l("Base", "القاعدة"), l("Bs", "قا")],
+    [l("Side panel", "اللوح الجانبي"), l("Sp", "لو")],
+    [l("Door", "الباب"), l("Dr", "با")],
+    [l("Hinge", "المفصلة"), l("Hn", "مف")],
+    [l("Handle", "المقبض"), l("Hd", "مق")],
+  ];
+  // False: the order has no such part. Null: nobody has counted yet.
+  type Row = { id: string; qty: number; done: (number | null | false)[]; held?: number };
+  const list: Row[] = [
+    { id: "WO-5101", qty: 40, done: [40, 31, 12, 40, 0, false, false], held: 1 },
+    { id: "WO-5102", qty: 24, done: [24, 24, 24, 24, 24, 24, 24] },
+    { id: "WO-5103", qty: 60, done: [66, 60, 59, 1, false, 30, null] },
+    { id: "WO-5104", qty: 15, done: [0, 0, false, 0, 0, 0, 0] },
+    { id: "WO-5105", qty: 0, done: [0, 0, 0, 0, 0, 0, 0] },
+    { id: "WO-5106", qty: 1200, done: [1150, false, 800, false, 0, 1200, 640], held: 4 },
+  ];
+  return (
+    <H.DataTable
+      label={l("Orders by part", "الأوامر بالأجزاء")}
+      noun={l("orders", "أمر")}
+      rows={list}
+      rowKey={(r) => r.id}
+      phone="cards"
+      columns={[
+        { id: "id", header: l("Order", "الأمر"), value: (r) => r.id, width: 130, pinned: true },
+        { id: "qty", header: l("Quantity", "الكمية"), value: (r) => r.qty, kind: "number", width: 100 },
+        {
+          id: "parts",
+          header: l("Parts", "الأجزاء"),
+          // What it sorts and filters by, and what a file gets: the part that holds the order.
+          value: (r) => (r.held === undefined ? "" : parts[r.held]![0]),
+          width: 210,
+          cell: (r) => (
+            <P.PartBars
+              name={r.id}
+              quantity={r.qty}
+              heldAt={r.held === undefined ? undefined : parts[r.held]![0]}
+              parts={parts.map(([name, short], i) => {
+                const done = r.done[i];
+                return done === false ? { name, short, applies: false } : { name, short, done };
+              })}
+            />
+          ),
+        },
+      ]}
+    />
+  );
+}
 const noop = () => {};
 export function Plan({ l, readOnly }: { l: L; readOnly?: boolean }) {
   const [tasks, set] = useState<S.Task[]>(() => startTasks(l)),
@@ -219,6 +272,15 @@ export function modulePages(l: L): Leaf[] {
         name: "ProductionOrders",
         wide: true,
         node: <P.ProductionOrders orders={D.orders(l)} today={D.TODAY} onOpen={noop} />,
+      },
+      {
+        name: "PartBars",
+        wide: true,
+        note: l(
+          "One bar for each part, as high as what is finished of the order. Rest the mouse on it or press it for the whole names.",
+          "عمود لكل جزء بارتفاع ما انتهى من الأمر. قف عليه بالماوس أو اضغطه لترى الأسماء كاملة.",
+        ),
+        node: <PartOrders l={l} />,
       },
       {
         name: "WorkCenters",

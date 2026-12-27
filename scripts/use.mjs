@@ -2461,6 +2461,90 @@ await Promise.all(
     ["ar", "dark"],
   ].map(layer),
 );
+/** The parts of an order in one cell: whole names under a resting mouse and on a press, one line on a phone, and what is not begun drawn apart from what is not there. */
+const partBars = async ([lang, theme, width, forced]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 900 },
+      ...(forced ? { forcedColors: "active" } : {}),
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    who = `[${lang} ${theme} ${width}${forced ? " high contrast" : ""} parts in a cell]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}&density=compact#/production`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const cell = page.locator(".hd-partbars").first();
+  await cell.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const drawn = await page.locator(".hd-partbars").evaluateAll((all) => {
+    const lines = all.map(
+        (e) =>
+          new Set([...e.querySelectorAll("[data-state]")].map((s) => Math.round(s.getBoundingClientRect().bottom)))
+            .size,
+      ),
+      look = (state, held = "") => {
+        const s = all.map((e) => e.querySelector(`[data-state="${state}"]${held}>i`)).find(Boolean),
+          c = getComputedStyle(s);
+        return `${c.borderTopStyle} ${c.borderTopWidth} ${c.borderBottomWidth}`;
+      },
+      framed = [...all[0].querySelectorAll("[data-state]")].map(
+        (s) => parseFloat(getComputedStyle(s.querySelector("b")).borderTopWidth) > 0,
+      );
+    return {
+      lines,
+      looks: new Set(["zero", "none", "unknown"].map((s) => look(s))).size,
+      framed: framed.join(),
+      tall: Math.min(...all.map((e) => e.getBoundingClientRect().height)),
+    };
+  });
+  say(
+    `${who} the bars stand in one line`,
+    drawn.lines.length === 5 && drawn.lines.every((n) => n === 1),
+    `${drawn.lines}`,
+  );
+  say(`${who} not begun, not there and not known differ without a colour`, drawn.looks === 3, `${drawn.looks}`);
+  say(
+    `${who} one part is marked, by a frame`,
+    drawn.framed === "false,true,false,false,false,false,false",
+    drawn.framed,
+  );
+  if (phone) say(`${who} it can be touched`, drawn.tall >= 44, `${drawn.tall}`);
+  const panel = page.locator(".hd-float:has(.hd-stagelist)");
+  if (phone) await cell.tap();
+  else await cell.hover();
+  await panel.waitFor();
+  await page.waitForTimeout(250);
+  const seen = await panel.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && e.querySelectorAll("dt").length === 7;
+  });
+  say(`${who} the whole names open inside the window`, seen);
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))].filter(
+    (b) => !b.startsWith('axe region: <div class="hd-portal"'),
+  );
+  if (!forced) say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  if (!phone) {
+    await page.mouse.move(2, 2);
+    const gone = await comes(async () => (await panel.count()) === 0);
+    await cell.focus();
+    await page.keyboard.press("Enter");
+    await panel.waitFor();
+    await page.keyboard.press("Escape");
+    const back = await comes(() => cell.evaluate((e) => e === document.activeElement));
+    say(`${who} it closes when the mouse leaves; the keys open it and Escape gives the focus back`, gone && back);
+  }
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 360],
+    ["en", "dark", 375],
+    ["en", "light", 1280, true],
+  ].map(partBars),
+);
 /** A table with many columns: first where each part stopped, then every station, with whole heads, lines that stand over each other and the name of the part in view. */
 const manyColumns = async ([lang, theme, width]) => {
   const phone = width < 640,

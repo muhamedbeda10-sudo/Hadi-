@@ -321,6 +321,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | To hear of one thing later | `Follow` | A list each person writes for themselves |
 | A thing to do about a row | `Badge` that names the action, or a button in the row | A colour on the row |
 | Progress through stages | `StageCell`, `Progress` | A percentage alone |
+| How far each part of an order is, side by side | `PartBars`: a small upright bar for each part, the one that holds the order marked | Seven columns of figures, or red for the shortest |
 | Rows that go through stages, one part or several | `StageStop`: where it stopped and what is left there, a press shows every stage | A column for each stage of each part |
 | A worked-out figure in words or in a cell | `Explained` | A footnote |
 | One sentence to read before going on | `Notice` | A dialog |

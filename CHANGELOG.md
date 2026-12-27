@@ -19,6 +19,8 @@ What an application gives:
 - **`applies` of a column:** false for a row that has no such thing. The cell is empty in place of a grey block, a phone's card leaves the line out, and the row counts nowhere for that column, in a total of the application's own neither.
 - **The rule:** a row that goes through stages shows first where it stopped, and every stage second. "Use the space" in the guide.
 
+- **`PartBars`, the parts of an order in one cell:** a small upright bar for each part, as high as its finished units of the quantity, with two letters under it; the whole names and the figures on a press, under a resting mouse and for a screen reader. Not begun, not known and "this order has no such part" look different, and the part that holds the order is marked only where the application names it (`heldAt`). In `hadi-ui/production`; "The parts of an order in one cell" in `docs/integration.md`. Off until an application gives it.
+
 **How to move over:** nothing has to change. Tables look different by choice: darker heads, figures a little bolder, lines between the columns of wide tables, pale dashes. A figure in a column that it filled to the last pixel may now end in dots, since bolder digits are 1 to 2% wider and the line takes a pixel: look at the narrowest columns of figures and give those `width` a few pixels more. A page whose rows go through stages takes `StageStop` first and `of` and `applies` in its full table ("A table with many columns" in `docs/integration.md`), and drops its own css for grey cells, centred figures and lines between columns.
 
 ## 0.19.0 (2026-12-27)

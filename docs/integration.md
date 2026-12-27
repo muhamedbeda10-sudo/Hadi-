@@ -149,6 +149,26 @@ const every = parts.flatMap(({ id, name }) => {
 - A cell that is only a dash is pale by itself when `cell` gives the dash as plain text, not inside an element.
 - Leave the ground of the cells, their lines and their alignment to the table: css of the application's own that greys cells or centres figures goes.
 
+## The parts of an order in one cell
+
+One small upright bar for each part, as high as its finished units of the quantity, for a list of orders.
+
+```tsx
+import { PartBars } from "hadi-ui/production";
+
+// `parts` is the application's one list of { id, name, short }, the same for every row; `short` is two letters.
+{ id: "parts", header: "Parts", width: 210,
+  value: (o) => o.heldAt ?? "",
+  cell: (o) => <PartBars name={o.id} quantity={o.quantity} heldAt={o.heldAt}
+    parts={parts.map(({ id, name, short }) =>
+      id in o.made ? { name, short, done: o.made[id] } : { name, short, applies: false })} /> }
+```
+
+- `done` is 0 where nothing is made, and `null` where nobody knows yet: they are drawn apart. `applies: false` is for a part the order does not have; it keeps its place, so that a part stands in the same place in every row.
+- `heldAt` is the name of the part that holds the order, by the application's own rule. The shortest bar is not marked by itself: it would mark a part in every order, those on time too.
+- `value` is what the column sorts, filters and exports by. Where a file has to hold the figures, give `toCsv` a column for each part in its place.
+- The cell opens its own words, so its column takes no `about`.
+
 ## A layer that explains
 
 One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.

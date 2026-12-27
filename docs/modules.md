@@ -152,6 +152,23 @@ One cell in place of a column for each stage: where the work stopped and what is
 | `stopped` | `{ name: string; left: number; } \| null` |  | Where the application says it stands, when that is not the first stage that lacks some. Null: all of it is finished. |
 | `words` | `Partial<(typeof W)["en"]>` |  |  |
 
+### PartBars
+
+One small upright bar for each part of an order, as high as its finished units of the quantity. The part that holds the order is marked. One cell for the parts of an order, side by side: how much of each is finished, at a glance down the list. The same parts in the same order in every row.
+
+- **Interaction:** A resting mouse, a press, Enter or Space shows every part with its whole name and its figures; Escape or a press outside closes it.
+- **States:** Not begun is an empty frame, a part the order does not have (`applies: false`) only a base line, not known a dashed frame with ?. More than asked for has a line over the full bar. Begun never looks empty, nor almost finished full. `heldAt` marks the part that holds the order by a frame round its letters too; left out, none is marked. No parts, or nothing asked for and nothing made: a dash.
+- **Small screens:** On a card it takes the whole line. In a column too narrow for it the bars go on under each other; seven want about 200 pixels.
+- **Accessibility:** The button is named by every part with its whole name, its figures and what is left, so two letters never stand alone.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `quantity` | `number` | needed |  |
+| `parts` | `OrderPart[]` | needed | The same parts in the same order in every row, up to about seven. |
+| `name` | `string` | needed | What the parts belong to, in words: the order. It heads what a press opens. |
+| `heldAt` | `string` |  | Name of the part that holds the order. Left out, none is marked: the shortest bar is not always the one that holds it. |
+| `words` | `Partial<(typeof W)["en"]>` |  |  |
+
 ### ProductionOrders
 
 Production orders with their stages, the late ones marked in words.
