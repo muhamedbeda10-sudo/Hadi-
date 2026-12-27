@@ -107,7 +107,7 @@ erDiagram
 
 Walk it in plain words, tie by tie, and say why each is there. A figure that can be worked out is not stored without a reason. A thing with a life of its own (a fine that is paid later) is a table, otherwise a field; a thing and its copies are two tables. Try it on three real cases, one of them ugly, and on every figure of `docs/design.md`.
 
-For each table: what one row is, what makes it unique, what may be empty, the unit of each quantity, what is never deleted.
+For each table: what one row is, what makes it unique, what may be empty, the unit of each quantity, what is never deleted. What the paper or the person did not give (a unit, an hour, a machine) is kept as not given and asked for, never filled in by a guess: a guessed unit makes a wrong total that nobody sees.
 
 **All or nothing.** List the tasks that write more than one row. Each is one transaction. Two people at once: one wins, the other is told. What must never happen (a quantity under zero, two rows for one paper) is forbidden in the database itself: a check in the code alone fails when two press at once.
 
