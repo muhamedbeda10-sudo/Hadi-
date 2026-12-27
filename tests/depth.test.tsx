@@ -492,6 +492,80 @@ describe("the side panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(send).toHaveBeenCalledTimes(1);
   });
+  /** A press as the browser tells it: with its place, and one right after another. */
+  const press = (el: Element, y: number) => {
+    const at = { clientX: 200, clientY: y, isPrimary: true, bubbles: true, cancelable: true };
+    if (fireEvent.pointerDown(el, at)) fireEvent.click(el, { ...at, detail: 1 });
+  };
+  it("takes nothing of a double press for the form that moved when the question came or went", () => {
+    const send = vi.fn(),
+      save = () => screen.getByRole("button", { name: "Save" });
+    show(
+      <H.Dialog open dirty title="Change" onClose={() => {}}>
+        <H.Button onClick={send}>Save</H.Button>
+      </H.Dialog>,
+    );
+    press(screen.getByRole("button", { name: "Close" }), 100);
+    press(save(), 100);
+    press(screen.getByRole("button", { name: "Keep editing" }), 200);
+    press(save(), 200);
+    expect(send).not.toHaveBeenCalled();
+    // Pressed in its own place it is meant.
+    press(save(), 300);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+  it("applies one proposal of the assistant by a double press, and takes one value", () => {
+    const used = vi.fn();
+    show(
+      <>
+        {["one", "two"].map((id) => (
+          <H.Proposal
+            key={id}
+            title={id}
+            applyLabel={`Apply ${id}`}
+            onApply={() => used(id)}
+            onDiscard={() => used(`not ${id}`)}
+          />
+        ))}
+        <H.Suggested value="7" onTake={() => used("taken")} onLeave={() => used("left")} />
+      </>,
+    );
+    press(screen.getByRole("button", { name: "Apply one" }), 100);
+    press(screen.getByRole("button", { name: "Apply two" }), 100);
+    press(screen.getAllByRole("button", { name: "Discard" })[0]!, 200);
+    press(screen.getAllByRole("button", { name: "Discard" })[1]!, 200);
+    const [take] = screen.getByText("7").closest(".hd-suggested")!.querySelectorAll("button");
+    press(take!, 300);
+    press(take!, 300);
+    expect(used.mock.calls.flat()).toEqual(["one", "not one", "taken"]);
+  });
+  it("lets Next in a wizard go on being pressed, and nothing else in its place", () => {
+    const on = vi.fn(),
+      tick = vi.fn(),
+      steps = ["a", "b", "c", "d"].map((id) => ({ id, label: id, body: <H.Button onClick={tick}>In {id}</H.Button> }));
+    function Steps() {
+      const [at, setAt] = useState(0);
+      return (
+        <H.Wizard
+          label="Steps"
+          steps={steps}
+          at={at}
+          onStep={(i) => {
+            on(i);
+            setAt(i);
+          }}
+          onFinish={() => {}}
+          finishLabel="Import"
+        />
+      );
+    }
+    show(<Steps />);
+    press(screen.getByRole("button", { name: "Next" }), 100);
+    press(screen.getByRole("button", { name: "In b" }), 100);
+    expect(tick).not.toHaveBeenCalled();
+    press(screen.getByRole("button", { name: "Next" }), 100);
+    expect(on.mock.calls).toEqual([[1], [2]]);
+  });
   it("leaves Escape to a cell being written in and to a search with words in it", async () => {
     const u = userEvent.setup(),
       close = vi.fn();

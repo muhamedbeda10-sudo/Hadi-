@@ -2,6 +2,46 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.19.1 (2026-12-27)
+
+One repair for the library, in each place where it was found, and nothing else in it. No look, figure or permission is another one.
+
+**Urgent:** the second press of a double one, by mouse or finger, falls on what moved under the hand when a row of buttons came or went. An application found the first of these, and all were seen in a real browser; no loss was reported.
+
+- **A form saved half written, or a box in it ticked.** `Dialog` with `dirty`, a drawer too, in every version up to 0.19.0: "Keep editing" takes its row away, the cross brings it, and the form moves by its height. A button in the body, as a "Save" at the end of the form, or a tick box is pressed unread. What 0.19.0 put right were the buttons of `actions` alone.
+- **A second proposal of the assistant carried out.** `Proposal` and `Suggested`, in every version from 0.7.0 to 0.19.0, where several stand one under the other and the answered one goes: the second press applies, discards or takes the next.
+- **A box ticked in the next step.** `Wizard` and `ImportPage`, in every version from 0.7.0 to 0.19.0: "Next" moves with the height of the step, and the second press falls on what the next step has there.
+- **Who is not reached:** an application that uses none of these names. `SidePanel` asks in a window of its own and was right.
+- **Until this version is taken,** as a small change that is taken out with it: once, in the outermost component of the application. It stops the second press on the same spot within half a second, after a button of these rows alone, so that the keys of a `NumberPad` stay as fast as they are. What it costs: whoever presses "Next" twice in half a second goes one step, and so does any button of a row of `actions` that is meant to be pressed fast. On a phone a list of choices may still open; nothing in it is chosen.
+  ```tsx
+  useEffect(() => {
+    let at = -1000,
+      x = 0,
+      y = 0;
+    const once = (e: MouseEvent) => {
+      if (!e.detail) return;
+      if (e.timeStamp - at < 500 && Math.hypot(e.clientX - x, e.clientY - y) < 30) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else if ((e.target as Element).closest(".hd-actions button, .hd-dialog-head button, .hd-suggested button")) {
+        at = e.timeStamp;
+        x = e.clientX;
+        y = e.clientY;
+      }
+    };
+    window.addEventListener("click", once, true);
+    return () => window.removeEventListener("click", once, true);
+  }, []);
+  ```
+- **What is saved already** may be wrong, and only the application's log can show it: two proposals carried out by the same person within a second or two; a form saved and changed again by the same person right after. Such a line is a question for whoever did it and no proof.
+
+What changed in the library:
+
+- **A press by which a row comes or goes** makes the next one on that spot count for nothing, for half a second, and until what came has been on the screen for a third of a second. It holds for all that stands there: buttons, boxes, lists of choices. Pressed in another place, or from the keyboard, nothing is held back. So it is in `Dialog`, `Proposal`, `Suggested`, `Wizard`, `ImportPage`, `ApprovalPage`, `Comments`, `Papers`, and in an `EditCell` that asks whose value stays.
+- **"Next" in a `Wizard`** goes on as fast as it is pressed, while it stays under the hand.
+
+**How to move over:** what was put in place of this version, above or under 0.19.0, is taken out, and so is a guard of the application's own round its dialogs. The `key` of a record on a `Dialog` stays. A test that presses twice on one spot in a real browser waits half a second in between. And one thing that 0.19.0 did not say: the list in `WhatsNew` has had the class `hd-news` since then, no longer `hd-lines`, for an application whose css or tests look for it.
+
 ## 0.19.0 (2026-12-27)
 
 ### The way of working
@@ -66,30 +106,7 @@ Five new pieces, and what the first application that tried 0.18.0 found. A calcu
 - **A double press on "Keep editing" pressed what came under it.** The same `Dialog`, by mouse or finger: the second press falls on the button of `actions` that comes back in that place. "Cancel" closes the window with what was typed; a wide "Approve and send" does that with half of it.
 - **What was typed about one record thrown away under the question about another.** `Dialog` with `dirty`, in every version up to 0.18.1, and `SidePanel` with `dirty`, in 0.18.0 and 0.18.1: where another record comes in while "Discard?" stands open, "Discard" closes that one, with what was typed there.
 - **Two deleted in place of one.** `Comments` and `Papers`, in every version from 0.7.0 to 0.18.1: the second press of a double one on the bin deletes the next comment or paper too, which came under the hand. Only where `onDelete` takes it off at once; an application that asks first is not reached.
-- **Until this version is taken,** as a small change. Round each `Dialog` with `dirty` a second press within half a second on a button of its last row is not taken, and only there, since the keys of a `NumberPad` are pressed that fast; and each button of its `actions` has a `key`. Both can go with this version. The library's own windows with words in them, `ReportProblem` and `ShareDialog`, get the same `div` round them and need no `key`. The `key` of the record stays: without it the question goes only where the title is another one.
-  ```tsx
-  const last = useRef(-1000);
-  const once = (e: React.MouseEvent) => {
-    if (!e.detail || !(e.target as Element).closest(".hd-actions button")) return;
-    if (e.timeStamp - last.current < 500) {
-      e.preventDefault();
-      e.stopPropagation();
-    } else last.current = e.timeStamp;
-  };
-  <div style={{ display: "contents" }} onClickCapture={once}>
-    <Dialog
-      key={record?.id}
-      dirty={dirty}
-      actions={
-        <>
-          <Button key="cancel" … />
-          <Button key="save" type="submit" … />
-        </>
-      }
-      …
-    />
-  </div>
-  ```
+- **Until this version is taken,** as a small change: the lines under "Until this version is taken" of 0.19.1, which stand in place of the ones that were here, and a `key` on each button of the `actions` of a `Dialog` with `dirty` (`<Button key="save" … />`). Both can go with 0.19.1. Such a `Dialog` gets `key={record?.id}` too, and that one stays: without it the question goes only where the title is another one.
 - **And for the others until then:** a `SidePanel` with `dirty` gets `key={record?.id}`; in this version `panelKey={record.id}` or `steps` takes its place, and with none of them the fault is still there. `onDelete` asks first with `useConfirm`, and may stay so.
 - **What happened already:** a comment or a paper deleted within a second of another by the same person, and a form sent with a part of its words, where the application's log or a backup shows it. What was typed and never saved is in no log.
 
@@ -119,7 +136,7 @@ What is new:
 - **A long table keeps its place when it is made larger quickly.** Two turns of the wheel with Ctrl in one breath, on a slow computer, could throw a table of thousands of rows back by a fifth of its length. It was so in 0.18.0 too.
 - **The guide says what the pages on top show:** on a wide screen their names, without signs. That was so before 0.18.0 and is meant.
 
-**How to move over:** the five new pieces come on only where an application puts them in; the star needs a row for each person and thing in its database, and the window of news a file of notes, begun with the release that brings the window. A `WhatsNew` that an application opens by itself goes on working: it puts the notes of one day together now, with the sign of their page, and a note with `href` has a link now where no `link` is given. The logo and the way in are for every application: give `Logo` the paths and colours of the logo's own file, in parts, and put it in `brand` of `SignInPage` (with `opens`) and in `brand` and `mark` of `AppShell`; put `Entrance` round `SignInPage` with the scene of the factory, `import("hadi-ui/scenes/racks")` or `import("hadi-ui/scenes/transformers")`, or one of its own ("The logo, and the way in" in `docs/integration.md`, `docs/scenes.md`). The page before the menu looks different then: tell the people who use it. An application that drew such a scene, a moving mark or a first page by itself takes its files and its css out. Two things to look at. In Next.js with Turbopack a server file that imports from `hadi-ui` still gets all of it: give it a small client file of the application's own ("What a page carries" in `docs/integration.md`). And an application that hands `useHadi().t` on as `strings` to a provider of its own hands on the words of the pieces too, which are no longer in it: give the same `strings` to both. Nothing else has to be changed. A page that draws its own `Beside` only to give it a name can go back to `DataPage`. On a page without a `PageBar` the server no longer sends what stands in `start`: it comes in with the page's own code. An application that took a piece out of the way of its size loads it on opening, and that now works. A word moved away from a dot by the application's own can go back. An application that read a word of a piece that came with 0.18.0 out of `useHadi().t` (the walk, the conversations, the story, the wall, the time) writes its own; the type check names it, and `strings` takes them all as before. The word `noDay`, which nothing drew, is gone from a whole set of `strings`. Such a set, or one in a language other than English and Arabic, adds `opens`, `follow`, `following`, `followOne`, `followsOne`, `followsHow`, `wasState`, `turns`, `newsWhere`, `newsNone` and `newsMore`; the type check asks for them, and what is left out stands in English. A test that reads the files in `dist/` finds them under `dist/parts/`. An application that wrote its own colours around `lookCss`, or switches to the light before a print, can take that out: `lookCss(look)` and the provider do it, once `--hd-sign-*` and `--hd-ai-colours` that were set by hand stand as `signs` and `assistant` in the look, or Hadi's come back ("An application with screens of its own" in `docs/integration.md`). Where nothing was written around it, the print from the dark changes by itself. A `SidePanel` with `dirty` gets a `panelKey` or `steps`, and a `Dialog` with `dirty` a `key` for each record. A test that deletes two comments or two papers within a third of a second waits in between.
+**How to move over:** the five new pieces come on only where an application puts them in; the star needs a row for each person and thing in its database, and the window of news a file of notes, begun with the release that brings the window. A `WhatsNew` that an application opens by itself goes on working: it puts the notes of one day together now, with the sign of their page, and a note with `href` has a link now where no `link` is given. Its list has the class `hd-news` in place of `hd-lines`. The logo and the way in are for every application: give `Logo` the paths and colours of the logo's own file, in parts, and put it in `brand` of `SignInPage` (with `opens`) and in `brand` and `mark` of `AppShell`; put `Entrance` round `SignInPage` with the scene of the factory, `import("hadi-ui/scenes/racks")` or `import("hadi-ui/scenes/transformers")`, or one of its own ("The logo, and the way in" in `docs/integration.md`, `docs/scenes.md`). The page before the menu looks different then: tell the people who use it. An application that drew such a scene, a moving mark or a first page by itself takes its files and its css out. Two things to look at. In Next.js with Turbopack a server file that imports from `hadi-ui` still gets all of it: give it a small client file of the application's own ("What a page carries" in `docs/integration.md`). And an application that hands `useHadi().t` on as `strings` to a provider of its own hands on the words of the pieces too, which are no longer in it: give the same `strings` to both. Nothing else has to be changed. A page that draws its own `Beside` only to give it a name can go back to `DataPage`. On a page without a `PageBar` the server no longer sends what stands in `start`: it comes in with the page's own code. An application that took a piece out of the way of its size loads it on opening, and that now works. A word moved away from a dot by the application's own can go back. An application that read a word of a piece that came with 0.18.0 out of `useHadi().t` (the walk, the conversations, the story, the wall, the time) writes its own; the type check names it, and `strings` takes them all as before. The word `noDay`, which nothing drew, is gone from a whole set of `strings`. Such a set, or one in a language other than English and Arabic, adds `opens`, `follow`, `following`, `followOne`, `followsOne`, `followsHow`, `wasState`, `turns`, `newsWhere`, `newsNone` and `newsMore`; the type check asks for them, and what is left out stands in English. A test that reads the files in `dist/` finds them under `dist/parts/`. An application that wrote its own colours around `lookCss`, or switches to the light before a print, can take that out: `lookCss(look)` and the provider do it, once `--hd-sign-*` and `--hd-ai-colours` that were set by hand stand as `signs` and `assistant` in the look, or Hadi's come back ("An application with screens of its own" in `docs/integration.md`). Where nothing was written around it, the print from the dark changes by itself. A `SidePanel` with `dirty` gets a `panelKey` or `steps`, and a `Dialog` with `dirty` a `key` for each record. A test that deletes two comments or two papers within a third of a second waits in between.
 
 ## 0.18.1 (2026-12-26)
 

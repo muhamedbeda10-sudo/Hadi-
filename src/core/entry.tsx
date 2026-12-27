@@ -2,6 +2,7 @@ import { Check, Delete, Eraser, Pencil, Plus, ScanLine, TriangleAlert, X } from 
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { numberFault } from "../foundation/format";
 import { cx } from "../foundation/hooks";
+import { movedUnder } from "../foundation/press";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { type Option, parseNumber, Select, TextInput } from "./field";
@@ -370,6 +371,7 @@ export function EditCell({ label, value, children, kind = "text", options, check
     // Somebody else changed it while it was open: it is not written over unseen.
     if (now !== from.current && !over) {
       setWrong(null);
+      movedUnder();
       return setAsked(true);
     }
     from.current = now;
@@ -497,6 +499,7 @@ export function EditCell({ label, value, children, kind = "text", options, check
             type="button"
             className="hd-link"
             onClick={() => {
+              movedUnder();
               // This button goes: the focus stays in the cell, also when the save fails.
               box.current?.querySelector<HTMLElement>("input, select")?.focus();
               void save(text, true, true);
@@ -504,7 +507,14 @@ export function EditCell({ label, value, children, kind = "text", options, check
           >
             {t.putMine.replace("{value}", () => inWords(kind === "number" ? (parseNumber(text) ?? text) : text.trim()))}
           </button>{" "}
-          <button type="button" className="hd-link" onClick={leave}>
+          <button
+            type="button"
+            className="hd-link"
+            onClick={() => {
+              movedUnder();
+              leave();
+            }}
+          >
             {t.leaveTheirs.replace("{value}", () => inWords(value))}
           </button>
         </span>

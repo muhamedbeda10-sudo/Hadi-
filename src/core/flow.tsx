@@ -113,7 +113,7 @@ export function Wizard({
               // "Next" becomes the last press of all under the same hand: a double one does not finish unread.
               if (last && swap.late(e)) return;
               if (step.stop) setTold(true);
-              else if (go(at + 1)) swap.now(e);
+              else if (go(at + 1)) swap.now(e, true);
             }}
           >
             {last ? finishLabel : t.next}

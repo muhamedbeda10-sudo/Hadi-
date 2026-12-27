@@ -30,6 +30,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cx, useMedia } from "../foundation/hooks";
+import { movedUnder } from "../foundation/press";
 import { Link, useHadi, useWords } from "../foundation/provider";
 import { TALK } from "../words/talk";
 import { Button, IconButton } from "./button";
@@ -702,6 +703,12 @@ export interface ProposedChange {
   before?: ReactNode;
   after: ReactNode;
 }
+/** The answer takes its own row away, and the next one comes under the hand: a double press answers one. */
+const gone = (answer: () => void) => () => {
+  movedUnder();
+  answer();
+};
+
 /** What the assistant wants to do, shown before it is done: nothing changes until the person presses. It shows each field before and after, and what became of it. */
 export function Proposal({
   title,
@@ -773,7 +780,7 @@ export function Proposal({
       {result && <div role="status">{result}</div>}
       {open && (
         <div className="hd-actions hd-start">
-          <Button variant="main" busy={state === "busy"} onClick={onApply}>
+          <Button variant="main" busy={state === "busy"} onClick={gone(onApply)}>
             {applyLabel}
           </Button>
           {onEdit && (
@@ -781,7 +788,7 @@ export function Proposal({
               {t.editFirst}
             </Button>
           )}
-          <Button variant="quiet" disabled={state === "busy"} onClick={onDiscard}>
+          <Button variant="quiet" disabled={state === "busy"} onClick={gone(onDiscard)}>
             {t.discard}
           </Button>
         </div>
@@ -811,8 +818,8 @@ export function Suggested({
         {t.suggested}: <b>{value}</b>
         {why && <span className="hd-note"> {why}</span>}
       </span>
-      <Button onClick={onTake}>{t.take}</Button>
-      <IconButton label={t.leave} icon={<X />} onClick={onLeave} />
+      <Button onClick={gone(onTake)}>{t.take}</Button>
+      <IconButton label={t.leave} icon={<X />} onClick={gone(onLeave)} />
     </div>
   );
 }

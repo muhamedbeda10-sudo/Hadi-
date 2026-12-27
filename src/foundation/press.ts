@@ -4,6 +4,9 @@ const OVER = ".hd-dialog,.hd-drawer,.hd-scrim,.hd-float,.hd-panel,.hd-assistant,
 const SOON = 500,
   ROW = 1000,
   NEAR = 30,
+  /** How long what came to stand under the hand is not read yet, and how long a busy page is waited for. */
+  UNSEEN = 350,
+  BUSY = 3000,
   /** Less than the height of the lowest row: two presses on two rows are no double press of the first. */
   SPOT = 16;
 const EVENTS = [
@@ -31,6 +34,10 @@ interface Press {
   on: Element | null;
   /** What it fell on and all round it: the first press may draw the row anew. */ path: Element[];
   /** The browser told a double press already. */ told?: boolean;
+  /** Until when what came or went by this press is too new to have been seen: see `movedUnder`. */ moved?: {
+    until: number;
+    stays: boolean;
+  };
 }
 let users = 0,
   last: Press | null = null,
@@ -39,8 +46,17 @@ let users = 0,
   row: { path: Element[]; x: number; y: number } | null = null,
   own: Event | null = null;
 
+/** For a press by which a row comes or goes in a window that stays, as the question before typed words are thrown away: all else in it moves, and lies under a second press unread. A page too busy to draw it is waited for. `stays`: the button itself may go on being pressed, as "Next" in a row of steps. */
+export const movedUnder = (stays = false) => {
+  if (!last) return;
+  const moved = { until: Number.POSITIVE_INFINITY, stays };
+  last.moved = moved;
+  // A step after the frame, so that it is on the screen.
+  requestAnimationFrame(() => setTimeout(() => (moved.until = performance.now() + UNSEEN)));
+};
 /** What lay under the first press is not what lies there now. */
-const changed = (was: Press, now: Element | null) => {
+const changed = (was: Press, now: Element | null, on: EventTarget | null) => {
+  if (was.moved) return !(was.moved.stays && was.on?.isConnected && on instanceof Node && was.on.contains(on));
   // A second question takes the window of the first, with buttons of its own.
   if (was.over?.matches('[role="alertdialog"]') && !was.on?.isConnected) return true;
   return !same(was.over, now) && !same(was.over, over(document.elementFromPoint?.(was.x, was.y)));
@@ -61,12 +77,12 @@ const hear = (e: Event) => {
     held =
       !!last &&
       at >= last.at &&
-      at - last.at < SOON &&
-      at - last.first < ROW &&
+      ((at - last.at < SOON && at - last.first < ROW) ||
+        (!!last.moved && at < last.moved.until && at - last.first < BUSY)) &&
       Math.hypot(x - last.x, y - last.y) < NEAR &&
       // Without a place it is a press made by a program, a test for one.
       (x > 0 || y > 0) &&
-      changed(last, here);
+      changed(last, here, target);
     // A panel is a part of the page and leaves the row it was opened from to be used. A window that asks something first does not.
     row =
       held &&

@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
+import { movedUnder } from "./press";
 import { type HadiStore, StoreContext } from "./store";
 
 export const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -53,9 +54,10 @@ export function useSwap() {
     let at = Number.NEGATIVE_INFINITY,
       drawn = true;
     return {
-      now: (e: { timeStamp: number }) => {
+      now: (e: { timeStamp: number }, stays = false) => {
         at = e.timeStamp;
         drawn = false;
+        movedUnder(stays);
         // A step after the frame, so that it is on the screen.
         requestAnimationFrame(() =>
           setTimeout(() => {
