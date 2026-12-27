@@ -11,11 +11,11 @@ const tones = (o) =>
 export const TONES = ["success", "info", "warning", "danger", "unknown"];
 
 const darkTones = tones({
-  success: ["#5fd6a0", "#12301f", "#2b9470"],
-  info: ["#8cb9ff", "#17283f", "#4d82e0"],
-  warning: ["#ffc95c", "#362a10", "#c98a1e"],
-  danger: ["#ff9a8d", "#3a1d1b", "#d65050"],
-  unknown: ["#c0aefc", "#282140", "#8d7cbc"],
+  success: ["#5fd6a0", "#133321", "#2b9470"],
+  info: ["#8cb9ff", "#182b43", "#4d82e0"],
+  warning: ["#ffc95c", "#392d11", "#c98a1e"],
+  danger: ["#ff9a8d", "#3e1f1d", "#d65050"],
+  unknown: ["#c0aefc", "#2b2344", "#8d7cbc"],
 });
 /** The one look: its colours in the light and in the dark, and its shape. */
 export const LOOK = {
@@ -46,21 +46,22 @@ export const LOOK = {
     }),
   },
   dark: {
-    bg: "#0d1411",
-    surface: "#151d19",
-    quiet: "#1e2823",
-    text: "#edf3ef",
-    soft: "#c7d2cb",
-    muted: "#9dada3",
-    border: "#27322d",
-    track: "#27322d",
-    edge: "#718278",
-    rule: "#2f3b35",
+    // Greys without a colour of their own: in the dark a green one is seen as green. Ground, card and head of a table lie a clear step apart.
+    bg: "#141414",
+    surface: "#1e1e1f",
+    quiet: "#2a2a2b",
+    text: "#e6e6e6",
+    soft: "#cdcdce",
+    muted: "#b4b4b5",
+    border: "#383839",
+    track: "#383839",
+    edge: "#8b8b8c",
+    rule: "#48484a",
     action: "#4cbf86",
     "on-action": "#0b1f15",
     brand: "#4cbf86",
     "on-brand": "#0b1f15",
-    "brand-tint": "#173324",
+    "brand-tint": "#183626",
     link: "#8addb3",
     scrim: "#000000a6",
     ...darkTones,

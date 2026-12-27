@@ -109,6 +109,21 @@ describe("colours", () => {
         }
     expect(low).toEqual([]);
   });
+  it("has greys without a colour of their own in the dark, a clear step apart", () => {
+    const d = LOOK.dark as Record<string, string>,
+      greys = ["bg", "surface", "quiet", "border", "track", "rule", "edge", "muted", "soft", "text"];
+    for (const name of greys) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(d[name]!.slice(i, i + 2), 16)) as [number, number, number];
+      expect(Math.max(r, g, b) - Math.min(r, g, b), name).toBeLessThanOrEqual(2);
+    }
+    const [bg, surface, quiet, border, rule] = greys.filter((n) => n !== "track").map((n) => d[n]!);
+    expect(contrast(bg!, surface!)).toBeGreaterThan(1.1);
+    expect(contrast(surface!, quiet!)).toBeGreaterThan(1.15);
+    expect(contrast(quiet!, border!)).toBeGreaterThan(1.2);
+    expect(contrast(border!, rule!)).toBeGreaterThan(1.2);
+    for (const ground of [bg!, surface!, quiet!])
+      for (const name of ["muted", "soft", "text"]) expect(contrast(d[name]!, ground)).toBeGreaterThan(6.5);
+  });
   it("refuses a colour it cannot read", () =>
     expect(() => brandVars({ color: "red" }, LOOK.light as Record<string, string>, false)).toThrow(/#rrggbb/));
 });

@@ -1962,7 +1962,7 @@ A round menu of the actions people take most, where their hand already is: the w
 
 | Prop | Type | | |
 |---|---|---|---|
-| `find` | `(at: Element \| null) => RingOf` | needed | What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page; with no `items` nothing opens, and the press is the browser's. |
+| `find` | `(at: Element \| null) => RingOf` | needed | What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page. |
 | `holds` | `string` |  | On these a finger that rests opens it. Elsewhere the finger is the browser's, which marks words and asks about links. Default: rows and cards. |
 
 ### RingIcon

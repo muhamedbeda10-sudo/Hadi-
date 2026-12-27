@@ -2,6 +2,17 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.22.0 (2026-12-27)
+
+A new dark, by the owner's word of 27 December 2026: "the dark look is greenish and I do not like it", and by the shade they chose that day. Not urgent. The light is as it was.
+
+- **The greys of the dark have no colour in them.** Every grey of Hadi's dark leaned to green: the ground, the cards, the head of a table, the lines and the words. Now they are a soft charcoal: ground `#141414`, card and table `#1e1e1f`, head `#2a2a2b`, lines `#383839`, words `#e6e6e6`, quiet words `#b4b4b5`. Green is left for the brand, what is pressed and what is good.
+- **Clearer steps.** Lines on a card went from 1.29 to 1.42 (contrast to what is under them), the stronger lines from 1.47 to 1.83, the head of a table from 1.13 to 1.16. Words on a card read at 13.4 and quiet words at 8.0 (15.3 and 7.3 before; 4.5 is what is asked).
+- **The faint grounds of the states** (badges, notices, a chosen row) are a little lighter, so that they stand out from the lighter card as they did.
+- **The steel of the signs and of the scene behind the way in** is plain grey in the dark, and so is the floor of the scene, which took the brand's colour before. What the factory makes keeps the brand's.
+
+**How to move over.** Nothing to write. In the dark, every page of an application on Hadi's own colours looks different; the light and paper do not. An application that gives its own `look` changes only where it leaves a colour to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some greys of the dark and leaves others gives all ten now (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) or none. One that wrote neutral greys of its own over the green ones, as the same shade, takes them out. A test that holds a dark colour of Hadi as a number is written anew.
+
 ## 0.20.0 (2026-12-27)
 
 What was gathered for Thursday 31 December, out on 27 December by the owner's word of that day, for this batch alone: tables with many columns, a cell for the parts of an order, four repairs, and the way of working. Not urgent.

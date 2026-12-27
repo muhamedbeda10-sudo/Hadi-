@@ -265,7 +265,7 @@ export const PlantLogo = (p: { size?: number; name?: string; opens?: boolean; mo
 - **Only a picture there is?** `src`, and `darkSrc`: it moves as a whole. An SVG of the logo is better.
 - **`Entrance` goes round the page, not into it.** The scene is a file of its own (about 8 kB as it travels, no package behind it), fetched after the form is there. It takes `brand` or the `look`, light and dark. Where the computer has no graphics card, the network does not bring it, or somebody saves their data, the logo stands in its place; where less movement is asked for, one moment of it stands still; in a tab nobody sees it rests; a computer that cannot keep up gets fewer points and then a still picture. On a phone it is the upper part of the page.
 - **Another page at the door,** such as a first password: give it `<main className="hd-signin"><div className="hd-signin-box">`, the logo first in it, and put the same `Entrance` round it.
-- **Its colours** are worked out from the brand. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
+- **Its colours** are worked out from the brand; in the dark the floor and the steel are plain grey. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
 - **An application with a policy for scripts (CSP)** needs nothing for it: the scene is a file like its others.
 - **Another factory's scene:** `docs/scenes.md`.
 ## What came out since the person was last here
@@ -360,7 +360,7 @@ addEventListener("pagehide", send);
 
 Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the `hd-*` components and styles no plain element, so the screens you have keep their layout. Put `class="hd-root" data-density="compact"` on `<html>`, set the dark theme with `data-theme="dark"` or a class `dark` there, and point your own colour names at the `--hd-*` tokens.
 
-**Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's green ones. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
+**Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's: green for what is pressed, and greys. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
 
 ```ts
 import { lookCss } from "hadi-ui";
