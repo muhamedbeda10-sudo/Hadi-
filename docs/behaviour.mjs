@@ -81,7 +81,7 @@ export const behaviour = {
   ],
   SidePanel: [
     "Details of a row while the list stays usable.",
-    "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before. With `dirty` each of these asks first.",
+    "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before, at the place that was read. With `dirty` each of these asks first, and so does a press on another row of the `DataTable` beside it; a control of your own that opens something in the panel asks through `useLeave`. Alt with an arrow is left alone in a field, a list and a slider.",
     "`waiting`: the title and what is known already stand, with quiet lines where the rest will be. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.",
     "Under 900px it takes the page and the list is hidden.",
     "Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.",
@@ -387,7 +387,7 @@ export const behaviour = {
   PartGrid: [
     "The parts of one order by the stations they pass, in its panel or on its page: where each one stands and which one holds the order.",
     "With `onOpen` the name of a part is a button that opens it.",
-    "Not begun is an empty cell with 0, not known a dashed one with ?, and a station the part does not pass has no cell. Begun never looks empty, nor almost finished full. The red cell comes only from `heldAt`, and is named in words under the grid with what is left.",
+    "Not begun is an empty cell with 0, not known a dashed one with ?, and a station the part does not pass has no cell. Begun never looks empty, nor almost finished full. The red cell comes only from `heldAt`, and is named in words under the grid with what is left; a station that is not in the grid is named there too.",
     "It moves sideways in its own frame, and the names of the parts stay.",
     "A table with heads: each cell says its figures of how many, and which one holds the order.",
   ],
@@ -689,7 +689,7 @@ export const behaviour = {
   BeforeAfter: [
     "One figure at two moments, or in two plans: a bar for each on one scale, and what changed.",
     "None.",
-    "Not known is a dash without a bar, and then there is no difference. The same twice says so in words.",
+    'Not known is a dash without a bar, and then there is no difference. Two figures that are written the same say "no change". Under 0 there is no bar, only the figure.',
     "None.",
     "The names, the figures and the difference are words; the bars are hidden. The colour of the difference comes only with `better`.",
   ],

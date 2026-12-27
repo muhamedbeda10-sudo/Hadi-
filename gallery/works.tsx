@@ -1,5 +1,5 @@
 import { ListPlus, Sparkles, UserRound } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as H from "../src";
 import { TODAY, type L } from "./data";
 import { OrderMore, PartMore } from "./order-more";
@@ -141,6 +141,8 @@ export function Works({ l, page }: { l: L; page: string }) {
     rows = useMemo(() => orders(l), [l]),
     meanings = useMemo(() => words(l), [l]),
     toast = H.useToast();
+  // Another page: nothing stands open in it yet.
+  useEffect(() => setPart(null), [page]);
   const [state, setState] = useState<State | "all">("all"),
     [q, setQ] = useState(""),
     [open, setRow] = useState<string | null>(null),

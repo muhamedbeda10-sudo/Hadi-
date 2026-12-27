@@ -10,12 +10,13 @@ Whatever is pressed opens beside first, full of drawings, and becomes a page whe
 - **`back`:** one thing opened from another takes its place in the same panel, and the way back names it.
 - **`waiting`:** the panel stands at once with its title and what is known, and quiet lines where the rest will be.
 - **Alt with ↑ or ↓** goes to the row before and the one after, where there are `steps`. In a field these keys stay the field's.
-- **`dirty` asks first** on every one of these ways out, as it did for closing and stepping.
+- **Back finds the place again:** how far the order was read, and what was pressed in it. A new thing opens at its top.
+- **`dirty` asks first** on every one of these ways out, as it did for closing and stepping, and now at a press on another row of the `DataTable` beside the panel too, where typed words went without a word. `useLeave` gives the same question to a control of the application's own in the panel, `useOpenBeside` to a list of its own beside it.
 - **`PartGrid`** (`hadi-ui/production`): the parts of one order by the stations they pass, each cell filled as far as it has come, and the one that holds the order in red and named in words. `onOpen` opens a part.
 - **`BeforeAfter`:** one figure at two moments or in two plans, two bars on one scale, and the difference.
 - **The rule for all applications** is "Beside first, a page when enlarged" in `docs/guide.md`, with its code in `docs/integration.md`. The wide size is `width={760}` of `Beside`; a slider over days is `choose` of `Chart`, as before.
 
-**How to move over.** Nothing changes by itself, but for the two keys. For each page of the application: give its panel `width={760}`, two to four drawings, and `full` where the record has a page of its own; let what is pressed inside open in the same panel with `back`. A page that opened at a press of a row now opens from the panel. A test that finds the panel's head by its children, or presses Alt with an arrow for something of its own, is looked at once.
+**How to move over.** Two things change by themselves: the two keys, and the question at another row while `dirty` is set; an application that asks there by itself takes its own question out. For each page of the application: give its panel `width={760}`, two to four drawings, and `full` where the record has a page of its own; let what is pressed inside open in the same panel with `back`. A page that opened at a press of a row now opens from the panel. A test that finds the panel's head by its children, or presses Alt with an arrow for something of its own, is looked at once.
 
 ## 0.23.0 (2026-12-27)
 

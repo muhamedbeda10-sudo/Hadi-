@@ -507,7 +507,7 @@ One way in every application, by the owner's word of 27 December 2026: whatever 
 5. **The list goes on beside it.** `steps` goes to the next row, and the panel says which of how many.
 6. **It opens at once** with what the list knows, and `waiting` until the rest is there.
 7. **A slider only looks at another moment:** the days of a chart with `choose`. It changes nothing that is kept.
-8. **What was typed is never lost unasked:** `dirty`, while something stands in a form.
+8. **What was typed is never lost unasked:** `dirty`, while something stands in a form, and `useLeave` round a control of the application's own that opens something else in the panel.
 
 Not in the panel: a window that asks one question (`Dialog`), a plan or a table that needs the whole width, and work that is done step by step.
 

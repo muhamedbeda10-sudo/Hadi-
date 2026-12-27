@@ -40,7 +40,7 @@ export interface HadiConfig {
   look?: AppLook;
   /** The application's own colour and fonts. */
   brand?: Brand;
-  /** The router's link. Default: a plain anchor. */
+  /** The router's link. Default: a plain anchor. It calls the `onClick` it is given at once, and goes nowhere when that prevented the press: typed words are asked about there. */
   link?: LinkComponent;
   /** Changes some of the built-in words, or adds a language. */
   strings?: Partial<Strings>;

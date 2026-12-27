@@ -85,7 +85,12 @@ export function OrderMore({
             `أجزاء ${order.id}، ${format.date(dates[day]!)}`,
           )}
           stations={stations}
-          parts={parts.map((p) => ({ name: p.name, quantity: p.needs, done: p.days[day]!, heldAt: p.heldAt }))}
+          parts={parts.map((p) => ({
+            name: p.name,
+            quantity: p.needs,
+            done: p.days[day]!,
+            heldAt: day >= 3 ? p.heldAt : undefined,
+          }))}
           onOpen={onPart}
         />
       </section>

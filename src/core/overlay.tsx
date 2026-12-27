@@ -12,7 +12,10 @@ import {
   type PointerEvent as Pointer,
   type ReactElement,
   type ReactNode,
+  type RefObject,
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -438,7 +441,7 @@ export interface SidePanelProps {
   /** What was open in this panel before, when one thing in it led to another. `to` names it. Left out, there is nothing to go back to. */
   back?: { to: string; onBack: () => void };
   /** The rest is still on its way: the title and whatever is known already stand, with quiet lines under them. */ waiting?: boolean;
-  /** There is typed text: closing, going on to another row, going back and opening the page all ask first. */ dirty?: boolean;
+  /** There is typed text: closing, going on to another row, by its arrows or by a press in the `DataTable` beside it, going back and opening the page all ask first. What the application opens in the panel by itself asks through `useLeave`. */ dirty?: boolean;
 }
 /** The row that was stepped to last, and which way: the panel of the next row may be another one, and its button takes the focus. */
 let stepped: {
@@ -447,6 +450,26 @@ let stepped: {
   when: number;
   /** The rows passed on the way, which may be drawn yet: the next press goes on from `key`. */ via: string[];
 } | null = null;
+type Leave = (go: () => void) => void;
+/** The open panel's own question before typed words are lost, for what takes its place: a row pressed in the list beside it, or a part pressed in it. */
+const Leaving = createContext<{ from: "list" | "panel"; ask: RefObject<Leave | null> } | null>(null);
+/** For a control in a `SidePanel` that opens something else in it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once. */
+export function useLeave(): Leave {
+  const at = useContext(Leaving);
+  return (go) => (at?.from === "panel" && at.ask.current ? at.ask.current(go) : go());
+}
+/** The same for the rows of the list beside it. */
+export function useOpenBeside(): Leave {
+  const at = useContext(Leaving);
+  return (go) => (at?.from === "list" && at.ask.current ? at.ask.current(go) : go());
+}
+/** What can be pressed in a panel, in its order. */
+const pressable = (body: HTMLElement | null) => [
+  ...(body?.querySelectorAll<HTMLElement>("a[href],button,[role=button],[tabindex='0']") ?? []),
+];
+/** Keys with Alt belong to these. */
+const TYPED =
+  "textarea,select,[role=combobox],[role=slider],[role=separator],[role=listbox],input:not([type=checkbox],[type=button],[type=submit])";
 /** Quiet lines where the rest will stand. */
 const Waiting = ({ label }: { label: string }) => (
   <div className="hd-loading" role="status">
@@ -485,10 +508,25 @@ export function SidePanel({
     if (yes && latest.current.shown === shown) go();
   };
   const close0 = () => void leave(onClose);
+  const around = useContext(Leaving),
+    own = useRef<Leave | null>(null);
+  useLayoutEffect(() => {
+    const ask: Leave = (go) => void leave(go),
+      list = around?.from === "panel" ? around.ask : null;
+    own.current = ask;
+    if (list) list.current = ask;
+    return () => {
+      if (list?.current === ask) list.current = null;
+    };
+  });
+  const [inside] = useState(() => ({ from: "panel" as const, ask: own }));
   const asked = useRef(false);
   /** The link of the page. In this tab what was typed is asked about first, and then the same link is pressed again, so that the router has it. */
   const enlarge = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!dirty || asked.current || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    // The second press of a double one, while the page is on its way.
+    if (e.detail > 1) return e.preventDefault();
+    if (!dirty || asked.current) return;
     e.preventDefault();
     const link = e.currentTarget;
     void leave(() => {
@@ -525,6 +563,11 @@ export function SidePanel({
   const id = useId(),
     head = useRef<HTMLHeadingElement>(null),
     panel = useRef<HTMLElement>(null),
+    body = useRef<HTMLDivElement>(null),
+    /** How far each thing that was open here had been read, and what was pressed in it, for `back`. */
+    left = useRef(new Map<string, { top: number; on?: { at: number; says: string | null } }>()),
+    goesBack = useRef(0),
+    drawn = useRef(panelKey),
     close = useRef(onClose),
     go = useRef<(by: 1 | -1) => boolean>(() => false),
     before = useRef<HTMLElement[]>([]),
@@ -538,6 +581,16 @@ export function SidePanel({
     };
     if (steps) nowKey.current = steps.now;
   });
+  useLayoutEffect(() => {
+    const was = drawn.current;
+    drawn.current = panelKey;
+    if (was === panelKey || !body.current) return;
+    // From row to row the eye stays on the same drawing. A new thing is read from its top, and one that was left from where it was.
+    if (stepped && stepped.key === steps?.now && Date.now() - stepped.when < 1500) return;
+    const old = Date.now() - goesBack.current < 1500 ? left.current.get(panelKey ?? "") : undefined;
+    body.current.scrollTop = old?.top ?? 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when another thing opens
+  }, [panelKey]);
   // Before the title takes the focus.
   useLayoutEffect(() => showOver(panel.current), []);
   useEffect(() => {
@@ -569,7 +622,13 @@ export function SidePanel({
         [one, other] = by > 0 ? [on, back] : [back, on];
       (one?.disabled ? other : one)?.focus({ preventScroll: true });
       stepped = null;
-    } else if (!quiet) head.current?.focus({ preventScroll: !small });
+    } else if (!quiet) {
+      const on = Date.now() - goesBack.current < 1500 ? left.current.get(panelKey ?? "")?.on : undefined,
+        was = on && pressable(body.current)[on.at];
+      goesBack.current = 0;
+      if (was && was.textContent === on.says) was.focus({ preventScroll: true });
+      else head.current?.focus({ preventScroll: !small });
+    }
   }, [panelKey, small, quiet, steps?.now]);
   useEffect(() => {
     const over = () => !!document.querySelector(".hd-dialog,.hd-drawer,.hd-float") || liesOver(panel.current);
@@ -583,7 +642,7 @@ export function SidePanel({
         // In a field these keys are the field's: they open a list, and on a Mac they go over a paragraph.
         if (by && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.defaultPrevented) {
           const at = e.target instanceof HTMLElement ? e.target : null;
-          if (at?.isContentEditable || at?.matches("input,textarea,select,[role=combobox]") || over()) return;
+          if (at?.isContentEditable || at?.matches(TYPED) || over()) return;
           if (go.current(by)) e.preventDefault();
         }
         if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && !was && !over()) close.current();
@@ -604,9 +663,17 @@ export function SidePanel({
             className="hd-panel-back"
             icon={dir === "rtl" ? <ArrowRight /> : <ArrowLeft />}
             aria-label={`${t.back}: ${back.to}`}
-            onClick={goesWith(() => void leave(back.onBack))}
+            onClick={goesWith(
+              () =>
+                void leave(() => {
+                  goesBack.current = Date.now();
+                  back.onBack();
+                }),
+            )}
           >
-            <span className="hd-clip">{back.to}</span>
+            <span className="hd-clip" dir="auto">
+              {back.to}
+            </span>
           </Button>
         )}
         {place >= 0 && (
@@ -655,8 +722,24 @@ export function SidePanel({
           <IconButton label={t.close} icon={<X />} onClick={close0} />
         </div>
       </header>
-      <div className="hd-panel-body" aria-busy={waiting || undefined}>
-        {children}
+      <div
+        className="hd-panel-body"
+        aria-busy={waiting || undefined}
+        ref={body}
+        onScroll={(e) => {
+          if (e.target === e.currentTarget && !waiting)
+            left.current.set(panelKey ?? "", { ...left.current.get(panelKey ?? ""), top: e.currentTarget.scrollTop });
+        }}
+        onClickCapture={(e) => {
+          const all = pressable(e.currentTarget),
+            at = all.findLastIndex((el) => el.contains(e.target as Node));
+          left.current.set(panelKey ?? "", {
+            top: e.currentTarget.scrollTop,
+            on: at < 0 ? undefined : { at, says: all[at]!.textContent },
+          });
+        }}
+      >
+        <Leaving.Provider value={inside}>{children}</Leaving.Provider>
         {waiting && <Waiting label={t.loading} />}
       </div>
       {actions && <footer className="hd-actions">{actions}</footer>}
@@ -694,6 +777,9 @@ export function Beside({
     usual = width && width > 0 && Number.isFinite(width) ? width : USUAL,
     now = size ?? (usual === USUAL ? null : usual),
     both = useRef<HTMLDivElement>(null),
+    ask = useRef<Leave | null>(null),
+    [list] = useState(() => ({ from: "list" as const, ask })),
+    [side] = useState(() => ({ from: "panel" as const, ask })),
     open = !!panel,
     [was, setWas] = useState(open),
     [place] = useState(() => ({ all: [] as ReturnType<typeof placesOf> }));
@@ -717,8 +803,10 @@ export function Beside({
       data-sized={((!!name || now !== null) && !small) || undefined}
       style={now && !small ? ({ "--hd-panel-size": `${now}px` } as CSSProperties) : undefined}
     >
-      <div className="hd-beside-main">{children}</div>
-      {panel}
+      <div className="hd-beside-main">
+        <Leaving.Provider value={list}>{children}</Leaving.Provider>
+      </div>
+      <Leaving.Provider value={side}>{panel}</Leaving.Provider>
       {!!panel && name && !small && (
         <EdgeGrip
           label={t.panelWidth}

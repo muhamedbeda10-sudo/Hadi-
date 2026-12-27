@@ -135,11 +135,23 @@ The same list on a right click, or the keyboard's menu key. Every action must al
 | `items` | `MenuEntry[]` | needed |  |
 | `children` | `ReactElement` | needed |  |
 
+### useLeave
+
+For a control in a `SidePanel` that opens something else in it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once.
+
+- **Behaviour:** Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.
+
+### useOpenBeside
+
+The same for the rows of the list beside it.
+
+- **Behaviour:** Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.
+
 ### SidePanel
 
 The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. Details of a row while the list stays usable.
 
-- **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before. With `dirty` each of these asks first.
+- **Interaction:** Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before, at the place that was read. With `dirty` each of these asks first, and so does a press on another row of the `DataTable` beside it; a control of your own that opens something in the panel asks through `useLeave`. Alt with an arrow is left alone in a field, a list and a slider.
 - **States:** `waiting`: the title and what is known already stand, with quiet lines where the rest will be. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.
 - **Small screens:** Under 900px it takes the page and the list is hidden.
 - **Accessibility:** Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.
@@ -157,7 +169,7 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 | `full` | `string` |  | Opens the same thing as a page of its own: the address of that page. It is a link, so it can be sent, opened in another tab, and the browser's Back comes back here. |
 | `back` | `{ to: string; onBack: () => void; }` |  | What was open in this panel before, when one thing in it led to another. `to` names it. Left out, there is nothing to go back to. |
 | `waiting` | `boolean` |  | The rest is still on its way: the title and whatever is known already stand, with quiet lines under them. |
-| `dirty` | `boolean` |  | There is typed text: closing, going on to another row, going back and opening the page all ask first. |
+| `dirty` | `boolean` |  | There is typed text: closing, going on to another row, by its arrows or by a press in the `DataTable` beside it, going back and opening the page all ask first. What the application opens in the panel by itself asks through `useLeave`. |
 
 ### Beside
 
@@ -1585,6 +1597,26 @@ What took one figure to the next: from last month to this one, from the plan to 
 | `to` | `{ label: string; value: number; }` | needed |  |
 | `unit` | `string` |  |  |
 | `better` | `"more" \| "less"` |  |  |
+
+## Before and after
+
+### BeforeAfter
+
+One figure at two moments, or in two plans: a bar for each on the same scale, and the difference in words. One figure at two moments, or in two plans: a bar for each on one scale, and what changed.
+
+- **Interaction:** None.
+- **States:** Not known is a dash without a bar, and then there is no difference. Two figures that are written the same say "no change". Under 0 there is no bar, only the figure.
+- **Small screens:** None.
+- **Accessibility:** The names, the figures and the difference are words; the bars are hidden. The colour of the difference comes only with `better`.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `label` | `string` | needed | What was changed: "Days to deliver". |
+| `before` | `number \| null` | needed | Null: not known, which is not 0. Under 0 there is no bar, only the figure. |
+| `after` | `number \| null` | needed |  |
+| `unit` | `string` |  |  |
+| `better` | `"more" \| "less"` |  | Which way is better. Left out, the difference says neither good nor bad. |
+| `names` | `[before: string, after: string]` |  | What the two bars are called. Default: "Before" and "After". |
 
 ## Cards at the top of a page
 

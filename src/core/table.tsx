@@ -39,7 +39,7 @@ import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
 import { type Hue, hueOf } from "./hue";
 import { type Meaning, tellTable } from "./meaning";
-import { Popover } from "./overlay";
+import { Popover, useOpenBeside } from "./overlay";
 import { Empty, Failed, Loading } from "./show";
 import { firstInSight, useWhole } from "./whole";
 import { useZoom, ZoomControl } from "./zoom";
@@ -701,8 +701,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
       if (!e.currentTarget.contains(e.relatedTarget)) at.current = null;
     },
   };
+  const beside = useOpenBeside();
+  /** With typed words in the panel beside it, the panel asks first. The row that is open already takes nothing away. */
+  const opens = (r: T) => (p.rowKey(r) === p.openKey ? p.onOpen!(r) : beside(() => p.onOpen!(r)));
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
+    // Those of the panel beside it: the row before and the one after.
+    if (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) return;
     const cell = (e.target as HTMLElement).closest<HTMLElement>("td,tbody th");
     if (!cell || (e.target as HTMLElement).matches("input,select,textarea")) return;
     const row = cell.parentElement as HTMLTableRowElement,
@@ -1194,7 +1199,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       {dress(shown[0]!, r, face(shown[0]!, r))}
                     </div>
                     {p.onOpen && (
-                      <Button variant="quiet" onClick={() => p.onOpen!(r)}>
+                      <Button variant="quiet" onClick={() => opens(r)}>
                         {t.details}
                       </Button>
                     )}
@@ -1471,7 +1476,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                               data-copy={String(c.value(r) ?? "")}
                             >
                               {j === 0 && p.onOpen ? (
-                                <button type="button" className="hd-open" onClick={() => p.onOpen!(r)}>
+                                <button type="button" className="hd-open" onClick={() => opens(r)}>
                                   {dress(c, r, body)}
                                 </button>
                               ) : (

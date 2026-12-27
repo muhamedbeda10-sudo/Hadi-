@@ -94,7 +94,7 @@ describe("where the work stopped", () => {
           parts={[
             { name: "Frame", quantity: 40, done: { Cut: 40, Weld: 39, Paint: 1 } },
             { name: "Lid", quantity: 40, done: { Cut: 9, Paint: null }, heldAt: "Cut" },
-            // It does not pass there, so it holds nothing there.
+            // It does not pass there: no cell is red, and the words still say it.
             { name: "Pin", quantity: 40, done: { Cut: 0 }, heldAt: "Weld" },
           ]}
         />,
@@ -109,7 +109,7 @@ describe("where the work stopped", () => {
     expect([high(0), high(1), high(2)]).toEqual(["100%", "90%", "10%"]);
     expect(container.querySelectorAll("td[data-held]")).toHaveLength(1);
     expect(container.querySelector(".hd-partgrid-held")).toHaveTextContent("Lid, Cut: 31 left");
-    expect(container.querySelector(".hd-partgrid-held")).not.toHaveTextContent("Pin");
+    expect(container.querySelector(".hd-partgrid-held")).toHaveTextContent("Pin, Weld");
     await userEvent.click(screen.getByRole("button", { name: "Lid" }));
     expect(open).toHaveBeenCalledWith("Lid");
   });

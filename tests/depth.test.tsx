@@ -457,6 +457,72 @@ describe("the side panel", () => {
     await u.click(screen.getByRole("button", { name: "Back: WO-1" }));
     expect(back).toHaveBeenCalledTimes(1);
   });
+  it("finds the place and what was pressed again on the way back, and opens a new thing at its top", async () => {
+    const u = userEvent.setup();
+    function Order() {
+      const [part, setPart] = useState<string | null>(null);
+      return (
+        <H.SidePanel
+          title={part ?? "WO-1"}
+          panelKey={part ?? "WO-1"}
+          back={part ? { to: "WO-1", onBack: () => setPart(null) } : undefined}
+          onClose={() => {}}
+        >
+          {part ? (
+            <p>its part</p>
+          ) : (
+            ["Frame", "Lid"].map((p) => <button key={p} onClick={() => setPart(p)} children={p} />)
+          )}
+        </H.SidePanel>
+      );
+    }
+    const { container } = show(<Order />),
+      body = container.querySelector<HTMLElement>(".hd-panel-body")!;
+    body.scrollTop = 120;
+    await u.click(screen.getByRole("button", { name: "Lid" }));
+    expect(body.scrollTop).toBe(0);
+    expect(screen.getByRole("heading", { name: "Lid" })).toHaveFocus();
+    await new Promise((r) => setTimeout(r, 450));
+    await u.click(screen.getByRole("button", { name: "Back: WO-1" }));
+    expect(body.scrollTop).toBe(120);
+    expect(screen.getByRole("button", { name: "Lid" })).toHaveFocus();
+  });
+  it("asks before another row of the list, or a control in it, takes the place of typed words", async () => {
+    const u = userEvent.setup(),
+      part = vi.fn();
+    function Inside() {
+      const leave = H.useLeave();
+      return <button onClick={() => leave(part)}>Lid</button>;
+    }
+    function Page() {
+      const [open, setOpen] = useState("A-1");
+      return (
+        <H.Beside
+          panel={
+            <H.SidePanel title={`Order ${open}`} panelKey={open} dirty onClose={() => {}}>
+              <Inside />
+            </H.SidePanel>
+          }
+        >
+          {table({ onOpen: (r) => setOpen(r.id), openKey: open })}
+        </H.Beside>
+      );
+    }
+    show(<Page />);
+    // The one that is open already takes nothing away.
+    await u.click(screen.getByRole("button", { name: "A-1" }));
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    await u.click(screen.getByRole("button", { name: "A-2" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("heading", { name: "Order A-1" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Lid" }));
+    expect(part).not.toHaveBeenCalled();
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(part).toHaveBeenCalledTimes(1));
+    await u.click(screen.getByRole("button", { name: "A-2" }));
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Order A-2" })).toBeInTheDocument());
+  });
   it("says that the rest is on its way", () => {
     const { container } = show(
       <H.SidePanel title="A" waiting onClose={() => {}}>
@@ -1276,6 +1342,14 @@ describe("before and after", () => {
     const one = show(<H.BeforeAfter label="Days" before={null} after={7} />).container;
     expect(by(one)).toBeNull();
     expect(one).toHaveTextContent("—");
-    expect(by(show(<H.BeforeAfter label="Days" before={0} after={0} />).container)).toHaveTextContent("no change");
+    for (const [before, after] of [
+      [0, 0],
+      [0.1 + 0.2, 0.3],
+      [1000000, 1000000.001],
+    ] as const) {
+      const same = show(<H.BeforeAfter label="Days" before={before} after={after} better="less" />).container;
+      expect(by(same)).toHaveTextContent("no change");
+      expect(by(same)!.dataset.tone).toBeUndefined();
+    }
   });
 });

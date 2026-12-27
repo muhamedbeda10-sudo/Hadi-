@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Chart } from "../core/chart";
-import { Popover } from "../core/overlay";
+import { Popover, useLeave } from "../core/overlay";
 import { Notice, Progress, Status } from "../core/show";
 import { DataTable } from "../core/table";
+import { goesWith } from "../foundation/press";
 import { type Tone, useHadi } from "../foundation/provider";
 import { daysBetween, isoDay, type Noun, UNKNOWN } from "../foundation/format";
 import { type TableRest, Two, useWords } from "./shared";
@@ -269,7 +270,6 @@ export function PartBars({
     </Popover>
   );
 }
-/** Production orders with their stages, the late ones marked in words. */
 export interface GridPart {
   name: string;
   /** Units the order needs of it. */ quantity: number;
@@ -278,6 +278,8 @@ export interface GridPart {
   /** The station where this part holds the order. The application says it: the emptiest cell is not always the one that holds. */
   heldAt?: string;
 }
+const doneOf = (raw: unknown) =>
+  raw == null || String(raw).trim() === "" || Number.isNaN(Number(raw)) ? null : Number(raw);
 /** The parts of one order by the stations they pass: each cell fills as far as its units have come, and the one that holds the order is red and named under the grid. For a side panel or a page of one order. */
 export function PartGrid({
   label,
@@ -291,18 +293,22 @@ export function PartGrid({
   /** In the order of the work. */
   stations: string[];
   parts: GridPart[];
-  /** Opens one part, such as in the same side panel, with `back` to the order. */ onOpen?: (name: string) => void;
+  /** Opens one part, in the same side panel with `back` to the order. With typed words in that panel it asks first. */ onOpen?: (
+    name: string,
+  ) => void;
   words?: Partial<(typeof W)["en"]>;
 }) {
   const w = useWords(W, words),
     { format, t } = useHadi(),
     n = format.number;
+  const leave = useLeave();
   if (!parts.length) return UNKNOWN;
+  // Said also where no cell can be red, as for a station that is not in the grid: a held order never looks free.
   const held = parts.flatMap((p) => {
-    if (!p.heldAt || !stations.includes(p.heldAt) || !(p.heldAt in p.done)) return [];
-    const done = p.done[p.heldAt],
-      left = done == null ? null : Number(p.quantity) - Number(done);
-    return [`${p.name}${t.comma}${p.heldAt}${left !== null && left > 0 ? `: ${w.left(n(left))}` : ""}`];
+    if (!p.heldAt) return [];
+    const done = doneOf(p.done[p.heldAt]),
+      left = done === null ? 0 : Number(p.quantity) - done;
+    return [`${p.name}${t.comma}${p.heldAt}${left > 0 ? `: ${w.left(n(left))}` : ""}`];
   });
   return (
     <div className="hd-partgrid">
@@ -324,7 +330,7 @@ export function PartGrid({
               <tr key={p.name}>
                 <th scope="row">
                   {onOpen ? (
-                    <button type="button" className="hd-open" onClick={() => onOpen(p.name)}>
+                    <button type="button" className="hd-open" onClick={goesWith(() => leave(() => onOpen(p.name)))}>
                       {p.name}
                     </button>
                   ) : (
@@ -333,15 +339,14 @@ export function PartGrid({
                 </th>
                 {stations.map((s) => {
                   const all = Number(p.quantity),
-                    raw = p.done[s],
-                    done = raw == null || String(raw).trim() === "" ? null : Number(raw);
+                    done = doneOf(p.done[s]);
                   if (!(s in p.done))
                     return (
                       <td key={s} data-state="none">
                         <span className="hd-sr">{w.passes}</span>
                       </td>
                     );
-                  const known = done !== null && !Number.isNaN(done),
+                  const known = done !== null,
                     // Begun is never drawn as empty, nor almost finished as finished.
                     high = !known || done <= 0 ? 0 : done >= all ? 100 : Math.min(90, Math.max(10, (done / all) * 100)),
                     holds = p.heldAt === s;
@@ -380,6 +385,7 @@ export function PartGrid({
     </div>
   );
 }
+/** Production orders with their stages, the late ones marked in words. */
 export function ProductionOrders({
   orders,
   today = isoDay(new Date()),
