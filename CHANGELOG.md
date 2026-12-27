@@ -2,6 +2,23 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.25.3 (2026-12-27)
+
+Typed words in a `SidePanel` are asked about at every way out, also when what is pressed is another panel. Not urgent. Tried on made-up pages in Chrome; on no application yet.
+
+Until now each panel asked for its own words only, and those in another one went without a question. It comes by itself, wherever a panel says `dirty`:
+
+- **One that is kept hidden behind another:** before the one in front becomes a page; when that one has a way back (`back`) and is closed, since closing takes both away then; and when both step over the same rows. A row pressed in the list asked already.
+- **One that stands in another,** straight or in a `Beside` in it: before the outer one is closed, steps on, goes back or becomes a page, and before another row of the outer list is pressed.
+- **The outer one,** before the one in it becomes a page.
+- **The question says whose words they are,** by the title of that panel, where it is not the one that was pressed.
+
+Nothing is asked where nothing goes: going back to the hidden one, closing the one in front alone, stepping over its own parts.
+
+**How to move over.** Nothing has to change. An application that asked by itself before one of these takes that out, or the person is asked twice. One that said `dirty` on the outer panel for words in the inner one may leave it: one question comes.
+
+Left to the application, as before: its own links to other pages, and the browser's Back and Reload.
+
 ## 0.25.2 (2026-12-27)
 
 The side panel after its first use in an application: six repairs, all by themselves. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
