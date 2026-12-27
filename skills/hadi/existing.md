@@ -8,7 +8,7 @@ Part of the skill `hadi`: read `SKILL.md` first.
 3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost. **Its logo and its colours stay its own,** in the light and in the dark: Hadi's colours are not put on it, and nobody asks about it again. All the rest is Hadi's: the menu, the signs with depth, the cards, the side panels, the corners and shadows, the letters, the order. The signs and the drawings take the application's colours.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
-6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
+6. **Lose no function, and no habit.** List every button, filter, export, print and shortcut, and where each one went. The page that people record on all day keeps its steps, the menu keeps the order they know where the pages stay the same, and printed forms, labels and addresses that are out go on working. A change to one of these is a line of its own on the card, with its reason.
 7. **Keep calculations apart from the look.** One that should change is a line by itself on the card: what is wrong, the old and new results on real rows, where it is used. Each has its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
 9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
@@ -63,7 +63,7 @@ The parts. All of them are taken unless the request names some. What the card sh
 |---|---|
 | The flow and the story of each page | How the work on each is divided; what is shown and what is left out; which pages stay, join or go; their order; what stands first on each |
 | Calculations and rules | Each change by itself, with its old and new results |
-| The shape: where the pages stand, what is always in sight | Nothing to choose: Hadi's side menu. On a phone it is a drawer, or a bar at the foot (`bottomBar`) where there are five pages or fewer: the bar shows the first five and no others. The entries and their order; what the search finds; which notifications are worth a stop |
+| The shape: where the pages stand, what is always in sight | Nothing to choose: Hadi's side menu. On a phone it is a drawer, or a bar at the foot (`bottomBar`) where there are five pages or fewer: the bar shows the first five and no others. The entries, in the order people know where the pages stay the same; what the search finds; which notifications are worth a stop |
 | Tables and entry | The columns seen first; what is corrected in its place; what is read by a scanner |
 | Reports and exports | What each is held to; who gets it and when |
 | The pieces above | Which fit, and where each stands; which of the application's own drawings, cards and menus they take the place of |
