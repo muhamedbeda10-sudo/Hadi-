@@ -576,6 +576,38 @@ describe("the side panel", () => {
       act();
       await goes(then);
     });
+    it("of all of them in one question that names each", async () => {
+      draw(kept({ back, dirty: true }));
+      press("button", "Close");
+      expect(await screen.findByRole("alertdialog")).toHaveTextContent(/Lid.*Order 1/);
+      await asks("Lid", "part closed");
+    });
+    it("of one in the list of another frame, and of the page under a window", async () => {
+      const { unmount } = draw(
+        <H.Beside
+          panel={order(
+            {},
+            <H.Beside>{<H.Beside panel={part({ dirty: true })}>{table("Parts", ["lid"])}</H.Beside>}</H.Beside>,
+          )}
+        >
+          {table("Orders", ["1", "2"])}
+        </H.Beside>,
+      );
+      press("button", "Close");
+      await asks("Lid", "closed");
+      unmount();
+      say.mockClear();
+      draw(
+        <>
+          {order({ dirty: true })}
+          <H.Dialog open title="Window" onClose={() => {}}>
+            {part({})}
+          </H.Dialog>
+        </>,
+      );
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Open as a page" }));
+      await asks("Order 1", "page");
+    });
     describe.each([
       ["straight", true],
       ["in a frame of its own", false],
@@ -603,6 +635,48 @@ describe("the side panel", () => {
       });
     });
   });
+  it("counts a step only once it was taken: after a no to the application's own question it asks for the same row", async () => {
+    const u = userEvent.setup(),
+      asked = vi.fn();
+    function Page() {
+      const [confirm, question] = H.useConfirm(),
+        [now, setNow] = useState("n1");
+      return (
+        <>
+          <H.SidePanel
+            title={now}
+            onClose={() => {}}
+            steps={{
+              keys: ["n1", "n2", "n3"],
+              now,
+              onGo: async (to) => {
+                asked(to);
+                if (await confirm({ title: "Leave it?", confirm: "Leave" })) setNow(to);
+              },
+            }}
+            children="body"
+          />
+          {question}
+        </>
+      );
+    }
+    show(<Page />);
+    const next = () => u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await next();
+    await u.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await next();
+    expect(asked.mock.calls).toEqual([["n2"], ["n2"]]);
+    await screen.findByRole("alertdialog");
+    await u.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await next();
+    expect(asked).toHaveBeenLastCalledWith("n2");
+    await u.click(await screen.findByRole("button", { name: "Leave" }));
+    await screen.findByRole("heading", { name: "n2" });
+    await next();
+    expect(asked).toHaveBeenLastCalledWith("n3");
+  });
   it("reads the panel by a wheel over its head, and leaves the page to a panel with nothing more to read", () => {
     const { container } = show(
         <H.SidePanel title="A" onClose={() => {}} actions={<textarea aria-label="note" />} children="body" />,
@@ -612,6 +686,10 @@ describe("the side panel", () => {
       wheel = (on: string) => fireEvent.wheel(container.querySelector(on)!, { deltaY: 120 });
     body.scrollBy = by;
     expect(wheel(".hd-panel-head")).toBe(true);
+    // Whole in the window beside a list it keeps the page still all the same.
+    const beside = show(<H.Beside panel={<H.SidePanel title="B" onClose={() => {}} children="body" />}>list</H.Beside>);
+    beside.container.querySelector<HTMLElement>(".hd-panel-body")!.scrollBy = vi.fn();
+    expect(fireEvent.wheel(beside.container.querySelector(".hd-panel-head")!, { deltaY: 120 })).toBe(false);
     Object.defineProperty(body, "scrollHeight", { value: 900 });
     body.style.overflowY = "auto";
     expect(wheel(".hd-panel-head")).toBe(false);

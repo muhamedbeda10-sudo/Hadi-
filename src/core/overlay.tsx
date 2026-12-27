@@ -456,47 +456,48 @@ let stepped: {
 } | null = null;
 type Leave = (go: () => void) => void;
 /** A panel, or a frame in a panel, as what stands round it knows it. */
-interface Asks {
-  /** Its question. `far`: what was pressed is not in it, so it says whose words they are. */ leave: (
+interface Known {
+  /** Its question, for the typed words of all that `whose` finds. `near`: it is what was pressed, or stands right beside it. */ ask: (
     go: () => void,
-    far?: boolean,
+    whose: Whose,
+    near: boolean,
   ) => void;
+  title: ReactNode;
   /** Something typed waits in it now. */ dirty: boolean;
   now?: string;
   /** The panels that stand in it. */ inner: Panels;
 }
-type Panels = Set<RefObject<Asks | null>>;
+type One = RefObject<Known | null>;
+type Panels = Set<One>;
+type Whose = () => One[];
 interface LeavingFrom {
   from: "list" | "panel";
   /** All that stand there: one may be kept, hidden, behind another. */ panels: Panels;
-  /** The panel that this is the inside of. */ self?: RefObject<Asks | null>;
-  outer: LeavingFrom | null;
+  /** The panel that this is the inside of. */ self?: One;
+  /** The one round it, for a list whose own frame has no panel open. */ outer?: LeavingFrom | null;
 }
 /** The open panel's own question before typed words are lost, for what takes its place: a row pressed in the list beside it, or a part pressed in it. */
 const Leaving = createContext<LeavingFrom | null>(null);
-/** The question of the first of them, or of what stands in them, in which something typed waits. */
-const typedIn = (panels: Panels, far = false, only: (one: Asks) => boolean = () => true): Leave | null => {
-  for (const { current: one } of panels) {
-    if (!one || !only(one)) continue;
-    if (one.dirty) return (go) => one.leave(go, far);
-    const deeper = typedIn(one.inner, true);
-    if (deeper) return deeper;
-  }
-  return null;
-};
+/** Every panel on the page, for a press that takes the whole page away. */
+const onPage: Panels = new Set();
+/** Those of them, and of what stands in them, in which something typed waits. */
+const typedIn = (panels: Iterable<One>, only: (one: Known) => boolean = () => true): One[] =>
+  [...panels].flatMap((at) => {
+    const one = at.current;
+    return one && only(one) ? [...(one.dirty ? [at] : []), ...typedIn(one.inner)] : [];
+  });
 const askOf = (at: LeavingFrom | null): Leave | null => {
   if (!at) return null;
-  if (at.self?.current?.dirty) return at.self.current.leave;
+  const { self } = at;
   // A list whose own frame has no panel open stands beside the one round it.
   if (!at.panels.size && at.from === "list" && at.outer?.from === "list") return askOf(at.outer);
-  return typedIn(at.panels, !!at.self);
+  const whose = () => typedIn(self ? [self] : at.panels),
+    first = whose()[0];
+  return first ? (go) => first.current?.ask(go, whose, first === self || (!self && at.panels.has(first))) : null;
 };
-/** Before the whole page goes: whoever has something typed, wherever it stands round here. */
-const askAll = (at: LeavingFrom | null): Leave | null => {
-  if (!at) return null;
-  const self = at.self?.current;
-  return (self?.dirty ? (go) => self.leave(go, true) : typedIn(at.panels, true)) ?? askAll(at.outer);
-};
+/** What stands in the panel that a frame lies in, also where it lies in the list of another frame there. */
+const panelRound = (at: LeavingFrom | null | undefined): Panels | null =>
+  at ? (at.from === "panel" ? at.panels : panelRound(at.outer)) : null;
 /** For a control that opens something else in the `SidePanel`, in the panel itself or in the list beside it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once. */
 export function useLeave(): Leave {
   const at = useContext(Leaving);
@@ -550,34 +551,48 @@ export function SidePanel({
   useLayoutEffect(() => {
     latest.current = { shown, keys: steps?.keys };
   });
-  const ask = async (go: () => void, far = false) => {
-    const yes = await confirm({
-      title: t.unsaved,
-      body: far || isHidden(panel.current) ? title : undefined,
-      confirm: t.discard,
-      cancel: t.keep,
-      danger: true,
-    });
-    // Another record may have come in meanwhile: what was typed there was not asked about.
-    if (yes && latest.current.shown === shown) go();
+  /** One question for all of them. It says whose words they are, but for its own, which are in sight. */
+  const ask = async (go: () => void, whose: Whose, near: boolean) => {
+    const were = whose().map((at) => ({ at, now: at.current?.now, title: at.current?.title })),
+      plain = near && were.length === 1 && were[0]!.at === own && !isHidden(panel.current),
+      yes = await confirm({
+        title: t.unsaved,
+        body: plain
+          ? undefined
+          : were.map(({ title }, i) => (
+              <div key={i}>
+                <bdi>{title}</bdi>
+              </div>
+            )),
+        confirm: t.discard,
+        cancel: t.keep,
+        danger: true,
+      });
+    // Another record may have come in meanwhile, here or there: what was typed in that was not asked about.
+    const same = (at: One) => were.some((was) => was.at === at && was.now === at.current?.now);
+    if (yes && latest.current.shown === shown && whose().every(same)) go();
   };
   const panel = useRef<HTMLElement>(null),
     around = useContext(Leaving),
     beside = around?.from === "panel" ? around.panels : null,
-    own = useRef<Asks | null>(null),
+    own = useRef<Known | null>(null),
     [inner] = useState<Panels>(() => new Set()),
-    inside = useMemo(() => ({ from: "panel" as const, self: own, panels: inner, outer: around }), [inner, around]);
-  /** Asks before typed words go with it: its own, those of a panel in it, and then what `others` finds. */
-  const leave = (go: () => void, others?: () => Leave | null) => {
-    const first = dirty ? ask : (typedIn(inner, true) ?? others?.());
-    if (first) void first(go);
+    [inside] = useState(() => ({ from: "panel" as const, self: own, panels: inner }));
+  /** Asks before typed words go with it: its own, those of a panel in it, and what `others` finds. */
+  const leave = (go: () => void, others: Whose = () => []) => {
+    const whose = () => [...new Set([...typedIn([own]), ...others()])];
+    if (whose().length) void ask(go, whose, true);
     else go();
   };
   // With a way back it stands before what it goes back to, and closing takes both away.
-  const close0 = () => leave(onClose, () => (back && beside ? typedIn(beside, true) : null));
+  const close0 = () => leave(onClose, () => (back && beside ? typedIn(beside) : []));
   useLayoutEffect(() => {
-    own.current = { leave: (go, far) => void ask(go, far), dirty: !!dirty, now: shown, inner };
+    own.current = { ask: (...of) => void ask(...of), title, dirty: !!dirty, now: shown, inner };
   });
+  useLayoutEffect(() => {
+    onPage.add(own);
+    return () => void onPage.delete(own);
+  }, []);
   useLayoutEffect(() => {
     beside?.add(own);
     return () => void beside?.delete(own);
@@ -588,15 +603,17 @@ export function SidePanel({
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     // The second press of a double one, while the page is on its way.
     if (e.detail > 1) return e.preventDefault();
-    const first = asked.current ? null : dirty ? ask : askAll(inside);
-    if (!first) return;
+    if (asked.current || !typedIn(onPage).length) return;
     e.preventDefault();
     const link = e.currentTarget;
-    void first(() => {
-      asked.current = true;
-      link.click();
-      asked.current = false;
-    });
+    leave(
+      () => {
+        asked.current = true;
+        link.click();
+        asked.current = false;
+      },
+      () => typedIn(onPage),
+    );
   };
   const place = steps ? steps.keys.indexOf(steps.now) : -1,
     goes = useRef<HTMLDivElement>(null),
@@ -620,12 +637,13 @@ export function SidePanel({
         when: Date.now(),
         via: [...(going?.via ?? []), steps.now, ...(going ? [going.key] : [])],
       };
+      const since = Date.now();
       steps.onGo(to);
+      // The browser's own question (`confirm`) holds everything while it stands, and tells nobody of its answer.
+      if (stepped?.key === to && Date.now() - since > 300) stepped = { ...stepped, via: [] };
     };
     // One kept behind it goes on too, where both step over the same rows.
-    leave(on, () =>
-      beside ? typedIn(beside, true, (one) => one.now !== undefined && steps.keys.includes(one.now)) : null,
-    );
+    leave(on, () => (beside ? typedIn(beside, (one) => one.now !== undefined && steps.keys.includes(one.now)) : []));
   };
   const id = useId(),
     head = useRef<HTMLHeadingElement>(null),
@@ -710,6 +728,11 @@ export function SidePanel({
           high = area && follows ? "none" : `${Math.max(Math.min(320, end - first), room)}px`;
         if (high !== was) el.style.setProperty("--hd-panel-room", high);
         was = high;
+        // Whole in the window it keeps the wheel to itself. In a card, or with its foot under the window, the page has to move for the rest of it.
+        el.toggleAttribute(
+          "data-stays",
+          high !== "none" && el.getBoundingClientRect().bottom <= window.innerHeight + 1,
+        );
         // The grip of the edge stands at the middle of the panel, wherever that is beside a long list.
         const within = area ? area.clientTop + (parseFloat(getComputedStyle(area).paddingTop) || 0) : 0,
           at = `${Math.round(el.getBoundingClientRect().top - top - within + el.offsetHeight / 2)}px`;
@@ -737,6 +760,7 @@ export function SidePanel({
       window.removeEventListener("resize", again);
       el.style.removeProperty("--hd-beside-top");
       el.style.removeProperty("--hd-panel-room");
+      el.removeAttribute("data-stays");
       beside.style.removeProperty("--hd-grip-at");
     };
   }, [small]);
@@ -786,9 +810,14 @@ export function SidePanel({
     const over = () =>
       !!document.querySelector(".hd-dialog,.hd-drawer,.hd-float") || isHidden(panel.current) || liesOver(panel.current);
     let was = false;
+    // Fast presses go on from the row that is not drawn yet. Anything else pressed since, such as "Cancel" in a question that the application asked before it, ends that.
+    const slow = (e: Event) => {
+      if (stepped?.via.length && !goes.current?.contains(e.target as Node)) stepped = { ...stepped, via: [] };
+    };
     // Looked at before anything takes the key: a window that it closes may be gone by the time the key arrives here.
     const before = (e: KeyboardEvent) => {
         if (e.key === "Escape") was = over();
+        if (!e.altKey && e.key !== "Alt") slow(e);
       },
       key = (e: KeyboardEvent) => {
         const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
@@ -800,9 +829,11 @@ export function SidePanel({
         }
         if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && !was && !over()) close.current();
       };
+    window.addEventListener("click", slow, true);
     window.addEventListener("keydown", before, true);
     window.addEventListener("keydown", key);
     return () => {
+      window.removeEventListener("click", slow, true);
       window.removeEventListener("keydown", before, true);
       window.removeEventListener("keydown", key);
     };
@@ -815,15 +846,15 @@ export function SidePanel({
         const to = body.current,
           line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (to?.clientHeight ?? 0) : 1;
         if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-        if (!to || to.scrollHeight <= to.clientHeight + 1 || getComputedStyle(to).overflowY === "visible") return;
+        if (!to) return;
+        const more = (at: Element) =>
+          at.scrollHeight > at.clientHeight + 1 &&
+          /auto|scroll/.test(getComputedStyle(at).overflowY) &&
+          (e.deltaY < 0 ? at.scrollTop > 0 : at.scrollTop + at.clientHeight < at.scrollHeight - 1);
         // A field or a list in there that scrolls by itself has the wheel first.
-        for (let at = e.target as Element | null; at && at !== part; at = at.parentElement)
-          if (
-            at.scrollHeight > at.clientHeight + 1 &&
-            /auto|scroll/.test(getComputedStyle(at).overflowY) &&
-            (e.deltaY < 0 ? at.scrollTop > 0 : at.scrollTop + at.clientHeight < at.scrollHeight - 1)
-          )
-            return;
+        for (let at = e.target as Element | null; at && at !== part; at = at.parentElement) if (more(at)) return;
+        // With nothing more to read in the panel the page stays too, but where it has to move for the rest of the panel.
+        if (!more(to) && !panel.current?.hasAttribute("data-stays")) return;
         e.preventDefault();
         to.scrollBy({ top: e.deltaY * line, behavior: "instant" });
       },
@@ -960,14 +991,14 @@ export function Beside({
     [panels] = useState<Panels>(() => new Set()),
     outer = useContext(Leaving),
     list = useMemo(() => ({ from: "list" as const, panels, outer }), [panels, outer]),
-    side = useMemo(() => ({ from: "panel" as const, panels, outer }), [panels, outer]),
-    round = outer?.from === "panel" ? outer.panels : null,
+    [side] = useState(() => ({ from: "panel" as const, panels })),
+    round = panelRound(outer),
     open = !!panel,
     [was, setWas] = useState(open),
     [place] = useState(() => ({ all: [] as ReturnType<typeof placesOf> }));
   // The panel that this stands in asks for the typed words of the ones in here.
   useLayoutEffect(() => {
-    const frame = { current: { leave: (go: () => void) => go(), dirty: false, inner: panels } };
+    const frame = { current: { ask: () => {}, title: null, dirty: false, inner: panels } };
     round?.add(frame);
     return () => void round?.delete(frame);
   }, [round, panels]);
