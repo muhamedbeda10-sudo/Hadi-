@@ -55,7 +55,7 @@ Read to the end, and do not stop at the first fault.
 
 ## Divided
 
-**In large work, or where the asks of one release are many, the reading is divided and its parts begin together,** on the same commit, at the moment the pull request is marked ready. Each part has a reader of its own, who gets all that is named above:
+**In large work the reading is divided and its parts begin together,** on the same commit, at the moment the pull request is marked ready. Each part has a reader of its own, who gets all that is named above:
 
 | Part | Does |
 |---|---|
