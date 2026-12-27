@@ -15,7 +15,7 @@ From what the owner asked for and decided, and what was seen, in the application
 - **Slow is measured under the hand too:** scrolling a long table down and sideways, and not the opening alone. A small program for it stands in `skills/hadi/speed.md`, tried on made-up tables only.
 - **A question says how far it reaches,** this one alone or all of its kind, and what it does to a figure: `skills/hadi/questions.md`, and `skills/hadi/small.md`.
 - **A page keeps its filters when it is come back to by the menu,** not by Back alone: S21 in `skills/hadi/checklist.md`.
-- **Two more faults to look for:** H011, a worked-out date that moves when something else is edited, and H012, a page left open over a release that is gone at the first answer of the new version.
+- **Three more faults to look for:** H011, a worked-out date that moves when something else is edited; H012, a page left open over a release that is gone at the first answer of the new version; and H013, text typed for one record that is saved over the next.
 
 **How to move over:** nothing to do.
 
