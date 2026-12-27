@@ -166,6 +166,21 @@ describe("the card that explains", () => {
     ]);
     expect(container.querySelector(".hd-meaning-sum")).toHaveTextContent("− 2");
   });
+  it("a course says neither good nor bad until it is told, and under zero is missing", () => {
+    const tones = (tone?: "success" | "danger", at = 1) => {
+      const { container, unmount } = show(
+        <H.MeaningCard of={{ title: "c", course: { label: "Rate", names: ["a", "b"], values: [2, -5], at, tone } }} />,
+      );
+      const seen = [...container.querySelectorAll(".hd-meaning-course [data-tone]")].map((e) =>
+        e.getAttribute("data-tone"),
+      );
+      unmount();
+      return seen;
+    };
+    expect(tones(undefined, 0)).toEqual(["neutral", "danger", "neutral"]);
+    expect(tones("danger", 0)).toEqual(["danger", "danger", "danger"]);
+    expect(tones("success")).toEqual(["success", "danger", "danger"]);
+  });
   it("answers the question mark on what has the focus, in Arabic letters too, and says it aloud", () => {
     show(
       <>

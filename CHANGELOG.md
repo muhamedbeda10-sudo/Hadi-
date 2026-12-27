@@ -2,6 +2,19 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+### The library
+
+Four faults, three of them told by an application on 0.18.0.
+
+- **The line of a course says neither good nor bad by itself.** `course` in the card that explains was always green above zero, so a rate of rejects that rises read as good news. It is grey now, and `tone` says what the line means: `success` for a balance, `danger` for a rate of rejects. Under zero stays red, since there it means missing.
+- **The ring opens beside an application's own panel.** `ActionRing` stayed closed while anything with `role="dialog"` stood on the page, a panel at the side too. Now only what keeps the page from being used closes it: a window of the library, one that is modal, or one that covers the page.
+- **A ring with nothing in it does not stay open unseen.** Where `find` gave no `items` nothing was drawn, but the wheel, the finger or the keys were taken from the browser, and the ring came by itself on the next page that had something. Now it does not open, and the press is the browser's. One whose items go while it is open closes for good.
+- **A press in one step of a `Wizard` does not send the next.** When a step had a button of the application's own that led on, and the next step a submit button in the same place, one press did both, and a step that nobody had read was sent. "Next" and "Back" never did. What two steps share keeps what was typed.
+
+**How to move over:** look for `course:` in the cards of `Explains`, and give `tone: "success"` where more is better or `tone: "danger"` where it is worse; left out, the line is grey, and that is what looks different. A temporary guard around the ring or a `key` on the body of a step, put there for these faults, can go.
+
 ## 0.19.0 (2026-12-27)
 
 ### The way of working

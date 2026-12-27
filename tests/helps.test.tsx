@@ -13,6 +13,7 @@ const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) =>
       <H.ToastProvider>{ui}</H.ToastProvider>
     </H.HadiProvider>,
   );
+const inHadi = (ui: ReactElement) => <H.HadiProvider theme="light">{ui}</H.HadiProvider>;
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.unstubAllGlobals());
 
@@ -368,10 +369,65 @@ describe("the ring", () => {
     show(
       <>
         {page}
+        <div role="dialog" aria-modal="true">
+          a question
+        </div>
+      </>,
+    );
+    // The browser here has no sizes: the window is in reach.
+    document.querySelector("[role=dialog]")!.checkVisibility = () => true;
+    fireEvent.keyDown(document.body, { key: ".", code: "Period", ctrlKey: true });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+  it("stays closed behind a window that puts the page out of reach without a word about it", () => {
+    show(
+      <>
+        <div aria-hidden="true">{page}</div>
         <div role="dialog">a question</div>
       </>,
     );
     fireEvent.keyDown(document.body, { key: ".", code: "Period", ctrlKey: true });
+    expect(screen.queryByRole("menu", { hidden: true })).toBeNull();
+  });
+  it("opens beside a panel of the application's own that leaves the page to be used", async () => {
+    show(
+      <>
+        {page}
+        <div role="dialog" aria-label="Order">
+          <button>In the panel</button>
+        </div>
+      </>,
+    );
+    screen.getByRole("button", { name: "In the panel" }).focus();
+    fireEvent.keyDown(document.body, { key: ".", code: "Period", ctrlKey: true });
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+  it("leaves the press to the browser where nothing stands in it, and does not come by itself later", async () => {
+    const Page = ({ of }: { of: H.RingItem[] }) => (
+      <>
+        <main id="hd-main">the page</main>
+        <H.ActionRing find={() => ({ kind: "Page", name: "Orders", items: of })} />
+      </>
+    );
+    const wheel = () => {
+      const main = document.getElementById("hd-main")!;
+      fireEvent.pointerDown(main, { button: 1, pointerType: "mouse" });
+      // `false`: the press was taken from the browser.
+      const left = fireEvent.mouseDown(main, { button: 1 });
+      fireEvent.pointerUp(main, { button: 1 });
+      return left;
+    };
+    const { rerender } = render(inHadi(<Page of={[]} />));
+    expect(wheel()).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: ".", code: "Period", ctrlKey: true })).toBe(true);
+    rerender(inHadi(<Page of={items} />));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(wheel()).toBe(false);
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+    // Open, and what was in it goes: it is closed for good.
+    rerender(inHadi(<Page of={[]} />));
+    expect(screen.queryByRole("menu")).toBeNull();
+    rerender(inHadi(<Page of={items} />));
     expect(screen.queryByRole("menu")).toBeNull();
   });
 });

@@ -286,6 +286,29 @@ const helps = async (how) => {
       await page.keyboard.press("Shift+F10");
       say(`${who} the menu key opens a list`, await here(".hd-ring-list"));
       await page.keyboard.press("Escape");
+      // Windows of an application's own: one at the side leaves the page to be used, one over it all does not.
+      const own = async (style, focus) => {
+        await page.evaluate(
+          ([css, focus]) => {
+            const box = document.body.appendChild(document.createElement("div"));
+            box.id = "own";
+            box.setAttribute("role", "dialog");
+            box.style.cssText = `position:fixed;z-index:30;background:canvas;${css}`;
+            box.innerHTML = "<button>Own</button>";
+            if (focus) box.firstChild.focus();
+          },
+          [style, focus],
+        );
+        await page.mouse.move(x, y);
+        await page.mouse.down({ button: "middle" });
+        await page.mouse.up({ button: "middle" });
+        const opened = await comes(async () => (await count(".hd-ring")) > 0);
+        if (opened) await page.keyboard.press("Escape");
+        await page.evaluate(() => document.getElementById("own").remove());
+        return opened;
+      };
+      say(`${who} the ring opens beside an application's own panel`, await own("inset:0 0 0 auto;width:260px", true));
+      say(`${who} and not behind its window over the page`, !(await own("inset:0", false)));
     }
     await page.locator(".hd-assistant-open").first().click();
     await page.locator(".hd-said").waitFor();

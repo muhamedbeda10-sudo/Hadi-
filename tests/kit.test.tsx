@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { type ReactElement, useState } from "react";
+import { type FormEvent, type ReactElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 import { clampZoom, nextZoom } from "../src/core/zoom";
@@ -465,6 +465,54 @@ describe("steps and saving", () => {
     await u.click(screen.getByRole("button", { name: /Next/ }));
     expect(screen.getByText("Choose a file first")).toBeInTheDocument();
     expect(go).not.toHaveBeenCalled();
+  });
+  it("a button of a step does not send the next one, whose submit button stands in its place", async () => {
+    const u = userEvent.setup(),
+      sent = vi.fn((e: FormEvent) => e.preventDefault());
+    const Import = () => {
+      const [at, setAt] = useState(0);
+      return (
+        <H.Wizard
+          label="Import"
+          at={at}
+          onStep={setAt}
+          onFinish={() => {}}
+          finishLabel="Import"
+          steps={[
+            {
+              id: "a",
+              label: "A",
+              body: (
+                <form onSubmit={sent}>
+                  <input aria-label="Note" />
+                  <button type="button" onClick={() => setAt(1)}>
+                    On
+                  </button>
+                </form>
+              ),
+            },
+            {
+              id: "b",
+              label: "B",
+              body: (
+                <form onSubmit={sent}>
+                  <input aria-label="Note" />
+                  <button type="submit">Send</button>
+                </form>
+              ),
+            },
+          ]}
+        />
+      );
+    };
+    show(<Import />);
+    await u.type(screen.getByRole("textbox"), "kept");
+    await u.click(screen.getByRole("button", { name: "On" }));
+    expect(sent).not.toHaveBeenCalled();
+    // What the two steps share keeps what was typed.
+    expect(screen.getByRole("textbox")).toHaveValue("kept");
+    await u.click(screen.getByRole("button", { name: "Send" }));
+    expect(sent).toHaveBeenCalledTimes(1);
   });
   it("a column chosen from an earlier file does not count", () => {
     show(

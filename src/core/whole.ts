@@ -80,16 +80,12 @@ const isOver = (at: Element | null, el: Element) => {
     if (getComputedStyle(up).position === "fixed") return true;
   return !el.contains(at);
 };
-/** A window or a picture of the application's own lies over `el`, so Escape is meant for that. It is known by what it says of itself (`aria-modal`, or `role="dialog"` and `<dialog>` with the focus in it), by the page it put out of reach, or because it covers all of `el`. */
-export const liesOver = (el: Element | null) => {
-  if (!el) return false;
-  const own = document.activeElement?.closest("[role=dialog],[role=alertdialog],[popover],dialog");
+/** A window or a picture of the application's own keeps the hand from `el`: it is modal, it put the page out of reach, or it covers all of `el`. */
+export const isShut = (el: Element) => {
   if (
     el.closest('[inert],[aria-hidden="true"]') ||
     [...document.querySelectorAll("dialog[open]")].some((d) => !within(el, d) && isModal(d)) ||
-    [...document.querySelectorAll('[aria-modal="true"]'), ...(own ? [own] : [])].some(
-      (w) => !within(el, w) && inReach(w),
-    )
+    [...document.querySelectorAll('[aria-modal="true"]')].some((w) => !within(el, w) && inReach(w))
   )
     return true;
   const r = el.getBoundingClientRect(),
@@ -101,6 +97,12 @@ export const liesOver = (el: Element | null) => {
     high > Math.min(innerHeight, r.height) / 3 &&
     [0.1, 0.5, 0.9].every((part) => isOver(document.elementFromPoint?.(x, top + high * part) ?? null, el))
   );
+};
+/** Escape is meant for something else than `el`: what keeps the hand from it, or a window of the application's own that has the focus (`role="dialog"`, `<dialog>`). */
+export const liesOver = (el: Element | null) => {
+  if (!el) return false;
+  const own = document.activeElement?.closest("[role=dialog],[role=alertdialog],[popover],dialog");
+  return (!!own && !within(el, own) && inReach(own)) || isShut(el);
 };
 
 /** While `on`, the page under a table that fills the window neither scrolls nor takes the focus, and Escape calls `onLeave`, after whatever is open over the table has taken it. */
