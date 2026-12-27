@@ -78,7 +78,7 @@ export function Tally({
   const { format, t } = useHadi();
   const known = items.map((i) => ({ ...i, count: Math.max(0, Math.floor(i.count) || 0) })).filter((i) => i.count);
   const all = known.reduce((n, i) => n + i.count, 0);
-  if (!all) return <span className="hd-muted">—</span>;
+  if (!all) return figure === undefined ? <span className="hd-muted">—</span> : <span>{figure}</span>;
   const says = `${label}: ${known.map((i) => `${i.label} ${format.number(i.count)}`).join(t.comma)}`;
   // More than anybody counts, or a mistake in the data: in words.
   if (all > 120) return <span>{known.map((i) => `${i.label} ${format.number(i.count)}`).join(t.comma)}</span>;

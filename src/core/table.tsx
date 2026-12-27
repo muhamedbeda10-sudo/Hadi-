@@ -609,17 +609,25 @@ export function DataTable<T>(p: DataTableProps<T>) {
           .filter((c) => c.bar)
           .map((c) => {
             let longest = 0,
-              part = 0;
+              part = 0,
+              // The longest words of the column's own, such as "12,500.00 EGP", as long as they are words. A capital is wider than a digit.
+              said = 0,
+              words = !!c.cell;
             for (const r of p.rows) {
               const n = missing(c, r) ? 0 : Number(c.value(r)) || 0;
               if (n > longest && n < Infinity) longest = n;
               if (!part) part = n % 1;
+              if (!words || !n) continue;
+              const own = c.cell!(r);
+              if (typeof own === "string")
+                said = Math.max(said, own.length + 0.4 * (own.match(/[A-Z%]/g)?.length ?? 0));
+              else words = false;
             }
             return [
               c.id,
               {
                 longest,
-                room: Math.max(format.number(longest).length, format.number(Math.floor(longest) + part).length),
+                room: Math.max(said, format.number(longest).length, format.number(Math.floor(longest) + part).length),
               },
             ];
           }),
@@ -914,6 +922,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     rows.length === 0 &&
     (p.empty && !filtersOn ? (
       p.empty
+    ) : p.none && !filtersOn && !(fromServer && count > 0) ? (
+      <Empty title={p.none} />
     ) : (
       <Empty
         title={t.noMatch}
