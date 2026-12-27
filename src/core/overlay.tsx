@@ -120,8 +120,9 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
             <IconButton label={t.close} icon={<X />} tip={false} onClick={leave} />
           </div>
           <div className="hd-dialog-body">{children}</div>
+          {/* Two keys, two rows of buttons: else "Keep editing" would become the window's own button under the press, and send its form. */}
           {asking ? (
-            <div className="hd-actions">
+            <div key="asked" className="hd-actions">
               <span className="hd-grow" role="alert">
                 {t.unsaved}
               </span>
@@ -140,7 +141,7 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
             </div>
           ) : (
             actions && (
-              <div className="hd-actions" onClickCapture={late}>
+              <div key="own" className="hd-actions" onClickCapture={late}>
                 {actions}
               </div>
             )

@@ -60,17 +60,38 @@ The way of working, in force since it stands on the main version:
 
 Five new pieces, and what the first application that tried 0.18.0 found. A calculation, a permission and what is stored stay as they were.
 
-**Urgent:** three faults that can take away what nobody meant to, tried in a real browser; no loss was reported.
+**Urgent:** four faults that take away or send what nobody meant to, tried in a real browser; no loss was reported.
 
-- **What was typed thrown away by "Keep editing".** `Dialog` with `dirty`, a drawer too, in every version up to 0.18.1: the second press of a double one on "Keep editing", by mouse or finger, falls on the button that comes back under it. Where that is a "Cancel" that closes at once, the window closes with what was typed.
+- **"Keep editing" sent the form.** `Dialog` with `dirty`, a drawer too, in every version up to 0.18.1, where the second or third button of `actions` is a `type="submit"`: one press on "Keep editing", or Enter, sends the form as it stands, half written.
+- **A double press on "Keep editing" pressed what came under it.** The same `Dialog`, by mouse or finger: the second press falls on the button of `actions` that comes back in that place. "Cancel" closes the window with what was typed; a wide "Approve and send" does that with half of it.
 - **What was typed about one record thrown away under the question about another.** `Dialog` with `dirty`, in every version up to 0.18.1, and `SidePanel` with `dirty`, in 0.18.0 and 0.18.1: where another record comes in while "Discard?" stands open, "Discard" closes that one, with what was typed there.
 - **Two deleted in place of one.** `Comments` and `Papers`, in every version from 0.7.0 to 0.18.1: the second press of a double one on the bin deletes the next comment or paper too, which came under the hand. Only where `onDelete` takes it off at once; an application that asks first is not reached.
-- **Until this version is taken,** as a small change:
-  - The "Cancel" of a `Dialog` with `dirty` does nothing on a second press: `onClick={(e) => e.detail < 2 && close()}`. It goes out again with this version.
-  - A `Dialog` with `dirty` that shows one record after another gets `key={record.id}`. It stays after this version: without it the question goes only where the title is another one.
-  - A `SidePanel` with `dirty` gets `key={record.id}`. In this version `panelKey={record.id}` or `steps` takes its place; with none of them the fault is still there.
-  - `onDelete` asks first with `useConfirm`, and may stay so.
-- **What is gone already:** a comment or a paper deleted within a second of another by the same person, where the application's log or a backup shows it. What was typed and never saved is in no log.
+- **Until this version is taken,** as a small change. Round each `Dialog` with `dirty` a second press on a button within half a second is not taken, and each button of its `actions` has a `key`; both can go with this version. The `key` of the record stays: without it the question goes only where the title is another one.
+  ```tsx
+  const last = useRef(-1000);
+  const once = (e: React.MouseEvent) => {
+    if (!e.detail || !(e.target as Element).closest("button")) return;
+    if (e.timeStamp - last.current < 500) {
+      e.preventDefault();
+      e.stopPropagation();
+    } else last.current = e.timeStamp;
+  };
+  <div style={{ display: "contents" }} onClickCapture={once}>
+    <Dialog
+      key={record?.id}
+      dirty={dirty}
+      actions={
+        <>
+          <Button key="cancel" … />
+          <Button key="save" type="submit" … />
+        </>
+      }
+      …
+    />
+  </div>
+  ```
+- **And for the others until then:** a `SidePanel` with `dirty` gets `key={record?.id}`; in this version `panelKey={record.id}` or `steps` takes its place, and with none of them the fault is still there. `onDelete` asks first with `useConfirm`, and may stay so.
+- **What happened already:** a comment or a paper deleted within a second of another by the same person, and a form sent with a part of its words, where the application's log or a backup shows it. What was typed and never saved is in no log.
 
 What is new:
 
@@ -88,7 +109,7 @@ What is new:
 - **An application's own dark is there by a class too.** `lookCss(look)` wrote it for `data-theme="dark"` alone. Beside `adopt.css`, which knows a class `dark` as well, such a page fell back to Hadi's green.
 - **A look names every colour.** `signs` gives the warm and the grey part of the signs with depth, `assistant` the colours that run round the assistant's box. `lookLeft(look)` names the colours a look does not give, which stay Hadi's without a word: for the tests of an application that keeps its own. `lookFaults(look)` tells of a colour in the two new names that is not #rrggbb. What gives none of these looks as before.
 - **The assistant at work says what it did.** Stopped in the middle of its first step it said "Nothing was done", though that step may have pressed something already. It says now that the page stays as it is and that nothing was changed for anybody, in the bar and in the card, with nothing to change in the application. "Nothing was done" stands only where no step had begun. A step that fails without a word is no longer counted as done, and after a save that failed the bar does not go on waiting for a press.
-- **An answer reaches the record that was meant,** beside what 0.18.1 put right. A double press on the bin deleted two comments or two papers, and after "Keep editing" it pressed the "Cancel" that came in its place: the second press does nothing now. In a `SidePanel` with `dirty`, "Discard" closed another record, with what was typed there, when that one had come in under the question: it goes by `steps.now` or `panelKey`, so give the panel one of them. "Next" in the panel goes on from the row that is open, also when another was opened from the list meanwhile. A `Dialog` with `dirty` takes its question back when its title changes, and needs a `key` for each record where the titles are alike.
+- **An answer reaches the record that was meant,** beside what 0.18.1 put right. A double press on the bin deleted two comments or two papers, and after "Keep editing" it pressed the "Cancel" that came in its place: the second press does nothing now. One press on "Keep editing" sent the form where a `type="submit"` came back in its place: it only goes back to the form now. In a `SidePanel` with `dirty`, "Discard" closed another record, with what was typed there, when that one had come in under the question: it goes by `steps.now` or `panelKey`, so give the panel one of them. "Next" in the panel goes on from the row that is open, also when another was opened from the list meanwhile. A `Dialog` with `dirty` takes its question back when its title changes, and needs a `key` for each record where the titles are alike.
 - **Escape stays with what it was pressed in.** In a `Dialog`, Escape in an open `EditCell`, in a `SearchInput` with words in it, or with something said over `DateRows` closed the whole dialog; it closes or empties that alone now, and the next one closes the dialog.
 - **`DateRows` and the plans, from the first application that has them:** the heads keep their ground when the dates are moved sideways, where rows showed through them. The button that goes into the time goes to the month of `today` while its line is in sight, and else into the first month in sight, as before. In `Gantt`, `WorkCenterSchedule` and `ProductionTimeline` the zoom buttons keep today where it stands while it is in sight, and else the start, and the way back leads to where the plan was; `useZoom` takes `stays` for a drawing of the application's own.
 - **A page that takes its height from the box above it** loses it at the `div` of `HadiProvider`. That stays, since a change there would move pages that are right today; what to write is in `docs/integration.md`, "Moving an existing application over".

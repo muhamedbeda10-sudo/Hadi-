@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Component, lazy, type ReactElement, type ReactNode, Suspense, useState, version } from "react";
+import { Component, type FormEvent, lazy, type ReactElement, type ReactNode, Suspense, useState, version } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToReadableStream } from "react-dom/server.browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -462,6 +462,35 @@ describe("the side panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }), { detail: 1 });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }), { detail: 2 });
     expect(cancel).not.toHaveBeenCalled();
+  });
+  it("does not send a form by the press on Keep editing", () => {
+    const send = vi.fn((e: FormEvent) => e.preventDefault());
+    show(
+      <H.Dialog
+        open
+        dirty
+        title="Change"
+        onClose={() => {}}
+        actions={
+          <>
+            <H.Button>Cancel</H.Button>
+            <H.Button type="submit" form="of-the-window">
+              Save
+            </H.Button>
+          </>
+        }
+      >
+        <form id="of-the-window" onSubmit={send} />
+      </H.Dialog>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const keep = screen.getByRole("button", { name: "Keep editing" });
+    fireEvent.click(keep);
+    // The pressed button is gone and did not become "Save", which the browser would then ask what the press does.
+    expect(keep.isConnected).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(send).toHaveBeenCalledTimes(1);
   });
   it("leaves Escape to a cell being written in and to a search with words in it", async () => {
     const u = userEvent.setup(),
