@@ -1,27 +1,28 @@
 # The page on security of an application
 
-Part of the skill `hadi`: the shape of `docs/security.md`. It is read before a change to a sign-in, a permission, an address, a file or a key, and before `security-review`. Which application writes one now: the first lines of `tryout.md`.
+Part of the skill `hadi`: the shape of `docs/security.md`. It is read before a change to a sign-in, a permission, an address, a file or a key, and before `security-review`. An application that has none writes it with the first such change that is not urgent.
 
-One page, only of what is so today and was seen at the server. A rule or a protection is named by its number in `docs/system.md` and not told again.
+**Only what stands nowhere else.** The rules and the protections stand in parts 1 and 6 of `docs/system.md`, and who may do what where the application keeps it: the page points there and tells none of it again. Most pages are under twenty lines, and an empty table is left out.
 
 ```md
 # Security: <application>
+What is not named here was not looked at for this page. That it is missing does not say that it is safe.
 
-## What is protected
-| What | What one mistake costs | What protects it |
-| The balance of the store and its lines | A wrong order, a line that stops | R003, part 6 of docs/system.md |
+Protected, and by what: parts 1 and 6 of docs/system.md. Who may do what: <the file or the page>.
 
 ## From whom
-| Who | What they reach | What they must never see or do | Refused where |
-| Nobody signed in | The page for signing in | Any row | The server, on every address |
-| A worker | The issues of the hall | The prices | The server |
-| A file or another system that sends something in | | | |
+| Who, or what sends something in | What they must never see or do | Tried: what was sent, the answer, the date |
+| Nobody signed in | Any row | The test "nobody gets a row" asks all 14 addresses: refused, 2026-01-02 |
+| A worker | The prices | The list and the export of the orders, signed in as a worker: no price in the answer, 2026-01-02 |
+| The file that is imported | Change an order that is closed | A file with a closed order: that line refused and named, 2026-01-02 |
 
 ## Not a worry
 | What | Why | Look at it again when | The owner's word: where, date |
 | A worker sees what another line has taken | It hangs on the wall of the hall | Names or prices are shown with it | |
 ```
 
+- **A line says what was tried, and no more.** The last column holds what was sent to the server and what it answered, never what the code seems to do. "Every", "all" and "never" stand there only with the name of a test that goes through all of them. What was not tried has no line.
 - **"Not a worry" is there so that nobody asks twice.** A line counts once a word of the owner's says so, an agreed rule or a message of theirs, and names it. The standing yes of `gates.md` is no such word: it says what may be done and not what was meant. Lines without one stand together in the report, each with the worst that could come of it, and are worries until the owner answered; the work does not wait for it.
 - **It never holds** a row seen or changed by who may not, a record lost or doubled, a wrong figure, a key that others can read, or something the server does not check because the page hides it. It says what is so already, and gives nobody anything new. When its "again when" has come, the line no longer counts.
-- **A weak spot that is found on the way** gets its row in `docs/asks.md`. One that does one of the seven of `reader.md` is told to the owner at once, any other in the report; whether it is closed now, asked about first or only proposed, `gates.md` says. In a public repository that row is neutral ("Repair in the sign-in"), what it is stands only in the conversation with the owner, the line of this page that is not true yet is left out, and so is a "Not a worry" that has no such word yet. The page says then: "Not whole yet."
+- **A weak spot that is found on the way** gets its row in `docs/asks.md`. One that does one of the seven of `reader.md` is told to the owner at once, any other in the report; whether it is closed now, asked about first or only proposed, `gates.md` says.
+- **In a public repository a weak spot that is open is described nowhere:** not on this page, not in the pull request, a commit, a test or a comment. Its row in `docs/asks.md` is neutral ("Repair in the sign-in"), and what it is stands only in the conversation with the owner. A line of this page that it makes untrue is left out without a word about it, and so is a "Not a worry" that has no word of the owner's yet. The sentence under the title stands on every such page, so it gives nothing away. Once the repair runs in the real place, the line comes in.
