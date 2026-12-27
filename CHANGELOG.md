@@ -21,6 +21,14 @@ What an application gives:
 
 **How to move over:** nothing has to change. Tables look different by choice: darker heads, figures a little bolder, lines between the columns of wide tables, pale dashes. A figure in a column that it filled to the last pixel may now end in dots, since bolder digits are 1 to 2% wider and the line takes a pixel: look at the narrowest columns of figures and give those `width` a few pixels more. A page whose rows go through stages takes `StageStop` first and `of` and `applies` in its full table ("A table with many columns" in `docs/integration.md`), and drops its own css for grey cells, centred figures and lines between columns.
 
+**Life in the tables,** by the owner's word of 27 December 2026 about a table of plain figures on white. Off until an application gives it. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`level` of a column:** the cell fills up to the usual of its row. What is usual is calm; under half and over double have an arrow, bold figures and the colour of a warning, with words for a screen reader. `better` says which side is the good one and takes the warning from it. The foot of the table says how to read it. On a phone's card it is a bar under the figure, and paper keeps it.
+- **`hue` of `groupBy`:** a colour for the row of each group, with a line of it down the side of its rows.
+- **`now` of a column:** today among the days, marked from its head to the foot.
+
+**How to move over:** nothing has to change. A page of figures by day or by week gives `level`, `hue` and `now`, and drops its own colours and its own key. "Life in a table of figures" in `docs/integration.md`.
+
 ## 0.19.0 (2026-12-27)
 
 ### The way of working

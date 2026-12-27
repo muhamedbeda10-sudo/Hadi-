@@ -2619,6 +2619,75 @@ await Promise.all(
     ["ar", "light", 390],
   ].map(manyColumns),
 );
+// A level in the cell, a colour for each group and the column of now.
+const levels = async ([lang, theme, width]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 900 },
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} levels]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}&density=compact#/table`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const table = page.locator(".hd-table-wrap", { has: page.locator(".hd-level-key") }).first();
+  await table.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const seen = await table.evaluate((wrap) => {
+    const rtl = getComputedStyle(wrap).direction === "rtl",
+      all = [...wrap.querySelectorAll("[data-level]:not(.hd-level-key *)")],
+      odd = all.filter((e) => e.dataset.level !== "usual"),
+      calm = all.find((e) => e.dataset.level === "usual"),
+      look = (e) => [getComputedStyle(e).backgroundImage, getComputedStyle(e).fontWeight].join(),
+      // The arrow stands beside the figure and not over it, also in the narrowest column a person can make.
+      clear = odd.every((e) => {
+        const at = getComputedStyle(e, "::before");
+        if (at.position !== "absolute") return true;
+        const words = document.createRange();
+        words.selectNodeContents(e.firstChild);
+        const cell = e.getBoundingClientRect(),
+          figure = words.getBoundingClientRect(),
+          room = rtl ? cell.right - figure.right : figure.left - cell.left;
+        return room >= parseFloat(at.insetInlineStart) + parseFloat(at.width) - 0.5;
+      }),
+      heads = [...wrap.querySelectorAll(".hd-group")].map((e) => getComputedStyle(e.firstElementChild).backgroundColor),
+      grounds = [...wrap.querySelectorAll(".hd-cards>.hd-group")].map((e) => getComputedStyle(e).backgroundColor);
+    return {
+      odd: odd.length,
+      arrows: odd.every((e) => /[▲▼]/.test(getComputedStyle(e, "::before").content)),
+      quiet: getComputedStyle(calm, "::before").content === "none",
+      apart: look(odd[0]) !== look(calm),
+      clear,
+      colours: new Set(grounds.length ? grounds : heads).size,
+      now: wrap.querySelectorAll("[data-now]").length,
+      words: odd.every((e) => e.querySelector(".hd-sr")),
+    };
+  });
+  say(
+    `${who} only the unusual speaks: an arrow, another ground and words, beside the figure`,
+    seen.odd > 5 && seen.arrows && seen.quiet && seen.apart && seen.clear && seen.words,
+    JSON.stringify(seen),
+  );
+  say(`${who} each group has its colour, and now is marked`, seen.colours === 3 && seen.now > 5, JSON.stringify(seen));
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+  say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  await table.getByText(L("Figures alone", "الأرقام وحدها"), { exact: true }).click();
+  const plain = await page
+    .getByText(L("Figures alone", "الأرقام وحدها"), { exact: true })
+    .evaluate((e) => e.closest(".hd-table-wrap").querySelectorAll("[data-level],[data-hue],[data-now]").length);
+  say(`${who} a table that asks for none of it has none`, plain === 0, `${plain}`);
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 390],
+    ["en", "dark", 390],
+  ].map(levels),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);

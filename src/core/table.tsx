@@ -221,8 +221,7 @@ const levelOf = <T,>(c: Column<T>, r: T) => {
 const hueOf = (hue: number | Tone | undefined) =>
   typeof hue === "number" ? (hue >= 1 ? `${((Math.floor(hue) - 1) % 5) + 1}` : undefined) : hue;
 /** What a cell says of itself for the css: that it is empty, how far its figure has come, and how it stands to the usual. One that has only begun, or lacks one piece, looks neither empty nor done. */
-const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode) => {
-  const level = levelOf(c, r);
+const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode, level: ReturnType<typeof levelOf<T>>) => {
   if (level)
     return {
       "data-level": level.side,
@@ -573,15 +572,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
     );
 
   /** What the arrow of a cell says, for who does not see it. */
-  const levelWords = (c: Column<T>, r: T) => {
-    const l = levelOf(c, r);
-    return l && l.side !== "usual" ? (
+  const levelWords = (l: ReturnType<typeof levelOf<T>>) =>
+    l && l.side !== "usual" ? (
       <span className="hd-sr">
         {t.comma}
         {(l.side === "under" ? t.underUsual : t.overUsual)(format.number(l.usual))}
       </span>
     ) : null;
-  };
   const nameOf = (c: Column<T>) => (c.group ? `${c.group}${t.comma}${c.header}` : c.header);
 
   /** Puts the focus in a column of a line, which need not be drawn yet. */
@@ -1058,13 +1055,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   <dl>
                     {shown.slice(1).map((c) => {
                       if (missing(c, r)) return null;
-                      const body = face(c, r);
+                      const body = face(c, r),
+                        level = levelOf(c, r);
                       return (
                         <div key={c.id} data-column={c.id} data-now={c.now || undefined}>
                           <dt>{nameOf(c)}</dt>
-                          <dd {...marksOf(c, r, body)}>
+                          <dd {...marksOf(c, r, body, level)}>
                             {body}
-                            {levelWords(c, r)}
+                            {levelWords(level)}
                           </dd>
                         </div>
                       );
@@ -1307,7 +1305,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
                         {shown.map((c, j) => {
                           const Cell = j === 0 ? "th" : "td",
                             body = face(c, r),
-                            { style, ...marks } = marksOf(c, r, body);
+                            level = levelOf(c, r),
+                            { style, ...marks } = marksOf(c, r, body, level);
                           return (
                             <Cell
                               key={c.id}
@@ -1329,7 +1328,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                               ) : (
                                 body
                               )}
-                              {levelWords(c, r)}
+                              {levelWords(level)}
                             </Cell>
                           );
                         })}

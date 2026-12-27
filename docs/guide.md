@@ -321,6 +321,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | To hear of one thing later | `Follow` | A list each person writes for themselves |
 | A thing to do about a row | `Badge` that names the action, or a button in the row | A colour on the row |
 | Progress through stages | `StageCell`, `Progress` | A percentage alone |
+| Many figures of one kind, a few of them unusual, such as machines by day | `DataTable` with `level`: each cell full at the usual of its row, an arrow under half and over double | Plain figures to compare in the head, or a colour on every cell |
 | Rows that go through stages, one part or several | `StageStop`: where it stopped and what is left there, a press shows every stage | A column for each stage of each part |
 | A worked-out figure in words or in a cell | `Explained` | A footnote |
 | One sentence to read before going on | `Notice` | A dialog |
@@ -414,7 +415,8 @@ An assistant that writes or acts looks and behaves the same in every application
 5. An empty or one-line block is a sentence, not a card.
 6. Work tables use the compact density.
 7. A row that goes through stages shows first where it stopped and what is left there, one cell for each part. The table with every stage stays one press away: `of` fills each cell as far as the work has come, `applies` leaves empty what the row does not have, `group` draws the line between the parts. A figure that repeats the one beside it, a dash and a grey block say nothing: none of them may weigh as much as the figure that does.
-8. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
+8. A table of plain figures gets life from what the figures say, never from decoration: `level` where a row has a usual, `hue` where rows belong to a hall, a line or a department, `now` for the column of today. What is usual stays calm, and only the unusual has an arrow and a colour. A table where every cell shouts says nothing.
+9. Look at 390, 1280, 1440 and 1920px, at the top of the page and at its foot, with the longest real data. Nothing changes height by itself, and no blank area stands under a short block beside a long one.
 
 ## Actual against plan
 
