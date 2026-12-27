@@ -86,7 +86,7 @@ The worked examples of station 3, as tests. The common tasks from opening to sav
 
 ## 8. The review
 
-One person who built none of it, once, by `reader.md`. No task was reviewed by itself, so what falls between the tasks is looked for here. What is wrong is repaired and read again until nothing is open; what could only be nicer goes into the list, each line with what it does to the work, and is where you stop.
+Once, by `reader.md`, its parts side by side ("Divided" there), by people who built none of it. No task was reviewed by itself, so what falls between the tasks is looked for here. What is wrong is repaired and read again until nothing is open; what could only be nicer goes into the list, each line with what it does to the work, and is where you stop.
 
 ## 9. The release
 

@@ -27,9 +27,11 @@ One line means that nothing is new. Otherwise it says all there is to do about i
 | The tryout sheet or the page on security of an application: ورقة التجربة, صفحة الأمان | `skills/hadi/small.md`, then `skills/hadi/tryout.md`, `skills/hadi/security-page.md` |
 | Reports, figures against a target | "Actual against plan" in `docs/guide.md` |
 
+**Whatever the owner is told,** a plan, a report or "where are we", whether or not a page was opened for it: "Drawn, as far as it can be" in `skills/hadi/small.md`.
+
 This repository is the only copy: the owner's account holds one skill, `hadi`, which has no rules of its own and sends here.
 
-**The rules are today's text, from the next piece on;** a piece under way is finished first. Each application takes what is new by itself and asks nobody whether to. The library is a change of its own, tried on every page it changes; where a page looks different by choice in it, the report says so in words, and no picture is sent first.
+**The rules are today's text, from the next piece on;** a piece under way is finished first. Each application takes what is new by itself and asks nobody whether to. The library is a change of its own, tried on every page it changes; where a page looks different by choice in it, the report says so, and no picture is sent first.
 
 "طبق هادي" is never the look alone: check the application first, take every part unless the request names some, propose in each, and settle the flow and the stories before the look. The ready file is `packed/hadi-ui-<version>.tgz`: copy the newest into the application's `vendor/` folder and install it from there. The application's own rules (its CLAUDE.md, its review and release steps) stand above these; none of them takes away what has to be there before one of the five, and a line in them of 25 December 2026 or before that asks for a yes to one gives way to the owner's standing yes; so does one of 26 December or before that wants a picture before a new look goes out (`skills/hadi/gates.md`), or a reader for what is very simple ("Without a reader" in `skills/hadi/small.md`).
 

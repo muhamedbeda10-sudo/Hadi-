@@ -34,7 +34,7 @@ The reader (`reader.md`), once, with touch switched on for the phone. They write
 
 | No. | What must be seen |
 |---|---|
-| S01 | No line above the work is spent on the name of the page or on the search alone. No frame in a frame, no card around one sentence, no blank area under a short block beside a long one |
+| S01 | No line above the work is spent on the name of the page or on the search alone, and no bar over a page stands empty. No frame in a frame, no card around one sentence, no blank area under a short block beside a long one |
 | S05 | Columns are made wider and narrower by hand as in Excel, the table larger and smaller, and both are kept |
 | S09 | The page tells its story: its headings and figures, read from the top, are sentences a supervisor would say. What costs most to miss stands first, on a phone too |
 | S10 | In five seconds you can say what needs doing now |
@@ -47,7 +47,7 @@ The reader (`reader.md`), once, with touch switched on for the phone. They write
 | S18 | Colours come from the application's own style, one meaning each, and a state has its sign and its word too |
 | S19 | The main task runs from its beginning to its end without leaving the application, nothing is typed twice, and it takes no more presses than before |
 | S20 | The records and figures make sense: nothing doubled, impossible, missing or different between two pages. What is odd is told, never corrected in silence |
-| S21 | Going back returns to the same place, with the same filters and the same row |
+| S21 | Going back returns to the same place, with the same filters and the same row; coming back by the menu keeps the filters |
 | S22 | An action on many rows says how many before it runs, and one that cannot be undone asks |
 
 Only the lines the change can touch. The first release that puts an application on Hadi looks at all of its pages.
