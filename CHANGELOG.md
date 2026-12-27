@@ -10,6 +10,21 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 **How to move over:** nothing has to change for the library. The cards that are there are looked through once, with H014: `about` of a column becomes a function that gives the definition for `null`, the news of the row for a row, and `null` only where there is none. A line of `words` for a word that everybody understands goes, and so does one for a state in a list, since it would open in each row whose `about` gives nothing. Links, and the figures of reports, get their cards with `find` and `explain`: with the next work on that page, or as a piece of its own where there are many. What a card should say and the application does not keep yet, such as who checked last, is a proposal in the report.
 
+## 0.21.0 (2026-12-27)
+
+Out on the day it was asked for, by the owner's word of 27 December not to wait for the Thursday.
+
+**Life in the tables,** by the owner's word of 27 December 2026 about a table of plain figures on white. Off until an application gives it. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`level` of a column:** the cell fills up to the usual of its row. What is usual is calm; under half and over double have an arrow, bold figures and the colour of a warning, with words for a screen reader. `better` says which side is the good one and takes the warning from it. The foot of the table says how to read it. On a phone's card it is a bar under the figure, and paper keeps it.
+- **`hue` of `groupBy`:** a colour for the row of each group, with a line of it down the side of its rows.
+- **`now` of a column:** today among the days, marked from its head to the foot.
+- **The name of a group runs on** over the empty cells beside a pinned column, up to the first column with a total. It was squeezed into the pinned column and wrapped there. This one comes by itself. Where the first column after the name has a total, the name still keeps to its own column: give that `width`.
+- Marking cells or cards with the mouse and copying them takes the figures alone, without what is said only to a screen reader. This one comes by itself.
+- In a list of 5,000 rows with 14 such columns, scrolling was 10 to 20% slower than with plain figures. A table without them is as it was.
+
+**How to move over:** nothing has to change. A page of figures by day or by week gives `level`, `hue` and `now`, and drops its own colours and its own key. "Life in a table of figures" in `docs/integration.md`.
+
 ## 0.20.0 (2026-12-27)
 
 What was gathered for Thursday 31 December, out on 27 December by the owner's word of that day, for this batch alone: tables with many columns, a cell for the parts of an order, four repairs, and the way of working. Not urgent.
