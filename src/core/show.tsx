@@ -130,10 +130,7 @@ export function Figure({
   const name = how?.label ?? (typeof label === "string" ? label : ""),
     gap = against ? difference(against.actual, against.plan) : null;
   const body = (button?: ReactNode) => (
-    <div
-      className="hd-fig"
-      ref={about && !how ? explain(() => (typeof about === "function" ? about() : about)) : undefined}
-    >
+    <div className="hd-fig" ref={explain(() => (how ? null : typeof about === "function" ? about() : about))}>
       <div className="hd-fig-value">
         {opens}
         {button}

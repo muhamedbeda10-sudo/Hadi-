@@ -34,7 +34,18 @@ describe("filled tabs", () => {
   it("keep the count in the usual look, and are links with `href`", () => {
     show(<H.Tabs label="Records" tabs={tabs.map((t) => ({ ...t, href: `#${t.value}` }))} value="b" />);
     expect(screen.getByRole("navigation", { name: "Records" })).toHaveAttribute("data-look", "line");
-    expect(screen.getByRole("link", { name: "Rows 180" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /^Rows ?180$/ })).toHaveAttribute("aria-current", "page");
+  });
+  it("say nothing for a count that is nothing, and write a count that came as text like any other", () => {
+    show(
+      <H.Tabs
+        look="filled"
+        label="Records"
+        value="a"
+        tabs={["0", "", "1200"].map((waits, i) => ({ value: "abc"[i]!, label: `T${i}`, waits }))}
+      />,
+    );
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["T0", "T1", "T2 1,200"]);
   });
   it("are explained by their own word, without what waits there", () => {
     show(<H.Tabs look="filled" label="Records" tabs={tabs} value="a" />);
@@ -83,6 +94,9 @@ describe("cards at the top of a page", () => {
           { label: "Unknown", done: null, of: 100 },
           { label: "No plan", done: 5, of: null },
           { label: "Share", done: 25 },
+          { label: "Nearly", done: 2999, of: 3000, tone: "success" },
+          { label: "Begun", done: 1, of: 3000, hue: 3 },
+          { label: "No whole", done: 5, of: 0 },
         ]}
       />,
     );
@@ -100,6 +114,34 @@ describe("cards at the top of a page", () => {
       ["—", null, false],
       ["—", null, true],
       ["25%", "25.00 200", false],
+      // Nearly finished is not finished, and begun is not nothing.
+      ["99.9%", "94.00 200", false],
+      ["0.1%", "1.00 200", false],
+      ["—", null, true],
+    ]);
+    expect([...document.querySelectorAll("[data-hue]")].map((e) => e.getAttribute("data-hue"))).toEqual([
+      "0",
+      "0",
+      "0",
+      "success",
+      "3",
+    ]);
+  });
+  it("draws no bar for nothing and for not known, whoever wrote the page", () => {
+    show(
+      <H.LyingBars
+        label="Late"
+        items={[
+          { label: "a", value: 4 },
+          { label: "b", value: 0 },
+          { label: "c", value: null },
+        ]}
+      />,
+    );
+    expect([...document.querySelectorAll(".hd-lying-track > i")].map((i) => i.hasAttribute("data-none"))).toEqual([
+      false,
+      true,
+      true,
     ]);
   });
   it("names what is missing, and fills its rows where it can", () => {
@@ -176,6 +218,32 @@ describe("a card for any figure and any link", () => {
     rest(screen.getByText("nothing"));
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
+  it("a figure that is given none any more says nothing, and one with `how` keeps to that", () => {
+    const about = { title: "Old", facts: [{ label: "a", value: "1" }] },
+      page = (p: Partial<H.FigureProps>) => (
+        <H.HadiProvider theme="light">
+          <H.Figure value="342" label="finished" {...p} />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(page({ about })),
+      said = () => subjectOf(screen.getByText("342"), {})?.what.title;
+    expect(said()).toBe("Old");
+    rerender(page({}));
+    expect(said()).toBeUndefined();
+    rerender(page({ about, how: { counts: "All of them" } }));
+    expect(said()).toBeUndefined();
+  });
+  it("marks a day under zero as missing", () => {
+    const { container } = show(
+      <H.MeaningCard
+        of={{ title: "a", course: { label: "Left", names: ["1", "2"], values: [4, -3], bars: true, tone: "success" } }}
+      />,
+    );
+    expect([...container.querySelectorAll("rect.hd-meaning-bars")].map((b) => b.getAttribute("data-tone"))).toEqual([
+      "success",
+      "danger",
+    ]);
+  });
   it("draws days as bars with the pace that is needed, and marks the last one that is known", () => {
     const { container } = show(
       <H.MeaningCard
@@ -198,6 +266,12 @@ describe("a card for any figure and any link", () => {
     // The line stands higher than the highest bar: the scale reaches it.
     const line = Number(container.querySelector("line[data-held]")!.getAttribute("y1"));
     for (const b of bars) expect(Number(b.getAttribute("y"))).toBeGreaterThan(line);
+    expect(line).toBeGreaterThanOrEqual(0);
+    // The figure stands over its own bar, at the edge too.
+    const last = bars.at(-1)!,
+      middle = Number(last.getAttribute("x")) + Number(last.getAttribute("width")) / 2;
+    expect(Number(container.querySelector("text[data-here]")!.getAttribute("x"))).toBeCloseTo(middle);
+    expect(bars.map((b) => b.getAttribute("data-tone"))).toEqual(["neutral", "neutral", "neutral"]);
     expect(container.querySelector(".hd-stroke")).toBeNull();
   });
   it("says which stage a thing stands in, and that all are done", () => {

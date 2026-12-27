@@ -538,9 +538,14 @@ export function Tabs({
     <>
       {t.icon}
       {t.label}
-      {/* For who hears it: "Papers 2 missing", in two words. */}{" "}
       {look === "line" && t.count !== undefined && <b>{t.count}</b>}
-      {!!t.waits && <b data-waits>{typeof t.waits === "number" ? format.number(t.waits) : t.waits}</b>}
+      {/* A database may hand a count over as text. The space is for who hears it: "Papers 2 missing". */}
+      {!!t.waits && Number(t.waits) !== 0 && (
+        <>
+          {" "}
+          <b data-waits>{Number.isNaN(Number(t.waits)) ? t.waits : format.number(t.waits)}</b>
+        </>
+      )}
     </>
   );
   if (linked)

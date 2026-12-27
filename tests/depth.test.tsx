@@ -123,6 +123,20 @@ describe("the card that explains", () => {
     expect(over({ counts, rule: "a", source: "b", press: "c", tone: "danger" })).toEqual([true, false, true]);
     expect(over(() => ({ counts, value: { text: "4" }, of: "d" }))).toEqual([true, false, true]);
     expect(over((r) => (r ? { facts: [], source: "b" } : { counts }))).toEqual([true, false, true]);
+    const line = { label: "a", amount: 1 };
+    for (const fact of [
+      { lines: [line] },
+      { shares: [{ of: [line] }] },
+      { course: { label: "a", names: ["1", "2"], values: [1, 2] } },
+      { days: [{ label: "a", date: "2026-12-01" }] },
+      { scale: { steps: [{ label: "a", tone: "main" as const }], at: 0 } },
+      { states: [{ label: "a", tone: "info" as const }] },
+      { body: "more" },
+    ])
+      expect(
+        over((r) => (r ? fact : { counts })),
+        Object.keys(fact)[0],
+      ).toEqual([true, true, true]);
     // A sentence of its own is news, and so is any fact, though it is the same in every row.
     expect(over((r) => ({ counts: r ? `${r.id} waits for coil` : counts }))).toEqual([true, true, true]);
     expect(over((r) => (r ? { stages: { names: ["Cut", "Weld"], at: 1 } } : { counts }))).toEqual([true, true, true]);

@@ -1,5 +1,4 @@
 import { type CSSProperties, type ReactNode, useId } from "react";
-import { UNKNOWN } from "../foundation/format";
 import { Link, type Tone, useHadi, useWords } from "../foundation/provider";
 import { TILES } from "../words/tiles";
 import { Figure } from "./show";
@@ -90,7 +89,10 @@ export function Gauges({ label, items }: { label: string; items: GaugeItem[] }) 
       {items.map(({ label: name, done, of = 100, hue, tone, sign, note, href }) => {
         const plan = of !== null && of > 0,
           share = done === null || !plan ? null : done / of,
-          drawn = Math.min(1, Math.max(0, share ?? 0));
+          // Nearly finished is not finished, and begun is not nothing: neither in the figure nor in the ring, whose round ends reach a little further.
+          open = share !== null && share > 0 && share < 1,
+          said = open ? Math.min(0.999, Math.max(0.001, share)) : share,
+          drawn = open ? Math.min(0.94, Math.max(0.01, share)) : Math.min(1, Math.max(0, share ?? 0));
         return (
           <li key={name}>
             <div className="hd-gauge">
@@ -105,7 +107,7 @@ export function Gauges({ label, items }: { label: string; items: GaugeItem[] }) 
                   />
                 )}
               </svg>
-              <b>{share === null ? UNKNOWN : format.percent(share)}</b>
+              <b>{format.percent(said)}</b>
             </div>
             {sign}
             <strong>{href ? <Link href={href}>{name}</Link> : name}</strong>

@@ -502,7 +502,7 @@ function Course({ label, names, values, at, tone = "neutral", held, bars }: NonN
   const { format, dir, t } = useHadi(),
     id = useId(),
     known = values.filter((v): v is number => v !== null);
-  if (known.length < 2) return null;
+  if (known.length < (bars ? 1 : 2)) return null;
   const low = Math.min(0, held?.value ?? 0, ...known),
     high = Math.max(0, held?.value ?? 0, ...known),
     turn = (x: number) => (dir === "rtl" ? W - x : x),
@@ -513,9 +513,11 @@ function Course({ label, names, values, at, tone = "neutral", held, bars }: NonN
     .reduce<number[][]>((all, v, i) => (v === null ? [...all, []] : [...all.slice(0, -1), [...all.at(-1)!, i]]), [[]])
     .filter((r) => r.length);
   const path = (r: number[]) => r.map((i, k) => `${k ? "L" : "M"}${x(i)} ${y(values[i]!)}`).join(""),
+    // Of a balance the lowest says most. Of what is made each day the least is mostly today, not yet over: there it is the last one known.
     mark = at ?? (bars ? values.findLastIndex((v) => v !== null) : values.indexOf(Math.min(...known))),
     here = values[mark],
-    // The largest unless it was said: of what is made each day the least is mostly today, not yet over.
+    // A figure stands over its own bar, also over the last one: only its half width keeps it from the edge.
+    room = bars ? format.number(here ?? 0).length * 3.5 : 30,
     every = Math.ceil(values.length / 6),
     wide = Math.min(22, ((W - 2 * SIDE) / Math.max(1, values.length - 1)) * 0.62);
   return (
@@ -578,7 +580,7 @@ function Course({ label, names, values, at, tone = "neutral", held, bars }: NonN
             {!bars && <circle cx={x(mark)} cy={y(here)} r={4.5} data-tone={here < 0 ? "danger" : tone} />}
             <text
               data-here
-              x={Math.min(W - 30, Math.max(30, x(mark)))}
+              x={Math.min(W - room, Math.max(room, x(mark)))}
               y={y(here) - 9 < 11 || (here < 0 && y(here) - y(0) < 22) ? y(here) + 17 : y(here) - 9}
               textAnchor="middle"
             >

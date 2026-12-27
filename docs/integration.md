@@ -211,7 +211,7 @@ const words = { Late: { tone: "danger", counts: "The day it was promised is over
 <li ref={explain(() => ({ title: "Waits for a date", counts: "…" }))}>
 ```
 
-- A table says it once for a column with `about`: words for all its cells, or a function of the row, which gets `null` on the head and on a total. The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
+- A table says it once for a column with `about`: plain words for its head and its total, or a function of the row, which gets `null` there. Over a cell a card opens only where it tells a fact of that row (`facts`, `lines`, `course`, `stages` and the like) or a sentence that the head does not have. The last of the `lines` is the figure; lines that do not make it are not drawn, so a wrong sum is seen in a test and not by a person.
 - `words` goes by a word as it is drawn, in the language of the page. Where one word means two things, put `data-about="late-order"` round it and give the words under that name.
 - `find` is for what the library cannot know, such as a link to an order. Keep it one function from one drawing to the next.
 - `title` on an element and hover words of the application's own come off what it explains, or both open. `headTitle={false}` does that for the heads of a table.
