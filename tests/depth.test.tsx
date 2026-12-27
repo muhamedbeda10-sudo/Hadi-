@@ -677,6 +677,21 @@ describe("the side panel", () => {
     await next();
     expect(asked).toHaveBeenLastCalledWith("n3");
   });
+  it("goes on by fast presses from the row that is not drawn yet, with another panel on the page too", () => {
+    const went = vi.fn(),
+      steps = { keys: ["m1", "m2", "m3", "m4"], now: "m1", onGo: went };
+    show(
+      <>
+        <H.SidePanel title="Other" onClose={() => {}} children="other" />
+        <H.SidePanel title="Row" onClose={() => {}} steps={steps} children="row" />
+      </>,
+    );
+    const next = screen.getByRole("button", { name: "The row after" });
+    fireEvent.click(next);
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(went.mock.calls).toEqual([["m2"], ["m3"], ["m4"]]);
+  });
   it("reads the panel by a wheel over its head, and leaves the page to a panel with nothing more to read", () => {
     const { container } = show(
         <H.SidePanel title="A" onClose={() => {}} actions={<textarea aria-label="note" />} children="body" />,

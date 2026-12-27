@@ -18,8 +18,8 @@ Nothing is asked where nothing goes: going back to the hidden one, closing the o
 
 **Three more, from the same application's use of 0.25.2:**
 
-- **A step is counted once it was taken.** Where the application asks in `onGo` and the person says no, the next step within a second and a half went one row too far. Fast presses still go on from the row that is not drawn yet.
-- **A wheel over the panel does not move the page,** over its head and foot as over its middle, with nothing more to read in it too, as long as the whole panel is in the window.
+- **A step is counted once it was taken.** Where the application asks in `onGo` and the person says no, the next step within a second and a half went one row too far. A no that comes at once and without a question is not seen: there the application leaves the row out of `keys`. Fast presses still go on from the row that is not drawn yet.
+- **A wheel over the panel does not move the page,** over its head and foot as over its middle, with nothing more to read in it too, as long as the whole panel is in sight.
 - **In a card with `overflow: hidden` the page moves again** by a wheel over the panel. Since 0.25.0 it stood still there, and the rest of a long panel was out of reach of the wheel.
 
 **How to move over.** Nothing has to change. An application that asked by itself before one of these takes that out, or the person is asked twice. One that said `dirty` on the outer panel for words in the inner one may leave it: one question comes.

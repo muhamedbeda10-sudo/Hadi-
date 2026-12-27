@@ -728,11 +728,9 @@ export function SidePanel({
           high = area && follows ? "none" : `${Math.max(Math.min(320, end - first), room)}px`;
         if (high !== was) el.style.setProperty("--hd-panel-room", high);
         was = high;
-        // Whole in the window it keeps the wheel to itself. In a card, or with its foot under the window, the page has to move for the rest of it.
-        el.toggleAttribute(
-          "data-stays",
-          high !== "none" && el.getBoundingClientRect().bottom <= window.innerHeight + 1,
-        );
+        // Whole in sight it keeps the wheel to itself. In a card, or with its head or foot out of sight, the page has to move for the rest of it.
+        const seen = el.getBoundingClientRect();
+        el.toggleAttribute("data-stays", high !== "none" && seen.top >= first - 1 && seen.bottom <= end + 2);
         // The grip of the edge stands at the middle of the panel, wherever that is beside a long list.
         const within = area ? area.clientTop + (parseFloat(getComputedStyle(area).paddingTop) || 0) : 0,
           at = `${Math.round(el.getBoundingClientRect().top - top - within + el.offsetHeight / 2)}px`;
@@ -812,7 +810,9 @@ export function SidePanel({
     let was = false;
     // Fast presses go on from the row that is not drawn yet. Anything else pressed since, such as "Cancel" in a question that the application asked before it, ends that.
     const slow = (e: Event) => {
-      if (stepped?.via.length && !goes.current?.contains(e.target as Node)) stepped = { ...stepped, via: [] };
+      // The arrows of any panel: each one on the page listens here.
+      if (stepped?.via.length && !(e.target instanceof Element && e.target.closest(".hd-panel-steps")))
+        stepped = { ...stepped, via: [] };
     };
     // Looked at before anything takes the key: a window that it closes may be gone by the time the key arrives here.
     const before = (e: KeyboardEvent) => {
