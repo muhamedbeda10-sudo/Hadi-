@@ -2803,6 +2803,29 @@ const levels = async ([lang, theme, width]) => {
     JSON.stringify(seen),
   );
   say(`${who} the name of a group stands in one line, clear of the totals`, seen.oneLine && seen.ahead);
+  // Moved sideways, also with a name longer than its room, no row changes its height.
+  const still = await table.evaluate(async (wrap) => {
+    const box = wrap.querySelector(".hd-scroll"),
+      rows = [...wrap.querySelectorAll("tr.hd-group")];
+    if (!box) return true;
+    const name = rows[0].querySelector(".hd-group-name>:last-child"),
+      was = name.innerHTML,
+      width = wrap.style.inlineSize;
+    name.textContent = "A long name of a hall ".repeat(6);
+    wrap.style.inlineSize = "560px";
+    const high = async (by) => {
+      box.scrollLeft = by;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return [wrap.hasAttribute("data-moved"), `${rows.map((r) => r.offsetHeight)}`];
+    };
+    const rest = await high(0),
+      moved = await high(getComputedStyle(box).direction === "rtl" ? -40 : 40);
+    await high(0);
+    name.innerHTML = was;
+    wrap.style.inlineSize = width;
+    return !rest[0] && moved[0] && rest[1] === moved[1];
+  });
+  say(`${who} moved sideways the rows of the groups keep their height`, still);
   say(`${who} each group has its colour, and now is marked`, seen.colours === 3 && seen.now > 5, JSON.stringify(seen));
   const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
   say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
