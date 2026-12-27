@@ -11,7 +11,7 @@ The one page for a change that needs no drawing first. It names what else is ope
 ## 1. Asked
 
 - **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
-- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks; no `Agreed, gathered up to` in it: gather what was agreed first, by `record.md`, but for what is urgent) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks; no `Agreed, gathered up to` in it: in work that has a reader and is not urgent, gather what was agreed first, by `record.md`) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
 ```md
@@ -80,8 +80,8 @@ One release at a time. After it look only whether the new version runs and the s
 Proof, on <the commit that goes out>:
 - Tests: <how many ran>, <how many skipped>, green, <link>. (None in this application: tried by hand, <what>.)
 - Reader: did not build it, <link to each answer>, read <commit>; each file changed since needs no reading or was read again; nothing open. (Or `no reader: words only`.)
-- Asked: A001 done, A002 done, each held against the owner's own words.
-- Agreed before: <which lines of the record this reaches>, all stand. New to people: <each thing>, from <its ask or line>.
+- Asked: A001 done, A002 done, each held against the owner's own words. (Or `no ask: library <version>`.)
+- Agreed before: <which lines of the record this reaches>, all stand. New to people: <each thing>, from <its ask, its line, the page of Hadi or the version of the library>.
 ```
 
 The reader's answer gives the last two; for what goes without a reader, whoever merges looks and writes them. No table, and nothing in it is a yes of the owner's: theirs stands in the conversation and never on GitHub.

@@ -12,7 +12,7 @@ Part of the skill `hadi`. One who did not build any of it reads each release, on
 
    **All that was agreed for this application, and not the last ask alone,** by the owner's word of 27 December 2026. Its one list is the record: "Decisions" with what was refused, "Parts chosen" and "Its own remarks" in `docs/hadi.md`, the agreed features of `docs/product.md`, the rules and the look of `docs/system.md` and `docs/design.md`, and the rows that landed in `docs/asks.md`. **Only the owner's word counts:** a line that says "assumed", or whose word is Claude's, is no agreement. No `Agreed, gathered up to` in `docs/hadi.md`: that is a finding, but for an urgent release. Walk the list once, both ways:
 
-   - **From the list to the change:** each line that this change can reach still stands, as it was agreed. A newer word of the owner's takes the place of an older one.
+   - **From the list to the change:** each line that this change can reach still stands, as it was agreed. A newer word of the owner's takes the place of an older one. What a version of the library changes by itself takes the place of its older look, but not of a thing the owner asked for in this application: that is kept.
    - **From the change to the list:** each thing people will see or do that was not there before (a button, a piece of a page, a movement, a step) belongs to an ask, to a line of the list, to "How to move over" of the library for what changes by itself there, or to a page of Hadi that wants it in this very work (the note and the window of the news). A detail that an ask needs belongs to that ask and is marked "assumed"; a thing of its own is no detail. Under "طبق هادي" a piece belongs where the card that was agreed names it, and not because the library has it. One that belongs to none was built by nobody's wish: it leaves this release and stays a proposal in the report, however good it looks.
 
    Lines that the change cannot reach are not tried again. An agreement that you find in the conversation and not in the list is a finding.
@@ -72,7 +72,7 @@ One answer for the release, short, with no table to fill in (of a divided readin
 
 - **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, only when no harm and no fault is open, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
 - **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself. A very simple one is named `simple, difference looked at`.
-- **What was agreed before:** which lines of the record this change reaches, each that no longer stands, and each thing new to people with the ask or the line it comes from. "None" is an answer.
+- **What was agreed before:** which lines of the record this change reaches, each that no longer stands, and each thing new to people with what it comes from. "None" is an answer.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
 - **Faults,** what else is wrong in what was asked or in what the change touched, each the same way, a small one of the look too. They are repaired before the release as well.
 - **Later,** the rest, a line each. **What you could not see,** and why.
