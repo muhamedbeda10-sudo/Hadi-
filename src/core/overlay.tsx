@@ -620,7 +620,8 @@ export function SidePanel({
       sized = true,
       area: HTMLElement | null = null,
       bar: HTMLElement | null = null,
-      tall = 0;
+      tall = 0,
+      follows = false;
     const inner = body.current,
       // What it scrolls in: an area of the application's own, the panel it lies in, or the page, where the bar on top covers a part.
       measure = () => {
@@ -629,15 +630,12 @@ export function SidePanel({
           area = area.parentElement;
         if (area === document.body) area = null;
         if (!area) return;
-        // How high the area can get, asked with a panel as high as the window: one that follows its content, such as a card, is no limit.
-        const read = inner?.scrollTop ?? 0,
-          room = el.style.getPropertyValue("--hd-panel-room");
-        el.style.minBlockSize = `${window.innerHeight}px`;
-        el.style.setProperty("--hd-panel-room", `${window.innerHeight}px`);
+        // How high the area can get, asked with a panel of twice the window. One that follows it, such as a card, is no limit, and nothing stays in place in it.
+        const read = inner?.scrollTop ?? 0;
+        el.style.minBlockSize = `${window.innerHeight * 2}px`;
         tall = area.getBoundingClientRect().height;
+        follows = tall > window.innerHeight * 2 - 2;
         el.style.minBlockSize = "";
-        if (room) el.style.setProperty("--hd-panel-room", room);
-        else el.style.removeProperty("--hd-panel-room");
         if (inner && inner.scrollTop !== read) inner.scrollTop = read;
       },
       place = () => {
@@ -654,11 +652,11 @@ export function SidePanel({
         // Without a bar of the shell the application may say it itself, for a head of its own.
         else el.style.removeProperty("--hd-beside-top");
         const top = area?.getBoundingClientRect().top ?? 0,
-          first = Math.max(top, 0) + (parseFloat(getComputedStyle(el).insetBlockStart) || 0),
+          first = top + (parseFloat(getComputedStyle(el).insetBlockStart) || 0),
           foot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hd-bottom-size")) || 0,
           end = area ? Math.min(top + tall, window.innerHeight) : window.innerHeight - foot,
           room = Math.ceil(end - Math.max(first, el.getBoundingClientRect().top)),
-          high = `${Math.max(Math.min(320, end - first), room)}px`;
+          high = area && follows ? "none" : `${Math.max(Math.min(320, end - first), room)}px`;
         if (high === was) return;
         was = high;
         el.style.setProperty("--hd-panel-room", high);

@@ -527,7 +527,7 @@ const stays = async (how) => {
       turned.fits && turned.high > 400,
       JSON.stringify(turned),
     );
-    // In a card, which is as high as what is in it, a record that comes late gets its room.
+    // In a card, which is as high as what is in it, the panel has no limit, so that a record that comes late is whole.
     await page.setViewportSize({ width, height });
     await page.addStyleTag({
       content:
