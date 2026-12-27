@@ -191,10 +191,10 @@ const orderCard = (o): Meaning => ({ title: o.id, sign: <Sign name="core" />,
   facts: [{ label: "Held by", value: o.heldBy ?? "Nothing" }, { label: "Last entry", value: format.date(o.lastAt), by: o.lastBy }] });
 
 // A link to an order, wherever it stands: outside the component, or in useCallback.
-const find = (el) => { const id = el.getAttribute("href")?.match(/^\/orders\/([^/?#]+)$/)?.[1], o = id && orders.get(id); return o ? orderCard(o) : null; };
+const find = (el) => { const id = el.getAttribute("href")?.match(/^\/orders\/([^/?#]+)(?:[?#].*)?$/)?.[1], o = id && orders.get(id); return o ? orderCard(o) : null; };
 
 // A figure over a page or in a report: its last days. In place of `how`, which holds words and a sum and no drawing.
-<div ref={explain(() => ({ title: "Made today", counts: "Whole units that passed painting.",
+<div tabIndex={0} ref={explain(() => ({ title: "Made today", counts: "Whole units that passed painting.",
   course: { label: "Last 5 days", names: ["Mon", "Tue", "Wed", "Thu", "Fri"], values: [96, 104, null, 98, 112], at: 4 } }))}>
   <Figure value="112" label="units made today" />
 </div>

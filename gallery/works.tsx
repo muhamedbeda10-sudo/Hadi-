@@ -505,7 +505,14 @@ export function Works({ l, page }: { l: L; page: string }) {
                 value: (r) => r.count,
                 total: "sum",
                 about: (r) =>
-                  r ? null : { counts: l("Pieces of the order still to be made.", "القطع التي لم تُصنع بعد من الأمر.") },
+                  r
+                    ? null
+                    : {
+                        counts: l(
+                          "Pieces the order asks for, finished ones included.",
+                          "كل قطع الأمر، ومنها ما انتهى.",
+                        ),
+                      },
               },
               {
                 id: "steel",
