@@ -671,7 +671,8 @@ export function SidePanel({
         if (high !== was) el.style.setProperty("--hd-panel-room", high);
         was = high;
         // The grip of the edge stands at the middle of the panel, wherever that is beside a long list.
-        const at = `${Math.round(el.getBoundingClientRect().top - top + el.offsetHeight / 2)}px`;
+        const within = area ? area.clientTop + (parseFloat(getComputedStyle(area).paddingTop) || 0) : 0,
+          at = `${Math.round(el.getBoundingClientRect().top - top - within + el.offsetHeight / 2)}px`;
         if (at !== mid && beside.querySelector(":scope>.hd-edge")) beside.style.setProperty("--hd-grip-at", at);
         mid = at;
       },
@@ -775,6 +776,14 @@ export function SidePanel({
           line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? (to?.clientHeight ?? 0) : 1;
         if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         if (!to || to.scrollHeight <= to.clientHeight + 1 || getComputedStyle(to).overflowY === "visible") return;
+        // A field or a list in there that scrolls by itself has the wheel first.
+        for (let at = e.target as Element | null; at && at !== part; at = at.parentElement)
+          if (
+            at.scrollHeight > at.clientHeight + 1 &&
+            /auto|scroll/.test(getComputedStyle(at).overflowY) &&
+            (e.deltaY < 0 ? at.scrollTop > 0 : at.scrollTop + at.clientHeight < at.scrollHeight - 1)
+          )
+            return;
         e.preventDefault();
         to.scrollBy({ top: e.deltaY * line, behavior: "instant" });
       },

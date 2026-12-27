@@ -15,7 +15,7 @@ The side panel after its first use in an application: six repairs, all by themse
 
 **How to move over.** Nothing has to change. An application that added its listener later, held the hidden panel's keys, moved the grip or widened the way back takes that out.
 
-Left, harmless: in a card with `overflow: hidden` the panel goes with the page, and its grip stands at the panel's middle there, as before.
+Left, harmless: a panel that is enlarged asks for its own typed words, not for those of a hidden one; with a very long way back and arrows, close stands in a row of its own; while a panel still goes up with what stands over it, its grip follows a frame later; in a card with `overflow: hidden` the panel goes with the page, and its grip stands at the panel's middle there, as before.
 
 ## 0.25.1 (2026-12-27)
 

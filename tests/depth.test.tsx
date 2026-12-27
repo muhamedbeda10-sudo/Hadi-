@@ -466,7 +466,9 @@ describe("the side panel", () => {
     await waitFor(() => expect(go).toHaveBeenCalledWith("B"));
   });
   it("reads the panel by a wheel over its head, and leaves the page to a panel with nothing more to read", () => {
-    const { container } = show(<H.SidePanel title="A" onClose={() => {}} actions="Save" children="body" />),
+    const { container } = show(
+        <H.SidePanel title="A" onClose={() => {}} actions={<textarea aria-label="note" />} children="body" />,
+      ),
       body = container.querySelector<HTMLElement>(".hd-panel-body")!,
       by = vi.fn(),
       wheel = (on: string) => fireEvent.wheel(container.querySelector(on)!, { deltaY: 120 });
@@ -478,6 +480,15 @@ describe("the side panel", () => {
     expect(wheel(".hd-actions")).toBe(false);
     expect(by).toHaveBeenCalledTimes(2);
     expect(by).toHaveBeenLastCalledWith({ top: 120, behavior: "instant" });
+    // A field in there that scrolls by itself goes first, to its end.
+    const note = screen.getByRole("textbox", { name: "note" });
+    note.style.overflowY = "auto";
+    Object.defineProperties(note, { scrollHeight: { value: 300 }, clientHeight: { value: 40 } });
+    expect(fireEvent.wheel(note, { deltaY: 120 })).toBe(true);
+    expect(by).toHaveBeenCalledTimes(2);
+    note.scrollTop = 260;
+    expect(fireEvent.wheel(note, { deltaY: 120 })).toBe(false);
+    expect(by).toHaveBeenCalledTimes(3);
   });
   it("stops the second press before a listener that a page adds to the window in an effect", () => {
     const heard = vi.fn();
