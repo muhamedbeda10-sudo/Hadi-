@@ -48,6 +48,8 @@ The way of working, in force since it stands on the main version:
 
 - **Five more faults to look for,** seen in a real application: H006, a question such as "Delete this?" that does not hold which record it is about, so that the next one is asked about and deleted, H007, a list that loses its sort and filters when it becomes cards on a phone, H008, an open record that shows the figures of its row in the list, H009, a form that sends a newer version than the one it was opened with, and H010, one Escape that closes two windows. `useConfirm` keeps the record when it is used as its text now says. `DataTable phone="cards"` has the second one itself: its cards have no place for the sort and the filters of the columns.
 
+- **`bin/hadi-news.mjs` tells of every part of a version.** A version in parts, as this one and 0.18.0 are, has a "How to move over" in each, and only the first was told: whoever took 0.18.0 by it did not hear of the lists to choose from and of the table over the whole window. Now each stands under the name of its part.
+
 - **A trial goes to the last row.** A list, a table or a timeline that the change touches is filled with more rows than fit and gone through to its end, on a desk and on a phone. In a real application a trial saw the first screen alone, and the last rows of a timeline could not be reached. `skills/hadi/small.md`, step 3.
 
 - **A release that people will notice adds its note to the application's file of news,** in the same pull request, and the reader holds it against what was built. It begins with the release that brings the window `WhatsNew` into the application. `skills/hadi/small.md`, step 3.

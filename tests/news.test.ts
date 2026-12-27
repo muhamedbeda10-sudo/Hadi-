@@ -64,6 +64,28 @@ Repaired: a long tale that is not told.
 - \`Old\` is \`New\`.
 `;
 
+it("tells of every part of a version, under the name of the part, and not of one with nothing to do", () => {
+  const [v] = versions(`## 0.5.0 (2026-01-05)
+
+### Rules
+
+**How to move over:** nothing to do.
+
+### Lists
+
+**How to move over:** the search is gone.
+
+- In tables too.
+
+A tale.
+
+### Paper
+
+**How to move over:** take the css out.
+`);
+  expect(v.move).toBe("Lists: the search is gone.\n\n- In tables too.\n\nPaper: take the css out.");
+  expect(versions("## 0.5.1\n\n### A\n\n**How to move over:** nothing to do.\n")[0].move).toBe("nothing to do.");
+});
 describe("hadi-news, the first step of a job", () => {
   it("says one line when there is nothing to take", () => {
     const here = run(folder({ "package.json": takes(newest), "docs/hadi.md": "Faults looked at: H999\n" }));

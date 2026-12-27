@@ -68,16 +68,25 @@ export function versions(changelog) {
     .split(/^(?=## )/m)
     .filter((part) => /^## \d+\.\d+\.\d+/.test(part))
     .map((part) => {
-      // The paragraph that begins with this heading, and the lists and code that follow it at once.
+      // Each paragraph that begins with this heading, and the lists and code that follow it at once. A version in parts has one for each part, under the part's name.
       const told = (heading) => {
         const blocks = part.trim().split(/\n{2,}/);
-        const at = blocks.findIndex((b) => new RegExp(`^\\*\\*${heading}`, "i").test(b));
-        if (at < 0) return "";
-        const after = blocks.slice(at + 1);
-        const end = after.findIndex((b) => !/^(- |\d+\. |```)/.test(b));
-        return [blocks[at].replace(/^\*\*[^*]*\*\*\s*/, ""), ...(end < 0 ? after : after.slice(0, end))]
-          .join("\n\n")
-          .trim();
+        const found = [];
+        let under = "";
+        for (const [at, block] of blocks.entries()) {
+          if (/^### /.test(block)) under = block.split("\n")[0].slice(4);
+          if (!new RegExp(`^\\*\\*${heading}`, "i").test(block)) continue;
+          const after = blocks.slice(at + 1);
+          const end = after.findIndex((b) => !/^(- |\d+\. |```)/.test(b));
+          const text = [block.replace(/^\*\*[^*]*\*\*\s*/, ""), ...(end < 0 ? after : after.slice(0, end))]
+            .join("\n\n")
+            .trim();
+          if (text) found.push({ under, text });
+        }
+        // Where another part has steps, one with nothing to do says nothing.
+        const some = found.filter((f) => !/^nothing to do\.$/i.test(f.text));
+        const all = some.length ? some : found.slice(0, 1);
+        return all.map((f) => (all.length > 1 && f.under ? `${f.under}: ${f.text}` : f.text)).join("\n\n");
       };
       return {
         version: part.match(NUMBER)[0],
