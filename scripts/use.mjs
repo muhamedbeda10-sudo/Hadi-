@@ -2863,7 +2863,7 @@ const drawings = async ([lang, theme, width]) => {
       table.evaluate(
         (wrap) =>
           getComputedStyle(wrap.querySelector("[data-reach]:not([data-reach='none'])")).backgroundImage +
-          getComputedStyle(wrap.querySelector(".hd-cellbar[data-whole] i")).backgroundColor,
+          getComputedStyle(wrap.querySelector(".hd-cellbar[data-own] i")).backgroundColor,
       );
   await table.evaluate((e) => e.scrollIntoView({ block: "center" }));
   const seen = await table.evaluate((wrap) => {
@@ -2878,7 +2878,7 @@ const drawings = async ([lang, theme, width]) => {
       late = wrap.querySelector(".hd-table") ? of("late") : [];
     return {
       // In one column all wholes are as long, and a bar is as long as its figure says.
-      tracks: near([...wrap.querySelectorAll(".hd-cellbar[data-whole] .hd-cellbar-line")].map(wide)),
+      tracks: near([...wrap.querySelectorAll(".hd-cellbar[data-own] .hd-cellbar-line")].map(wide)),
       lengths: near(
         late
           .filter((e) => +e.textContent > 1)
@@ -2898,6 +2898,31 @@ const drawings = async ([lang, theme, width]) => {
     seen.tracks && seen.lengths && seen.inside && seen.uncut && seen.signs > 5 && (phone || seen.heads === 3),
     JSON.stringify(seen),
   );
+  if (!phone) {
+    // Long figures in a column a person made narrow: the bars keep their lengths, and no figure is cut into another one.
+    const narrow = await table.evaluate((wrap) => {
+      const cells = [...wrap.querySelectorAll('[data-column="late"]')].filter((e) => e.querySelector(".hd-cellbar")),
+        was = cells.map((e) => e.innerHTML);
+      cells.forEach((e, i) => {
+        const bar = e.querySelector(".hd-cellbar");
+        bar.style.setProperty("--room", "6.3ch");
+        bar.style.setProperty("--share", `${1 - i / 10}`);
+        bar.lastElementChild.textContent = `${12500 - i * 1250}`;
+      });
+      const long = cells.map((e) => e.querySelector(".hd-cellbar-line").getBoundingClientRect().width),
+        whole = cells.every((e) => {
+          const a = e.querySelector(".hd-cellbar").lastElementChild;
+          return a.scrollWidth <= a.clientWidth + 1;
+        });
+      cells.forEach((e, i) => (e.innerHTML = was[i]));
+      return { long, whole };
+    });
+    say(
+      `${who} long figures leave the bars their lengths`,
+      narrow.whole && narrow.long.every((w, i) => Math.abs(w - narrow.long[0] * (1 - i / 10)) < 1),
+      JSON.stringify(narrow),
+    );
+  }
   const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
   say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
   const first = await fill();

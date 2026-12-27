@@ -605,7 +605,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
               part = 0;
             for (const r of p.rows) {
               const n = missing(c, r) ? 0 : Number(c.value(r)) || 0;
-              if (n > longest) longest = n;
+              if (n > longest && n < Infinity) longest = n;
               if (!part) part = n % 1;
             }
             return [
@@ -634,13 +634,18 @@ export function DataTable<T>(p: DataTableProps<T>) {
         shown = (
           <span
             className="hd-cellbar"
-            data-whole={own || undefined}
-            style={{ "--share": Math.min(1, Math.max(0, n / full)).toFixed(3) } as CSSProperties}
+            data-own={own || undefined}
+            style={
+              {
+                "--share": Math.min(1, Math.max(0, n / full)).toFixed(3),
+                "--room": `${(bars.get(c.id)?.room ?? 1) + 0.3}ch`,
+              } as CSSProperties
+            }
           >
             <span className="hd-cellbar-line" aria-hidden>
               {n > 0 && <i data-hue={hueOf(typeof hue === "function" ? hue(r) : hue)} />}
             </span>
-            <span style={{ minInlineSize: `${(bars.get(c.id)?.room ?? 1) + 0.3}ch` }}>{body}</span>
+            <span>{body}</span>
           </span>
         );
     }
@@ -906,12 +911,16 @@ export function DataTable<T>(p: DataTableProps<T>) {
         action={filtersOn ? <Button onClick={() => set({ filters: {} })}>{t.clearFilters}</Button> : undefined}
       />
     ));
-  if (none && p.none && !p.error && !p.loading && !filtersOn)
+  // Not over the window, where the way back stands in the table, nor on an empty page of a list that has others.
+  if (none && p.none && !filtersOn && !whole && !(fromServer && count > 0))
     return (
-      <div className="hd-table-none">
-        {p.toolbar && <div className="hd-toolbar">{p.toolbar}</div>}
-        <p>{p.none}</p>
-      </div>
+      <>
+        <div className="hd-table-none" ref={wrap}>
+          {p.toolbar && <div className="hd-toolbar">{p.toolbar}</div>}
+          <p>{p.none}</p>
+        </div>
+        {false}
+      </>
     );
   // The good side of all of them, where they agree on one.
   const levelled = shown.filter((c) => c.level && !c.of),

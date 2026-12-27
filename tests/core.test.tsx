@@ -1335,6 +1335,29 @@ describe("a table with many columns", () => {
     expect(at("none")!.querySelector("i")).toBeNull();
     expect(at("unknown")).toBeNull();
   });
+  it("the colour of a table, of its application, and of a group whose row has a state of its own", () => {
+    const { container } = show(
+      <H.DataTable
+        label="Orders"
+        hue="main"
+        rows={[
+          { id: "a", late: true },
+          { id: "b", late: false },
+        ]}
+        rowKey={(r) => r.id}
+        rowTone={(r) => (r.late ? "danger" : undefined)}
+        groupBy={{ key: () => "Hall", hue: () => 2, mark: () => <H.Sign name="works" /> }}
+        columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+      />,
+    );
+    expect(container.querySelector(".hd-table-wrap")).toHaveAttribute("data-hue", "0");
+    expect(container.querySelector(".hd-group-name>.hd-sign")).not.toBeNull();
+    const row = (key: string) => container.querySelector<HTMLElement>(`tr[data-key="${key}"]`)!;
+    // The line of the row is that of its state, and its bars keep the colour of the group.
+    expect(row("a")).not.toHaveAttribute("data-hue");
+    expect(row("a").style.getPropertyValue("--row-hue")).toBe("var(--hd-hue-3)");
+    expect(row("b")).toHaveAttribute("data-hue", "3");
+  });
   it("a drawing stands over the word of a head and before a name, and the word stays the name", () => {
     levels([["a", 10, 100]], {
       sign: <H.Sign name="core" />,
@@ -1368,6 +1391,48 @@ describe("a table with many columns", () => {
     expect(none({ loading: true })).toBe(false);
     expect(none({ error: { title: "Not read" } })).toBe(false);
     expect(screen.getByText("Not read")).toBeInTheDocument();
+    // An empty page of a list that has others keeps its way to them.
+    const server = { pageSize: 20 };
+    expect(none({ server: { ...server, total: 60 } })).toBe(false);
+    expect(none({ server: { ...server, total: 0 } })).toBe(true);
+  });
+  it("one sentence without rows does not hide a filter of the heads, nor stand over the window", async () => {
+    const user = userEvent.setup();
+    const list = (rows: { id: string }[]) => (
+      <H.DataTable
+        full
+        label="Orders"
+        rows={rows}
+        rowKey={(r) => r.id}
+        columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+        none="No late orders."
+      />
+    );
+    cleanup();
+    show(
+      <H.DataTable
+        label="Orders"
+        rows={[{ id: "a" }]}
+        rowKey={(r) => r.id}
+        columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+        none="No late orders."
+        state={{ ...H.emptyState, filters: { id: ["b"] } }}
+        onState={() => {}}
+      />,
+    );
+    expect(screen.queryByText("No late orders.")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Clear filters" }).length).toBeGreaterThan(0);
+    cleanup();
+    const { rerender } = show(list([{ id: "a" }]));
+    await user.click(screen.getByRole("button", { name: /full screen/i }));
+    rerender(
+      <H.HadiProvider theme="light">
+        <H.ToastProvider>{list([])}</H.ToastProvider>
+      </H.HadiProvider>,
+    );
+    expect(screen.queryByText("No late orders.")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Back to the page" }));
+    expect(screen.getByText("No late orders.")).toBeInTheDocument();
   });
   it("one mark for each person, said once, and words where there are too many", () => {
     const items = [
@@ -1378,6 +1443,9 @@ describe("a table with many columns", () => {
     show(<H.Tally label="Welding" items={items} />);
     const all = screen.getByRole("img", { name: "Welding: came 3, on leave 1" });
     expect(all.children).toHaveLength(4);
+    cleanup();
+    show(<H.Tally label="Welding" items={items} figure="3 of 4" />);
+    expect(screen.getByText("3 of 4")).toBeInTheDocument();
     cleanup();
     show(<H.Tally label="Welding" items={[{ label: "came", count: 5000 }]} />);
     expect(screen.queryByRole("img")).toBeNull();

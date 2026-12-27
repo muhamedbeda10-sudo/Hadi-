@@ -59,11 +59,12 @@ export function Spark({
   );
 }
 
-/** So many of each, one mark for each: people who came, were absent or are on leave, orders that are late. For counts a person can take in, up to about forty; the figure stands beside it. */
+/** So many of each, one mark for each: people who came, were absent or are on leave, orders that are late. For counts a person can take in, up to about forty; the figure stands beside it. What is in the colour of danger stands on its corner, so that it is told apart without the colour too. */
 export function Tally({
   items,
   label,
   shape = "dot",
+  figure,
 }: {
   /** `hue` as in a table. `hollow` for who is not counted among the others, such as people on leave: a ring. */
   items: { label: string; count: number; hue?: Hue; hollow?: boolean }[];
@@ -71,6 +72,8 @@ export function Tally({
   label: string;
   /** `bar` is a short upright one, for things. */
   shape?: "dot" | "bar";
+  /** The figure before the marks, such as how many came. */
+  figure?: ReactNode;
 }) {
   const { format, t } = useHadi();
   const known = items.map((i) => ({ ...i, count: Math.max(0, Math.floor(i.count) || 0) })).filter((i) => i.count);
@@ -79,13 +82,21 @@ export function Tally({
   const says = `${label}: ${known.map((i) => `${i.label} ${format.number(i.count)}`).join(t.comma)}`;
   // More than anybody counts, or a mistake in the data: in words.
   if (all > 120) return <span>{known.map((i) => `${i.label} ${format.number(i.count)}`).join(t.comma)}</span>;
-  return (
+  const marks = (
     <span className="hd-tally" role="img" aria-label={says} title={says} data-shape={shape}>
       {known.flatMap((i, k) =>
         Array.from({ length: i.count }, (_, j) => (
           <i key={`${k}.${j}`} data-hue={hueOf(i.hue)} data-hollow={i.hollow || undefined} />
         )),
       )}
+    </span>
+  );
+  return figure === undefined ? (
+    marks
+  ) : (
+    <span className="hd-tallied">
+      <span>{figure}</span>
+      {marks}
     </span>
   );
 }

@@ -566,11 +566,12 @@ function Lots({ l }: { l: L }) {
         {
           id: "people",
           header: l("People", "العمال"),
-          width: 130,
-          value: (r) => r.plan / 10,
+          width: 156,
+          value: (r) => r.plan / 10 + 2,
           cell: (r) => (
             <H.Tally
               label={l("People", "العمال")}
+              figure={r.plan / 10 + 2}
               items={[
                 { label: l("came", "حضر"), count: r.plan / 10 + 2, hue: "success" },
                 { label: l("absent", "غاب"), count: r.late > 4 ? 1 : 0, hue: "danger" },
