@@ -23,7 +23,7 @@ The one page for a change that needs no drawing first. It names what else is ope
 
 - It lands in the pull request of the release that brings it, a draft from its first ask on; or `later: why`, `refused: why`, `not needed: why`. Only the owner puts an ask off or takes it back (the one that needs a page, above, and one that was taken out, step 5, apart). A row that was merged is never taken away.
 - **Before its first line of code each ask gets its finish line,** in the text of the pull request, however small it is: `A001 done when: a fourth open issue is refused and the person is told why. Seen by: the test "a fourth is refused"`. It is in the owner's words (in a public repository in neutral ones), can be seen true or false, names what is refused too, and says of each line which test or trial shows it. It is never made easier later to fit what was built. A row in the plan of large work has it as "Done when".
-- **In a public repository** nothing holds a name, a code, a real figure, a quotation or the address of a place for trying: not the files, the pictures, the pull request or its comments. What was committed once stays readable.
+- **In a public repository** nothing holds a name, a code, a real figure, a quotation or the address of a place for trying: not the files, the pictures, the pull request or its comments. What was committed once stays readable. The repair of a weak spot has no draft there: its row and its finish line stay in the conversation until it is ready (`security-page.md`).
 
 ## 2. Understood
 

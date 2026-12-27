@@ -11,7 +11,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
   - **The tryout sheet** names the browser of the tests, and what they change on an account. What breaks the application is seen when a change touches it, no longer all of it for the sheet.
   - **The page on security** is shorter: it points to `docs/system.md` in place of telling it again, and a line says only what was sent to the server and what it answered. In a public repository nothing on it, or beside it, says that a weak spot is open.
 
-**How to move over:** only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, keep your own lines in its upper part, and measure once again before you compare, since a long table is counted until it is drawn and its figures come out higher. The page: take out the sentence "Not whole yet." in a public repository, and what `docs/system.md` says too.
+**How to move over:** only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, and carry over only your addresses, names and labels. What is true in the page is written anew, by one cell, and the opening screen goes into `OPENING`. Measure once again before you compare, since a wait is counted until the page is drawn and the figures of a long table come out higher. The page: take out what `docs/system.md` already says, and in a public repository also the sentence "Not whole yet."; while the repair of a weak spot is open there, all of this waits until it runs.
 
 ## 0.21.0 (2026-12-27)
 

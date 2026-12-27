@@ -9,6 +9,8 @@ const base = process.argv[2];
 const OPENING = ".opening";
 /** A real row is there. Ask one cell for what only a real row has: "Loading" is a row too, and so is "No orders in 2026". */
 const rowsThere = () => /^\d{4}$/.test(document.querySelector("tbody tr")?.cells[0]?.textContent.trim());
+/** True on the page that opens first, after the sign-in where there is one, once somebody can go on there. */
+const landed = rowsThere;
 const orders = async (p) => {
   await p.goto(base + "/orders");
   await p.waitForFunction(rowsThere);
@@ -37,8 +39,8 @@ const moves = {
   "Down the orders": [orders, "#orders", 0, 120],
   Sideways: [orders, "#orders", 40, 0],
 };
+/** Only where TRY_NAME is given. */
 async function signIn(p) {
-  if (!process.env.TRY_NAME) return;
   await p.getByLabel("Name").fill(process.env.TRY_NAME);
   await p.getByLabel("Password").fill(process.env.TRY_PASSWORD);
   await p.getByRole("button", { name: "Sign in" }).click();
@@ -120,6 +122,16 @@ async function line(name, what) {
     console.log(`${name}: NOT MEASURED, ${e.message.split("\n")[0]}`);
   }
 }
+/** Before the first line: what fails here is named, and nothing after it could be measured. */
+async function first(what, act) {
+  try {
+    return await act();
+  } catch (e) {
+    console.log(`NOTHING MEASURED, ${what}: ${e.message.split("\n")[0]}`);
+    await browser.close();
+    process.exit(1);
+  }
+}
 /** What was measured, and whether the opening screen stood in it. */
 async function round(less) {
   const p = await (await browser.newContext({ reducedMotion: less ? "reduce" : "no-preference" })).newPage();
@@ -127,22 +139,38 @@ async function round(less) {
   let stood = false;
   await p.exposeFunction("openingStood", () => void (stood = true));
   await p.addInitScript((name) => {
+    const inSight = (x) => {
+      const { top, left, bottom, right, width, height } = x.getBoundingClientRect();
+      return width && height && bottom > 0 && right > 0 && top < innerHeight && left < innerWidth;
+    };
     window.openingGone = () =>
       !name ||
-      ![...document.querySelectorAll(name)].some((x) =>
-        x.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+      ![...document.querySelectorAll(name)].some(
+        (x) => x.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && inSight(x),
       );
+    let since = 0;
     requestAnimationFrame(function look(now) {
-      if (!window.openingGone()) window.openingStood();
-      else if (now < 5000) requestAnimationFrame(look);
+      if (window.openingGone()) since = 0;
+      // One that a script takes away at once is drawn for a moment, and holds nobody up.
+      else if (now - (since ||= now) > 100) return window.openingStood();
+      if (now < 5000) requestAnimationFrame(look);
     });
   }, OPENING);
-  const start = performance.now();
-  await p.goto(base);
-  await openingGone(p);
-  if (!less) console.log(`The first page after the start: ${Math.round(performance.now() - start)} ms`);
-  await signIn(p);
-  await closeNews(p);
+  const signs = !!process.env.TRY_NAME;
+  let start = performance.now();
+  await first("the first page", () => p.goto(base));
+  if (signs) {
+    await first(`the opening screen ${OPENING} before the sign-in`, () => openingGone(p));
+    start = performance.now();
+    await first("the sign-in", () => signIn(p));
+  }
+  await first("the page that opens first (landed)", () => p.waitForFunction(landed, null, { timeout: 60000 }));
+  await first(`the opening screen ${OPENING}`, () => openingGone(p));
+  if (!less)
+    console.log(
+      `The first page after the start${signs ? ", from the sign-in on" : ""}: ${Math.round(performance.now() - start)} ms${stood ? ", the opening screen in it" : ""}`,
+    );
+  await first("the window of news", () => closeNews(p));
   stood = false;
   for (const [name, it] of Object.entries(waits)) await line(name, () => wait(p, it));
   if (!less) for (const [name, it] of Object.entries(moves)) await line(name, () => move(p, it));
