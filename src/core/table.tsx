@@ -23,6 +23,7 @@ import {
   type ReactNode,
   type RefObject,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useId,
@@ -41,6 +42,7 @@ import { type Hue, hueOf } from "./hue";
 import { type Meaning, tellTable } from "./meaning";
 import { Popover, useOpenBeside } from "./overlay";
 import { Empty, Failed, Loading } from "./show";
+import { Side } from "./side";
 import { firstInSight, useWhole } from "./whole";
 import { useZoom, ZoomControl } from "./zoom";
 
@@ -378,7 +380,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     else setTurned(turn(turned));
   };
   // Fetched later than the page was opened, the row is met once it is there.
-  const openKey = p.openKey ?? null,
+  const { seen } = useContext(Side),
+    openKey = p.openKey ?? null,
     openRow = openKey !== null && met !== openKey ? passed.find((r) => p.rowKey(r) === openKey) : undefined;
   if (openRow) {
     setMet(openKey);
@@ -807,7 +810,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useColumnAt(wrap);
   useOpened({
     openKey: p.openKey,
-    known: openKey !== null && met === openKey,
+    // Opened from the drawing of `DrawnFirst`, it is brought into sight once the table is.
+    known: seen && openKey !== null && met === openKey,
     find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
     drawn: (i) =>
       asCards

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import * as H from "../src";
+import { Drawn } from "./drawn-page";
 import * as M from "../src/modules/materials";
 import * as P from "../src/modules/production";
 import * as Q from "../src/modules/quality";
@@ -406,6 +407,8 @@ function Quality({ l, page }: { l: L; page: string }) {
         <Report l={l} />
       ) : page === "round" ? (
         <Round l={l} />
+      ) : page === "drawn" ? (
+        <Drawn l={l} />
       ) : (
         <Defects l={l} />
       )}

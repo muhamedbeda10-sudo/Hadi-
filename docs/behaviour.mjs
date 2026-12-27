@@ -798,6 +798,13 @@ export const behaviour = {
     "The figure goes under its sign where they do not fit beside each other.",
     "A section named by its heading; `level` sets which.",
   ],
+  DrawnFirst: [
+    "One question about many rows: a drawing answers it, and the table stands one press behind.",
+    "The switch at the end of its line. With `name` the choice is kept for each person; `view` and `onView` for a page that keeps it itself.",
+    "Each side is made when it is first asked for, then kept as it was left. A chart in it offers no table of its own.",
+    "The switch goes under the question. On a page that fills the window the line stays and what is under it moves.",
+    "A section named by the question; the switch is one stop, the arrows change it. Paper holds the side in sight.",
+  ],
   Gauges: [
     "How far two to four lines have come, in a `Tile`. To compare more, `Against`.",
     "With `href` a name opens its rows.",

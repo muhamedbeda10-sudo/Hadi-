@@ -155,6 +155,7 @@ const groups = {
   trend: "Small charts",
   change: "Before and after",
   tiles: "Cards at the top of a page",
+  drawn: "The drawing first, the table behind",
   zoom: "Larger and smaller",
   assistant: "The assistant",
   said: "An answer in its parts",

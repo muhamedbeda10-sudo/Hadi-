@@ -1680,6 +1680,27 @@ One place for each thing that should be there, and an empty one where it is miss
 | `label` | `string` | needed | What they are: "Papers of 26 December". |
 | `items` | `{ label: string; done: boolean; }[]` | needed |  |
 
+## The drawing first, the table behind
+
+### DrawnFirst
+
+The drawing first, and its table one press behind, always at the same place: at the end of the line that asks. For a tab or a section that answers one question. One question about many rows: a drawing answers it, and the table stands one press behind.
+
+- **Interaction:** The switch at the end of its line. With `name` the choice is kept for each person; `view` and `onView` for a page that keeps it itself.
+- **States:** Each side is made when it is first asked for, then kept as it was left. A chart in it offers no table of its own.
+- **Small screens:** The switch goes under the question. On a page that fills the window the line stays and what is under it moves.
+- **Accessibility:** A section named by the question; the switch is one stop, the arrows change it. Paper holds the side in sight.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `question` | `ReactNode` | needed | The one question both sides answer: "Which orders are late, and by how much?". Or the answer itself, as a sentence with its figure. |
+| `drawing` | `ReactNode` | needed | One drawing: `Chart`, `LyingBars`, `FlowChart`, `DateRows`. Its own "Show as a table" goes, since the table stands behind. |
+| `table` | `ReactNode` | needed | The same rows, as a `DataTable`. It is made when it is first asked for, and is kept as it was left. |
+| `name` | `string` |  | What this person chose is remembered under this name, one for each tab: "orders.late". Without it the drawing is first at every opening. |
+| `view` | `DrawnView` |  | Kept by the page, in its address for a link that is sent. Goes with `onView`. |
+| `onView` | `(view: DrawnView) => void` |  |  |
+| `level` | `2 \| 3` |  | The level of the question as a heading. |
+
 ## Larger and smaller
 
 ### useZoom

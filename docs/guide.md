@@ -258,6 +258,17 @@ What stands above the work is the same on every page, so nobody has to look for 
 4. The drawing says what the title cannot: where it is most, how far it has come, which one is missing. No drawing of one figure alone.
 5. Each figure is worked out by the function that the page behind the button uses, so that both say the same.
 
+## The drawing first, the table behind
+
+`DrawnFirst` is for a tab or a section that answers one question about many rows, by the owner's word of 27 December 2026. It opens on a drawing, and the table with the same rows stands one press behind, at the same place on every page.
+
+1. One question, one drawing. Its line asks it in the words of whoever opens the tab, or gives the answer with its figure. A second question is another tab, not a second drawing under the first.
+2. Both sides get the same rows. What narrows them stands in the bar of the page, over both. A filter in a column's head narrows the table alone.
+3. The drawing opens first until a person turns to the table on that tab. Then that tab alone opens on the table for them, until they turn back.
+4. What is pressed in the drawing opens the same record, in the same panel, as its row does.
+5. No table is taken away, and no column of it: whoever works by the rows finds them all behind the press.
+6. A list that is worked through row by row, with a button or a field in each, is a table from the start and takes no switch.
+
 ## Arrange a page
 
 The look alone does not make a page easy. When the task is a new screen, or a screen that is hard to read, settle these before drawing. A task that names only the look still gets a proposal for the order: say in the report what you would move and why.
@@ -346,6 +357,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | What wants a decision when a page opens | `Tiles` with a `Tile` for each: one problem, one drawing, one button | A row of figures all alike, a list of notices |
 | How far two to four lines have come, in a `Tile` | `Gauges`: half rings with the share in the middle | Rings outside a `Tile`, or for more than four: `Against` |
 | Which of a known set came in and which is missing | `Slots` in a `Tile`: a place for each, empty where it is missing | A share alone |
+| One question about many rows, with the rows for whoever wants them | `DrawnFirst`: the drawing first, its table one press behind | The table alone, or both under each other |
 | Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
 | Rows that belong under something, such as orders under their product | `DataTable` with `groupBy`; what is finished starts closed | A table for each, the name repeated in every row |
 | The state of a thing | `Status`: a sign and a word | A colour alone |

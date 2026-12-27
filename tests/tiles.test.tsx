@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { type ReactElement, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 import { subjectOf } from "../src/core/explains";
@@ -310,5 +310,84 @@ describe("a card for any figure and any link", () => {
     expect(said(1)).toEqual(["Bend2 of 3", ["success", "warning", null]]);
     expect(said(0)).toEqual(["Cut1 of 3", ["warning", null, null]]);
     expect(said(3)).toEqual(["Done3 of 3", ["success", "success", "success"]]);
+  });
+});
+
+describe("the drawing first, the table behind", () => {
+  const chart = <H.Chart title="Finished" labels={["1", "2"]} series={[{ name: "Finished", values: [3, 4] }]} />,
+    Typed = ({ label }: { label: string }) => {
+      const [v, set] = useState("");
+      return <input aria-label={label} value={v} onChange={(e) => set(e.target.value)} />;
+    },
+    way = (name: string) => screen.getByRole("radio", { name });
+  it("opens on the drawing, makes the table when it is asked for, and keeps what was typed in it", () => {
+    show(<H.DrawnFirst question="Which are late?" drawing={chart} table={<Typed label="Find" />} />);
+    expect(screen.getByRole("region", { name: "Which are late?" })).toBeInTheDocument();
+    expect(way("Drawing")).toBeChecked();
+    expect(screen.queryByLabelText("Find")).toBeNull();
+    fireEvent.click(way("Table"));
+    fireEvent.change(screen.getByRole("textbox", { name: "Find" }), { target: { value: "WO-1" } });
+    fireEvent.click(way("Drawing"));
+    expect(screen.queryByRole("textbox", { name: "Find" })).toBeNull();
+    fireEvent.click(way("Table"));
+    expect(screen.getByRole("textbox", { name: "Find" })).toHaveValue("WO-1");
+  });
+  it("leaves no second way to a table in the chart, and the chart alone keeps its own", () => {
+    show(
+      <>
+        <H.DrawnFirst question="How many?" drawing={chart} table="rows" />
+        {chart}
+      </>,
+    );
+    expect(screen.getAllByRole("button", { name: "Show as a table" })).toHaveLength(1);
+  });
+  it("keeps the choice under its name alone, and a tab in the same place begins anew", () => {
+    const kept = new Map<string, unknown>(),
+      store = { read: (k: string) => kept.get(k), write: (k: string, v: unknown) => void kept.set(k, v) },
+      tab = (name: string) => (
+        <H.HadiProvider theme="light" store={store}>
+          <H.DrawnFirst name={name} question="Which?" drawing={<Typed label="Bars" />} table={<Typed label="Rows" />} />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(tab("late"));
+    fireEvent.click(way("Table"));
+    fireEvent.change(screen.getByLabelText("Rows"), { target: { value: "a" } });
+    expect([...kept]).toEqual([["drawn.late", "table"]]);
+    rerender(tab("held"));
+    expect(way("Drawing")).toBeChecked();
+    expect(screen.queryByLabelText("Rows")).toBeNull();
+    rerender(tab("late"));
+    expect(way("Table")).toBeChecked();
+    expect(screen.queryByLabelText("Bars")).toBeNull();
+    expect(screen.getByLabelText("Rows")).toHaveValue("");
+  });
+  it("is moved by the page that keeps the choice, and then keeps nothing itself", () => {
+    const kept = vi.fn(),
+      go = vi.fn(),
+      of = (view: H.DrawnView) => (
+        <H.HadiProvider theme="light" store={{ read: () => "table", write: kept }}>
+          <H.DrawnFirst name="late" view={view} onView={go} question="Which?" drawing="bars" table="rows" />
+        </H.HadiProvider>
+      );
+    const { rerender } = render(of("drawing"));
+    fireEvent.click(way("Table"));
+    expect(go).toHaveBeenCalledWith("table");
+    expect(way("Drawing")).toBeChecked();
+    rerender(of("table"));
+    expect(screen.getByText("rows")).toBeVisible();
+    fireEvent.click(way("Table"));
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(kept).not.toHaveBeenCalled();
+  });
+  it("opens on the drawing where what was kept is not known", () => {
+    show(<H.DrawnFirst name="late" question="Which?" drawing="bars" table="rows" />, {
+      store: { read: () => "map", write: () => {} },
+    });
+    expect(screen.getByText("bars")).toBeVisible();
+  });
+  it("speaks Arabic", () => {
+    show(<H.DrawnFirst question="أيها متأخر؟" drawing="bars" table="rows" />, { locale: "ar" });
+    expect(screen.getByRole("radiogroup", { name: "عرض" })).toBeInTheDocument();
+    expect(way("جدول")).not.toBeChecked();
   });
 });

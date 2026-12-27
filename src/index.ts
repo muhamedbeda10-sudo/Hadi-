@@ -34,6 +34,7 @@ export {
 export { Brief } from "./core/brief";
 export * from "./core/button";
 export * from "./core/chart";
+export { DrawnFirst, type DrawnFirstProps, type DrawnView } from "./core/drawn";
 export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps } from "./core/choose";
 export * from "./core/date";
 export { Entrance, type EntranceProps } from "./core/entrance";

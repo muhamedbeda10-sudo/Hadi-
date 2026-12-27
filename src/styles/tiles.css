@@ -40,3 +40,12 @@
 .hd-about{outline-offset:2px}
 @media print{.hd-root .hd-tabs[data-look="filled"]>:is([aria-current],[aria-selected="true"]),.hd-root .hd-tabs[data-look="filled"]>* b[data-waits]{background:none!important;color:var(--hd-text)!important;text-decoration:underline}.hd-tile{break-inside:avoid;box-shadow:none;background:none}.hd-tile::before{display:none}:is(.hd-gauge,.hd-slots,.hd-tile .hd-lying-track) *,.hd-slots>li{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(forced-colors:active){.hd-tile{background:none}:is(.hd-gauge path,.hd-slots>li,.hd-meaning-stages i,.hd-meaning-bars){forced-color-adjust:none}}
+
+/* the drawing first, its table one press behind */
+.hd-drawn{min-inline-size:0}.hd-drawn>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-block-end:var(--hd-space-3)}.hd-root .hd-drawn>header>:first-child{flex:1 1 16em;min-inline-size:0;margin:0;font-size:var(--hd-fs-heading);font-weight:700;line-height:1.35;text-wrap:balance}.hd-drawn>header>.hd-segmented{flex:none}
+.hd-drawn-side{min-inline-size:0}.hd-drawn-side[hidden]{display:none!important}
+/* on a page that fills the window the line with the switch stays, and what stands under it moves in its own room */
+@media screen{:is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn,.hd-drawn:has(>.hd-drawn-side:not([hidden]) :is([data-fill],[data-grow]))){display:flex;flex:1;flex-direction:column;min-block-size:0}:is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn,.hd-drawn:has(>.hd-drawn-side:not([hidden]) :is([data-fill],[data-grow])))>.hd-drawn-side{display:flex;flex:1;flex-direction:column;min-block-size:0;overflow:auto}}
+:is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn)>header{margin:0;padding:10px var(--hd-gutter)}:is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn)>.hd-drawn-side[data-side="drawing"]{padding:0 var(--hd-gutter) var(--hd-space-4)}
+@media screen and (max-width:900px){.hd-fillpage>.hd-beside-open>.hd-beside-main:has(>.hd-drawn){display:flex;position:absolute;inset:0;overflow:hidden;visibility:hidden}}
+@media print{.hd-drawn .hd-segmented{display:none}}

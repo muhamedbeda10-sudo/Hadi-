@@ -296,6 +296,22 @@ import { Button, Gauges, LyingBars, Sign, Slots, Tabs, Tile, Tiles } from "hadi-
 - `done` of `Gauges` is null where nobody knows and `of` null where there is no plan: both a dash. `hue` is the colour a line has on every page.
 - A gap in the grid is filled by a later card, so the order on the page may differ a little from the order in the code. Three columns from 1000 pixels of the place it stands in, two from 640.
 
+## The drawing first, the table behind
+
+```tsx
+<PageBar label="Late orders: filters" filters={<MultiSelect label="Line" … onChange={setLines} />} />
+<Beside name="late" panel={order && <SidePanel panelKey={order.id} … />}>
+  <DrawnFirst name="orders.late" question={`Which orders are the latest? ${rows.length} are behind their day.`}
+    drawing={<LyingBars label="Days late" unit="days" items={rows.slice(0, 20).map((r) => ({ label: r.id, value: r.late, onOpen: () => open(r.id) }))} />}
+    table={<DataTable name="late" label="Late orders" rows={rows} fill onOpen={(r) => open(r.id)} openKey={order?.id} … />} />
+</Beside>
+```
+
+- `name` is another one for each tab: the choice is kept under it, in the `store` of the provider or in the browser. A page that keeps the choice in its address gives `view` and `onView` instead, and then nothing is kept.
+- Both sides get the same `rows`. A drawing that shows the first twenty says so in `question` or under itself; the table holds all.
+- In a page that fills the window (`<Page fill>`), directly in it or in `Beside`, the line keeps its place and each side moves in its own room. A `Chart` there takes `grow`.
+- An application that drew this switch by itself with `Segmented` and `useStored` takes that out.
+
 ## A layer that explains
 
 One card for the whole application, once inside the provider. A mouse that rests, a finger that taps what does nothing else, or "?" on what has the focus opens it; Escape closes it alone.

@@ -1,7 +1,8 @@
-import { type CSSProperties, type ReactNode, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
 import { useRoom } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button } from "./button";
+import { Side } from "./side";
 
 export interface MapPiece {
   id: string;
@@ -169,6 +170,7 @@ export function LinkMap(props: LinkMapProps) {
     id = useId(),
     box = useRef<HTMLDivElement>(null),
     room = useRoom(box, { w: 1000, h: height }),
+    { inside } = useContext(Side),
     [asTable, setTable] = useState(false),
     shown = asTable && !!table,
     // Where the least widths do not fit twice over the frame they would be moved sideways: a tree is read instead.
@@ -192,7 +194,7 @@ export function LinkMap(props: LinkMapProps) {
     <figure className="hd-map hd-block" aria-labelledby={id}>
       <figcaption>
         <strong id={id}>{title}</strong>
-        {table && (
+        {table && !inside && (
           <Button variant="quiet" onClick={() => setTable(!asTable)}>
             {asTable ? t.showChart : t.showTable}
           </Button>
