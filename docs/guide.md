@@ -27,10 +27,10 @@ Decisions, and why:
 Every change in every application, new or old, small or large, goes through the same five steps:
 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
-2. **Understood.** Small work, a new look too: one line that says what was understood, and it goes on; what only the owner can say is asked now. Large work: a drawing and a card for the owner first. This is the one time they are asked: after it the work goes to its end, and no picture is sent unless they ask for it. Where the limit is: "Small or large" in the skill `hadi`.
+2. **Understood.** Small work, a new look too: one line that says what was understood, and it goes on; what only the owner can say is asked now. Large work: a drawing and a card for the owner first. This is the one time they are asked: after it the work goes to its end, and no picture is sent on the way unless they ask for it. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
-4. **Read by another,** who did not build it and holds it against the owner's words. What is faulty is repaired and read again, that alone, until nothing is open. Only a word, a colour, a place or a size on a page that is there goes without a reader.
-5. **Released,** by itself, with a version to go back to, and the owner is told when all that was agreed is finished.
+4. **Read by another,** who did not build it and holds it against the owner's words and all that was agreed for this application before. In large work several read side by side, each a part. What is faulty is repaired and read again, that alone, until nothing is open. Only a word, a colour, a place or a size on a page that is there goes without a reader.
+5. **Released,** by itself, with its proof in writing (the tests, the reader, what was asked, what was agreed before) and a version to go back to, and the owner is told when all that was agreed is finished.
 
 Every check comes before the release; after it only whether the deployment ended well, and back to the version before when it did not, or when people report it broken. The owner is asked once, at the start. Five things go ahead by their standing yes, and are made safe before and told by themselves after: deleting data (a copy was brought back and opened first), a step with no way back, permissions, a new cost, and a change to a calculation or a rule. All else is decided on the way, and said.
 
@@ -44,10 +44,10 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 
 1. **Check first, change nothing.** Take the newest version of the library, run `npx --no -- hadi-check --all --warn` and `npx --no -- hadi-check --pieces`, open every page, and show one table: each part of Hadi and each piece of "What every application takes", and whether the application has it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
-3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost. **Its logo and its colours stay its own,** in the light and in the dark: Hadi's colours are not put on it, and nobody asks about it again. All the rest is Hadi's: the menu, the signs with depth, the cards, the side panels, the corners and shadows, the letters, the order. The signs and the drawings take the application's colours.
+3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost. **Its logo and its colours stay its own,** in the light and in the dark: Hadi's colours are not put on it, and nobody asks about it again. All the rest is Hadi's: the menu, the signs with depth, the cards, the side panels, the corners and shadows, the letters, the order inside a page. The signs and the drawings take the application's colours.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
-6. **Lose no function.** List every button, filter, export, print and shortcut, and where each one went.
+6. **Lose no function, and no habit.** List every button, filter, export, print and shortcut, and where each one went. The page that people record on all day keeps its steps, the menu keeps the entries they know, in their order and their grouping (none split in two, no two joined, a new one at the end of its group), and printed forms, labels and addresses that are out go on working. A change to one of these is a line of its own on the card, drawn beside what is there now, with its reason.
 7. **Keep calculations apart from the look.** One that should change is a line by itself on the card: what is wrong, the old and new results on real rows, where it is used. Each has its own release.
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
 9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
@@ -322,6 +322,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | A thing to do about a row | `Badge` that names the action, or a button in the row | A colour on the row |
 | Progress through stages | `StageCell`, `Progress` | A percentage alone |
 | Many figures of one kind, a few of them unusual, such as machines by day | `DataTable` with `level`: each cell full at the usual of its row, an arrow under half and over double | Plain figures to compare in the head, or a colour on every cell |
+| How far each part of an order is, side by side | `PartBars`: a small upright bar for each part, the one that holds the order marked | Seven columns of figures, or red for the shortest |
 | Rows that go through stages, one part or several | `StageStop`: where it stopped and what is left there, a press shows every stage | A column for each stage of each part |
 | A worked-out figure in words or in a cell | `Explained` | A footnote |
 | One sentence to read before going on | `Notice` | A dialog |
@@ -440,7 +441,7 @@ Every report, chart and file writes these three the same way, so nobody has to l
 
 ## Menus
 
-1. The menu is the order of the day: the page that says what needs doing first, then the work in the order it is done, then reports. Settings stand apart, with the account.
+1. The menu is the order of the day: the page that says what needs doing first, then the work in the order it is done, then reports. Settings stand apart, with the account. In an application that exists it keeps the order and the grouping people know, until the owner asks for another, or picks one on the card.
 2. Up to seven entries. More means two pages answer one question, or a record has an entry it does not need: an order or a machine is reached from a list or the search, never from the menu.
 3. Where it stands is part of the shape of the application (see "The shape of an application"). At the side is the usual first proposal: it starts narrow, a sign with its word under it, to leave the width to the tables, and the person may widen it; `menu="always-narrow"` leaves that out, where it was agreed. Give a long name a `short` word. Under 1024px it is a drawer, and on a phone up to five entries may stand at the foot.
 4. A count on an entry is work waiting there. While it is still being counted pass `count: null`: its room is kept, and the menu does not move when the number arrives.

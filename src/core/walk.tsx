@@ -14,6 +14,7 @@ import {
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useEvent, useMedia } from "../foundation/hooks";
+import { goesWith } from "../foundation/press";
 import { useHadi, useWords } from "../foundation/provider";
 import { WALK } from "../words/walk";
 import { Button, IconButton } from "./button";
@@ -282,7 +283,7 @@ export function RingPlaces({
                     variant="quiet"
                     icon={<Trash2 />}
                     label={`${t.remove}: ${x.label}`}
-                    onClick={() => remove(x.id)}
+                    onClick={goesWith(() => remove(x.id))}
                   />
                 </li>
               ))}

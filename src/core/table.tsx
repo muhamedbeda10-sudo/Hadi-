@@ -32,6 +32,7 @@ import {
 } from "react";
 import { type Noun, UNKNOWN } from "../foundation/format";
 import { useMedia, usePrinting, useStored } from "../foundation/hooks";
+import { goesWith } from "../foundation/press";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -111,7 +112,7 @@ export interface Grouping<T> {
   head?: (key: string, rows: T[]) => ReactNode;
   /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. */
   closed?: (key: string, rows: T[]) => boolean;
-  /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a state, then again from the first), or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
+  /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a warning, then again from the first), or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
   hue?: (key: string, rows: T[]) => number | Tone | undefined;
 }
 
@@ -1797,7 +1798,7 @@ function Views({
                 tip={false}
                 label={`${t.deleteView}: ${v.name}`}
                 icon={<Trash2 />}
-                onClick={() => setViews(views.filter((x) => x !== v))}
+                onClick={goesWith(() => setViews(views.filter((x) => x !== v)))}
               />
             </div>
           ))}

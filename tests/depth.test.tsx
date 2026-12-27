@@ -166,6 +166,21 @@ describe("the card that explains", () => {
     ]);
     expect(container.querySelector(".hd-meaning-sum")).toHaveTextContent("− 2");
   });
+  it("a course says neither good nor bad until it is told, and under zero is missing", () => {
+    const tones = (tone?: "success" | "danger", at = 1) => {
+      const { container, unmount } = show(
+        <H.MeaningCard of={{ title: "c", course: { label: "Rate", names: ["a", "b"], values: [2, -5], at, tone } }} />,
+      );
+      const seen = [...container.querySelectorAll(".hd-meaning-course [data-tone]")].map((e) =>
+        e.getAttribute("data-tone"),
+      );
+      unmount();
+      return seen;
+    };
+    expect(tones(undefined, 0)).toEqual(["neutral", "danger", "neutral"]);
+    expect(tones("danger", 0)).toEqual(["danger", "danger", "danger"]);
+    expect(tones("success")).toEqual(["success", "danger", "danger"]);
+  });
   it("answers the question mark on what has the focus, in Arabic letters too, and says it aloud", () => {
     show(
       <>
@@ -491,6 +506,187 @@ describe("the side panel", () => {
     expect(send).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(send).toHaveBeenCalledTimes(1);
+  });
+  /** A press as the browser tells it: with its place, and one right after another. */
+  const press = (el: Element, y: number) => {
+    const at = { clientX: 200, clientY: y, isPrimary: true, bubbles: true, cancelable: true };
+    if (fireEvent.pointerDown(el, at)) fireEvent.click(el, { ...at, detail: 1 });
+  };
+  it("takes nothing of a double press for the form that moved when the question came or went", () => {
+    const send = vi.fn(),
+      save = () => screen.getByRole("button", { name: "Save" });
+    show(
+      <H.Dialog open dirty title="Change" onClose={() => {}}>
+        <H.Button onClick={send}>Save</H.Button>
+      </H.Dialog>,
+    );
+    press(screen.getByRole("button", { name: "Close" }), 100);
+    press(save(), 100);
+    press(screen.getByRole("button", { name: "Keep editing" }), 200);
+    press(save(), 200);
+    expect(send).not.toHaveBeenCalled();
+    // Pressed in its own place it is meant.
+    press(save(), 300);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+  it.each(["a button", "a form", "an answer that was waited for"])(
+    "takes nothing of a double press in a step that %s led out of, and Next goes on as fast as it is pressed",
+    async (way) => {
+      const chosen = vi.fn();
+      function Steps() {
+        const [at, setAt] = useState(0),
+          lead = () =>
+            way === "an answer that was waited for" ? void Promise.resolve().then(() => setAt(1)) : setAt(1);
+        return (
+          <H.Wizard
+            label="Count"
+            at={at}
+            onStep={setAt}
+            onFinish={() => {}}
+            finishLabel="Finish"
+            steps={["a", "b", "c", "d"].map((id, i) => ({
+              id,
+              label: `Step ${id}`,
+              body:
+                i > 0 ? (
+                  <button type="button" onClick={() => chosen(id)}>
+                    Take {id}
+                  </button>
+                ) : way === "a form" ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      lead();
+                    }}
+                  >
+                    <button type="submit">Lead on</button>
+                  </form>
+                ) : (
+                  <button type="button" onClick={lead}>
+                    Lead on
+                  </button>
+                ),
+            }))}
+          />
+        );
+      }
+      show(<Steps />);
+      press(screen.getByRole("button", { name: "Lead on" }), 100);
+      const take = await screen.findByRole("button", { name: "Take b" });
+      press(take, 100);
+      expect(chosen).not.toHaveBeenCalled();
+      // Pressed in its own place it is meant.
+      press(take, 300);
+      expect(chosen.mock.calls).toEqual([["b"]]);
+      press(screen.getByRole("button", { name: "Next" }), 500);
+      press(screen.getByRole("button", { name: "Next" }), 500);
+      expect(screen.getByRole("button", { name: "Take d" })).toBeInTheDocument();
+    },
+  );
+  it("takes nothing of a double tap that a busy page heard as two touches and then two clicks", () => {
+    const send = vi.fn(),
+      at = { clientX: 200, clientY: 100, isPrimary: true, bubbles: true, cancelable: true };
+    show(
+      <H.Dialog open dirty title="Change" onClose={() => {}}>
+        <H.Button onClick={send}>Save</H.Button>
+      </H.Dialog>,
+    );
+    const cross = screen.getByRole("button", { name: "Close" });
+    fireEvent.pointerDown(cross, at);
+    fireEvent.pointerDown(cross, at);
+    fireEvent.click(cross, { ...at, detail: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }), { ...at, detail: 1 });
+    expect(send).not.toHaveBeenCalled();
+  });
+  it("undoes, and deletes a line of a form, once by a double press", () => {
+    const did = vi.fn();
+    show(
+      <>
+        <H.History
+          label="Changes"
+          changes={["1", "2"].map((id) => ({
+            id,
+            who: "Mona",
+            when: "2026-12-27T08:00:00Z",
+            what: `Change ${id}`,
+            onUndo: () => did(id),
+          }))}
+        />
+        <H.RepeatSection<string>
+          title="Lines"
+          items={["a", "b", "c"]}
+          onChange={(left: string[]) => did(left.join(""))}
+          make={() => ""}
+        >
+          {(item) => <span>{item}</span>}
+        </H.RepeatSection>
+        <H.FileUpload
+          label="Drawings"
+          files={["x.pdf", "y.pdf", "z.pdf"].map((n) => new File(["1"], n))}
+          onChange={(left) => did(left.map((f) => f.name[0]).join(""))}
+        />
+      </>,
+    );
+    const undo = screen.getAllByRole("button", { name: /Undo/ });
+    press(undo[0]!, 100);
+    press(undo[1]!, 100);
+    press(screen.getByRole("button", { name: "Remove 1" }), 200);
+    press(screen.getByRole("button", { name: "Remove 2" }), 200);
+    press(screen.getByRole("button", { name: "Remove x.pdf" }), 300);
+    press(screen.getByRole("button", { name: "Remove y.pdf" }), 300);
+    expect(did.mock.calls.flat()).toEqual(["1", "bc", "yz"]);
+  });
+  it("applies one proposal of the assistant by a double press, and takes one value", () => {
+    const used = vi.fn();
+    show(
+      <>
+        {["one", "two"].map((id) => (
+          <H.Proposal
+            key={id}
+            title={id}
+            applyLabel={`Apply ${id}`}
+            onApply={() => used(id)}
+            onDiscard={() => used(`not ${id}`)}
+          />
+        ))}
+        <H.Suggested value="7" onTake={() => used("taken")} onLeave={() => used("left")} />
+      </>,
+    );
+    press(screen.getByRole("button", { name: "Apply one" }), 100);
+    press(screen.getByRole("button", { name: "Apply two" }), 100);
+    press(screen.getAllByRole("button", { name: "Discard" })[0]!, 200);
+    press(screen.getAllByRole("button", { name: "Discard" })[1]!, 200);
+    const [take] = screen.getByText("7").closest(".hd-suggested")!.querySelectorAll("button");
+    press(take!, 300);
+    press(take!, 300);
+    expect(used.mock.calls.flat()).toEqual(["one", "not one", "taken"]);
+  });
+  it("lets Next in a wizard go on being pressed, and nothing else in its place", () => {
+    const on = vi.fn(),
+      tick = vi.fn(),
+      steps = ["a", "b", "c", "d"].map((id) => ({ id, label: id, body: <H.Button onClick={tick}>In {id}</H.Button> }));
+    function Steps() {
+      const [at, setAt] = useState(0);
+      return (
+        <H.Wizard
+          label="Steps"
+          steps={steps}
+          at={at}
+          onStep={(i) => {
+            on(i);
+            setAt(i);
+          }}
+          onFinish={() => {}}
+          finishLabel="Import"
+        />
+      );
+    }
+    show(<Steps />);
+    press(screen.getByRole("button", { name: "Next" }), 100);
+    press(screen.getByRole("button", { name: "In b" }), 100);
+    expect(tick).not.toHaveBeenCalled();
+    press(screen.getByRole("button", { name: "Next" }), 100);
+    expect(on.mock.calls).toEqual([[1], [2]]);
   });
   it("leaves Escape to a cell being written in and to a search with words in it", async () => {
     const u = userEvent.setup(),

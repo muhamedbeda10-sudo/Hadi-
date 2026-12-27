@@ -1,14 +1,21 @@
 # The reader of a release
 
-Part of the skill `hadi`. One person reads each release, once as a whole, and did not build any of it. Only what is very simple goes without ("Without a reader" in `small.md`): where it stands beside other asks, read those, and of the simple ones look only whether the difference holds no more than words, a colour, a place or a size. One that holds more is read. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
+Part of the skill `hadi`. One who did not build any of it reads each release, once as a whole; large work is read by several side by side ("Divided", below). Only what is very simple goes without ("Without a reader" in `small.md`): where it stands beside other asks, read those, and of the simple ones look only whether the difference holds no more than words, a colour, a place or a size. One that holds more is read. **This page is all of the method you need,** with the skills it names. Work held to a specification or a workbook adds "The review" in `reference.md`.
 
-**You are given** the owner's own messages, their asks (`docs/asks.md`), the finish line of each in the text of the pull request, the plan of large work, a picture the owner asked to see, the commit and the one before it, the owner's earlier remarks (`docs/hadi.md`, "Its own remarks"), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the tryout sheet and `docs/security.md` where there are any, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation, and a finish line that says less than the owner's words is a finding.
+**You are given** the owner's own messages, their asks (`docs/asks.md`), the finish line of each in the text of the pull request, the plan of large work, a picture the owner asked to see, the commit and the one before it, the record of all that was agreed (`docs/hadi.md`, with the owner's earlier remarks in it, `docs/product.md`, `docs/design.md`), the rules (`docs/system.md`), the functions of the old one where something is replaced, the reference where there is one, the address of the temporary version, the tryout sheet and `docs/security.md` where there are any, the runs of the checks, and `docs/shots/`. Something missing: ask for it. You are not given the builder's explanation, and a finish line that says less than the owner's words is a finding.
 
 **You change nothing** of what you read. Work on a copy of your own, with made-up rows.
 
 ## In this order
 
 1. **The owner's words, before the code.** What did they ask for, and what would they see when it is there? Which ask has no row in `docs/asks.md`? A figure is worked out from the reference, or from the rule and its example, before you see how the code does it.
+
+   **All that was agreed for this application, and not the last ask alone,** by the owner's word of 27 December 2026. Its one list is the record: "Decisions" with what was refused, "Parts chosen" and "Its own remarks" in `docs/hadi.md`, the agreed features of `docs/product.md`, the rules and the look of `docs/system.md` and `docs/design.md`, and the rows that landed in `docs/asks.md`. **Only the owner's word counts:** a line that says "assumed", or whose word is Claude's, is no agreement. One that says "word not known" still has to stand, but nothing new belongs to it. No `Agreed, gathered up to` in `docs/hadi.md`: that is a finding, but for an urgent release. Walk the list once, both ways:
+
+   - **From the list to the change:** each line that this change can reach still stands, as it was agreed. A newer word of the owner's takes the place of an older one. What a version of the library changes by itself takes the place of its older look, but not of a thing the owner asked for or chose for this application: that is kept.
+   - **From the change to the list:** each thing people will see or do that was not there before (a button, a piece of a page, a movement, a step) belongs to an ask, to a line of the list, to "How to move over" of the library for what changes by itself there, or to a page of Hadi that wants it in this very work (the note and the window of the news). A detail that an ask needs belongs to that ask and is marked "assumed"; a thing of its own is no detail. Under "طبق هادي" a piece belongs where the card that was agreed names it, and not because the library has it. One that belongs to none was built by nobody's wish: it leaves this release and stays a proposal in the report, however good it looks.
+
+   Lines that the change cannot reach are not tried again. An agreement that you find in the conversation and not in the list is a finding.
 
    **The five.** Is there a delete, a permission, a cost, a changed calculation or rule, or a step with no way back in the change? Nobody is asked for a yes to them any more, so you are the one who looks. For each, by `gates.md`: which ask of the owner's needs it, and is it no wider than that ask? Does the pull request name it? Is there what the table of that page wants before it? Do not take that from the builder's words: see how the copy was made, brought back and counted on the temporary version, work the example out, try the permission as one who may not, look at the price. A no or a "wait" of the owner's about it holds it.
 
@@ -46,12 +53,26 @@ Part of the skill `hadi`. One person reads each release, once as a whole, and di
 
 Read to the end, and do not stop at the first fault.
 
+## Divided
+
+**In large work the reading is divided and its parts begin together,** on the same commit, at the moment the pull request is marked ready. Each part has a reader of its own, who gets all that is named above:
+
+| Part | Does |
+|---|---|
+| Asked and agreed | Part 1 above but for the figures, with the five and their yes; each ask tried as the owner would do it; the notes of the news; part 7 |
+| The code | Parts 2, 5 and 6, and the table of part 3, straight at the server. This one reads the whole difference, since what goes wrong between two tasks is seen by nobody else. After the repair also the files that changed since, the main version that was taken in, and what an ask that was taken out shared ("After the answer") |
+| The page | Part 4, where a page changed |
+| The figures and the reference | Where either is touched: the rows of the reference that belong to this release, and each figure worked out from the reference or the rule before the code is opened, then held against the page, the export and the report |
+
+A part with nothing to read has no reader. Each has made-up rows of its own, and the code a server and a database of its own, since it stops them, and says "not my part" of what it saw elsewhere, with the place. **Whoever builds waits for all of them and makes one list:** the faults are repaired in one go, and each is looked at again by who found it. `may be released` needs every part to say so. A small change has one reader: dividing it takes longer than reading it.
+
 ## The answer
 
-One answer for the release, short, with no table to fill in:
+One answer for the release, short, with no table to fill in (of a divided reading each part writes its own, and the builder joins them unchanged):
 
 - **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, only when no harm and no fault is open, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
 - **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself. A very simple one is named `simple, difference looked at`.
+- **What was agreed before:** which lines of the record this change reaches, each that no longer stands, and each thing new to people with what it comes from. "None" is an answer.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
 - **Faults,** what else is wrong in what was asked or in what the change touched, each the same way, a small one of the look too. They are repaired before the release as well.
 - **Later,** the rest, a line each. **What you could not see,** and why.
@@ -61,10 +82,10 @@ One answer for the release, short, with no table to fill in:
 1. something the owner asked for is missing or misunderstood (an ask whose row says that it needs a page and its card comes with the report, apart, where you see yourself that it does and that the rest is of use without it; and one that was taken out, whose row names where it goes on, apart), a test passes without its rule, or a row of the reference that belongs to this release is open;
 2. data is lost, doubled, or changed without anyone wanting it;
 3. a figure or a state ("done", "late") is wrong, or cannot be read;
-4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look belongs to no ask (a look that comes with a version of the library, as its "How to move over" says, apart), or large work ("Small or large" in `SKILL.md`) or a picture they asked to see has no yes of the owner's (there an urgent version of the library apart);
+4. somebody sees or does what they may not, or one of the five belongs to no ask, was not named or lacks what `gates.md` wants before it, or a new look, or anything else new to people, belongs to nothing that part 1 names (what comes with a version of the library, as its "How to move over" says, apart), or large work ("Small or large" in `SKILL.md`) or a picture they asked to see has no yes of the owner's (there an urgent version of the library apart);
 5. a task that worked before, or that this change is about, cannot be brought to its end, or ends with another result than before that nobody asked for;
 6. there is no way back (a step that can have none and has what `gates.md` wants apart), the end of the release cannot be seen, or this one keeps the next from going out; or a check that was there before is weaker;
-7. a remark the owner made about this very page is broken again, or words or a button on it cannot be read or reached.
+7. something the owner agreed to for this application no longer stands (an older look that a version of the library replaced, as part 1 allows, apart), a remark of theirs about this very page is broken again, or words or a button on it cannot be read or reached.
 
 **A fault** is all else that is wrong in what was asked, or that this change brought or touched: a finish line that does not pass, a button that does nothing, a word cut off, a page that looks broken in the dark. In doubt ask whether the owner, seeing it, would say that it is wrong.
 
@@ -89,4 +110,4 @@ What you passed is not searched again. A fault you happen to see there, in what 
 
 ## Which model
 
-Tried once, on one small change with 14 faults in it: the strongest and the middle one found all of them, the lightest missed a file with two columns exchanged. So a middle one reads a small change, the strongest reads calculations, stock, money, permissions and large work, and the lightest does not read. In a trial with 19 planted faults one whole reader found 17 or 19 of them. Two readers of one release are not used: what the second adds was mostly the look.
+Tried once, on one small change with 14 faults in it: the strongest and the middle one found all of them, the lightest missed a file with two columns exchanged. So a middle one reads a small change, the strongest reads calculations, stock, money, permissions and large work, and the lightest does not read. In a trial with 19 planted faults one whole reader found 17 or 19 of them. Two who read the same whole are not used: what the second adds was mostly the look. Divided parts read each something else; what that saves was not measured yet.

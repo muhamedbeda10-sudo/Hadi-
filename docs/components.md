@@ -1956,7 +1956,7 @@ Under the words of an answer: every step it carries out on the page, and what be
 A round menu of the actions people take most, where their hand already is: the wheel of the mouse, Ctrl and ".", or a finger that rests on a row. One of it stands in the application, inside `HadiProvider`. It opens nothing that has no other way, and gives nobody more than their rights. One for the whole application: up to nine actions where the hand is.
 
 - **Interaction:** The wheel of the mouse, Ctrl and `.`, or a finger that rests on a row; the menu key gives the same as a list. A direction or a number chooses.
-- **States:** Closed while a window stands over the page. An action that is not allowed here is off and says why.
+- **States:** Closed while a window stands over the page; one at its side that leaves the page to be used is no reason. Where `find` gives no `items` nothing opens. An action that is not allowed here is off and says why.
 - **Small screens:** A list from the foot.
 - **Accessibility:** A menu. **Nothing may be in the ring alone:** each action has its place on the page too.
 

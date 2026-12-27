@@ -210,7 +210,7 @@ span.hd-figure[data-tone]{font-weight:700}.hd-fig{padding-inline:var(--hd-space-
 .hd-level-key{display:inline-flex;flex-wrap:wrap;gap:2px var(--hd-space-4)}.hd-level-key>span{display:inline-flex;align-items:center;gap:5px}.hd-level-key i{inline-size:14px;block-size:14px;background:color-mix(in srgb,var(--hd-brand) 14%,transparent)}
 .hd-root [data-level] small{color:var(--hd-soft)}
 /* what is said to who does not see is not copied with the figures */
-.hd-table .hd-sr{-webkit-user-select:none;user-select:none}
+:is(.hd-table,.hd-cards) .hd-sr{-webkit-user-select:none;user-select:none}
 /* the column of now */
 .hd-table>*>tr>[data-now]{box-shadow:inset 1px 0 0 var(--hd-brand),inset -1px 0 0 var(--hd-brand)}.hd-table thead th[data-now],.hd-cards [data-now]>dt{color:var(--hd-text);font-weight:700}
 /* the head of a group of rows */

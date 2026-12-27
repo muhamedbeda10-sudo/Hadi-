@@ -30,6 +30,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cx, useMedia } from "../foundation/hooks";
+import { goesWith } from "../foundation/press";
 import { Link, useHadi, useWords } from "../foundation/provider";
 import { TALK } from "../words/talk";
 import { Button, IconButton } from "./button";
@@ -627,7 +628,7 @@ export function Assistant({
                       <button
                         type="button"
                         aria-label={`${t.remove}: ${f.name}`}
-                        onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                        onClick={goesWith(() => setFiles(files.filter((_, j) => j !== i)))}
                       >
                         <X />
                       </button>
@@ -773,7 +774,7 @@ export function Proposal({
       {result && <div role="status">{result}</div>}
       {open && (
         <div className="hd-actions hd-start">
-          <Button variant="main" busy={state === "busy"} onClick={onApply}>
+          <Button variant="main" busy={state === "busy"} onClick={goesWith(onApply)}>
             {applyLabel}
           </Button>
           {onEdit && (
@@ -781,7 +782,7 @@ export function Proposal({
               {t.editFirst}
             </Button>
           )}
-          <Button variant="quiet" disabled={state === "busy"} onClick={onDiscard}>
+          <Button variant="quiet" disabled={state === "busy"} onClick={goesWith(onDiscard)}>
             {t.discard}
           </Button>
         </div>
@@ -811,8 +812,8 @@ export function Suggested({
         {t.suggested}: <b>{value}</b>
         {why && <span className="hd-note"> {why}</span>}
       </span>
-      <Button onClick={onTake}>{t.take}</Button>
-      <IconButton label={t.leave} icon={<X />} onClick={onLeave} />
+      <Button onClick={goesWith(onTake)}>{t.take}</Button>
+      <IconButton label={t.leave} icon={<X />} onClick={goesWith(onLeave)} />
     </div>
   );
 }

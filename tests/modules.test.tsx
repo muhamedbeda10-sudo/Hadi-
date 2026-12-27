@@ -52,6 +52,81 @@ describe("where the work stopped", () => {
     expect(screen.getByTestId("none")).toHaveTextContent("——");
     expect(screen.getByRole("button", { name: "Gate 2 left" })).toBeInTheDocument();
   });
+  it("a bar for each part: not begun, not known and not there stay apart, and only the named one holds the order", async () => {
+    const part = (short: string, done?: number | null, applies?: boolean) => ({
+      name: `Part ${short}`,
+      short,
+      done,
+      applies,
+    });
+    const all = [
+      part("A", 40),
+      part("B", 39),
+      part("C", 0),
+      part("D", null),
+      part("E", 5, false),
+      part("F", 44),
+      part("G", 1),
+    ];
+    const { container } = show(<Pr.PartBars name="WO-1" quantity={40} parts={all} heldAt="Part B" />);
+    const cell = screen.getByRole("button", {
+      name: "WO-1: Part A 40 of 40, Part B 39 of 40 (1 left) (holds the order), Part C 0 of 40 (40 left), Part D not known, Part E not in this order, Part F 44 of 40 (4 over), Part G 1 of 40 (39 left)",
+    });
+    const bars = [...cell.querySelectorAll<HTMLElement>("[data-state]")];
+    expect(bars.map((b) => b.dataset.state)).toEqual(["full", "some", "zero", "unknown", "none", "over", "some"]);
+    expect(bars.map((b) => "held" in b.dataset)).toEqual([false, true, false, false, false, false, false]);
+    // Almost finished is not drawn full, nor begun empty.
+    const high = (i: number) => bars[i]!.querySelector<HTMLElement>("i > i")!.style.blockSize;
+    expect([high(0), high(1), high(5), high(6)]).toEqual(["100%", "90%", "100%", "12%"]);
+    await userEvent.click(cell);
+    const panel = screen.getByRole("dialog", { name: "WO-1" });
+    expect(panel).toHaveTextContent("B Part B39 of 401 left, holds the order");
+    expect(panel).toHaveTextContent("E Part Enot in this order");
+    expect(container.querySelectorAll("[data-held]")).toHaveLength(1);
+  });
+  it("takes figures that came as text for figures", () => {
+    const text = (n: string) => n as unknown as number;
+    expect(Pr.stoppedAt(text("100"), [{ name: "Cut", done: text("9") }])).toEqual({ at: 1, name: "Cut", left: 91 });
+    const { container } = show(
+      <Pr.PartBars name="a" quantity={text("100")} parts={[{ name: "x", short: "x", done: text("9") }]} />,
+    );
+    expect(container.querySelector("[aria-hidden][data-state]")).toHaveAttribute("data-state", "some");
+    expect(screen.getByRole("button", { name: "a: x 9 of 100 (91 left)" })).toBeInTheDocument();
+    // An empty one is no 0.
+    show(<Pr.PartBars name="b" quantity={9} parts={[{ name: "x", short: "x", done: text("") }]} />);
+    expect(screen.getByRole("button", { name: "b: x not known" })).toBeInTheDocument();
+  });
+  it("marks no part by itself, nor one the order does not have; nothing asked for is a dash unless something was made", () => {
+    const { container } = show(
+      <>
+        <Pr.PartBars
+          name="a"
+          quantity={9}
+          parts={[
+            { name: "x", short: "x", done: 1 },
+            { name: "y", short: "y", done: 9 },
+          ]}
+        />
+        <Pr.PartBars
+          name="b"
+          quantity={9}
+          heldAt="y"
+          parts={[
+            { name: "x", short: "x", done: 1 },
+            { name: "y", short: "y", applies: false },
+          ]}
+        />
+        <p data-testid="none">
+          <Pr.PartBars name="c" quantity={9} parts={[]} />
+          <Pr.PartBars name="d" quantity={0} parts={[{ name: "x", short: "x", done: 0 }]} />
+        </p>
+        <Pr.PartBars name="e" quantity={0} parts={[{ name: "x", short: "x", done: 3 }]} />
+      </>,
+    );
+    expect(container.querySelector("[data-held]")).toBeNull();
+    expect(screen.getByTestId("none")).toHaveTextContent("——");
+    expect(screen.getByRole("button", { name: "e: x 3 of 0 (3 over)" })).toBeInTheDocument();
+  });
   it("what is left is one figure, in the cell and in what it opens", async () => {
     show(<Pr.StageStop name="a" quantity={10} stages={stages(10, 6)} stopped={{ name: "Weld", left: 2 }} />);
     await userEvent.click(screen.getByRole("button", { name: "Weld 2 left" }));

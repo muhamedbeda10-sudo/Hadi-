@@ -30,6 +30,7 @@ import {
   useStored,
   useSwap,
 } from "../foundation/hooks";
+import { movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { liesOver, showOver } from "./whole";
@@ -88,7 +89,12 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
   const [asking, setAsking] = useState(false);
   // Asked about what stood here then: with another name it is another form.
   useEffect(() => setAsking(false), [open, title]);
-  const leave = () => (dirty ? setAsking(true) : onClose());
+  // The question's row comes and goes at the foot, and the form moves with it: a second press would fall on a button or a box of the form.
+  const leave = () => {
+    if (!dirty) return onClose();
+    movedUnder();
+    setAsking(true);
+  };
   // The question and the window's own buttons stand in one place: a double press on "Keep editing" is not one on "Cancel" too.
   const swap = useSwap(),
     late = (e: MouseEvent) => {

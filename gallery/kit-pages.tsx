@@ -378,6 +378,56 @@ function Importing({ l }: { l: L }) {
     />
   );
 }
+/** A step that a press on a choice leads out of, and one with a form of its own. */
+function Counting({ l }: { l: L }) {
+  const [at, setAt] = useState(0),
+    [done, setDone] = useState(false);
+  const form = (words: string, button: ReactNode) => (
+    <form
+      className="hd-row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setDone(true);
+      }}
+    >
+      {button}
+      <span>{words}</span>
+    </form>
+  );
+  return (
+    <>
+      <H.Wizard
+        label={l("Count the store", "جرد المخزن")}
+        at={at}
+        onStep={(to) => {
+          setAt(to);
+          setDone(false);
+        }}
+        onFinish={() => setDone(true)}
+        finishLabel={l("Save the count", "حفظ الجرد")}
+        steps={[
+          {
+            id: "where",
+            label: l("Place", "المكان"),
+            body: form(
+              l("Shelf 4 is open.", "الرف 4 مفتوح."),
+              <H.Button onClick={() => setAt(1)}>{l("Count shelf 4", "جرد الرف 4")}</H.Button>,
+            ),
+          },
+          {
+            id: "count",
+            label: l("Count", "العدد"),
+            body: form(
+              l("12 sheets were there last time.", "كان به 12 لوحًا في المرة السابقة."),
+              <H.Button type="submit">{l("As last time", "كالمرة السابقة")}</H.Button>,
+            ),
+          },
+        ]}
+      />
+      <p role="status">{done && l("The count is saved.", "تم حفظ الجرد.")}</p>
+    </>
+  );
+}
 function Windows({ l }: { l: L }) {
   const [open, setOpen] = useState<"" | "conflict" | "keys" | "news">(""),
     close = () => setOpen("");
@@ -455,6 +505,7 @@ function Explaining({ l }: { l: L }) {
         label: l("Balance, kg", "الرصيد، كجم"),
         names: [l("Dec", "ديسمبر"), l("Jan", "يناير"), l("Feb", "فبراير"), l("Mar", "مارس"), l("Apr", "أبريل")],
         values: [120, 40, -60, null, 90],
+        tone: "success",
       },
       facts: [
         { label: l("Runs out", "ينفد"), value: l("9 Feb", "9 فبراير"), tone: "danger" },
@@ -787,6 +838,15 @@ export function kitPages(l: L): Leaf[] {
           node: (
             <div className="g-inset">
               <Importing l={l} />
+            </div>
+          ),
+        },
+        {
+          name: "Wizard",
+          note: l("A press on a choice leads on", "الضغط على اختيار ينقل للخطوة التالية"),
+          node: (
+            <div className="g-inset">
+              <Counting l={l} />
             </div>
           ),
         },

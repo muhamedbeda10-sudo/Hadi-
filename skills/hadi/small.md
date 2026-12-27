@@ -4,14 +4,14 @@ The one page for a change that needs no drawing first. It names what else is ope
 
 **Small** is the repair of a fault, the words, and a button, a field, a column or a form on a page that is there, asked for, in the look the page has. **Not small:** a new page or one divided anew: a drawing and a card for the owner first (`SKILL.md`). **A look that differs by choice,** a new chart too, is small where the owner asked for it: it goes to its end and no picture is sent. One nobody asked for is a line in the report. In doubt whether a page is divided anew, it is. When small work turns out to need a new page: before the first code it is large; found later, the rest goes out, the row says `later: needs a page, its card comes with the report`, and that card goes with the report.
 
-**What only the owner can say is asked now, once, in words,** in the conversation where the ask was made. A rule or a calculation that the ask leaves open belongs to it: what is refused, required, counted, rounded or limited, each with an example and the answer you recommend. With it, for a change to a printer, a scanner or a link itself, and in an application with no safe temporary version: whether it may go out untried there (`release.md`, `trial.md`); and the lock, where `docs/release.md` has no answer on it (step 1) and GitHub offers it: the work does not wait for that one. After that nothing is asked and no picture is sent until it is finished, unless they asked for pictures in this piece of work: then one of each page that changes, before and after with made-up rows, waits for their yes (`gates.md`).
+**What only the owner can say is asked now, once, in words,** in the conversation where the ask was made. A rule or a calculation that the ask leaves open belongs to it: what is refused, required, counted, rounded or limited, each with an example, how far it reaches (this one alone, or all of its kind), and the answer you recommend. With it, for a change to a printer, a scanner or a link itself, and in an application with no safe temporary version: whether it may go out untried there (`release.md`, `trial.md`); and the lock, where `docs/release.md` has no answer on it (step 1) and GitHub offers it: the work does not wait for that one. After that nothing is asked and no picture is sent until it is finished, unless they asked for pictures in this piece of work: then one of each page that changes, before and after with made-up rows, waits for their yes (`gates.md`).
 
 **Without a question too, but never without `gates.md`,** which is read before you build it: deleting data, a step with no way back, a permission, a cost, a changed calculation or rule. **Also these:** a key or an access, records that are corrected, a message sent to people, history rewritten, a rounding or a limit. That page says what has to be there first (before a delete a copy that was brought back and opened), and the line the owner gets after it. Bringing a figure back to its agreed rule, or refusing what never was a value, is a repair.
 
 ## 1. Asked
 
 - **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
-- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks; no `Agreed, gathered up to` in it: in work that has a reader and is not urgent, gather what was agreed first, by `record.md`) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
 ```md
@@ -31,6 +31,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 
 ## 3. Built, and tried
 
+- **Side by side, whatever does not wait for another:** "At every step" in `SKILL.md` names what does and what keeps its order.
 - **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`). Something slow: `speed.md`.
 - **Everywhere the thing appears:** the page, other pages with the same figure, the search and the filters, the export, the print, permissions at the server, the history, alerts, links to other systems.
 - **What the browser sends is not believed:** who someone is and what they may comes from the server's own sign-in, never from the address or the form.
@@ -47,7 +48,7 @@ The pull request says in a few lines what was built, each of the five in it by n
 
 ## 4. Read by another
 
-One reader who built none of it, for all but what stands under "Without a reader" below, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, what does harm and every other fault.
+One reader who built none of it, for all but what stands under "Without a reader" below, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, what no longer agrees with what the owner agreed to before, what does harm and every other fault. In large work several read side by side, each a part: "Divided" in `reader.md`.
 
 **Without a reader,** by the owner's word of 26 December 2026, goes only what is very simple. The list is closed: **the wording, the colour, and the place or the size of something on a page that is there.** Its finish line, its trial and the full round of the tests stay as they are.
 
@@ -69,8 +70,31 @@ One reader who built none of it, for all but what stands under "Without a reader
 
 It goes out by itself when: every ask is there and each finish line passes; the reader has nothing open (what goes without a reader, apart), and each file this release changed since the commit they read is one that needs no reading or was read again; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each of the five in it has what `gates.md` wants before it, and where the owner asked to see a picture, it has their yes.
 
-**The last look, right before the merge, by the Claude who merges:** often no program stops one that is not ready, so open the results themselves, and not from memory: the tests and the build, that they ran and are green on the very version that is merged (where there are none, the trial by hand after the last repair); and the reader's answer, that somebody who did not build it finished, left nothing open, and that each file changed since the commit they read needs no reading or was read again. For what goes without a reader look at the tests, at the trial, and once more at the difference, that it holds nothing but words, a style or a move. Something is missing: finish it first, and do not merge. The report says in one line that this was looked at, and in large work the text of the pull request too. Going back by `back.md` is apart.
+**The last look, right before the merge, by the Claude who merges:** often no program stops one that is not ready, so open the results themselves, and not from memory: the tests and the build, that they ran and are green on the very version that is merged (where there are none, the trial by hand after the last repair); and the reader's answer, that somebody who did not build it finished, left nothing open, and that each file changed since the commit they read needs no reading or was read again. For what goes without a reader look at the tests, at the trial, and once more at the difference, that it holds nothing but words, a style or a move. Something is missing: finish it first, and do not merge. The report says in one line that this was looked at.
 
 One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
-**The report,** in short Egyptian Arabic, the result first: each ask and that it works, what looks different and where to see it (a picture only when they asked for one), what was assumed, a line by itself for each of the five that was done with how to go back, what was not tried, what was taken out and goes on, what waits for the owner, the version to go back to. Only what was seen is said.
+**Nothing goes out without its proof in writing,** by the owner's word of 27 December 2026: four lines in the text of the pull request, written at the last look from what was opened then, for every size of work. One is missing or cannot be true: it is not merged. Going back by `back.md` is apart.
+
+```md
+Proof, on <the commit that goes out>:
+- Tests: <how many ran>, <how many skipped>, green, <link>. (None in this application: tried by hand, <what>.)
+- Reader: did not build it, <link to each answer>, read <commit>; each file changed since needs no reading or was read again; nothing open. (Or `no reader: words only`.)
+- Asked: A001 done, A002 done, each held against the owner's own words. (Or `no ask: library <version>`.)
+- Agreed before: <which lines of the record this reaches>, all stand (but for <line>, replaced by <the owner's newer word, or the look of the library's version>). New to people: <each thing>, from <its ask, its line, the page of Hadi or the version of the library>.
+```
+
+The reader's answer gives the last two; for what goes without a reader, whoever merges looks and writes them. No table, and nothing in it is a yes of the owner's: theirs stands in the conversation and never on GitHub.
+
+**The report,** in short Egyptian Arabic, the result first: each ask and that it works, what looks different and where to see it, what was assumed, a line by itself for each of the five that was done with how to go back, what was not tried, what was taken out and goes on, what waits for the owner, the version to go back to. Only what was seen is said.
+
+## Drawn, as far as it can be
+
+By the owner's word of 27 December 2026, for whatever they are told, in small work and large, in the conversation of an application too: **the thought is shown in a chart or a drawing inside the reply, with one or two lines beside it.**
+
+- **What is drawn:** a plan (its steps, or its pages), the report after a release (each ask and its state), an answer to "where are we" (done out of all, what is on, what waits), before beside after, and figures held against each other.
+- **In place of words, never on top of them.** What the drawing says is not said again. In words stay a question, the line for each of the five and how to go back, what was assumed, what was not tried, what is still wrong and what waits for the owner: nobody should have to find those in a drawing. It may mark that something waits; what it is, and what is wanted of them, stands in words.
+- **Its figures are real:** counted or measured, with their unit and their day. One that is not known is written as not known, and never drawn from a guess. A page whose rows are made up says so.
+- **What is answered in a word stays a word.** One figure, a yes, "done" and a fault told at once need no drawing.
+- **It explains, and asks for nothing.** It waits for no yes, holds no work up, and is no reason to write before the work is finished: "Asked once, at the start" in `gates.md` stands as it is.
+- **Where it is seen:** in the reply itself, as the conversation can show it; where it shows no drawing, a picture in it, or a small table with signs. Never a link alone. It is the quickest shape that shows the thought: nothing is built or published for it, and one with real figures is never committed in a public repository. In Arabic, from right to left, and read on a phone without making it larger. A chart: `dataviz` first.

@@ -47,6 +47,10 @@ const W = {
     left: (n: string) => `${n} left`,
     all: "Finished",
     of: (n: string, all: string) => `${n} of ${all}`,
+    over: (n: string) => `${n} over`,
+    holds: "holds the order",
+    none: "not in this order",
+    unknown: "not known",
   },
   ar: {
     planned: "مخطط",
@@ -65,6 +69,10 @@ const W = {
     left: (n: string) => `باقي ${n}`,
     all: "انتهى",
     of: (n: string, all: string) => `${n} من ${all}`,
+    over: (n: string) => `زيادة ${n}`,
+    holds: "يعطل الأمر",
+    none: "ليس في هذا الأمر",
+    unknown: "غير معروف",
   },
 };
 export function ProductionStatus({ state, words }: { state: OrderState; words?: Partial<(typeof W)["en"]> }) {
@@ -102,7 +110,8 @@ export function StageCell({ quantity, stages, heldAt }: { quantity: number; stag
 }
 /** Where the work stopped: the first stage that has not made all of it, and what is left there. `at` is the number of the stage, from 1, so that a column sorts in the order of the work. Null when no stage lacks any, so also where nothing was asked for: leave such a row out with `applies`, or it reads as finished. */
 export const stoppedAt = (quantity: number, stages: Stage[]): { at: number; name: string; left: number } | null => {
-  const i = stages.findIndex((s) => s.done < quantity),
+  // Some databases hand figures over as text, and "9" is not less than "100" there.
+  const i = stages.findIndex((s) => Number(s.done) < Number(quantity)),
     s = stages[i];
   return s ? { at: i + 1, name: s.name, left: quantity - s.done } : null;
 };
@@ -154,6 +163,103 @@ export function StageStop({
               <dt>{s.name}</dt>
               <dd>{w.of(n(s.done), n(quantity))}</dd>
               <dd>{leftAt(s) > 0 && w.left(n(leftAt(s)))}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Popover>
+  );
+}
+export interface OrderPart {
+  /** The whole name, for what a press opens and for a screen reader. */ name: string;
+  /** Two letters under its bar. The application gives them: cut from the names, two parts often come out alike. */
+  short: string;
+  /** Units of the order that have this part finished. Null or left out: not known, which is not 0. */
+  done?: number | null;
+  /** False: the order has no such part. It keeps its place, so that a part stands in the same place in every row. */
+  applies?: boolean;
+}
+/** One small upright bar for each part of an order, as high as its finished units of the quantity. The part that holds the order is marked. */
+export function PartBars({
+  quantity: asked,
+  parts,
+  name,
+  heldAt,
+  words,
+}: {
+  quantity: number;
+  /** The same parts in the same order in every row, up to about seven. */
+  parts: OrderPart[];
+  /** What the parts belong to, in words: the order. It heads what a press opens. */
+  name: string;
+  /** Name of the part that holds the order. Left out, none is marked: the shortest bar is not always the one that holds it. */
+  heldAt?: string;
+  words?: Partial<(typeof W)["en"]>;
+}) {
+  const w = useWords(W, words),
+    { format, t } = useHadi(),
+    n = format.number;
+  // As in `stoppedAt`: a figure may come as text.
+  const quantity = Number(asked);
+  const list = parts.map(({ name, short, done: made, applies }) => {
+    const done = made == null || String(made).trim() === "" ? null : Number(made);
+    const state =
+      applies === false
+        ? "none"
+        : done === null || Number.isNaN(done)
+          ? "unknown"
+          : done <= 0
+            ? "zero"
+            : done < quantity
+              ? "some"
+              : done > quantity
+                ? "over"
+                : "full";
+    const known = state !== "none" && state !== "unknown",
+      left = known ? quantity - done! : 0;
+    return {
+      name,
+      short,
+      state,
+      held: state !== "none" && name === heldAt,
+      // Begun is never drawn as empty, nor almost finished as finished.
+      high: state === "some" ? Math.min(90, Math.max(12, (done! / quantity) * 100)) : 100,
+      made: known ? w.of(n(done), n(quantity)) : w[state as "none" | "unknown"],
+      rest: left > 0 ? w.left(n(left)) : left < 0 ? w.over(n(-left)) : "",
+    };
+  });
+  // No parts, or nothing asked for and nothing made: that is not "finished".
+  if (!parts.length || (!(quantity > 0) && !list.some((p) => p.state === "over"))) return UNKNOWN;
+  return (
+    <Popover
+      hover
+      label={name}
+      trigger={
+        <button type="button" className="hd-partbars">
+          <span className="hd-sr">
+            {`${name}: ${list
+              .map((p) => [p.name, p.made, p.rest && `(${p.rest})`, p.held && `(${w.holds})`].filter(Boolean).join(" "))
+              .join(t.comma)}`}
+          </span>
+          {list.map((p, i) => (
+            <span key={i} data-state={p.state} data-held={p.held || undefined} aria-hidden>
+              <i>{p.state === "unknown" ? "?" : <i style={{ blockSize: `${p.high}%` }} />}</i>
+              <b>{p.short}</b>
+            </span>
+          ))}
+        </button>
+      }
+    >
+      <div className="hd-stagelist">
+        <strong>{name}</strong>
+        <dl>
+          {list.map((p, i) => (
+            <div key={i} data-at={p.held || undefined} data-none={p.state === "none" || undefined}>
+              <dt>
+                <span className="hd-muted">{p.short}</span> {p.name}
+              </dt>
+              <dd>{p.made}</dd>
+              <dd>{[p.rest, p.held && w.holds].filter(Boolean).join(t.comma)}</dd>
             </div>
           ))}
         </dl>

@@ -377,6 +377,13 @@ export const behaviour = {
     "In a narrow column what is left goes under the name: a very long name is cut, never the figure. The panel stays in the window.",
     "The words say the place and what is left; the bar is hidden.",
   ],
+  PartBars: [
+    "One cell for the parts of an order, side by side: how much of each is finished, at a glance down the list. The same parts in the same order in every row.",
+    "A resting mouse, a press, Enter or Space shows every part with its whole name and its figures; Escape or a press outside closes it.",
+    "Not begun is an empty frame, a part the order does not have (`applies: false`) only a base line, not known a dashed frame with ?. More than asked for has a line over the full bar. Begun never looks empty, nor almost finished full. `heldAt` marks the part that holds the order by a frame round its letters too; left out, none is marked. No parts, or nothing asked for and nothing made: a dash.",
+    "On a card it takes the whole line. In a column too narrow for it the bars go on under each other; seven want about 200 pixels.",
+    "The button is named by every part with its whole name, its figures and what is left, so two letters never stand alone.",
+  ],
   AvailabilityMatrix: [
     "Which materials run short, and when. Short rows come first, by their first short period.",
     `${T} \`onExplain\` opens the sum behind a balance.`,
@@ -1004,7 +1011,7 @@ export const behaviour = {
   ActionRing: [
     "One for the whole application: up to nine actions where the hand is.",
     "The wheel of the mouse, Ctrl and `.`, or a finger that rests on a row; the menu key gives the same as a list. A direction or a number chooses.",
-    "Closed while a window stands over the page. An action that is not allowed here is off and says why.",
+    "Closed while a window stands over the page; one at its side that leaves the page to be used is no reason. Where `find` gives no `items` nothing opens. An action that is not allowed here is off and says why.",
     "A list from the foot.",
     "A menu. **Nothing may be in the ring alone:** each action has its place on the page too.",
   ],
