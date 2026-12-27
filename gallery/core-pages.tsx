@@ -332,7 +332,7 @@ function Loads({ l }: { l: L }) {
                   kind: "number",
                   width: 76,
                   value: (r) => r.parts[p]?.[0],
-                  applies: (r) => !!r.parts[p],
+                  applies: (r) => (r.parts[p]?.[0] ?? 0) > 0,
                   total: "sum",
                 },
                 ...stations.map((header, s): H.Column<Load> => ({
@@ -342,7 +342,7 @@ function Loads({ l }: { l: L }) {
                   kind: "number",
                   width: 68,
                   value: (r) => r.parts[p]?.[1][s],
-                  applies: (r) => !!r.parts[p],
+                  applies: (r) => (r.parts[p]?.[0] ?? 0) > 0,
                   of: (r) => r.parts[p]?.[0],
                   total: "sum",
                 })),
@@ -356,7 +356,7 @@ function Loads({ l }: { l: L }) {
                   const at = part && stoppedAt(part[0], stagesOf(part[1]));
                   return at ? `${at.at}. ${at.name}` : `${stations.length + 1}. ${l("Finished", "انتهى")}`;
                 },
-                applies: (r) => !!r.parts[p],
+                applies: (r) => (r.parts[p]?.[0] ?? 0) > 0,
                 cell: (r) => (
                   <StageStop
                     name={l(`${r.id}, ${header}`, `${header}، ${r.id}`)}

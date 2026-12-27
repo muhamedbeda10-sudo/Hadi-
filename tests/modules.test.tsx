@@ -56,6 +56,9 @@ describe("where the work stopped", () => {
     show(<Pr.StageStop name="a" quantity={10} stages={stages(10, 6)} stopped={{ name: "Weld", left: 2 }} />);
     await userEvent.click(screen.getByRole("button", { name: "Weld 2 left" }));
     expect(screen.getByRole("dialog", { name: "a" })).toHaveTextContent("Cut10 of 10Weld6 of 102 left");
+    show(<Pr.StageStop name="b" quantity={10} stages={stages(10, 6)} stopped={null} />);
+    await userEvent.click(screen.getByRole("button", { name: "Finished", hidden: true }));
+    expect(screen.getByRole("dialog", { name: "b" })).not.toHaveTextContent("left");
   });
 });
 describe("materials", () => {

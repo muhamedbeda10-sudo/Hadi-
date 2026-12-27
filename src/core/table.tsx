@@ -65,7 +65,7 @@ export interface Column<T> {
   total?: "sum" | ((rows: T[]) => ReactNode);
   /** What the column means, for the card of `Explains`: over its head, and over each of its cells with the name of the row and the figure. A function gets the row, or null for the head, so that a cell says what its own figure is made of; null says nothing. */
   about?: Meaning | ((row: T | null) => Meaning | null);
-  /** Whether the column has anything to say about this row. Where it gives false the cell is empty, a card leaves the line out, and the row counts nowhere for this column: not in the filters, the total or the export, and in the sort it comes last. A `total` that is a function gets the other rows alone. For a part an order does not have; what is not known yet stays a dash. */
+  /** Whether the column has anything to say about this row. Where it gives false the cell is empty, a card leaves the line out, and the row counts nowhere for this column: not in the filters, the total or the export, and in the sort it comes last. A `total` that is a function gets the other rows alone, and where there is none no total is shown. For a part an order does not have; what is not known yet stays a dash. */
   applies?: (row: T) => boolean;
   /** What the figure is held to, such as what was asked for beside what a station made. The cell fills up as the figure comes near it: full when it is reached, bold where it stopped on the way, pale at 0. Null leaves the cell as it is. */
   of?: (row: T) => number | null | undefined;
@@ -490,10 +490,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
     return n;
   }, [grouped, chosen, rowKey]);
   const addUp = useCallback(
-    (c: Column<T>, of: T[]): ReactNode =>
-      c.total === "sum"
-        ? format.number(of.reduce((s, r) => s + (Number(c.value(r)) || 0), 0))
-        : c.total?.(c.applies ? of.filter(c.applies) : of),
+    (c: Column<T>, all: T[]): ReactNode => {
+      const of = c.applies ? all.filter(c.applies) : all;
+      // Rows, and not one that the column speaks of: no total, and not a 0 or an average of nothing.
+      if (all.length && !of.length) return null;
+      return c.total === "sum" ? format.number(of.reduce((s, r) => s + (Number(c.value(r)) || 0), 0)) : c.total?.(of);
+    },
     [format],
   );
   const groupTotals = useMemo(() => {
@@ -1744,5 +1746,5 @@ export function toCsv<T>(rows: T[], columns: Column<T>[]): string {
       s = `'${s}`;
     return /[",;\t\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return `\ufeff${[columns.map((c) => q(c.group ? `${c.group} ${c.header}` : c.header)), ...rows.map((r) => columns.map((c) => q(c.value(r))))].map((l) => l.join(",")).join("\r\n")}`;
+  return `\ufeff${[columns.map((c) => q(c.group ? `${c.group} ${c.header}` : c.header)), ...rows.map((r) => columns.map((c) => q(missing(c, r) ? null : c.value(r))))].map((l) => l.join(",")).join("\r\n")}`;
 }

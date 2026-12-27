@@ -1203,7 +1203,28 @@ describe("a table with many columns", () => {
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
     expect(onExport.mock.results[0]!.value).not.toContain("7");
     await userEvent.click(screen.getByRole("button", { name: "Filter: Cut" }));
-    expect([...document.querySelectorAll(".hd-values label")].map((e) => e.textContent)).not.toContain("71");
+    const offered = [...document.querySelectorAll(".hd-values label")].map((e) => e.textContent);
+    expect(offered).not.toContain("71");
+    // Under the dash stands what is not known, and not what does not belong.
+    expect(offered).toContain("—1");
+  });
+  it("a file written with the application's own columns leaves it out too", () => {
+    const own: H.Column<Part> = { ...cut, value: (r) => (r.has ? r.cut : Number.parseInt("asked", 10)) };
+    expect(H.toCsv(parts, [id, own]).trim().split(/\r?\n/)[5]).toBe("e,");
+  });
+  it("a total stands only where the column speaks of a row", () => {
+    table({ groupBy: { key: (r) => (r.has ? "with" : "without") } });
+    const totals = [...document.querySelectorAll('tr.hd-group [data-column="cut"]')].map((e) => e.textContent);
+    expect(totals).toEqual(["1,013", ""]);
+  });
+  it("lines come with the tenth column", () => {
+    const of = (n: number) =>
+      Array.from({ length: n }, (_, i): H.Column<Part> => ({ ...id, id: `c${i}`, pinned: false }));
+    const { unmount } = table({ columns: of(9) });
+    expect(document.querySelector("table")).not.toHaveAttribute("data-many");
+    unmount();
+    table({ columns: of(10) });
+    expect(document.querySelector("table")).toHaveAttribute("data-many");
   });
   it("nothing is asked about a row the column does not apply to, by a total or a filter either", async () => {
     interface Order {

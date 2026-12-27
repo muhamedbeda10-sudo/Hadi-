@@ -115,10 +115,11 @@ For rows that go through stages, one part or several. First where each part stop
 import { StageStop, stoppedAt } from "hadi-ui/production";
 
 // One order: { id, parts: { cover: { asked: 30, made: { cut: 30, weld: 22 } } } }. A part it does not have is not there.
+// `parts` and `stations` are lists of { id, name }, the stations in the order of the work; `view` is the page's own state, "first" or "every".
 const stagesOf = (p) => stations.map((s) => ({ name: s.name, done: p.made[s.id] ?? 0 }));
 
 const first = parts.map(({ id, name }) => ({ id, header: name, width: 190,
-  applies: (r) => !!r.parts[id],
+  applies: (r) => r.parts[id]?.asked > 0,
   value: (r) => { const at = stoppedAt(r.parts[id].asked, stagesOf(r.parts[id]));
     return at ? `${at.at}. ${at.name}` : `${stations.length + 1}. Finished`; },
   cell: (r) => <StageStop name={`${r.id}, ${name}`} quantity={r.parts[id].asked} stages={stagesOf(r.parts[id])} /> }));
@@ -132,7 +133,7 @@ const every = parts.flatMap(({ id, name }) => {
   ];
 });
 
-<DataTable key={view} name={`plan-${view}`} phone={view === "first" ? "cards" : "scroll"} columns={[order, ...(view === "first" ? first : every)]} … />
+<DataTable key={view} name={`plan-${view}`} phone={view === "first" ? "cards" : "scroll"} columns={[orderColumn, ...(view === "first" ? first : every)]} … />
 ```
 
 - **It stops at the first stage that has not made all that was asked,** and what is left is what is left there, not at the last stage. Asked 30, cut 30, weld 22, painted 12: "Weld 8 left". An application that counts it another way gives `stopped`, and asks one function of its own for the cell and for `value`.

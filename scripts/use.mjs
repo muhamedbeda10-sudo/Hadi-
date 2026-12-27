@@ -2496,6 +2496,18 @@ const manyColumns = async ([lang, theme, width]) => {
     const r = e.getBoundingClientRect();
     return [r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, e.querySelectorAll("dt").length];
   });
+  // As narrow as a person can drag a column: the figure is whole, under the name.
+  const whole = await cell.evaluate((e) => {
+    const box = e.parentElement,
+      was = e.style.cssText;
+    e.style.inlineSize = "36px";
+    const words = e.querySelector("b + span");
+    words.textContent = words.textContent.replace(/\d+/, "1,000");
+    const fits = words.scrollWidth <= 37 && words.getBoundingClientRect().width <= 37;
+    e.style.cssText = was;
+    return fits && !!box;
+  });
+  say(`${who} what is left is whole in the narrowest column`, whole);
   say(`${who} a press shows every stage, inside the window`, seen[0] && seen[1] === 5, `${seen}`);
   await clean("the stages of one cell");
   await page.keyboard.press("Escape");
@@ -2552,6 +2564,43 @@ const manyColumns = async ([lang, theme, width]) => {
       drawn: ground[0] !== getComputedStyle(part).backgroundColor && ground[1].includes("gradient"),
     };
   });
+  // In places the gallery has none of: a group that holds the pinned column, and a table opened inside this one.
+  const kept = await region.evaluate((box) => {
+    const table = box.querySelector("table"),
+      rtl = getComputedStyle(box).direction === "rtl",
+      [, name] = table.querySelectorAll(".hd-part-name"),
+      head = name.closest("th"),
+      start = (e) => (rtl ? e.getBoundingClientRect().right : e.getBoundingClientRect().left),
+      pinned = head.hasAttribute("data-pin");
+    head.setAttribute("data-pin", "");
+    const off = Math.abs(start(name) - start(head));
+    if (!pinned) head.removeAttribute("data-pin");
+    const small = [...document.querySelectorAll(".hd-table:not([data-many])")]
+      .find((t) => t.querySelector("thead .hd-grip"))
+      .cloneNode(true);
+    table.querySelector("tbody td").append(small);
+    const lines = [...small.querySelectorAll("[data-column]")].filter(
+        (e) => parseFloat(getComputedStyle(e).borderInlineStartWidth) > 0,
+      ).length,
+      grip = getComputedStyle(small.querySelector("thead .hd-grip")).backgroundImage !== "none";
+    small.remove();
+    // The colour of what is pale against its ground, by the rule of WCAG.
+    const draw = document.createElement("canvas").getContext("2d", { willReadFrequently: true }),
+      light = (c) => {
+        draw.fillStyle = c;
+        draw.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...draw.getImageData(0, 0, 1, 1).data].map((v) =>
+          v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      },
+      pale = getComputedStyle(table.querySelector("tbody [data-empty]")),
+      [a, b] = [light(pale.color), light(pale.backgroundColor)].sort((x, y) => y - x);
+    return { off, lines, grip, contrast: (a + 0.05) / (b + 0.05) };
+  });
+  say(`${who} the name of a pinned group stands at its start`, kept.off <= 30, `${kept.off} px`);
+  say(`${who} a table opened inside keeps its own look`, kept.lines === 0 && kept.grip, JSON.stringify(kept));
+  say(`${who} what is pale can be read`, kept.contrast >= 4.5, `${kept.contrast}`);
   say(
     `${who} the weight says where it stopped`,
     `${told.weights}` === "700,500,400" && told.drawn,

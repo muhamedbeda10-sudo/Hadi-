@@ -100,7 +100,7 @@ export function StageCell({ quantity, stages, heldAt }: { quantity: number; stag
     </span>
   );
 }
-/** Where the work stopped: the first stage that has not made all of it, and what is left there. `at` is the number of the stage, from 1, so that a column sorts in the order of the work. Null when every stage has made all. */
+/** Where the work stopped: the first stage that has not made all of it, and what is left there. `at` is the number of the stage, from 1, so that a column sorts in the order of the work. Null when no stage lacks any, so also where nothing was asked for: leave such a row out with `applies`, or it reads as finished. */
 export const stoppedAt = (quantity: number, stages: Stage[]): { at: number; name: string; left: number } | null => {
   const i = stages.findIndex((s) => s.done < quantity),
     s = stages[i];
@@ -127,7 +127,7 @@ export function StageStop({
     n = format.number;
   // Nothing asked for, or no way to go: that is not "finished".
   if (!stages.length || !(quantity > 0)) return UNKNOWN;
-  const leftAt = (s: Stage) => (s.name === stopped?.name ? stopped.left : quantity - s.done);
+  const leftAt = (s: Stage) => (!stopped ? 0 : s.name === stopped.name ? stopped.left : quantity - s.done);
   return (
     <Popover
       label={name}

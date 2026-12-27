@@ -374,7 +374,7 @@ export const behaviour = {
     "One cell in place of a column for each stage. `stoppedAt` gives its column the value to sort and filter by, in the order of the work.",
     "A press, Enter or Space shows every stage; Escape or a press outside closes it.",
     "All of it made: finished, in words. No stages, or nothing asked for: a dash. It stops at the first stage that lacks some; `stopped` says otherwise where the application knows better.",
-    "Keeps to one line and its bar: a long name is cut, never the figure. The panel stays in the window.",
+    "In a narrow column what is left goes under the name: a very long name is cut, never the figure. The panel stays in the window.",
     "The words say the place and what is left; the bar is hidden.",
   ],
   AvailabilityMatrix: [
