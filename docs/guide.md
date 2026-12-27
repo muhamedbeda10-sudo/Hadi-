@@ -320,6 +320,8 @@ A figure nobody can check is not believed, and two figures that disagree stop th
    - **Not in a card:** the number, the state or the name of the column over again; a definition or a source with nothing else. Words that would stand over any row are a definition, and it belongs on the head.
    - **One drawing, two at most,** and three or four facts: a card is read in a few seconds.
    - **First find the news, and leave a card out only where there is truly none.** The facts come from what the application has kept, and are never made up to fill a card. What it does not keep yet and people would want is a proposal in the report.
+   - **A card reads its facts afresh each time it opens.** One that shows an earlier reading contradicts its own row after a save.
+   - **Several that stand equal at the top:** the card names none of them as the highest, and says how many share it.
    - **The same record has the same card on every page:** one function makes it. It shows nobody what they may not see elsewhere, a name and a price above all.
 
 ## Which shape for what
