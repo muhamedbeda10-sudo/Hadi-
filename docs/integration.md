@@ -149,6 +149,31 @@ const every = parts.flatMap(({ id, name }) => {
 - A cell that is only a dash is pale by itself when `cell` gives the dash as plain text, not inside an element.
 - Leave the ground of the cells, their lines and their alignment to the table: css of the application's own that greys cells or centres figures goes.
 
+## Life in a table of figures
+
+For figures of one kind beside each other, such as machines by day. Each part stands alone, and a table that gives none of them looks as it did.
+
+```tsx
+<DataTable
+  groupBy={{ key: (r) => r.hall, hue: (hall) => halls.indexOf(hall) + 1 }}
+  columns={[
+    machineColumn,
+    ...days.map((d) => ({ id: d.id, header: d.name, kind: "number", width: 80,
+      value: (r) => r.made[d.id],
+      level: { usual: (r) => (d.off ? null : r.usualDay) },
+      now: d.id === today })),
+  ]}
+  …
+/>
+```
+
+- **`level` holds each figure to the usual of its row.** The cell fills from its foot and is full at the usual. Under half of it and over double it, the figure is bold with an arrow and the colour of a warning, and a screen reader hears "under half of the usual 120". Exactly half and exactly double are still usual. The foot of the table says how to read it, so the page writes no key of its own.
+- **What is usual is the application's to say,** and a rule of its own: over which days, with or without the days off. Say it once, in `about` of the column. Null where it is not known or nothing is expected: no fill and no arrow. A 0 on a day of work is under half; a day nobody recorded is null in `value`, and stays a dash.
+- `better: "more"` where much is good, `"less"` where little is, such as scrap: the good side keeps its arrow and has no warning. Left out, both sides warn, which suits a page that asks whether a day was recorded right.
+- **`hue` gives a group a colour,** 1 to 4 and then again, with a line of it down its rows. Tie the number to the group in a list of the application's own, not to the place it has on the page. A tone, such as `"danger"`, only where the group itself is a state. The colour stands beside the name and never in its place.
+- **`now`** marks one column, from its head to the foot. One in a table.
+- `level` and `of` do not go together in one column: `of` is how far a figure has come to what was asked, `level` how it stands to what is usual. A total shows no level. Both want numbers: a figure that comes from the server as text shows neither.
+
 ## The parts of an order in one cell
 
 One small upright bar for each part, as high as its finished units of the quantity, for a list of orders.

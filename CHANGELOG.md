@@ -4,14 +4,48 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.22.0 (2026-12-27)
 
-A new dark, by the owner's word of 27 December 2026: "the dark look is greenish and I do not like it", and by the shade they chose that day. Not urgent. The light is as it was.
+A new dark, and clearer words and figures in the light too. By the owner's words of 27 December 2026: "the dark look is greenish and I do not like it", the shade they chose that day, and "make the figures and the writing clearer". Tried on the gallery alone, in Chrome. Not urgent.
 
-- **The greys of the dark have no colour in them.** Every grey of Hadi's dark leaned to green: the ground, the cards, the head of a table, the lines and the words. Now they are a soft charcoal: ground `#141414`, card and table `#1e1e1f`, head `#2a2a2b`, lines `#383839`, words `#e6e6e6`, quiet words `#b4b4b5`. Green is left for the brand, what is pressed and what is good.
-- **Clearer steps.** Lines on a card went from 1.29 to 1.42 (contrast to what is under them), the stronger lines from 1.47 to 1.83, the head of a table from 1.13 to 1.16. Words on a card read at 13.4 and quiet words at 8.0 (15.3 and 7.3 before; 4.5 is what is asked).
-- **The faint grounds of the states** (badges, notices, a chosen row) are a little lighter, so that they stand out from the lighter card as they did.
-- **The steel of the signs and of the scene behind the way in** is plain grey in the dark, and so is the floor of the scene, which took the brand's colour before. What the factory makes keeps the brand's.
+- **The greys of the dark have no colour in them.** Every grey of Hadi's dark leaned to green. Now they are a soft charcoal: ground `#141414`, card and table `#1e1e1f`, head of a table `#2a2a2b`, lines `#383839`, words `#f2f2f2`, quiet words `#c8c8c9`. Green is left for the brand, what is pressed and what is good.
+- **The edge of a card and of a table is seen in the dark.** A card hardly differs from its ground there (1.11, 1.09 before), so its edge is the stronger line now: 2.02 on the ground and 1.83 on the card, 1.40 and 1.29 before. It has a name of its own, `--hd-card-line`.
+- **Quiet words are clearer:** 9.96 on a card in the dark (7.32 before) and 8.23 in the light (6.23). `soft` moves with them.
+- **Words and figures are larger, in the light and the dark.** Nothing that is read in quiet words is under 14 px any more but three: the heads and the second lines of a compact table (13, were 12), the words of the axes in a chart (13, were 12), and the words under the signs of a narrow menu (as they were).
 
-**How to move over.** Nothing to write. In the dark, every page of an application on Hadi's own colours looks different; the light and paper do not. An application that gives its own `look` changes only where it leaves a colour to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some greys of the dark and leaves others gives all ten now (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) or none. One that wrote neutral greys of its own over the green ones, as the same shade, takes them out. A test that holds a dark colour of Hadi as a number is written anew.
+| | Comfortable | Compact |
+|---|---|---|
+| Notes, heads of a table (`fs-note`) | 14, was 12 | 14, was 12; in a table 13 |
+| Tables (`fs-table`) | 15, was 14 | 14, was 13 |
+| Words (`fs-body`) | 15, was 14 | 15, was 14 |
+| Headings (`fs-heading`), titles (`fs-title`) | 18 and 24, as before | 17 and 21, were 16 and 20 |
+| Large figures (`fs-figure`) | 36, was 32 | 28, was 24 |
+
+  Figures in a `DataTable` weigh 600 (500 before). Large and larger text, which a person chooses, grew with them. The board is as it was.
+- **The signs have more depth in the dark:** a fuller colour, and more between their three sides. Their steel is plain grey.
+- **The scene behind the way in stands on the ground of the page** in the dark, `--hd-bg`, with lines that take a little of the brand. The floor was the brand's colour before. What the factory makes keeps the brand's.
+- **The faint grounds of the states** (badges, notices, a chosen row) are a little lighter in the dark, so that they stand out from the lighter card as they did.
+
+**How to move over.** Nothing to write. What looks different, and is to be looked at once in the application:
+
+- **Every page, in the light and the dark:** words and rows are a little larger. A row of one line in a table keeps its height; one with a word under a word grows by a few pixels, and a page shows about a row less. Look at the heads of narrow columns first: one that just fitted is cut a letter or two sooner, so give it a few pixels. An application that wrote sizes over Hadi's (`--hd-fs-…`) keeps its own.
+- **Every page in the dark.** Paper keeps its colours.
+- **An application with its own `look`** keeps its colours and gets the sizes. In the dark its colours change only where it leaves one to Hadi, and `lookLeft(look, ["dark"])` names those: one that gives some of the ten greys (`bg`, `surface`, `quiet`, `text`, `soft`, `muted`, `border`, `track`, `edge`, `rule`) and leaves others now gives all of them, or none. The edge of its cards is its own `border`. Two things change that `lookLeft` does not name: the floor of the scene behind the way in is its own `bg`, and the signs are fuller.
+- **An application that already laid grey over Hadi's green** in the dark can delete that.
+- A test that holds a dark colour or a size of Hadi as a number is written anew.
+
+## 0.21.0 (2026-12-27)
+
+Out on the day it was asked for, by the owner's word of 27 December not to wait for the Thursday.
+
+**Life in the tables,** by the owner's word of 27 December 2026 about a table of plain figures on white. Off until an application gives it. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`level` of a column:** the cell fills up to the usual of its row. What is usual is calm; under half and over double have an arrow, bold figures and the colour of a warning, with words for a screen reader. `better` says which side is the good one and takes the warning from it. The foot of the table says how to read it. On a phone's card it is a bar under the figure, and paper keeps it.
+- **`hue` of `groupBy`:** a colour for the row of each group, with a line of it down the side of its rows.
+- **`now` of a column:** today among the days, marked from its head to the foot.
+- **The name of a group runs on** over the empty cells beside a pinned column, up to the first column with a total. It was squeezed into the pinned column and wrapped there. This one comes by itself. Where the first column after the name has a total, the name still keeps to its own column: give that `width`.
+- Marking cells or cards with the mouse and copying them takes the figures alone, without what is said only to a screen reader. This one comes by itself.
+- In a list of 5,000 rows with 14 such columns, scrolling was 10 to 20% slower than with plain figures. A table without them is as it was.
+
+**How to move over:** nothing has to change. A page of figures by day or by week gives `level`, `hue` and `now`, and drops its own colours and its own key. "Life in a table of figures" in `docs/integration.md`.
 
 ## 0.20.0 (2026-12-27)
 

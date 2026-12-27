@@ -2729,6 +2729,121 @@ await Promise.all(
     ["ar", "light", 390],
   ].map(manyColumns),
 );
+// A level in the cell, a colour for each group and the column of now.
+const levels = async ([lang, theme, width]) => {
+  const phone = width < 640,
+    context = await browser.newContext({
+      viewport: { width, height: 900 },
+      ...(phone ? { hasTouch: true, isMobile: true } : {}),
+    }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} levels]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}&density=compact#/table`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const table = page.locator(".hd-table-wrap", { has: page.locator(".hd-level-key") }).first();
+  await table.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const seen = await table.evaluate((wrap) => {
+    const rtl = getComputedStyle(wrap).direction === "rtl",
+      all = [...wrap.querySelectorAll("[data-level]:not(.hd-level-key *)")],
+      odd = all.filter((e) => e.dataset.level !== "usual"),
+      calm = all.find((e) => e.dataset.level === "usual"),
+      look = (e) => [getComputedStyle(e).backgroundImage, getComputedStyle(e).fontWeight].join(),
+      // The arrow is clear of the figure, also of one that fills the narrowest column a person can make.
+      clear = odd.every((e) => {
+        const at = getComputedStyle(e, "::before");
+        if (at.position !== "absolute") return true;
+        const digits = e.firstChild,
+          was = digits.textContent,
+          words = document.createRange();
+        digits.textContent = "123,456";
+        words.selectNodeContents(digits);
+        const line = words.getBoundingClientRect(),
+          size = parseFloat(getComputedStyle(e).fontSize),
+          // The top of the digits in their line.
+          top = (line.top + line.bottom) / 2 - size * 0.37;
+        digits.textContent = was;
+        return e.getBoundingClientRect().top + parseFloat(at.top) + parseFloat(at.height) <= top + 0.5;
+      }),
+      copied = (() => {
+        const mark = getSelection();
+        mark.selectAllChildren(odd[0].parentElement);
+        const text = mark.toString();
+        mark.removeAllRanges();
+        return !/usual|المعتاد/.test(text) || !odd[0].closest("table");
+      })(),
+      heads = [...wrap.querySelectorAll(".hd-group")].map((e) => getComputedStyle(e.firstElementChild).backgroundColor),
+      grounds = [...wrap.querySelectorAll(".hd-cards>.hd-group")].map((e) => getComputedStyle(e).backgroundColor);
+    return {
+      odd: odd.length,
+      arrows: odd.every((e) => /[▲▼]/.test(getComputedStyle(e, "::before").content)),
+      quiet: getComputedStyle(calm, "::before").content === "none",
+      apart: look(odd[0]) !== look(calm),
+      clear,
+      copied,
+      colours: new Set(grounds.length ? grounds : heads).size,
+      now: wrap.querySelectorAll("[data-now]").length,
+      words: odd.every((e) => e.querySelector(".hd-sr")),
+      // In one line, though the pinned column is narrower than its words.
+      ahead: [...wrap.querySelectorAll("tr.hd-group")].every((row) => {
+        const name = row.querySelector(".hd-group-name").getBoundingClientRect(),
+          total = row.querySelector("td:not([data-under],.hd-lead)").getBoundingClientRect();
+        return rtl ? name.left >= total.right : name.right <= total.left;
+      }),
+      oneLine: [...wrap.querySelectorAll("tr.hd-group .hd-group-name>:last-child")].every(
+        (e) => e.getClientRects().length === 1 && e.offsetHeight < 1.8 * parseFloat(getComputedStyle(e).fontSize),
+      ),
+    };
+  });
+  say(
+    `${who} only the unusual speaks: an arrow, another ground and words, beside the figure`,
+    seen.odd > 5 && seen.arrows && seen.quiet && seen.apart && seen.clear && seen.words && seen.copied,
+    JSON.stringify(seen),
+  );
+  say(`${who} the name of a group stands in one line, clear of the totals`, seen.oneLine && seen.ahead);
+  // Moved sideways, also with a name longer than its room, no row changes its height.
+  const still = await table.evaluate(async (wrap) => {
+    const box = wrap.querySelector(".hd-scroll"),
+      rows = [...wrap.querySelectorAll("tr.hd-group")];
+    if (!box) return true;
+    const name = rows[0].querySelector(".hd-group-name>:last-child"),
+      was = name.innerHTML,
+      width = wrap.style.inlineSize;
+    name.textContent = "A long name of a hall ".repeat(6);
+    wrap.style.inlineSize = "560px";
+    const high = async (by) => {
+      box.scrollLeft = by;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return [wrap.hasAttribute("data-moved"), `${rows.map((r) => r.offsetHeight)}`];
+    };
+    const rest = await high(0),
+      moved = await high(getComputedStyle(box).direction === "rtl" ? -40 : 40);
+    await high(0);
+    name.innerHTML = was;
+    wrap.style.inlineSize = width;
+    return !rest[0] && moved[0] && rest[1] === moved[1];
+  });
+  say(`${who} moved sideways the rows of the groups keep their height`, still);
+  say(`${who} each group has its colour, and now is marked`, seen.colours === 3 && seen.now > 5, JSON.stringify(seen));
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+  say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  await table.getByText(L("Figures alone", "الأرقام وحدها"), { exact: true }).click();
+  const plain = await page
+    .getByText(L("Figures alone", "الأرقام وحدها"), { exact: true })
+    .evaluate((e) => e.closest(".hd-table-wrap").querySelectorAll("[data-level],[data-hue],[data-now]").length);
+  say(`${who} a table that asks for none of it has none`, plain === 0, `${plain}`);
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 390],
+    ["en", "dark", 390],
+  ].map(levels),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);
