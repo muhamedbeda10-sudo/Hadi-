@@ -60,12 +60,17 @@ The way of working, in force since it stands on the main version:
 
 Five new pieces, and what the first application that tried 0.18.0 found. A calculation, a permission and what is stored stay as they were.
 
-**Urgent:** two faults that can take away what nobody meant to, tried in a real browser; no loss was reported.
+**Urgent:** three faults that can take away what nobody meant to, tried in a real browser; no loss was reported.
 
+- **What was typed thrown away by "Keep editing".** `Dialog` with `dirty`, a drawer too, in every version up to 0.18.1: the second press of a double one on "Keep editing", by mouse or finger, falls on the button that comes back under it. Where that is a "Cancel" that closes at once, the window closes with what was typed.
+- **What was typed about one record thrown away under the question about another.** `Dialog` with `dirty`, in every version up to 0.18.1, and `SidePanel` with `dirty`, in 0.18.0 and 0.18.1: where another record comes in while "Discard?" stands open, "Discard" closes that one, with what was typed there.
 - **Two deleted in place of one.** `Comments` and `Papers`, in every version from 0.7.0 to 0.18.1: the second press of a double one on the bin deletes the next comment or paper too, which came under the hand. Only where `onDelete` takes it off at once; an application that asks first is not reached.
-- **What was typed about one record thrown away under the question about another.** `SidePanel` with `dirty`, in 0.18.0 and 0.18.1: where another record comes into the panel while "Discard?" stands open, "Discard" closes that one, with what was typed there.
-- **Until this version is taken,** as a small change: `onDelete` asks first with `useConfirm`, which stays after it too, and the panel gets `key={record.id}`, which goes out again.
-- **What is gone already:** a comment or a paper deleted within a second of another by the same person, where the application's log or a backup shows it.
+- **Until this version is taken,** as a small change:
+  - The "Cancel" of a `Dialog` with `dirty` does nothing on a second press: `onClick={(e) => e.detail < 2 && close()}`. It goes out again with this version.
+  - A `Dialog` with `dirty` that shows one record after another gets `key={record.id}`. It stays after this version: without it the question goes only where the title is another one.
+  - A `SidePanel` with `dirty` gets `key={record.id}`. In this version `panelKey={record.id}` or `steps` takes its place; with none of them the fault is still there.
+  - `onDelete` asks first with `useConfirm`, and may stay so.
+- **What is gone already:** a comment or a paper deleted within a second of another by the same person, where the application's log or a backup shows it. What was typed and never saved is in no log.
 
 What is new:
 
