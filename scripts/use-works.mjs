@@ -377,6 +377,9 @@ const helps = async (how) => {
     await page.locator(".hd-assistant textarea").fill("");
     await page.locator(".hd-asks button").first().click();
     const begin = page.locator(".hd-walkcard .hd-btn-main");
+    // Read first, as a person does: a press right after the last one, on the same spot, is held back.
+    await begin.waitFor();
+    await page.waitForTimeout(700);
     await begin.click();
     say(`${who} the steps run on the page`, await here(".hd-stepbar"));
     // A short list in the middle of a page keeps its height: only the list that fills the page, or the page, makes room for the bar.

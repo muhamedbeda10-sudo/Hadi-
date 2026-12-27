@@ -4,7 +4,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.25.0 (2026-12-27)
 
-The assistant on its own, as an application on a phone, and two repairs in the one beside a page. Asked for by one application. Not urgent. Tried on the gallery and on made-up pages in Chrome, with a played keyboard and a played notch; never on a real phone.
+The assistant on its own, as an application on a phone, and repairs that come by themselves: in the assistant, the side panel, the bar of steps, filters and tabs. Asked for by one application, with what it found while using 0.24.0. Not urgent. Tried on the gallery and on made-up pages in Chrome, with a played keyboard and a played notch; never on a real phone.
 
 **Two repairs come by themselves:**
 
@@ -27,6 +27,14 @@ The assistant on its own, as an application on a phone, and two repairs in the o
 **A double press in the assistant** no longer reaches what came under the hand: a next question pressed twice carried out the proposal of its answer, a conversation pressed twice pressed something in itself, and the second press on "Send" stopped the answer.
 
 - **The steps say it too: beside first, a page when enlarged.** Where pages are planned (`plan-app`), put in order (`arrange-screens`) and looked at (S14 in `checklist.md`). `plan-app` still said that a record has its own page, reached from a list.
+
+**What the same application found elsewhere, and its brothers.** They come by themselves.
+
+- **`StepBar` on a phone stands over the menu at the foot.** An application that moved it in its own CSS can take that out; its own `--hd-foot-bar` still wins.
+- **A double press on Next, Back or Done of a `StepBar` is one step.** Two presses less than half a second apart count as one. Enter is never held.
+- **The same second press elsewhere** reaches nothing any more: a card taken off `OwnDashboard`, "Choose all", "Clear" and the cross of a filter, moving a column, Full screen, Fit the width.
+- **`MultiSelect`, a `Combobox` with `look="filter"` and the filters of a table keep what is chosen in their list,** with 0, when no row has it any more, so that it can be taken off.
+- **`Tabs` bring the open one into sight in their own row,** also when the row gets another width or tabs come later.
 
 **How to move over.** Nothing has to change. An application that held the panel in the window with styles of its own takes them out. An application with a stylesheet of its own over `.hd-assistant-down` or `.hd-answer-tools` takes those lines out. One that built the standing alone by itself takes `onClose` out of `Assistant`, and its own rules for the window, the notch, the keyboard, the photos and the missing connection with it; `viewport-fit=cover` has to stand in its page, and no second `<main>` around it.
 

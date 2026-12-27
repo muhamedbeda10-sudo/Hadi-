@@ -615,11 +615,26 @@ export function SidePanel({
     const el = panel.current,
       beside = el?.parentElement;
     if (!el || small || !beside?.matches(".hd-beside")) return;
+    // What it scrolls in: an area of the application's own, the panel it lies in, or the page, where the bar on top covers a part.
+    let area = beside.parentElement;
+    while (area && area !== document.body && !/auto|scroll|hidden/.test(getComputedStyle(area).overflowY))
+      area = area.parentElement;
+    if (area === document.body) area = null;
+    const bar = area ? null : (el.closest(".hd-shell")?.querySelector<HTMLElement>(".hd-workbar,.hd-smallbar") ?? null);
     let next = 0,
       was = "";
     const place = () => {
-        const now = `${Math.max(0, Math.floor(el.getBoundingClientRect().top))}px`;
-        if (now !== was) el.style.setProperty("--hd-panel-top", (was = now));
+        const box = area?.getBoundingClientRect(),
+          under = bar?.offsetHeight ?? 0,
+          first = box ? box.top : under,
+          foot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hd-bottom-size")) || 0,
+          end = box ? Math.min(box.bottom, window.innerHeight) : window.innerHeight - foot,
+          room = Math.ceil(end - Math.max(first, el.getBoundingClientRect().top)),
+          now = `${Math.max(Math.min(320, end - first), room)}px`;
+        if (`${under} ${now}` === was) return;
+        was = `${under} ${now}`;
+        el.style.setProperty("--hd-beside-top", `${under}px`);
+        el.style.setProperty("--hd-panel-room", now);
       },
       soon = () => {
         cancelAnimationFrame(next);
@@ -629,6 +644,7 @@ export function SidePanel({
     place();
     see?.observe(beside);
     see?.observe(document.body);
+    if (bar) see?.observe(bar);
     window.addEventListener("scroll", soon, { capture: true, passive: true });
     window.addEventListener("resize", soon);
     return () => {
@@ -636,7 +652,8 @@ export function SidePanel({
       see?.disconnect();
       window.removeEventListener("scroll", soon, true);
       window.removeEventListener("resize", soon);
-      el.style.removeProperty("--hd-panel-top");
+      el.style.removeProperty("--hd-beside-top");
+      el.style.removeProperty("--hd-panel-room");
     };
   }, [small]);
   useEffect(() => {
