@@ -118,14 +118,19 @@ import { StageStop, stoppedAt } from "hadi-ui/production";
 // `parts` and `stations` are lists of { id, name }, the stations in the order of the work; `view` is the page's own state, "first" or "every".
 const stagesOf = (p) => stations.map((s) => ({ name: s.name, done: p.made[s.id] ?? 0 }));
 
+// Neither a part that is not there nor one with nothing asked for.
+const has = (id) => (r) => !!r.parts[id] && r.parts[id].asked !== 0;
+
 const first = parts.map(({ id, name }) => ({ id, header: name, width: 190,
-  applies: (r) => r.parts[id]?.asked > 0,
-  value: (r) => { const at = stoppedAt(r.parts[id].asked, stagesOf(r.parts[id]));
+  applies: has(id),
+  // Asked for, and not known yet how many: a dash.
+  value: (r) => { if (r.parts[id].asked == null) return null;
+    const at = stoppedAt(r.parts[id].asked, stagesOf(r.parts[id]));
     return at ? `${at.at}. ${at.name}` : `${stations.length + 1}. Finished`; },
   cell: (r) => <StageStop name={`${r.id}, ${name}`} quantity={r.parts[id].asked} stages={stagesOf(r.parts[id])} /> }));
 
 const every = parts.flatMap(({ id, name }) => {
-  const same = { group: name, kind: "number", applies: (r) => !!r.parts[id] };
+  const same = { group: name, kind: "number", applies: has(id) };
   return [
     { ...same, id: `${id}.asked`, header: "Asked", width: 76, value: (r) => r.parts[id].asked },
     ...stations.map((s) => ({ ...same, id: `${id}.${s.id}`, header: s.name, width: 68,
