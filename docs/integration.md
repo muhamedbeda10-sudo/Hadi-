@@ -94,7 +94,7 @@ Rows chosen with `bulk` stay chosen from page to page, and all of them reach the
 
 A table with `groupBy` makes its groups of the rows of the page: send them sorted by group. It shows no count and no total for a group then, since a group may go on on the next page; say them in `head` from what the server sent.
 
-With a server or without, closed groups open by themselves while a filter in a column's head holds rows back. A filter of the page's own, in a strip over the table, the table cannot see: say it, `groupBy={{ key, closed, narrowed: line ?? "" }}`, or what it finds stays out of sight in a closed group. Several filters are one text: `narrowed: [line, state].filter(Boolean).join()`.
+With a server or without, closed groups open by themselves while a filter in a column's head holds rows back. A filter of the page's own, in a strip over the table, the table cannot see: say it, `groupBy={{ key, closed, narrowed: line ?? "" }}`, or what it finds stays out of sight in a closed group. Several filters are one text: `narrowed: [line, state].filter(Boolean).join()`. Where the rows are fetched, say the filter that the rows on screen came with, not the one just pressed, or the groups move before the rows do.
 
 Permissions belong to the server. `allowed(items, rights)` only keeps a menu short.
 
