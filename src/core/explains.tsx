@@ -494,18 +494,19 @@ function Shares({ label, of }: NonNullable<Meaning["shares"]>[number]) {
   );
 }
 const W = 312,
-  SIDE = 16,
-  FOOT = 40;
+  SIDE = 16;
 function Course({ label, names, values, at, tone = "neutral", held, bars }: NonNullable<Meaning["course"]>) {
   const { format, dir, t } = useHadi(),
     id = useId(),
     known = values.filter((v): v is number => v !== null),
     // Over bars there is room for the figure of the highest one: on the bar itself it could not be read.
-    HEAD = bars ? 24 : 14,
-    H = HEAD + 92;
+    HEAD = bars ? 24 : 14;
   if (known.length < (bars ? 1 : 2)) return null;
   const low = Math.min(0, held?.value ?? 0, ...known),
     high = Math.max(0, held?.value ?? 0, ...known),
+    // Under the days a figure below zero has its room; bars that all stand use it for themselves.
+    H = HEAD + 92,
+    FOOT = bars && low === 0 ? 20 : 40,
     turn = (x: number) => (dir === "rtl" ? W - x : x),
     x = (i: number) => turn(SIDE + (i * (W - 2 * SIDE)) / Math.max(1, values.length - 1)),
     y = (v: number) => HEAD + ((high - v) / (high - low || 1)) * (H - HEAD - FOOT);
