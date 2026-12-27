@@ -2,6 +2,25 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+**A table with many columns can be read,** by the owner's word of 27 December 2026 about a plan of 27 columns: the figures and the columns could not be told apart. Tried on the gallery alone, in Chrome; on no application yet.
+
+What comes by itself, in every `DataTable`, and the darker heads and bolder figures in `TreeTable` too:
+
+- **Columns that can be followed down.** In a table with heads in two lines, or with ten columns or more, a thin line stands between the columns and a stronger one where a group of columns ends, from the heads to the foot. The name of the group stands at its start and stays in view while the group does. The words of all heads are darker and bolder, and the head of the column under the hand is lit.
+- **The heads of narrow columns are whole.** The button of a head took 22 pixels from the word of a column of figures, seen or not. With a mouse it lies over the start of the head now, and only while the hand is there. Under a finger, where it always shows, it stands below the word in a column narrower than about 110 pixels, so the heads there are a line higher.
+- **Figures weigh more than what is not there.** Figures are a little bolder, and a cell that holds only a dash is pale.
+
+What an application gives:
+
+- **`StageStop`, one cell in place of a column for each stage:** where the work stopped, what is left there and a bar of the stages; a press shows every stage. `stoppedAt` gives the column its value, so that it filters by stage and sorts in the order of the work. In `hadi-ui/production`.
+- **`of` of a column:** what its figure is held to. The cell fills up as far as the figure has come, is bold where it stopped on the way and pale at 0, so a row shows without reading where it stands.
+- **`applies` of a column:** false for a row that has no such thing. The cell is empty in place of a grey block, a phone's card leaves the line out, and the row counts nowhere for that column, in a total of the application's own neither.
+- **The rule:** a row that goes through stages shows first where it stopped, and every stage second. "Use the space" in the guide.
+
+**How to move over:** nothing has to change. Tables look different by choice: darker heads, figures a little bolder, lines between the columns of wide tables, pale dashes. A figure in a column that it filled to the last pixel may now end in dots, since bolder digits are 1 to 2% wider and the line takes a pixel: look at the narrowest columns of figures and give those `width` a few pixels more. A page whose rows go through stages takes `StageStop` first and `of` and `applies` in its full table ("A table with many columns" in `docs/integration.md`), and drops its own css for grey cells, centred figures and lines between columns.
+
 ## 0.19.0 (2026-12-27)
 
 ### The way of working
