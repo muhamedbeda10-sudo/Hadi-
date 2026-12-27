@@ -12,6 +12,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
   - **The page on security** is shorter: it points to `docs/system.md` in place of telling it again, and a line says only what was sent to the server and what it answered. In a public repository nothing on it, or beside it, says that a weak spot is open.
 
 **How to move over:** only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, and carry over only your addresses, names and labels. What is true in the page is written anew, by one cell, and the opening screen goes into `OPENING`. Measure once again before you compare, since a wait is counted until the page is drawn and the figures of a long table come out higher. The page: take out what `docs/system.md` already says, and in a public repository also the sentence "Not whole yet."; while the repair of a weak spot is open there, all of this waits until it runs.
+
 ## 0.23.0 (2026-12-27)
 
 Cards and tabs that show what waits, drawings in the tables, and news in every card under the hand. Not urgent. Out on the day of the owner's yes, without waiting for the Thursday.
