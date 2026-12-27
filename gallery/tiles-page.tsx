@@ -125,6 +125,7 @@ function Told({ l }: { l: L }) {
         </H.About>
         .
       </p>
+      <H.Explains />
       <div className="g-meanings">
         <div className="hd-meaning">
           <H.MeaningCard of={order()} />
