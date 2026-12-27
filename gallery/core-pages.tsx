@@ -371,6 +371,75 @@ function Loads({ l }: { l: L }) {
     </div>
   );
 }
+/** Machines by day, each figure beside the machine's usual day. All of it is made up. */
+interface Machine {
+  id: string;
+  hall: number;
+  usual: number;
+  days: (number | null)[];
+}
+const MACHINES: Machine[] = Array.from({ length: 18 }, (_, i) => {
+  const usual = 40 + ((i * 37) % 9) * 20;
+  return {
+    id: `M-${String(i + 1).padStart(2, "0")}`,
+    hall: Math.floor(i / 6) + 1,
+    usual,
+    days: Array.from({ length: 7 }, (_, d) => {
+      const k = (i * 5 + d * 11) % 23;
+      if (k === 0) return null;
+      const share = k === 7 ? 0.3 : k === 15 ? 2.3 : k === 19 ? 0.45 : 0.72 + ((i * 7 + d * 13) % 10) / 16;
+      return Math.round(usual * share);
+    }),
+  };
+});
+function Machines({ l }: { l: L }) {
+  const [life, setLife] = useState(true);
+  const days = ["2026-06-07", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-13"],
+    { format } = H.useHadi();
+  return (
+    <H.DataTable
+      full
+      name="gallery-machines"
+      label={l("Machines by day", "الماكينات باليوم")}
+      noun={{
+        one: l("machine", "ماكينة"),
+        two: l("machines", "ماكينتان"),
+        few: l("machines", "ماكينات"),
+        many: l("machines", "ماكينة"),
+        other: l("machines", "ماكينة"),
+      }}
+      phone="cards"
+      toolbar={
+        <H.Segmented
+          label={l("Show", "عرض")}
+          value={life ? "usual" : "plain"}
+          onChange={(v) => setLife(v === "usual")}
+          options={[
+            { value: "usual", label: l("Beside the usual", "بجانب المعتاد") },
+            { value: "plain", label: l("Figures alone", "الأرقام وحدها") },
+          ]}
+        />
+      }
+      rows={MACHINES}
+      rowKey={(r) => r.id}
+      groupBy={{ key: (r) => l(`Hall ${r.hall}`, `صالة ${r.hall}`), hue: life ? (_, of) => of[0]!.hall : undefined }}
+      columns={[
+        { id: "id", header: l("Machine", "الماكينة"), value: (r) => r.id, width: 180, pinned: true },
+        { id: "usual", header: l("Usual day", "اليوم المعتاد"), value: (r) => r.usual, kind: "number", width: 96 },
+        ...days.map((day, d): H.Column<Machine> => ({
+          id: day,
+          header: format.date(day).replace(/ 2026$/, ""),
+          kind: "number",
+          width: 92,
+          value: (r) => r.days[d],
+          level: life ? { usual: (r) => r.usual } : undefined,
+          now: life && d === 5,
+          total: "sum",
+        })),
+      ]}
+    />
+  );
+}
 function Grouped({ l }: { l: L }) {
   const list = rows(l, 240).map((r, i) => ({
     ...r,
@@ -1310,6 +1379,15 @@ export function corePages(l: L): Leaf[] {
           ),
           wide: true,
           node: <Loads l={l} />,
+        },
+        {
+          name: l("A level in the cell", "مستوى جوه الخانة"),
+          note: l(
+            "Each day beside the usual day of its machine: full is the usual, and only under half and over double speak, with an arrow. Halls have a colour, and today is marked.",
+            "كل يوم بجانب اليوم المعتاد لماكينته: الخانة الممتلئة هي المعتاد، ولا يلفت النظر إلا ما قل عن النصف أو زاد عن الضعف، ومعه سهم. ولكل صالة لون، واليوم الحالي معلَّم.",
+          ),
+          wide: true,
+          node: <Machines l={l} />,
         },
         {
           name: l("Long heads", "رؤوس طويلة"),
