@@ -413,6 +413,13 @@ export const behaviour = {
     "Scrolls; the names stay.",
     "Every move is read out.",
   ],
+  useLeave: [
+    "Asks before a control of your own puts something else in a `SidePanel` with typed words in it: `leave(() => setPart(id))`.",
+    "With `dirty` the panel asks, and goes on only after Discard. Without it, or with no panel open, it goes on at once.",
+    "Works in the panel and in the list beside it, in the same `Beside`; not in a window over the page.",
+    "None.",
+    "The question is a dialog; Keep editing leaves everything as it was.",
+  ],
   useZoom: [
     "Zoom for a box of your own that scrolls.",
     "Ctrl and the wheel, two fingers, and `step`, `reset`, `fit` for the buttons.",

@@ -490,9 +490,9 @@ describe("the side panel", () => {
   it("asks before another row of the list, or a control in it, takes the place of typed words", async () => {
     const u = userEvent.setup(),
       part = vi.fn();
-    function Inside() {
+    function Inside({ name = "Lid" }) {
       const leave = H.useLeave();
-      return <button onClick={() => leave(part)}>Lid</button>;
+      return <button onClick={() => leave(part)}>{name}</button>;
     }
     function Page() {
       const [open, setOpen] = useState("A-1");
@@ -504,14 +504,20 @@ describe("the side panel", () => {
             </H.SidePanel>
           }
         >
-          {table({ onOpen: (r) => setOpen(r.id), openKey: open })}
+          <Inside name="Card" />
+          {/* A frame of its own that has no panel hears the one round it. */}
+          <H.Beside>{table({ onOpen: (r) => setOpen(r.id), openKey: open })}</H.Beside>
         </H.Beside>
       );
     }
     show(<Page />);
-    // The one that is open already takes nothing away.
+    // The open row too: a press on it may close the panel, or lead back from a part of it.
     await u.click(screen.getByRole("button", { name: "A-1" }));
-    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    // And a control that stands beside the panel.
+    await u.click(screen.getByRole("button", { name: "Card" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(part).not.toHaveBeenCalled();
     await u.click(screen.getByRole("button", { name: "A-2" }));
     await u.click(await screen.findByRole("button", { name: "Keep editing" }));
     expect(screen.getByRole("heading", { name: "Order A-1" })).toBeInTheDocument();

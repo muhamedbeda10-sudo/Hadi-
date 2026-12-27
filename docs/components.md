@@ -137,15 +137,12 @@ The same list on a right click, or the keyboard's menu key. Every action must al
 
 ### useLeave
 
-For a control in a `SidePanel` that opens something else in it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once.
+For a control that opens something else in the `SidePanel`, in the panel itself or in the list beside it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once. Asks before a control of your own puts something else in a `SidePanel` with typed words in it: `leave(() => setPart(id))`.
 
-- **Behaviour:** Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.
-
-### useOpenBeside
-
-The same for the rows of the list beside it.
-
-- **Behaviour:** Draws what it is given. For an empty list put an `Empty` in its place, unless it shows one itself.
+- **Interaction:** With `dirty` the panel asks, and goes on only after Discard. Without it, or with no panel open, it goes on at once.
+- **States:** Works in the panel and in the list beside it, in the same `Beside`; not in a window over the page.
+- **Small screens:** None.
+- **Accessibility:** The question is a dialog; Keep editing leaves everything as it was.
 
 ### SidePanel
 

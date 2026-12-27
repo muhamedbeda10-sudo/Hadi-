@@ -28,12 +28,16 @@ export function BeforeAfter({ label, unit, better, names, ...of }: BeforeAfterPr
       (format.number(before) === format.number(after) || format.number(Math.abs(apart)) === format.number(0)),
     by = same ? 0 : apart,
     tone = !by || !better ? undefined : by > 0 === (better === "more") ? "success" : "danger";
+  const nothing = format.number(0),
+    long = (value: number) => ((same ? before! : value) / most) * 100;
   const line = (name: string, value: number | null, now: boolean) => (
     <div data-now={now || undefined}>
       <dt>{name}</dt>
       <dd>
         <span className="hd-change-track" aria-hidden>
-          {value !== null && value > 0 && <i style={{ inlineSize: `${(value / most) * 100}%` }} />}
+          {value !== null && value > 0 && format.number(value) !== nothing && (
+            <i style={{ inlineSize: `${long(value)}%` }} />
+          )}
         </span>
         <b>{value === null ? UNKNOWN : format.number(value)}</b>
       </dd>

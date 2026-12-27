@@ -78,7 +78,6 @@ export {
   Tooltip,
   useConfirm,
   useLeave,
-  useOpenBeside,
 } from "./core/overlay";
 export { explain, type Ink, type Meaning } from "./core/meaning";
 export { Follow, type FollowProps, Was, type WasProps } from "./core/marks";

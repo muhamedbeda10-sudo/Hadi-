@@ -19,6 +19,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -128,7 +129,10 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
             <RD.Title className="hd-title-2">{title}</RD.Title>
             <IconButton label={t.close} icon={<X />} tip={false} onClick={leave} />
           </div>
-          <div className="hd-dialog-body">{children}</div>
+          <div className="hd-dialog-body">
+            {/* What is picked in a window takes nothing from the panel under it. */}
+            <Leaving.Provider value={null}>{children}</Leaving.Provider>
+          </div>
           {/* Two keys, two rows of buttons: else "Keep editing" would become the window's own button under the press, and send its form. */}
           {asking ? (
             <div key="asked" className="hd-actions">
@@ -451,17 +455,29 @@ let stepped: {
   /** The rows passed on the way, which may be drawn yet: the next press goes on from `key`. */ via: string[];
 } | null = null;
 type Leave = (go: () => void) => void;
+interface LeavingFrom {
+  from: "list" | "panel";
+  ask: RefObject<Leave | null>;
+  /** The one round it, for a list whose own frame has no panel open. */ outer?: LeavingFrom | null;
+}
 /** The open panel's own question before typed words are lost, for what takes its place: a row pressed in the list beside it, or a part pressed in it. */
-const Leaving = createContext<{ from: "list" | "panel"; ask: RefObject<Leave | null> } | null>(null);
-/** For a control in a `SidePanel` that opens something else in it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once. */
+const Leaving = createContext<LeavingFrom | null>(null);
+const askOf = (at: LeavingFrom | null): Leave | null =>
+  at ? (at.ask.current ?? (at.from === "list" && at.outer?.from === "list" ? askOf(at.outer) : null)) : null;
+/** For a control that opens something else in the `SidePanel`, in the panel itself or in the list beside it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once. */
 export function useLeave(): Leave {
   const at = useContext(Leaving);
-  return (go) => (at?.from === "panel" && at.ask.current ? at.ask.current(go) : go());
+  return (go) => {
+    const ask = askOf(at);
+    if (ask) ask(go);
+    else go();
+  };
 }
-/** The same for the rows of the list beside it. */
+/** The same for a table, which asks only from beside the panel: one that stands in it may open something else than the panel. */
 export function useOpenBeside(): Leave {
-  const at = useContext(Leaving);
-  return (go) => (at?.from === "list" && at.ask.current ? at.ask.current(go) : go());
+  const at = useContext(Leaving),
+    leave = useLeave();
+  return (go) => (at?.from === "list" ? leave(go) : go());
 }
 /** What can be pressed in a panel, in its order. */
 const pressable = (body: HTMLElement | null) => [
@@ -567,6 +583,7 @@ export function SidePanel({
     /** How far each thing that was open here had been read, and what was pressed in it, for `back`. */
     left = useRef(new Map<string, { top: number; on?: { at: number; says: string | null } }>()),
     goesBack = useRef(0),
+    pressedIn = useRef(0),
     drawn = useRef(panelKey),
     close = useRef(onClose),
     go = useRef<(by: 1 | -1) => boolean>(() => false),
@@ -625,9 +642,13 @@ export function SidePanel({
     } else if (!quiet) {
       const on = Date.now() - goesBack.current < 1500 ? left.current.get(panelKey ?? "")?.on : undefined,
         was = on && pressable(body.current)[on.at];
-      goesBack.current = 0;
-      if (was && was.textContent === on.says) was.focus({ preventScroll: true });
-      else head.current?.focus({ preventScroll: !small });
+      // Where the page scrolls in place of the panel, what was opened in the panel, or gone back to, is brought into sight. A row of the list leaves the page where it is.
+      const el = body.current,
+        still = !!el && el.scrollHeight > el.clientHeight + 1,
+        far = !still && (goesBack.current > 0 || Date.now() - pressedIn.current < 1500);
+      goesBack.current = pressedIn.current = 0;
+      if (was && was.textContent === on.says) was.focus({ preventScroll: !far });
+      else head.current?.focus({ preventScroll: !small && !far });
     }
   }, [panelKey, small, quiet, steps?.now]);
   useEffect(() => {
@@ -731,6 +752,7 @@ export function SidePanel({
             left.current.set(panelKey ?? "", { ...left.current.get(panelKey ?? ""), top: e.currentTarget.scrollTop });
         }}
         onClickCapture={(e) => {
+          pressedIn.current = Date.now();
           const all = pressable(e.currentTarget),
             at = all.findLastIndex((el) => el.contains(e.target as Node));
           left.current.set(panelKey ?? "", {
@@ -778,7 +800,8 @@ export function Beside({
     now = size ?? (usual === USUAL ? null : usual),
     both = useRef<HTMLDivElement>(null),
     ask = useRef<Leave | null>(null),
-    [list] = useState(() => ({ from: "list" as const, ask })),
+    outer = useContext(Leaving),
+    list = useMemo(() => ({ from: "list" as const, ask, outer }), [outer]),
     [side] = useState(() => ({ from: "panel" as const, ask })),
     open = !!panel,
     [was, setWas] = useState(open),

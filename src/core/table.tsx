@@ -702,8 +702,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     },
   };
   const beside = useOpenBeside();
-  /** With typed words in the panel beside it, the panel asks first. The row that is open already takes nothing away. */
-  const opens = (r: T) => (p.rowKey(r) === p.openKey ? p.onOpen!(r) : beside(() => p.onOpen!(r)));
+  /** With typed words in the panel beside it the panel asks first, at the open row too: a press on it may close the panel, or lead back from a part of it. */
+  const opens = (r: T) => beside(() => p.onOpen!(r));
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
     // Those of the panel beside it: the row before and the one after.
