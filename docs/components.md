@@ -922,7 +922,7 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `rows` | `T[]` | needed |  |
 | `rowKey` | `(row: T) => string` | needed |  |
 | `noun` | `Noun` |  | Noun after the count: orders, materials. |
-| `name` | `string` |  | Remembers the person's layout and views in this browser under this name. |
+| `name` | `string` |  | Remembers the person's layout and views in this browser under this name. It stands in the page as `data-table`, for a rule of the application's own on this table alone. |
 | `state` | `TableState` |  | Controlled state. With `server`, sort, filter and page are the application's work. |
 | `onState` | `(state: TableState) => void` |  |  |
 | `pageFilters` | `{ value: PageFilters; onPick: (kept: PageFilters) => void; }` |  | The page's own filters, so that a saved view holds them beside the table's. `onPick` gets what was kept when a person picks a view: set all of them from it at once, and hold each to what the page knows today, since a view may be older than the page. A view that was saved without them leaves the page as it stands. |
@@ -2096,28 +2096,6 @@ A round menu of the actions people take most, where their hand already is: the w
 |---|---|---|---|
 | `find` | `(at: Element \| null) => RingOf` | needed | What is under the pointer, or has the focus. It is asked again while the ring is open, so an action that waits for a figure comes on by itself. With nothing of its own there it gives the ring of the page; with no `items` nothing opens, and the press is the browser's. |
 | `holds` | `string` |  | On these a finger that rests opens it. Elsewhere the finger is the browser's, which marks words and asks about links. Default: rows and cards. |
-
-### RingIcon
-
-Eight pieces round a middle: the ring itself. The sign of the ring, for a place of the application's own.
-
-- **Interaction:** None.
-- **States:** None.
-- **Small screens:** None.
-- **Accessibility:** Hidden.
-
-### RingButton
-
-The button of the ring, for whoever does not know the wheel and the keys: in the menu's foot at a desk, in the bar of a phone. There it opens the list. It is about the open side panel, else about the page. The way to the ring for whoever does not know the wheel: at the foot of the menu, in the bar of a phone.
-
-- **Interaction:** About the open side panel, else about the page.
-- **States:** None.
-- **Small screens:** Opens the list.
-- **Accessibility:** Named.
-
-| Prop | Type | | |
-|---|---|---|---|
-| `label` | `string` |  |  |
 
 ## The size of the letters
 

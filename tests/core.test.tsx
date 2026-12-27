@@ -895,6 +895,63 @@ describe("table", () => {
     await userEvent.click(screen.getByText("finish"));
     expect(heads()).toHaveLength(5);
   });
+  it("a filter opens the groups that hold what it found, and afterwards each is as it was", async () => {
+    table({ groupBy: { key: (r) => r.line, closed: () => true } });
+    const filter = async (header: string, value: RegExp) => {
+      await userEvent.click(screen.getByRole("button", { name: `Filter: ${header}` }));
+      await userEvent.click(screen.getByRole("checkbox", { name: value }));
+      await userEvent.keyboard("{Escape}");
+    };
+    await userEvent.click(screen.getByRole("button", { name: /^B:/ }));
+    expect(heads()).toEqual(["A 2 things", "B 1 things", "Cabinet"]);
+    await filter("Name", /^Tank/);
+    await filter("Name", /^Cabinet/);
+    expect(heads()).toEqual(["A 1 things", "Tank", "B 1 things", "Cabinet"]);
+    // Closed by hand it stays closed, until the filter is another one: what that finds would be hidden.
+    await userEvent.click(screen.getByRole("button", { name: /^A:/ }));
+    expect(heads()).toEqual(["A 1 things", "B 1 things", "Cabinet"]);
+    await filter("Name", /^Radiator/);
+    // All three are chosen, so nothing is held back.
+    expect(heads()).toEqual(["A 2 things", "B 1 things", "Cabinet"]);
+    await filter("Name", /^Cabinet/);
+    expect(heads()).toEqual(["A 2 things", "Tank", "Radiator"]);
+    await userEvent.click(screen.getByRole("button", { name: "Close all" }));
+    expect(heads()).toEqual(["A 2 things"]);
+    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(heads()).toEqual(["A 2 things", "B 1 things", "Cabinet"]);
+  });
+  it("the group of the row in the side panel opens with it, also when the rows come later, and can be closed", async () => {
+    const at = (openKey: string | null, list = rows) => (
+      <H.HadiProvider theme="light">
+        <H.DataTable
+          label="t"
+          noun={{ one: "row", other: "rows" }}
+          rows={list}
+          columns={columns}
+          rowKey={(r) => r.id}
+          openKey={openKey}
+          groupBy={{ key: (r) => r.line, closed: () => true }}
+        />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(at("b", []));
+    rerender(at("b"));
+    expect(heads()).toEqual(["A 2 rows", "B 1 row", "Cabinet"]);
+    await userEvent.click(screen.getByRole("button", { name: /^B:/ }));
+    rerender(at("b", [...rows]));
+    expect(heads()).toEqual(["A 2 rows", "B 1 row"]);
+    rerender(at("c"));
+    expect(heads()).toEqual(["A 2 rows", "Tank", "Radiator", "B 1 row"]);
+    // The row one comes back to stays in sight.
+    rerender(at(null));
+    expect(heads()).toHaveLength(4);
+  });
+  it("the name of a table stands in the page, for a rule of its own", () => {
+    const { container } = table({ name: "orders" });
+    expect(container.querySelector(".hd-table-wrap")).toHaveAttribute("data-table", "orders");
+    cleanup();
+    expect(table().container.querySelector("[data-table]")).toBeNull();
+  });
   it("rows without a group stand together under a dash, and pages are left aside", () => {
     table({ groupBy: { key: (r) => (r.line === "A" ? (undefined as unknown as string) : r.line) }, pageSize: 1 });
     expect(heads()).toEqual(["— 2 things", "Tank", "Radiator", "B 1 things", "Cabinet"]);

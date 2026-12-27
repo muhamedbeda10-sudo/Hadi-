@@ -161,6 +161,44 @@ const round = async ([lang, theme, width]) => {
     });
     await twice(whole.first());
     say(`${who} Full screen twice reaches no row`, (await page.evaluate(() => window.reached)) === 1);
+    // A row that a filter finds in a closed group is in sight, and the group is closed again afterwards.
+    if (!phone) {
+      await open("table", ".hd-table");
+      await page.evaluate(() =>
+        document
+          .querySelector('.hd-group-name [aria-expanded="false"]')
+          .closest(".hd-table-wrap")
+          .setAttribute("data-tried", ""),
+      );
+      const table = page.locator("[data-tried]"),
+        shut = () => table.locator('.hd-group-name [aria-expanded="false"]').count(),
+        rows = () => table.locator("tr[data-key]").count(),
+        before = await shut();
+      await table.getByRole("button", { name: lang === "ar" ? "إغلاق الكل" : "Close all" }).click();
+      const none = await rows();
+      await table
+        .getByRole("button", { name: lang === "ar" ? /^فلتر/ : /^Filter/ })
+        .first()
+        .click();
+      await page.locator(".hd-values .hd-check").first().click();
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+      say(
+        `${who} a filter opens the group of what it finds`,
+        none === 0 && (await rows()) === 1,
+        `${none} ${await rows()}`,
+      );
+      await table
+        .getByRole("button", { name: lang === "ar" ? "مسح الفلاتر" : "Clear filters" })
+        .first()
+        .click();
+      await page.waitForTimeout(300);
+      say(
+        `${who} and it is closed again afterwards`,
+        (await rows()) === 0 && (await shut()) > before,
+        `${await rows()}`,
+      );
+    }
     await open("own", ".hd-mine");
     await page.locator(".hd-mine-top .hd-btn").last().click();
     const cards = page.locator("[data-card]"),

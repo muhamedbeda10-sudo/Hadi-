@@ -82,7 +82,8 @@ export {
 export { explain, type Ink, type Meaning } from "./core/meaning";
 export { Follow, type FollowProps, Was, type WasProps } from "./core/marks";
 export * from "./core/report";
-export { ActionRing, type ActionRingProps, RingButton, RingIcon, type RingItem, type RingOf } from "./core/ring";
+export { ActionRing, type ActionRingProps, type RingItem, type RingOf } from "./core/ring";
+export { RingButton, RingIcon } from "./core/ring-button";
 export { RichText } from "./core/rich";
 export { type AnswerParts, type Colleague, plainAnswer, readAnswer, Said, ShareDialog } from "./core/said";
 export * from "./core/show";

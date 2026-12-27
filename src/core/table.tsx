@@ -125,7 +125,7 @@ export interface Grouping<T> {
   key: (row: T) => string;
   /** What the group's row says in place of its name and count. */
   head?: (key: string, rows: T[]) => ReactNode;
-  /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. */
+  /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. While the heads' filters hold rows back, every group with a row that is left stands open, and afterwards each is as it was. The group of the row in `openKey` is opened with it. */
   closed?: (key: string, rows: T[]) => boolean;
   /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a warning, then again from the first), `"main"` for the colour of the application, or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
   hue?: (key: string, rows: T[]) => Hue | undefined;
@@ -141,7 +141,7 @@ export interface DataTableProps<T> {
   rowKey: (row: T) => string;
   /** Noun after the count: orders, materials. */
   noun?: Noun;
-  /** Remembers the person's layout and views in this browser under this name. */
+  /** Remembers the person's layout and views in this browser under this name. It stands in the page as `data-table`, for a rule of the application's own on this table alone. */
   name?: string;
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;
@@ -201,6 +201,7 @@ const BLANK = "\u0000",
   // From so many columns on, a thin line between them keeps the eye in one.
   MANY = 10,
   MIN = 56;
+const NONE_TURNED: ReadonlyMap<string, boolean> = new Map();
 /** A group with its rows: all that pass the filters, or with a server those of the page. */
 interface Group<T> {
   key: string;
@@ -290,7 +291,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
   };
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()),
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),
-    [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(new Map()),
+    [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(NONE_TURNED),
+    // What was opened and closed by hand under these filters, and no others.
+    [turnedHere, setTurnedHere] = useState({ filters: "", of: NONE_TURNED }),
     [starts] = useState(() => new Map<string, boolean>()),
     [said, say] = useState(""),
     [writing, setWriting] = useState(false);
@@ -354,17 +357,28 @@ export function DataTable<T>(p: DataTableProps<T>) {
   );
   const startsClosed = p.groupBy?.closed,
     groupHue = p.groupBy?.hue;
+  const filtersOn = Object.values(state.filters).some((f) => f.length),
+    // A row that was looked for and lies in a closed group reads as if there were none.
+    narrowed = !!grouped && filtersOn && (fromServer || sorted.length < p.rows.length),
+    filters = narrowed ? JSON.stringify(state.filters) : "",
+    handed = turnedHere.filters === filters ? turnedHere.of : NONE_TURNED;
+  const turnGroups = (keys: Iterable<string>, closed: boolean, both = false) => {
+    const turn = (was: ReadonlyMap<string, boolean>) =>
+      new Map([...was, ...[...keys].map((k) => [k, closed] as const)]);
+    if (narrowed) setTurnedHere({ filters, of: turn(handed) });
+    if (!narrowed || both) setTurned(turn(turned));
+  };
   const lines = useMemo((): Line<T>[] => {
     if (!grouped || !groupOf) return rows.map((r) => ({ r }));
     // Settled once for a group, by all of its rows: a filter, or a row that was just finished, does not close it under the person's hands.
     if (startsClosed && [...grouped.keys()].some((k) => !starts.has(k)))
       for (const [k, all] of gather(p.rows, groupOf)) if (!starts.has(k)) starts.set(k, startsClosed(k, all));
     return [...grouped].flatMap(([key, rows]): Line<T>[] => {
-      const closed = turned.get(key) ?? starts.get(key) ?? false;
+      const closed = narrowed ? (handed.get(key) ?? false) : (turned.get(key) ?? starts.get(key) ?? false);
       const hue = hueOf(groupHue?.(key, rows));
       return [{ g: { key, hue, rows, closed } }, ...(closed ? [] : rows.map((r) => ({ r, hue })))];
     });
-  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, p.rows]);
+  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, narrowed, handed, p.rows]);
 
   // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
   const wantsCards = phone && p.phone === "cards",
@@ -771,6 +785,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useColumnAt(wrap);
   useOpened({
     openKey: p.openKey,
+    // Fetched later than the page was opened, it is found once it is there.
+    known: !!p.openKey && passed.some((r) => rowKey(r) === p.openKey),
     find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
     drawn: (i) =>
       asCards
@@ -778,6 +794,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
         : rowsDrawn(scroller.current).find((el) => el.dataset.index === `${i}`),
     go: (i) => virtual && v.scrollToIndex(i, { align: "center" }),
     turn: (k) => {
+      const r = groupOf && passed.find((x) => rowKey(x) === k);
+      if (r) return turnGroups([groupOf(r) || UNKNOWN], false, true);
       const i = size && !fromServer ? passed.findIndex((r) => rowKey(r) === k) : -1;
       if (i >= 0) set({ page: Math.floor(i / size!) + 1 });
     },
@@ -794,12 +812,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     told.current = keys;
     onShown(keys);
   }, [onShown, ready, passed, rowKey]);
-  const turnAll = (closed: boolean) => {
-    const n = new Map(turned);
-    for (const k of grouped?.keys() ?? []) n.set(k, closed);
-    setTurned(n);
-  };
-  const filtersOn = Object.values(state.filters).some((f) => f.length);
+  const turnAll = (closed: boolean) => turnGroups(grouped?.keys() ?? [], closed);
   const span = shown.length + (p.bulk ? 1 : 0) + (p.expand ? 1 : 0),
     leads = (p.bulk ? 40 : 0) + (p.expand ? 40 : 0);
   let edge = leads;
@@ -911,6 +924,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     <>
       <div
         className="hd-table-wrap"
+        data-table={p.name || undefined}
         data-fill={p.fill || undefined}
         data-whole={whole || undefined}
         data-print={printing || undefined}
@@ -947,7 +961,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   if (none && p.none && !filtersOn && !whole && !(fromServer && count > 0))
     return (
       <>
-        <div className="hd-table-none" ref={wrap}>
+        <div className="hd-table-none" data-table={p.name || undefined} ref={wrap}>
           {p.toolbar && <div className="hd-toolbar">{p.toolbar}</div>}
           <p>{p.none}</p>
         </div>
@@ -1060,7 +1074,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           label={many ? `${g.key}: ${many}` : g.key}
           aria-expanded={!g.closed}
           icon={g.closed ? dir === "rtl" ? <ChevronLeft /> : <ChevronRight /> : <ChevronDown />}
-          onClick={() => setTurned(new Map(turned).set(g.key, !g.closed))}
+          onClick={() => turnGroups([g.key], !g.closed)}
         />
         {p.groupBy!.mark?.(g.key)}
         <span>
@@ -1723,6 +1737,7 @@ function useColumnAt(wrap: RefObject<HTMLElement | null>) {
 /** Brings the row that a page opened into view, such as with the steps of the side panel, and no further than it takes. Again when it closes on a phone, where the panel stood in place of the list. */
 function useOpened(p: {
   openKey?: string | null;
+  known: boolean;
   find: (key: string) => number;
   drawn: (i: number) => HTMLElement | undefined;
   go: (i: number) => void;
@@ -1754,7 +1769,7 @@ function useOpened(p: {
     };
     look(8);
     return () => cancelAnimationFrame(frame);
-  }, [p.openKey]);
+  }, [p.openKey, p.known]);
 }
 /** The height of the rows that are not drawn. */
 const Gap = ({ span, size }: { span: number; size: number }) => (

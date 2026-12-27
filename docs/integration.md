@@ -476,6 +476,8 @@ const news = useNews({ items, since: me.createdAt, hold: !settingsHaveCome });
 
 It opens by a press of the mouse's wheel, by Ctrl and `.`, by a finger that rests on a row, and by `RingButton`; the menu key gives the same as a list. The right button stays the browser's. Up to nine, and an action keeps its place in every ring. One that is not allowed now stays and says why with `off`; one this person has no right to is left out, and the server refuses it too. Each action stands on the page as well.
 
+The button is a file apart from the ring. A page that is to open light has `RingButton` from the start and the ring after it, `const Ring = lazy(() => import("./our-ring"))` with `ActionRing` in that file. Until it is there the button does nothing, so it is fetched as soon as the page stands, not at the first press.
+
 ## The time of a drawing
 
 ```tsx
