@@ -1990,6 +1990,7 @@ Speaks a question in place of typing it: `tools={(box) => <Microphone {...box} /
 | `add` | `(words: string) => void` | needed |  |
 | `text` | `string` |  | What stands in the box now. |
 | `tongues` | `{ value: string; label: string; }[]` |  | The languages people speak here. Default: Arabic of Egypt, and English. |
+| `first` | `string` |  | The one it listens in until the person picks another, such as `ar` where the words on the screen are English and the people speak Arabic. Default: the language of the application. |
 
 ### ReadAloud
 

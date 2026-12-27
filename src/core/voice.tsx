@@ -137,12 +137,15 @@ export function Microphone({
   add,
   text = "",
   tongues,
+  first,
 }: {
   add: (words: string) => void;
   /** What stands in the box now. */
   text?: string;
   /** The languages people speak here. Default: Arabic of Egypt, and English. */
   tongues?: { value: string; label: string }[];
+  /** The one it listens in until the person picks another, such as `ar` where the words on the screen are English and the people speak Arabic. Default: the language of the application. */
+  first?: string;
 }) {
   const { locale } = useHadi(),
     t = useWords(VOICE),
@@ -150,9 +153,11 @@ export function Microphone({
       { value: "ar-EG", label: "العربية" },
       { value: "en-US", label: "English" },
     ],
-    usual = (all.find((x) => x.value.slice(0, 2) === locale.slice(0, 2)) ?? all[0]!).value;
-  const [kept, setKept] = useStored<string>("speaks", usual),
-    tongue = all.some((x) => x.value === kept) ? kept : usual,
+    named = (it = "") => all.find((x) => x.value.toLowerCase() === it.toLowerCase()),
+    spoken = (it = "") => all.find((x) => x.value.split("-")[0]!.toLowerCase() === it.split("-")[0]!.toLowerCase()),
+    usual = (named(first) ?? spoken(first) ?? spoken(locale) ?? all[0]!).value;
+  const [kept, setKept] = useStored<string>("speaks", ""),
+    tongue = named(kept)?.value ?? usual,
     /** The words stand in the box. The line that asks to read them goes once they are sent or taken out. */
     [landed, setLanded] = useState(false),
     [place, setPlace] = useState<HTMLElement | null>(null),

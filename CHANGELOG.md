@@ -2,6 +2,15 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.2 (2026-12-27)
+
+`Microphone` can begin in another language than the application's. Asked for by one application whose screen is English and whose people speak Arabic. Not urgent, and nothing changes where it is not used. Tried in Chromium with a recognition that is played, not with a real microphone.
+
+- **`<Microphone first="ar" />`:** it listens in that language until the person picks another in the panel; what a person picked stays theirs, as before. A language alone (`ar`) or with its country (`ar-EG`) both do. One that `tongues` does not hold is passed over, and the language of the application stands as before.
+- **The language a person picked is found again whatever its capitals,** so an application that gave `EN-US` in `tongues` as a way round loses nobody's choice.
+
+**How to move over.** Nothing has to change. An application that turned the order round with its own `tongues` takes them out and gives `first`.
+
 ## 0.26.1 (2026-12-27)
 
 Two small repairs from one application's use on a phone and at a desk. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.

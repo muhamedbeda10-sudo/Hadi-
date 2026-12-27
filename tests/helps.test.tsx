@@ -252,10 +252,10 @@ describe("speaking", () => {
     Reflect.deleteProperty(navigator, "userAgentData");
     Reflect.deleteProperty(navigator, "vendor");
   });
-  const Box = ({ add }: { add: (words: string) => void }) => (
+  const Box = ({ add, first }: { add: (words: string) => void; first?: string }) => (
     <div className="hd-assistant">
       <div className="hd-assistant-foot">
-        <H.Microphone add={add} />
+        <H.Microphone add={add} first={first} />
       </div>
     </div>
   );
@@ -286,6 +286,31 @@ describe("speaking", () => {
     await me.click(screen.getAllByRole("button")[0]!);
     at.unmount();
     expect(Ear.last.stopped).toBe(true);
+  });
+  it("listens first in the language it is given, then in the one the person picked", async () => {
+    withEar();
+    const me = userEvent.setup(),
+      listens = async (first?: string) => {
+        const at = show(<Box add={() => {}} first={first} />);
+        await me.click(await screen.findByRole("button"));
+        return { at, lang: Ear.last.lang };
+      };
+    for (const [first, lang] of [
+      [undefined, "en-US"],
+      ["ar", "ar-EG"],
+      ["AR-eg", "ar-EG"],
+      ["ar-SA", "ar-EG"],
+      ["fr", "en-US"],
+    ] as const) {
+      const one = await listens(first);
+      expect(one.lang).toBe(lang);
+      one.at.unmount();
+    }
+    const { at } = await listens("ar");
+    await me.click(screen.getByRole("radio", { name: "English" }));
+    expect(Ear.last.lang).toBe("en-US");
+    at.unmount();
+    expect((await listens("ar")).lang).toBe("en-US");
   });
   it("is not there where nobody knows who hears it", () => {
     withEar("Somebody else");
