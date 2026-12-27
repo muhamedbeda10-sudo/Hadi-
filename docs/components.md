@@ -920,6 +920,8 @@ The data table: sorts, filters from its heads, resizes, moves and hides columns,
 | `busy` | `boolean` |  | Newer rows are on their way: the old ones stay. |
 | `error` | `{ title: string; body?: ReactNode; onRetry?: () => void; }` |  |  |
 | `empty` | `ReactNode` |  |  |
+| `none` | `string` |  | One plain sentence in place of the whole table, its heads too, while there are no rows: for one of several tables on a page. `toolbar` stays over it. |
+| `hue` | `Hue` |  | A colour of the table's own, for one of several on a page, such as a line of products: under its heads, and in what `of`, `level` and `bar` fill. |
 | `bulk` | `(rows: T[], clear: () => void) => ReactNode` |  | Adds a tick to each row. `bulk` gets all the chosen rows, those of other pages too, and the bar says how many are not in sight. With `server` a row of another page is as it was last seen: send the server the keys, and let it read the rows again and refuse what has changed or gone. Call `clear` when the action is done, and give a table that gets another list another `key`. |
 | `onOpen` | `(row: T) => void` |  | Opens a row, such as in the side panel. |
 | `openKey` | `string \| null` |  |  |
@@ -1527,6 +1529,22 @@ The way a figure went, as a small line in a cell or beside the figure. No axis: 
 | `values` | `(number \| null)[]` | needed | The oldest first. Null is a gap. |
 | `label` | `string` | needed | What it shows, for a reader: "Scrap, last 8 weeks". |
 | `limit` | `number` |  | A plan or a limit, drawn as a dashed line. |
+
+### Tally
+
+So many of each, one mark for each: people who came, were absent or are on leave, orders that are late. For counts a person can take in, up to about forty; the figure stands beside it. What is in the colour of danger stands on its corner, so that it is told apart without the colour too. One mark for each, for counts up to about forty.
+
+- **Interaction:** None.
+- **States:** None is a dash; over 120 it is said in words.
+- **Small screens:** Wraps after ten.
+- **Accessibility:** Says each kind with its count.
+
+| Prop | Type | | |
+|---|---|---|---|
+| `items` | `{ label: string; count: number; hue?: Hue; hollow?: boolean; }[]` | needed | `hue` as in a table. `hollow` for who is not counted among the others, such as people on leave: a ring. |
+| `label` | `string` | needed | What is counted, for a reader: "Welding, who came". |
+| `shape` | `"dot" \| "bar"` |  | `bar` is a short upright one, for things. |
+| `figure` | `ReactNode` |  | The figure before the marks, such as how many came. |
 
 ### Heat
 

@@ -1,8 +1,8 @@
 /* Signs, the card that explains, the lit place and the story, the edges that are pulled, the corner of the frame. After modern.css. */
 /* The colours of the signs, the light from the left. `main` is made of the application's own colour, so each has its own. They are those of the thing, and say no state. */
 .hd-root{--hd-sign-main-top:color-mix(in oklab,var(--hd-brand) 52%,#b9ffdf);--hd-sign-main-left:color-mix(in oklab,var(--hd-brand) 92%,#fff);--hd-sign-main-right:color-mix(in oklab,var(--hd-brand) 76%,#000);--hd-sign-warm-top:#f0b48a;--hd-sign-warm-left:#cf7d47;--hd-sign-warm-right:#a3582a;--hd-sign-steel-top:#d5deda;--hd-sign-steel-left:#9fada6;--hd-sign-steel-right:#74837b;--hd-sign-paper:#fff;--hd-sign-ink:#3c4a43}
-@media screen{.hd-root[data-theme="dark"]{--hd-sign-main-top:color-mix(in oklab,var(--hd-brand) 60%,#fff);--hd-sign-main-left:color-mix(in oklab,var(--hd-brand) 86%,#000);--hd-sign-main-right:color-mix(in oklab,var(--hd-brand) 58%,#000);--hd-sign-steel-top:#e4e4e5;--hd-sign-steel-left:#adadae;--hd-sign-steel-right:#7a7a7b;--hd-sign-ink:#666667}}
-@supports (color:oklch(from red l c h)){.hd-root{--hd-sign-main-top:oklch(from var(--hd-brand) min(.86,l + .25) calc(c*1.12) h);--hd-sign-main-left:oklch(from var(--hd-brand) min(.72,l + .07) calc(c*1.06) h);--hd-sign-main-right:oklch(from var(--hd-brand) min(.58,l - .07) calc(c*.86) h)}@media screen{.hd-root[data-theme="dark"]{--hd-sign-main-top:oklch(from var(--hd-brand) min(.86,l + .13) c h);--hd-sign-main-left:oklch(from var(--hd-brand) min(.7,l - .06) c h);--hd-sign-main-right:oklch(from var(--hd-brand) min(.56,l - .2) calc(c*.86) h)}}}
+@media screen{.hd-root[data-theme="dark"]{--hd-sign-main-top:color-mix(in oklab,var(--hd-brand) 60%,#fff);--hd-sign-main-left:color-mix(in oklab,var(--hd-brand) 86%,#000);--hd-sign-main-right:color-mix(in oklab,var(--hd-brand) 58%,#000);--hd-sign-steel-top:#e8e8e9;--hd-sign-steel-left:#a4a4a5;--hd-sign-steel-right:#68686a;--hd-sign-ink:#58585a}}
+@supports (color:oklch(from red l c h)){.hd-root{--hd-sign-main-top:oklch(from var(--hd-brand) min(.86,l + .25) calc(c*1.12) h);--hd-sign-main-left:oklch(from var(--hd-brand) min(.72,l + .07) calc(c*1.06) h);--hd-sign-main-right:oklch(from var(--hd-brand) min(.58,l - .07) calc(c*.86) h)}@media screen{.hd-root[data-theme="dark"]{--hd-sign-main-top:oklch(from var(--hd-brand) min(.85,l + .11) calc(c*1.15) h);--hd-sign-main-left:oklch(from var(--hd-brand) min(.67,l - .08) calc(c*1.15) h);--hd-sign-main-right:oklch(from var(--hd-brand) min(.48,l - .27) c h)}}}
 .hd-sign{flex:none;inline-size:20px;block-size:20px;overflow:visible;forced-color-adjust:none}
 
 /* the side menu with signs: every entry as high as the next, the last group at the foot, and the open page a tab that runs into the page */
@@ -76,7 +76,7 @@
 .hd-lit{position:fixed;inset:0;inline-size:100%;block-size:100%;max-inline-size:none;max-block-size:none;margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--hd-text)}.hd-lit::backdrop{background:none}
 /* the light is a hole: what is dark is its shadow, over the whole window */
 .hd-lit-light{position:fixed;left:50%;top:50%;border-radius:var(--hd-radius-block);box-shadow:0 0 0 200vmax var(--hd-scrim)}.hd-lit-light[data-on]{outline:2px solid var(--hd-brand)}
-.hd-lit-card{position:fixed;display:grid;gap:var(--hd-space-3);inline-size:min(380px,100vw - 24px);max-block-size:calc(100dvh - 24px);overflow:auto;padding:var(--hd-space-5);border:1px solid var(--hd-border);border-radius:var(--hd-radius-dialog);background:var(--hd-surface);box-shadow:var(--m-high)}.hd-lit-card:not([data-placed]){opacity:0}
+.hd-lit-card{position:fixed;display:grid;gap:var(--hd-space-3);inline-size:min(380px,100vw - 24px);max-block-size:calc(100dvh - 24px);overflow:auto;padding:var(--hd-space-5);border:1px solid var(--hd-card-line);border-radius:var(--hd-radius-dialog);background:var(--hd-surface);box-shadow:var(--m-high)}.hd-lit-card:not([data-placed]){opacity:0}
 .hd-lit-card h2{font-size:var(--hd-fs-heading);line-height:1.25;text-wrap:balance}.hd-lit-card p{line-height:1.55}.hd-lit-card p+p{margin-block-start:var(--hd-space-2)}
 .hd-lit-head,.hd-story-head{display:flex;align-items:center;gap:var(--hd-space-3)}.hd-lit-head>.hd-sign{inline-size:44px;block-size:44px}.hd-story-head>.hd-sign{inline-size:36px;block-size:36px}.hd-lit-steps{display:flex;gap:5px;margin-inline-start:auto}.hd-lit-steps i{inline-size:10px;block-size:4px;border-radius:2px;background:var(--hd-edge);opacity:.45}.hd-lit-steps i[data-on]{background:var(--hd-brand);opacity:1}
 .hd-lit-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:end;gap:var(--hd-space-2)}.hd-lit-foot>.hd-lit-skip{margin-inline-end:auto}button.hd-lit-skip:not(.hd-btn){min-block-size:var(--hd-control);padding:0;border:0;background:none;color:var(--hd-muted);font-size:var(--hd-fs-note);text-decoration:underline;text-underline-offset:3px;cursor:pointer}@media(pointer:coarse){button.hd-lit-skip:not(.hd-btn){min-block-size:var(--hd-touch);min-inline-size:var(--hd-touch);text-align:start}}
@@ -94,10 +94,10 @@
 
 /* the size of the words, as each person has it. Paper and a wall screen keep their own */
 @media screen{
-.hd-root[data-text="large"]{--hd-fs-note:13px;--hd-fs-table:15px;--hd-fs-body:16px;--hd-fs-heading:18px;--hd-fs-title:22px;--hd-fs-figure:27px}
-.hd-root[data-text="larger"]{--hd-fs-note:15px;--hd-fs-table:17px;--hd-fs-body:18px;--hd-fs-heading:20px;--hd-fs-title:25px;--hd-fs-figure:30px}
+.hd-root[data-text="large"]{--hd-fs-note:15px;--hd-fs-table:16px;--hd-fs-body:17px;--hd-fs-heading:19px;--hd-fs-title:23px;--hd-fs-figure:32px}
+.hd-root[data-text="larger"]{--hd-fs-note:16px;--hd-fs-table:18px;--hd-fs-body:19px;--hd-fs-heading:21px;--hd-fs-title:26px;--hd-fs-figure:36px}
 .hd-root[data-text="larger"][data-density="compact"]{--hd-control:36px}
-.hd-root[data-text][data-density="comfortable"]{--hd-fs-figure:34px;--hd-fs-title:26px}
+.hd-root[data-text][data-density="comfortable"]{--hd-fs-figure:40px;--hd-fs-title:26px}
 }
 /* the page stays clear while the size is chosen: it is what the choice is judged by */
 .hd-root .hd-scrim:has(~.hd-dialog .hd-sizes){-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--hd-scrim) 45%,transparent)}

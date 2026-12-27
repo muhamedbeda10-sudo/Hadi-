@@ -65,7 +65,8 @@ const nice = (max: number) => {
 const FINGER = 36,
   BAR = 20,
   POINT = 12,
-  /** So many letters of a name stand under its bar at least. */ LETTERS = 9;
+  /** So many letters of a name stand under its bar at least. */ LETTERS = 9,
+  /** How wide a letter of its words is, about. */ LETTER = 7.5;
 /** Bars, stacked bars, lines and areas on one axis, also over each other, with a value on hover and by the arrow keys, and the same numbers as a table. */
 export function Chart(props: ChartProps) {
   const { title, labels, series, kind = "bars", unit, target, height = 220, onOpen, note } = props,
@@ -100,7 +101,7 @@ export function Chart(props: ChartProps) {
     top = Math.max(every5, Math.ceil(high / every5) * every5),
     ticks = Array.from({ length: Math.round((top - floor) / every5) + 1 }, (_, i) => floor + every5 * i);
   const H = grow && !paper ? Math.max(height, room.h - (choose ? 30 : 0)) : height,
-    L = Math.max(44, Math.max(...ticks.map((v) => format.number(v).length)) * 7 + 12),
+    L = Math.max(44, Math.max(...ticks.map((v) => format.number(v).length)) * LETTER + 12),
     B = 26,
     T = figures ? 22 : 8,
     y = (v: number) => T + (1 - (v - floor) / (top - floor)) * (H - B - T);
@@ -109,14 +110,14 @@ export function Chart(props: ChartProps) {
     wide = !!(time || choose || names) || sees !== undefined,
     least = !wide
       ? 0
-      : Math.max(touch ? FINGER : bars.length ? BAR : POINT, names ? Math.min(longest, LETTERS) * 7 + 10 : 0),
+      : Math.max(touch ? FINGER : bars.length ? BAR : POINT, names ? Math.min(longest, LETTERS) * LETTER + 10 : 0),
     W = paper ? room.w : Math.max(room.w, labels.length * least),
     moves = W > room.w,
     step = W / Math.max(1, labels.length),
     side = (n: number) => (rtl ? W - n : n),
     mid = (i: number) => side(step * (i + 0.5)),
-    every = names ? 1 : Math.ceil(Math.max(52, longest * 6.5 + 8) / step),
-    letters = Math.max(3, Math.floor((step - 6) / 7)),
+    every = names ? 1 : Math.ceil(Math.max(52, longest * LETTER + 8) / step),
+    letters = Math.max(3, Math.floor((step - 6) / LETTER)),
     short = (l: string) => (names && l.length > letters ? `${l.slice(0, letters - 1).trimEnd()}…` : l);
   const count = Math.max(1, stacked ? 1 : bars.length),
     group = Math.min(step * 0.72, 64 * count),
@@ -421,7 +422,7 @@ export function Chart(props: ChartProps) {
               {labels.map((l, i) => {
                 if (i % every !== 0) return null;
                 // The first and the last one stay inside.
-                const half = Math.min(step * every, short(l).length * 7) / 2,
+                const half = Math.min(step * every, short(l).length * LETTER) / 2,
                   x = Math.min(Math.max(mid(i), half), W - half);
                 return (
                   <text key={i} x={x} y={H - 7} textAnchor="middle">
