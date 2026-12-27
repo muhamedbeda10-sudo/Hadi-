@@ -11,7 +11,7 @@ The one page for a change that needs no drawing first. It names what else is ope
 ## 1. Asked
 
 - **Is there a `.github/hadi-gate.mjs`?** Then `old-check.md` before the first line of code: that check wants its steps from the beginning, and only its own `merge` merges.
-- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
+- Read `docs/hadi.md` (what was decided is not asked again; the owner's earlier remarks; no `Agreed, gathered up to` in it: gather what was agreed first, by `record.md`, but for what is urgent) and the application's `docs/release.md`. An application that has none: write it in this change, by `release-page.md`. Its line on the lock of the main version is missing or empty: "The lock" in `where-it-runs.md` of `plan-system`. Where there is a tryout sheet, `.claude/skills/tryout/SKILL.md`, it is how this application is started, tried and broken; where there is a `docs/security.md`, it says what is protected, and what is no worry: only a line that names the owner's word, whose "look at it again when" has not come, and never for one of the seven of `reader.md`. Before a change to a sign-in, a permission, an address, a file, a key or that page itself: `security-page.md`.
 - Each thing asked is a row in `docs/asks.md` the moment it is said, a "by the way" too:
 
 ```md
@@ -70,18 +70,18 @@ One reader who built none of it, for all but what stands under "Without a reader
 
 It goes out by itself when: every ask is there and each finish line passes; the reader has nothing open (what goes without a reader, apart), and each file this release changed since the commit they read is one that needs no reading or was read again; every check is green on the very version that goes out, and none was skipped; the trial stood apart from the real data; there is a version to go back to; each of the five in it has what `gates.md` wants before it, and where the owner asked to see a picture, it has their yes.
 
-**The last look, right before the merge, by the Claude who merges:** often no program stops one that is not ready, so open the results themselves, and not from memory: the tests and the build, that they ran and are green on the very version that is merged (where there are none, the trial by hand after the last repair); and the reader's answer, that somebody who did not build it finished, left nothing open, and that each file changed since the commit they read needs no reading or was read again. For what goes without a reader look at the tests, at the trial, and once more at the difference, that it holds nothing but words, a style or a move. Something is missing: finish it first, and do not merge. The report says in one line that this was looked at, and in large work the text of the pull request too. Going back by `back.md` is apart.
+**The last look, right before the merge, by the Claude who merges:** often no program stops one that is not ready, so open the results themselves, and not from memory: the tests and the build, that they ran and are green on the very version that is merged (where there are none, the trial by hand after the last repair); and the reader's answer, that somebody who did not build it finished, left nothing open, and that each file changed since the commit they read needs no reading or was read again. For what goes without a reader look at the tests, at the trial, and once more at the difference, that it holds nothing but words, a style or a move. Something is missing: finish it first, and do not merge. The report says in one line that this was looked at.
 
 One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
-**Nothing goes out without its proof in writing,** by the owner's word of 27 December 2026: four lines in the text of the pull request, written at the last look from what was opened then, for every size of work. One is missing or cannot be true: it is not merged.
+**Nothing goes out without its proof in writing,** by the owner's word of 27 December 2026: four lines in the text of the pull request, written at the last look from what was opened then, for every size of work. One is missing or cannot be true: it is not merged. Going back by `back.md` is apart.
 
 ```md
 Proof, on <the commit that goes out>:
 - Tests: <how many ran>, <how many skipped>, green, <link>. (None in this application: tried by hand, <what>.)
-- Reader: did not build it, read <commit> and what changed since, nothing open. (Or `no reader: words only`.)
+- Reader: did not build it, <link to each answer>, read <commit>; each file changed since needs no reading or was read again; nothing open. (Or `no reader: words only`.)
 - Asked: A001 done, A002 done, each held against the owner's own words.
-- Agreed before: <how many> lines of the record reached by this, all stand. Nothing in it that nobody asked for.
+- Agreed before: <which lines of the record this reaches>, all stand. New to people: <each thing>, from <its ask or line>.
 ```
 
 The reader's answer gives the last two; for what goes without a reader, whoever merges looks and writes them. No table, and nothing in it is a yes of the owner's: theirs stands in the conversation and never on GitHub.

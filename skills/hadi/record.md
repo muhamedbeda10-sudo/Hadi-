@@ -27,7 +27,7 @@ A feature that needs more than a line gets its own page, `docs/product/P004-issu
 
 `docs/hadi.md` in the application. Roles, not people's names.
 
-**"Decisions" is the one list of what the owner agreed to for this application,** beside its features and its asks, and the reader of each release walks it (`reader.md`). So each agreement is a line there the day it is given: a yes on a card, a choice between two, a "not like this". A newer one takes the place of the older, which says so. In an application older than its list the lines are gathered once from the conversations with the owner, with its next work that has a reader, and `Agreed, gathered up to` says how far; what cannot be reached is named there. No new file is made for it.
+**"Decisions" is the one list of what the owner agreed to for this application,** beside its features and its asks, and the reader of each release walks it (`reader.md`). So each agreement is a line there the day it is given, with whose word it is and where it stands: a yes on a card, a choice between two, a "not like this". What Claude decided says "Claude, assumed" and is no agreement. A newer one takes the place of the older, which says so. In an application older than its list the lines are gathered once from the conversations with the owner, with its next work that has a reader (what is urgent does not wait for it), and `Agreed, gathered up to` says how far; what cannot be reached is named there. No new file is made for it.
 
 ```md
 # Hadi in <application>
@@ -44,7 +44,7 @@ Product: docs/product.md. Pages: docs/design.md. System: docs/system.md. Tasks: 
 ## Parts chosen (date)
 
 ## Decisions
-| Date | Decided | Refused | Why |
+| Date | Decided | Refused | Why | Whose word, where |
 
 ## Functions
 | Function | Was | Is |

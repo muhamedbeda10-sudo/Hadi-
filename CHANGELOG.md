@@ -24,7 +24,7 @@ From what the owner asked for and decided, and what was seen, in the application
 - **A page keeps its filters when it is come back to by the menu,** not by Back alone: S21 in `skills/hadi/checklist.md`.
 - **Three more faults to look for:** H011, a worked-out date that moves when something else is edited; H012, a page left open over a release that is gone at the first answer of the new version; and H013, text typed for one record that is saved over the next.
 
-**How to move over:** nothing to do.
+**How to move over:** an application that is older than its list of agreements gathers them once, with its next work that has a reader: the column "Whose word, where" under "Decisions" in `docs/hadi.md`, and the line `Agreed, gathered up to`. `skills/hadi/record.md`.
 
 ## 0.19.0 (2026-12-27)
 
