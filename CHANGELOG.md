@@ -62,15 +62,15 @@ Five new pieces, and what the first application that tried 0.18.0 found. A calcu
 
 **Urgent:** four faults that take away or send what nobody meant to, tried in a real browser; no loss was reported.
 
-- **"Keep editing" sent the form.** `Dialog` with `dirty`, a drawer too, in every version up to 0.18.1, where the second or third button of `actions` is a `type="submit"`: one press on "Keep editing", or Enter, sends the form as it stands, half written.
+- **"Keep editing" sent the form.** `Dialog` with `dirty`, a drawer too, in every version up to 0.18.1, where the second place in `actions` is a `type="submit"` (a button left out by a condition counts as a place): one press on "Keep editing", by mouse, finger or key, sends the form as it stands, half written.
 - **A double press on "Keep editing" pressed what came under it.** The same `Dialog`, by mouse or finger: the second press falls on the button of `actions` that comes back in that place. "Cancel" closes the window with what was typed; a wide "Approve and send" does that with half of it.
 - **What was typed about one record thrown away under the question about another.** `Dialog` with `dirty`, in every version up to 0.18.1, and `SidePanel` with `dirty`, in 0.18.0 and 0.18.1: where another record comes in while "Discard?" stands open, "Discard" closes that one, with what was typed there.
 - **Two deleted in place of one.** `Comments` and `Papers`, in every version from 0.7.0 to 0.18.1: the second press of a double one on the bin deletes the next comment or paper too, which came under the hand. Only where `onDelete` takes it off at once; an application that asks first is not reached.
-- **Until this version is taken,** as a small change. Round each `Dialog` with `dirty` a second press on a button within half a second is not taken, and each button of its `actions` has a `key`; both can go with this version. The `key` of the record stays: without it the question goes only where the title is another one.
+- **Until this version is taken,** as a small change. Round each `Dialog` with `dirty` a second press within half a second on a button of its last row is not taken, and only there, since the keys of a `NumberPad` are pressed that fast; and each button of its `actions` has a `key`. Both can go with this version. The library's own windows with words in them, `ReportProblem` and `ShareDialog`, get the same `div` round them and need no `key`. The `key` of the record stays: without it the question goes only where the title is another one.
   ```tsx
   const last = useRef(-1000);
   const once = (e: React.MouseEvent) => {
-    if (!e.detail || !(e.target as Element).closest("button")) return;
+    if (!e.detail || !(e.target as Element).closest(".hd-actions button")) return;
     if (e.timeStamp - last.current < 500) {
       e.preventDefault();
       e.stopPropagation();
@@ -131,11 +131,12 @@ Three repairs for the library, and nothing else in it. No look, figure or permis
 - **An import run unread.** `ImportPage`, and any `Wizard`, in every version from 0.7.0 to 0.18.0: the second press of a double one on "Next", in the last step but one, presses "Import 212 rows" too where that button comes to stand in the same place, and what the check said is not read.
 - **A newer value written over.** `EditCell`, in every version from 0.7.0 to 0.18.0, on a page that takes new data while it stands open (live, every so often, or when the window is come back to). A cell that was opened, and left with nothing written in it, saves the value from before over the one somebody else saved meanwhile. With something written, it is saved over theirs without a word, and a check of the row's version in the application lets it through where `onSave` reads that version from the refreshed row.
 - **Who is not reached:** an application that uses none of these names, and a page with `EditCell` whose data never changes while it stands open.
-- **Until this version is taken,** as a small change that is taken out with it: a second press on a button within half a second is not taken on those pages, and a new value from outside closes the cell. What the `key` costs until then: what was being typed is lost, though nothing is written over; after a save by Enter the focus leaves the cell; and where `onSave` shows the new figure before the server has it, the reason of a failed save is not seen in the cell, so the application says it in another place.
+- **Until this version is taken,** as a small change that is taken out with it: a second press on a button within half a second is not taken on those pages, apart from the keys of a `NumberPad` (corrected on 27 December 2026: the first text of this lost digits typed there), and a new value from outside closes the cell. What the `key` costs until then: what was being typed is lost, though nothing is written over; after a save by Enter the focus leaves the cell; and where `onSave` shows the new figure before the server has it, the reason of a failed save is not seen in the cell, so the application says it in another place.
   ```tsx
   const last = useRef(-1000);
   const once = (e: React.MouseEvent) => {
-    if (!e.detail || !(e.target as Element).closest("button")) return;
+    const at = e.target as Element;
+    if (!e.detail || !at.closest("button") || at.closest(".hd-pad")) return;
     if (e.timeStamp - last.current < 500) e.stopPropagation();
     else last.current = e.timeStamp;
   };
