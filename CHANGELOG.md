@@ -10,10 +10,16 @@ One repair for the library, in each place where it was found, and nothing else i
 
 - **A form saved half written, or a box in it ticked.** `Dialog` with `dirty`, a drawer too, in every version up to 0.19.0: "Keep editing" takes its row away, the cross brings it, and the form moves by its height. A button in the body, as a "Save" at the end of the form, or a tick box is pressed unread. What 0.19.0 put right were the buttons of `actions` alone.
 - **A second proposal of the assistant carried out.** `Proposal` and `Suggested`, in every version from 0.7.0 to 0.19.0, where several stand one under the other and the answered one goes: the second press applies, discards or takes the next.
-- **A box ticked in the next step.** `Wizard` and `ImportPage`, in every version from 0.7.0 to 0.19.0: "Next" moves with the height of the step, and the second press falls on what the next step has there.
-- **Who is not reached:** an application that uses none of these names. `SidePanel` asks in a window of its own and was right.
-- **Until this version is taken,** as a small change that is taken out with it: once, in the outermost component of the application. It stops the second press on the same spot within half a second, after a button of these rows alone, so that the keys of a `NumberPad` stay as fast as they are. What it costs: whoever presses "Next" twice in half a second goes one step, and so does any button of a row of `actions` that is meant to be pressed fast. On a phone a list of choices may still open; nothing in it is chosen.
+- **A box ticked in another step.** `Wizard` and `ImportPage`, in every version from 0.7.0 to 0.19.0: "Next" and "Back" move with the height of the step, and the second press falls on what the other step has there.
+- **Two undone, or deleted, in place of one.** `History` with `onUndo`, where the undone line goes at once, the bin of a line in `RepeatSection`, and the bin of a saved view of a table, in every version up to 0.19.0: the second press takes the next one.
+- **Another cell opened.** `EditCell`, in 0.18.1 and 0.19.0: after "Leave 20" or "Save 12" the second press may open the cell that came under it. Nothing is written by that.
+- **Who is not reached:** an application that uses none of these names, nor `ReportProblem`, `ShareDialog`, `RingPlaces` or the renaming of a conversation, which have such a `Dialog` in them. `SidePanel` asks in a window of its own and was right.
+- **Until this version is taken,** as a small change that is taken out with it: once, in the outermost component of the application. It is for all of the above but the bin of a saved view. It stops the second press on the same spot within half a second, after a button of these rows alone, so that the keys of a `NumberPad` stay as fast as they are. What it costs: whoever presses "Next" twice in half a second goes one step, and so does any button of a row of `actions` that is meant to be pressed fast. A list of choices may still open, and a text field take the cursor; nothing is chosen or typed.
   ```tsx
+  const rows = [
+    ".hd-actions button, .hd-dialog-head button, .hd-suggested button",
+    ".hd-repeat-line > button, .hd-history button, .hd-editcell .hd-error button",
+  ].join();
   useEffect(() => {
     let at = -1000,
       x = 0,
@@ -23,7 +29,7 @@ One repair for the library, in each place where it was found, and nothing else i
       if (e.timeStamp - at < 500 && Math.hypot(e.clientX - x, e.clientY - y) < 30) {
         e.preventDefault();
         e.stopImmediatePropagation();
-      } else if ((e.target as Element).closest(".hd-actions button, .hd-dialog-head button, .hd-suggested button")) {
+      } else if ((e.target as Element).closest(rows)) {
         at = e.timeStamp;
         x = e.clientX;
         y = e.clientY;
@@ -33,12 +39,12 @@ One repair for the library, in each place where it was found, and nothing else i
     return () => window.removeEventListener("click", once, true);
   }, []);
   ```
-- **What is saved already** may be wrong, and only the application's log can show it: two proposals carried out by the same person within a second or two; a form saved and changed again by the same person right after. Such a line is a question for whoever did it and no proof.
+- **What is saved already** may be wrong, and only the application's log can show it: two proposals carried out, or two changes undone, by the same person within a second or two; a form saved and changed again by the same person right after. Such a line is a question for whoever did it and no proof.
 
 What changed in the library:
 
-- **A press by which a row comes or goes** makes the next one on that spot count for nothing, for half a second, and until what came has been on the screen for a third of a second. It holds for all that stands there: buttons, boxes, lists of choices. Pressed in another place, or from the keyboard, nothing is held back. So it is in `Dialog`, `Proposal`, `Suggested`, `Wizard`, `ImportPage`, `ApprovalPage`, `Comments`, `Papers`, and in an `EditCell` that asks whose value stays.
-- **"Next" in a `Wizard`** goes on as fast as it is pressed, while it stays under the hand.
+- **A press by which a row comes or goes** makes the next one on that spot count for nothing, for half a second, and until what came has been on the screen for a third of a second. It holds for all that stands there: buttons, boxes, lists of choices; and on a slow phone too, where both taps fall before the page answers the first. Only a slider still moves under the second tap of a finger. Pressed in another place, or from the keyboard, nothing is held back. So it is in `Dialog`, `Proposal`, `Suggested`, `Wizard`, `ImportPage`, `ApprovalPage`, `Comments`, `Papers`, `History`, `RepeatSection`, `RingPlaces`, the saved views of a table, and in an `EditCell` that asks whose value stays.
+- **"Next" and "Back" in a `Wizard`** go on as fast as they are pressed, while they stay under the hand.
 
 **How to move over:** what was put in place of this version, above or under 0.19.0, is taken out, and so is a guard of the application's own round its dialogs. The `key` of a record on a `Dialog` stays. A test that presses twice on one spot in a real browser waits half a second in between. And one thing that 0.19.0 did not say: the list in `WhatsNew` has had the class `hd-news` since then, no longer `hd-lines`, for an application whose css or tests look for it.
 

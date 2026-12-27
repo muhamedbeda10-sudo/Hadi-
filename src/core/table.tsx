@@ -32,6 +32,7 @@ import {
 } from "react";
 import { type Noun, UNKNOWN } from "../foundation/format";
 import { useMedia, usePrinting, useStored } from "../foundation/hooks";
+import { goesWith } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -1623,7 +1624,7 @@ function Views({
                 tip={false}
                 label={`${t.deleteView}: ${v.name}`}
                 icon={<Trash2 />}
-                onClick={() => setViews(views.filter((x) => x !== v))}
+                onClick={goesWith(() => setViews(views.filter((x) => x !== v)))}
               />
             </div>
           ))}

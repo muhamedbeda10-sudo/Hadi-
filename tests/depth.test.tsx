@@ -514,6 +514,52 @@ describe("the side panel", () => {
     press(save(), 300);
     expect(send).toHaveBeenCalledTimes(1);
   });
+  it("takes nothing of a double tap that a busy page heard as two touches and then two clicks", () => {
+    const send = vi.fn(),
+      at = { clientX: 200, clientY: 100, isPrimary: true, bubbles: true, cancelable: true };
+    show(
+      <H.Dialog open dirty title="Change" onClose={() => {}}>
+        <H.Button onClick={send}>Save</H.Button>
+      </H.Dialog>,
+    );
+    const cross = screen.getByRole("button", { name: "Close" });
+    fireEvent.pointerDown(cross, at);
+    fireEvent.pointerDown(cross, at);
+    fireEvent.click(cross, { ...at, detail: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }), { ...at, detail: 1 });
+    expect(send).not.toHaveBeenCalled();
+  });
+  it("undoes, and deletes a line of a form, once by a double press", () => {
+    const did = vi.fn();
+    show(
+      <>
+        <H.History
+          label="Changes"
+          changes={["1", "2"].map((id) => ({
+            id,
+            who: "Mona",
+            when: "2026-12-27T08:00:00Z",
+            what: `Change ${id}`,
+            onUndo: () => did(id),
+          }))}
+        />
+        <H.RepeatSection<string>
+          title="Lines"
+          items={["a", "b", "c"]}
+          onChange={(left: string[]) => did(left.join(""))}
+          make={() => ""}
+        >
+          {(item) => <span>{item}</span>}
+        </H.RepeatSection>
+      </>,
+    );
+    const undo = screen.getAllByRole("button", { name: /Undo/ });
+    press(undo[0]!, 100);
+    press(undo[1]!, 100);
+    press(screen.getByRole("button", { name: "Remove 1" }), 200);
+    press(screen.getByRole("button", { name: "Remove 2" }), 200);
+    expect(did.mock.calls.flat()).toEqual(["1", "bc"]);
+  });
   it("applies one proposal of the assistant by a double press, and takes one value", () => {
     const used = vi.fn();
     show(

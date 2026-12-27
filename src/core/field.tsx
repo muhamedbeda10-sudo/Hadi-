@@ -18,6 +18,7 @@ import {
 } from "react";
 import { numberFault } from "../foundation/format";
 import { cx, toUnread } from "../foundation/hooks";
+import { goesWith } from "../foundation/press";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 
@@ -360,7 +361,7 @@ export function RepeatSection<T>({
           <IconButton
             label={`${t.remove} ${i + 1}`}
             icon={<Trash2 />}
-            onClick={() => onChange(items.filter((_, j) => j !== i))}
+            onClick={goesWith(() => onChange(items.filter((_, j) => j !== i)))}
           />
         </div>
       ))}

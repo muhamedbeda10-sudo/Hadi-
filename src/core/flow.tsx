@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toUnread, useSwap } from "../foundation/hooks";
+import { movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { type Option, Select } from "./field";
@@ -74,7 +75,7 @@ export function Wizard({
           <li key={s.id} aria-current={i === at ? "step" : undefined} data-done={i < at || undefined}>
             <i aria-hidden>{i < at ? <Check /> : i + 1}</i>
             {i < at ? (
-              <button type="button" className="hd-link" disabled={busy} onClick={() => go(i)}>
+              <button type="button" className="hd-link" disabled={busy} onClick={() => go(i) && movedUnder()}>
                 {s.label}
               </button>
             ) : (
@@ -102,7 +103,7 @@ export function Wizard({
         )}
         <span className="hd-end hd-row">
           {at > 0 && (
-            <Button disabled={busy} onClick={() => go(at - 1)}>
+            <Button disabled={busy} onClick={(e) => go(at - 1) && swap.now(e, true)}>
               {t.back}
             </Button>
           )}

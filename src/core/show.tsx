@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { cx } from "../foundation/hooks";
 import type { Value } from "../foundation/format";
 import { daysBetween, difference, isoDay, met } from "../foundation/format";
+import { goesWith } from "../foundation/press";
 import { Link, type Tone, useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { Popover } from "./overlay";
@@ -581,7 +582,7 @@ export function History({ changes, label }: { changes: Change[]; label: string }
                 <>
                   {" "}
                   ·{" "}
-                  <button type="button" className="hd-link" onClick={c.onUndo}>
+                  <button type="button" className="hd-link" onClick={goesWith(c.onUndo)}>
                     {t.undo}
                   </button>
                 </>

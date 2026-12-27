@@ -25,6 +25,16 @@ const over = (at: EventTarget | null | undefined) => (at instanceof Element ? at
 const same = (a: Element | null, b: Element | null) =>
   a === b || (!!a && !!b && a.matches(".hd-panel") && b.matches(".hd-panel"));
 
+interface Moved {
+  until: number;
+  stays: boolean;
+}
+interface Click {
+  at: number;
+  x: number;
+  y: number;
+  on: Element | null;
+}
 interface Press {
   first: number;
   at: number;
@@ -34,25 +44,31 @@ interface Press {
   on: Element | null;
   /** What it fell on and all round it: the first press may draw the row anew. */ path: Element[];
   /** The browser told a double press already. */ told?: boolean;
-  /** Until when what came or went by this press is too new to have been seen: see `movedUnder`. */ moved?: {
-    until: number;
-    stays: boolean;
-  };
+  /** Until when what came or went by this press is too new to have been seen: see `movedUnder`. */ moved?: Moved;
 }
 let users = 0,
   last: Press | null = null,
   held = false,
   /** What the first press fell on, while a panel took its place, where the second began, and the press made for the row here. */
   row: { path: Element[]; x: number; y: number } | null = null,
-  own: Event | null = null;
+  own: Event | null = null,
+  /** The last click let through, and the last one by which a row came or went. On glass a busy page hears both presses of a double one before the first click, and the click alone tells what it did. */
+  click: Click | null = null,
+  went: (Click & { moved: Moved }) | null = null;
 
 /** For a press by which a row comes or goes in a window that stays, as the question before typed words are thrown away: all else in it moves, and lies under a second press unread. A page too busy to draw it is waited for. `stays`: the button itself may go on being pressed, as "Next" in a row of steps. */
 export const movedUnder = (stays = false) => {
   if (!last) return;
-  const moved = { until: Number.POSITIVE_INFINITY, stays };
+  const moved: Moved = { until: Number.POSITIVE_INFINITY, stays };
   last.moved = moved;
+  if (click) went = { ...click, moved };
   // A step after the frame, so that it is on the screen.
   requestAnimationFrame(() => setTimeout(() => (moved.until = performance.now() + UNSEEN)));
+};
+/** For a button that takes its own row away, after which the next one comes under the hand: a double press answers, or deletes, one. */
+export const goesWith = (act: () => void) => () => {
+  movedUnder();
+  act();
 };
 /** What lay under the first press is not what lies there now. */
 const changed = (was: Press, now: Element | null, on: EventTarget | null) => {
@@ -108,6 +124,20 @@ const hear = (e: Event) => {
   }
   // Enter, a reader for the blind and `click()` have no press behind them.
   if (e.type === "click" && (e as MouseEvent).detail === 0) return;
+  if ((e.type === "click" || e.type === "mousedown") && !held) {
+    const { clientX: x, clientY: y, timeStamp: at, target } = e as MouseEvent;
+    if (
+      went &&
+      at > went.at &&
+      (at - went.at < SOON || (at < went.moved.until && at - went.at < BUSY)) &&
+      Math.hypot(x - went.x, y - went.y) < NEAR &&
+      (x > 0 || y > 0) &&
+      !(went.moved.stays && went.on?.isConnected && went.on.contains(target as Node))
+    )
+      held = true;
+    else if (e.type === "click")
+      click = { at, x, y, on: target instanceof Element ? (target.closest("button") ?? target) : null };
+  }
   // The window went while the finger was still down.
   const slipped = e.type === "click" && !!last?.over && !last.over.isConnected && over(e.target) !== last.over;
   if (held || slipped) {
@@ -151,7 +181,7 @@ export const guardPresses = () => {
   return () => {
     if (--users) return;
     for (const name of EVENTS) window.removeEventListener(name, hear, how);
-    last = row = null;
+    last = row = click = went = null;
     held = false;
   };
 };
