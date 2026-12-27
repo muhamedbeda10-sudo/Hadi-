@@ -8,8 +8,8 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 From what the owner asked for and decided in the applications between 23 and 27 December 2026:
 
-- **What people do by habit stays.** "Lose no function, and no habit" in "Applying Hadi to an application that exists": the page people record on all day, the order of a menu they know, printed forms, labels and addresses that are out.
-- **Taken out is out of sight, and not deleted.** `skills/hadi/gates.md`.
+- **What people do by habit stays.** "Lose no function, and no habit" in "Applying Hadi to an application that exists": the page people record on all day, the order of the menu they know (a new entry stands beside what it came from), printed forms, labels and addresses that are out.
+- **A page taken out is closed for everyone, and its rows stay** unless the owner says that the data goes too. `skills/hadi/gates.md`.
 - **What was not given is not guessed.** `skills/plan-system/SKILL.md`.
 - **No bar stands empty** over a page: S01 in `skills/hadi/checklist.md`.
 - **Two more faults to look for:** H011, a worked-out date that moves when something else is edited, and H012, a page left open over a release that is gone at the first answer of the new version.
