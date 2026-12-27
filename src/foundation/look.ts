@@ -67,6 +67,8 @@ export function lookVars(look: AppLook, dark: boolean): Record<string, string> {
       for (const [k, v] of Object.entries(part)) if (v !== undefined) out[prefix + k] = v;
     };
   put("--hd-", dark ? look.dark : look.light);
+  // The edge of a card is Hadi's stronger line in the dark. An application that gives its own line has that one there too.
+  if (dark && look.dark?.border) out["--hd-card-line"] = look.dark.border;
   put("--hd-", look.shape);
   put("--m-", look.shadow);
   put("--hd-font-", look.font);
