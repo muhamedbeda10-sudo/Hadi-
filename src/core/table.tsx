@@ -424,7 +424,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
   );
   // The height the table had in the page, while it fills the window.
   const [room, setRoom] = useState<number | null>(null),
-    whole = !!p.full && room !== null;
+    whole = !!p.full && room !== null && seen;
+  // The page went to the drawing meanwhile, by the browser's Back: the window is the page's again, now and when the table comes back.
+  if (!seen && room !== null) setRoom(null);
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
   const virtual = lines.length > VIRTUAL && !!p.fill,
     wrap = useRef<HTMLDivElement>(null),
@@ -451,7 +453,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useLayoutEffect(() => {
     const was = inView.current,
       box = cards.current ?? scroller.current;
-    if (!was || !box || !was.row.isConnected) return;
+    if (!was || !box || !seen || !was.row.isConnected) return;
     if (whole || p.fill) box.scrollTop += was.row.getBoundingClientRect().top - linesFrom() - was.off;
     else if (was.row !== was.page && !firstInSight([was.row])) was.row.scrollIntoView({ block: "center" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once each way
@@ -810,8 +812,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useColumnAt(wrap);
   useOpened({
     openKey: p.openKey,
-    // Opened from the drawing of `DrawnFirst`, it is brought into sight once the table is.
-    known: seen && openKey !== null && met === openKey,
+    seen,
+    known: openKey !== null && met === openKey,
     find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
     drawn: (i) =>
       asCards
@@ -1760,6 +1762,8 @@ function useColumnAt(wrap: RefObject<HTMLElement | null>) {
 /** Brings the row that a page opened into view, such as with the steps of the side panel, and no further than it takes. Again when it closes on a phone, where the panel stood in place of the list. */
 function useOpened(p: {
   openKey?: string | null;
+  /** The table is in sight, not behind the drawing of `DrawnFirst`: a row opened there is brought into view once it is. */
+  seen: boolean;
   known: boolean;
   find: (key: string) => number;
   drawn: (i: number) => HTMLElement | undefined;
@@ -1767,11 +1771,22 @@ function useOpened(p: {
   turn: (key: string) => void;
 }) {
   const now = useRef(p),
-    last = useRef<string | null>(null);
+    last = useRef<string | null>(null),
+    /** What was open while the table was last in sight, and, from when it was hidden, what was open then. */
+    before = useRef<{ in?: string; left?: string }>({});
   useLayoutEffect(() => {
     now.current = p;
   });
   useLayoutEffect(() => {
+    const at = `${p.known} ${p.openKey ?? ""}`,
+      { left } = before.current;
+    if (!p.seen) {
+      before.current.left ??= before.current.in;
+      return;
+    }
+    before.current = { in: at };
+    // Back from the drawing with the same row open: the list stays where the person left it.
+    if (left === at) return;
     const closed = !p.openKey,
       key = p.openKey ?? last.current;
     last.current = p.openKey ?? null;
@@ -1792,7 +1807,7 @@ function useOpened(p: {
     };
     look(8);
     return () => cancelAnimationFrame(frame);
-  }, [p.openKey, p.known]);
+  }, [p.openKey, p.known, p.seen]);
 }
 /** The height of the rows that are not drawn. */
 const Gap = ({ span, size }: { span: number; size: number }) => (

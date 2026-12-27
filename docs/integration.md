@@ -311,6 +311,7 @@ import { Button, Gauges, LyingBars, Sign, Slots, Tabs, Tile, Tiles } from "hadi-
 ```
 
 - `name` is another one for each tab: the choice is kept under it, in the `store` of the provider or in the browser. A page that keeps the choice in its address gives `view` and `onView` instead, and then nothing is kept.
+- Without `name`, two tabs that stand at one place in the code need a `key` each, or the second begins as the first was left.
 - Both sides get the same `rows`. A drawing that shows the first twenty says so in `question` or under itself; the table holds all.
 - In a page that fills the window (`<Page fill>`), directly in it or in `Beside`, the line keeps its place and each side moves in its own room. A `Chart` there takes `grow`.
 - An application that drew this switch by itself with `Segmented` and `useStored` takes that out.

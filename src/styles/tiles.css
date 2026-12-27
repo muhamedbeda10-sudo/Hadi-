@@ -48,4 +48,6 @@
 @media screen{:is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn,.hd-drawn:has(>.hd-drawn-side:not([hidden]) :is([data-fill],[data-grow]))){display:flex;flex:1;flex-direction:column;min-block-size:0}:is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn,.hd-drawn:has(>.hd-drawn-side:not([hidden]) :is([data-fill],[data-grow])))>.hd-drawn-side{display:flex;flex:1;flex-direction:column;min-block-size:0;overflow:auto}}
 :is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn)>header{margin:0;padding:10px var(--hd-gutter)}:is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn)>.hd-drawn-side[data-side="drawing"]{padding:0 var(--hd-gutter) var(--hd-space-4)}
 @media screen and (max-width:900px){.hd-fillpage>.hd-beside-open>.hd-beside-main:has(>.hd-drawn){display:flex;position:absolute;inset:0;overflow:hidden;visibility:hidden}}
-@media print{.hd-drawn .hd-segmented{display:none}}
+/* under the bar of steps: the end of the drawing can be reached, as the end of a table can */
+@media screen and (min-width:640.02px){:root:has(.hd-stepbar) :is(.hd-fillpage>.hd-drawn,.hd-fillpage>.hd-beside>.hd-beside-main>.hd-drawn,.hd-drawn:has(>.hd-drawn-side[hidden] .hd-table-wrap[data-fill]))>.hd-drawn-side[data-side="drawing"]{padding-block-end:max(124px,var(--hd-stepbar-room,0px))}}
+@media print{.hd-drawn>header>.hd-segmented{display:none}}

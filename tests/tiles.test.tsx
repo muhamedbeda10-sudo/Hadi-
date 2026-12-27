@@ -341,6 +341,10 @@ describe("the drawing first, the table behind", () => {
     );
     expect(screen.getAllByRole("button", { name: "Show as a table" })).toHaveLength(1);
   });
+  it("leaves a chart under a row of the table its own way", () => {
+    show(<H.DrawnFirst view="table" question="How many?" drawing="bars" table={chart} />);
+    expect(screen.getByRole("button", { name: "Show as a table" })).toBeInTheDocument();
+  });
   it("keeps the choice under its name alone, and a tab in the same place begins anew", () => {
     const kept = new Map<string, unknown>(),
       store = { read: (k: string) => kept.get(k), write: (k: string, v: unknown) => void kept.set(k, v) },
@@ -378,6 +382,38 @@ describe("the drawing first, the table behind", () => {
     fireEvent.click(way("Table"));
     expect(go).toHaveBeenCalledTimes(1);
     expect(kept).not.toHaveBeenCalled();
+  });
+  it("gives the page back when the drawing comes while the table fills the window", () => {
+    const of = (view: H.DrawnView) => (
+      <H.HadiProvider theme="light">
+        <button>Outside</button>
+        <H.DrawnFirst
+          view={view}
+          question="Which?"
+          drawing="bars"
+          table={
+            <H.DataTable
+              name="late"
+              label="Late"
+              full
+              rows={[{ id: "WO-1" }]}
+              rowKey={(r) => r.id}
+              columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+            />
+          }
+        />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(of("table")),
+      page = document.documentElement;
+    fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+    expect(screen.getByText("Outside").inert).toBe(true);
+    rerender(of("drawing"));
+    expect(screen.getByText("Outside").inert).toBe(false);
+    expect(page.style.overflow).toBe("");
+    rerender(of("table"));
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeInTheDocument();
+    expect(screen.getByText("Outside").inert).toBe(false);
   });
   it("opens on the drawing where what was kept is not known", () => {
     show(<H.DrawnFirst name="late" question="Which?" drawing="bars" table="rows" />, {

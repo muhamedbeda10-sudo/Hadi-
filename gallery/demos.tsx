@@ -407,8 +407,8 @@ function Quality({ l, page }: { l: L; page: string }) {
         <Report l={l} />
       ) : page === "round" ? (
         <Round l={l} />
-      ) : page === "drawn" ? (
-        <Drawn l={l} />
+      ) : page === "drawn" || page === "drawnsteps" ? (
+        <Drawn l={l} steps={page === "drawnsteps"} />
       ) : (
         <Defects l={l} />
       )}

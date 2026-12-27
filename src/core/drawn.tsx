@@ -57,7 +57,7 @@ export function DrawnFirst({ question, drawing, table, name, view, onView, level
       {SIDES.map(
         (side) =>
           opened[side] && (
-            <Side.Provider key={`${side} ${name}`} value={side === now ? SEEN : UNSEEN}>
+            <Side.Provider key={`${side} ${name}`} value={IN[side][side === now ? "seen" : "hidden"]}>
               <div className="hd-drawn-side" data-side={side} hidden={side !== now}>
                 {inside[side]}
               </div>
@@ -67,5 +67,8 @@ export function DrawnFirst({ question, drawing, table, name, view, onView, level
     </section>
   );
 }
-const SEEN = { inside: true, seen: true },
-  UNSEEN = { inside: true, seen: false };
+/** The table side is the table of the drawing alone: a chart under one of its rows keeps its own. */
+const IN = {
+  drawing: { seen: { inside: true, seen: true }, hidden: { inside: true, seen: false } },
+  table: { seen: { inside: false, seen: true }, hidden: { inside: false, seen: false } },
+};

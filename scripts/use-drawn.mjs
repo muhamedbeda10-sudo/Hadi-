@@ -103,6 +103,22 @@ const drawn = async ([lang, theme, width, height]) => {
         return a.top >= b.top && a.bottom <= b.bottom ? "" : `${a.top} ${b.top} ${b.bottom}`;
       }, id);
       say(`${who} the open row is in sight in the table`, !inSight, `${inSight} ${await row.count()}`);
+      await rows.evaluate((e) => (e.scrollTop = 0));
+      await page.waitForTimeout(200);
+      await turn(0);
+      await turn(1);
+      say(`${who} the table stays where it was left with a record open`, (await top(rows)) === 0, await top(rows));
+      await turn(0);
+      // Another record, opened while the table waits behind.
+      const other = bars.locator("li button").nth(39),
+        next = (await other.locator("span").first().textContent()).trim();
+      await other.click();
+      await turn(1);
+      const at = await rows.evaluate((box, id) => {
+        const row = [...box.querySelectorAll("tbody tr")].find((r) => r.textContent.includes(id));
+        return row ? row.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom : NaN;
+      }, next);
+      say(`${who} another one opened behind it is brought into sight`, at <= 1, at);
       await turn(0);
     } else {
       const was = await top(bars).catch(() => -1);
@@ -144,6 +160,51 @@ const drawn = async ([lang, theme, width, height]) => {
     );
     await page.emulateMedia({ media: "screen" });
     say(`${who} nothing spills`, (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+    // The browser's Back while the table fills the window.
+    await open("demo/quality/drawnsteps");
+    const chart = side("drawing").locator(".hd-chart"),
+      steps = page.locator(".hd-stepbar"),
+      clear = async (when) => {
+        await part.locator("> header").hover();
+        await page.mouse.wheel(0, 900);
+        await page.waitForTimeout(200);
+        // On a phone the whole page moves over the bar, as it does with a table.
+        if (width > 640)
+          say(`${who} the line stays over the bar of steps ${when}`, near(await place(), first), await place());
+        await side("drawing").evaluate((e) => (e.scrollTop = e.scrollHeight));
+        await page.evaluate(() => scrollTo(0, 99999));
+        await page.waitForTimeout(150);
+        const [a, b] = [await chart.boundingBox(), await steps.boundingBox()];
+        say(
+          `${who} the foot of the drawing comes clear of the bar ${when}`,
+          a.y + a.height <= b.y + 1,
+          `${a.y + a.height} ${b.y}`,
+        );
+        await page.evaluate(() => scrollTo(0, 0));
+      },
+      first = await place();
+    await clear("at first");
+    await turn(1);
+    await side("table")
+      .getByRole("button", { name: /^(Full screen|ملء الشاشة)/ })
+      .first()
+      .click();
+    await page.waitForTimeout(400);
+    say(`${who} the table fills the window`, (await page.locator("[data-whole]").count()) === 1);
+    await page.goBack();
+    await page.waitForTimeout(400);
+    say(
+      `${who} Back gives the page back`,
+      (await chart.isVisible()) &&
+        !(await page.locator("[inert]").count()) &&
+        (await page.evaluate(() => document.documentElement.style.overflow)) !== "hidden",
+    );
+    await clear("after the table");
+    await turn(1);
+    say(
+      `${who} the table comes back in its place`,
+      (await rows.isVisible()) && !(await page.locator("[data-whole]").count()),
+    );
     // In a card of a page that is as long as what it holds.
     await open("tiles");
     say(

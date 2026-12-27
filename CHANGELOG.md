@@ -2,6 +2,20 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.0 (2026-12-27)
+
+`DrawnFirst`: a tab opens on one drawing that answers its question, and the table with the same rows stands one press behind. Asked for by one application, whose owner would rather see drawings than tables that are hard to read. Not urgent, and nothing changes where it is not used. Tried on the gallery and on made-up pages in Chrome at six sizes; on no application yet.
+
+- **`<DrawnFirst name question drawing table />`:** the question at the start of a line and the switch Drawing / Table at its end, at the same place on every page. The drawing is first until a person turns to the table on that tab; then the choice is kept for them, for that tab alone. `view` and `onView` are for a page that keeps the choice in its address.
+- **Both sides stay as they were left:** where they were scrolled to, what was typed, which groups are open. The table is made when it is first asked for. A record opened from the drawing is in sight in the table afterwards, and its panel stays through the switch.
+- **A `Chart`, `FlowChart` or `LinkMap` as the drawing offers no "Show as a table" of its own,** so there are not two ways. Everywhere else they keep it.
+- **On a page that fills the window (`<Page fill>`)** the line keeps its place and each side moves in its own room, clear of the bar of steps. On paper stands the side in sight.
+- **The rule:** "The drawing first, the table behind" in `docs/guide.md`, with where it does not fit: a list that is worked through row by row stays a table. How to put it together: the same heading in `docs/integration.md`.
+
+**How to move over.** Nothing has to change. An application that drew this switch by itself, with `Segmented` and a choice it kept with `useStored`, puts `DrawnFirst` there and takes its own line out; what each person had chosen begins anew.
+
+Left, harmless: on a page as long as what it holds the switch goes up with the page; on a phone with a bar of steps the page moves over that bar, as it does with a table; a chart in a window opened from inside the drawing has no table of its own.
+
 ## 0.25.2 (2026-12-27)
 
 The side panel after its first use in an application: six repairs, all by themselves. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
