@@ -566,6 +566,11 @@ describe("the side panel", () => {
         >
           {(item) => <span>{item}</span>}
         </H.RepeatSection>
+        <H.FileUpload
+          label="Drawings"
+          files={["x.pdf", "y.pdf", "z.pdf"].map((n) => new File(["1"], n))}
+          onChange={(left) => did(left.map((f) => f.name[0]).join(""))}
+        />
       </>,
     );
     const undo = screen.getAllByRole("button", { name: /Undo/ });
@@ -573,7 +578,9 @@ describe("the side panel", () => {
     press(undo[1]!, 100);
     press(screen.getByRole("button", { name: "Remove 1" }), 200);
     press(screen.getByRole("button", { name: "Remove 2" }), 200);
-    expect(did.mock.calls.flat()).toEqual(["1", "bc"]);
+    press(screen.getByRole("button", { name: "Remove x.pdf" }), 300);
+    press(screen.getByRole("button", { name: "Remove y.pdf" }), 300);
+    expect(did.mock.calls.flat()).toEqual(["1", "bc", "yz"]);
   });
   it("applies one proposal of the assistant by a double press, and takes one value", () => {
     const used = vi.fn();

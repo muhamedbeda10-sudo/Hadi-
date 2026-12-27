@@ -628,7 +628,7 @@ export function Assistant({
                       <button
                         type="button"
                         aria-label={`${t.remove}: ${f.name}`}
-                        onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                        onClick={goesWith(() => setFiles(files.filter((_, j) => j !== i)))}
                       >
                         <X />
                       </button>

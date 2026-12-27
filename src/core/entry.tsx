@@ -2,7 +2,7 @@ import { Check, Delete, Eraser, Pencil, Plus, ScanLine, TriangleAlert, X } from 
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { numberFault } from "../foundation/format";
 import { cx } from "../foundation/hooks";
-import { movedUnder } from "../foundation/press";
+import { goesWith, movedUnder } from "../foundation/press";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { type Option, parseNumber, Select, TextInput } from "./field";
@@ -614,7 +614,7 @@ export function Conditions({
               <IconButton
                 label={`${t.remove}: ${name}`}
                 icon={<X />}
-                onClick={() => onChange(value.filter((_, j) => j !== i))}
+                onClick={goesWith(() => onChange(value.filter((_, j) => j !== i)))}
               />
             </li>
           );
