@@ -46,7 +46,7 @@ By the owner's word of 24 to 26 December 2026, for every application:
 | 1 | An ask lands in a feature of the product page | `record.md`, the first time |
 | 2 | The work is thought through to its end before the owner sees anything. Then one message with one drawing | `stations.md`, `questions.md`, `owner.md`, `gates.md` |
 | 3 | Small releases one after the other, each cut into tasks | `build-line`, `release.md` |
-| 4 | The same one reading, of the whole release | `reader.md`, `reference.md` where there is one |
+| 4 | The reading of the whole release, its parts side by side | `reader.md`, `reference.md` where there is one |
 
 **Open the skill, if the work has it,** beside those of a small change: new pages, `plan-app`. Anything stored, counted or linked, `plan-system`. The build, `build-line` always, and before the reading `simplify` (a skill of the session, not of Hadi), by who built it. One that is missing stops nothing: do its part by the guide and say so.
 
@@ -67,6 +67,7 @@ Records at risk and wrong figures are said at once and repaired before anything 
 - **One record,** `docs/hadi.md` in the application, read before anything else. Each decision is written there when it is taken, what was refused too. It points to the files that hold the rest. A thing is written in one of them only, work that changes it changes the file, and what GitHub or a program holds is not written by hand.
 - **Look up facts,** and look at the thing itself: the screen, the message, the row. Working means it was seen working, not that the tests passed. **Say only what was seen;** what was not run is written as not run.
 - **Think of the worst day first:** pressed twice, two at once, no answer, half done.
+- **Side by side, whatever does not wait for another,** by the owner's word of 27 December 2026, the readings above all: asks and tasks that touch other files, looking things up, the checks, the full round beside the reading, the parts of a large reading. **One after the other** stays what needs the result of the one before, two changes to one file, rule or table, a change to the database, and the merge and the deployment of one application. Several small tasks stay with one builder: tried, three took as long, at over four times the use.
 - **Never in silence:** any of the five, a change to data that exists, to an address people use, the loss of a function.
 - **Nothing is changed outside version control.** Before the first change see that the present state is saved and can be brought back.
 - **What went wrong once** leaves behind a rule, a check or a test that would have caught it.

@@ -54,6 +54,7 @@ One of these is enough:
 - one of the five without what `gates.md` wants before it, or a new look that nobody asked for (a look that comes with a version of the library, as its "How to move over" says, apart), or large work or a picture the owner asked to see without their yes (an urgent version of the library apart);
 - a change about something that shows only in the real place and could not be tried, without the owner's word for it (one of the five, tried as `gates.md` has it, apart, but not such a printer, scanner or link);
 - a line of "The settings of the release" without a result;
+- a line missing in its proof (`small.md`, step 5), or something in it that people will see and that belongs to no ask and no line of the record;
 - no version to go back to (a step with no way back that has what `gates.md` wants apart), a way back that was never tried, a change to the database that the version before cannot live with, or no way for Claude to see how the deployment ended and to go back, or do step 3 of `back.md`, by itself.
 
 ## The release

@@ -31,6 +31,7 @@ One line that says it. Open details you answer yourself from the record, the cod
 
 ## 3. Built, and tried
 
+- **Side by side, whatever does not wait for another:** "At every step" in `SKILL.md` names what does and what keeps its order.
 - **A fault:** make it happen first, find the cause, look for its brothers, leave a test that failed before (`fault.md` of `build-line`). Something slow: `speed.md`.
 - **Everywhere the thing appears:** the page, other pages with the same figure, the search and the filters, the export, the print, permissions at the server, the history, alerts, links to other systems.
 - **What the browser sends is not believed:** who someone is and what they may comes from the server's own sign-in, never from the address or the form.
@@ -47,7 +48,7 @@ The pull request says in a few lines what was built, each of the five in it by n
 
 ## 4. Read by another
 
-One reader who built none of it, for all but what stands under "Without a reader" below, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, what does harm and every other fault.
+One reader who built none of it, for all but what stands under "Without a reader" below, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, what no longer agrees with what the owner agreed to before, what does harm and every other fault. In large work several read side by side, each a part: "Divided" in `reader.md`.
 
 **Without a reader,** by the owner's word of 26 December 2026, goes only what is very simple. The list is closed: **the wording, the colour, and the place or the size of something on a page that is there.** Its finish line, its trial and the full round of the tests stay as they are.
 
@@ -72,6 +73,18 @@ It goes out by itself when: every ask is there and each finish line passes; the 
 **The last look, right before the merge, by the Claude who merges:** often no program stops one that is not ready, so open the results themselves, and not from memory: the tests and the build, that they ran and are green on the very version that is merged (where there are none, the trial by hand after the last repair); and the reader's answer, that somebody who did not build it finished, left nothing open, and that each file changed since the commit they read needs no reading or was read again. For what goes without a reader look at the tests, at the trial, and once more at the difference, that it holds nothing but words, a style or a move. Something is missing: finish it first, and do not merge. The report says in one line that this was looked at, and in large work the text of the pull request too. Going back by `back.md` is apart.
 
 One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
+
+**Nothing goes out without its proof in writing,** by the owner's word of 27 December 2026: four lines in the text of the pull request, written at the last look from what was opened then, for every size of work. One is missing or cannot be true: it is not merged.
+
+```md
+Proof, on <the commit that goes out>:
+- Tests: <how many ran>, <how many skipped>, green, <link>. (None in this application: tried by hand, <what>.)
+- Reader: did not build it, read <commit> and what changed since, nothing open. (Or `no reader: words only`.)
+- Asked: A001 done, A002 done, each held against the owner's own words.
+- Agreed before: <how many> lines of the record reached by this, all stand. Nothing in it that nobody asked for.
+```
+
+The reader's answer gives the last two; for what goes without a reader, whoever merges looks and writes them. No table, and nothing in it is a yes of the owner's: theirs stands in the conversation and never on GitHub.
 
 **The report,** in short Egyptian Arabic, the result first: each ask and that it works, what looks different and where to see it, what was assumed, a line by itself for each of the five that was done with how to go back, what was not tried, what was taken out and goes on, what waits for the owner, the version to go back to. Only what was seen is said.
 
