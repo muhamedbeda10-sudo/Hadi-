@@ -5,8 +5,12 @@ const stands = (el: Element) => {
   if (el.parentElement?.matches(".hd-beside")) return false;
   const { top, bottom } = el.getBoundingClientRect();
   if (top < -1 || bottom > window.innerHeight + 2) return false;
-  for (let at: Element | null = el; at; at = at.parentElement)
-    if (/fixed|sticky/.test(getComputedStyle(at).position)) return true;
+  for (let at: Element | null = el; at; at = at.parentElement) {
+    const { overflowY, position } = getComputedStyle(at);
+    // It goes up with what it stands in, such as a window or a frame that fills the page and scrolls by itself.
+    if (at !== el && /auto|scroll/.test(overflowY) && at.scrollHeight > at.clientHeight + 1) return false;
+    if (/fixed|sticky/.test(position)) return true;
+  }
   return false;
 };
 /** The wheel anywhere over a panel reads the panel, and leaves the page: over its head, its foot, and a room that the application gives it. `read`: what is read of it, from the place under the pointer. `again`: changes when the panel is another element. */

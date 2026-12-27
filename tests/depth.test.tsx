@@ -756,10 +756,20 @@ describe("the side panel", () => {
     expect(wheel(".hd-panel-body")).toBe("page");
     expect(wheel(".hd-panel-head")).toBe("held");
     expect(body.scrollBy).toHaveBeenLastCalledWith({ top: 120, behavior: "instant" });
+    // In a window that scrolls by itself the short panel goes up with the rest of it.
+    const drawer = frame.parentElement!;
+    body.style.overflowY = frame.style.position = "";
+    drawer.style.position = "fixed";
+    expect(wheel(".hd-panel-head")).toBe("held");
+    drawer.style.overflowY = "auto";
+    Object.defineProperty(drawer, "scrollHeight", { value: 900 });
+    expect([wheel(".hd-panel-head"), wheel(".hd-panel-body")]).toEqual(["page", "page"]);
+    // One that is sticky in there stands still again.
+    frame.style.position = "sticky";
+    expect(wheel(".hd-panel-head")).toBe("held");
     // Where a part of it is out of sight the page has to move for the rest.
     frame.querySelector<HTMLElement>(".hd-panel")!.getBoundingClientRect = () =>
       ({ top: 200, bottom: window.innerHeight + 200 }) as DOMRect;
-    body.style.overflowY = "";
     expect(wheel(".hd-panel-head")).toBe("page");
   });
   it("stops the second press before a listener that a page adds to the window in an effect", () => {

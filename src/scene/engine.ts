@@ -311,6 +311,7 @@ function play(it: SceneProps, { canvas, paint, covered, moment, small }: Stage):
     const took = last ? now - last : 16,
       still = calm.matches || held || rests || moment !== undefined;
     last = now;
+    const from = at % it.round;
     // Its own clock: after a stop of the page or of the computer it goes on where it stood, and does not jump.
     if (!still) {
       at += Math.min(took, 100) / 1000;
@@ -336,10 +337,8 @@ function play(it: SceneProps, { canvas, paint, covered, moment, small }: Stage):
         count = 0;
       }
       // Both stand still at the second that shows the work best, when the round comes to it.
-      if (at % it.round > it.held && at % it.round < it.held + 1) {
-        if (tired) held = true;
-        else if (alone > REST) rests = true;
-      }
+      if (tired && at % it.round > it.held && at % it.round < it.held + 1) held = true;
+      if (alone > REST && from <= it.held && at % it.round > it.held) rests = true;
       if (held) fine = 1;
     }
     if (!still) {
