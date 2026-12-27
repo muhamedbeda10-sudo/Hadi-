@@ -111,7 +111,7 @@ export interface Grouping<T> {
   head?: (key: string, rows: T[]) => ReactNode;
   /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. */
   closed?: (key: string, rows: T[]) => boolean;
-  /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (five colours, then again from the first), or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. */
+  /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a state, then again from the first), or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
   hue?: (key: string, rows: T[]) => number | Tone | undefined;
 }
 
@@ -217,9 +217,11 @@ const levelOf = <T,>(c: Column<T>, r: T) => {
     good = side === (c.level.better === "more" ? "over" : c.level.better === "less" ? "under" : "");
   return { side, usual, good, share: Math.min(1, Math.max(0, n / usual)) } as const;
 };
+/** Without the second, which is near the colour of a warning. */
+const HUES = ["1", "3", "4", "5"];
 /** The colour of a group as the css knows it. */
 const hueOf = (hue: number | Tone | undefined) =>
-  typeof hue === "number" ? (hue >= 1 ? `${((Math.floor(hue) - 1) % 5) + 1}` : undefined) : hue;
+  typeof hue === "number" ? HUES[(Math.floor(hue) - 1) % HUES.length] : hue;
 /** What a cell says of itself for the css: that it is empty, how far its figure has come, and how it stands to the usual. One that has only begun, or lacks one piece, looks neither empty nor done. */
 const marksOf = <T,>(c: Column<T>, r: T, body: ReactNode, level: ReturnType<typeof levelOf<T>>) => {
   if (level)
@@ -823,17 +825,24 @@ export function DataTable<T>(p: DataTableProps<T>) {
         action={filtersOn ? <Button onClick={() => set({ filters: {} })}>{t.clearFilters}</Button> : undefined}
       />
     ));
+  // The good side of all of them, where they agree on one.
+  const levelled = shown.filter((c) => c.level && !c.of),
+    better = levelled.every((c) => c.level!.better === levelled[0]!.level!.better) && levelled[0]?.level!.better;
   const foot = (p.note || count > 0) && (
     <div className="hd-table-foot">
       <span>{p.note}</span>
-      {rows.length > 0 && shown.some((c) => c.level && !c.of) && (
+      {rows.length > 0 && levelled.length > 0 && (
         <span className="hd-level-key">
           <span>
             <i aria-hidden />
             {t.levelFull}
           </span>
-          <span data-level="under">{t.levelUnder}</span>
-          <span data-level="over">{t.levelOver}</span>
+          <span data-level="under" data-good={better === "less" || undefined}>
+            {t.levelUnder}
+          </span>
+          <span data-level="over" data-good={better === "more" || undefined}>
+            {t.levelOver}
+          </span>
         </span>
       )}
       {grouped && rows.length > 0 && (

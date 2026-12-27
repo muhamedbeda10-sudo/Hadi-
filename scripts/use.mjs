@@ -2641,17 +2641,29 @@ const levels = async ([lang, theme, width]) => {
       odd = all.filter((e) => e.dataset.level !== "usual"),
       calm = all.find((e) => e.dataset.level === "usual"),
       look = (e) => [getComputedStyle(e).backgroundImage, getComputedStyle(e).fontWeight].join(),
-      // The arrow stands beside the figure and not over it, also in the narrowest column a person can make.
+      // The arrow is clear of the figure, also of one that fills the narrowest column a person can make.
       clear = odd.every((e) => {
         const at = getComputedStyle(e, "::before");
         if (at.position !== "absolute") return true;
-        const words = document.createRange();
-        words.selectNodeContents(e.firstChild);
-        const cell = e.getBoundingClientRect(),
-          figure = words.getBoundingClientRect(),
-          room = rtl ? cell.right - figure.right : figure.left - cell.left;
-        return room >= parseFloat(at.insetInlineStart) + parseFloat(at.width) - 0.5;
+        const digits = e.firstChild,
+          was = digits.textContent,
+          words = document.createRange();
+        digits.textContent = "123,456";
+        words.selectNodeContents(digits);
+        const line = words.getBoundingClientRect(),
+          size = parseFloat(getComputedStyle(e).fontSize),
+          // The top of the digits in their line.
+          top = (line.top + line.bottom) / 2 - size * 0.37;
+        digits.textContent = was;
+        return e.getBoundingClientRect().top + parseFloat(at.top) + parseFloat(at.height) <= top + 0.5;
       }),
+      copied = (() => {
+        const mark = getSelection();
+        mark.selectAllChildren(odd[0].parentElement);
+        const text = mark.toString();
+        mark.removeAllRanges();
+        return !/usual|المعتاد/.test(text) || !odd[0].closest("table");
+      })(),
       heads = [...wrap.querySelectorAll(".hd-group")].map((e) => getComputedStyle(e.firstElementChild).backgroundColor),
       grounds = [...wrap.querySelectorAll(".hd-cards>.hd-group")].map((e) => getComputedStyle(e).backgroundColor);
     return {
@@ -2660,6 +2672,7 @@ const levels = async ([lang, theme, width]) => {
       quiet: getComputedStyle(calm, "::before").content === "none",
       apart: look(odd[0]) !== look(calm),
       clear,
+      copied,
       colours: new Set(grounds.length ? grounds : heads).size,
       now: wrap.querySelectorAll("[data-now]").length,
       words: odd.every((e) => e.querySelector(".hd-sr")),
@@ -2667,7 +2680,7 @@ const levels = async ([lang, theme, width]) => {
   });
   say(
     `${who} only the unusual speaks: an arrow, another ground and words, beside the figure`,
-    seen.odd > 5 && seen.arrows && seen.quiet && seen.apart && seen.clear && seen.words,
+    seen.odd > 5 && seen.arrows && seen.quiet && seen.apart && seen.clear && seen.words && seen.copied,
     JSON.stringify(seen),
   );
   say(`${who} each group has its colour, and now is marked`, seen.colours === 3 && seen.now > 5, JSON.stringify(seen));

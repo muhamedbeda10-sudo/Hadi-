@@ -200,13 +200,17 @@ span.hd-figure[data-tone]{font-weight:700}.hd-fig{padding-inline:var(--hd-space-
 .hd-table.hd-table tbody tr>[data-reach]{--to:right;--reached:color-mix(in srgb,var(--hd-success-fill) 15%,transparent);background-image:linear-gradient(to var(--to),var(--reached) var(--hd-reach,100%),transparent 0)}[dir="rtl"] .hd-table.hd-table tbody tr>[data-reach]{--to:left}@media screen{.hd-root[data-theme="dark"] .hd-table.hd-table tbody tr>[data-reach]{--reached:color-mix(in srgb,var(--hd-success-fill) 30%,transparent)}}
 .hd-table.hd-table tbody [data-reach="part"],.hd-cards [data-reach="part"]{font-weight:700}
 /* a figure beside the usual of its row: the cell fills from its foot. What is usual is calm; under half and over double have an arrow, and the colour of a warning unless it is the good side */
-.hd-root [data-level]{--level:var(--hd-brand);--deep:14%}.hd-root [data-level="over"]{--deep:34%}.hd-root [data-level]:is([data-level="under"],[data-level="over"]):not([data-good]){--level:var(--hd-warning-fill);--deep:26%}
+.hd-root [data-level]{--level:var(--hd-brand);--deep:14%}.hd-root [data-level="over"]{--deep:28%}.hd-root [data-level]:is([data-level="under"],[data-level="over"]):not([data-good]){--level:var(--hd-warning-fill);--deep:26%}
 .hd-table.hd-table tbody tr>[data-level]{--ground:color-mix(in srgb,var(--level) var(--deep),transparent);background-image:linear-gradient(to top,var(--ground) var(--hd-level),transparent 0);background-size:calc(100% - 6px) calc(100% - 4px);background-position:center bottom;background-repeat:no-repeat}
 .hd-table tbody [data-level]:is([data-level="under"],[data-level="over"]):where(:not([data-pin])){position:relative}.hd-table tbody [data-level]:is([data-level="under"],[data-level="over"]),.hd-cards dd:is([data-level="under"],[data-level="over"]){font-weight:700}
 .hd-table tbody [data-level="under"]::before,.hd-table tbody [data-level="over"]::before,.hd-cards dd[data-level="under"]::before,.hd-cards dd[data-level="over"]::before,.hd-level-key>[data-level]::before{content:"▼";content:"▼"/"";font-size:10px;line-height:1;color:var(--hd-warning)}.hd-root [data-level="over"]::before{content:"▲"!important;content:"▲"/""!important}.hd-root [data-level][data-good]::before{color:var(--hd-soft)}
-.hd-table tbody [data-level]::before{position:absolute;inset-inline-start:5px;inset-block-start:calc(50% - 5px)}.hd-table tbody [data-level]:not([data-kind="number"])::before{inset-inline:auto 5px}.hd-cards dd[data-level]::before{margin-inline-end:4px}
+/* in the corner over the line of the figure, so that no figure lies under it, however narrow the column */
+.hd-table tbody [data-level]::before{position:absolute;inset-inline-start:5px;inset-block-start:2px;font-size:.66em!important}.hd-table tbody [data-level]:not([data-kind="number"])::before{inset-inline:auto 5px}.hd-cards dd[data-level]::before{margin-inline-end:4px}
 .hd-cards dd[data-level="usual"]{--level:color-mix(in srgb,var(--hd-brand) 45%,var(--hd-track))}.hd-cards dd[data-level]{--to:right;padding-block-end:7px;background:linear-gradient(to var(--to),var(--level) var(--hd-level),var(--hd-track) 0) bottom/100% 4px no-repeat}[dir="rtl"] .hd-cards dd[data-level]{--to:left}
-.hd-level-key{display:inline-flex;flex-wrap:wrap;gap:2px var(--hd-space-4)}.hd-level-key>span{display:inline-flex;align-items:center;gap:5px}.hd-level-key i{inline-size:14px;block-size:14px;background:color-mix(in srgb,var(--hd-brand) 24%,transparent)}
+.hd-level-key{display:inline-flex;flex-wrap:wrap;gap:2px var(--hd-space-4)}.hd-level-key>span{display:inline-flex;align-items:center;gap:5px}.hd-level-key i{inline-size:14px;block-size:14px;background:color-mix(in srgb,var(--hd-brand) 14%,transparent)}
+.hd-root [data-level] small{color:var(--hd-soft)}
+/* what is said to who does not see is not copied with the figures */
+.hd-table .hd-sr{-webkit-user-select:none;user-select:none}
 /* the column of now */
 .hd-table>*>tr>[data-now]{box-shadow:inset 1px 0 0 var(--hd-brand),inset -1px 0 0 var(--hd-brand)}.hd-table thead th[data-now],.hd-cards [data-now]>dt{color:var(--hd-text);font-weight:700}
 /* the head of a group of rows */

@@ -1266,6 +1266,8 @@ describe("a table with many columns", () => {
     levels(list).unmount();
     levels(list, { level: { usual: (r) => r[2], better: "more" } });
     expect(good()).toEqual([false, true]);
+    expect(screen.getByText("Over double")).toHaveAttribute("data-good");
+    expect(screen.getByText("Under half")).not.toHaveAttribute("data-good");
     cleanup();
     levels(list, { level: { usual: (r) => r[2], better: "less" } });
     expect(good()).toEqual([true, false]);
@@ -1302,8 +1304,8 @@ describe("a table with many columns", () => {
       />,
     );
     const of = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].map((e) => e.dataset.hue);
-    expect(of("tr.hd-group")).toEqual(["1", "2", undefined, "danger"]);
-    expect(of("tr[data-key]")).toEqual(["1", undefined, "2", undefined, "danger"]);
+    expect(of("tr.hd-group")).toEqual(["1", "4", undefined, "danger"]);
+    expect(of("tr[data-key]")).toEqual(["1", undefined, "4", undefined, "danger"]);
     expect(document.querySelector<HTMLElement>('tr[data-key="4"]')!.dataset.tone).toBe("warning");
   });
   it("lines come with the tenth column", () => {
