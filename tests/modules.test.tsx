@@ -92,6 +92,9 @@ describe("where the work stopped", () => {
     );
     expect(container.querySelector("[aria-hidden][data-state]")).toHaveAttribute("data-state", "some");
     expect(screen.getByRole("button", { name: "a: x 9 of 100 (91 left)" })).toBeInTheDocument();
+    // An empty one is no 0.
+    show(<Pr.PartBars name="b" quantity={9} parts={[{ name: "x", short: "x", done: text("") }]} />);
+    expect(screen.getByRole("button", { name: "b: x not known" })).toBeInTheDocument();
   });
   it("marks no part by itself, nor one the order does not have; nothing asked for is a dash unless something was made", () => {
     const { container } = show(

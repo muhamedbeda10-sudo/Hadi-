@@ -202,7 +202,7 @@ export function PartBars({
   // As in `stoppedAt`: a figure may come as text.
   const quantity = Number(asked);
   const list = parts.map(({ name, short, done: made, applies }) => {
-    const done = made == null ? null : Number(made);
+    const done = made == null || String(made).trim() === "" ? null : Number(made);
     const state =
       applies === false
         ? "none"

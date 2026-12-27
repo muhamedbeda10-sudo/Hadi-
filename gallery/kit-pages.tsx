@@ -390,8 +390,8 @@ function Counting({ l }: { l: L }) {
         setDone(true);
       }}
     >
-      <span>{words}</span>
       {button}
+      <span>{words}</span>
     </form>
   );
   return (
