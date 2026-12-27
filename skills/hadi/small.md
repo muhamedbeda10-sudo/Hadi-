@@ -73,4 +73,15 @@ It goes out by itself when: every ask is there and each finish line passes; the 
 
 One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
-**The report,** in short Egyptian Arabic, the result first: each ask and that it works, what looks different and where to see it (a picture only when they asked for one), what was assumed, a line by itself for each of the five that was done with how to go back, what was not tried, what was taken out and goes on, what waits for the owner, the version to go back to. Only what was seen is said.
+**The report,** in short Egyptian Arabic, the result first: each ask and that it works, what looks different and where to see it, what was assumed, a line by itself for each of the five that was done with how to go back, what was not tried, what was taken out and goes on, what waits for the owner, the version to go back to. Only what was seen is said.
+
+## Drawn, as far as it can be
+
+By the owner's word of 27 December 2026, for whatever they are told, in small work and large, in the conversation of an application too: **the thought is shown in a chart or a drawing inside the reply, with one or two lines beside it.**
+
+- **What is drawn:** a plan (its steps, or its pages), the report after a release (each ask and its state), an answer to "where are we" (done out of all, what is on, what waits), before beside after, and figures held against each other.
+- **In place of words, never on top of them.** What the drawing says is not said again. In words stay a question, the line for each of the five and how to go back, what was not tried and what is still wrong: nobody should have to find those in a drawing.
+- **Its figures are real:** counted or measured, with their unit and their day. One that is not known is written as not known, and never drawn from a guess. A page is shown with made-up rows, and says so.
+- **What is answered in a word stays a word.** One figure, a yes, "done" and a fault told at once need no drawing.
+- **It explains, and asks for nothing.** It waits for no yes, holds no work up, and is no reason to write before the work is finished: "Asked once, at the start" in `gates.md` stands as it is.
+- **Where it is seen:** in the reply itself, as the conversation can show it; where it shows no drawing, a picture in it, or a small table with signs. Never a link alone. In Arabic, from right to left, and read on a phone without making it larger. A chart: `dataviz` first.

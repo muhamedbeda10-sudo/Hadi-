@@ -2,6 +2,12 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+### The way of working
+
+- **The owner is answered with charts and drawings, as far as it can be,** by their word of 27 December 2026, in every application. A plan, the report after a release, "where are we" and a comparison of before and after carry a drawing inside the reply, with one or two lines beside it. It takes the place of words, its figures are real, it waits for no yes, and what is answered in a word stays a word. The report no longer keeps its pictures for when they were asked for. "Drawn, as far as it can be" in `skills/hadi/small.md`.
+
 ## 0.19.0 (2026-12-27)
 
 ### The way of working
