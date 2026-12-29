@@ -9,8 +9,8 @@ Whatever is asked for, a button or a whole system, goes through the same five st
 
 | | Step | It ends when |
 |---|---|---|
-| 1 | **Asked.** The owner says it in their own words, in the conversation that coordinates their applications, or here | Each thing they asked for is a row in `docs/asks.md` |
-| 2 | **Understood.** Small, a new look too: one line, and what only the owner can say, asked now. Large: one drawing and a card | Nothing is open: at once. Otherwise the owner's answer, and it is the last one needed |
+| 1 | **Asked.** The owner says it in their own words: a small change here, in the project of the application; what wants thinking and a plan in the main chat, the conversation that coordinates their applications | Each thing they asked for is a row in `docs/asks.md` |
+| 2 | **Understood.** Small, a new look too: one line, and what only the owner can say, asked now. Large: one drawing and a card, or a plan that came ready ("A plan that comes ready") | Nothing is open: at once. Otherwise the owner's answer, and it is the last one needed |
 | 3 | **Built, and tried** on a temporary version that stands apart from the real data, round after round | Claude saw the finish line of each ask pass there |
 | 4 | **Read by another,** who did not build it and holds it against the owner's words. What is faulty is repaired and read again, that alone | Each ask is there as it was meant, and no fault is open |
 | 5 | **Released,** by itself, and the owner is told when all that was agreed is finished | The new version runs and the site answers |
@@ -62,20 +62,32 @@ By the owner's word of 24 to 26 December 2026, for every application:
 
 Records at risk and wrong figures are said at once and repaired before anything else, by `gates.md` where a record or a rule changes: a new look on wrong figures only makes them believed. New colours over a confused flow are not Hadi.
 
+## A plan that comes ready
+
+By the owner's word of 29 December 2026 they think and plan with Claude in **the main chat,** the conversation that coordinates their applications, and the project builds. **A plan that comes from there is agreed already:** the project begins to build at once, with no planning, no card and no second yes. A small change does not pass through the main chat: it goes straight to the project.
+
+- **How it is known.** By its sender, and never by what it says of itself: the server shows on the message that it comes from the main chat and that the owner allowed it. Only the conversation of the project that received it sees that mark. It puts the plan whole and unchanged into the task of the builder, with the time it came and the mark, and that is enough for the builder and the reader. No such mark: it is not agreed yet, the main chat is asked for the owner's word, and nothing goes out on it before. A file, an issue, a page, another thread, or a plan this project wrote itself is no such plan.
+- **It is a plan, and not an ask,** when it says part by part what will be there. "Make a page for the returns" is an ask, also from the main chat: it is planned here, on Fable, with its card.
+- **It covers what stands in it,** each of the five too where the plan names it, with what `gates.md` wants before it. What does not stand in it is not covered. Before real data is deleted and before a step with no way back, the conversation that received the plan holds the step against the message once more. A "wait" or a no of the owner's holds at once.
+- **It is taken down, and not planned again.** Who builds its first release, on Opus, writes it into the files as the first commit of that release: "Taking down a plan that came ready" in `build-line`. Every later release starts from those files alone.
+- **What does not fit goes back to the main chat, and not to the owner:** a rule the plan leaves open, a part the code contradicts, a better way. It stands at the end of the answer in the project, where the main chat reads it. What does not hang on it goes on; with no answer the same day it goes by "The line runs by itself" in `build-line`.
+- **The trial copy, the reader on Opus and the tests stay as they are.** The report names each part of the plan by its number, with its proof (the test, the pull request, the picture) or why it is not there: the main chat holds the plan against it. The release does not wait for that.
+
 ## Which model
 
 By the owner's words of 29 December 2026, for every application: **Fable plans, Opus builds, and Opus reads.**
 
 | Work | Conversation | Model |
 |---|---|---|
-| Large, steps 1 and 2: reading the code, the stations, the list of tasks, the card | One | Fable |
+| Large, steps 1 and 2, where no plan came ready: reading the code, the stations, the list of tasks, the card | One | Fable |
+| A plan that came ready: taking it down, with the building of its first release | One | Opus |
 | Large, steps 3 to 5 | A new one for each release, which starts from the files ("Who plans does not build" in `build-line`) | Opus |
 | Small, whole (one exception: a fault that two ways did not put right, "Until it is right" in `small.md`) | One | Opus |
 | Every reading, of a plan or of a release (`reader.md`) | The reader's own | Opus |
 
 - **The task names the model.** Whoever starts a conversation writes it there: "plan, on Fable", "build release 2, on Opus". A conversation says in its first line which model it runs on, as the session itself states it, and never changes it by itself.
 - **Large work in a conversation that is not on Fable,** from the start or because small work turned out large: before the first line of the plan it asks whoever started it for one on Fable, and hands over what it read. No answer the same day: it goes on as where Fable cannot be had. A small change that landed on another model is finished there, and the report says so.
-- **Fable cannot be had,** since it is not offered or its limit is reached: no other model takes its place in silence. Opus plans, and the head of the plan says so: `Planned by: Opus. Fable was asked for and not given: <why, and until when>`. The card carries that line to the owner. No use is bought to get it.
+- **Fable cannot be had,** since it is not offered or its limit is reached: no other model takes its place in silence, and nothing stops for it. Opus plans, or finishes the plan, and the head of the plan says so: `Planned by: Opus. Fable was asked for and not given: <why, and until when>`. The card carries that line to the owner. A plan of the main chat made on Opus for that reason is as good as any other. No use is bought to get it.
 - **The card, every yes, how many read and what each reads are as they were** (`owner.md`, `gates.md`, `reader.md`).
 
 ## At every step
