@@ -70,11 +70,11 @@ By the owner's words of 29 December 2026, for every application: **Fable plans, 
 |---|---|---|
 | Large, steps 1 and 2: reading the code, the stations, the list of tasks, the card | One | Fable |
 | Large, steps 3 to 5 | A new one for each release, which starts from the files ("Who plans does not build" in `build-line`) | Opus |
-| Small, whole | One | Opus |
+| Small, whole (one exception: a fault that two ways did not put right, "Until it is right" in `small.md`) | One | Opus |
 | Every reading, of a plan or of a release (`reader.md`) | The reader's own | Opus |
 
 - **The task names the model.** Whoever starts a conversation writes it there: "plan, on Fable", "build release 2, on Opus". A conversation says in its first line which model it runs on, as the session itself states it, and never changes it by itself.
-- **Large work in a conversation that is not on Fable,** from the start or because small work turned out large: before the first line of the plan it asks whoever started it for one on Fable, and hands over what it read. A small change that landed on another model is finished there, and the report says so.
+- **Large work in a conversation that is not on Fable,** from the start or because small work turned out large: before the first line of the plan it asks whoever started it for one on Fable, and hands over what it read. No answer the same day: it goes on as where Fable cannot be had. A small change that landed on another model is finished there, and the report says so.
 - **Fable cannot be had,** since it is not offered or its limit is reached: no other model takes its place in silence. Opus plans, and the head of the plan says so: `Planned by: Opus. Fable was asked for and not given: <why, and until when>`. The card carries that line to the owner. No use is bought to get it.
 - **The card, every yes, how many read and what each reads are as they were** (`owner.md`, `gates.md`, `reader.md`).
 
