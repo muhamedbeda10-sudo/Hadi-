@@ -62,6 +62,22 @@ By the owner's word of 24 to 26 December 2026, for every application:
 
 Records at risk and wrong figures are said at once and repaired before anything else, by `gates.md` where a record or a rule changes: a new look on wrong figures only makes them believed. New colours over a confused flow are not Hadi.
 
+## Which model
+
+By the owner's words of 29 December 2026, for every application: **Fable plans, Opus builds, and Opus reads.**
+
+| Work | Conversation | Model |
+|---|---|---|
+| Large, steps 1 and 2: reading the code, the stations, the list of tasks, the card | One | Fable |
+| Large, steps 3 to 5 | A new one for each release, which starts from the files ("Who plans does not build" in `build-line`) | Opus |
+| Small, whole | One | Opus |
+| Every reading, of a plan or of a release (`reader.md`) | The reader's own | Opus |
+
+- **The task names the model.** Whoever starts a conversation writes it there: "plan, on Fable", "build release 2, on Opus". A conversation says in its first line which model it runs on, as the session itself states it, and never changes it by itself.
+- **Large work in a conversation that is not on Fable,** from the start or because small work turned out large: before the first line of the plan it asks whoever started it for one on Fable, and hands over what it read. A small change that landed on another model is finished there, and the report says so.
+- **Fable cannot be had,** since it is not offered or its limit is reached: no other model takes its place in silence. Opus plans, and the head of the plan says so: `Planned by: Opus. Fable was asked for and not given: <why, and until when>`. The card carries that line to the owner. No use is bought to get it.
+- **The card, every yes, how many read and what each reads are as they were** (`owner.md`, `gates.md`, `reader.md`).
+
 ## At every step
 
 - **One record,** `docs/hadi.md` in the application, read before anything else. Each decision is written there when it is taken, what was refused too. It points to the files that hold the rest. A thing is written in one of them only, work that changes it changes the file, and what GitHub or a program holds is not written by hand (the four lines of proof apart, `small.md`).
@@ -71,7 +87,7 @@ Records at risk and wrong figures are said at once and repaired before anything 
 - **Never in silence:** any of the five, a change to data that exists, to an address people use, the loss of a function.
 - **Nothing is changed outside version control.** Before the first change see that the present state is saved and can be brought back.
 - **What went wrong once** leaves behind a rule, a check or a test that would have caught it.
-- **The strongest model plans, and reads what is dear** (`reader.md`); a lighter one builds a well written task. Each release of large work has a conversation of its own that starts from the files. Near the limit of use, finish the task at hand and write where the work stands.
+- **Each release of large work has a conversation of its own that starts from the files,** on the model that "Which model" names. Near the limit of use, finish the task at hand and write where the work stands.
 - **An application at work follows Hadi from the first step to the last.** The newest copy is fetched when a piece of work begins, for the text as well as the library, and the work goes by it to the end (in large work, each release): no step is swapped for a habit of the application's or of yours, and "done" means that the last step was walked too. What is missing here is told to Hadi, not made up there. **Each page is read whole when its step comes,** and not remembered. The only copy is the repository `muhamedbeda10-sudo/Hadi-` on GitHub. When it cannot be reached the pages are in `node_modules/hadi-ui/skills/hadi/` from 0.10.1 on: say which version was read. A repair does not start before `repair.md` was read.
 - **A release finishes on the rules of Hadi it began with** (`gates.md`).
 

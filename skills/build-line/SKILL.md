@@ -19,6 +19,8 @@ A **release** is the smallest thing people can use by itself, one page or a part
 The plan is one page, `docs/tasks/README.md`: the list, and under it a few lines for each task that is not done yet. Numbers are never used twice. A task that is done keeps its row and loses its lines. An application that has a file for each task keeps those, and writes its next plan so.
 
 ```md
+Planned by: Fable. Read by: Opus, <which conversation>.
+
 | No. | Task | Release | State | After | Feature, rules |
 |---|---|---|---|---|---|
 | T006 | Issue a part to the line | 2 | ready | T002, T004 | P004, R003, R007 |
@@ -30,15 +32,17 @@ Done when:
 Question: none. (Or: the question, the recommended answer, the answer and its date.)
 ```
 
+Where Fable could not be had, its first line says so ("Which model" in `SKILL.md` of `hadi`).
+
 "Done when" can be seen true or false by anyone, the refusals too, and each of its lines names the test that shows it, or what is tried by hand and why no test can. Go through the table in `reader.md` of `hadi` before writing it: what is not thought of here is found by the reader, a round later. Together the tasks of a feature cover every line of its "done when" in `docs/product.md`.
 
-**Ask before the first task, not in the middle of the third.** Go through every task by `questions.md` of `hadi`. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page, each rule and each row of the reference land in a task; does each rule the person gave stand in the files, and does no file say the opposite; what has no task: an ask, a place the thing appears in, a function of something that is built again, what hung on something that is switched off, a view without its picture? What they find is put right first. Then one card (`owner.md` of `hadi`). It gets **one yes for the plan and the list together,** and for each of the five that stands on the card as a line (`gates.md` of `hadi`). The plan is committed by itself, before any code, with who read it.
+**Ask before the first task, not in the middle of the third.** Go through every task by `questions.md` of `hadi`. Then a reader who wrote none of it reads the plan of the system and the list together: does each line of the product page, each rule and each row of the reference land in a task; does each rule the person gave stand in the files, and does no file say the opposite; what has no task: an ask, a place the thing appears in, a function of something that is built again, what hung on something that is switched off, a view without its picture? What they find is put right first. Then one card (`owner.md` of `hadi`). It gets **one yes for the plan and the list together,** and for each of the five that stands on the card as a line (`gates.md` of `hadi`). The plan is committed by itself, before any code, with who wrote it and who read it in its first line. After the yes it is merged into the main version by itself, papers only, so that every release starts from a main version that holds it.
 
 ## 2. The states
 
 Planned; **waiting** (a question, or a task before it, is open); **ready** (no open question, the tasks before it are done, every rule and decision it uses is agreed, or asked for by the owner in their own words, or needed by the agreed plan and settled by `gates.md`, marked "assumed": a change to one that is in use stands in a release of its own, and a task of a later release that needs it waits until it is merged); working, one at a time in each conversation; **done** (seen running by its "Done when", its own checks green, committed). Only a ready task is started.
 
-**Who plans does not build.** A release is built in a new conversation, which opens this page whole, then the list and the first task, and starts from the files alone. What it cannot find there goes back as a question to who planned, and not to the owner. With no answer the same day it is decided by "The line runs by itself" below and marked "assumed"; what only the owner can say leaves that task waiting and stands in the report.
+**Who plans does not build.** The plan is written on Fable and a release is built on Opus ("Which model" in `SKILL.md` of `hadi`), in a new conversation, which opens this page whole, then the list and the first task, and starts from the files alone. **The plan reaches it through the repository and nothing else:** its task names the commit of the main version that holds the plan, the release, and the model. A release built on another model than Opus says so in the text of its pull request. What it cannot find there goes back as a question to who planned, and not to the owner. With no answer the same day it is decided by "The line runs by itself" below and marked "assumed"; what only the owner can say leaves that task waiting and stands in the report.
 
 ## 3. One release through the line
 

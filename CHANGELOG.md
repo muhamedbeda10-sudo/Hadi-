@@ -2,6 +2,12 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+### The way of working
+
+- **Fable plans, Opus builds, and Opus reads,** by the owner's words of 29 December 2026, for every application. Large work is planned in one conversation on Fable, up to the card and the list of tasks, and each release is built in a new one on Opus that starts from the files. A small change is one conversation on Opus. Every reader is on Opus, of a small change too, which a middle model read until now. The task names the model, and a conversation says which one it runs on. Where Fable cannot be had, Opus plans and the head of the plan and the card say so; no model is swapped in silence. The plan is merged into the main version by itself after the yes, so that the builder finds it. "Which model" in `skills/hadi/SKILL.md` and `skills/hadi/reader.md`, "Who plans does not build" in `skills/build-line/SKILL.md`. Tried once: a planning conversation started on Fable ran on Fable. Not tried in an application.
+
 ## 0.26.3 (2026-12-27)
 
 A long `DataTable` with `fill` scrolls with about a third less work for the browser. Nothing looks different. Asked for by one application, which found both causes. Not urgent. Measured on a made-up page in the application shell: 2,400 rows, 22 columns, signs in the heads, 40 steps of the wheel at 1833 x 926 in Chromium. All the work went from 1,144 to 754 ms. On no application yet.

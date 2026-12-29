@@ -110,4 +110,6 @@ What you passed is not searched again. A fault you happen to see there, in what 
 
 ## Which model
 
-Tried once, on one small change with 14 faults in it: the strongest and the middle one found all of them, the lightest missed a file with two columns exchanged. So a middle one reads a small change, the strongest reads calculations, stock, money, permissions and large work, and the lightest does not read. In a trial with 19 planted faults one whole reader found 17 or 19 of them. Two who read the same whole are not used: what the second adds was mostly the look. Divided parts read each something else; what that saves was not measured yet.
+By the owner's word of 29 December 2026 **every reader is on Opus:** of a small change, of calculations, stock, money and permissions, of large work, and of a plan before its card. Fable plans and does not read; no lighter model reads. Whoever starts a reader names Opus in its task, and a reader that finds itself on another model says so in its answer.
+
+Tried before that word: on one small change with 14 faults in it the strongest and the middle model found all of them, the lightest missed a file with two columns exchanged. In a trial with 19 planted faults one whole reader found 17 or 19 of them. Two who read the same whole are not used: what the second adds was mostly the look. Divided parts read each something else; what that saves was not measured yet.

@@ -27,6 +27,8 @@ One line means that nothing is new. Otherwise it says all there is to do about i
 | The tryout sheet or the page on security of an application: ورقة التجربة, صفحة الأمان | `skills/hadi/small.md`, then `skills/hadi/tryout.md`, `skills/hadi/security-page.md` |
 | Reports, figures against a target | "Actual against plan" in `docs/guide.md` |
 
+**Which model:** Fable plans large work, Opus builds it and reads every release, and a small change is on Opus. Whoever starts a conversation names the model in its task: "Which model" in `skills/hadi/SKILL.md`.
+
 **Whatever the owner is told,** a plan, a report or "where are we", whether or not a page was opened for it: "Drawn, as far as it can be" in `skills/hadi/small.md`.
 
 This repository is the only copy: the owner's account holds one skill, `hadi`, which has no rules of its own and sends here.
