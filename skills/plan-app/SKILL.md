@@ -154,4 +154,4 @@ Tables, not prose.
 
 ## Report
 
-The drawing and what it asks go to the owner as one card: `owner.md` of `hadi`. In short Egyptian Arabic: the pages and the job of each, how the work is divided and which other ways were tried, what was left out and why, and what is still a guess.
+The drawing and what it asks go to the owner as one card: `owner.md` of `hadi` (under a plan that came ready there is no card: they go with the report). In short Egyptian Arabic: the pages and the job of each, how the work is divided and which other ways were tried, what was left out and why, and what is still a guess.
