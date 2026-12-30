@@ -630,7 +630,7 @@ An application installed on a phone that is the assistant and nothing else:
 
 By the owner's word of 30 December 2026: the assistant of an application can do anything there, with full rights, and nobody goes on building it a tool for each thing. Full means **all that the person who asks may do, through the application's own functions.** It is no way around them: no writing query, no address or function whose name the model makes up, no code of the model that is run.
 
-One application runs the three tools and the press as they stand here. The list that pages and assistant share, the test that finds what saves, and what is `NOT_YET` were not tried in one yet.
+One application runs three such tools and such a press. The list that pages and assistant share, the test that finds what saves, and what is `NOT_YET` were not tried in one yet.
 
 **One list of acts, for the pages and for the assistant.** Each thing that a page saves is an entry of it, and the page's own button calls the same entry:
 
@@ -662,7 +662,7 @@ A tool of its own is for an act that the model, tried, gets wrong this way, such
 **The press:**
 
 - **No tool of the model presses.** The press is a request of the page, signed in as the person, and sends the proposal's number alone. The server takes what it kept, looks that the proposal is this person's, was shown and is not old, asks for the right once more, and claims it in one statement of the database (from waiting to busy) before it calls `save`: of two presses at once the second reads what became of the first. One that failed saved nothing and may be pressed again, by the same checks; one whose rows moved becomes `old` and is prepared anew; one that never reported back is looked up in the history first.
-- **What the person reads is what is saved.** The fields come from `look`, worked out from the input that was checked, and never from a sentence of the model. Rows that moved since then are refused, and it is prepared anew.
+- **What the person reads is what is saved.** The fields come from `look`, worked out from the input that was checked, and never from a sentence of the model.
 - **Several of one kind go into one proposal** where the act takes a list, so that ten rows are one press, and each of them can be read. They are saved together or not at all.
 - **A delete** marks the row as taken out wherever the application can, so that it can come back. The proposal says what goes, how many, what hangs on it, and how it comes back or that it does not.
 
