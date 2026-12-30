@@ -84,6 +84,7 @@ const en = {
   path: "Path",
   main: "Main",
   dataFrom: "Data from",
+  dataNone: "No data yet",
   daysOld: (n: number) => (n === 0 ? "today" : n === 1 ? "1 day old" : `${n} days old`),
   source: "Source",
   updated: "Updated",
@@ -371,6 +372,7 @@ const ar: Words = {
   path: "المسار",
   main: "الرئيسية",
   dataFrom: "بيانات",
+  dataNone: "لا بيانات بعد",
   daysOld: (n) =>
     n === 0 ? "اليوم" : n === 1 ? "منذ يوم" : n === 2 ? "منذ يومين" : n <= 10 ? `منذ ${n} أيام` : `منذ ${n} يومًا`,
   source: "المصدر",

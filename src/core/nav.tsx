@@ -355,7 +355,13 @@ export function AppShell({
         )}
         <main id="hd-main" className="hd-main" tabIndex={-1} ref={mainBox}>
           {corner && (
-            <div className="hd-corner" role="group" aria-label={t.topBar} ref={cornerBox}>
+            <div
+              className="hd-corner"
+              data-alone={(asked && !answered) || undefined}
+              role="group"
+              aria-label={t.topBar}
+              ref={cornerBox}
+            >
               {start && !inPage && <div className="hd-row">{start}</div>}
               {onSearch && (
                 <IconButton label={t.search} icon={<Search />} onClick={onSearch} aria-keyshortcuts="Control+K" />
@@ -647,9 +653,47 @@ export function Segmented({
   onChange: (value: string) => void;
   label: string;
 }) {
-  const { dir } = useHadi();
+  const { dir } = useHadi(),
+    box = useRef<HTMLDivElement>(null);
+  // In one line as long as each choice can be seen whole. Only then in more, so that none is cut off at the end.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    // It measures from one line each time, so its own turn into more changes nothing the next time.
+    const fit = () => {
+      el.removeAttribute("data-lines");
+      const { left, right } = el.getBoundingClientRect();
+      el.toggleAttribute(
+        "data-lines",
+        [...el.children].some((c) => {
+          const at = c.getBoundingClientRect();
+          return at.left < left - 1 || at.right > right + 1;
+        }),
+      );
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    // In the next frame: its own height changes with it, and the browser reports what changes while it is being told.
+    let soon = 0;
+    const see = new ResizeObserver(() => {
+      cancelAnimationFrame(soon);
+      soon = requestAnimationFrame(fit);
+    });
+    see.observe(el);
+    if (el.parentElement) see.observe(el.parentElement);
+    return () => {
+      cancelAnimationFrame(soon);
+      see.disconnect();
+    };
+  }, [options]);
   return (
-    <div className="hd-segmented" role="radiogroup" aria-label={label} onKeyDown={(e) => arrows(e, dir, "radio")}>
+    <div
+      ref={box}
+      className="hd-segmented"
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={(e) => arrows(e, dir, "radio")}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -862,6 +906,8 @@ export interface Note {
   /** Of a task: its day has passed. */
   late?: boolean;
 }
+/** Work given to a person: one that is due on no day has no `when`. */
+export type Task = Omit<Note, "when"> & { when?: string };
 /** What happened that this person should know, and over it what waits for them. The bell counts what is unread and the open tasks. */
 export function Notifications({
   notes,
@@ -869,21 +915,23 @@ export function Notifications({
   onReadAll,
 }: {
   notes: Note[];
-  /** Work given to this person and not done. `when` is the day it is due. A task stands here until it is done, read or not. */
-  tasks?: Note[];
+  /** Work given to this person and not done. `when` is the day it is due, and is left out where there is none. A task stands here until it is done, read or not. */
+  tasks?: Task[];
   onReadAll?: () => void;
 }) {
   const { t, format } = useHadi();
   const unread = notes.filter((n) => !n.read).length,
     fresh = unread + (tasks?.length ?? 0);
-  const line = (n: Note, close: () => void, task = false) => {
+  const line = (n: Task, close: () => void, task = false) => {
     const body = (
       <>
         <span className="hd-note-title">{n.title}</span>
         {n.body && <span>{n.body}</span>}
-        <time className="hd-note" dateTime={n.when} data-tone={n.late ? "warning" : undefined}>
-          {task ? format.date(n.when) : format.time(n.when)}
-        </time>
+        {n.when && (
+          <time className="hd-note" dateTime={n.when} data-tone={n.late ? "warning" : undefined}>
+            {task ? format.date(n.when) : format.time(n.when)}
+          </time>
+        )}
       </>
     );
     const press = () => {

@@ -79,14 +79,15 @@ export interface DateRowsProps<R> {
   openKey?: string | null;
 }
 type Stretch = [start: number, end: number];
-/** Where the word of a span goes when a dot lies on its usual place: inside, behind the dot, or before the beginning. Never onto what is `taken` by another word or a mark, nor outside onto another span. Null: it stays, as nothing of all this is free. All in pixels from the start of the row. */
+/** Where the word of a span goes when a dot lies on its usual place: inside, behind the dot, or before the beginning. Never onto what is `taken` by another word or a mark, nor outside onto another span. Where nothing of all this is free: over its own beginning, in the room above the dots, where the row has that room (`above`: the words that stand there already). Null: it stays. All in pixels from the start of the row. */
 export function wordPlace(
   [start, end]: Stretch,
   { wide, word, near }: { wide: number; word: number; /** It stands inside by itself. */ near: boolean },
   dots: Stretch[],
   taken: Stretch[] = [],
   spans: Stretch[] = [],
-): { at: "after" | "in" | "before"; by?: number } | null {
+  above?: Stretch[],
+): { at: "after" | "in" | "before" | "above"; by?: number } | null {
   const lies = (a: number, all: Stretch[]) => all.find(([from, to]) => from < a + word && to > a),
     marks = [...dots, ...taken],
     free = (a: number) => a >= 0 && a + word <= wide && !lies(a, marks) && !lies(a, spans),
@@ -101,15 +102,20 @@ export function wordPlace(
   if (free(past) && !spans.some(([a]) => a >= end && a < past)) return { at: "after", by: past - end };
   let early = start - 6 - word;
   for (let mark = lies(early, marks); mark; mark = lies(early, marks)) early = mark[0] - word;
-  return free(early) && !spans.some(([, b]) => b <= start && b > early)
-    ? { at: "before", by: start - early - word }
-    : null;
+  if (free(early) && !spans.some(([, b]) => b <= start && b > early)) return { at: "before", by: start - early - word };
+  // At the far edge it moves back, so that the row does not cut it.
+  const high = Math.max(0, Math.min(start, wide - word));
+  return above && high + word <= wide && !lies(high, above) ? { at: "above", by: high - start } : null;
 }
 /** The words of the spans in these rows, where no dot covers them. All is measured first and written after, so that the page is laid out once. */
 function placeWords(box: HTMLElement, rtl: boolean) {
+  const any = box.querySelector(".hd-dates-body .hd-date-span>b"),
+    letters = any ? parseFloat(getComputedStyle(any).fontSize) : 0;
   const rows = [...box.querySelectorAll<HTMLElement>(".hd-dates-body .hd-dates-axis:has(.hd-date-span>b)")].map(
     (row) => {
       const wide = row.offsetWidth,
+        // A dot with a figure is 18 high, in the middle of the row; the foot of the letters may touch it.
+        room = (row.offsetHeight - 18) / 2 + 1 >= letters,
         at = (el: HTMLElement): Stretch => {
           const from = rtl ? wide - el.offsetLeft - el.offsetWidth : el.offsetLeft;
           return [from, from + el.offsetWidth];
@@ -119,10 +125,10 @@ function placeWords(box: HTMLElement, rtl: boolean) {
           const b = el.querySelector<HTMLElement>(":scope>b");
           return { el, at: at(el), word: b?.offsetWidth ?? 0, near: el.hasAttribute("data-near") };
         });
-      return { wide, spans, dots: all(".hd-date-dot").map(at), starts: all(".hd-date-start").map(at) };
+      return { wide, room, spans, dots: all(".hd-date-dot").map(at), starts: all(".hd-date-start").map(at) };
     },
   );
-  for (const { wide, spans, dots, starts } of rows) {
+  for (const { wide, room, spans, dots, starts } of rows) {
     const usual = (s: (typeof spans)[number]): Stretch =>
         s.near ? [s.at[1] - 6 - s.word, s.at[1] - 6] : [s.at[1] + 6, s.at[1] + 6 + s.word],
       covered = (s: (typeof spans)[number]) => {
@@ -130,13 +136,21 @@ function placeWords(box: HTMLElement, rtl: boolean) {
         return dots.some(([from, to]) => from < b && to > a);
       },
       stay = spans.filter((s) => s.word && !covered(s)),
-      taken = stay.map(usual);
+      taken = stay.map(usual),
+      above: Stretch[] = [];
     for (const s of spans) {
       const others = spans.filter((o) => o !== s).map((o) => o.at),
         // The mark at its own beginning is part of it.
         marks = starts.filter(([from, to]) => Math.abs((from + to) / 2 - s.at[0]) > 2),
-        to = s.word && !stay.includes(s) ? wordPlace(s.at, { ...s, wide }, dots, [...taken, ...marks], others) : null;
-      if (to) {
+        to =
+          s.word && !stay.includes(s)
+            ? wordPlace(s.at, { ...s, wide }, dots, [...taken, ...marks], others, room ? above : undefined)
+            : null;
+      if (to?.at === "above") {
+        const from = s.at[0] + to.by!;
+        above.push([from, from + s.word]);
+        s.el.dataset.word = to.at;
+      } else if (to) {
         const by = to.by ?? 6;
         taken.push(
           to.at === "after"
@@ -592,7 +606,7 @@ export function DateSpan({
   to: string | null;
   tone?: Tone;
   thin?: boolean;
-  /** A word behind its end: “6 days late”. Inside it where nothing is left beside it, and out of the way of a `DateDot`. */ children?: ReactNode;
+  /** A word behind its end: “6 days late”. Inside it where nothing is left beside it, and out of the way of a `DateDot`; where the row has no place left for it, above its beginning. */ children?: ReactNode;
 }) {
   const it = place(useContext(DaysContext), from, to);
   if (!it) return null;

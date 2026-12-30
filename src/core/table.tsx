@@ -32,7 +32,7 @@ import {
   useState,
 } from "react";
 import { type Noun, UNKNOWN } from "../foundation/format";
-import { useMedia, usePrinting, useStored } from "../foundation/hooks";
+import { useEvent, useMedia, usePrinting, useStored } from "../foundation/hooks";
 import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
@@ -147,6 +147,8 @@ export interface DataTableProps<T> {
   noun?: Noun;
   /** Remembers the person's layout and views in this browser under this name. It stands in the page as `data-table`, for a rule of the application's own on this table alone. */
   name?: string;
+  /** Which record these rows belong to, where the same table stands on the page of each of many, such as the parts of an order: its id. Widths, order and hidden columns stay the person's for all of them under `name`; filters and the page begin anew with each record, and are not kept. Without it a filter of one record is on in the next too. `onState` hears it, for rows that come from a server. Nothing of it holds with `state`. Rows that are ticked stay ticked: a `key` per record takes the ticks off, but the table is then a new one and `onState` hears nothing, so with `server` begin your own filters anew yourself. */
+  record?: string;
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;
   onState?: (state: TableState) => void;
@@ -294,12 +296,29 @@ export function DataTable<T>(p: DataTableProps<T>) {
     [p.columns],
   );
   const [kept, keep] = useStored<TableState>(p.name && `table.${p.name}`, emptyState);
-  const state = p.state ?? { ...emptyState, ...kept };
+  // What narrows the rows of one record says nothing of the next: half of its rows would be missing there.
+  const [lastOwn, setOwn] = useState({ record: p.record, filters: emptyState.filters, page: 1 }),
+    apart = p.record !== undefined;
+  let own = lastOwn;
+  if (own.record !== p.record) setOwn((own = { record: p.record, filters: emptyState.filters, page: 1 }));
+  const state = p.state ?? { ...emptyState, ...kept, ...(apart && { filters: own.filters, page: own.page }) };
   const set = (next: Partial<TableState>) => {
     const s = { ...state, page: 1, ...next };
     if (p.onState) p.onState(s);
-    if (!p.state) keep(s);
+    if (p.state) return;
+    if (apart) setOwn({ record: p.record, filters: s.filters, page: s.page });
+    keep(apart ? { ...s, filters: {}, page: 1 } : s);
   };
+  // An application that fetches the rows by the filters hears that they are off for the next record.
+  const tell = useEvent(() => {
+    if (!p.state) p.onState?.(state);
+  });
+  const toldOf = useRef(p.record);
+  useEffect(() => {
+    if (toldOf.current === p.record) return;
+    toldOf.current = p.record;
+    tell();
+  }, [p.record, tell]);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()),
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),
     [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(NONE_TURNED),

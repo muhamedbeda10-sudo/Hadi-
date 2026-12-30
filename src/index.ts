@@ -57,6 +57,7 @@ export {
   type NavItem,
   type Note,
   Notifications,
+  type Task,
   PageBar,
   type PageBarProps,
   PageHead,

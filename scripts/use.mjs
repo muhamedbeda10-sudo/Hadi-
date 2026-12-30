@@ -1526,8 +1526,21 @@ const savedView = async ([lang, theme, width]) => {
   await page.waitForTimeout(100);
   const was = await rows();
   await views.click();
+  const cut = () =>
+    page.getByRole("dialog").evaluate((box) => {
+      const { left, right } = box.getBoundingClientRect();
+      return [...box.querySelectorAll("button,input")]
+        .map((e) => [e, e.getBoundingClientRect()])
+        .filter(([, r]) => r.left < left || r.right > right)
+        .map(([e]) => e.getAttribute("aria-label") ?? e.textContent)
+        .join();
+    });
+  const first = await cut();
   await page.getByRole("dialog").getByRole("textbox").fill("Mine");
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Mine", exact: true }).waitFor();
+  const kept = await cut();
+  say(`${who} is saved, picked and deleted by buttons that are whole`, !first && !kept, `${first} | ${kept}`);
   await page.keyboard.press("Escape");
   await tab("All materials", "كل المواد").click();
   await search.fill("");
