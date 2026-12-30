@@ -60,4 +60,16 @@ describe("an assistant that is a part of a page", () => {
     expect(screen.getByText("Before").inert).toBe(false);
     expect(screen.getByRole("textbox")).toHaveValue("late");
   });
+  it("is whole again when a page moves it between a panel and a part of the page", () => {
+    const see = render(<T onClose={() => {}} inPage={false} />);
+    expect(screen.getByRole("complementary")).toBeInTheDocument();
+    see.rerender(<T onClose={() => {}} />);
+    expect(screen.getByRole("region", { name: "Assistant" })).toBeInTheDocument();
+    // The box is a new one: it has been measured anew.
+    expect(screen.getByRole("textbox").style.blockSize).not.toBe("");
+  });
+  it("opened over the whole window it takes the focus", () => {
+    render(<T full onFull={() => {}} />);
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
 });

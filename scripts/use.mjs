@@ -3139,11 +3139,14 @@ const assistantInPage = async ([lang, theme, width]) => {
     JSON.stringify(seen),
   );
   const head = await part.locator(".hd-assistant-head").boundingBox();
+  await words.evaluate((e) => (e.scrollTop = 0));
   await page.mouse.move(head.x + head.width / 2, head.y + 8);
   const was = await down();
   await page.mouse.wheel(0, 40);
-  say(`${who} the wheel over its head moves the page`, await comes(async () => (await down()) > was));
-  await words.evaluate((e) => (e.scrollTop = 0));
+  say(
+    `${who} the wheel over its head moves the page and not the words`,
+    (await comes(async () => (await down()) > was)) && (await words.evaluate((e) => e.scrollTop === 0)),
+  );
   const list = await words.boundingBox(),
     still = await down();
   await page.mouse.move(list.x + list.width / 2, list.y + 60);
@@ -3152,12 +3155,34 @@ const assistantInPage = async ([lang, theme, width]) => {
     `${who} over the words it reads them`,
     (await comes(() => words.evaluate((e) => e.scrollTop > 0))) && (await down()) === still,
   );
+  // On paper: all its answers one under the other, in their place between the other parts, whether or not it lay over the window.
+  const paper = async (as) => {
+    await page.emulateMedia({ media: "print" });
+    const seen = await page.locator("section.hd-assistant").evaluate((e) => {
+      const box = e.getBoundingClientRect(),
+        said = [...e.querySelectorAll(".hd-assistant-list>*")].map((x) => x.getBoundingClientRect()),
+        list = e.querySelector(".hd-assistant-list");
+      return {
+        said: said.length >= 4 && said.every((r) => r.height > 0 && r.top >= box.top && r.bottom <= box.bottom + 1),
+        whole: list.scrollHeight <= list.clientHeight + 1,
+        flows: getComputedStyle(e).position === "static",
+        noGap: [...document.querySelectorAll(".hd-assistant-place")].every((x) => !x.offsetHeight),
+      };
+    });
+    say(`${who} on paper ${as}`, Object.values(seen).every(Boolean), JSON.stringify(seen));
+    await page.emulateMedia({ media: null });
+  };
+  await paper("from its place");
   if (width > 640) {
-    const at = [await place(), await down()];
+    const at = [await place(), await down()],
+      long = () => page.evaluate(() => document.documentElement.scrollHeight),
+      whole = await long();
     await part.getByRole("textbox").fill("late");
     await part.getByRole("button", { name: L("Full screen", "ملء الشاشة"), exact: true }).click();
     const full = page.locator("section.hd-assistant[data-full]");
     say(`${who} it goes over the window`, await comes(async () => (await full.count()) === 1));
+    say(`${who} the page keeps its length under it`, (await long()) === whole, `${whole} ${await long()}`);
+    await paper("from the whole window");
     await page.keyboard.press("Escape");
     say(
       `${who} and back to its place, with what was typed`,

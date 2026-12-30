@@ -367,7 +367,8 @@ export function Assistant({
   extra,
 }: AssistantProps) {
   const t = useWords(TALK);
-  const alone = !onClose && !inPage;
+  const alone = !onClose && !inPage,
+    Panel = alone ? "main" : inPage ? "section" : "aside";
   const touch = useMedia("(pointer: coarse)"),
     small = useMedia("(max-width: 640px)"),
     wide = useMedia("(min-width: 900px) and (min-height: 501px)"),
@@ -400,7 +401,7 @@ export function Assistant({
     setWasFull(full);
     setLeft((full && inPage && panel.current?.offsetHeight) || 0);
   }
-  useKeys(keys, panel, alone);
+  useKeys(keys, panel, Panel);
   // The conversations in a room of their own are read there, and so are those that stand in the place of the words.
   useReadsAnywhere(
     panel,
@@ -411,10 +412,10 @@ export function Assistant({
         : from.closest(".hd-assistant-side") || list.current?.hidden
           ? (panel.current?.querySelector<HTMLElement>(".hd-talks") ?? null)
           : list.current,
-    alone,
+    Panel,
   );
   // The focus goes to the box, and back to where it was. A page that opens on a phone keeps its keyboard down, and a part of a page leaves the focus alone.
-  const stood = useRef(!!inPage);
+  const stood = useRef(here);
   useEffect(() => {
     if (stood.current) return;
     const before = document.activeElement as HTMLElement | null;
@@ -459,13 +460,13 @@ export function Assistant({
     });
     see.observe(el);
     return () => see.disconnect();
-  }, [alone]);
+  }, [Panel]);
   useEffect(() => {
     const el = ask.current;
     if (!el) return;
     el.style.blockSize = "auto";
     el.style.blockSize = `${Math.min(el.scrollHeight + 2, 180)}px`;
-  }, [text, blocked, alone]);
+  }, [text, blocked, Panel]);
   // What was just picked is in view, where the row is longer than the box.
   const had = useRef(0);
   useEffect(() => {
@@ -570,17 +571,23 @@ export function Assistant({
       ))}
     </ul>
   );
-  const Panel = alone ? "main" : inPage ? "section" : "aside",
-    Name = alone ? "h1" : "h2";
+  const Name = alone ? "h1" : "h2";
   return (
     <>
       {/* Its place in the page stays while it lies over the window: the page is found again where it was left. */}
-      {left > 0 && <div aria-hidden style={{ blockSize: left }} />}
+      {left > 0 && (
+        <div
+          aria-hidden
+          className="hd-assistant-place"
+          style={{ blockSize: left, flex: inPage === "fill" ? 1 : undefined }}
+        />
+      )}
       <Panel
         className="hd-assistant"
         data-full={full || undefined}
         data-alone={alone || undefined}
         data-inpage={here ? (inPage === "fill" ? "fill" : true) : undefined}
+        data-part={inPage || undefined}
         data-keys={keys || undefined}
         aria-label={calledSo}
         ref={panel}
