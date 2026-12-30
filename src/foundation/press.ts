@@ -1,5 +1,6 @@
 /** All that lies over the page or takes a part of it for a while. A press in one of them can take it away, and then something else lies under the finger. */
-const OVER = ".hd-dialog,.hd-drawer,.hd-scrim,.hd-float,.hd-panel,.hd-assistant,.hd-toast,.hd-savebar,.hd-bulk";
+const OVER =
+  ".hd-dialog,.hd-drawer,.hd-scrim,.hd-float,.hd-panel,.hd-assistant:not([data-inpage]),.hd-toast,.hd-savebar,.hd-bulk";
 /** How long after a press, and how far from it, the next one still belongs to it, and how long a row of them does. */
 const SOON = 500,
   ROW = 1000,

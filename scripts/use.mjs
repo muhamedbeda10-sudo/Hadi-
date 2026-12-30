@@ -3107,6 +3107,77 @@ await Promise.all(
     ["ar", "light", 320, 568, 230],
   ].map(assistantAlone),
 );
+// The assistant as a part of a page: a height of its own, the wheel the page's but over the words, over the window and back to its place.
+const assistantInPage = async ([lang, theme, width]) => {
+  const context = await browser.newContext({ viewport: { width, height: 700 } }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} assistant in the page]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#/assistant`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const part = page.locator(".hd-assistant[data-inpage]"),
+    down = () => page.evaluate(() => scrollY),
+    place = () => part.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+  await part.evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 80));
+  const words = part.locator(".hd-assistant-list");
+  const seen = await part.evaluate((e) => {
+    const box = e.getBoundingClientRect(),
+      foot = e.querySelector(".hd-assistant-foot").getBoundingClientRect(),
+      list = e.querySelector(".hd-assistant-list");
+    return {
+      high: box.height <= innerHeight - 100 && box.height >= 360,
+      holds: foot.bottom <= box.bottom + 1 && box.right <= innerWidth && box.left >= 0,
+      reads: list.scrollHeight > list.clientHeight,
+      focus: !e.contains(document.activeElement),
+    };
+  });
+  say(
+    `${who} it stands in the page and its words scroll in it`,
+    Object.values(seen).every(Boolean),
+    JSON.stringify(seen),
+  );
+  const head = await part.locator(".hd-assistant-head").boundingBox();
+  await page.mouse.move(head.x + head.width / 2, head.y + 8);
+  const was = await down();
+  await page.mouse.wheel(0, 40);
+  say(`${who} the wheel over its head moves the page`, await comes(async () => (await down()) > was));
+  await words.evaluate((e) => (e.scrollTop = 0));
+  const list = await words.boundingBox(),
+    still = await down();
+  await page.mouse.move(list.x + list.width / 2, list.y + 60);
+  await page.mouse.wheel(0, 40);
+  say(
+    `${who} over the words it reads them`,
+    (await comes(() => words.evaluate((e) => e.scrollTop > 0))) && (await down()) === still,
+  );
+  if (width > 640) {
+    const at = [await place(), await down()];
+    await part.getByRole("textbox").fill("late");
+    await part.getByRole("button", { name: L("Full screen", "ملء الشاشة"), exact: true }).click();
+    const full = page.locator("section.hd-assistant[data-full]");
+    say(`${who} it goes over the window`, await comes(async () => (await full.count()) === 1));
+    await page.keyboard.press("Escape");
+    say(
+      `${who} and back to its place, with what was typed`,
+      (await comes(async () => (await part.count()) === 1)) &&
+        `${[await place(), await down()]}` === `${at}` &&
+        (await part.getByRole("textbox").inputValue()) === "late",
+      `${at} ${await place()} ${await down()}`,
+    );
+  }
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+  say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 390],
+  ].map(assistantInPage),
+);
 await turnsDark();
 await done();
 console.log(`${passed} passed, ${failed.length} failed`);

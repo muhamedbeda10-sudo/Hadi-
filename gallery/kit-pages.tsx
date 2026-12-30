@@ -161,6 +161,40 @@ export function AssistantAlone({ l }: { l: L }) {
     />
   );
 }
+function InPage({ l }: { l: L }) {
+  const [full, setFull] = useState(false);
+  return (
+    <TryAssistant
+      l={l}
+      inPage
+      name={l("Plan with me", "خطط معي")}
+      full={full}
+      onFull={setFull}
+      first={[
+        { id: "1", from: "person", text: l("Plan tomorrow for Line B.", "خطط الغد للخط ب.") },
+        {
+          id: "2",
+          from: "assistant",
+          text: l(
+            "Line B has 8 hours tomorrow, and 3 orders are ready for it:\n\n1. **WO-1051**, 3 hours. It is due first.\n2. **WO-1047**, 2.5 hours. It has the same tools as the one before it.\n3. **WO-1060**, 2 hours.\n\nThat leaves half an hour free.",
+            "للخط ب 8 ساعات غدًا، و3 أوامر جاهزة له:\n\n1. **WO-1051**، 3 ساعات، وموعده أولًا.\n2. **WO-1047**، ساعتان ونصف، وله عدة الأمر الذي قبله.\n3. **WO-1060**، ساعتان.\n\nيبقى نصف ساعة خاليًا.",
+          ),
+          when: "2026-12-22T09:20:00",
+        },
+        { id: "3", from: "person", text: l("Why not WO-1042?", "لماذا ليس WO-1042؟") },
+        {
+          id: "4",
+          from: "assistant",
+          text: l(
+            "Its plates come on 24 December. With them it can start on the morning of the 27th:\n\n- the plates are on the way since Sunday;\n- the drawing is approved;\n- it needs 5 hours, and the 27th has 6 free.",
+            "ألواحه تصل يوم 24 ديسمبر، ويمكن أن يبدأ صباح 27:\n\n- الألواح في الطريق منذ الأحد.\n- الرسمة معتمدة.\n- يحتاج 5 ساعات، ويوم 27 فيه 6 ساعات خالية.",
+          ),
+          when: "2026-12-22T09:22:00",
+        },
+      ]}
+    />
+  );
+}
 /** An assistant that answers with ready words, to try the panel out. */
 export function TryAssistant({
   l,
@@ -175,7 +209,7 @@ export function TryAssistant({
   about?: string;
   blocked?: ReactNode;
   first?: H.Turn[];
-} & Pick<H.AssistantProps, "offline" | "camera" | "tools" | "extra">) {
+} & Pick<H.AssistantProps, "offline" | "camera" | "tools" | "extra" | "inPage" | "name" | "full" | "onFull">) {
   const [turns, setTurns] = useState(() => first ?? talk(l)),
     [busy, setBusy] = useState(false),
     [seen, setSeen] = useState(true),
@@ -703,6 +737,14 @@ export function kitPages(l: L): Leaf[] {
               <TryAssistant l={l} onClose={noop} about={l("Orders, 9 late", "الأوامر، 9 متأخرة")} />
             </div>
           ),
+        },
+        {
+          name: l("Assistant, in the page", "المساعد جزء من الصفحة"),
+          note: l(
+            "It stands between the other parts of the page. A button puts it over the whole window, and back to its place.",
+            "يقف بين أجزاء الصفحة الأخرى. وزر يفتحه على الشاشة كلها ثم يعيده إلى مكانه.",
+          ),
+          node: <InPage l={l} />,
         },
         {
           name: "Proposal",

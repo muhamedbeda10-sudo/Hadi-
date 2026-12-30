@@ -456,11 +456,11 @@ export const behaviour = {
     "Busy while it is written.",
   ],
   Assistant: [
-    "The conversation beside the page. `AppShell` takes it as `panel`. Without `onClose` it is the page itself, for an application installed on a phone.",
+    "The conversation beside the page. `AppShell` takes it as `panel`. Without `onClose` it is the page itself, for an application installed on a phone. With `inPage` it is a part of a page, between others, where the conversation is the work.",
     "Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing; one of `next`, under the last answer, is a whole question and is sent. With `talks` the conversations stand behind one button, with `onFull` it fills the window.",
     "`busy` turns send into stop. `blocked` closes the box with its reason. `offline` leaves the box open with what stands in it, and only sending waits. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.",
     "Over the page under 1280px, the whole window on a phone. With `aboveKeys`, and always without `onClose`, it ends where the keyboard begins.",
-    "A complementary part with a log; the focus goes to the box and back.",
+    "A complementary part with a log; the focus goes to the box and back. With `inPage` a part with a name, which takes no focus when the page opens.",
   ],
   Proposal: [
     "What the assistant wants to do, before it is done.",

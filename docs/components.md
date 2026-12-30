@@ -1787,12 +1787,12 @@ One answer: what it looked at, the words, what they rest on, and what to do with
 
 ### Assistant
 
-The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. Without `onClose` it is a page of its own. The conversation beside the page. `AppShell` takes it as `panel`. Without `onClose` it is the page itself, for an application installed on a phone.
+The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. Without `onClose` it is a page of its own, and with `inPage` a part of a page. The conversation beside the page. `AppShell` takes it as `panel`. Without `onClose` it is the page itself, for an application installed on a phone. With `inPage` it is a part of a page, between others, where the conversation is the work.
 
 - **Interaction:** Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing; one of `next`, under the last answer, is a whole question and is sent. With `talks` the conversations stand behind one button, with `onFull` it fills the window.
 - **States:** `busy` turns send into stop. `blocked` closes the box with its reason. `offline` leaves the box open with what stands in it, and only sending waits. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.
 - **Small screens:** Over the page under 1280px, the whole window on a phone. With `aboveKeys`, and always without `onClose`, it ends where the keyboard begins.
-- **Accessibility:** A complementary part with a log; the focus goes to the box and back.
+- **Accessibility:** A complementary part with a log; the focus goes to the box and back. With `inPage` a part with a name, which takes no focus when the page opens.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -1800,6 +1800,7 @@ The assistant beside the page: the conversation, what it can see, and the box to
 | `turns` | `Turn[]` | needed |  |
 | `onSend` | `(text: string, files: File[]) => void` | needed |  |
 | `onClose` | `() => void` |  | Closes the panel. Without it the assistant stands alone: it is the whole page, with no button to close it and nothing behind it, as in an application installed on a phone. |
+| `inPage` | `boolean \| "fill"` |  | It stands in the page, as a part of it between others, such as on a page of planning where the conversation is the work. It has a height of its own, 640px or less in a low window, and its words scroll in it; `"fill"` takes the height that is left in its parent, which must have one, as `fill` of `DataTable`. It takes no focus when the page opens, Escape closes nothing, and it prints with the page. No button to close it unless `onClose` is given; with `onFull` it goes over the whole window and comes back to its place. The panel of `AppShell` may stand beside it: give each its own `name`. |
 | `busy` | `boolean` |  | An answer is being written: the send button stops it. |
 | `onStop` | `() => void` |  |  |
 | `about` | `{ label: string; /** Takes it out of the question. */ onRemove?: () => void; }` |  | What it can see now, such as "Orders, 9 late". |

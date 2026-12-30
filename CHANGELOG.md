@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.6 (2026-12-30)
+
+One new prop, asked for by one application. Not urgent, and nothing that is there changes. Tried in Chromium on the gallery and on made-up pages; on no application yet.
+
+- **`inPage` of `Assistant`:** it can stand in the page, as a part of it between others, where the conversation is the work, such as a page of planning. Until now it was a panel beside the page, or the whole page. `inPage` gives it a height of its own, 640 px or less in a low window, and its words scroll in it; `inPage="fill"` takes the height that is left in its parent. It takes no focus when the page opens, Escape closes nothing, the wheel over it is the page's but over the words, and on paper the whole conversation is printed with the page. With `onFull` it goes over the whole window and comes back to its place, with what was typed. The panel of `AppShell` may stand beside it.
+
+**How to move over.** Nothing has to change. An application that put `Assistant` into a page by its own CSS gives it `inPage` and takes that out. Give it a `name` of its own where the panel can be open too.
+
 ## 0.26.5 (2026-12-30)
 
 One new option of a column, asked for by one application, and one rule of the way of working. Not urgent. Nothing that is there looks different, but for one case of `NestCompare`. Tried in Chromium on the gallery; on no application yet.

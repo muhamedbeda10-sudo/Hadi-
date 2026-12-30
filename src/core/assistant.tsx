@@ -79,6 +79,8 @@ export interface AssistantProps {
   onSend: (text: string, files: File[]) => void;
   /** Closes the panel. Without it the assistant stands alone: it is the whole page, with no button to close it and nothing behind it, as in an application installed on a phone. */
   onClose?: () => void;
+  /** It stands in the page, as a part of it between others, such as on a page of planning where the conversation is the work. It has a height of its own, 640px or less in a low window, and its words scroll in it; `"fill"` takes the height that is left in its parent, which must have one, as `fill` of `DataTable`. It takes no focus when the page opens, Escape closes nothing, and it prints with the page. No button to close it unless `onClose` is given; with `onFull` it goes over the whole window and comes back to its place. The panel of `AppShell` may stand beside it: give each its own `name`. */
+  inPage?: boolean | "fill";
   /** An answer is being written: the send button stops it. */
   busy?: boolean;
   onStop?: () => void;
@@ -326,12 +328,13 @@ function Sent({ picture, onOpen }: { picture: Paper; onOpen: () => void }) {
   );
 }
 
-/** The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. Without `onClose` it is a page of its own. */
+/** The assistant beside the page: the conversation, what it can see, and the box to ask in. The page stays in use. Give it to `AppShell` as `panel`. Without `onClose` it is a page of its own, and with `inPage` a part of a page. */
 export function Assistant({
   name,
   turns,
   onSend,
   onClose,
+  inPage = false,
   busy = false,
   onStop,
   about,
@@ -364,13 +367,15 @@ export function Assistant({
   extra,
 }: AssistantProps) {
   const t = useWords(TALK);
-  const alone = !onClose,
-    keys = alone || aboveKeys;
+  const alone = !onClose && !inPage;
   const touch = useMedia("(pointer: coarse)"),
     small = useMedia("(max-width: 640px)"),
     wide = useMedia("(min-width: 900px) and (min-height: 501px)"),
     // On its side a phone is wide too, and has no height to spare for a list beside the words.
-    full = alone ? wide : wantsFull && !!onFull && !small;
+    full = alone ? wide : wantsFull && !!onFull && !small,
+    // A part of the page, but while it lies over the whole window.
+    here = !!inPage && !full,
+    keys = alone || (aboveKeys && !here);
   const [text, setText] = useState(""),
     [files, setFiles] = useState<File[]>([]),
     [past, setPast] = useState(false),
@@ -388,18 +393,30 @@ export function Assistant({
     close.current = onClose;
     reading.current = away;
   });
+  const [wasFull, setWasFull] = useState(full),
+    [left, setLeft] = useState(0);
+  // Read while drawing, when it still stands in the page.
+  if (full !== wasFull) {
+    setWasFull(full);
+    setLeft((full && inPage && panel.current?.offsetHeight) || 0);
+  }
   useKeys(keys, panel, alone);
   // The conversations in a room of their own are read there, and so are those that stand in the place of the words.
   useReadsAnywhere(
     panel,
+    // In the page the wheel is the page's, but over the words.
     (from) =>
-      from.closest(".hd-assistant-side") || list.current?.hidden
-        ? (panel.current?.querySelector<HTMLElement>(".hd-talks") ?? null)
-        : list.current,
+      here
+        ? null
+        : from.closest(".hd-assistant-side") || list.current?.hidden
+          ? (panel.current?.querySelector<HTMLElement>(".hd-talks") ?? null)
+          : list.current,
     alone,
   );
-  // The focus goes to the box, and back to where it was. A page that opens on a phone keeps its keyboard down.
+  // The focus goes to the box, and back to where it was. A page that opens on a phone keeps its keyboard down, and a part of a page leaves the focus alone.
+  const stood = useRef(!!inPage);
   useEffect(() => {
+    if (stood.current) return;
     const before = document.activeElement as HTMLElement | null;
     if (close.current || !window.matchMedia?.("(pointer: coarse)")?.matches)
       ask.current?.focus({ preventScroll: true });
@@ -513,7 +530,7 @@ export function Assistant({
   const toTalk = () => {
     flushSync(() => setPast(false));
     // On its own on a phone the box would bring the keyboard over the words that were chosen.
-    (alone && touch ? list : ask).current?.focus();
+    ((alone || here) && touch ? list : ask).current?.focus();
   };
   const fresh = () => {
     onNew!();
@@ -553,302 +570,307 @@ export function Assistant({
       ))}
     </ul>
   );
-  const Panel = alone ? "main" : "aside",
+  const Panel = alone ? "main" : inPage ? "section" : "aside",
     Name = alone ? "h1" : "h2";
   return (
-    <Panel
-      className="hd-assistant"
-      data-full={full || undefined}
-      data-alone={alone || undefined}
-      data-keys={keys || undefined}
-      aria-label={calledSo}
-      ref={panel}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || e.defaultPrevented || (alone && !inside)) return;
-        // It is taken here: a side panel under it stays open.
-        e.preventDefault();
-        if (full) onFull!(false);
-        else if (inside) toTalk();
-        else close.current?.();
-      }}
-    >
-      {full && talks && (
-        <section className="hd-assistant-side" aria-label={t.yourTalks}>
+    <>
+      {/* Its place in the page stays while it lies over the window: the page is found again where it was left. */}
+      {left > 0 && <div aria-hidden style={{ blockSize: left }} />}
+      <Panel
+        className="hd-assistant"
+        data-full={full || undefined}
+        data-alone={alone || undefined}
+        data-inpage={here ? (inPage === "fill" ? "fill" : true) : undefined}
+        data-keys={keys || undefined}
+        aria-label={calledSo}
+        ref={panel}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || e.defaultPrevented || ((alone || here) && !inside)) return;
+          // It is taken here: a side panel under it stays open.
+          e.preventDefault();
+          if (full) onFull!(false);
+          else if (inside) toTalk();
+          else close.current?.();
+        }}
+      >
+        {full && talks && (
+          <section className="hd-assistant-side" aria-label={t.yourTalks}>
+            <header className="hd-assistant-head">
+              <h2 className="hd-title-2 hd-grow hd-clip">{t.yourTalks}</h2>
+              {onNew && (
+                <Button icon={<SquarePen />} onClick={fresh}>
+                  {t.newTalk}
+                </Button>
+              )}
+            </header>
+            {chats}
+          </section>
+        )}
+        <div className="hd-assistant-main">
           <header className="hd-assistant-head">
-            <h2 className="hd-title-2 hd-grow hd-clip">{t.yourTalks}</h2>
-            {onNew && (
-              <Button icon={<SquarePen />} onClick={fresh}>
-                {t.newTalk}
+            {!named && <Sparkles aria-hidden />}
+            <Name className="hd-title-2 hd-grow hd-clip" dir="auto" title={title}>
+              {inside ? t.yourTalks : title}
+            </Name>
+            {talks && !full && !inside && (
+              <Button
+                className="hd-assistant-talks"
+                variant="quiet"
+                icon={<MessagesSquare />}
+                onClick={() => {
+                  movedUnder();
+                  flushSync(() => setPast(true));
+                  // The button is gone with the conversation: the focus goes to the list that took its place.
+                  (panel.current?.querySelector<HTMLElement>(".hd-talks-find input") ?? panel.current)?.focus();
+                }}
+              >
+                {t.talks}
               </Button>
             )}
-          </header>
-          {chats}
-        </section>
-      )}
-      <div className="hd-assistant-main">
-        <header className="hd-assistant-head">
-          {!named && <Sparkles aria-hidden />}
-          <Name className="hd-title-2 hd-grow hd-clip" dir="auto" title={title}>
-            {inside ? t.yourTalks : title}
-          </Name>
-          {talks && !full && !inside && (
-            <Button
-              className="hd-assistant-talks"
-              variant="quiet"
-              icon={<MessagesSquare />}
-              onClick={() => {
-                movedUnder();
-                flushSync(() => setPast(true));
-                // The button is gone with the conversation: the focus goes to the list that took its place.
-                (panel.current?.querySelector<HTMLElement>(".hd-talks-find input") ?? panel.current)?.focus();
-              }}
-            >
-              {t.talks}
-            </Button>
-          )}
-          {onNew && !(full && talks) && <IconButton label={t.newTalk} icon={<SquarePen />} onClick={fresh} />}
-          {onFull && !small && !alone && (
-            <IconButton
-              label={full ? t.besidePage : t.wholeWindow}
-              icon={full ? <Minimize2 /> : <Maximize2 />}
-              onClick={() => onFull(!full)}
-            />
-          )}
-          {(inside || !alone) && (
-            <IconButton
-              label={inside ? t.backToTalk : t.close}
-              icon={<X />}
-              onClick={inside ? goesWith(toTalk) : onClose}
-            />
-          )}
-        </header>
-        {inside && chats}
-        <div
-          ref={list}
-          className="hd-assistant-list"
-          hidden={inside}
-          role="log"
-          aria-label={t.conversation}
-          tabIndex={0}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 60);
-          }}
-        >
-          {turns.length === 0 && (
-            <div className="hd-assistant-first">
-              <p>{t.askAbout}</p>
-              {chips}
-            </div>
-          )}
-          {turns.map((x) =>
-            x.from === "person" ? (
-              <div key={x.id} className="hd-question" dir="auto">
-                {/* `bdi`: the side of the question is that of its own words, not of these. */}
-                <bdi className="hd-sr">{t.you}: </bdi>
-                {x.text}
-                {x.files?.map((f) => (
-                  <span key={f} className="hd-chip">
-                    <FileText aria-hidden />
-                    <bdi className="hd-clip">{f}</bdi>
-                  </span>
-                ))}
-                {!!x.pictures?.length && (
-                  <span className="hd-shots">
-                    {x.pictures.map((p) => (
-                      <Sent key={p.id} picture={p} onOpen={() => setLarge({ of: x.pictures!, at: p.id })} />
-                    ))}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <Answer
-                key={x.id}
-                turn={x}
-                onRetry={busy || offline ? undefined : onRetry}
-                onRate={onRate}
-                onShare={onShare}
-                extra={extra}
+            {onNew && !(full && talks) && <IconButton label={t.newTalk} icon={<SquarePen />} onClick={fresh} />}
+            {onFull && !small && !alone && (
+              <IconButton
+                label={full ? t.besidePage : t.wholeWindow}
+                icon={full ? <Minimize2 /> : <Maximize2 />}
+                onClick={() => onFull(!full)}
               />
-            ),
-          )}
-          {turns.length > 0 && chips}
-          {next.length > 0 && last?.from === "assistant" && !busy && !blocked && !offline && (
-            <ul className="hd-asks" aria-label={t.askNext}>
-              {next.map((q) => (
-                <li key={q}>
-                  <button
-                    type="button"
-                    dir="auto"
-                    onClick={goesWith(() => {
-                      onSend(q, []);
-                      setAway(false);
-                    })}
-                  >
-                    {q}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="hd-assistant-foot" hidden={inside}>
-          {away && !inside && (
-            <IconButton
-              className="hd-assistant-down"
-              variant="plain"
-              label={t.latest}
-              icon={<ArrowDown />}
-              onClick={() => {
-                const el = list.current;
-                if (el) el.scrollTop = el.scrollHeight;
-                setAway(false);
-              }}
-            />
-          )}
-          {offline !== undefined && !blocked && (
-            <div className="hd-assistant-line" role="status">
-              {offline && <Notice tone="warning">{offline === true ? t.waitsForLine : offline}</Notice>}
-            </div>
-          )}
-          {blocked ? (
-            <Notice tone="warning">{blocked}</Notice>
-          ) : (
-            <div className="hd-askbox">
-              {(about || files.length > 0) && (
-                <div className="hd-row hd-askbox-with" ref={withIt}>
-                  {about && (
-                    <span className="hd-chip">
-                      <span className="hd-clip">
-                        {t.sees}: {about.label}
-                      </span>
-                      {about.onRemove && (
-                        <button type="button" aria-label={`${t.remove}: ${about.label}`} onClick={about.onRemove}>
-                          <X />
-                        </button>
-                      )}
+            )}
+            {(inside || onClose) && (
+              <IconButton
+                label={inside ? t.backToTalk : t.close}
+                icon={<X />}
+                onClick={inside ? goesWith(toTalk) : onClose}
+              />
+            )}
+          </header>
+          {inside && chats}
+          <div
+            ref={list}
+            className="hd-assistant-list"
+            hidden={inside}
+            role="log"
+            aria-label={t.conversation}
+            tabIndex={0}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 60);
+            }}
+          >
+            {turns.length === 0 && (
+              <div className="hd-assistant-first">
+                <p>{t.askAbout}</p>
+                {chips}
+              </div>
+            )}
+            {turns.map((x) =>
+              x.from === "person" ? (
+                <div key={x.id} className="hd-question" dir="auto">
+                  {/* `bdi`: the side of the question is that of its own words, not of these. */}
+                  <bdi className="hd-sr">{t.you}: </bdi>
+                  {x.text}
+                  {x.files?.map((f) => (
+                    <span key={f} className="hd-chip">
+                      <FileText aria-hidden />
+                      <bdi className="hd-clip">{f}</bdi>
+                    </span>
+                  ))}
+                  {!!x.pictures?.length && (
+                    <span className="hd-shots">
+                      {x.pictures.map((p) => (
+                        <Sent key={p.id} picture={p} onOpen={() => setLarge({ of: x.pictures!, at: p.id })} />
+                      ))}
                     </span>
                   )}
-                  {files.map((f, i) => {
-                    // A phone calls every photo the same: from the second one on they have a number.
-                    const nth = files.slice(0, i + 1).filter((x) => x.name === f.name).length;
-                    const out = (
-                      <button
-                        type="button"
-                        aria-label={`${t.remove}: ${f.name}${nth > 1 ? ` (${nth})` : ""}`}
-                        onClick={drop(f)}
-                      >
-                        <X />
-                      </button>
-                    );
-                    const byName = (
-                      <span key={i} className="hd-chip">
-                        <FileText aria-hidden />
-                        <bdi className="hd-clip">{f.name}</bdi>
-                        {out}
-                      </span>
-                    );
-                    return pictures && f.type.startsWith("image/") ? (
-                      <FilePicture key={i} file={f} instead={byName}>
-                        {(img) => (
-                          <span className="hd-shot">
-                            {img}
-                            {out}
-                          </span>
-                        )}
-                      </FilePicture>
-                    ) : (
-                      byName
-                    );
-                  })}
                 </div>
-              )}
-              <textarea
-                ref={ask}
-                rows={1}
-                // An empty box has no words to take its side from: then it is the side of the page.
-                dir={text ? "auto" : undefined}
-                aria-label={t.ask}
-                placeholder={t.ask}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={key}
-                onBlur={(e) => {
-                  place.current = e.currentTarget.selectionEnd;
+              ) : (
+                <Answer
+                  key={x.id}
+                  turn={x}
+                  onRetry={busy || offline ? undefined : onRetry}
+                  onRate={onRate}
+                  onShare={onShare}
+                  extra={extra}
+                />
+              ),
+            )}
+            {turns.length > 0 && chips}
+            {next.length > 0 && last?.from === "assistant" && !busy && !blocked && !offline && (
+              <ul className="hd-asks" aria-label={t.askNext}>
+                {next.map((q) => (
+                  <li key={q}>
+                    <button
+                      type="button"
+                      dir="auto"
+                      onClick={goesWith(() => {
+                        onSend(q, []);
+                        setAway(false);
+                      })}
+                    >
+                      {q}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="hd-assistant-foot" hidden={inside}>
+            {away && !inside && (
+              <IconButton
+                className="hd-assistant-down"
+                variant="plain"
+                label={t.latest}
+                icon={<ArrowDown />}
+                onClick={() => {
+                  const el = list.current;
+                  if (el) el.scrollTop = el.scrollHeight;
+                  setAway(false);
                 }}
               />
-              <div className="hd-askbox-end">
-                {length && onLength && (
-                  <Segmented
-                    label={t.answerLength}
-                    value={length}
-                    onChange={(to) => onLength(to as "short" | "detailed")}
-                    options={(["short", "detailed"] as const).map((x) => ({ value: x, label: t.answerLengths[x] }))}
-                  />
-                )}
-                {accept && (
-                  <>
-                    <IconButton label={t.addFile} icon={<Paperclip />} onClick={() => picker.current?.click()} />
-                    <input
-                      ref={picker}
-                      type="file"
-                      hidden
-                      multiple
-                      accept={accept}
-                      aria-label={t.addFile}
-                      onChange={(e) => {
-                        take(e.target.files);
-                        e.target.value = "";
-                      }}
-                    />
-                  </>
-                )}
-                {camera && touch && (
-                  <>
-                    <IconButton label={t.takePhoto} icon={<Camera />} onClick={() => shutter.current?.click()} />
-                    <input
-                      ref={shutter}
-                      type="file"
-                      hidden
-                      accept="image/*"
-                      capture="environment"
-                      aria-label={t.takePhoto}
-                      onChange={(e) => {
-                        take(e.target.files);
-                        e.target.value = "";
-                      }}
-                    />
-                  </>
-                )}
-                {tools && <div className="hd-askbox-tools">{tools({ add, text })}</div>}
-                {busy && onStop ? (
-                  <IconButton className="hd-end" variant="main" label={t.stop} icon={<Square />} onClick={onStop} />
-                ) : (
-                  <IconButton
-                    className="hd-end"
-                    variant="main"
-                    label={t.send}
-                    icon={<ArrowUp />}
-                    disabled={busy || !!offline || (!text.trim() && !files.length)}
-                    // "Stop" takes its place: the second press of a double one would end the answer.
-                    onClick={goesWith(send)}
-                  />
-                )}
+            )}
+            {offline !== undefined && !blocked && (
+              <div className="hd-assistant-line" role="status">
+                {offline && <Notice tone="warning">{offline === true ? t.waitsForLine : offline}</Notice>}
               </div>
-            </div>
-          )}
-          {note !== false && <p className="hd-note">{note ?? t.canBeWrong}</p>}
+            )}
+            {blocked ? (
+              <Notice tone="warning">{blocked}</Notice>
+            ) : (
+              <div className="hd-askbox">
+                {(about || files.length > 0) && (
+                  <div className="hd-row hd-askbox-with" ref={withIt}>
+                    {about && (
+                      <span className="hd-chip">
+                        <span className="hd-clip">
+                          {t.sees}: {about.label}
+                        </span>
+                        {about.onRemove && (
+                          <button type="button" aria-label={`${t.remove}: ${about.label}`} onClick={about.onRemove}>
+                            <X />
+                          </button>
+                        )}
+                      </span>
+                    )}
+                    {files.map((f, i) => {
+                      // A phone calls every photo the same: from the second one on they have a number.
+                      const nth = files.slice(0, i + 1).filter((x) => x.name === f.name).length;
+                      const out = (
+                        <button
+                          type="button"
+                          aria-label={`${t.remove}: ${f.name}${nth > 1 ? ` (${nth})` : ""}`}
+                          onClick={drop(f)}
+                        >
+                          <X />
+                        </button>
+                      );
+                      const byName = (
+                        <span key={i} className="hd-chip">
+                          <FileText aria-hidden />
+                          <bdi className="hd-clip">{f.name}</bdi>
+                          {out}
+                        </span>
+                      );
+                      return pictures && f.type.startsWith("image/") ? (
+                        <FilePicture key={i} file={f} instead={byName}>
+                          {(img) => (
+                            <span className="hd-shot">
+                              {img}
+                              {out}
+                            </span>
+                          )}
+                        </FilePicture>
+                      ) : (
+                        byName
+                      );
+                    })}
+                  </div>
+                )}
+                <textarea
+                  ref={ask}
+                  rows={1}
+                  // An empty box has no words to take its side from: then it is the side of the page.
+                  dir={text ? "auto" : undefined}
+                  aria-label={t.ask}
+                  placeholder={t.ask}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={key}
+                  onBlur={(e) => {
+                    place.current = e.currentTarget.selectionEnd;
+                  }}
+                />
+                <div className="hd-askbox-end">
+                  {length && onLength && (
+                    <Segmented
+                      label={t.answerLength}
+                      value={length}
+                      onChange={(to) => onLength(to as "short" | "detailed")}
+                      options={(["short", "detailed"] as const).map((x) => ({ value: x, label: t.answerLengths[x] }))}
+                    />
+                  )}
+                  {accept && (
+                    <>
+                      <IconButton label={t.addFile} icon={<Paperclip />} onClick={() => picker.current?.click()} />
+                      <input
+                        ref={picker}
+                        type="file"
+                        hidden
+                        multiple
+                        accept={accept}
+                        aria-label={t.addFile}
+                        onChange={(e) => {
+                          take(e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </>
+                  )}
+                  {camera && touch && (
+                    <>
+                      <IconButton label={t.takePhoto} icon={<Camera />} onClick={() => shutter.current?.click()} />
+                      <input
+                        ref={shutter}
+                        type="file"
+                        hidden
+                        accept="image/*"
+                        capture="environment"
+                        aria-label={t.takePhoto}
+                        onChange={(e) => {
+                          take(e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </>
+                  )}
+                  {tools && <div className="hd-askbox-tools">{tools({ add, text })}</div>}
+                  {busy && onStop ? (
+                    <IconButton className="hd-end" variant="main" label={t.stop} icon={<Square />} onClick={onStop} />
+                  ) : (
+                    <IconButton
+                      className="hd-end"
+                      variant="main"
+                      label={t.send}
+                      icon={<ArrowUp />}
+                      disabled={busy || !!offline || (!text.trim() && !files.length)}
+                      // "Stop" takes its place: the second press of a double one would end the answer.
+                      onClick={goesWith(send)}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+            {note !== false && <p className="hd-note">{note ?? t.canBeWrong}</p>}
+          </div>
         </div>
-      </div>
-      {large && (
-        <Viewer
-          papers={large.of.map((p) => ({ ...p, kind: "image" }))}
-          at={large.at}
-          onAt={(at) => setLarge({ ...large, at })}
-          onClose={() => setLarge(null)}
-        />
-      )}
-    </Panel>
+        {large && (
+          <Viewer
+            papers={large.of.map((p) => ({ ...p, kind: "image" }))}
+            at={large.at}
+            onAt={(at) => setLarge({ ...large, at })}
+            onClose={() => setLarge(null)}
+          />
+        )}
+      </Panel>
+    </>
   );
 }
 
