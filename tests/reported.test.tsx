@@ -74,6 +74,32 @@ describe("a table on the page of each of many records", () => {
     next();
     expect(rows()).toBe(2);
   });
+  it("tells an application that fetches the rows itself", () => {
+    const heard = vi.fn();
+    const Server = ({ of }: { of: string }) => (
+      <H.HadiProvider theme="light">
+        <H.DataTable
+          label="Lines"
+          record={of}
+          server={{ total: 40, pageSize: 2, choices: { kind: ["Steel", "Oil"] } }}
+          onState={heard}
+          rows={ROWS[of]!.map((kind, i) => ({ id: `${of}${i}`, kind }))}
+          rowKey={(r) => r.id}
+          columns={[{ id: "kind", header: "Kind", value: (r) => r.kind }]}
+        />
+      </H.HadiProvider>
+    );
+    const { rerender } = render(<Server of="A" />);
+    expect(heard).not.toHaveBeenCalled();
+    only("Steel");
+    expect(heard).toHaveBeenLastCalledWith(expect.objectContaining({ filters: { kind: ["Steel"] } }));
+    heard.mockClear();
+    rerender(<Server of="B" />);
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(heard).toHaveBeenLastCalledWith(expect.objectContaining({ filters: {}, page: 1 }));
+    rerender(<Server of="B" />);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
   it("keeps the filter as before where no record is named", () => {
     show(<Lines />);
     only("Steel");
@@ -144,6 +170,14 @@ describe("papers over the whole window", () => {
     expect(now()).toBe("c.png");
     press("ArrowLeft", { altKey: true });
     expect(now()).toBe("c.png");
+  });
+  it("turns also once a button that was pressed to its end has left the focus to nobody", () => {
+    show(<Papers />);
+    press("ArrowRight");
+    press("ArrowLeft", {}, document.body);
+    expect(now()).toBe("a.png");
+    press("ArrowRight", {}, document.body);
+    expect(now()).toBe("b.png");
   });
   it("turns the other way in Arabic", () => {
     show(<Papers />, { locale: "ar" });

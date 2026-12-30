@@ -13,14 +13,14 @@ Repairs that three applications reported, and four small props. Not urgent. What
 
 From one application that moved its screens to Hadi:
 
-- **`record` of `DataTable`.** One table on the page of each of many records, such as the parts of an order, kept its filters under its `name`, so the filter of one order hid rows of the next. With `record={order.id}` the widths, the order and the hidden columns stay the person's for all of them, and the filters and the page of the list begin anew with each. Without it nothing changes.
+- **`record` of `DataTable`.** One table on the page of each of many records, such as the parts of an order, kept its filters under its `name`, so the filter of one order hid rows of the next. With `record={order.id}` the widths, the order and the hidden columns stay the person's for all of them, and the filters and the page of the list begin anew with each; `onState` hears it. Without it nothing changes.
 - **`Job` shows its `result` however the work ended.** The rows that failed, or the file with their reasons, were there and not shown.
-- **On a phone** the window of saved views is no longer wider than its frame, which cut “Save this view” and the bin of a long name; a `Segmented` whose words do not fit takes a second line, where its last choice was cut off; a `DataStamp` that is pressed is as high as a finger needs.
+- **On a phone** the window of saved views is no longer wider than its frame, which cut “Save this view” and the bin of a long name (a long name wraps now, at a desk too); a `Segmented` whose words do not fit takes a second line, in a narrow panel at a desk too, where its last choice was cut off; a `DataStamp` that is pressed is as high as a finger needs.
 - **`Facing`:** the facts stand under the heads they belong to. The middle column took a third of the width in place of its 190 px.
 - **The corner of the frame** (`top="corner"`) has a ground on a page without a `PageBar`, so its words are not read through those of the page.
 - **`DataStamp date={null}`** says that no data has come in yet; `null` broke the page until now.
 - **`Viewer`** turns to the next and the one before with the arrow keys, and `warning` of a paper stands over it.
-- **A task in `Notifications`** may leave out `when`: one that is due on no day showed a dash.
+- **A task in `Notifications`** may leave out `when`: one that is due on no day showed a dash. Its type is `Task`.
 
 Left: a logo that `lives` goes on moving beside a scene that rests.
 

@@ -673,10 +673,18 @@ export function Segmented({
     };
     fit();
     if (typeof ResizeObserver === "undefined") return;
-    const see = new ResizeObserver(fit);
+    // In the next frame: its own height changes with it, and the browser reports what changes while it is being told.
+    let soon = 0;
+    const see = new ResizeObserver(() => {
+      cancelAnimationFrame(soon);
+      soon = requestAnimationFrame(fit);
+    });
     see.observe(el);
     if (el.parentElement) see.observe(el.parentElement);
-    return () => see.disconnect();
+    return () => {
+      cancelAnimationFrame(soon);
+      see.disconnect();
+    };
   }, [options]);
   return (
     <div

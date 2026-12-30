@@ -13,7 +13,7 @@ import {
 import * as RD from "@radix-ui/react-dialog";
 import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { addDays, isoDay } from "../foundation/format";
-import { cx, useOverPage, useSwap } from "../foundation/hooks";
+import { cx, useEvent, useOverPage, useSwap } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { Textarea } from "./field";
@@ -613,6 +613,7 @@ export function Papers({ papers, label }: { papers: Paper[]; label: string }) {
     </>
   );
 }
+type Held = "ctrlKey" | "metaKey" | "altKey" | "shiftKey";
 /** The arrows belong to what is written in, and to a picture that is larger than the window and has them. */
 const ownArrows = (el: Element) => {
   const box = el.closest(".hd-scroll");
@@ -641,11 +642,25 @@ export function Viewer({
     setSize([1, 1]);
   }, [at]);
   const overPage = useOverPage(!!now);
-  if (!now) return null;
   const go = (by: number) => {
     const next = papers[i + by];
     if (next) onAt(next.id);
   };
+  const turnTo = useEvent((e: Pick<globalThis.KeyboardEvent, "key" | "target" | "preventDefault" | Held>) => {
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!by || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || ownArrows(e.target as Element)) return;
+    e.preventDefault();
+    go(dir === "rtl" ? -by : by);
+  });
+  // A button that was pressed to its end is closed, and leaves the focus to nobody.
+  useEffect(() => {
+    const press = (e: globalThis.KeyboardEvent) => {
+      if (e.target === document.body) turnTo(e);
+    };
+    document.addEventListener("keydown", press);
+    return () => document.removeEventListener("keydown", press);
+  }, [turnTo]);
+  if (!now) return null;
   const Before = dir === "rtl" ? ChevronRight : ChevronLeft,
     After = dir === "rtl" ? ChevronLeft : ChevronRight;
   return (
@@ -656,12 +671,7 @@ export function Viewer({
           className="hd-dialog hd-viewer"
           aria-describedby={undefined}
           {...overPage}
-          onKeyDown={(e) => {
-            const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-            if (!by || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || ownArrows(e.target as Element)) return;
-            e.preventDefault();
-            go(dir === "rtl" ? -by : by);
-          }}
+          onKeyDown={turnTo}
           onOpenAutoFocus={(e) => {
             // The window itself: on a button its words would open too, and take the first Escape.
             e.preventDefault();
