@@ -105,6 +105,7 @@ What you passed is not searched again. A fault you happen to see there, in what 
 
 - **An ask is still not right after two repairs,** by the same fault or by a new one that its repair brought: the way it was solved is wrong, "Until it is right" in `small.md`.
 - **The main version was taken in after the reading:** a file that both changed, or that one changes and the other uses, is read again when it touches one of the three. Whoever takes the main version in lays the two lists of files side by side. For the rest the full round answers, or, where there are no tests, a trial by hand.
+- **Finished pieces go out as one** ("No queue of finished work" in `together.md`): each was read by its own readers, and you look between them alone. A file that two of them changed, or that one changes and another uses, a rule, a figure or a page that two of them touch, and whether each still does its main task beside the others. Your answer names every piece, and the commit of the joined version.
 - **An ask was taken out of the release:** look at what shares a file or a rule with it, and say your answer for the version as it is now.
 - **Nobody reads the whole again** because time has passed or to be safe.
 

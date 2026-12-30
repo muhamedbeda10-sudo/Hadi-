@@ -72,7 +72,7 @@ It goes out by itself when: every ask is there and each finish line passes; the 
 
 **The last look, right before the merge, by the Claude who merges:** often no program stops one that is not ready, so open the results themselves, and not from memory: the tests and the build, that they ran and are green on the very version that is merged (where there are none, the trial by hand after the last repair); and the reader's answer, that somebody who did not build it finished, left nothing open, and that each file changed since the commit they read needs no reading or was read again. For what goes without a reader look at the tests, at the trial, and once more at the difference, that it holds nothing but words, a style or a move. Something is missing: finish it first, and do not merge. The report says in one line that this was looked at.
 
-One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
+One release at a time, and what is finished and waits meanwhile, large work too, goes out as one after it ("No queue of finished work" in `together.md`). After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
 **Nothing goes out without its proof in writing,** by the owner's word of 27 December 2026: four lines in the text of the pull request, written at the last look from what was opened then, for every size of work. One is missing or cannot be true: it is not merged. Going back by `back.md` is apart.
 

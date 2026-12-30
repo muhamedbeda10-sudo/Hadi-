@@ -61,7 +61,7 @@ One of these is enough:
 
 It goes out by itself. What was tried is what runs.
 
-- **One at a time.** The next does not go out until the deployment of the one before ended well. It takes the main version in when its turn has come, and goes to its reader and its full round only then: begun earlier the round has to run again.
+- **One at a time.** The next does not go out until the deployment of the one before ended well. It is read as soon as it is finished. It takes the main version in once the one before is merged, and its full round begins then: begun earlier the round has to run again. **Two or more that are finished and wait go out as one:** "No queue of finished work" in `together.md`.
 - **The deployment is a job of its own,** after the one that builds and stores what goes out. When the server is silent only that job is started again; first see that the main version is not newer by now, since a run started again keeps its old commit: then only the newest is deployed, once its own round is green. The call is tried again for about ten minutes; one that got no answer may still have been heard, and the version that runs says whether it was. Where a deployment ends work that is running, whether any runs is asked again before each call.
 - **The job ends when the running version answers with the number of the new one,** not when the server has taken the request. Where that address cannot be reached from the job, making it so is in the page's "الناقص".
 - **A change to the database is run before the new code,** and only adds, until the old way is no longer used.
