@@ -9,7 +9,7 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **One library** of components that every application takes from: calm by default, dense where work is dense.
 - **A style for each application,** chosen with its owner and written as one `look` over the same components. Hadi's own is the start, light and dark, in three densities: roomy for forms, tight for long tables, large for a screen on a wall.
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
-- **The assistant, one look for it:** beside the page, with its sources. It can do whatever the person who asks can do, and changes nothing without their press.
+- **The assistant, one look for it:** beside the page, with its sources. It can do whatever the person who asks can do, and changes no record without their press.
 - **`npx --no -- hadi-check`** tells when a change to an application leaves these rules.
 - **`hadi-measure`** opens the pages, measures nine remarks about the look, and keeps a picture of each view on a desk and on a phone.
 - **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
