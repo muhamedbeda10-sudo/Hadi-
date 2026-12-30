@@ -579,7 +579,7 @@ export function Assistant({
         <div
           aria-hidden
           className="hd-assistant-place"
-          style={{ blockSize: left, flex: inPage === "fill" ? 1 : undefined }}
+          style={{ blockSize: left, flex: inPage === "fill" ? "1 1 auto" : undefined }}
         />
       )}
       <Panel

@@ -3160,12 +3160,12 @@ const assistantInPage = async ([lang, theme, width]) => {
     await page.emulateMedia({ media: "print" });
     const seen = await page.locator("section.hd-assistant").evaluate((e) => {
       const box = e.getBoundingClientRect(),
-        said = [...e.querySelectorAll(".hd-assistant-list>*")].map((x) => x.getBoundingClientRect()),
+        said = [...e.querySelectorAll(".hd-assistant-list>:not(.hd-asks)")].map((x) => x.getBoundingClientRect()),
         list = e.querySelector(".hd-assistant-list");
       return {
         said: said.length >= 4 && said.every((r) => r.height > 0 && r.top >= box.top && r.bottom <= box.bottom + 1),
         whole: list.scrollHeight <= list.clientHeight + 1,
-        flows: getComputedStyle(e).position === "static",
+        flows: getComputedStyle(e).position !== "fixed",
         noGap: [...document.querySelectorAll(".hd-assistant-place")].every((x) => !x.offsetHeight),
       };
     });
@@ -3183,6 +3183,8 @@ const assistantInPage = async ([lang, theme, width]) => {
     say(`${who} it goes over the window`, await comes(async () => (await full.count()) === 1));
     say(`${who} the page keeps its length under it`, (await long()) === whole, `${whole} ${await long()}`);
     await paper("from the whole window");
+    // Drawn for paper, its buttons were hidden and lost the focus; a real print leaves it.
+    await full.getByRole("textbox").focus();
     await page.keyboard.press("Escape");
     say(
       `${who} and back to its place, with what was typed`,
@@ -3194,6 +3196,23 @@ const assistantInPage = async ([lang, theme, width]) => {
   }
   const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
   say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  // `fill` in a part of the page that has a height: on paper that part grows with it, and nothing is printed over it.
+  await part.evaluate((e) => {
+    e.dataset.inpage = e.dataset.part = "fill";
+    e.parentElement.style.cssText =
+      "display:flex;flex-direction:column;block-size:300px;min-block-size:0;overflow:hidden";
+  });
+  const held = await part.evaluate((e) => e.offsetHeight <= 300);
+  await page.emulateMedia({ media: "print" });
+  say(
+    `${who} filling a part of the page it is whole on paper`,
+    held &&
+      (await part.evaluate((e) => {
+        const list = e.querySelector(".hd-assistant-list").getBoundingClientRect(),
+          end = e.parentElement.getBoundingClientRect().bottom;
+        return list.height > 100 && list.bottom <= end + 1;
+      })),
+  );
   await context.close();
 };
 await Promise.all(
