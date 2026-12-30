@@ -36,7 +36,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 | A state, a list, a window | | "Which shape for what" |
 | The controls above the work | `PageBar`; `PageHead` draws its title only with `named`, for a record | "The head of a page" |
 | Larger and smaller | `DataTable` and `Gantt` with a `name`; a table of the application's own in `Zoomable` | |
-| An assistant | `AssistantButton`, `Assistant`, `Proposal`, `Suggested`, `Insight`, `MadeByAi` | "The assistant": nothing changes without a press, and no figure is its own |
+| An assistant | `AssistantButton`, `Assistant`, `Proposal`, `Suggested`, `Insight`, `MadeByAi` | "The assistant": it can do what the person can, no record changes without a press, and no figure is its own |
 | A remark from the floor | `ReportProblem`; the application keeps them, behind its own permissions | |
 
 **The frame** is the shape that was agreed (`docs/hadi.md`, or part 8 of `docs/design.md`); an application that exists keeps the one it has, and takes Hadi's side menu under "طبق هادي". Not agreed yet, for a new application: two or three from "The shape of an application" go on the card, do not pick in silence. The usual first proposal is `AppShell` with the pages at the side, narrow at first, and one thin bar on top.
