@@ -80,18 +80,27 @@ By the owner's word of 29 December 2026 they think and plan with Claude in **the
 
 ## Which model
 
-By the owner's words of 29 December 2026, for every application: **Fable plans, Opus builds, and Opus reads.**
+By the owner's words of 29 and 30 December 2026, for every application: **Fable plans, Opus and Sonnet build, and Opus reads.**
 
 | Work | Conversation | Model |
 |---|---|---|
 | Large, steps 1 and 2, where no plan came ready: reading the code, the stations, the list of tasks, the card | One | Fable |
 | A plan that came ready: taking it down, with the building of its first release | One | Opus |
-| Large, steps 3 to 5 | A new one for each release, which starts from the files ("Who plans does not build" in `build-line`) | Opus |
-| Small, whole (one exception: a fault that two ways did not put right, "Until it is right" in `small.md`) | One | Opus |
+| Large, steps 3 to 5 | A new one for each release, which starts from the files ("Who plans does not build" in `build-line`) | Sonnet or Opus, by the table below |
+| Small, whole (one exception: a fault that two ways did not put right, "Until it is right" in `small.md`) | One | Sonnet or Opus, by the table below |
 | Every reading, of a plan or of a release (`reader.md`) | The reader's own | Opus |
 
-- **The task names the model.** Whoever starts a conversation writes it there: "plan, on Fable", "build release 2, on Opus". A conversation says in its first line which model it runs on, as the session itself states it, and never changes it by itself.
-- **Large work in a conversation that is not on Fable,** from the start or because small work turned out large: before the first line of the plan it asks whoever started it for one on Fable, and hands over what it read. No answer the same day: it goes on as where Fable cannot be had. A small change that landed on another model is finished there, and the report says so.
+**Who builds is decided by what the work touches, and not by its size:**
+
+| Sonnet, at high effort: clear work whose steps are known | Opus: a mistake would reach the records, the money, a machine or who may do what |
+|---|---|
+| Pages and changes of look whose plan is ready, or that the ask says plainly. Words. Tests and papers, rounds of trial and pictures, where they are a task of their own. The repair of a small fault | A calculation, a rule or a figure, and the part of the program that decides or plans by itself. What is saved, and how: the database, an import, records that are corrected. A permission, a sign-in, a key, security. Each of the five (`gates.md`). A file, a print or an order that a machine or another system acts on. **And whatever is not clearly on the left** |
+
+- **One line of the right side in a release makes the whole of it Opus's,** with its tests. Where the two come apart cleanly, they are two releases.
+- **Sonnet finds that its work touches the right side:** it stops before that part, writes down what it found, and asks whoever started it for a conversation on Opus. It does not finish it there, however small. The other way round, clear work that landed on Opus is finished there. Where Sonnet cannot be had, Opus builds, and nothing waits.
+- **It holds for new work.** What is under way finishes on the model it began with.
+- **The task names the model.** Whoever starts a conversation writes it there: "plan, on Fable", "build release 2, on Opus", "build the page of returns, on Sonnet at high effort". A conversation says in its first line which model it runs on, as the session itself states it, and at which effort where it can see that, and never changes it by itself. Where the effort cannot be set for one conversation, the project's setting for new ones holds, and nothing waits for it.
+- **Large work in a conversation that is not on Fable,** from the start or because small work turned out large: before the first line of the plan it asks whoever started it for one on Fable, and hands over what it read. No answer the same day: it goes on as where Fable cannot be had.
 - **Fable cannot be had,** since it is not offered or its limit is reached: no other model takes its place in silence, and nothing stops for it. Opus plans, or finishes the plan in a new conversation from what was written, and the head of the plan says so: `Planned by: Opus. Fable was asked for and not given: <why, and until when>`. The card carries that line to the owner. A plan of the main chat made on Opus for that reason is as good as any other. No use is bought to get it.
 - **The card, every yes, how many read and what each reads are as they were** (`owner.md`, `gates.md`, `reader.md`). A plan that came ready is apart: it has no card, and its list is read with the first release.
 
