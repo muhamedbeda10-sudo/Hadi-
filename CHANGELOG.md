@@ -2,6 +2,15 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.5 (2026-12-30)
+
+One new option of a column, asked for by one application. Not urgent. Nothing that is there looks different, but for one case of `NestCompare`. Tried in Chromium on the gallery; on no application yet.
+
+- **`best` of a column in `DataTable`** marks the best figure of its group, or of the whole table without `groupBy`: a small sign before it, bold and in the colour of what is good, said in words to who does not see it and explained at the foot. `best="more"` or `best="less"` says which side is the good one. Rows that are equal at the top are all marked. Nothing is marked where one row alone has a figure or where all are the same; what is not known is no 0 and is left out. A filter of the heads that hides the best names no other in its place. With `server` the table knows one page alone and marks nothing by itself: there `best` is a function that says it for each row. It goes with `bar`, whose bars keep one scale.
+- **`NestCompare` names its best by the same rule,** in the look it had. One result alone, or several that are all the same, are no longer called the best.
+
+**How to move over.** Nothing has to change. An application that marks its best by hand in `cell` gives the column `best` and takes that out.
+
 ## 0.26.4 (2026-12-30)
 
 Repairs that three applications reported, and four small props. Not urgent. What looks different: on a phone the window of saved views, a `Segmented` that was cut and a `DataStamp` that is pressed; at a desk the columns of `Facing` and the ground of the frame's corner; and a word in `DateRows` that a dot covered. Tried in Chromium on the gallery and on made-up pages; on no application, real tablet or real graphics card yet. With it go two rules of the way of working: which model plans, builds and reads, and an assistant that can do what the person who asks can do.
@@ -35,7 +44,7 @@ Left: a logo that `lives` goes on moving beside a scene that rests.
 - **What the assistant remembers of a person needs no press,** as the owner asked for in one application: a line says it, with an undo, and no figure of the records is in it. While a paper or a file is anywhere in the conversation it waits for a press. Until now the guide forbade it.
 - **Claude's own, assumed, around the assistant:** a test that finds every function that saves and fails for one that is on none of the lists; a delete is never put together with another act; several of one kind are saved together or not at all; keys and passwords never pass through the assistant. Accounts, rights, rules, targets and what is sent outside stay on their pages until the owner says otherwise. None of this was built from this text yet.
 
-**How to move over.** Give a table that stands on the page of each record its `record`. An application that gives `Job` a `result` also when the work failed or was stopped sees it there now: leave it out where nothing was made. Nothing else has to change. An application on `adopt.css` takes out the base it wrote for `.hd-signin` and `.hd-signin-box`. One that held the wheel over a panel of its frame by its own code takes that out, once the panel is a `SidePanel` or an `Assistant`. An application with an assistant builds no new tool for a single act: the next thing its assistant is to do begins the list, and the old tools go on until their act stands in it. One without an assistant has nothing to do.
+**How to move over.** Give a table that stands on the page of each record its `record`. An application that gives `Job` a `result` also when the work failed or was stopped sees it there now: leave it out where nothing was made. An application on `adopt.css` takes out the base it wrote for `.hd-signin` and `.hd-signin-box`. One that held the wheel over a panel of its frame by its own code takes that out, once the panel is a `SidePanel` or an `Assistant`. An application with an assistant builds no new tool for a single act: the next thing its assistant is to do begins the list, and the old tools go on until their act stands in it. Nothing else has to change.
 
 ## 0.26.3 (2026-12-27)
 

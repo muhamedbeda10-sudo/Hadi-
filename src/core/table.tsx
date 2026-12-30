@@ -2,6 +2,7 @@ import { defaultRangeExtractor, elementScroll, type Range, useVirtualizer } from
 import {
   ArrowDown,
   ArrowUp,
+  Award,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -35,6 +36,7 @@ import { type Noun, UNKNOWN } from "../foundation/format";
 import { useEvent, useMedia, usePrinting, useStored } from "../foundation/hooks";
 import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
+import { bestOf } from "./best";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
@@ -75,6 +77,8 @@ export interface Column<T> {
   of?: (row: T) => number | null | undefined;
   /** Shows how the figure stands to what is usual for its row, such as a machine's day beside its usual day: the cell fills from its foot, up to the top at the usual. Under half of the usual and over double it, an arrow and a colour say so; all between stays calm. The foot of the table says how to read it. Not together with `of`, which goes before it. */
   level?: Level<T>;
+  /** Marks the best figure of its group, or of the whole table without `groupBy`: a small sign before it, bold and in the colour of what is good, and the foot says what the sign means. Say which side is the good one. Rows that are equal at the top are all marked, as `value` has them: round there what is shown rounded. Nothing is marked where one row alone has a figure or where all are the same, and what is not known is left out. It is worked out from all the table's rows, those a filter of the heads hides too, so nothing else becomes the best because the best is not in sight. A function says itself which rows are the best: with `server` it has to, since the table knows one page alone. */
+  best?: "more" | "less" | ((row: T) => boolean);
   /** The column of now, such as today among the days: its head and a line at its two sides mark it. */
   now?: boolean;
   /** A small drawing over the word in the head, such as the `Sign` of the part the column is about. It says nothing by itself: the word stays. */
@@ -709,11 +713,42 @@ export function DataTable<T>(p: DataTableProps<T>) {
       ),
     [columns, p.rows, format],
   );
+  const best = useMemo(
+    () =>
+      new Map(
+        columns.flatMap((c) =>
+          typeof c.best === "string" && !fromServer
+            ? [[c.id, bestOf(p.rows, c.value, c.best, groupOf && ((r) => groupOf(r) || UNKNOWN))] as const]
+            : [],
+        ),
+      ),
+    [columns, p.rows, fromServer, groupOf],
+  );
+  const isBest = (c: Column<T>, r: T) =>
+    !missing(c, r) && (typeof c.best === "function" ? c.best(r) : !!best.get(c.id)?.has(r));
+  const anyBest = useMemo(
+    () =>
+      columns.some(
+        (c) => c.best && rows.some((r) => (typeof c.best === "function" ? c.best(r) : best.get(c.id)?.has(r))),
+      ),
+    [columns, rows, best],
+  );
   /** What a cell shows, with its drawing before it and its bar. */
   const dress = (c: Column<T>, r: T, body: ReactNode) => {
     if (missing(c, r)) return body;
     const mark = c.mark?.(r);
     let shown = body;
+    if (isBest(c, r))
+      shown = (
+        <span className="hd-best">
+          <Award aria-hidden />
+          {body}
+          <span className="hd-sr">
+            {t.comma}
+            {grouped ? t.bestOfGroup : t.best}
+          </span>
+        </span>
+      );
     if (c.bar) {
       const n = c.value(r),
         { to, hue } = c.bar,
@@ -728,14 +763,15 @@ export function DataTable<T>(p: DataTableProps<T>) {
             style={
               {
                 "--share": Math.min(1, Math.max(0, n / full)).toFixed(3),
-                "--room": `${(bars.get(c.id)?.room ?? 1) + 0.3}ch`,
+                // The sign of the best takes its room in every row: bars of one column are held against each other.
+                "--room": `${(bars.get(c.id)?.room ?? 1) + (c.best ? 3 : 0.3)}ch`,
               } as CSSProperties
             }
           >
             <span className="hd-cellbar-line" aria-hidden>
               {n > 0 && <i data-hue={hueOf(typeof hue === "function" ? hue(r) : hue)} />}
             </span>
-            <span>{body}</span>
+            <span>{shown}</span>
           </span>
         );
     }
@@ -1085,6 +1121,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
           <span data-level="over" data-good={better === "more" || undefined}>
             {t.levelOver}
           </span>
+        </span>
+      )}
+      {anyBest && (
+        <span className="hd-best">
+          <Award aria-hidden />
+          {grouped ? t.bestOfGroup : t.best}
         </span>
       )}
       {grouped && rows.length > 0 && (

@@ -494,6 +494,46 @@ const LOTS: Lot[] = Array.from({ length: 12 }, (_, i) => {
         : Array.from({ length: 7 }, (_, d) => (i * i * 3 + d * d * 5 + i * d) % 11),
   };
 });
+/** Results side by side: the best of each group is marked. */
+function Trials({ l }: { l: L }) {
+  return (
+    <H.DataTable
+      label={l("Results of trials", "نتائج التجارب")}
+      phone="cards"
+      rows={[
+        { id: "T-1", kind: 0, used: 82.4, minutes: 46 },
+        { id: "T-2", kind: 0, used: 87.1, minutes: 51 },
+        { id: "T-3", kind: 0, used: 79.8, minutes: 38 },
+        { id: "T-4", kind: 1, used: 91.2, minutes: 64 },
+        { id: "T-5", kind: 1, used: 91.2, minutes: null },
+        { id: "T-6", kind: 1, used: 88.5, minutes: 57 },
+        { id: "T-7", kind: 2, used: 74.6, minutes: 29 },
+      ]}
+      rowKey={(r) => r.id}
+      groupBy={{ key: (r) => [l("Thin", "رفيع"), l("Medium", "متوسط"), l("Thick", "سميك")][r.kind]! }}
+      columns={[
+        { id: "id", header: l("Trial", "التجربة"), value: (r) => r.id, width: 140, pinned: true },
+        {
+          id: "used",
+          header: l("Use %", "الاستغلال %"),
+          value: (r) => r.used,
+          kind: "number",
+          best: "more",
+          width: 130,
+        },
+        {
+          id: "minutes",
+          header: l("Minutes", "الدقائق"),
+          value: (r) => r.minutes,
+          kind: "number",
+          best: "less",
+          bar: {},
+          width: 190,
+        },
+      ]}
+    />
+  );
+}
 /** One line of products, with its own colour and the drawings of its stages. */
 function Lots({ l }: { l: L }) {
   const [line, setLine] = useState("1"),
@@ -1591,6 +1631,15 @@ export function corePages(l: L): Leaf[] {
           ),
           wide: true,
           node: <Lots l={l} />,
+        },
+        {
+          name: l("The best of its group", "الأفضل في مجموعته"),
+          note: l(
+            "A sign and the bold figure mark the best result of each group. Equal ones are all marked, a group of one is not.",
+            "علامة ورقم عريض لأفضل نتيجة في كل مجموعة. المتساوون كلهم معلَّمون، والمجموعة ذات الصف الواحد بلا علامة.",
+          ),
+          wide: true,
+          node: <Trials l={l} />,
         },
         {
           name: l("Long heads", "رؤوس طويلة"),

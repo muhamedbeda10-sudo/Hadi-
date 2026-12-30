@@ -2840,6 +2840,44 @@ const levels = async ([lang, theme, width]) => {
   });
   say(`${who} moved sideways the rows of the groups keep their height`, still);
   say(`${who} each group has its colour, and now is marked`, seen.colours === 3 && seen.now > 5, JSON.stringify(seen));
+  // The best of its group: a sign and words at the figure, the figures under each other, the bars held to one scale.
+  const best = await page.evaluate(() => {
+    const wrap = [...document.querySelectorAll(".hd-table-wrap")].find((w) =>
+        w.querySelector(".hd-table-foot .hd-best"),
+      ),
+      cells = (id) => [...wrap.querySelectorAll(`:is(tr[data-row]>td:not([data-under]),dl>div)[data-column="${id}"]`)],
+      rtl = getComputedStyle(wrap).direction === "rtl",
+      // Where the last figure ends, or at the start on a card.
+      edge = (e) => {
+        const words = document.createTreeWalker(e.querySelector("dd") ?? e, NodeFilter.SHOW_TEXT),
+          at = [];
+        while (words.nextNode()) {
+          if (words.currentNode.parentElement.closest(".hd-sr") || !/\d/.test(words.currentNode.data)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(words.currentNode);
+          at.push(range.getBoundingClientRect());
+        }
+        return at.at(-1);
+      },
+      used = cells("used"),
+      marked = used.filter((e) => e.querySelector(".hd-best>svg")),
+      bars = cells("minutes").flatMap((e) => {
+        const bar = e.querySelector(".hd-cellbar-line");
+        return bar ? [bar.getBoundingClientRect().width / Number(e.textContent.match(/\d+/)[0])] : [];
+      }),
+      ends = used.map((e) => (rtl ? edge(e).left : edge(e).right));
+    return {
+      marked: marked.length,
+      words: marked.every((e) => /Best of its group|الأفضل في مجموعته/.test(e.querySelector(".hd-sr").textContent)),
+      under: !!wrap.querySelector("ul") || Math.max(...ends) - Math.min(...ends) < 1,
+      scale: Math.max(...bars) / Math.min(...bars) < 1.03,
+    };
+  });
+  say(
+    `${who} the best of each group is marked, in words too, and the bars keep one scale`,
+    best.marked === 3 && best.words && best.under && best.scale,
+    JSON.stringify(best),
+  );
   const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
   say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
   await table.getByText(L("Figures alone", "الأرقام وحدها"), { exact: true }).click();

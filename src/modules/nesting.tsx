@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
+import { bestOf } from "../core/best";
 import { Badge, Figure, Figures } from "../core/show";
 import { DataTable } from "../core/table";
 import { useWidth } from "../foundation/hooks";
@@ -274,7 +275,7 @@ export function NestCompare({
 }: { results: NestResult[]; onChoose?: (r: NestResult) => ReactNode } & TableRest<NestResult>) {
   const w = useWords(W),
     { format } = useHadi(),
-    best = Math.max(...results.map((r) => r.used));
+    best = useMemo(() => bestOf(results, (r) => r.used, "more"), [results]);
   return (
     <DataTable
       label={w.results}
@@ -292,7 +293,7 @@ export function NestCompare({
           cell: (r) => (
             <span className="hd-row">
               {r.name}
-              {r.used === best && <Badge tone="success">{w.best}</Badge>}
+              {best.has(r) && <Badge tone="success">{w.best}</Badge>}
             </span>
           ),
         },
