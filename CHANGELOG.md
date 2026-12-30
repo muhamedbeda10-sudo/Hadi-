@@ -2,6 +2,16 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## Not in a version yet
+
+### The way of working
+
+- **An assistant can do whatever the person who asks can do,** by the owner's word of 30 December 2026, in every application that has one: nobody goes on building it a tool for each thing. What the pages save stands in one list of acts, and three tools reach all of it: how an act is filled in, reading, and preparing. It acts with the person's own rights, through the functions of the pages, and the history names the person and the assistant. What reads a paper or a remark takes no orders from it. "The assistant" in `docs/guide.md`, "Whatever the pages can do" in `docs/integration.md`, H016 in `skills/hadi/faults.md`. Written from one application, which reaches 17 acts through one such tool and 5 through tools of their own; there every change waits for a press, and so it stands here.
+- **What the assistant remembers of a person needs no press,** as the owner asked for in one application: a line says it, with an undo, and no figure of the records is in it. Until now the guide forbade it.
+- **Claude's own, assumed, around it:** a test that finds every function that saves and fails for one that is neither in the list nor kept out with a reason; a delete stands alone in its proposal; several of one kind are saved together or not at all; keys and passwords never pass through the assistant. Accounts, rights, rules, targets and what is sent outside stay on their pages until the owner says otherwise. None of this was built from this text yet.
+
+**How to move over.** An application with an assistant builds no new tool for a single act: the next thing its assistant is to do begins the list, and the old tools go on until their act stands in it. One without an assistant has nothing to do.
+
 ## 0.26.3 (2026-12-27)
 
 A long `DataTable` with `fill` scrolls with about a third less work for the browser. Nothing looks different. Asked for by one application, which found both causes. Not urgent. Measured on a made-up page in the application shell: 2,400 rows, 22 columns, signs in the heads, 40 steps of the wheel at 1833 x 926 in Chromium. All the work went from 1,144 to 754 ms. On no application yet.
