@@ -1442,7 +1442,7 @@ Two of a kind held against each other: both names on top, what comes of it in on
 
 - **Interaction:** `pick` changes one side, `onSwap` changes their places.
 - **States:** `facts` and `verdict` null: they are read, and the names stay. A fact neither has is left out; a dash where one has none. Equal: neither is ticked.
-- **Small screens:** The two choosers one under the other, each fact with both figures under its name.
+- **Small screens:** Each name stands over its own figures, and the name of a fact over both. Two choosers stand one under the other, and the names are written again over the figures.
 - **Accessibility:** A table whose rows are the facts; the better one is said in words too.
 
 | Prop | Type | | |

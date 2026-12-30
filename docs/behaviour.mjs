@@ -956,7 +956,7 @@ export const behaviour = {
     "Two of a kind that somebody chooses between.",
     "`pick` changes one side, `onSwap` changes their places.",
     "`facts` and `verdict` null: they are read, and the names stay. A fact neither has is left out; a dash where one has none. Equal: neither is ticked.",
-    "The two choosers one under the other, each fact with both figures under its name.",
+    "Each name stands over its own figures, and the name of a fact over both. Two choosers stand one under the other, and the names are written again over the figures.",
     "A table whose rows are the facts; the better one is said in words too.",
   ],
   OwnDashboard: [

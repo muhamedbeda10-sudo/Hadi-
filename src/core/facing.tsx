@@ -57,7 +57,11 @@ export function Facing({
     </div>
   );
   return (
-    <section className="hd-facing hd-block" aria-label={`${label}: ${a.name}${t.comma}${b.name}`}>
+    <section
+      className="hd-facing hd-block"
+      data-picks={a.pick || b.pick ? true : undefined}
+      aria-label={`${label}: ${a.name}${t.comma}${b.name}`}
+    >
       <div className="hd-facing-heads">
         {head(a, "a")}
         {onSwap ? <IconButton variant="quiet" label={t.swap} icon={<ArrowLeftRight />} onClick={onSwap} /> : <span />}

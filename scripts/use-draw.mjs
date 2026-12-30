@@ -283,6 +283,43 @@ const tried = async ([lang, theme, width]) => {
     );
     await clean("time and two");
 
+    // Two against each other: over each column stands the name of whose figures they are.
+    const whose = await page.locator(".hd-facing").evaluateAll((all) =>
+      all.map((f) => {
+        // Hidden from the eye in a wide place, where the heads themselves stand over the columns.
+        const shown = f.querySelector("thead")?.getBoundingClientRect().width > 20,
+          names = [...f.querySelectorAll(shown ? "thead th" : ".hd-facing-head")],
+          figures = ["a", "b"].map((side) => f.querySelector(`tbody td[data-side=${side}]`));
+        return names.map((n, i) => {
+          const r = n.getBoundingClientRect(),
+            c = figures[i].getBoundingClientRect(),
+            middle = (c.left + c.right) / 2;
+          return r.bottom <= c.top + 1 && r.left < middle && r.right > middle && r.width < c.width * 1.6;
+        });
+      }),
+    );
+    say(
+      `${who} each name stands over its own figures`,
+      whose.length > 0 && whose.flat().length === whose.length * 2 && whose.flat().every(Boolean),
+      JSON.stringify(whose),
+    );
+    await go("flow");
+    const over = await page.locator(".hd-job>.hd-row").evaluateAll((all) =>
+      all.flatMap((row) => {
+        const parts = [...row.children].map((x) => {
+          const words = document.createRange();
+          words.selectNodeContents(x);
+          return x.matches("strong") ? words.getBoundingClientRect() : x.getBoundingClientRect();
+        });
+        return parts.flatMap((p, i) =>
+          parts
+            .slice(i + 1)
+            .filter((q) => p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1)
+            .map(() => row.textContent),
+        );
+      }),
+    );
+    say(`${who} the state of a long work lies over nothing`, over.length === 0, over.join(" | "));
     await go("own");
     const cards = () => page.locator(".hd-mine-card").count(),
       fresh = page.locator(".hd-gallery button").last(),

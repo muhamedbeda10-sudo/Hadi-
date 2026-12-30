@@ -1003,6 +1003,7 @@ export function kitPages(l: L): Leaf[] {
                 state="failed"
                 words={l("The file has no column for the item code.", "لا يوجد في الملف عمود لكود الصنف.")}
                 onRetry={noop}
+                result={<H.Button>{l("Show the rows", "اعرض السطور")}</H.Button>}
               />
               <H.Job
                 title={l("Month report", "تقرير الشهر")}

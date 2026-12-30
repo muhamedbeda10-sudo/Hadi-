@@ -2,6 +2,15 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.7 (2026-12-30)
+
+Two repairs for a phone, both reported by one application. Not urgent. Tried in Chromium on the gallery and on made-up pages; on no application yet.
+
+- **`Facing` says on a phone which figure is whose.** The two names stood one under the other, and nothing over the two columns of figures said which was which. Each name now stands over its own column. Where the sides have a chooser (`pick`), the choosers stay one under the other, as they need the width, and the names are written again over the figures. In a wide place nothing is different.
+- **The state of a `Job` no longer lies over its title** where the buttons leave it no room, such as "Failed" with `onRetry` and a `result` at 390 px, or "Done" with a long button. The title keeps room for its longest word, and the buttons go to a line of their own. A file name as title is broken and does not widen the page.
+
+**How to move over.** Nothing has to change. An application that arranged either of them on a phone by its own CSS takes that out.
+
 ## 0.26.6 (2026-12-30)
 
 One new prop, asked for by one application. Not urgent, and nothing that is there changes. Tried in Chromium on the gallery and on made-up pages; on no application yet.
