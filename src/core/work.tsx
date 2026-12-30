@@ -11,7 +11,16 @@ import {
   X,
 } from "lucide-react";
 import * as RD from "@radix-ui/react-dialog";
-import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  Fragment,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { addDays, isoDay } from "../foundation/format";
 import { cx, useEvent, useOverPage, useSwap } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
@@ -652,14 +661,17 @@ export function Viewer({
     e.preventDefault();
     go(dir === "rtl" ? -by : by);
   });
-  // A button that was pressed to its end is closed, and leaves the focus to nobody.
+  // A button that was pressed to its end is closed, and leaves the focus to nobody. A window over this one hides it from the reader.
+  const stands = !!now,
+    own = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
+    if (!stands) return;
     const press = (e: globalThis.KeyboardEvent) => {
-      if (e.target === document.body) turnTo(e);
+      if (e.target === document.body && own.current && !own.current.closest('[aria-hidden="true"]')) turnTo(e);
     };
     document.addEventListener("keydown", press);
     return () => document.removeEventListener("keydown", press);
-  }, [turnTo]);
+  }, [stands, turnTo]);
   if (!now) return null;
   const Before = dir === "rtl" ? ChevronRight : ChevronLeft,
     After = dir === "rtl" ? ChevronLeft : ChevronRight;
@@ -671,6 +683,10 @@ export function Viewer({
           className="hd-dialog hd-viewer"
           aria-describedby={undefined}
           {...overPage}
+          ref={(el) => {
+            own.current = el;
+            overPage.ref(el);
+          }}
           onKeyDown={turnTo}
           onOpenAutoFocus={(e) => {
             // The window itself: on a button its words would open too, and take the first Escape.

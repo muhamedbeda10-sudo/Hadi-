@@ -147,7 +147,7 @@ export interface DataTableProps<T> {
   noun?: Noun;
   /** Remembers the person's layout and views in this browser under this name. It stands in the page as `data-table`, for a rule of the application's own on this table alone. */
   name?: string;
-  /** Which record these rows belong to, where the same table stands on the page of each of many, such as the parts of an order: its id. Widths, order and hidden columns stay the person's for all of them under `name`; filters and the page begin anew with each record, and are not kept. Without it a filter of one record is on in the next too. `onState` hears it, for rows that come from a server. Nothing of it holds with `state`. Rows that are ticked go with a `key`. */
+  /** Which record these rows belong to, where the same table stands on the page of each of many, such as the parts of an order: its id. Widths, order and hidden columns stay the person's for all of them under `name`; filters and the page begin anew with each record, and are not kept. Without it a filter of one record is on in the next too. `onState` hears it, for rows that come from a server. Nothing of it holds with `state`. Rows that are ticked stay ticked: a `key` per record takes the ticks off, but the table is then a new one and `onState` hears nothing, so with `server` begin your own filters anew yourself. */
   record?: string;
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;

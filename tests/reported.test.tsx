@@ -179,6 +179,26 @@ describe("papers over the whole window", () => {
     press("ArrowRight", {}, document.body);
     expect(now()).toBe("b.png");
   });
+  it("hears nothing while no paper is open, or while another window lies over it", () => {
+    const at = vi.fn();
+    const Closed = ({ id, over }: { id: string; over?: boolean }) => (
+      <H.HadiProvider theme="light">
+        <H.Viewer papers={papers} at={id} onAt={at} onClose={() => {}} />
+        <H.Dialog open={!!over} onClose={() => {}} title="Sure?">
+          Text
+        </H.Dialog>
+      </H.HadiProvider>
+    );
+    const { rerender } = render(<Closed id="" />);
+    press("ArrowRight", {}, document.body);
+    expect(at).not.toHaveBeenCalled();
+    rerender(<Closed id="a" />);
+    press("ArrowRight", {}, document.body);
+    expect(at).toHaveBeenCalledTimes(1);
+    rerender(<Closed id="a" over />);
+    press("ArrowRight", {}, document.body);
+    expect(at).toHaveBeenCalledTimes(1);
+  });
   it("turns the other way in Arabic", () => {
     show(<Papers />, { locale: "ar" });
     press("ArrowLeft");
