@@ -741,7 +741,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       shown = (
         <span className="hd-best">
           <Award aria-hidden />
-          <span>{body}</span>
+          {body}
           <span className="hd-sr">
             {t.comma}
             {grouped ? t.bestOfGroup : t.best}
@@ -1125,7 +1125,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {shown.some((c) => withBest.has(c.id)) && (
         <span className="hd-best">
           <Award aria-hidden />
-          <span>{grouped ? t.bestOfGroup : t.best}</span>
+          {grouped ? t.bestOfGroup : t.best}
         </span>
       )}
       {grouped && rows.length > 0 && (
