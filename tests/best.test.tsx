@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as H from "../src";
 import { bestOf } from "../src/core/best";
 
@@ -78,6 +78,16 @@ describe("a column that marks its best", () => {
   it("leaves out a row the column says nothing about", () => {
     show({}, "more", { applies: (r) => r.used !== 9 });
     expect(marked()).toEqual(["R4"]);
+  });
+  it("does not explain a sign that is not there", () => {
+    const { unmount } = show({}, "more", { hidden: true });
+    expect(foot()).toBeUndefined();
+    unmount();
+    const asked = vi.fn(() => true);
+    show({}, asked, { applies: () => false });
+    expect(marked()).toEqual([]);
+    expect(foot()).toBeUndefined();
+    expect(asked).not.toHaveBeenCalled();
   });
   it("leaves it to the application with a server, which has the other pages", () => {
     const server = { total: 90, pageSize: 5 };

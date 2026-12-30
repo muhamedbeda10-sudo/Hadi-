@@ -77,7 +77,7 @@ export interface Column<T> {
   of?: (row: T) => number | null | undefined;
   /** Shows how the figure stands to what is usual for its row, such as a machine's day beside its usual day: the cell fills from its foot, up to the top at the usual. Under half of the usual and over double it, an arrow and a colour say so; all between stays calm. The foot of the table says how to read it. Not together with `of`, which goes before it. */
   level?: Level<T>;
-  /** Marks the best figure of its group, or of the whole table without `groupBy`: a small sign before it, bold and in the colour of what is good, and the foot says what the sign means. Say which side is the good one. Rows that are equal at the top are all marked, as `value` has them: round there what is shown rounded. Nothing is marked where one row alone has a figure or where all are the same, and what is not known is left out. It is worked out from all the table's rows, those a filter of the heads hides too, so nothing else becomes the best because the best is not in sight. A function says itself which rows are the best: with `server` it has to, since the table knows one page alone. */
+  /** Marks the best figure of its group, or of the whole table without `groupBy`: a small sign before it, bold and in the colour of what is good, and the foot says what the sign means. Say which side is the good one. Rows that are equal at the top are all marked, as `value` has them: round there what is shown rounded. Nothing is marked where one row alone has a figure or where all are the same, and what is not known is left out. It is worked out from all the table's rows, those a filter of the heads hides too, so nothing else becomes the best because the best is not in sight. Only numbers are held against each other, not a figure given as text. A function says itself which rows are the best: with `server` it has to, since the table knows one page alone. */
   best?: "more" | "less" | ((row: T) => boolean);
   /** The column of now, such as today among the days: its head and a line at its two sides mark it. */
   now?: boolean;
@@ -348,7 +348,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const ordered = [...columns].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || place(a) - place(b));
   const shown = ordered.filter((c) => !(state.hidden[c.id] ?? c.hidden));
   const width = (c: Column<T>) =>
-    state.widths[c.id] ?? Math.round((c.width ?? (c.kind === "number" ? 110 : 160)) * wider);
+    state.widths[c.id] ?? Math.round((c.width ?? (c.kind === "number" ? (c.best ? 132 : 110) : 160)) * wider);
 
   const sorted = useMemo(() => {
     if (p.server) return p.rows;
@@ -726,11 +726,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
   );
   const isBest = (c: Column<T>, r: T) =>
     !missing(c, r) && (typeof c.best === "function" ? c.best(r) : !!best.get(c.id)?.has(r));
-  const anyBest = useMemo(
-    () =>
-      columns.some(
-        (c) => c.best && rows.some((r) => (typeof c.best === "function" ? c.best(r) : best.get(c.id)?.has(r))),
-      ),
+  /** The columns that mark a row in this page of the list: the foot explains the sign only while one of them is there. */
+  const withBest = useMemo(
+    () => new Set(columns.flatMap((c) => (c.best && rows.some((r) => isBest(c, r)) ? [c.id] : []))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `isBest` reads `best` and the column alone
     [columns, rows, best],
   );
   /** What a cell shows, with its drawing before it and its bar. */
@@ -742,7 +741,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       shown = (
         <span className="hd-best">
           <Award aria-hidden />
-          {body}
+          <span>{body}</span>
           <span className="hd-sr">
             {t.comma}
             {grouped ? t.bestOfGroup : t.best}
@@ -1123,10 +1122,10 @@ export function DataTable<T>(p: DataTableProps<T>) {
           </span>
         </span>
       )}
-      {anyBest && (
+      {shown.some((c) => withBest.has(c.id)) && (
         <span className="hd-best">
           <Award aria-hidden />
-          {grouped ? t.bestOfGroup : t.best}
+          <span>{grouped ? t.bestOfGroup : t.best}</span>
         </span>
       )}
       {grouped && rows.length > 0 && (

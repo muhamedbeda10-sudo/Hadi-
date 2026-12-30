@@ -223,7 +223,8 @@ span.hd-figure[data-tone]{font-weight:700}.hd-fig{padding-inline:var(--hd-space-
 .hd-table tbody [data-level]::before{position:absolute;inset-inline-start:5px;inset-block-start:1px;font-size:.62em!important}.hd-table tbody [data-level]:not([data-kind="number"])::before{inset-inline:auto 5px}.hd-cards dd[data-level]::before{margin-inline-end:4px}
 .hd-cards dd[data-level="usual"]{--level:color-mix(in srgb,var(--line,var(--hd-brand)) 45%,var(--hd-track))}.hd-cards dd[data-level]{--to:right;padding-block-end:7px;background:linear-gradient(to var(--to),var(--level) var(--hd-level),var(--hd-track) 0) bottom/100% 4px no-repeat}[dir="rtl"] .hd-cards dd[data-level]{--to:left}
 .hd-level-key{display:inline-flex;flex-wrap:wrap;gap:2px var(--hd-space-4)}.hd-level-key>span{display:inline-flex;align-items:center;gap:5px}.hd-level-key i{inline-size:14px;block-size:14px;background:color-mix(in srgb,var(--line,var(--hd-brand)) 14%,transparent)}
-.hd-best{font-weight:700;color:var(--hd-success)}.hd-best>svg{inline-size:1em;block-size:1em;margin-inline-end:4px;vertical-align:-.125em}
+/* in a narrow column the sign gives way before the figure is cut */
+.hd-best{display:inline-flex;align-items:baseline;max-inline-size:100%;font-weight:700;color:var(--hd-success)}.hd-best>svg{flex:0 9999 auto;min-inline-size:0;inline-size:calc(1em + 4px);block-size:1em;padding-inline-end:4px;margin-block-end:-.22em;overflow:hidden}.hd-best>:not(svg,.hd-sr){flex:0 1 auto;min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
 .hd-root [data-level] small{color:var(--hd-soft)}
 /* what is said to who does not see is not copied with the figures */
 :is(.hd-table,.hd-cards) .hd-sr{-webkit-user-select:none;user-select:none}
