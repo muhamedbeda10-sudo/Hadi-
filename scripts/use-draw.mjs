@@ -303,6 +303,12 @@ const tried = async ([lang, theme, width]) => {
       whose.length > 0 && whose.flat().length === whose.length * 2 && whose.flat().every(Boolean),
       JSON.stringify(whose),
     );
+    say(
+      `${who} and is read out as the head of them`,
+      await page
+        .locator(".hd-facing thead td")
+        .evaluateAll((all) => all.every((x) => getComputedStyle(x).display !== "none")),
+    );
     await go("flow");
     const over = await page.locator(".hd-job>.hd-row").evaluateAll((all) =>
       all.flatMap((row) => {
