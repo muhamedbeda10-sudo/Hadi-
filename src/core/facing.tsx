@@ -73,6 +73,11 @@ export function Facing({
       ) : (
         <table className="hd-facing-facts">
           <caption className="hd-sr">{`${label}: ${a.name}${t.comma}${b.name}`}</caption>
+          <colgroup>
+            <col />
+            <col className="hd-facing-names" />
+            <col />
+          </colgroup>
           <thead className="hd-sr">
             <tr>
               <th scope="col">{a.name}</th>

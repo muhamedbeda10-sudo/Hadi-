@@ -4,16 +4,27 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.26.4 (2026-12-31)
 
-Four small repairs, three of them from two applications. Not urgent, and nothing looks different where `styles.css` is used, but for a word in `DateRows` that a dot covered. Tried in Chromium on the gallery and on made-up pages; on no application, real tablet or real graphics card yet.
+Repairs that three applications reported, and four small props. Not urgent. What looks different: on a phone the window of saved views, a `Segmented` that was cut and a `DataStamp` that is pressed; at a desk the columns of `Facing` and the ground of the frame's corner; and a word in `DateRows` that a dot covered. Tried in Chromium on the gallery and on made-up pages; on no application, real tablet or real graphics card yet.
 
 - **The scene behind the way in rests when nobody is there.** `Entrance` drew for as long as the page stood open, so a tablet left signed out kept its graphics busy all night. After three minutes without a hand on the mouse, a finger or a key it finishes its round to the second that shows the work best and stands still. The first touch sets it going again, from where it stands.
 - **`adopt.css` holds the whole look of the way in.** It placed `hd-signin` inside `Entrance` and left out what that is made of: its grid, its surface, its spaces. The rules moved to where both stylesheets take them from.
 - **The wheel over a panel of the frame keeps the page still.** Over a `SidePanel` that stands in the application's own frame and not in `Beside`, the page moved once the panel had been read to its end, and over the head and the foot of `Assistant` it moved always. Now the wheel anywhere over them reads the panel and leaves the page, as in `Beside` since 0.26.1. That holds for one that is `fixed` or `sticky`, itself or by what it stands in, and whole in the window; one that goes up with the page, or with a window that scrolls by itself, leaves it the wheel.
 - **A dot in `DateRows` no longer covers the word of a span.** Where a span is short, with a delivery right behind it and another span after that, the row had no free place left, and “9 days late” stood half under the dot. Such a word now stands above the beginning of its span. In the gallery that is 3 of 240 rows on a phone and 1 at a desk; every other word stays where it was. It needs a row of 45 px or higher, as the usual 46 is, and on a wall screen (`density="board"`), where the letters are larger, one of about 53 (`high`); in a lower one the word stays as before.
 
+From one application that moved its screens to Hadi:
+
+- **`record` of `DataTable`.** One table on the page of each of many records, such as the parts of an order, kept its filters under its `name`, so the filter of one order hid rows of the next. With `record={order.id}` the widths, the order and the hidden columns stay the person's for all of them, and the filters and the page of the list begin anew with each. Without it nothing changes.
+- **`Job` shows its `result` however the work ended.** The rows that failed, or the file with their reasons, were there and not shown.
+- **On a phone** the window of saved views is no longer wider than its frame, which cut “Save this view” and the bin of a long name; a `Segmented` whose words do not fit takes a second line, where its last choice was cut off; a `DataStamp` that is pressed is as high as a finger needs.
+- **`Facing`:** the facts stand under the heads they belong to. The middle column took a third of the width in place of its 190 px.
+- **The corner of the frame** (`top="corner"`) has a ground on a page without a `PageBar`, so its words are not read through those of the page.
+- **`DataStamp date={null}`** says that no data has come in yet; `null` broke the page until now.
+- **`Viewer`** turns to the next and the one before with the arrow keys, and `warning` of a paper stands over it.
+- **A task in `Notifications`** may leave out `when`: one that is due on no day showed a dash.
+
 Left: a logo that `lives` goes on moving beside a scene that rests.
 
-**How to move over.** Nothing has to change. An application on `adopt.css` takes out the base it wrote for `.hd-signin` and `.hd-signin-box`. One that held the wheel over a panel of its frame by its own code takes that out, once the panel is a `SidePanel` or an `Assistant`.
+**How to move over.** Give a table that stands on the page of each record its `record`. An application that gives `Job` a `result` also when the work failed or was stopped sees it there now: leave it out where nothing was made. Nothing else has to change. An application on `adopt.css` takes out the base it wrote for `.hd-signin` and `.hd-signin-box`. One that held the wheel over a panel of its frame by its own code takes that out, once the panel is a `SidePanel` or an `Assistant`.
 
 ## 0.26.3 (2026-12-27)
 

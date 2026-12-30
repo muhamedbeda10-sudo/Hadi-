@@ -147,6 +147,8 @@ export interface DataTableProps<T> {
   noun?: Noun;
   /** Remembers the person's layout and views in this browser under this name. It stands in the page as `data-table`, for a rule of the application's own on this table alone. */
   name?: string;
+  /** Which record these rows belong to, where the same table stands on the page of each of many, such as the parts of an order: its id. Widths, order and hidden columns stay the person's for all of them under `name`; filters and the page begin anew with each record, and are not kept. Without it a filter of one record is on in the next too. Nothing of it holds with `state`. Rows that are ticked go with a `key`. */
+  record?: string;
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;
   onState?: (state: TableState) => void;
@@ -294,11 +296,18 @@ export function DataTable<T>(p: DataTableProps<T>) {
     [p.columns],
   );
   const [kept, keep] = useStored<TableState>(p.name && `table.${p.name}`, emptyState);
-  const state = p.state ?? { ...emptyState, ...kept };
+  // What narrows the rows of one record says nothing of the next: half of its rows would be missing there.
+  const [lastOwn, setOwn] = useState({ record: p.record, filters: emptyState.filters, page: 1 }),
+    apart = p.record !== undefined;
+  let own = lastOwn;
+  if (own.record !== p.record) setOwn((own = { record: p.record, filters: emptyState.filters, page: 1 }));
+  const state = p.state ?? { ...emptyState, ...kept, ...(apart && { filters: own.filters, page: own.page }) };
   const set = (next: Partial<TableState>) => {
     const s = { ...state, page: 1, ...next };
     if (p.onState) p.onState(s);
-    if (!p.state) keep(s);
+    if (p.state) return;
+    if (apart) setOwn({ record: p.record, filters: s.filters, page: s.page });
+    keep(apart ? { ...s, filters: {}, page: 1 } : s);
   };
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()),
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),

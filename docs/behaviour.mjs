@@ -325,7 +325,7 @@ export const behaviour = {
     "Two to four choices that change the view.",
     "Arrows.",
     "None.",
-    "Do not use it for more than four.",
+    "In one line; where a choice would be cut they take a second one. Do not use it for more than four.",
     "Role `radiogroup`.",
   ],
   CountFilter: [
@@ -345,13 +345,13 @@ export const behaviour = {
   Notifications: [
     "What happened while away, and over it the work given to this person.",
     "Mark all as read. A task stays until it is done, read or not.",
-    "Says when nothing is new. A task whose day has passed is marked as late.",
+    "Says when nothing is new. A task whose day has passed is marked as late, and one that is due on no day has no `when`.",
     "Fits the window.",
     "The count is in the spoken name: what is unread and what is to do.",
   ],
   DataTable: [
     "Any list with columns.",
-    "Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. The head of the column under the hand is lit. Arrows move between cells, and the cell they reach stands clear of the heads, the totals and the pinned columns; Ctrl+C copies a cell. A finger holds the edge of a head for a moment before it makes the column wider: a swipe from there scrolls. With `full` a button puts the table over the whole window, and the same button or Escape puts it back: filters, order, chosen rows, what is open and the row in view stay. With `name` a person keeps views of it; `pageFilters` puts the page's own search, line or day into them, and a view saved without those leaves the page as it stands.",
+    "Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. The head of the column under the hand is lit. Arrows move between cells, and the cell they reach stands clear of the heads, the totals and the pinned columns; Ctrl+C copies a cell. A finger holds the edge of a head for a moment before it makes the column wider: a swipe from there scrolls. With `full` a button puts the table over the whole window, and the same button or Escape puts it back: filters, order, chosen rows, what is open and the row in view stay. With `name` a person keeps views of it; `pageFilters` puts the page's own search, line or day into them, and a view saved without those leaves the page as it stands. `record` names the record whose rows these are, where one table stands on the page of each of many: the layout is kept for all of them, the filters and the page of the list begin anew with each.",
     "`loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, each at its own height, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say. `hue` gives a group a colour with a line of it down its rows. `level` of a column fills each cell up to the usual of its row, with an arrow under half and over double, and the foot says how to read it; `now` marks the column of today. `sign` and `mark` put a small drawing in a head and before a name, `bar` draws a figure as a bar beside it, `paleZero` quietens a 0, and `hue` of the table is the colour of what it fills. `none` is one sentence in place of the whole table.",
     '`phone="scroll"` keeps the first column in place, `cards` makes a card of each row, with the totals under them. Cards have no heads, so nobody sorts or filters by a column there, though a view kept under `name` still does. A page gives them a place of its own through `state` with `onState`, and then keeps the layout itself. With `fill` they scroll in their frame. `expand` opens in the card as it does under a row; while one is open the list keeps its shape when the phone is turned, and once it is closed the list changes and that row stays in view. A head that does not fit takes a second line, and past that ends in dots and says all of it on hover. A pinned column takes the ticks and the arrows before it along. Paper gets every row, the heads on each page and the total once, at the end. Call `window.print()` from the press itself: in an effect it is too early, and only the rows in view are printed.',
     "A real table; the sort and the counts are said. Heads, cells and cards carry `data-column`, rows and cards `data-key`, for a layer of the application's own that explains them. A file it writes cannot carry a formula. `onShown` gets the keys of the rows that pass the filters, for figures of the page's own over the same rows. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight, on another page or in a closed group. The tick in the head takes the rows in view; the tick of a group takes all of its rows, closed or not.",
@@ -591,7 +591,7 @@ export const behaviour = {
   Job: [
     "Work that goes on by itself for more than a few seconds.",
     "Cancel, try again, open what came of it.",
-    "Running with or without a known end, done, failed with its reason, stopped.",
+    "Running with or without a known end, done, failed with its reason, stopped. `result` stands there however it ended, so give what there is: the file, or the rows that failed.",
     "Wraps.",
     "Its state is read out.",
   ],
@@ -660,8 +660,8 @@ export const behaviour = {
   ],
   Viewer: [
     "One picture or paper, large.",
-    "Larger and smaller, turned, the next and the one before. Escape closes.",
-    "The first and the last close their arrow.",
+    "Larger and smaller, turned, the next and the one before, with the arrows too; a picture larger than the window that has the focus keeps them. Escape closes.",
+    "The first and the last close their arrow. `warning` of a paper stands over it: a newer one has taken its place.",
     "The whole window.",
     "As `Dialog`.",
   ],
@@ -745,7 +745,7 @@ export const behaviour = {
   DataStamp: [
     "Which data a page shows: its day, large, at the start of every page's first line.",
     "With `href` or `onOpen` it leads to where the data comes in.",
-    "Takes the warning colour once it is older than `staleAfter` days, with the words that say so.",
+    "Takes the warning colour once it is older than `staleAfter` days, with the words that say so. `date={null}`: nothing has come in yet, and it says that.",
     "Stays; what it is goes under its day.",
     "One link with the day and the age in words.",
   ],

@@ -265,7 +265,8 @@ export function DataStamp({
   href,
   onOpen,
 }: {
-  date: string;
+  /** Null: nothing has come in yet, and it says so. */
+  date: string | null;
   /** Under the day: "Odoo files, plan 7". */ children?: ReactNode;
   /** `Sign` of the page where the data comes in. */ sign?: ReactNode;
   /** Days after which people should stop trusting it. */ staleAfter?: number;
@@ -274,15 +275,21 @@ export function DataStamp({
   onOpen?: () => void;
 }) {
   const { t, format } = useHadi(),
-    age = Math.max(0, daysBetween(date, today ?? isoDay(new Date()))),
+    age = date === null ? 0 : Math.max(0, daysBetween(date, today ?? isoDay(new Date()))),
     old = age > staleAfter;
   const said = (
     <>
       {sign}
       <span>
         <b>
-          <span className="hd-sr">{t.dataFrom} </span>
-          {format.date(date)}
+          {date === null ? (
+            t.dataNone
+          ) : (
+            <>
+              <span className="hd-sr">{t.dataFrom} </span>
+              {format.date(date)}
+            </>
+          )}
         </b>
         <small>
           {children}
@@ -292,7 +299,7 @@ export function DataStamp({
       </span>
     </>
   );
-  const tone = old ? "warning" : undefined;
+  const tone = old || date === null ? "warning" : undefined;
   return href ? (
     <Link href={href} className="hd-stamp" data-tone={tone}>
       {said}

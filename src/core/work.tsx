@@ -18,7 +18,7 @@ import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { Textarea } from "./field";
 import { Menu, Popover } from "./overlay";
-import { Badge, Empty, Status } from "./show";
+import { Badge, Empty, Notice, Status } from "./show";
 import type { Column } from "./table";
 import { useZoom, Zoomable, ZoomControl } from "./zoom";
 
@@ -560,6 +560,8 @@ export interface Paper {
   who?: string;
   when?: string;
   onDelete?: () => void;
+  /** What whoever opens it has to know first, such as that a newer one has taken its place. It stands over it in `Viewer`. */
+  warning?: ReactNode;
 }
 const kindOf = (p: Paper) =>
   p.kind ?? (/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(p.name) ? "image" : /\.pdf$/i.test(p.name) ? "pdf" : "other");
@@ -611,7 +613,12 @@ export function Papers({ papers, label }: { papers: Paper[]; label: string }) {
     </>
   );
 }
-/** A picture or a paper over the whole window: larger and smaller, turned, the next and the one before. */
+/** The arrows belong to what is written in, and to a picture that is larger than the window and has them. */
+const ownArrows = (el: Element) => {
+  const box = el.closest(".hd-scroll");
+  return !!el.closest("input,textarea,select,[contenteditable]") || (!!box && box.scrollWidth > box.clientWidth + 1);
+};
+/** A picture or a paper over the whole window: larger and smaller, turned, the next and the one before, with the arrows too. */
 export function Viewer({
   papers,
   at,
@@ -649,6 +656,12 @@ export function Viewer({
           className="hd-dialog hd-viewer"
           aria-describedby={undefined}
           {...overPage}
+          onKeyDown={(e) => {
+            const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!by || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || ownArrows(e.target as Element)) return;
+            e.preventDefault();
+            go(dir === "rtl" ? -by : by);
+          }}
           onOpenAutoFocus={(e) => {
             // The window itself: on a button its words would open too, and take the first Escape.
             e.preventDefault();
@@ -676,6 +689,7 @@ export function Viewer({
             </a>
             <IconButton label={t.close} icon={<X />} tip={false} onClick={onClose} />
           </div>
+          {now.warning && <Notice tone="warning">{now.warning}</Notice>}
           {kindOf(now) === "image" ? (
             <Zoomable key={now.id} label={now.name} min={0.25} max={4}>
               {/* On its side a picture takes another room: its width is the room's height. */}

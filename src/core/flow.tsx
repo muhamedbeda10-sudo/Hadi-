@@ -431,7 +431,7 @@ export function Job({
   /** Now: "Reading sheet 3 of 5". When it failed: why. */ words?: ReactNode;
   onCancel?: () => void;
   onRetry?: () => void;
-  /** After it: a link to the file or the plan. */ result?: ReactNode;
+  /** After it, however it ended: a link to the file or the plan, or to the rows that failed. Give what there is: nothing where it left nothing behind. */ result?: ReactNode;
 }) {
   const { t } = useHadi();
   return (
@@ -450,7 +450,7 @@ export function Job({
         </span>
         {state === "running" && onCancel && <Button onClick={onCancel}>{t.cancel}</Button>}
         {state === "failed" && onRetry && <Button onClick={onRetry}>{t.tryAgain}</Button>}
-        {state === "done" && result}
+        {state !== "running" && result}
       </div>
       {state === "running" && value !== undefined && of !== undefined && (
         <Progress label={title} value={value} of={of} tone="info" />
