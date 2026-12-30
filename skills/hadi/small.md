@@ -48,7 +48,7 @@ The pull request says in a few lines what was built, each of the five in it by n
 
 ## 4. Read by another
 
-One reader who built none of it, on Opus, which its task names, for all but what stands under "Without a reader" below, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. Their one answer names each ask, done or missing, what no longer agrees with what the owner agreed to before, what does harm and every other fault. In large work several read side by side, each a part: "Divided" in `reader.md`.
+One reader who built none of it, on Opus, which its task names, for all but what stands under "Without a reader" below, with `reader.md` and what its first lines name. **Never your explanation.** Mark the pull request ready at the same moment, so that the full round of the checks runs beside the reading. While another release is ahead of it, it stays a draft: it is read, and the full round runs on the version that joins what waits ("No queue of finished work" in `together.md`). Their one answer names each ask, done or missing, what no longer agrees with what the owner agreed to before, what does harm and every other fault. In large work several read side by side, each a part: "Divided" in `reader.md`.
 
 **Without a reader,** by the owner's word of 26 December 2026, goes only what is very simple. The list is closed: **the wording, the colour, and the place or the size of something on a page that is there.** Its finish line, its trial and the full round of the tests stay as they are.
 
@@ -72,7 +72,7 @@ It goes out by itself when: every ask is there and each finish line passes; the 
 
 **The last look, right before the merge, by the Claude who merges:** often no program stops one that is not ready, so open the results themselves, and not from memory: the tests and the build, that they ran and are green on the very version that is merged (where there are none, the trial by hand after the last repair); and the reader's answer, that somebody who did not build it finished, left nothing open, and that each file changed since the commit they read needs no reading or was read again. For what goes without a reader look at the tests, at the trial, and once more at the difference, that it holds nothing but words, a style or a move. Something is missing: finish it first, and do not merge. The report says in one line that this was looked at.
 
-One release at a time. After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
+One release at a time, and what is finished and waits meanwhile, large work too, goes out as one after it ("No queue of finished work" in `together.md`). After it look only whether the new version runs and the site answers. Broken: back to the version before at once, then repair (`back.md`). Anything unusual: `release.md`.
 
 **Nothing goes out without its proof in writing,** by the owner's word of 27 December 2026: four lines in the text of the pull request, written at the last look from what was opened then, for every size of work. One is missing or cannot be true: it is not merged. Going back by `back.md` is apart.
 

@@ -4,12 +4,16 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ## 0.26.5 (2026-12-30)
 
-One new option of a column, asked for by one application. Not urgent. Nothing that is there looks different, but for one case of `NestCompare`. Tried in Chromium on the gallery; on no application yet.
+One new option of a column, asked for by one application, and one rule of the way of working. Not urgent. Nothing that is there looks different, but for one case of `NestCompare`. Tried in Chromium on the gallery; on no application yet.
 
 - **`best` of a column in `DataTable`** marks the best figure of its group, or of the whole table without `groupBy`: a small sign before it, bold and in the colour of what is good, said in words to who does not see it and explained at the foot. `best="more"` or `best="less"` says which side is the good one. Rows that are equal at the top are all marked. Nothing is marked where one row alone has a figure or where all are the same; what is not known is no 0 and is left out. A filter of the heads that hides the best names no other in its place. With `server` the table knows one page alone and marks nothing by itself: there `best` is a function that says it for each row. It goes with `bar`, whose bars keep one scale.
 - **`NestCompare` names its best by the same rule,** in the look it had. One result alone, or several that are all the same, are no longer called the best.
 
-**How to move over.** Nothing has to change. An application that marks its best by hand in `cell` gives the column `best` and takes that out.
+### The way of working
+
+- **Finished work stands in no queue,** after the owner asked on 30 December 2026 why work goes out so slowly: 14 releases one by one in four hours, with up to five finished pieces behind them. Finished pieces that wait for one another go out as one release, large ones too, up to three, with one full round, and one that fails is taken out alone. Until now large work always went by itself. What is urgent, each of the five, a change to the database and one to the release itself still go alone. Whoever coordinates looks at the queue, a finished piece is read at once and not when its turn comes, and the next full round begins when the release before is merged. "No queue of finished work" in `skills/hadi/together.md`. The limit of three is Claude's; none of it was tried yet.
+
+**How to move over.** In the code nothing has to change. An application that marks its best by hand in `cell` gives the column `best` and takes that out. Look once whether the workflow on the main version tests again what passed on the pull request with the same files, and repair that before the next series of releases (`skills/build-line/checks-github.md`). Finished pieces that wait today are joined by "No queue of finished work".
 
 ## 0.26.4 (2026-12-30)
 
