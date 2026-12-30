@@ -72,7 +72,7 @@ database/changes/         one file for each change to the shape, never edited af
 docs/
 ```
 
-**How we write,** in a few lines: names, the shape of an error, where the state of a page is kept, how two at once are held apart, dates and time zone, numbers and units.
+**How we write,** in a few lines: names, the shape of an error, where the state of a page is kept, how two at once are held apart, dates and time zone, numbers and units. **Where there is an assistant,** or will be one, what the pages save is one list of acts from the first act on: "Whatever the pages can do" in `docs/integration.md` of the Hadi repository.
 
 ### 4. The data
 

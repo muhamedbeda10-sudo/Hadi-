@@ -68,7 +68,7 @@ The parts. All of them are taken unless the request names some. What the card sh
 | Reports and exports | What each is held to; who gets it and when |
 | The pieces above | Which fit, and where each stands; which of the application's own drawings, cards and menus they take the place of |
 | The style | Nothing to choose: its own logo and colours, with what each means here, all else as Hadi has it. The card names the few shades that had to move to be read. Two or three styles only where the owner asks for a new one |
-| The assistant, where there is one | It can do whatever the person who asks can do; what is kept out of its reach, and why |
+| The assistant, where there is one | What it sees; it can do whatever the person who asks can do; what is kept out of its reach, and why |
 | The phone and the floor | Which tasks are done standing up |
 | After the release | Who reads the remarks; `hadi-check` in the application's checks |
 

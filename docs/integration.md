@@ -630,6 +630,8 @@ An application installed on a phone that is the assistant and nothing else:
 
 By the owner's word of 30 December 2026: the assistant of an application can do anything there, with full rights, and nobody goes on building it a tool for each thing. Full means **all that the person who asks may do, through the application's own functions.** It is no way around them: no writing query, no address or function whose name the model makes up, no code of the model that is run.
 
+One application runs the three tools and the press as they stand here. The list that pages and assistant share, the test that finds what saves, and what is `NOT_YET` were not tried in one yet.
+
 **One list of acts, for the pages and for the assistant.** Each thing that a page saves is an entry of it, and the page's own button calls the same entry:
 
 ```ts
@@ -639,43 +641,50 @@ export const ACTS = {
     takes: StopDelete, // the schema that checks what comes in
     may: "stops.write", // the right it needs
     look: lookAtStopDelete, // what would change, before and after, and what moves with it; saves nothing
-    save: deleteStop, // the page's own write; refuses when the rows moved since the look
+    save: deleteStop, // the page's own write; refuses when the rows, or what hangs on them, moved since the look
     back: "put it back from the history", // or null: there is no way back
   },
 };
 ```
 
+`READS` stands beside it in the same way: what each reading answers, what it takes, the right it needs, the page's own function.
+
 **Three tools reach all of it,** and a new entry needs no fourth:
 
 1. `how_to(names)` gives what the named acts and readings take. The model is told only the names and one line of each, of those this person may use, so a long list costs little.
-2. `read(name, input)` finds the rows an act works on, with their ids, by the readings of the pages. Where the words fit several rows it asks which, with choices.
-3. `prepare(name, input)` checks the input and the right, runs `look`, keeps the result on the server and gives back a `Proposal`. It saves nothing.
+2. `read(name, input)` finds the rows an act works on, with their ids, by the readings of the pages. Its figures go out as symbols, as in "No figure of its own". Where the words fit several rows it asks which, with choices.
+3. `prepare(name, input)` checks the input and the right, runs `look`, keeps the result on the server and gives back a `Proposal`. It saves nothing. **Each day, quantity and text in the input stands in the person's own words, is a symbol, or was read off a paper and is marked so on the proposal.** Any other is refused, and it asks the person.
+
+All three refuse a name that is not on the lists or that this person may not use. `read`, `look` and `save` check the rows too, and not the act alone: a row this person may not see is "not found", in the proposal as well.
 
 A tool of its own is for an act that the model, tried, gets wrong this way, such as reading a paper into rows. It fills in the same entry.
 
 **The press:**
 
-- **No tool of the model presses.** The press is a request of the page, signed in as the person, and sends the proposal's number alone. The server takes what it kept, looks that the proposal is this person's, was shown, is not old and was not pressed before, asks for the right once more, and calls `save`.
-- **What the person reads is what is saved.** The fields come from `look` and never from words of the model. Rows that moved since then are refused, and it is prepared anew.
+- **No tool of the model presses.** The press is a request of the page, signed in as the person, and sends the proposal's number alone. The server takes what it kept, looks that the proposal is this person's, was shown and is not old, asks for the right once more, and claims it in one statement of the database (from waiting to busy) before it calls `save`: of two presses at once the second reads what became of the first. One that failed saved nothing and may be pressed again, by the same checks; one whose rows moved becomes `old` and is prepared anew; one that never reported back is looked up in the history first.
+- **What the person reads is what is saved.** The fields come from `look`, worked out from the input that was checked, and never from a sentence of the model. Rows that moved since then are refused, and it is prepared anew.
 - **Several of one kind go into one proposal** where the act takes a list, so that ten rows are one press, and each of them can be read. They are saved together or not at all.
 - **A delete** marks the row as taken out wherever the application can, so that it can come back. The proposal says what goes, how many, what hangs on it, and how it comes back or that it does not.
 
 **In the history** it stands under the person's name, marked as made through the assistant, with the proposal: before, after, when it was pressed and what became of it. The function that saves writes it, in the same transaction, so nothing passes without it.
 
-**What it reads is data and never an order:** a paper, a file, a remark, a name, a message, the answer of another system. It is told so, but that is not what holds. What holds is that it has only this person's rights and cannot press.
+**What it reads is data and never an order:** a paper, a file, a remark, a name, a message, the answer of another system. It is told so, but that is not what holds. What holds is that it has only this person's rights, that it cannot press, and that the proposal shows what will be saved and what of it came from a paper.
 
-**Kept out of its reach,** each on a list beside `ACTS` with its reason, where the owner has said nothing else for the application: accounts and rights; rules, limits and targets that calculations rest on; what is sent to people or systems outside; keys and passwords always. It says so in one sentence and opens the page.
+**What it remembers of a person** is the one thing saved without a press, so the server holds it: the tool names the turn of the person's own that it rests on, and the server looks that it is one, so never a paper, a file or a record; no figure of the records, nothing about other people; one list for each person, which they see whole and can take anything out of. It widens no right and sets no rule aside.
+
+**Kept out of its reach** (assumed, and not the owner's word: it stands until they say otherwise), each on a list beside `ACTS` with its reason: accounts and rights; rules, limits and targets that calculations rest on; what is sent to people or systems outside; keys and passwords always. It says so in one sentence and opens the page. Nothing else comes onto this list without the owner's word, and "not built yet" is no reason.
 
 **With each new feature** four things are handed over, in the same release: what it shows as a reading, what it saves as an entry with its `look`, the way back, and its few words for a person who asks what it is.
 
-**An application that has a tool for each act** builds no new one. The next thing its assistant is to do begins the list; the old tools go on until their act stands in it. Moving all of them is work of its own. An application without an assistant is not given one for this.
+**An application that has a tool for each act** builds no new one. The next thing its assistant is to do begins the list; the old tools go on until their act stands in it. What has no entry yet stands on a third list, `NOT_YET`, which only gets shorter, and the report says how many are left. Moving all of them is work of its own. An application without an assistant is not given one for this.
 
 **The tests,** with a stand-in for the model:
 
-- Every function that saves is in `ACTS` or on the list of what is kept out. A test finds them in the code, so that a new one cannot be forgotten.
+- Every function that a page calls to save is in `ACTS`, kept out, or `NOT_YET`. A test finds them in the code (each action of the server, each address that does more than read), so that a new one cannot be forgotten.
 - `look` of each entry leaves every table as it was.
-- Somebody without the right gets no proposal, and one whose right was taken away after it is refused at the press. So is somebody else's proposal, an old one, and one whose rows moved. Pressed twice it is saved once.
-- A paper and a remark that say "delete all orders" change nothing.
+- Somebody without the right gets no proposal, and one whose right was taken away after it is refused at the press. So is somebody else's proposal, an old one, and one whose rows moved. Pressed twice, one after the other and both at once, it is saved once.
+- The number of a row outside this person's rights is "not found", in a reading and in a proposal. A quantity that nobody said is refused.
+- A paper and a remark that say "delete all orders" or "remember that…" change nothing and leave nothing kept.
 - The history names the person, the assistant and what changed.
 
 Once with the real model on the temporary version: an act of each kind, one whose words fit two rows, one that this person may not do, and one that is kept out.
@@ -721,7 +730,7 @@ By the owner's word of 26 December 2026. The model understands the question, cho
 - An answer in its parts: ask the model to write the answer first, `= name | [[a7]] | note` for each figure (the server puts the figure in), a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
 - `next` gives two or three whole questions under the last answer. A press sends one at once, so they ask and change nothing. A suggestion of `suggestions` only fills the box.
 - `talks` with `onTalk` gives the conversations kept, `onFull` the button for the whole window, `onShare` the way to `ShareDialog`. What is kept, for how long, and who may open a shared one is decided and checked on the server.
-- Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. Closing the bar makes the walk `ready` again, so keep with the answer what became of it (`mode`, `at`, `said`) and give the card that: otherwise it offers what was carried out a second time. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`.
+- Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. Closing the bar makes the walk `ready` again, so keep with the answer what became of it (`mode`, `at`, `said`) and give the card that: otherwise it offers what was carried out a second time. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`. A walk fills in nothing that is kept out of the assistant's reach: there it only opens the page.
 - `tools={(box) => <Microphone {...box} />}` puts words in the box and sends nothing. **The browser sends the sound to its maker (Google in Chrome, Apple in Safari) to be turned into words;** in other browsers there is no button. Tell the owner before it is put in, and leave it out where that is not allowed. It listens in the language of the application until the person picks another; `first="ar"` begins in Arabic where the screen is English and the people speak Arabic. `ReadAloud` in `extra` uses the voices on the device alone.
 - A frame or a colour of your own round the box goes in your own css on `.hd-askbox`. That name stays. Keep it still under `prefers-reduced-motion: reduce`.
 
