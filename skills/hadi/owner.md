@@ -1,8 +1,8 @@
 # The card of large work
 
-Part of the skill `hadi`: read `SKILL.md` first. For large work alone: how step 2 ends. It is made from what the record holds already, and goes to the conversation that coordinates, which shows it to the owner; where there is none, to the owner directly.
+Part of the skill `hadi`: read `SKILL.md` first. For large work alone, and not for a plan that came ready ("A plan that comes ready" in `SKILL.md`): how step 2 ends. It is made from what the record holds already, and goes to the conversation that coordinates, which shows it to the owner; where there is none, to the owner directly.
 
-**Before it is shown, two readings that no program can do.** The conversation once from its beginning: which ask has no row in `docs/asks.md`? Then the application's files: does each rule the owner gave stand in them, and does any file still say the opposite? The owner's newest word counts, and the file that says otherwise is corrected now.
+**Before it is shown, two readings that no program can do.** The conversation once from its beginning: which ask has no row in `docs/asks.md`? Then the application's files: does each rule the owner gave stand in them, and does any file still say the opposite? The owner's newest word counts, and the file that says otherwise is corrected now. A line in force that this work will replace is not corrected: it stays until its release, and the new one stands beside it with its mark ("What is agreed and not built yet" in `build-line`).
 
 One message holds all of it, sent when someone who did not write the plan has read the plan:
 

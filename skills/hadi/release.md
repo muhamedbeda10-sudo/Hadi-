@@ -51,7 +51,7 @@ One of these is enough:
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, or a temporary version that was not proved to stand apart from the real data (the owner's word by `trial.md` for an application that has none yet, apart);
 - no reading by someone who did not build it (what "Without a reader" in `small.md` names, apart), something that does harm or a fault still open (`reader.md`; what it calls later stops nothing), a finish line that does not pass, or a file changed after it that had to be read again and was not;
-- one of the five without what `gates.md` wants before it, or a new look that nobody asked for (a look that comes with a version of the library, as its "How to move over" says, apart), or large work or a picture the owner asked to see without their yes (an urgent version of the library apart);
+- one of the five without what `gates.md` wants before it, or a new look that nobody asked for (a look that comes with a version of the library, as its "How to move over" says, apart), or large work or a picture the owner asked to see without their yes (an urgent version of the library apart; a plan that came ready has it);
 - a change about something that shows only in the real place and could not be tried, without the owner's word for it (one of the five, tried as `gates.md` has it, apart, but not such a printer, scanner or link);
 - a line of "The settings of the release" without a result;
 - a line missing in its proof (`small.md`, step 5), or something in it that people will see and that belongs to nothing `reader.md` names in its part 1;

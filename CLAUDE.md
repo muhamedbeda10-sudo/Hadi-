@@ -21,11 +21,14 @@ One line means that nothing is new. Otherwise it says all there is to do about i
 | The flow, for a new application, module, feature or page: تطبيق جديد, صمم التطبيق, خطط الشاشات, ميزة جديدة | then `skills/plan-app/SKILL.md` |
 | What stands behind the screens: rules, language and framework, folders, data and its drawing (ERD), a link to another system, stock or money: صمم السيستم, الاستراكشر, لغة البرمجة, الداتابيز, ربط بنظام تاني | then `skills/plan-system/SKILL.md` |
 | Building an agreed plan, or carrying on earlier work: ابدأ التنفيذ, قسم الشغل, كمل لوحدك | `skills/build-line/SKILL.md` |
+| A plan that came ready from the main chat, the conversation that coordinates the owner's applications: it is agreed, build it | "A plan that comes ready" in `skills/hadi/SKILL.md`, then `skills/build-line/SKILL.md` |
 | The look alone: same look, modern look | `skills/hadi/small.md`, whole, then `skills/hadi-look/SKILL.md` |
 | The order: رتب الشاشات, الفلو, زحمة, hard to read, empty space, a slow form, a review | `skills/hadi/small.md`, whole (a page divided anew: `skills/hadi/SKILL.md`), then `skills/arrange-screens/SKILL.md` |
 | Something is slow to open or to answer: بطيء, سرّع | `skills/hadi/small.md`, then `skills/hadi/speed.md` |
 | The tryout sheet or the page on security of an application: ورقة التجربة, صفحة الأمان | `skills/hadi/small.md`, then `skills/hadi/tryout.md`, `skills/hadi/security-page.md` |
 | Reports, figures against a target | "Actual against plan" in `docs/guide.md` |
+
+**Which model:** Fable plans large work that did not come with a plan, and Opus reads every release. Sonnet at high effort builds clear work whose steps are known; Opus builds what touches a calculation, a rule, saved data, a permission, security or a machine, and whatever is unclear, however small. Fable and Opus work at medium effort. Whoever starts a conversation names the model in its task: "Which model" in `skills/hadi/SKILL.md`.
 
 **Whatever the owner is told,** a plan, a report or "where are we", whether or not a page was opened for it: "Drawn, as far as it can be" in `skills/hadi/small.md`.
 
