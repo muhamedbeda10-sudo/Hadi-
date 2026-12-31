@@ -71,7 +71,7 @@ A part with nothing to read has no reader. Each has made-up rows of its own, and
 
 One answer for the release, short, with no table to fill in (of a divided reading each part writes its own, and the builder joins them unchanged):
 
-- **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, only when no harm and no fault is open, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public.
+- **The commit that was read** (after a second look the newer one), **and the verdict:** `may be released`, only when no harm and no fault is open, or `repair first`. Whoever builds puts the answer whole on the pull request, in neutral words where that is public. **A weak spot in a public repository is no part of that answer,** whether this change made it or it stood there before: give it apart, to whoever builds, for the conversation with the owner alone. The answer goes on the pull request once what this change made is repaired, and nothing there says that something was left out (`security-page.md`, its last two points).
 - **Every ask by its number,** `done` or `missing`. Words only where it is not quite what was meant. This is the last place where a forgotten ask is caught: tick none that you did not see working yourself. A very simple one is named `simple, difference looked at`.
 - **What was agreed before:** which lines of the record this change reaches, each that no longer stands, and each thing new to people with what it comes from. "None" is an answer.
 - **What does harm,** the dearest first: where, what you did and saw, what was right instead. Say of each whether you saw it happen or only read it.
@@ -90,7 +90,7 @@ One answer for the release, short, with no table to fill in (of a divided readin
 
 **A fault** is all else that is wrong in what was asked, or that this change brought or touched: a finish line that does not pass, a button that does nothing, a word cut off, a page that looks broken in the dark. In doubt ask whether the owner, seeing it, would say that it is wrong.
 
-**The rest is later,** and holds nothing: what could be nicer, a wish, a case that only a script brings about and that touches no data and no permission, and what stood wrong before and is no part of the ask. Whoever builds writes it in `docs/asks.md`, `| A031 | Reader: a second press on Fit does nothing, as before | 2026-01-02 | later: not of this change, #12 |`, and whoever changes that page next looks there first. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.
+**The rest is later,** and holds nothing: what could be nicer, a wish, a case that only a script brings about and that touches no data and no permission, and what stood wrong before and is no part of the ask. Whoever builds writes it in `docs/asks.md` (a weak spot in a public repository apart, as above), `| A031 | Reader: a second press on Fit does nothing, as before | 2026-01-02 | later: not of this change, #12 |`, and whoever changes that page next looks there first. What stood wrong before the change and does one of the seven is told at once and becomes an ask of its own.
 
 ## After the answer
 

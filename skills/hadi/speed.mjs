@@ -44,7 +44,8 @@ async function signIn(p) {
   await p.getByLabel("Name").fill(process.env.TRY_NAME);
   await p.getByLabel("Password").fill(process.env.TRY_PASSWORD);
   await p.getByRole("button", { name: "Sign in" }).click();
-  await p.getByLabel("Password").waitFor({ state: "hidden" });
+  // Looks at every frame; locator.waitFor() looks each half second only, and this is part of a figure.
+  await p.waitForFunction(() => !document.querySelector("input[type=password]")?.checkVisibility());
 }
 
 // ---- The same in every application ----
@@ -52,6 +53,8 @@ async function signIn(p) {
 /** Nine of ten are as quick or quicker. */
 const ninth = (all) => Math.round([...all].sort((a, b) => a - b)[Math.ceil(all.length * 0.9) - 1]);
 const openingGone = (p) => p.waitForFunction(() => window.openingGone?.() ?? true);
+/** In the page is not yet on the screen: a long table takes its time to be drawn. */
+const drawn = (p) => p.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
 /** "What's new" opens by itself a moment after the first page, and would lie over what is measured. */
 async function closeNews(p) {
   const news = p.getByRole("dialog").first();
@@ -73,8 +76,7 @@ async function wait(p, [before, act, seen]) {
     await act(p);
     await p.waitForFunction(seen); // looks at every frame; locator.waitFor() looks each half second only
     await openingGone(p);
-    // In the page is not yet on the screen: a long table takes its time to be drawn.
-    await p.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => setTimeout(drawn))));
+    await drawn(p);
     times.push(performance.now() - start);
   }
   return `${ninth(times.slice(1))} ms, the first ${Math.round(times[0])} ms`;
@@ -146,26 +148,32 @@ async function round(less) {
     window.openingGone = () =>
       !name ||
       ![...document.querySelectorAll(name)].some(
-        (x) => x.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && inSight(x),
+        // What it holds may lie over the page while the element that was named has no size of its own.
+        (x) =>
+          [x, ...x.querySelectorAll("*")].some(
+            (y) => y.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && inSight(y),
+          ),
       );
     let since = 0;
     requestAnimationFrame(function look(now) {
       if (window.openingGone()) since = 0;
       // One that a script takes away at once is drawn for a moment, and holds nobody up.
-      else if (now - (since ||= now) > 100) return window.openingStood();
-      if (now < 5000) requestAnimationFrame(look);
+      else if (now - (since ||= now) > 100) window.openingStood();
+      requestAnimationFrame(look);
     });
   }, OPENING);
   const signs = !!process.env.TRY_NAME;
   let start = performance.now();
-  await first("the first page", () => p.goto(base));
+  await first("the first page", () => p.goto(base, { waitUntil: signs ? "load" : "commit", timeout: 60000 }));
   if (signs) {
     await first(`the opening screen ${OPENING} before the sign-in`, () => openingGone(p));
+    stood = false;
     start = performance.now();
     await first("the sign-in", () => signIn(p));
   }
   await first("the page that opens first (landed)", () => p.waitForFunction(landed, null, { timeout: 60000 }));
   await first(`the opening screen ${OPENING}`, () => openingGone(p));
+  await drawn(p);
   if (!less)
     console.log(
       `The first page after the start${signs ? ", from the sign-in on" : ""}: ${Math.round(performance.now() - start)} ms${stood ? ", the opening screen in it" : ""}`,
