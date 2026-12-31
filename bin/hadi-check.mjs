@@ -263,7 +263,7 @@ export function ownColours(root, skip = []) {
     // A token written anew. One that only takes another of Hadi's is no colour of its own.
     for (const m of text.matchAll(
       new RegExp(
-        `--hd-(?:${NAMES}|card-line|sign-[\\w-]+|ai-colours)(?:["'\`]?(?:\\s+as\\s+\\w+)?\\]?\\s*:|["'\`]\\s*,)\\s*([^;}\\n]*)`,
+        `--hd-(?:${NAMES}|card-line|sign-[\\w-]+|ai-colours)(?:["'\`]?(?:\\s+as\\s+\\w+)?\\]?\\s*:|(?<=setProperty\\(\\s*["'\`]--hd-[\\w-]+)["'\`]\\s*,)\\s*([^;}\\n]*)`,
         "g",
       ),
     ))

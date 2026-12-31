@@ -291,7 +291,7 @@ describe("hadi-check, the application's own colours", () => {
       "lib/f.ts":
         'export const f: AppLook = { shape: { frame: "2px" }, light, dark };\nconst weight = { light: 300, dark: 700 };',
       "lib/g.ts":
-        'root.style.setProperty("--hd-brand", "#123456");\nconst s = { ["--hd-bg" as string]: "#fff" };\nconst ink = "var(--hd-text, #111111)";',
+        'root.style.setProperty("--hd-brand", "#123456");\nconst s = { ["--hd-bg" as string]: "#fff" };\nconst ink = "var(--hd-text, #111111)", pen = token("--hd-brand", "#1a8150");',
       "lib/other.ts": 'export const map = { light: { bg: "#fff" } };',
     });
     expect(
