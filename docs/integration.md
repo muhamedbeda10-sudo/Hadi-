@@ -546,7 +546,9 @@ addEventListener("pagehide", send);
 
 Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the `hd-*` components and styles no plain element, so the screens you have keep their layout. Put `class="hd-root" data-density="compact"` on `<html>`, set the dark theme with `data-theme="dark"` or a class `dark` there, and point your own colour names at the `--hd-*` tokens. The way in is in it (`Entrance`, `SignInPage`, `hd-signin`). It counts on the application's own `*{box-sizing:border-box;margin:0}`, as Tailwind and most resets have it. The other pages of `hadi-ui/templates` and the drawings of a trade, such as `hadi-ui/production`, are not: a page that uses those takes `styles.scoped.css` ("Old pages with `adopt.css`", above).
 
-**Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's: green for what is pressed, and greys. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
+**The colours are Hadi's,** green for what is pressed, and greys: `adopt.css` brings them, and nothing is to be done for it but to take the application's old ones out.
+
+**Your own colours in place of Hadi's,** only where the owner asked for them for this application ("The style of an application" in `docs/guide.md`). Write them as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
 
 ```ts
 import { lookCss } from "hadi-ui";

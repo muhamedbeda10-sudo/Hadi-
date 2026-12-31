@@ -44,7 +44,7 @@ The reader (`reader.md`), once, with touch switched on for the phone. They write
 | S14 | On a desk, a row, a figure or a part that is pressed opens beside the work and does not cover it, never a panel over a panel. It begins with drawings that say something of this record, and becomes a page only when it is enlarged ("Beside first, a page when enlarged" in `docs/guide.md`). Not held to this: links of the menu or ones that were sent, a dialog's one question, a plan or a table that needs the whole width, work done step by step |
 | S16 | No abbreviation or code that needs explaining, one word and one unit for one thing, the words of the floor |
 | S17 | The bar of each page has one order: views, what narrows the rows, actions at the far end. No ragged third line |
-| S18 | Colours come from the application's own style, one meaning each, and a state has its sign and its word too |
+| S18 | Colours are Hadi's, or the application's own where the owner asked for them, one meaning each, and a state has its sign and its word too |
 | S19 | The main task runs from its beginning to its end without leaving the application, nothing is typed twice, and it takes no more presses than before |
 | S20 | The records and figures make sense: nothing doubled, impossible, missing or different between two pages. What is odd is told, never corrected in silence |
 | S21 | Going back returns to the same place, with the same filters and the same row; coming back by the menu keeps the filters |

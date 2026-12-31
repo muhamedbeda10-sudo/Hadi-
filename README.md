@@ -7,7 +7,7 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **One way for every change,** in every application, new or old: asked, understood, built and tried, read by another, released. The owner is asked once, at the start: a new page begins with a drawing for them, other work with what only they can say. Then it goes to its end by itself. The skill `hadi` holds it.
 - **The process is the same, the product is not:** the pages, the flow and the shape of each application come from its own work and are chosen with its owner.
 - **One library** of components that every application takes from: calm by default, dense where work is dense.
-- **A style for each application,** chosen with its owner and written as one `look` over the same components. Hadi's own is the start, light and dark, in three densities: roomy for forms, tight for long tables, large for a screen on a wall.
+- **One style, Hadi's,** light and dark, in every application, and each keeps its own logo. Other corners, shadows or letters, and other colours where an application's owner asks for them, are one `look` over the same components. In three densities: roomy for forms, tight for long tables, large for a screen on a wall.
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
 - **The assistant, one look for it:** beside the page, with its sources. It can do whatever the person who asks can do, and changes no record without their press.
 - **`npx --no -- hadi-check`** tells when a change to an application leaves these rules.
