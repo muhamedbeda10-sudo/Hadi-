@@ -7,8 +7,10 @@ import { describe, expect, it } from "vitest";
 const root = process.cwd();
 describe("scripts", () => {
   it("no script takes a file's place from the path of an address: a space in it becomes %20, and Windows gets /C:/", () => {
-    const bad = readdirSync(join(root, "scripts")).filter((f) =>
-      /import\.meta\.url\s*\)\s*\.pathname/.test(readFileSync(join(root, "scripts", f), "utf8")),
+    const bad = readdirSync(join(root, "scripts")).filter(
+      (f) =>
+        f.endsWith(".mjs") &&
+        /import\.meta\.url\s*\)\s*\.pathname/.test(readFileSync(join(root, "scripts", f), "utf8")),
     );
     expect(bad).toEqual([]);
   });
@@ -18,7 +20,8 @@ describe("scripts", () => {
     const rows = (text: string) => [...text.matchAll(/^\| (S\d\d) \|/gm)].map((m) => m[1]);
     expect(rows(page[0]!)).toEqual([...program.matchAll(/^ {2}(S\d\d): "/gm)].map((m) => m[1]));
     expect(rows(page[1]!)).toEqual(program.match(/const LEFT = "(.*)"/)![1]!.split(" "));
-    expect(rows(page.join("")).length).toBe(24);
+    // S01 is measured in part, and stands in both.
+    expect(new Set(rows(page.join(""))).size).toBe(24);
   });
   it("the package is built in a folder with a space in its name", () => {
     const home = mkdtempSync(join(tmpdir(), "hadi with a space "));

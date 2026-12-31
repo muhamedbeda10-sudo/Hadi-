@@ -59,6 +59,11 @@ const PAGES = {
     `${NAV}<div class="gone" aria-modal="true" role="dialog"><button>Yes</button></div><div class="drawer">Closed panel</div><p class="pale">Pale words</p><button class="far">Save order</button><input aria-label="Note" value="Old" onblur="fetch('/save',{method:'POST'})">
      <table><thead><tr><th>Part</th><th>Left</th></tr></thead><tbody>${'<tr><td>Bolt</td><td colspan="2">4 PC</td></tr>'.repeat(6)}</tbody></table><script>addEventListener("pagehide",()=>navigator.sendBeacon("/bye"))</script>`,
   ),
+  // The page writes the name its menu shows, and asks for one thing at the top of an empty page.
+  "/name": shell(
+    "main{flex:1}",
+    `<nav><a href="/clean">Orders</a><a href="/name" aria-current="page">New order</a></nav><main><h1>New order</h1><p>Pick the customer first</p><button>Pick</button></main>`,
+  ),
   // The page itself does not scroll, the frame that holds it does; one button far down lies under another thing.
   "/shell": shell(
     "body{overflow:hidden}main{flex:1;overflow:auto}.wide{width:2200px}.box{position:relative;margin-top:1500px;width:200px}.lid{position:absolute;inset:0;background:#fff}",
@@ -100,7 +105,15 @@ const FAULTS = {
     /^S08\tthe column "Left"/,
     /^S24\t.*Pale words/,
   ],
-  "/shell": [/^S04\tthe page scrolls sideways: p "Wide/, /^S06\tbutton "Far button" is covered/],
+  "/name": [
+    /^S01\tthe page's name is written on the page, and the menu shows it: h1 "New order"/,
+    /^S01\t\d+% of the page stands empty in one piece of \d+×\d+px/,
+  ],
+  "/shell": [
+    /^S01\t\d+% of the page stands empty/,
+    /^S04\tthe page scrolls sideways: p "Wide/,
+    /^S06\tbutton "Far button" is covered/,
+  ],
   "/closed": [/^Not opened\tit leads to the sign-in at \/login/],
   "/empty": [/^Not opened\tthe page is empty/],
   "/gone": [/^Not opened\tit answers 404/, /^Log\tFailed to load/],

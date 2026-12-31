@@ -1,11 +1,12 @@
 import { AlertTriangle, CircleCheck, CircleDashed, CircleHelp, CircleX, Info } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { cx } from "../foundation/hooks";
 import type { Value } from "../foundation/format";
 import { daysBetween, difference, isoDay, met } from "../foundation/format";
 import { goesWith } from "../foundation/press";
 import { Link, type Tone, useHadi } from "../foundation/provider";
 import { Button } from "./button";
+import { hueOf } from "./hue";
 import { explain, type Meaning } from "./meaning";
 import { Popover } from "./overlay";
 
@@ -535,17 +536,33 @@ export function Section({
   end,
   children,
   level = 2,
+  sign,
+  hue,
 }: {
   title: string;
   note?: ReactNode;
   end?: ReactNode;
   children?: ReactNode;
   level?: 2 | 3;
+  /** A `Sign` of what the section is about, before its title. */
+  sign?: ReactNode;
+  /** A coloured line above it: `main` for the colour of the application, or a number from 1 on for one of several. It tells sections apart and is never a state. */
+  hue?: number | "main";
 }) {
-  const H = `h${level}` as "h2";
+  const H = `h${level}` as "h2",
+    line = hueOf(hue);
   return (
-    <section className="hd-section">
+    <section
+      className="hd-section"
+      style={
+        line
+          ? ({ "--hd-section-line": `var(--hd-${line === "0" ? "brand" : `hue-${line}`})` } as CSSProperties)
+          : undefined
+      }
+      data-lined={line ? "" : undefined}
+    >
       <header>
+        {sign}
         <H>{title}</H>
         {note && <span className="hd-muted">{note}</span>}
         {end && <span className="hd-end">{end}</span>}

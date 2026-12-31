@@ -2,6 +2,19 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.8 (2026-12-31)
+
+Hadi's colours in every application, by the owner's word of 31 December 2026, and what two applications asked for. Not urgent. Tried in Chromium on the gallery, and the check on the code of two applications; no application has taken it yet.
+
+- **Every application takes Hadi's colours and keeps its own logo** ("The style of an application" in `docs/guide.md`), one that is on Hadi already too. It has colours of its own only where the owner asked for them for that application by name.
+- **`hadi-check` holds the code to it.** It fails where a `look`, a `brand` or a token written anew lays other colours over Hadi's and `docs/hadi.md` does not say `Colours: its own, the owner's word of <date>.`, and it shows the lines. `--save` does not accept them.
+- **`hadi-check` finds the page's name written on the page** where the menu shows it already: `PageHead` with `named` and the words of a menu entry, or an `<h1>` with them.
+- **`hadi-measure` measures a tenth remark, S01:** the same name on the opened page, and one piece of half the page or more that stands empty on a desk (65% on the large window).
+- **Signs of a transformer's parts:** `Sign` has `core-frame`, `top-cover`, `tank`, `cable-box`, `mono-box`, `arrester` and `fins`, rendered in painted steel, copper and porcelain. They are pictures in Hadi's green, 5 to 10 kB each, and each is fetched only where it is seen. The signs that were there are not touched.
+- **`Section` takes a `sign` and a `hue`:** a sign before its title and a coloured line above it, where the sections of a page are of different things. `hue` is a number or `"main"`, never a state. Without them it is as it was.
+
+**How to move over.** Take out the application's own colours, in a release of its own: "How it takes Hadi's colours" in `skills/hadi/existing.md` says how, what stays (the logo, a colour that tells products or parts apart, printed forms) and what to look at. Then write `Colours: Hadi's.` in `docs/hadi.md`. Until then `hadi-check` fails, and `--save` does not help. While they go out over several releases, or where something urgent has to go out first, the line is `Colours: on the way to Hadi's, <what is left>.` An application without colours of its own writes the line and is done. Take `named` out where `hadi-check` finds the page's name. An application that carries pictures of its own of these parts may take the signs in their place.
+
 ## 0.26.7 (2026-12-30)
 
 Two repairs for a phone, both reported by one application. Not urgent. Tried in Chromium on the gallery and on made-up pages; on no application yet.

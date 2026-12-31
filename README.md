@@ -11,7 +11,7 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **Rules, not only components:** the order of steps from an application's logic to its screens, the story every page tells, which shape each kind of thing takes, and figures that say how they are worked out when the mouse rests on them.
 - **The assistant, one look for it:** beside the page, with its sources. It can do whatever the person who asks can do, and changes no record without their press.
 - **`npx --no -- hadi-check`** tells when a change to an application leaves these rules.
-- **`hadi-measure`** opens the pages, measures nine remarks about the look, and keeps a picture of each view on a desk and on a phone.
+- **`hadi-measure`** opens the pages, measures ten remarks about the look, and keeps a picture of each view on a desk and on a phone.
 - **Another colour or font, where it is asked for, from one object.** Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
 - **Seven industry modules** that draw and do not decide, each imported on its own, so an application without a factory carries none of them.
@@ -24,7 +24,7 @@ React 18.2 or newer: the checks run on 18.2 and on 19. Works in Next.js, Vite, w
 It is not on npm yet. Take the packed file from [`packed/`](packed) (older versions are under Releases), or install from this repository, which builds itself:
 
 ```sh
-npm install ./hadi-ui-0.26.7.tgz                      # from the folder packed/
+npm install ./hadi-ui-0.26.8.tgz                      # from the folder packed/
 npm install github:muhamedbeda10-sudo/Hadi-           # or straight from here
 ```
 

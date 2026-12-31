@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Opens an application in a browser and measures the nine remarks a program can measure (skills/hadi/checklist.md).
+// Opens an application in a browser and measures the ten remarks a program can measure (skills/hadi/checklist.md).
 //   node <the Hadi folder>/bin/hadi-measure.mjs http://localhost:3000 / /orders /stock
 //   node <the Hadi folder>/bin/hadi-measure.mjs http://localhost:3000 scripts/measure.mjs --pictures docs/shots
 // --pictures keeps two pictures of each view, on a desk and on a phone, under names that stay, and what was found in measures.md beside
@@ -29,6 +29,7 @@ const SIZES = {
 const KEPT = { "1280×720": "desk", "390×844": "phone" };
 const WIDTHS = Array.from({ length: 24 }, (_, i) => 320 + i * 40);
 const MEASURED = {
+  S01: "the page's name is not written where the menu shows it, and no large place stands empty",
   S02: "the head and the total of a table (its tfoot) stay in sight, and it runs to the foot of the window",
   S03: "rows in view",
   S04: "nothing scrolls sideways",
@@ -364,6 +365,63 @@ function look({ need, touch, daily }) {
   if (page.scrollHeight > innerHeight + 1 && !/hidden|clip/.test(style(document.body).overflowY) && bars.length)
     say("S06", `two scroll bars: the page and ${name(bars[0]).slice(0, 40)}`);
   else if (inner) say("S06", `two scroll bars, one in the other: ${name(inner).slice(0, 40)}`);
+
+  // The page's name, and what stands empty. On a phone the menu is out of sight, and a short page is no waste.
+  const main = root === document && need && document.querySelector("main,[role=main]");
+  if (main && shown(main)) {
+    ran.add("S01");
+    const here = [...document.querySelectorAll("nav [aria-current=page],aside [aria-current=page]")].filter(shown),
+      menu = new Set(
+        here
+          .flatMap((e) => [e.getAttribute("aria-label"), e.title, ...(e.innerText ?? "").split("\n")])
+          .map((w) => w?.trim())
+          .filter(Boolean),
+      );
+    for (const h of all("h1,h2,[role=heading]", main))
+      if (shown(h) && menu.has(words(h)) && seen(h).height > 4)
+        say("S01", `the page's name is written on the page, and the menu shows it: ${name(h)}`);
+    // The largest piece of the page in view that holds nothing, counted in squares.
+    const at = seen(main),
+      one = 32,
+      wide = Math.floor(at.width / one),
+      high = Math.floor(at.height / one),
+      full = Array.from({ length: high }, () => Array(wide).fill(false)),
+      mark = (r) => {
+        for (let y = Math.max(0, Math.floor((r.top - at.top) / one)); y < high && at.top + y * one < r.bottom - 1; y++)
+          for (
+            let x = Math.max(0, Math.floor((r.left - at.left) / one));
+            x < wide && at.left + x * one < r.right - 1;
+            x++
+          )
+            full[y][x] = true;
+      };
+    for (const e of all("*", main)) {
+      if (!shown(e)) continue;
+      if (e.matches("tr,[role=row],button,input,select,textarea,a[href],svg,img,canvas,video,iframe,object"))
+        mark(seen(e));
+      else
+        for (const n of own(e)) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const r of range.getClientRects()) mark(r);
+        }
+    }
+    const depth = Array(wide).fill(0);
+    let most = { n: 0 };
+    for (let y = 0; y < high; y++) {
+      for (let x = 0; x < wide; x++) depth[x] = full[y][x] ? 0 : depth[x] + 1;
+      for (let x = 0; x < wide; x++)
+        for (let to = x, low = Infinity; to < wide && (low = Math.min(low, depth[to])); to++)
+          if (low * (to - x + 1) > most.n) most = { n: low * (to - x + 1), w: to - x + 1, h: low };
+    }
+    // More room is left on the larger window by a page that is right on the smaller.
+    const share = most.n / (wide * high || 1);
+    if (share >= (innerWidth < 1600 ? 0.5 : 0.65))
+      say(
+        "S01",
+        `${Math.round(share * 100)}% of the page stands empty in one piece of ${most.w * one}×${most.h * one}px: show there what the page is for`,
+      );
+  }
 
   // A finger
   if (touch) {

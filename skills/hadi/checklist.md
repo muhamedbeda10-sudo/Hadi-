@@ -10,10 +10,11 @@ Who builds runs it before the reading, and after a repair of a page:
 node <the Hadi folder>/bin/hadi-measure.mjs <the address> / /orders --pictures docs/shots
 ```
 
-or with a file in the place of the pages that signs in and names the views, the looks and the languages (its first lines say how). Every page and **every view** the change touches is named there: a tab, a dialog, a message, what the phone shows differently. A run names all the views of the release: `measures.md` is written anew each time. It opens each in five windows, three of them with touch, and answers these nine:
+or with a file in the place of the pages that signs in and names the views, the looks and the languages (its first lines say how). Every page and **every view** the change touches is named there: a tab, a dialog, a message, what the phone shows differently. A run names all the views of the release: `measures.md` is written anew each time. It opens each in five windows, three of them with touch, and answers these ten:
 
 | No. | What it measures |
 |---|---|
+| S01 | In part: the page does not write its own name where the menu shows it, and no single piece of half the page or more stands empty on a desk |
 | S02 | The table runs to the foot of the window, its head and its total stay in sight |
 | S03 | Enough rows in view: 7 at 1280×720 and 13 at 1890×930, where the page has no figure of its own agreed |
 | S04 | The page never scrolls sideways, at any width, nor a daily table at 1280 |
@@ -24,7 +25,7 @@ or with a file in the place of the pages that signs in and names the views, the 
 | S23 | On a phone, controls of 44px |
 | S24 | Light and dark, each language: all of it can be read |
 
-The rows of the temporary version hold the longest real words and names, so that they are measured too. With the nine come the errors of the page, a picture of each view on a desk and on a phone, and `measures.md` beside the pictures. All of it is committed, so that GitHub shows each picture beside the one before it. Made-up rows alone: a picture with real rows or names never goes on GitHub.
+The rows of the temporary version hold the longest real words and names, so that they are measured too. With the ten come the errors of the page, a picture of each view on a desk and on a phone, and `measures.md` beside the pictures. All of it is committed, so that GitHub shows each picture beside the one before it. Made-up rows alone: a picture with real rows or names never goes on GitHub.
 
 What it finds is repaired, or the text of the pull request says in a line why it is no fault here, such as the refusal a view was opened to show, which stands under "Log". **What it calls clean nobody looks at again.** Read its first and its last lines: a sign-in that failed is a page too, and what it says it did not measure belongs to the reader.
 
@@ -34,7 +35,7 @@ The reader (`reader.md`), once, with touch switched on for the phone. They write
 
 | No. | What must be seen |
 |---|---|
-| S01 | No line above the work is spent on the name of the page or on the search alone, and no bar over a page stands empty. No frame in a frame, no card around one sentence, no blank area under a short block beside a long one |
+| S01 | What the program does not see of it: no line above the work is spent on the name of the page or on the search alone. The width of the page is used by the work: fields that stand apart in a wide empty page are drawn together, and what the page works on stands beside them. Before anything is chosen the page shows what there is to choose, with its figures, and not one button on an empty page. No bar over a page stands empty. No frame in a frame, no card around one sentence, no blank area under a short block beside a long one |
 | S05 | Columns are made wider and narrower by hand as in Excel, the table larger and smaller, and both are kept |
 | S09 | The page tells its story: its headings and figures, read from the top, are sentences a supervisor would say. What costs most to miss stands first, on a phone too |
 | S10 | In five seconds you can say what needs doing now |

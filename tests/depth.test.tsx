@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -44,10 +45,56 @@ describe("signs", () => {
     expect(all).toHaveLength(H.SIGNS.length + 1);
     for (const s of all) {
       expect(s.innerHTML).not.toMatch(/NaN|undefined|Infinity/);
-      expect(s.querySelectorAll("path,ellipse,circle").length).toBeGreaterThan(2);
+      // A part is a picture, named in the styles.
+      if (s.hasAttribute("data-part"))
+        expect(existsSync(`src/styles/signs/${s.getAttribute("data-part")}.webp`)).toBe(true);
+      else expect(s.querySelectorAll("path,ellipse,circle").length).toBeGreaterThan(2);
     }
     expect(all[0]).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("img", { name: "The plant" })).toBeInTheDocument();
+  });
+  it("draws a part as a picture, unless a model of one's own is given", () => {
+    const { container } = show(
+      <>
+        <H.Sign name="tank" label="Tank" />
+        <H.Sign name="tank">
+          <H.SignBox of="main" from={[-5, -5, -5]} to={[5, 5, 5]} />
+        </H.Sign>
+      </>,
+    );
+    const [picture, own] = container.querySelectorAll("svg.hd-sign") as unknown as [Element, Element];
+    expect(screen.getByRole("img", { name: "Tank" })).toBe(picture);
+    expect(picture).toBeEmptyDOMElement();
+    expect(own).not.toHaveAttribute("data-part");
+    expect(own.querySelectorAll("path").length).toBeGreaterThan(2);
+    const css = readFileSync("src/styles/depth.css", "utf8"),
+      named = [...css.matchAll(/data-part="([\w-]+)"\]\{background-image:url\("\.\/signs\/([\w-]+)\.webp"\)/g)];
+    expect(named.map(([, name]) => name).sort()).toEqual(
+      H.SIGNS.filter((n) => existsSync(`src/styles/signs/${n}.webp`)).sort(),
+    );
+    expect(named.every(([, name, file]) => name === file)).toBe(true);
+    expect(named).toHaveLength(7);
+  });
+});
+describe("a section", () => {
+  it("is as it was without a sign and a line, and has them where they are given", () => {
+    const { container } = show(
+      <>
+        <H.Section title="Plain" />
+        <H.Section title="Tank" sign={<H.Sign name="tank" />} hue={2} />
+        <H.Section title="All" hue="main" />
+      </>,
+    );
+    const [plain, tank, all] = container.querySelectorAll(".hd-section") as unknown as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    expect(plain.outerHTML).toBe('<section class="hd-section"><header><h2>Plain</h2></header></section>');
+    expect(screen.getByRole("heading", { name: "Tank" })).toBeInTheDocument();
+    expect(tank.querySelector("header")!.firstElementChild).toHaveAttribute("data-part", "tank");
+    expect(tank.style.getPropertyValue("--hd-section-line")).toBe("var(--hd-hue-3)");
+    expect(all.style.getPropertyValue("--hd-section-line")).toBe("var(--hd-brand)");
   });
 });
 

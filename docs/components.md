@@ -700,12 +700,12 @@ Work that has an order. Only the first step not done is tinted and says where to
 
 ### Section
 
-A heading, a few quiet words, and one link or control at the end. A heading and what belongs to it.
+A heading, a few quiet words, and one link or control at the end. A heading and what belongs to it. `sign` and `hue` only where several sections of one page are of different things, such as the parts of one product.
 
 - **Interaction:** One link or control at the end.
-- **States:** None.
+- **States:** None. The line of `hue` tells sections apart: a state is `Status` at the end.
 - **Small screens:** The end wraps under.
-- **Accessibility:** A real heading.
+- **Accessibility:** A real heading; the sign and the line say nothing.
 
 | Prop | Type | | |
 |---|---|---|---|
@@ -714,6 +714,8 @@ A heading, a few quiet words, and one link or control at the end. A heading and 
 | `end` | `ReactNode` |  |  |
 | `children` | `ReactNode` |  |  |
 | `level` | `2 \| 3` |  |  |
+| `sign` | `ReactNode` |  | A `Sign` of what the section is about, before its title. |
+| `hue` | `number \| "main"` |  | A coloured line above it: `main` for the colour of the application, or a number from 1 on for one of several. It tells sections apart and is never a state. |
 
 ### Facts
 
@@ -1035,13 +1037,13 @@ A flat sheet on a sign, such as the face of a screen or a label: its corners in 
 A small model of a thing from the application's own work, seen from one corner in one light. It names a page or a kind of thing, and never a state. The page or the kind of thing it names: in the menu, in a page's head, on a card. Never a state: that is `Status`.
 
 - **Interaction:** None. The entry of the menu it stands in moves it a little under the hand, unless the person asked for less movement.
-- **States:** `missing` draws what is not there.
+- **States:** `missing` draws what is not there. The parts of a transformer are pictures in Hadi's green, 5 to 10 kB each, fetched where they are seen.
 - **Small screens:** As large as the row it stands in.
 - **Accessibility:** Hidden beside a word; `label` where it stands alone.
 
 | Prop | Type | | |
 |---|---|---|---|
-| `name` | `SignName` |  | One of the ready signs. |
+| `name` | `SignName` |  | One of the ready signs. The parts of a transformer (`tank`, `fins` and so on) are pictures in Hadi's green. |
 | `children` | `ReactNode` |  | The application's own model, out of `SignBox`, `SignDrum`, `SignTurns`, `SignLine` and `SignSheet`, in place of `name`. |
 | `down` | `number` |  | Moves the model down on its sheet, to bring its middle to the middle. |
 | `label` | `string` |  | Only where it stands alone, without words beside it. |

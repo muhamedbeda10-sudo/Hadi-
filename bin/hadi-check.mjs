@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Looks through an application for what leaves Hadi's rules: colours of its own, left and right, browser windows, a second kit.
+// Looks through an application for what leaves Hadi's rules: colours of its own, left and right, browser windows, a second kit, the page's name on the page.
+// It also holds the library's colours to the line `Colours:` in docs/hadi.md: Hadi's, unless the owner asked for the application's own.
 //   npx --no -- hadi-check            fails when there is more of it than was accepted, and says where
 //   npx --no -- hadi-check --warn     the same, without failing
 //   npx --no -- hadi-check --all      lists the accepted ones too
@@ -9,7 +10,7 @@
 // A line that has to be so carries its reason: hadi-ok: the colours of the customer's logo
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const STYLE = /\.(css|scss|less)$/,
@@ -99,16 +100,7 @@ export function pieces(root, skip = []) {
   const all = files(root, root, skip)
       .filter((f) => /\.(tsx|jsx|ts|js|mjs)$/.test(f))
       .map((f) => {
-        let note = false;
-        const text = readFileSync(join(root, f), "utf8")
-          .split("\n")
-          .map((line) => {
-            let bare;
-            [bare, note] = code(line, note);
-            return /^\s*\/\//.test(bare) ? "" : bare;
-          })
-          .join("\n");
-        return { file: f.replaceAll("\\", "/"), text };
+        return { file: f.replaceAll("\\", "/"), text: bareOf(readFileSync(join(root, f), "utf8")) };
       }),
     /** By its name in the library: what the application calls it. */
     taken = new Map(),
@@ -170,8 +162,8 @@ export function pieces(root, skip = []) {
     not: parts.filter((p) => !there(p)),
   }));
 }
-/** The props of a tag, from after its name to its end, without what stands inside braces. */
-const head = (text) => {
+/** The props of a tag, from after its name to its end, without what stands inside braces unless it is asked for whole. */
+const head = (text, whole = false) => {
   let deep = 0,
     quote = "",
     out = "";
@@ -182,10 +174,140 @@ const head = (text) => {
     else if (c === "{") deep++;
     else if (c === "}") deep--;
     else if (!deep && c === ">") break;
-    if (!deep && c !== "}") out += c;
+    if (whole || (!deep && c !== "}")) out += c;
   }
   return out;
 };
+/** The file without its notes, each line in its place. */
+const bareOf = (text) => {
+  let note = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      let bare;
+      [bare, note] = code(line, note);
+      return /^\s*\/\//.test(bare) ? "" : bare;
+    })
+    .join("\n");
+};
+/** Does the line, or the one before it, say why it has to be so? In a list of colours each line speaks for itself, and a note above for the one under it. */
+const excused = (lines, i, each = false) =>
+  /hadi-ok:\s*\S/.test(lines[i]) ||
+  (/hadi-ok:\s*\S/.test(lines[i - 1] ?? "") && (!each || /^\s*(?:\/\/|\/\*|\*|\{\/\*)/.test(lines[i - 1])));
+const lineOf = (text, at) => text.slice(0, at).split("\n").length;
+
+/** Words as they stand in the code: "Nest", or t("nav.nest"). Never one that is worked out, such as a record's number. */
+const WORDS = String.raw`(?:[\w.]+\(\s*)?(?:"[^"\n]+"|'[^'\n]+')(?:\s*,\s*(?:"[^"\n]*"|'[^'\n]*'))*\s*\)?`;
+const said = (words) => words.replace(/\s+/g, "").replaceAll("'", '"').replace(/,\)/, ")");
+/** The object that a place in the text stands in, from its brace to the one that closes it. */
+const around = (text, at) => {
+  let from = at,
+    to = at;
+  for (let deep = 1; from > 0 && deep;) deep += { "}": 1, "{": -1 }[text[--from]] ?? 0;
+  for (let deep = 1; to < text.length && deep;) deep += { "{": 1, "}": -1 }[text[to++]] ?? 0;
+  return text.slice(from, to);
+};
+/** Where a page writes the name the menu shows already: `PageHead` with `named`, or a heading of its own. */
+function names(texts) {
+  const menu = new Set();
+  for (const text of texts.values())
+    for (const m of text.matchAll(new RegExp(String.raw`\blabel\s*:\s*(${WORDS})`, "g")))
+      if (/\bhref\s*:/.test(around(text, m.index))) menu.add(said(m[1]));
+  const found = [],
+    whole = (words) => menu.has(said(words.trim()));
+  for (const [file, text] of texts) {
+    for (const { index } of text.matchAll(/<PageHead(?=\s)/g)) {
+      const from = text.slice(index + 9);
+      if (!/(?<![\w-])named(?![\w-])(?!=)/.test(head(from)) && !/(?<![\w-])named=\{true\}/.test(head(from, true)))
+        continue;
+      const [, plain, inside] = head(from, true).match(/(?<![\w-])title=(?:("[^"]*"|'[^']*')|\{([^{}]*)\})/) ?? [];
+      if (whole(plain ?? inside ?? "")) found.push([file, lineOf(text, index)]);
+    }
+    for (const { index, 1: words } of text.matchAll(/<h1(?=[\s>])[^>]*>\s*([^<]{1,120}?)\s*<\/h1>/g))
+      if (whole(/^\{[^{}]*\}$/.test(words) ? words.slice(1, -1) : JSON.stringify(words)))
+        found.push([file, lineOf(text, index)]);
+  }
+  return found;
+}
+
+/** The names of the library's colours, as `ColourName` has them. */
+export const COLOURS = [
+  ...["bg", "surface", "quiet", "text", "soft", "muted", "border", "track", "edge", "rule", "action", "on-action"],
+  ...["brand", "on-brand", "brand-tint", "link", "scrim", "hue-1", "hue-2", "hue-3", "hue-4", "hue-5"],
+  ...["success", "info", "warning", "danger", "unknown"].flatMap((t) => [t, `${t}-tint`, `${t}-fill`]),
+];
+const NAMES = COLOURS.toSorted((a, b) => b.length - a.length).join("|");
+/** Where the application lays colours of its own over the library's: in a look, as a brand, or as a token written anew. `{file, line, text}`. */
+export function ownColours(root, skip = []) {
+  const found = [],
+    texts = new Map(),
+    looks = new Set();
+  for (const file of files(root, root, skip)) {
+    const text = readFileSync(join(root, file), "utf8");
+    if (!/--hd-|light|dark|look|HadiProvider/i.test(text)) continue;
+    texts.set(file, bareOf(text));
+    // The name under which a look is handed on, so that a plain object in a file of its own is found.
+    for (const [, name] of texts.get(file).matchAll(/(?:\blook=\{|\blook(?:Css|Vars)\(\s*)(\w+)/g)) looks.add(name);
+  }
+  for (const [file, text] of texts) {
+    const at = new Set(),
+      tell = (index) => at.add(lineOf(text, index));
+    // A token written anew. One that only takes another of Hadi's is no colour of its own.
+    for (const m of text.matchAll(
+      new RegExp(`--hd-(?:${NAMES}|sign-[\\w-]+|ai-colours)["'\`]?\\]?\\s*:\\s*([^;}\\n]*)`, "g"),
+    ))
+      if (
+        new RegExp(`${HEX}|\\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\\(|var\\(--(?!hd-)`).test(m[1]) ||
+        /^["'`\s]*(?!string|number|inherit|initial|unset|revert|transparent|currentcolor|none|var)[a-z]+["'`\s,]*(?:!important)?$/i.test(
+          m[1],
+        )
+      )
+        tell(m.index);
+    for (const { index } of text.matchAll(/<HadiProvider(?=\s)/g))
+      if (/(?<![\w-])brand=/.test(head(text.slice(index + 13)))) tell(index);
+    const holds =
+      /\bAppLook\b|\blook(?:Css|Vars)\(|\blook=\{\{/.test(text) ||
+      [...looks].some((name) => new RegExp(`\\b(?:const|let|var)\\s+${name}\\b`).test(text));
+    for (const m of holds ? text.matchAll(/(?<![\w$.-])["']?(light|dark|signs)["']?\s*:\s*(\{|\w+)/g) : []) {
+      const from = m.index + m[0].length;
+      if (m[2] !== "{") {
+        // It stands elsewhere, under a name: `light: day`.
+        if (!/^(?:string|boolean|true|false|undefined|null|Partial|Record|typeof)$/.test(m[2])) tell(m.index);
+        continue;
+      }
+      let deep = 1,
+        end = from;
+      while (end < text.length && deep) deep += { "{": 1, "}": -1 }[text[end++]] ?? 0;
+      const inside = text.slice(from, end - 1);
+      for (const one of inside.matchAll(
+        new RegExp(`(?<![\\w$-])["']?(?:${m[1] === "signs" ? "warm|steel" : NAMES})["']?\\s*:|\\.\\.\\.\\w+`, "g"),
+      ))
+        tell(from + one.index);
+    }
+    if (holds) for (const m of text.matchAll(/(?<![\w$.-])assistant\s*:\s*\[\s*["'`]/g)) tell(m.index);
+    for (const m of text.matchAll(/\bAppLook\s*=\s*\{\s*(?:light|dark)\s*[,}]/g)) tell(m.index);
+    const lines = readFileSync(join(root, file), "utf8").split("\n");
+    for (const line of [...at].sort((a, b) => a - b))
+      if (!excused(lines, line - 1, true)) found.push({ file, line, text: lines[line - 1].trim().slice(0, 110) });
+  }
+  return found;
+}
+/** What docs/hadi.md says of the colours, beside the application or above it in the repository: "hadi", "own", "way", "old" (its own, without the owner's word of the day the rule changed or later), or "" for nothing. */
+export function saidOfColours(root) {
+  for (let dir = resolve(root); ; dir = dirname(dir)) {
+    const file = join(dir, "docs/hadi.md");
+    if (existsSync(file)) {
+      const line = readFileSync(file, "utf8").match(/^[\s>*_-]*Colou?rs:[*_\s]*(.+)$/im)?.[1] ?? "";
+      if (/^hadi/i.test(line)) return "hadi";
+      if (/^on the way/i.test(line)) return "way";
+      if (!/^(?:its|their|the application's) own/i.test(line)) return "";
+      const day = line.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? line.match(/\d{1,2} [A-Z][a-z]+ \d{4}/)?.[0],
+        when = day ? Date.parse(`${day}${day.includes("-") ? "" : " UTC"}`) : NaN;
+      return when >= Date.UTC(2026, 11, 31) ? "own" : "old";
+    }
+    if (existsSync(join(dir, ".git")) || dirname(dir) === dir) return "";
+  }
+}
 const KITS =
   /^(@mui\/|@material-ui\/|antd$|@chakra-ui\/|@mantine\/|bootstrap$|react-bootstrap$|semantic-ui|primereact$|@fluentui\/|react-icons$|@heroicons\/|@fortawesome\/|@tabler\/icons|ag-grid|react-data-grid$)/;
 const SKIP = new Set([
@@ -237,9 +359,12 @@ const mark = (text, under = "") =>
   createHash("sha256").update(`${under} ${text}`.replace(/\s+/g, " ").trim()).digest("hex").slice(0, 10);
 /** All that leaves the rules: `{rule, file, line, text, mark, say}`. */
 export function look(root, skip = []) {
-  const found = [];
+  const found = [],
+    texts = new Map();
   for (const file of files(root, root, skip)) {
-    const lines = readFileSync(join(root, file), "utf8").split("\n");
+    const whole = readFileSync(join(root, file), "utf8"),
+      lines = whole.split("\n");
+    if (!STYLE.test(file)) texts.set(file, bareOf(whole));
     let note = false,
       under = "";
     lines.forEach((line, i) => {
@@ -247,7 +372,7 @@ export function look(root, skip = []) {
       [bare, note] = code(line, note);
       if (STYLE.test(file) && bare.includes("{")) under = bare.slice(0, bare.lastIndexOf("{"));
       if (!bare.trim() || /^\s*\/\//.test(bare)) return;
-      if (/hadi-ok:\s*\S/.test(line) || /hadi-ok:\s*\S/.test(lines[i - 1] ?? "")) return;
+      if (excused(lines, i)) return;
       for (const r of RULES)
         if (r.in(file) && r.find(bare, file))
           found.push({
@@ -259,6 +384,19 @@ export function look(root, skip = []) {
             say: r.say,
           });
     });
+  }
+  for (const [file, line] of names(texts)) {
+    const lines = readFileSync(join(root, file), "utf8").split("\n"),
+      text = lines[line - 1].trim().slice(0, 110);
+    if (!excused(lines, line - 1))
+      found.push({
+        rule: "name",
+        file,
+        line,
+        text,
+        mark: mark(text),
+        say: "the page's name is written on the page, and the menu shows it already: leave `named` out",
+      });
   }
   const pkg = join(root, "package.json");
   if (existsSync(pkg)) {
@@ -276,6 +414,39 @@ export function look(root, skip = []) {
   }
   return found;
 }
+/** The colours in the code held to what docs/hadi.md says of them. It is not accepted with --save: the one way past it is the line there. */
+export function judged(root, skip = []) {
+  const own = ownColours(root, skip),
+    word = saidOfColours(root),
+    n = `${own.length} ${own.length === 1 ? "line lays a colour" : "lines lay colours"} of the application's own over Hadi's`,
+    ways =
+      "take them out (`How it takes Hadi's colours` in skills/hadi/existing.md), or, only where the owner asked for that by name, write `Colours: its own, the owner's word of <date>.` in docs/hadi.md";
+  const say = own.length
+    ? {
+        hadi: `docs/hadi.md says they are Hadi's, and ${n}: ${ways}`,
+        "": `${n}, and docs/hadi.md does not say that the owner asked for it: ${ways}`,
+        old: `${n}, by a word without a date or older than 2026-12-31, when every application took Hadi's: ${ways}`,
+        way: `on the way to Hadi's: ${n} still`,
+        own: `the application's own, by the owner's word (${own.length} ${own.length === 1 ? "line" : "lines"})`,
+      }[word]
+    : ({
+        hadi: "Hadi's, as docs/hadi.md says",
+        "": "Hadi's. docs/hadi.md does not say so yet: write `Colours: Hadi's.` there",
+      }[word] ?? "Hadi's, though docs/hadi.md says otherwise: write `Colours: Hadi's.` there");
+  return {
+    own,
+    say,
+    fine: !own.length || word === "own" || word === "way",
+    // Nothing to tell each time: what is written is so, or the library is not here yet.
+    quiet: (word === "hadi" && !own.length) || (word === "own" && own.length > 0) || (!own.length && !usesHadi(root)),
+  };
+}
+const usesHadi = (root) => {
+  const pkg = join(root, "package.json");
+  if (!existsSync(pkg)) return false;
+  const p = JSON.parse(readFileSync(pkg, "utf8"));
+  return "hadi-ui" in { ...p.dependencies, ...p.devDependencies };
+};
 /** The findings by rule and file. */
 const book = (found, as = (f) => f) => {
   const n = {};
@@ -319,6 +490,7 @@ if (
   const skip = [...new Set([...(kept.skip ?? []), ...skipped])],
     found = look(root, skip),
     now = book(found);
+  const colours = judged(root, skip);
   if (args.includes("--pieces")) {
     const all = pieces(root, skip),
       said = (part) => (part === "about" ? "about on the columns" : part.replace(/^(\w+)\.(\w+)$/, "$2 on $1"));
@@ -332,6 +504,7 @@ if (
     console.log(
       `\n${whole} there, ${all.length - whole - none} in part, ${none} not there. One that does not fit has its reason in docs/hadi.md.`,
     );
+    console.log(`The colours: ${colours.say}`);
     process.exit(0);
   }
   if (args.includes("--save")) {
@@ -384,5 +557,11 @@ if (
     console.log(
       "What was accepted is kept as numbers, by an older version: a new one in the place of an old one is not seen. Run hadi-check --save once.",
     );
-  if (extra && !args.includes("--warn")) process.exitCode = 1;
+  if (colours.say && !colours.quiet) {
+    console.log(`\nColours: ${colours.say}`);
+    if (!colours.fine || args.includes("--all"))
+      colours.own.slice(0, args.includes("--all") ? undefined : 12).forEach(tell);
+    if (process.env.GITHUB_ACTIONS && !colours.fine) console.log(`::warning::Hadi, colours: ${colours.say}`);
+  }
+  if ((extra || !colours.fine) && !args.includes("--warn")) process.exitCode = 1;
 }

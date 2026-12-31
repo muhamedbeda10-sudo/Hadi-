@@ -626,12 +626,17 @@ const READY = {
   ],
 } satisfies Record<string, [down: number, drawn: ReactNode]>;
 
-export type SignName = keyof typeof READY;
+/** The parts of a transformer, rendered in painted steel, copper and porcelain (scripts/signs/parts.py). Each is a picture of its own, 5 to 10 kB, named in depth.css and fetched where it is seen. */
+const PARTS = ["core-frame", "top-cover", "tank", "cable-box", "mono-box", "arrester", "fins"] as const;
+type Part = (typeof PARTS)[number];
+const partOf = (name: SignName | undefined) => (PARTS as readonly string[]).includes(name ?? "");
+
+export type SignName = keyof typeof READY | Part;
 /** The names of the ready signs, such as for a choice among them. */
-export const SIGNS = Object.keys(READY) as SignName[];
+export const SIGNS = [...Object.keys(READY), ...PARTS] as SignName[];
 
 export interface SignProps {
-  /** One of the ready signs. */
+  /** One of the ready signs. The parts of a transformer (`tank`, `fins` and so on) are pictures in Hadi's green. */
   name?: SignName;
   /** The application's own model, out of `SignBox`, `SignDrum`, `SignTurns`, `SignLine` and `SignSheet`, in place of `name`. */
   children?: ReactNode;
@@ -645,7 +650,8 @@ export interface SignProps {
 }
 /** A small model of a thing from the application's own work, seen from one corner in one light. It names a page or a kind of thing, and never a state. */
 export function Sign({ name, children, down, label, size, className }: SignProps) {
-  const [ready, drawn] = name ? READY[name] : [0, null];
+  const part = !children && partOf(name),
+    [ready, drawn] = name && name in READY ? READY[name as keyof typeof READY] : [0, null];
   return (
     <svg
       className={cx("hd-sign", className)}
@@ -653,9 +659,10 @@ export function Sign({ name, children, down, label, size, className }: SignProps
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
+      data-part={part ? name : undefined}
       style={size ? { inlineSize: size, blockSize: size } : undefined}
     >
-      <g transform={`translate(0 ${down ?? ready})`}>{children ?? drawn}</g>
+      {!part && <g transform={`translate(0 ${down ?? ready})`}>{children ?? drawn}</g>}
     </svg>
   );
 }

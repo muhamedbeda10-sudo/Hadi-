@@ -278,11 +278,11 @@ export const behaviour = {
     "An ordered list.",
   ],
   Section: [
-    "A heading and what belongs to it.",
+    "A heading and what belongs to it. `sign` and `hue` only where several sections of one page are of different things, such as the parts of one product.",
     "One link or control at the end.",
-    "None.",
+    "None. The line of `hue` tells sections apart: a state is `Status` at the end.",
     "The end wraps under.",
-    "A real heading.",
+    "A real heading; the sign and the line say nothing.",
   ],
   Facts: ["Names and values of a record.", "None.", "None.", "Two columns, then one.", "A description list."],
   History: [
@@ -766,7 +766,7 @@ export const behaviour = {
   Sign: [
     "The page or the kind of thing it names: in the menu, in a page's head, on a card. Never a state: that is `Status`.",
     "None. The entry of the menu it stands in moves it a little under the hand, unless the person asked for less movement.",
-    "`missing` draws what is not there.",
+    "`missing` draws what is not there. The parts of a transformer are pictures in Hadi's green, 5 to 10 kB each, fetched where they are seen.",
     "As large as the row it stands in.",
     "Hidden beside a word; `label` where it stands alone.",
   ],

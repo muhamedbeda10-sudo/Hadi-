@@ -701,6 +701,49 @@ export function kitPages(l: L): Leaf[] {
             </ul>
           ),
         },
+        {
+          name: "Section",
+          note: l(
+            "With a sign and a coloured line, where the sections of a page are of different things. Neither says how a thing stands.",
+            "بعلامة وخط ملون، عندما تكون أقسام الصفحة عن أشياء مختلفة. لا العلامة ولا الخط يقولان حالة.",
+          ),
+          node: (
+            <div className="hd-stack">
+              {(
+                [
+                  ["tank", l("Tank", "الخزان"), 1, l("Late", "متأخر"), "danger", "12", 5, 3],
+                  ["core-frame", l("Core frame", "إطار القلب"), 2, l("On time", "في الموعد"), "success", "20", 0, 0],
+                  [
+                    "cable-box",
+                    l("Cable box", "صندوق الكابلات"),
+                    "main",
+                    l("On time", "في الموعد"),
+                    "success",
+                    "17",
+                    1,
+                    2,
+                  ],
+                ] as const
+              ).map(([sign, title, hue, state, tone, done, cut, weld]) => (
+                <H.Section
+                  key={sign}
+                  title={title}
+                  sign={<H.Sign name={sign} />}
+                  hue={hue}
+                  note={l(`${done} of 20 units`, `${done} من 20 وحدة`)}
+                  end={<H.Status tone={tone}>{state}</H.Status>}
+                >
+                  <H.Facts
+                    items={[
+                      { label: l("To cut", "تنتظر القص"), value: cut },
+                      { label: l("To weld", "تنتظر اللحام"), value: weld },
+                    ]}
+                  />
+                </H.Section>
+              ))}
+            </div>
+          ),
+        },
       ],
     },
     {
