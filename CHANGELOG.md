@@ -6,6 +6,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 ### The way of working
 
+- **After "طبق هادي" the owner is told what is missing.** The report that closes the work names in plain words, in a line or two, what of Hadi is there only in part or not at all, and why; when nothing is missing it says that. `docs/hadi.md` of the application holds the whole list as before. Point 11 of `skills/hadi/existing.md`. It comes from an application that had written down what it left out, and whose owner found the pages not alike and asked why. An application that has finished already does nothing for it.
 - **The tryout sheet, the figures of speed and the page on security are for every application now.** They were tried in one, and its remarks are in the texts. None of the three is a job of its own: `tryout.md` says with which work each is written.
   - **Speed:** the program is a file now, `skills/hadi/speed.mjs`. It measures scrolling beside waiting, signs in, closes the window of news, and measures again without an opening screen, which hides every repair under it. It ends a wait when the page is drawn and not when the rows are in it, and a search or a list that finds nothing is no longer an answer. Tried on made-up pages only.
   - **The tryout sheet** names the browser of the tests, and what they change on an account. What breaks the application is seen when a change touches it, no longer all of it for the sheet.
