@@ -64,6 +64,16 @@ const PAGES = {
     "main{flex:1}",
     `<nav><a href="/clean">Orders</a><a href="/name" aria-current="page">New order</a></nav><main><h1>New order</h1><p>Pick the customer first</p><button>Pick</button></main>`,
   ),
+  // Many controls over a page that waits: what could be chosen is not there.
+  "/wait": shell(
+    "main{flex:1}label{display:inline-block}",
+    `<nav><a href="/wait" aria-current="page">New order</a></nav><main><label>Week <input></label><label>Day <input></label><label>Order <input></label><button>More</button><button>Build</button><div class="hd-empty"><p>Pick the week</p><p>Or bring its file</p><button>Bring a file</button></div></main>`,
+  ),
+  // Right as they are: a few rows, three settings, a path over a record that ends in its name.
+  "/short": shell(
+    "main{flex:1}.bar{height:20px;background:#06c}",
+    `<nav><a href="/short" aria-current="page">Orders</a></nav><main><nav><a href="/short">Orders</a> <span aria-current="page">WO-1042</span></nav><h1>WO-1042</h1><label>Hall <input></label><label>Shift <input></label><label>Day <input></label><div class="bar" style="width:300px"></div><button>Save</button></main>`,
+  ),
   // The page itself does not scroll, the frame that holds it does; one button far down lies under another thing.
   "/shell": shell(
     "body{overflow:hidden}main{flex:1;overflow:auto}.wide{width:2200px}.box{position:relative;margin-top:1500px;width:200px}.lid{position:absolute;inset:0;background:#fff}",
@@ -99,6 +109,7 @@ const PAGES = {
 const FAULTS = {
   "/odd": [],
   "/dialog": [],
+  "/short": [],
   "/left": [
     /^S04\tbeyond the edge, and nothing scrolls to it: button "Save order"/,
     /^S08\tthe column "Part"/,
@@ -109,6 +120,7 @@ const FAULTS = {
     /^S01\tthe page's name is written on the page, and the menu shows it: h1 "New order"/,
     /^S01\t\d+% of the page stands empty in one piece of \d+×\d+px/,
   ],
+  "/wait": [/^S01\t\d+% of the page stands empty/],
   "/shell": [
     /^S01\t\d+% of the page stands empty/,
     /^S04\tthe page scrolls sideways: p "Wide/,
@@ -209,6 +221,6 @@ server.close();
 console.log(
   wrong.length
     ? wrong.join("\n")
-    : `${Object.values(FAULTS).flat().length} planted faults found, and none on the three pages without a fault`,
+    : `${Object.values(FAULTS).flat().length} planted faults found, and none on the four pages without a fault`,
 );
 process.exitCode = wrong.length ? 1 : 0;

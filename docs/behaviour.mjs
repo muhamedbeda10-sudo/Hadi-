@@ -766,7 +766,7 @@ export const behaviour = {
   Sign: [
     "The page or the kind of thing it names: in the menu, in a page's head, on a card. Never a state: that is `Status`.",
     "None. The entry of the menu it stands in moves it a little under the hand, unless the person asked for less movement.",
-    "`missing` draws what is not there. The parts of a transformer are pictures in Hadi's green, 5 to 10 kB each, fetched where they are seen.",
+    "`missing` draws what is not there. The parts of a transformer are pictures in Hadi's green, 6 to 12 kB each, fetched where they are seen.",
     "As large as the row it stands in.",
     "Hidden beside a word; `label` where it stands alone.",
   ],

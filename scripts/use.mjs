@@ -594,6 +594,15 @@ const person = async ([lang, theme, width]) => {
     }
   });
   await step(async () => {
+    await go("signs");
+    const inside = await page.evaluate(async () => {
+      await window.takePicture();
+      const all = [...new DOMParser().parseFromString(window.shot, "text/html").querySelectorAll("svg[data-part]")];
+      return [all.length, all.filter((e) => e.style.backgroundImage.includes("data:image/webp")).length];
+    });
+    say(`${who} the parts among the signs are in a picture of the page`, inside.join() === "10,10", inside.join());
+  });
+  await step(async () => {
     await go("demo/planning/today");
     const ask = page.getByRole("button", { name: L("Assistant", "المساعد"), exact: true });
     await ask.click();

@@ -1037,7 +1037,7 @@ A flat sheet on a sign, such as the face of a screen or a label: its corners in 
 A small model of a thing from the application's own work, seen from one corner in one light. It names a page or a kind of thing, and never a state. The page or the kind of thing it names: in the menu, in a page's head, on a card. Never a state: that is `Status`.
 
 - **Interaction:** None. The entry of the menu it stands in moves it a little under the hand, unless the person asked for less movement.
-- **States:** `missing` draws what is not there. The parts of a transformer are pictures in Hadi's green, 5 to 10 kB each, fetched where they are seen.
+- **States:** `missing` draws what is not there. The parts of a transformer are pictures in Hadi's green, 6 to 12 kB each, fetched where they are seen.
 - **Small screens:** As large as the row it stands in.
 - **Accessibility:** Hidden beside a word; `label` where it stands alone.
 

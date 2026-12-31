@@ -212,13 +212,21 @@ function names(texts) {
   const menu = new Set();
   for (const text of texts.values())
     for (const m of text.matchAll(new RegExp(String.raw`\blabel\s*:\s*(${WORDS})`, "g")))
-      if (/\bhref\s*:/.test(around(text, m.index))) menu.add(said(m[1]));
+      // An entry of the menu has a sign, and a step of a path over the page has none.
+      if (
+        /\bhref\s*:/.test(around(text, m.index)) &&
+        /\b(?:icon|sign|current|group)\s*[:,}]/.test(around(text, m.index))
+      )
+        menu.add(said(m[1]));
   const found = [],
     whole = (words) => menu.has(said(words.trim()));
   for (const [file, text] of texts) {
     for (const { index } of text.matchAll(/<PageHead(?=\s)/g)) {
       const from = text.slice(index + 9);
-      if (!/(?<![\w-])named(?![\w-])(?!=)/.test(head(from)) && !/(?<![\w-])named=\{true\}/.test(head(from, true)))
+      if (
+        !/(?<![\w-])named(?![\w-])(?!=)/.test(head(from).replace(/"[^"]*"|'[^']*'/g, '""')) &&
+        !/(?<![\w-])named=\{true\}/.test(head(from, true))
+      )
         continue;
       const [, plain, inside] = head(from, true).match(/(?<![\w-])title=(?:("[^"]*"|'[^']*')|\{([^{}]*)\})/) ?? [];
       if (whole(plain ?? inside ?? "")) found.push([file, lineOf(text, index)]);
@@ -254,7 +262,10 @@ export function ownColours(root, skip = []) {
       tell = (index) => at.add(lineOf(text, index));
     // A token written anew. One that only takes another of Hadi's is no colour of its own.
     for (const m of text.matchAll(
-      new RegExp(`--hd-(?:${NAMES}|sign-[\\w-]+|ai-colours)["'\`]?\\]?\\s*:\\s*([^;}\\n]*)`, "g"),
+      new RegExp(
+        `--hd-(?:${NAMES}|card-line|sign-[\\w-]+|ai-colours)(?:["'\`]?(?:\\s+as\\s+\\w+)?\\]?\\s*:|["'\`]\\s*,)\\s*([^;}\\n]*)`,
+        "g",
+      ),
     ))
       if (
         new RegExp(`${HEX}|\\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\\(|var\\(--(?!hd-)`).test(m[1]) ||
@@ -268,7 +279,9 @@ export function ownColours(root, skip = []) {
     const holds =
       /\bAppLook\b|\blook(?:Css|Vars)\(|\blook=\{\{/.test(text) ||
       [...looks].some((name) => new RegExp(`\\b(?:const|let|var)\\s+${name}\\b`).test(text));
-    for (const m of holds ? text.matchAll(/(?<![\w$.-])["']?(light|dark|signs)["']?\s*:\s*(\{|\w+)/g) : []) {
+    for (const m of holds
+      ? text.matchAll(/(?<![\w$.-])["']?(light|dark|signs)["']?\s*:\s*(\{|[A-Za-z_$][\w$]*(?![\w$.(]))/g)
+      : []) {
       const from = m.index + m[0].length;
       if (m[2] !== "{") {
         // It stands elsewhere, under a name: `light: day`.
@@ -285,7 +298,8 @@ export function ownColours(root, skip = []) {
         tell(from + one.index);
     }
     if (holds) for (const m of text.matchAll(/(?<![\w$.-])assistant\s*:\s*\[\s*["'`]/g)) tell(m.index);
-    for (const m of text.matchAll(/\bAppLook\s*=\s*\{\s*(?:light|dark)\s*[,}]/g)) tell(m.index);
+    for (const m of text.matchAll(/\bAppLook\s*=\s*\{(?:[^{}]|\{[^{}]*\})*?(?<=[{,]\s*)(?:light|dark)\s*[,}]/g))
+      tell(m.index);
     const lines = readFileSync(join(root, file), "utf8").split("\n");
     for (const line of [...at].sort((a, b) => a - b))
       if (!excused(lines, line - 1, true)) found.push({ file, line, text: lines[line - 1].trim().slice(0, 110) });
@@ -297,11 +311,13 @@ export function saidOfColours(root) {
   for (let dir = resolve(root); ; dir = dirname(dir)) {
     const file = join(dir, "docs/hadi.md");
     if (existsSync(file)) {
-      const line = readFileSync(file, "utf8").match(/^[\s>*_-]*Colou?rs:[*_\s]*(.+)$/im)?.[1] ?? "";
+      const line = readFileSync(file, "utf8").match(/^[\s>*_`|-]*Colou?rs:[*_\s]*(.+)$/im)?.[1] ?? "";
       if (/^hadi/i.test(line)) return "hadi";
       if (/^on the way/i.test(line)) return "way";
       if (!/^(?:its|their|the application's) own/i.test(line)) return "";
-      const day = line.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? line.match(/\d{1,2} [A-Z][a-z]+ \d{4}/)?.[0],
+      const day =
+          line.match(/\d{4}-\d{2}-\d{2}/)?.[0] ??
+          line.match(/\d{1,2} [A-Z][a-z]+ \d{4}|[A-Z][a-z]+ \d{1,2}, \d{4}/)?.[0],
         when = day ? Date.parse(`${day}${day.includes("-") ? "" : " UTC"}`) : NaN;
       return when >= Date.UTC(2026, 11, 31) ? "own" : "old";
     }

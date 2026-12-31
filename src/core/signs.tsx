@@ -626,7 +626,7 @@ const READY = {
   ],
 } satisfies Record<string, [down: number, drawn: ReactNode]>;
 
-/** The parts of a transformer, rendered in painted steel, copper and porcelain (scripts/signs/parts.py). Each is a picture of its own, 5 to 10 kB, named in depth.css and fetched where it is seen. */
+/** The parts of a transformer, rendered in painted steel, copper and porcelain (scripts/signs/parts.py). Each is a picture of its own, 6 to 12 kB, named in depth.css and fetched where it is seen. */
 const PARTS = ["core-frame", "top-cover", "tank", "cable-box", "mono-box", "arrester", "fins"] as const;
 type Part = (typeof PARTS)[number];
 const partOf = (name: SignName | undefined) => (PARTS as readonly string[]).includes(name ?? "");

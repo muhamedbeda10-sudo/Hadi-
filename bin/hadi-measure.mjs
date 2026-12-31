@@ -370,7 +370,10 @@ function look({ need, touch, daily }) {
   const main = root === document && need && document.querySelector("main,[role=main]");
   if (main && shown(main)) {
     ran.add("S01");
-    const here = [...document.querySelectorAll("nav [aria-current=page],aside [aria-current=page]")].filter(shown),
+    const here = [...document.querySelectorAll("nav [aria-current=page],aside [aria-current=page]")].filter(
+        // The last step of a path over the page is marked too, and is no menu.
+        (e) => shown(e) && !main.contains(e),
+      ),
       menu = new Set(
         here
           .flatMap((e) => [e.getAttribute("aria-label"), e.title, ...(e.innerText ?? "").split("\n")])
@@ -395,9 +398,15 @@ function look({ need, touch, daily }) {
           )
             full[y][x] = true;
       };
+    let parts = 0;
     for (const e of all("*", main)) {
       if (!shown(e)) continue;
-      if (e.matches("tr,[role=row],button,input,select,textarea,a[href],svg,img,canvas,video,iframe,object"))
+      if (e.matches("button,input,select,textarea,tr,[role=row],svg,img,canvas") || own(e).length) parts++;
+      if (!e.childNodes.length && (style(e).backgroundImage !== "none" || rgba(style(e).backgroundColor)[3])) {
+        // A bar drawn as a plain coloured block.
+        mark(seen(e));
+        parts++;
+      } else if (e.matches("tr,[role=row],button,input,select,textarea,a[href],svg,img,canvas,video,iframe,object"))
         mark(seen(e));
       else
         for (const n of own(e)) {
@@ -414,9 +423,12 @@ function look({ need, touch, daily }) {
         for (let to = x, low = Infinity; to < wide && (low = Math.min(low, depth[to])); to++)
           if (low * (to - x + 1) > most.n) most = { n: low * (to - x + 1), w: to - x + 1, h: low };
     }
+    // A short list, three figures and a page of settings are right as they are. What is told is a page that has next to nothing
+    // on it, or one that waits to be told what to show, in the place of what it could show.
+    const waits = parts < 6 || all(".hd-empty:not([role=alert])", main).some(shown);
     // More room is left on the larger window by a page that is right on the smaller.
     const share = most.n / (wide * high || 1);
-    if (share >= (innerWidth < 1600 ? 0.5 : 0.65))
+    if (waits && share >= (innerWidth < 1600 ? 0.5 : 0.65))
       say(
         "S01",
         `${Math.round(share * 100)}% of the page stands empty in one piece of ${most.w * one}×${most.h * one}px: show there what the page is for`,

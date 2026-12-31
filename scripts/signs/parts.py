@@ -12,7 +12,7 @@ D = bpy.data
 UP = math.pi / 2
 F = (UP, 0, 0)  # an axis towards the reader
 S = (0, UP, 0)  # an axis to the side
-SIZE = 208  # 104 px on a screen of two points a pixel, the largest place a sign has
+SIZE = 248  # 124 px on a screen of two points a pixel, the largest place a sign has
 
 
 def lin(h):
@@ -60,7 +60,8 @@ def ring(R, r, loc, m, rot=(0,0,0)):
 
 def materials():
     return dict(main=mat('main', '#12a95e', .15, .3, 1), deep=mat('deep', '#0c5c39', .2, .35, .8), warm=mat('warm', '#f5a56c', 1, .3),
-                steel=mat('steel', '#d5dbdd', 1, .24), china=mat('china', '#fbf5ea', 0, .12, 1), ink=mat('ink', '#1c2322', .2, .3, .6))
+                steel=mat('steel', '#d5dbdd', 1, .24), china=mat('china', '#fbf5ea', 0, .12, 1), ink=mat('ink', '#1c2322', .2, .3, .6),
+                rubber=mat('rubber', '#5a6563', .1, .45, .4))  # lighter than ink, to be seen on a dark page
 
 
 def bushing(M, x, y, z, s=1.0):
@@ -89,7 +90,7 @@ def tank(M):
 
 def cable(M):
     box((2.0, .16, 2.2), (0, .5, .2), M['steel'], .05); box((1.5, .95, 1.75), (0, -.02, .2), M['main'], .1); box((1.12, .1, 1.2), (0, -.5, .26), M['deep'], .06)
-    for x in (-.42, .42): cyl(.24, .24, (x, -.05, -.76), M['steel']); cyl(.155, .6, (x, -.05, -1.1), M['ink'])
+    for x in (-.42, .42): cyl(.24, .24, (x, -.05, -.76), M['steel']); cyl(.155, .6, (x, -.05, -1.1), M['rubber'])
 
 def mono(M):
     box((.95, .85, 2.5), (0, 0, 0), M['main'], .08); box((1.12, 1.02, .2), (0, 0, 1.3), M['steel'], .05); box((1.12, 1.02, .2), (0, 0, -1.3), M['steel'], .05); box((.6, .1, .75), (0, -.44, .5), M['deep'], .05)

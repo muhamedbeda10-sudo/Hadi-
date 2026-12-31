@@ -126,6 +126,7 @@ describe("colours", () => {
   });
   it("types no grey with a colour in the styles of the dark", () => {
     const styles = readdirSync("src/styles")
+      .filter((f) => f.endsWith(".css"))
       .map((f) => readFileSync(`src/styles/${f}`, "utf8"))
       .join("\n");
     const dark = [...styles.matchAll(/\.hd-root\[data-theme="dark"\][^{]*\{([^}]*)\}/g)].map((m) => m[1]).join(";");

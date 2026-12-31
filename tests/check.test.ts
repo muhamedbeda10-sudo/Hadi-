@@ -263,6 +263,8 @@ describe("hadi-check, the application's own colours", () => {
     expect(a.run().code).toBe(0);
     a.write(says("**Colours:** its own, the owner's word of 2 January 2027."));
     expect(a.run().code).toBe(0);
+    a.write(says("`Colours: its own, the owner's word of January 2, 2027.`"));
+    expect(a.run().code).toBe(0);
     for (const old of ["its own, the owner's word of 2026-12-26.", "its own."]) {
       a.write(says(`Colours: ${old}`));
       expect(a.run().code).toBe(1);
@@ -286,13 +288,27 @@ describe("hadi-check, the application's own colours", () => {
       "lib/style.ts": "const day = {};\nexport const mine = {\n  dark: day,\n  shape: { frame: '2px' },\n};",
       "app/d.tsx": "<HadiProvider look={mine} theme={x}>",
       "lib/e.ts": 'export const own: AppLook = { signs: { warm: "#c98a52" }, assistant: [] };',
+      "lib/f.ts":
+        'export const f: AppLook = { shape: { frame: "2px" }, light, dark };\nconst weight = { light: 300, dark: 700 };',
+      "lib/g.ts":
+        'root.style.setProperty("--hd-brand", "#123456");\nconst s = { ["--hd-bg" as string]: "#fff" };\nconst ink = "var(--hd-text, #111111)";',
       "lib/other.ts": 'export const map = { light: { bg: "#fff" } };',
     });
     expect(
       ownColours(root)
         .map((f: { file: string; line: number }) => `${f.file}:${f.line}`)
         .sort(),
-    ).toEqual(["app/a.tsx:1", "app/b.css:1", "app/b.css:3", "app/c.tsx:1", "lib/e.ts:1", "lib/style.ts:3"]);
+    ).toEqual([
+      "app/a.tsx:1",
+      "app/b.css:1",
+      "app/b.css:3",
+      "app/c.tsx:1",
+      "lib/e.ts:1",
+      "lib/f.ts:1",
+      "lib/g.ts:1",
+      "lib/g.ts:2",
+      "lib/style.ts:3",
+    ]);
   });
   it("leaves a colour alone that tells products apart, where its line says so, and a look of corners", () => {
     const { root } = app({
@@ -314,12 +330,12 @@ describe("hadi-check, the page's name", () => {
   it("finds it written on the page where the menu shows it, and leaves a record's and a page outside the menu", () => {
     const a = app({
       "menu.tsx":
-        'export const PAGES = [{ href: "/nest", label: "Nest", sign: <Sign name="sheet" /> }, { href: "/new", label: t("nav.new") }];\nconst fields = [{ label: "Colour" }];',
+        'export const PAGES = [{ href: "/nest", label: "Nest", sign: <Sign name="sheet" /> }, { href: "/new", label: t("nav.new"), icon: <Plus /> }];\nconst path = [{ label: "Suppliers", href: "/suppliers" }];\nconst fields = [{ label: "Colour" }];',
       "app/nest.tsx": '<PageHead named title="Nest" sub="Any parts" />',
       "app/new.tsx": '<PageHead\n  named\n  title={t("nav.new")} />',
       "app/own.tsx": '<h1 className="x">\n  Nest\n</h1>',
       "app/right.tsx":
-        '<><PageHead title="Nest" /><PageHead named title={order.number} /><PageHead named title={name ?? "Nest"} /><PageHead named title="Colour" /><PageHead named={false} title="Nest" /></>',
+        '<><PageHead title="Nest" /><PageHead named title={order.number} /><PageHead named title={name ?? "Nest"} /><PageHead named title="Colour" /><PageHead named title="Suppliers" /><PageHead title="Nest" sub="not named yet" /><PageHead named={false} title="Nest" /></>',
       "app/why.tsx": '// hadi-ok: this one is printed\n<PageHead named title="Nest" />',
     });
     const found = look(a.root).filter((f: { rule: string }) => f.rule === "name");

@@ -14,7 +14,7 @@ or with a file in the place of the pages that signs in and names the views, the 
 
 | No. | What it measures |
 |---|---|
-| S01 | In part: the page does not write its own name where the menu shows it, and no single piece of half the page or more stands empty on a desk |
+| S01 | In part: the page does not write its own name where the menu shows it, and on a desk no single piece of half the page or more stands empty where the page waits for a choice or has next to nothing on it |
 | S02 | The table runs to the foot of the window, its head and its total stay in sight |
 | S03 | Enough rows in view: 7 at 1280×720 and 13 at 1890×930, where the page has no figure of its own agreed |
 | S04 | The page never scrolls sideways, at any width, nor a daily table at 1280 |
