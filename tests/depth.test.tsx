@@ -1,6 +1,18 @@
+import { existsSync, readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Component, type FormEvent, lazy, type ReactElement, type ReactNode, Suspense, useState, version } from "react";
+import {
+  Component,
+  type FormEvent,
+  lazy,
+  type ReactElement,
+  type ReactNode,
+  Suspense,
+  useLayoutEffect,
+  useEffect,
+  useState,
+  version,
+} from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToReadableStream } from "react-dom/server.browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +20,7 @@ import * as H from "../src";
 import { DataPage } from "../src/templates";
 import { besideOf } from "../src/core/story";
 import { subjectOf } from "../src/core/explains";
+import { movedUnder } from "../src/foundation/press";
 
 const show = (ui: ReactElement, p: Partial<H.HadiConfig> = {}) =>
   render(
@@ -32,10 +45,56 @@ describe("signs", () => {
     expect(all).toHaveLength(H.SIGNS.length + 1);
     for (const s of all) {
       expect(s.innerHTML).not.toMatch(/NaN|undefined|Infinity/);
-      expect(s.querySelectorAll("path,ellipse,circle").length).toBeGreaterThan(2);
+      // A part is a picture, named in the styles.
+      if (s.hasAttribute("data-part"))
+        expect(existsSync(`src/styles/signs/${s.getAttribute("data-part")}.webp`)).toBe(true);
+      else expect(s.querySelectorAll("path,ellipse,circle").length).toBeGreaterThan(2);
     }
     expect(all[0]).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("img", { name: "The plant" })).toBeInTheDocument();
+  });
+  it("draws a part as a picture, unless a model of one's own is given", () => {
+    const { container } = show(
+      <>
+        <H.Sign name="tank" label="Tank" />
+        <H.Sign name="tank">
+          <H.SignBox of="main" from={[-5, -5, -5]} to={[5, 5, 5]} />
+        </H.Sign>
+      </>,
+    );
+    const [picture, own] = container.querySelectorAll("svg.hd-sign") as unknown as [Element, Element];
+    expect(screen.getByRole("img", { name: "Tank" })).toBe(picture);
+    expect(picture).toBeEmptyDOMElement();
+    expect(own).not.toHaveAttribute("data-part");
+    expect(own.querySelectorAll("path").length).toBeGreaterThan(2);
+    const css = readFileSync("src/styles/depth.css", "utf8"),
+      named = [...css.matchAll(/data-part="([\w-]+)"\]\{background-image:url\("\.\/signs\/([\w-]+)\.webp"\)/g)];
+    expect(named.map(([, name]) => name).sort()).toEqual(
+      H.SIGNS.filter((n) => existsSync(`src/styles/signs/${n}.webp`)).sort(),
+    );
+    expect(named.every(([, name, file]) => name === file)).toBe(true);
+    expect(named).toHaveLength(7);
+  });
+});
+describe("a section", () => {
+  it("is as it was without a sign and a line, and has them where they are given", () => {
+    const { container } = show(
+      <>
+        <H.Section title="Plain" />
+        <H.Section title="Tank" sign={<H.Sign name="tank" />} hue={2} />
+        <H.Section title="All" hue="main" />
+      </>,
+    );
+    const [plain, tank, all] = container.querySelectorAll(".hd-section") as unknown as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    expect(plain.outerHTML).toBe('<section class="hd-section"><header><h2>Plain</h2></header></section>');
+    expect(screen.getByRole("heading", { name: "Tank" })).toBeInTheDocument();
+    expect(tank.querySelector("header")!.firstElementChild).toHaveAttribute("data-part", "tank");
+    expect(tank.style.getPropertyValue("--hd-section-line")).toBe("var(--hd-hue-3)");
+    expect(all.style.getPropertyValue("--hd-section-line")).toBe("var(--hd-brand)");
   });
 });
 
@@ -388,6 +447,552 @@ describe("the side panel", () => {
     await u.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "A-2" })).toHaveFocus());
   });
+  it("steps by the keys too, but never from a field or under a window", async () => {
+    const u = userEvent.setup(),
+      go = vi.fn();
+    show(
+      <H.SidePanel title="B" onClose={() => {}} steps={{ keys: ["A", "B", "C"], now: "B", onGo: go }}>
+        <input aria-label="note" />
+      </H.SidePanel>,
+    );
+    await u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(go.mock.calls).toEqual([["C"]]);
+    await u.keyboard("{ArrowUp}");
+    await u.click(screen.getByRole("textbox", { name: "note" }));
+    await u.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    expect(go).toHaveBeenCalledTimes(1);
+  });
+  it("hears no key while it is kept hidden behind another, and still asks about its typed words", async () => {
+    const u = userEvent.setup(),
+      go = vi.fn(),
+      closeA = vi.fn(),
+      closeB = vi.fn(),
+      open = vi.fn(),
+      frame = (hidden: boolean) => (
+        <H.HadiProvider theme="light">
+          <H.Beside
+            panel={
+              <>
+                <div style={{ display: hidden ? "none" : "contents" }}>
+                  <H.SidePanel
+                    title="Order"
+                    dirty
+                    onClose={closeA}
+                    steps={{ keys: ["A", "B"], now: "A", onGo: go }}
+                    children="body"
+                  />
+                </div>
+                {hidden && <H.SidePanel title="Part" onClose={closeB} children="body" />}
+              </>
+            }
+          >
+            <H.DataTable
+              label="Orders"
+              rows={[{ id: "A" }, { id: "B" }]}
+              rowKey={(r) => r.id}
+              columns={[{ id: "id", header: "Order", value: (r) => r.id }]}
+              onOpen={(r) => open(r.id)}
+            />
+          </H.Beside>
+        </H.HadiProvider>
+      ),
+      { rerender } = render(frame(true));
+    await u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await u.keyboard("{Escape}");
+    await waitFor(() => expect(closeB).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(closeA).not.toHaveBeenCalled();
+    await u.click(screen.getByRole("button", { name: "B" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(open).not.toHaveBeenCalled();
+    rerender(frame(false));
+    (document.activeElement as HTMLElement).blur();
+    await u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(go).toHaveBeenCalledWith("B"));
+  });
+  describe("asks for typed words that another panel would take with it", () => {
+    const say = vi.fn(),
+      Quiet = ({ onClick, ...rest }: React.ComponentProps<"a">) => (
+        <a
+          {...rest}
+          onClick={(e) => {
+            onClick?.(e);
+            if (!e.defaultPrevented) say("page");
+            e.preventDefault();
+          }}
+        />
+      ),
+      table = (label: string, keys: string[]) => (
+        <H.DataTable
+          label={label}
+          rows={keys.map((id) => ({ id }))}
+          rowKey={(r) => r.id}
+          columns={[{ id: "id", header: "Id", value: (r) => r.id }]}
+          onOpen={(r) => say(r.id)}
+        />
+      ),
+      order = (more: Partial<H.SidePanelProps>, children: ReactNode = "order") => (
+        <H.SidePanel
+          title="Order 1"
+          panelKey="1"
+          full="/1"
+          steps={over(orders())}
+          onClose={() => say("closed")}
+          {...more}
+        >
+          {children}
+        </H.SidePanel>
+      ),
+      part = (more: Partial<H.SidePanelProps>) => (
+        <H.SidePanel title="Lid" panelKey="lid" full="/lid" onClose={() => say("part closed")} {...more}>
+          part
+        </H.SidePanel>
+      ),
+      kept = (front: Partial<H.SidePanelProps> | "orders" | "parts", dirty = true) => (
+        <H.Beside
+          panel={
+            <>
+              <div style={{ display: "none" }}>{order({ dirty })}</div>
+              {part(
+                front === "orders" ? { steps: over(orders()) } : front === "parts" ? { steps: over(parts()) } : front,
+              )}
+            </>
+          }
+        >
+          {table("Orders", ["1", "2"])}
+        </H.Beside>
+      ),
+      inIt = (outer: Partial<H.SidePanelProps>, dirty: boolean, straight = false) => (
+        <H.Beside
+          panel={order(
+            { back: { to: "List", onBack: () => say("back") }, ...outer },
+            straight ? part({ dirty }) : <H.Beside panel={part({ dirty })}>{table("Parts", ["lid", "base"])}</H.Beside>,
+          )}
+        >
+          {table("Orders", ["1", "2"])}
+        </H.Beside>
+      ),
+      draw = (page: ReactNode) =>
+        render(
+          <H.HadiProvider theme="light" link={Quiet}>
+            {page}
+          </H.HadiProvider>,
+        ),
+      press = (role: string, name: string, at = 0) => fireEvent.click(screen.getAllByRole(role, { name })[at]!),
+      /** The question says whose words they are, holds what was pressed, and lets it go on. */
+      asks = async (whose: string, then: string) => {
+        const ask = await screen.findByRole("alertdialog");
+        expect(ask).toHaveTextContent(whose);
+        expect(say).not.toHaveBeenCalled();
+        fireEvent.click(within(ask).getByRole("button", { name: "Discard" }));
+        await waitFor(() => expect(say.mock.calls).toEqual([[then]]));
+      },
+      goes = async (then: string) => {
+        await act(async () => {});
+        expect(screen.queryByRole("alertdialog")).toBeNull();
+        expect(say.mock.calls).toEqual([[then]]);
+      },
+      back = { to: "Order 1", onBack: () => say("back") },
+      over = (keys: string[]) => ({ keys, now: keys[0]!, onGo: () => say("on") });
+    // Keys of its own for each: a step just taken is gone on from.
+    let nth = 0;
+    const orders = () => [`first ${nth}`, `second ${nth}`],
+      parts = () => [`lid ${nth}`, `base ${nth}`];
+    beforeEach(() => {
+      nth++;
+      say.mockClear();
+    });
+    it.each([
+      ["the one in front becomes a page", {}, () => press("link", "Open as a page"), "page"],
+      ["it is closed and has a way back", { back }, () => press("button", "Close"), "part closed"],
+      ["both step over the same rows", "orders" as const, () => press("button", "The row after"), "on"],
+    ])("of a hidden one, when %s", async (_, front, act, then) => {
+      draw(kept(front));
+      act();
+      await asks("Order 1", then);
+    });
+    it.each([
+      ["it is closed alone", {}, true, () => press("button", "Close"), "part closed"],
+      ["it goes back", { back }, true, () => press("button", "Back: Order 1"), "back"],
+      ["it steps over its own parts", "parts" as const, true, () => press("button", "The row after"), "on"],
+      ["nothing is typed", { back }, false, () => press("button", "Close"), "part closed"],
+    ])("and not of a hidden one, when %s", async (_, front, dirty, act, then) => {
+      draw(kept(front, dirty));
+      act();
+      await goes(then);
+    });
+    it("of all of them in one question that names each", async () => {
+      draw(kept({ back, dirty: true }));
+      press("button", "Close");
+      expect(await screen.findByRole("alertdialog")).toHaveTextContent(/Lid.*Order 1/);
+      await asks("Lid", "part closed");
+    });
+    it("of one in the list of another frame, and of the page under a window", async () => {
+      const { unmount } = draw(
+        <H.Beside
+          panel={order(
+            {},
+            <H.Beside>{<H.Beside panel={part({ dirty: true })}>{table("Parts", ["lid"])}</H.Beside>}</H.Beside>,
+          )}
+        >
+          {table("Orders", ["1", "2"])}
+        </H.Beside>,
+      );
+      press("button", "Close");
+      await asks("Lid", "closed");
+      unmount();
+      say.mockClear();
+      draw(
+        <>
+          {order({ dirty: true })}
+          <H.Dialog open title="Window" onClose={() => {}}>
+            {part({})}
+          </H.Dialog>
+        </>,
+      );
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Open as a page" }));
+      await asks("Order 1", "page");
+    });
+    describe.each([
+      ["straight", true],
+      ["in a frame of its own", false],
+    ])("of one that stands in it, %s", (_, straight) => {
+      it.each([
+        ["closed", () => press("button", "Close"), "closed"],
+        ["stepped", () => press("button", "The row after"), "on"],
+        ["gone back", () => press("button", "Back: List"), "back"],
+        ["made a page", () => press("link", "Open as a page"), "page"],
+        ["left for another row", () => press("button", "2"), "2"],
+      ])("when the outer one is %s", async (_, act, then) => {
+        draw(inIt({}, true, straight));
+        act();
+        await asks("Lid", then);
+      });
+      it("of the outer one, when the inner one becomes a page, and nothing when nothing is typed", async () => {
+        const { unmount } = draw(inIt({ dirty: true }, false, straight));
+        press("link", "Open as a page", 1);
+        await asks("Order 1", "page");
+        unmount();
+        say.mockClear();
+        draw(inIt({}, false, straight));
+        press("button", "Close");
+        await goes("closed");
+      });
+    });
+  });
+  it("counts a step only once it was taken: after a no to the application's own question it asks for the same row", async () => {
+    const u = userEvent.setup(),
+      asked = vi.fn();
+    function Page() {
+      const [confirm, question] = H.useConfirm(),
+        [now, setNow] = useState("n1");
+      return (
+        <>
+          <H.SidePanel
+            title={now}
+            onClose={() => {}}
+            steps={{
+              keys: ["n1", "n2", "n3"],
+              now,
+              onGo: async (to) => {
+                asked(to);
+                if (await confirm({ title: "Leave it?", confirm: "Leave" })) setNow(to);
+              },
+            }}
+            children="body"
+          />
+          {question}
+        </>
+      );
+    }
+    show(<Page />);
+    const next = () => u.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    await next();
+    await u.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await next();
+    expect(asked.mock.calls).toEqual([["n2"], ["n2"]]);
+    await screen.findByRole("alertdialog");
+    await u.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await next();
+    expect(asked).toHaveBeenLastCalledWith("n2");
+    await u.click(await screen.findByRole("button", { name: "Leave" }));
+    await screen.findByRole("heading", { name: "n2" });
+    await next();
+    expect(asked).toHaveBeenLastCalledWith("n3");
+  });
+  it("goes on by fast presses from the row that is not drawn yet, with another panel on the page too", () => {
+    const went = vi.fn(),
+      steps = { keys: ["m1", "m2", "m3", "m4"], now: "m1", onGo: went };
+    show(
+      <>
+        <H.SidePanel title="Other" onClose={() => {}} children="other" />
+        <H.SidePanel title="Row" onClose={() => {}} steps={steps} children="row" />
+      </>,
+    );
+    const next = screen.getByRole("button", { name: "The row after" });
+    fireEvent.click(next);
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(went.mock.calls).toEqual([["m2"], ["m3"], ["m4"]]);
+  });
+  it("reads the panel by a wheel over its head, and leaves the page to a panel with nothing more to read", () => {
+    const { container } = show(
+        <H.SidePanel title="A" onClose={() => {}} actions={<textarea aria-label="note" />} children="body" />,
+      ),
+      body = container.querySelector<HTMLElement>(".hd-panel-body")!,
+      by = vi.fn(),
+      wheel = (on: string) => fireEvent.wheel(container.querySelector(on)!, { deltaY: 120 });
+    body.scrollBy = by;
+    expect(wheel(".hd-panel-head")).toBe(true);
+    // Whole in the window beside a list it keeps the page still all the same.
+    const beside = show(<H.Beside panel={<H.SidePanel title="B" onClose={() => {}} children="body" />}>list</H.Beside>);
+    beside.container.querySelector<HTMLElement>(".hd-panel-body")!.scrollBy = vi.fn();
+    expect(fireEvent.wheel(beside.container.querySelector(".hd-panel-head")!, { deltaY: 120 })).toBe(false);
+    // Over a room that the application gives the panel, too; its body has the browser's own way.
+    expect(fireEvent.wheel(beside.container.querySelector(".hd-panel")!, { deltaY: 120 })).toBe(false);
+    expect(fireEvent.wheel(beside.container.querySelector(".hd-panel-body")!, { deltaY: 120 })).toBe(true);
+    Object.defineProperty(body, "scrollHeight", { value: 900 });
+    body.style.overflowY = "auto";
+    expect(wheel(".hd-panel-head")).toBe(false);
+    expect(wheel(".hd-actions")).toBe(false);
+    expect(by).toHaveBeenCalledTimes(2);
+    expect(by).toHaveBeenLastCalledWith({ top: 120, behavior: "instant" });
+    // A field in there that scrolls by itself goes first, to its end.
+    const note = screen.getByRole("textbox", { name: "note" });
+    note.style.overflowY = "auto";
+    Object.defineProperties(note, { scrollHeight: { value: 300 }, clientHeight: { value: 40 } });
+    expect(fireEvent.wheel(note, { deltaY: 120 })).toBe(true);
+    expect(by).toHaveBeenCalledTimes(2);
+    note.scrollTop = 260;
+    expect(fireEvent.wheel(note, { deltaY: 120 })).toBe(false);
+    expect(by).toHaveBeenCalledTimes(3);
+  });
+  it("keeps the page under a panel of the application's own frame that stands still, and under the assistant", () => {
+    const { container } = show(
+        <>
+          <div data-testid="frame">
+            <H.SidePanel title="A" onClose={() => {}} children="body" />
+          </div>
+          <H.Assistant turns={[]} onSend={() => {}} onClose={() => {}} />
+        </>,
+      ),
+      wheel = (on: string, more = {}) =>
+        fireEvent.wheel(container.querySelector(on)!, { deltaY: 120, ...more }) ? "page" : "held",
+      frame = screen.getByTestId("frame"),
+      assistant = container.querySelector<HTMLElement>(".hd-assistant")!;
+    for (const of of container.querySelectorAll<HTMLElement>(".hd-panel-body,.hd-assistant-list"))
+      of.scrollBy = vi.fn();
+    const all = () =>
+      [".hd-panel-head", ".hd-panel-body", ".hd-assistant-head", ".hd-assistant-list"].map((s) => wheel(s));
+    // One that goes up with the page leaves the page its wheel.
+    expect(all()).toEqual(["page", "page", "page", "page"]);
+    frame.style.position = "sticky";
+    assistant.style.position = "fixed";
+    expect(all()).toEqual(["held", "held", "held", "held"]);
+    // Ctrl and the wheel make the page larger, and sideways is not reading.
+    expect(wheel(".hd-panel-head", { ctrlKey: true })).toBe("page");
+    expect(wheel(".hd-panel-head", { deltaX: 300 })).toBe("page");
+    // What still has more to read is read by the browser's own way, and by the wheel over the head.
+    const body = container.querySelector<HTMLElement>(".hd-panel-body")!;
+    Object.defineProperty(body, "scrollHeight", { value: 900 });
+    body.style.overflowY = "auto";
+    expect(wheel(".hd-panel-body")).toBe("page");
+    expect(wheel(".hd-panel-head")).toBe("held");
+    expect(body.scrollBy).toHaveBeenLastCalledWith({ top: 120, behavior: "instant" });
+    // In a window that scrolls by itself the short panel goes up with the rest of it.
+    const drawer = frame.parentElement!;
+    body.style.overflowY = frame.style.position = "";
+    drawer.style.position = "fixed";
+    expect(wheel(".hd-panel-head")).toBe("held");
+    drawer.style.overflowY = "auto";
+    Object.defineProperty(drawer, "scrollHeight", { value: 900 });
+    expect([wheel(".hd-panel-head"), wheel(".hd-panel-body")]).toEqual(["page", "page"]);
+    // One that is sticky in there stands still again.
+    frame.style.position = "sticky";
+    expect(wheel(".hd-panel-head")).toBe("held");
+    // Where a part of it is out of sight the page has to move for the rest.
+    frame.querySelector<HTMLElement>(".hd-panel")!.getBoundingClientRect = () =>
+      ({ top: 200, bottom: window.innerHeight + 200 }) as DOMRect;
+    expect(wheel(".hd-panel-head")).toBe("page");
+  });
+  it("stops the second press before a listener that a page adds to the window in an effect", () => {
+    const heard = vi.fn();
+    function Page() {
+      const [open, setOpen] = useState(true);
+      useEffect(() => {
+        window.addEventListener("click", heard, true);
+        return () => window.removeEventListener("click", heard, true);
+      }, []);
+      return (
+        <H.Dialog
+          open={open}
+          onClose={() => {}}
+          title="W"
+          actions={<button onClick={() => setOpen(false)}>Done</button>}
+        >
+          x
+        </H.Dialog>
+      );
+    }
+    const at = (key: string) => (
+        <H.HadiProvider key={key} theme="light">
+          <Page />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(at("1"));
+    // Another provider in its place listens anew, before what stands in it.
+    rerender(at("2"));
+    const press = (on: Element) => {
+      const at = { clientX: 40, clientY: 40, isPrimary: true, detail: 1 };
+      fireEvent.pointerDown(on, at);
+      fireEvent.pointerUp(on, at);
+      fireEvent.click(on, at);
+    };
+    press(screen.getByRole("button", { name: "Done" }));
+    expect(heard).toHaveBeenCalledTimes(1);
+    press(document.body);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+  it("becomes a page by a link, which asks about typed words in this tab and not for a new one", async () => {
+    const u = userEvent.setup(),
+      pressed = vi.fn(),
+      App = ({ href, onClick, ...rest }: React.ComponentProps<"a">) => (
+        <a
+          href={href}
+          {...rest}
+          onClick={(e) => {
+            onClick?.(e);
+            if (!e.defaultPrevented) pressed(href, e.ctrlKey);
+            e.preventDefault();
+          }}
+        />
+      ),
+      panel = (dirty: boolean) => (
+        <H.HadiProvider theme="light" link={App}>
+          <H.SidePanel title="A" full="/orders/A" dirty={dirty} onClose={() => {}} children="body" />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(panel(false)),
+      link = () => screen.getByRole("link", { name: "Open as a page" });
+    expect(link()).toHaveAttribute("href", "/orders/A");
+    await u.click(link());
+    expect(pressed).toHaveBeenCalledTimes(1);
+    rerender(panel(true));
+    await u.keyboard("{Control>}");
+    await u.click(link());
+    await u.keyboard("{/Control}");
+    expect(pressed).toHaveBeenLastCalledWith("/orders/A", true);
+    await u.click(link());
+    expect(pressed).toHaveBeenCalledTimes(2);
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(pressed).toHaveBeenCalledTimes(2);
+    await u.click(link());
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(pressed).toHaveBeenCalledTimes(3));
+  });
+  it("goes back to what was open in it before, and asks first", async () => {
+    const u = userEvent.setup(),
+      back = vi.fn(),
+      panel = (dirty: boolean) => (
+        <H.HadiProvider theme="light">
+          <H.SidePanel title="Lid" dirty={dirty} back={{ to: "WO-1", onBack: back }} onClose={() => {}} children="x" />
+        </H.HadiProvider>
+      ),
+      { rerender } = render(panel(true));
+    await u.click(screen.getByRole("button", { name: "Back: WO-1" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(back).not.toHaveBeenCalled();
+    rerender(panel(false));
+    await new Promise((r) => setTimeout(r, 450));
+    await u.click(screen.getByRole("button", { name: "Back: WO-1" }));
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+  it("finds the place and what was pressed again on the way back, and opens a new thing at its top", async () => {
+    const u = userEvent.setup();
+    function Order() {
+      const [part, setPart] = useState<string | null>(null);
+      return (
+        <H.SidePanel
+          title={part ?? "WO-1"}
+          panelKey={part ?? "WO-1"}
+          back={part ? { to: "WO-1", onBack: () => setPart(null) } : undefined}
+          onClose={() => {}}
+        >
+          {part ? (
+            <p>its part</p>
+          ) : (
+            ["Frame", "Lid"].map((p) => <button key={p} onClick={() => setPart(p)} children={p} />)
+          )}
+        </H.SidePanel>
+      );
+    }
+    const { container } = show(<Order />),
+      body = container.querySelector<HTMLElement>(".hd-panel-body")!;
+    body.scrollTop = 120;
+    await u.click(screen.getByRole("button", { name: "Lid" }));
+    expect(body.scrollTop).toBe(0);
+    expect(screen.getByRole("heading", { name: "Lid" })).toHaveFocus();
+    await new Promise((r) => setTimeout(r, 450));
+    await u.click(screen.getByRole("button", { name: "Back: WO-1" }));
+    expect(body.scrollTop).toBe(120);
+    expect(screen.getByRole("button", { name: "Lid" })).toHaveFocus();
+  });
+  it("asks before another row of the list, or a control in it, takes the place of typed words", async () => {
+    const u = userEvent.setup(),
+      part = vi.fn();
+    function Inside({ name = "Lid" }) {
+      const leave = H.useLeave();
+      return <button onClick={() => leave(part)}>{name}</button>;
+    }
+    function Page() {
+      const [open, setOpen] = useState("A-1");
+      return (
+        <H.Beside
+          panel={
+            <H.SidePanel title={`Order ${open}`} panelKey={open} dirty onClose={() => {}}>
+              <Inside />
+            </H.SidePanel>
+          }
+        >
+          <Inside name="Card" />
+          {/* A frame of its own that has no panel hears the one round it. */}
+          <H.Beside>{table({ onOpen: (r) => setOpen(r.id), openKey: open })}</H.Beside>
+        </H.Beside>
+      );
+    }
+    show(<Page />);
+    // The open row too: a press on it may close the panel, or lead back from a part of it.
+    await u.click(screen.getByRole("button", { name: "A-1" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    // And a control that stands beside the panel.
+    await u.click(screen.getByRole("button", { name: "Card" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(part).not.toHaveBeenCalled();
+    await u.click(screen.getByRole("button", { name: "A-2" }));
+    await u.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("heading", { name: "Order A-1" })).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: "Lid" }));
+    expect(part).not.toHaveBeenCalled();
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(part).toHaveBeenCalledTimes(1));
+    await u.click(screen.getByRole("button", { name: "A-2" }));
+    await u.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Order A-2" })).toBeInTheDocument());
+  });
+  it("says that the rest is on its way", () => {
+    const { container } = show(
+      <H.SidePanel title="A" waiting onClose={() => {}}>
+        known
+      </H.SidePanel>,
+    );
+    expect(container.querySelector(".hd-panel-body")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByText("known")).toBeInTheDocument();
+    expect(screen.getByText("Loading")).toBeInTheDocument();
+  });
   it("asks before typed words are lost", async () => {
     const u = userEvent.setup();
     show(<List dirty />);
@@ -651,6 +1256,132 @@ describe("the side panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }), { ...at, detail: 1 });
     expect(send).not.toHaveBeenCalled();
   });
+  it("goes one step of a round by a double press, whatever button came under the hand", () => {
+    const went = vi.fn();
+    function Round() {
+      const [at, setAt] = useState<number | null>(0);
+      return at === null ? (
+        <button type="button" onClick={() => went("beneath")}>
+          Beneath
+        </button>
+      ) : (
+        <H.StepBar
+          label="Morning"
+          steps={["a", "b"]}
+          at={at}
+          onStep={(n) => (went(n), setAt(n < 2 ? n : null))}
+          onStop={() => went("stop")}
+        />
+      );
+    }
+    show(<Round />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    press(button("Next"), 100);
+    press(button("Back"), 100);
+    expect(went.mock.calls).toEqual([[1]]);
+    press(button("Done"), 300);
+    press(button("Beneath"), 300);
+    expect(went.mock.calls).toEqual([[1], [2]]);
+    press(button("Beneath"), 500);
+    expect(went).toHaveBeenLastCalledWith("beneath");
+  });
+  it("the stricter of two that move things by one press holds for both", () => {
+    const went = vi.fn();
+    function Two() {
+      const [at, setAt] = useState(0);
+      // As the tabs of a page that are drawn after the bar of steps.
+      useLayoutEffect(() => movedUnder(), [at]);
+      useLayoutEffect(() => movedUnder(true), [at]);
+      return (
+        <button type="button" onClick={() => (went(), setAt(at + 1))}>
+          Go on
+        </button>
+      );
+    }
+    show(<Two />);
+    press(screen.getByRole("button"), 100);
+    press(screen.getByRole("button"), 100);
+    expect(went).toHaveBeenCalledTimes(1);
+    press(screen.getByRole("button"), 300);
+    expect(went).toHaveBeenCalledTimes(2);
+  });
+  it("takes one value off that no row has any more by a double press, in a filter and in a table", async () => {
+    const orders = ["A", "B", "C", "D"].map((line) => ({ id: line, line }));
+    function Both() {
+      const [lines, setLines] = useState(["A", "B", "C"]),
+        [closed, setClosed] = useState(false),
+        left = orders.filter((o) => !closed || !["B", "C"].includes(o.line));
+      return (
+        <>
+          <button type="button" onClick={() => setClosed(true)}>
+            Close two
+          </button>
+          <H.MultiSelect
+            label="Lines"
+            value={lines}
+            onChange={setLines}
+            options={left.map((o) => ({ value: o.line, label: `Line ${o.line}` }))}
+          />
+          <H.DataTable
+            label="Orders"
+            rows={left}
+            rowKey={(o) => o.id}
+            columns={[
+              { id: "id", header: "Order", value: (o) => o.id },
+              { id: "line", header: "Line", value: (o) => o.line },
+            ]}
+          />
+        </>
+      );
+    }
+    show(<Both />);
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Line" }));
+    for (const name of [/^A/, /^B/, /^C/]) await userEvent.click(screen.getByRole("checkbox", { name }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Close two" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter: Line" }));
+    press(screen.getByRole("checkbox", { name: /^B/ }), 100);
+    press(screen.getByRole("checkbox", { name: /^C/ }), 100);
+    expect(screen.queryByRole("checkbox", { name: /^B/ })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: /^C/ })).toBeChecked();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: /^Lines/ }));
+    press(screen.getByRole("option", { name: "Line B" }), 300);
+    press(screen.getByRole("option", { name: "Line C" }), 300);
+    expect(screen.getAllByRole("option", { selected: true }).map((o) => o.textContent)).toEqual(["Line A", "Line C"]);
+  });
+  it("chooses all of a filter, and moves a column, once by a double press", async () => {
+    const orders = [
+      { id: "1", line: "A", due: "x" },
+      { id: "2", line: "B", due: "y" },
+    ];
+    show(
+      <H.DataTable
+        name="twice"
+        label="Orders"
+        rows={orders}
+        rowKey={(r) => r.id}
+        columns={[
+          { id: "id", header: "Order", value: (r) => r.id, pinned: true },
+          { id: "line", header: "Line", value: (r) => r.line },
+          { id: "due", header: "Due", value: (r) => r.due },
+          { id: "more", header: "More", value: (r) => r.due },
+        ]}
+      />,
+    );
+    const heads = () => screen.getAllByRole("columnheader").map((h) => h.textContent!.trim());
+    press(screen.getByRole("button", { name: "Columns" }), 50);
+    press(screen.getByRole("button", { name: "Move to the end: Line" }), 100);
+    press(screen.getByRole("button", { name: "Move to the end: Due" }), 100);
+    expect(heads()).toEqual(["Order", "Due", "Line", "More"]);
+    press(screen.getByRole("button", { name: "Move to the end: Line" }), 300);
+    expect(heads()).toEqual(["Order", "Due", "More", "Line"]);
+    await userEvent.keyboard("{Escape}");
+    press(screen.getByRole("button", { name: "Filter: Line" }), 400);
+    press(screen.getByRole("button", { name: "Choose all" }), 500);
+    press(screen.getByRole("checkbox", { name: /^A/ }), 500);
+    expect(screen.getByRole("checkbox", { name: /^A/ })).toBeChecked();
+  });
   it("undoes, and deletes a line of a form, once by a double press", () => {
     const did = vi.fn();
     show(
@@ -688,6 +1419,49 @@ describe("the side panel", () => {
     press(screen.getByRole("button", { name: "Remove x.pdf" }), 300);
     press(screen.getByRole("button", { name: "Remove y.pdf" }), 300);
     expect(did.mock.calls.flat()).toEqual(["1", "bc", "yz"]);
+  });
+  it("asks a next question, or opens a conversation, by a double press, and presses nothing of what comes there", () => {
+    const applied = vi.fn(),
+      asked = vi.fn();
+    function Talk() {
+      const [turns, setTurns] = useState<H.Turn[]>([{ id: "1", from: "assistant", text: "Two are late." }]);
+      const more = () =>
+        setTurns([
+          {
+            id: "2",
+            from: "assistant",
+            body: <H.Proposal title="Move it" applyLabel="Carry it out" onApply={applied} onDiscard={() => {}} />,
+          },
+        ]);
+      return (
+        <H.Assistant
+          turns={turns}
+          onSend={(q) => {
+            asked(q);
+            more();
+          }}
+          onClose={() => {}}
+          next={["Which ones?"]}
+          talks={[{ id: "t", title: "First", when: "2026-12-20" }]}
+          onTalk={more}
+        />
+      );
+    }
+    const carry = () => screen.getByRole("button", { name: "Carry it out" });
+    const { unmount } = show(<Talk />);
+    press(screen.getByRole("button", { name: "Which ones?" }), 100);
+    press(carry(), 100);
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(applied).not.toHaveBeenCalled();
+    unmount();
+    show(<Talk />);
+    press(screen.getByRole("button", { name: "Chats" }), 200);
+    press(screen.getByRole("button", { name: /First/ }), 300);
+    press(carry(), 300);
+    expect(applied).not.toHaveBeenCalled();
+    // Pressed in its own place it is meant.
+    press(carry(), 400);
+    expect(applied).toHaveBeenCalledTimes(1);
   });
   it("applies one proposal of the assistant by a double press, and takes one value", () => {
     const used = vi.fn();
@@ -1179,5 +1953,32 @@ describe("sums and sizes", () => {
     expect(button).toHaveAttribute("aria-busy", "true");
     await act(async () => done());
     expect(button).not.toHaveAttribute("aria-busy");
+  });
+});
+describe("before and after", () => {
+  const by = (c: HTMLElement) => c.querySelector<HTMLElement>(".hd-change-by");
+  it("draws both on one scale and says the difference, good only by `better`", () => {
+    const { container } = show(<H.BeforeAfter label="Days" before={14} after={7} better="less" />);
+    const bars = [...container.querySelectorAll<HTMLElement>(".hd-change-track > i")];
+    expect(bars.map((b) => b.style.inlineSize)).toEqual(["100%", "50%"]);
+    expect(by(container)).toHaveTextContent("−7");
+    expect(by(container)!.dataset.tone).toBe("success");
+    const plain = show(<H.BeforeAfter label="Days" before={7} after={14} />).container;
+    expect(by(plain)).toHaveTextContent("+7");
+    expect(by(plain)!.dataset.tone).toBeUndefined();
+  });
+  it("has no difference where one is not known, and says when nothing changed", () => {
+    const one = show(<H.BeforeAfter label="Days" before={null} after={7} />).container;
+    expect(by(one)).toBeNull();
+    expect(one).toHaveTextContent("—");
+    for (const [before, after] of [
+      [0, 0],
+      [0.1 + 0.2, 0.3],
+      [1000000, 1000000.001],
+    ] as const) {
+      const same = show(<H.BeforeAfter label="Days" before={before} after={after} better="less" />).container;
+      expect(by(same)).toHaveTextContent("no change");
+      expect(by(same)!.dataset.tone).toBeUndefined();
+    }
   });
 });

@@ -21,6 +21,7 @@ import { cx, toUnread } from "../foundation/hooks";
 import { goesWith } from "../foundation/press";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
+import { FilePicture } from "./picked";
 
 export interface FieldProps {
   label: string;
@@ -481,7 +482,7 @@ export function FileUpload({
         <ul className="hd-files">
           {files.map((f, i) => (
             <li key={`${f.name}${i}`}>
-              <Thumb file={f} />
+              <FilePicture file={f} size={36} />
               <span className="hd-grow hd-clip">{f.name}</span>
               <span className="hd-note">{Math.max(1, Math.round(f.size / 1024))} KB</span>
               {progress?.[f.name] !== undefined && <progress max={1} value={progress[f.name]} aria-label={f.name} />}
@@ -496,10 +497,4 @@ export function FileUpload({
       )}
     </div>
   );
-}
-function Thumb({ file }: { file: File }) {
-  const [url] = useState(() =>
-    file.type.startsWith("image/") && typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : null,
-  );
-  return url ? <img src={url} alt="" width={36} height={36} onLoad={() => URL.revokeObjectURL(url)} /> : null;
 }

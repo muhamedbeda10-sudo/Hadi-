@@ -37,7 +37,7 @@ For each thing the cases a person must see: late, missing, too much, unusual, no
 
 ### 6. The pages
 
-One job of the day for each page, named by the job and not by the table behind it. The menu is the order of the day, up to seven (in an application that exists, the order and the grouping people know, until the owner asks for another, or picks one on the card); the first page answers "what needs me now". A record has its own page, reached from a list or the search. Tabs are views of one job.
+One job of the day for each page, named by the job and not by the table behind it. The menu is the order of the day, up to seven (in an application that exists, the order and the grouping people know, until the owner asks for another, or picks one on the card); the first page answers "what needs me now". A record is no entry of the menu: it is reached from a list or the search. Pressed, it opens beside the list; enlarged, or opened by its address, it is a page ("Beside first, a page when enlarged" in `docs/guide.md`). Tabs are views of one job.
 
 **Then how the work on each page is divided, and what it shows.** Here a page becomes easy or stays a table with filters: give it the most thought of all.
 
@@ -78,14 +78,14 @@ Five lines, in this order, before anything is drawn. A line with nothing to say 
 1. **Where we stand:** up to four figures or steps, each against its plan.
 2. **What needs a look:** the cases of step 5, counted by reason, the worst first.
 3. **The work:** the rows, and what they are grouped by.
-4. **Why:** what opens beside a row, and which figures explain themselves.
+4. **Why:** what opens beside a row, with the two to four drawings it begins with and what opens from it, and which figures explain themselves.
 5. **What to do:** the page's one main action, and each row's answer in that row.
 
 Beside it: what the page does not show, where it went and why, and the one thing that costs most to miss, which stands first with nothing competing.
 
 ### 8. The shapes
 
-**The shape of the whole, then its style.** Read "The shape of an application" and "The style of an application" in `docs/guide.md`. The card shows two or three of each, drawn with this application's own pages and rows, the recommended one first with what each makes easier and costs. At the side with a thin bar is the usual first proposal, not a rule; Hadi's own style is one of those shown. An application that exists keeps the shape people know, unless another saves something that can be counted, and changes its style in a release of its own. **Under "طبق هادي" there is neither to choose:** the menu is Hadi's, the logo and the colours are the application's own (`existing.md` of `hadi`).
+**The shape of the whole, then its style.** Read "The shape of an application" and "The style of an application" in `docs/guide.md`. The card shows two or three of each, drawn with this application's own pages and rows, the recommended one first with what each makes easier and costs. At the side with a thin bar is the usual first proposal, not a rule; Hadi's own style is one of those shown. An application that exists keeps the shape people know, unless another saves something that can be counted, and changes its style in a release of its own. **Under "طبق هادي" there is neither to choose:** the menu and the colours are Hadi's, the logo is the application's own (`existing.md` of `hadi`). In a new application the colours are Hadi's too, and the styles on the card differ in corners, lines, shadows and letters.
 
 **Then the shape of each part,** from "Which shape for what" and "Where things open" in the guide. If nothing fits, it is added to the library and not to one application.
 
@@ -154,4 +154,4 @@ Tables, not prose.
 
 ## Report
 
-The drawing and what it asks go to the owner as one card: `owner.md` of `hadi`. In short Egyptian Arabic: the pages and the job of each, how the work is divided and which other ways were tried, what was left out and why, and what is still a guess.
+The drawing and what it asks go to the owner as one card: `owner.md` of `hadi` (under a plan that came ready there is no card: they go with the report). In short Egyptian Arabic: the pages and the job of each, how the work is divided and which other ways were tried, what was left out and why, and what is still a guess.

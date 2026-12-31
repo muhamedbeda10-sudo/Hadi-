@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import * as H from "../src";
+import { Drawn } from "./drawn-page";
 import * as M from "../src/modules/materials";
 import * as P from "../src/modules/production";
 import * as Q from "../src/modules/quality";
@@ -18,7 +19,7 @@ import * as S from "../src/modules/scheduling";
 import * as T from "../src/templates";
 import * as D from "./data";
 import { CHECKS, DESK } from "./entrance-page";
-import { Door, TryAssistant } from "./kit-pages";
+import { AssistantAlone, Door, TryAssistant } from "./kit-pages";
 import type { L } from "./data";
 import { Works } from "./works";
 import { defects, loads, measures, resources, startTasks } from "./module-pages";
@@ -43,6 +44,7 @@ export const demos = (l: L): DemoInfo[] => [
       { id: "today", template: "OperationalDashboard", title: l("A day in the plant", "يوم العمل في المصنع") },
       { id: "materials", template: "DataPage", title: l("200 materials in one table", "200 مادة في جدول واحد") },
       { id: "schedule", template: "PlanningWorkspace", title: l("A plan to move by hand", "خطة تتحرك بالسحب") },
+      { id: "ask", template: "Assistant", title: l("The assistant alone, on a phone", "المساعد لوحده على الموبايل") },
     ],
   },
   {
@@ -95,6 +97,10 @@ const Notes = ({ l }: { l: L }) => (
 );
 
 function Planning({ l, page }: { l: L; page: string }) {
+  if (page === "ask") return <AssistantAlone l={l} />;
+  return <PlanningPages l={l} page={page} />;
+}
+function PlanningPages({ l, page }: { l: L; page: string }) {
   const to = (p: string) => `#demo-planning-${p}`,
     names = {
       today: l("Today", "اليوم"),
@@ -395,8 +401,95 @@ function Quality({ l, page }: { l: L; page: string }) {
         { href: to("report"), label: l("Reports", "التقارير"), icon: <TriangleAlert />, current: page === "report" },
       ]}
     >
-      {page === "inspection" ? <Inspect l={l} /> : page === "report" ? <Report l={l} /> : <Defects l={l} />}
+      {page === "inspection" ? (
+        <Inspect l={l} />
+      ) : page === "report" ? (
+        <Report l={l} />
+      ) : page === "round" ? (
+        <Round l={l} />
+      ) : page.startsWith("drawn") ? (
+        <Drawn l={l} steps={page !== "drawn"} long={page === "drawnlong"} />
+      ) : (
+        <Defects l={l} />
+      )}
     </H.AppShell>
+  );
+}
+/** A morning round over a page that has its menu at the foot on a phone: `#demo-quality-round`. The lines in the filter are those that still have a defect. */
+function Round({ l }: { l: L }) {
+  const toast = H.useToast();
+  const [at, setAt] = useState<number | null>(0),
+    [view, setView] = useState("late"),
+    [lines, setLines] = useState<string[]>([]),
+    [open, setOpen] = useState(["WO-1042 A", "WO-1050 B", "WO-1066 A", "WO-1071 C"]);
+  const names = [
+      l("New defects", "العيوب الجديدة"),
+      l("To inspect", "المطلوب فحصه"),
+      l("Late reports", "تقارير متأخرة"),
+    ],
+    lineOf = (row: string) => row.at(-1)!,
+    lineName = (line: string) => `${l("Line", "الخط")} ${line}`,
+    views = [
+      ["new", l("New today", "جديد النهارده"), 4],
+      ["wait", l("Waiting for an answer", "مستني رد"), 2],
+      ["rework", l("In rework", "في الإصلاح"), 0],
+      ["again", l("To measure again", "يتقاس تاني"), 0],
+      ["late", l("Late reports", "تقارير متأخرة"), 3],
+      ["closed", l("Closed this week", "اتقفل الأسبوع ده"), 0],
+    ] as const;
+  return (
+    <div className="hd-page">
+      {at !== null && (
+        <H.StepBar
+          label={l("My morning", "صباحي")}
+          steps={names}
+          at={at}
+          onStep={(n) => {
+            setAt(n < names.length ? n : null);
+            if (n < names.length) setView(["new", "again", "late"][n]!);
+          }}
+          onStop={() => setAt(null)}
+        />
+      )}
+      <H.Tabs
+        look="filled"
+        label={l("Views", "العروض")}
+        value={view}
+        onChange={setView}
+        tabs={views.map(([value, label, waits]) => ({ value, label, waits }))}
+      />
+      <div className="hd-toolbar">
+        <H.MultiSelect
+          label={l("Line", "الخط")}
+          value={lines}
+          onChange={setLines}
+          options={[...new Set(open.map(lineOf))].map((line) => ({
+            value: line,
+            label: lineName(line),
+            count: open.filter((row) => lineOf(row) === line).length,
+          }))}
+        />
+      </div>
+      <H.Section title={l("Open defects", "العيوب المفتوحة")}>
+        {open
+          .filter((row) => !lines.length || lines.includes(lineOf(row)))
+          .map((row) => (
+            <div className="hd-row" key={row}>
+              <span className="hd-grow">
+                <bdi>{row.slice(0, -2)}</bdi> · {lineName(lineOf(row))}
+              </span>
+              <H.Button
+                onClick={() => {
+                  setOpen(open.filter((x) => x !== row));
+                  toast(l("The defect is closed", "العيب اتقفل"), { undo: () => setOpen(open) });
+                }}
+              >
+                {l("Close", "اقفل")}
+              </H.Button>
+            </div>
+          ))}
+      </H.Section>
+    </div>
   );
 }
 function Defects({ l }: { l: L }) {

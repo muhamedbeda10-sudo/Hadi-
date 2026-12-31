@@ -1,6 +1,6 @@
 // Builds dist/: one JavaScript file per source file, types, styles in two forms, fonts and tokens.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
@@ -106,6 +106,9 @@ writeFileSync(
   at("dist/tokens.json"),
   JSON.stringify({ version: pkg.version, shared: SHARED, density: DENSITY, look: LOOK }, null, 2),
 );
+
+// The pictures among the signs: every stylesheet here names them beside itself.
+cpSync(at("src/styles/signs"), at("dist/signs"), { recursive: true });
 
 // Fonts travel with the package, so a factory without internet still sees them.
 mkdirSync(at("dist/fonts"));

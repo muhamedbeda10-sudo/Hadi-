@@ -173,33 +173,80 @@ const tried = async ([lang, theme, width]) => {
     say(`${who} thirty arrows reach row 30, in sight`, there.row === "30" && there.in, JSON.stringify(there));
     await page.keyboard.press("Enter");
     say(`${who} Enter opens it`, await comes(async () => (await grid.locator('[aria-selected="true"]').count()) === 1));
-    // The gallery has deliveries just behind the end of some spans, where the word stands.
+    // The gallery has deliveries just behind the end of some spans, where the word stands. Row by row through the whole list, each time once its rows are drawn: a look at one place, taken a moment early or late, sees other rows.
     const covered = () =>
-      grid.evaluate((g) => {
-        const words = [...g.querySelectorAll(".hd-date-span>b")].filter((b) => b.offsetWidth),
-          hit = words.filter((b) => {
-            const w = b.getBoundingClientRect();
-            const row = b.closest(".hd-dates-axis"),
+      grid.evaluate(async (g) => {
+        const many = Number(g.getAttribute("aria-rowcount")) - 1,
+          high = g.querySelector(".hd-dates-body > [data-row]").offsetHeight,
+          was = g.scrollTop,
+          seen = new Map();
+        const frame = () => new Promise((r) => requestAnimationFrame(r));
+        /** What a dot shows, in the middle of its place: the place itself is as high as the row. */
+        const drawn = (d) => {
+          const r = d.getBoundingClientRect(),
+            tall = d.matches(".hd-date-dot") ? parseFloat(getComputedStyle(d, "::before").height) : r.height,
+            middle = (r.top + r.bottom) / 2;
+          return { left: r.left, right: r.right, top: middle - tall / 2, bottom: middle + tall / 2 };
+        };
+        const look = () => {
+          for (const b of g.querySelectorAll(".hd-date-span>b")) {
+            if (!b.offsetWidth) continue;
+            const w = b.getBoundingClientRect(),
+              row = b.closest(".hd-dates-axis"),
               own = b.parentElement.getBoundingClientRect(),
               begins = (d) =>
                 d.matches(".hd-date-start") &&
                 d.getBoundingClientRect().left < own.right &&
                 d.getBoundingClientRect().right > own.left;
-            return [...row.querySelectorAll(".hd-date-dot,.hd-date-start,.hd-date-span>b")].some((d) => {
+            const hit = [...row.querySelectorAll(".hd-date-dot,.hd-date-start,.hd-date-span>b")].some((d) => {
               if (d === b || begins(d)) return false;
-              const r = d.getBoundingClientRect();
-              return r.left < w.right - 4 && r.right > w.left + 4;
+              const r = drawn(d);
+              return r.left < w.right - 4 && r.right > w.left + 4 && r.top < w.bottom - 2 && r.bottom > w.top + 2;
             });
-          });
+            const n = row.closest("[data-row]").dataset.row,
+              span = b.parentElement,
+              all = seen.get(n) ?? { places: new Set(), hit: false, words: new Set() };
+            const which = [...row.querySelectorAll(".hd-date-span>b")].indexOf(b);
+            all.words.add(which);
+            all.places.add(`${which} ${span.dataset.word ?? "usual"} ${span.style.getPropertyValue("--past")}`);
+            all.hit ||= hit;
+            seen.set(n, all);
+          }
+        };
+        for (let at = 0; at < many; at += 8) {
+          g.scrollTop = at * high;
+          const last = Math.min(many - 1, at + 7);
+          for (let i = 0; i < 60 && !g.querySelector(`[data-row="${last}"]`); i++) await frame();
+          await frame();
+          await frame();
+          look();
+        }
+        g.scrollTop = was;
+        for (let i = 0; i < 3; i++) await frame();
+        const rows = [...seen],
+          sum = (of) => rows.reduce((n, [, r]) => n + of(r), 0);
         return {
-          words: words.length,
-          moved: words.filter((b) => b.parentElement.matches('[data-word="in"],[data-word="before"],[style*="--past"]'))
-            .length,
-          hit: hit.map((b) => b.closest("[data-row]").dataset.row).join(),
+          words: sum((r) => r.words.size),
+          moved: rows.filter(([, r]) => [...r.places].some((p) => !p.includes("usual"))).length,
+          above: rows.filter(([, r]) => [...r.places].some((p) => p.includes("above"))).length,
+          hit: rows
+            .filter(([, r]) => r.hit)
+            .map(([n]) => n)
+            .join(),
+          // Each drawing places the words anew: the same row has to come out the same.
+          jumps: rows
+            .filter(([, r]) => r.places.size > r.words.size)
+            .map(([n]) => n)
+            .join(),
         };
       });
-    const first = await covered();
-    say(`${who} no dot lies on a word`, first.words > 1 && first.moved > 0 && !first.hit, JSON.stringify(first));
+    const words = await covered();
+    say(
+      `${who} no dot lies on a word, in any row`,
+      words.words > 40 && words.moved > 0 && words.above > 0 && !words.hit,
+      JSON.stringify(words),
+    );
+    say(`${who} and a word keeps its place while the rows move`, !words.jumps, JSON.stringify(words));
     await grid.evaluate((g) => g.scrollTo({ top: 4600 }));
     const holes = await comes(() =>
       grid.evaluate((g) => {
@@ -209,8 +256,6 @@ const tried = async ([lang, theme, width]) => {
       }),
     );
     say(`${who} a long way down there are rows`, holes);
-    const later = await covered();
-    say(`${who} and no dot lies on a word there`, later.words > 1 && !later.hit, JSON.stringify(later));
     // Moved sideways the heads keep their ground, or the rows show through them.
     const head = await grid.evaluate((g) => {
       const row = g.querySelector(".hd-dates-head > .hd-dates-row");
@@ -238,6 +283,49 @@ const tried = async ([lang, theme, width]) => {
     );
     await clean("time and two");
 
+    // Two against each other: over each column stands the name of whose figures they are.
+    const whose = await page.locator(".hd-facing").evaluateAll((all) =>
+      all.map((f) => {
+        // Hidden from the eye in a wide place, where the heads themselves stand over the columns.
+        const shown = f.querySelector("thead")?.getBoundingClientRect().width > 20,
+          names = [...f.querySelectorAll(shown ? "thead th" : ".hd-facing-head")],
+          figures = ["a", "b"].map((side) => f.querySelector(`tbody td[data-side=${side}]`));
+        return names.map((n, i) => {
+          const r = n.getBoundingClientRect(),
+            c = figures[i].getBoundingClientRect(),
+            middle = (c.left + c.right) / 2;
+          return r.bottom <= c.top + 1 && r.left < middle && r.right > middle && r.width < c.width * 1.6;
+        });
+      }),
+    );
+    say(
+      `${who} each name stands over its own figures`,
+      whose.length > 0 && whose.flat().length === whose.length * 2 && whose.flat().every(Boolean),
+      JSON.stringify(whose),
+    );
+    say(
+      `${who} and is read out as the head of them`,
+      await page
+        .locator(".hd-facing thead td")
+        .evaluateAll((all) => all.every((x) => getComputedStyle(x).display !== "none")),
+    );
+    await go("flow");
+    const over = await page.locator(".hd-job>.hd-row").evaluateAll((all) =>
+      all.flatMap((row) => {
+        const parts = [...row.children].map((x) => {
+          const words = document.createRange();
+          words.selectNodeContents(x);
+          return x.matches("strong") ? words.getBoundingClientRect() : x.getBoundingClientRect();
+        });
+        return parts.flatMap((p, i) =>
+          parts
+            .slice(i + 1)
+            .filter((q) => p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1)
+            .map(() => row.textContent),
+        );
+      }),
+    );
+    say(`${who} the state of a long work lies over nothing`, over.length === 0, over.join(" | "));
     await go("own");
     const cards = () => page.locator(".hd-mine-card").count(),
       fresh = page.locator(".hd-gallery button").last(),

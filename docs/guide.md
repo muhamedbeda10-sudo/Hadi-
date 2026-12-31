@@ -27,7 +27,7 @@ Decisions, and why:
 Every change in every application, new or old, small or large, goes through the same five steps:
 
 1. **Asked:** by the owner in their own words. Each thing they asked for is a row in `docs/asks.md`.
-2. **Understood.** Small work, a new look too: one line that says what was understood, and it goes on; what only the owner can say is asked now. Large work: a drawing and a card for the owner first. This is the one time they are asked: after it the work goes to its end, and no picture is sent on the way unless they ask for it. Where the limit is: "Small or large" in the skill `hadi`.
+2. **Understood.** Small work, a new look too: one line that says what was understood, and it goes on; what only the owner can say is asked now. Large work: a drawing and a card for the owner first. This is the one time they are asked: after it the work goes to its end, and no picture is sent on the way unless they ask for it. A plan that comes ready from the conversation that coordinates the applications has its yes already, and building begins at once. Where the limit is: "Small or large" in the skill `hadi`.
 3. **Built, and tried** by Claude on a temporary version that stands apart from the real data.
 4. **Read by another,** who did not build it and holds it against the owner's words and all that was agreed for this application before. In large work several read side by side, each a part. What is faulty is repaired and read again, that alone, until nothing is open. Only a word, a colour, a place or a size on a page that is there goes without a reader.
 5. **Released,** by itself, with its proof in writing (the tests, the reader, what was asked, what was agreed before) and a version to go back to, and the owner is told when all that was agreed is finished.
@@ -44,7 +44,7 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 
 1. **Check first, change nothing.** Take the newest version of the library, run `npx --no -- hadi-check --all --warn` and `npx --no -- hadi-check --pieces`, open every page, and show one table: each part of Hadi and each piece of "What every application takes", and whether the application has it, partly or not, with what was seen. Read how it is built too, and write it in `docs/system.md` as it is today: its technology and versions, its folders and parts, its rules, its tables drawn (ERD), the path of one request, and which records nothing protects from being lost or doubled.
 2. **Write down the working day** from the application, its data and what was said before: who opens it, when, what they look for first, and the three tasks they do most often. What nothing tells goes on the card.
-3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost. **Its logo and its colours stay its own,** in the light and in the dark: Hadi's colours are not put on it, and nobody asks about it again. All the rest is Hadi's: the menu, the signs with depth, the cards, the side panels, the corners and shadows, the letters, the order inside a page. The signs and the drawings take the application's colours.
+3. **Take all of it,** unless the request names parts: every part, and every piece of "What every application takes" that fits this work. Each one is done in full, and the card shows the state of each. What the application drew by itself for the same thing gives way to the piece of the library, and nothing it could do is lost. **Its logo stays its own, and all the rest is Hadi's:** the colours in the light and in the dark, the menu, the signs with depth, the cards, the side panels, the corners and shadows, the letters, the order inside a page. The colours it had are taken out in the same work, and nobody asks about it again; they stay only where the owner asked for that for this application.
 4. **In each part propose.** Your own proposals come from the logic of the application, the flow and the stories first, each with its reason and what it saves.
 5. **Show before and after on one card:** each page with real data, its story, what stands first, and the presses of the three tasks. New and newly divided pages, and every new look, are built after the yes. Words and faults go on meanwhile. That card is the one time the owner is asked: after its yes the work goes to its end, and no picture is sent on the way unless they ask for it.
 6. **Lose no function, and no habit.** List every button, filter, export, print and shortcut, and where each one went. The page that people record on all day keeps its steps, the menu keeps the entries they know, in their order and their grouping (none split in two, no two joined, a new one at the end of its group), and printed forms, labels and addresses that are out go on working. A change to one of these is a line of its own on the card, drawn beside what is there now, with its reason.
@@ -62,11 +62,11 @@ What was tried in one application and is better there belongs to all of them. Ea
 2. **One first line.** The day of the data stands at its start (`DataStamp`), then the page's own controls, and at its end the search, the story, the assistant and the bell, at one place on every page: `AppShell` with `top="corner"`. The page wins a line. Fits where the pages stand at the side; elsewhere the bar on top stays.
 3. **States as a sign and a word.** `Status` for how a thing stands, `Badge` for what to do about it, the same word for the same state on every page, in the list, the panel, the file and the message.
 4. **A card that explains whatever the hand rests on.** `Explains` stands once in the application, and takes the place of hover words of the application's own. **On every page, over each figure, state, record and link, it says what is not in sight already:** facts about that very record, such as who checked it last and when, what holds it, how it moved, what its figure is made of, with a small drawing where it helps. A definition is one short line at most, and for a column it stands on the head. A card is left out only where there is truly nothing new. `about` of the column, `explain` and `find` say it, `words` what a word means. Rule 8 of "Every figure explains itself" in `docs/guide.md`.
-5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, and with `steps` to go to the next row without going back. A wide table has `full`, and the bar of chosen rows begins with `Sums`.
+5. **The row beside its list.** `SidePanel` in `Beside` with a `name`, so that its width is the person's own, with `steps` to go to the next row without going back, and with `full` to make it a page. Whatever is pressed opens there first: "Beside first, a page when enlarged". A wide table has `full`, and the bar of chosen rows begins with `Sums`.
 6. **The bell, with what was given to this person** over what happened: `Notifications` with `tasks`. Fits where work is handed from one to another.
 7. **The story of each page,** told on the page with today's figures: `StoryButton` and `Story`, four sentences written from "The story of a page". A `Tour` of three to six places shows a new person round, and shows everybody once what is new after a large change.
 8. **What to know first.** Two to four sentences over the first page of the day, worked out by the application: `Brief`.
-9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. **It invents no figure:** each one comes from the application's own calculation, or for a new question from a count in its database, and the server refuses an answer with any other ("No figure of its own" in `docs/integration.md`). `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant. One that has none does not get it: that stands as an assumption among the questions at the start, for the owner to change.
+9. **The assistant whole.** `Assistant` with its answer in parts (`readAnswer`), whole questions that follow, the conversations kept, the window filled when somebody reads long, sharing. Work it does on the page is done before the person's eyes (`useWalk`, `WalkBar`, `WalkCard`), and the last press is theirs. **It can do whatever the person who asks can do,** by one way and not by a tool for each act ("Whatever the pages can do" in `docs/integration.md`). **It invents no figure:** each one comes from the application's own calculation, or for a new question from a count in its database, and the server refuses an answer with any other ("No figure of its own" in `docs/integration.md`). `Microphone` and `ReadAloud` where hands are busy. Fits an application that has an assistant. One that has none does not get it: that stands as an assumption among the questions at the start, for the owner to change.
 10. **The actions where the hand is.** `ActionRing` once, and `RingButton` for whoever does not know the wheel. Up to nine, each with a place on the page too. Fits where people do the same few things to many rows.
 11. **Rounds.** Pages somebody goes through every morning in one order: `StepBar`, and `StepMaker` for a round of one's own.
 12. **Drawings that answer.** A line over bars on one axis, into a month down to its days (`useNearer`), another moment with `choose`: all of `Chart`. Where something is drawn by hand today, this takes its place.
@@ -192,7 +192,7 @@ Where the pages stand, what is always in sight, and how a page is divided. No sh
 2. Look at four things: how many jobs a person has in it and how often they go from one to another; where they stand and on which screen; how wide the main work is; what must never leave their sight.
 3. The library is one and every application takes from it the parts it needs, in the order its work asks for. Two applications need not have the same order. Inside one application the same thing stands in the same place on every page.
 4. A part the library does not have is added to the library, for everyone, and not to one application.
-5. How each part behaves (a table, a search, a save) stays the same everywhere, unless it is decided otherwise in the same way. The style, and what its colours mean, are chosen for each application: "The style of an application".
+5. How each part behaves (a table, a search, a save) stays the same everywhere, unless it is decided otherwise in the same way. The colours are Hadi's in every application: "The style of an application".
 6. An application that exists keeps the shape people know, until another one saves them something that can be counted. The choice and its reason stand in `docs/hadi.md`. Where the whole of Hadi is applied to it, it takes Hadi's side menu.
 
 | The shape | Suits | Made with |
@@ -209,21 +209,20 @@ One application may have two: the desk at the side, the floor one step at a time
 
 ## The style of an application
 
-Colours, corners, lines, shadows and letters. Each application chooses its own, and the components stay those of the library.
+Colours, corners, lines, shadows and letters. The components are the library's, and so are the colours.
 
-1. **An application that exists keeps its own logo and colours,** in the light and in the dark, also when the whole of Hadi is applied to it, and takes the rest of the style from Hadi (`skills/hadi/existing.md`). Another style only where the owner asks for one. The next two are for a new application, the rest for both.
-2. The style is chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
+1. **Every application takes Hadi's colours and keeps its own logo,** in the light and in the dark, by the owner's word of 31 December 2026: a new one, and one that exists when Hadi is applied to it, which takes the rest of the style from Hadi too (`skills/hadi/existing.md`). It has colours of its own only where the owner asks for them for that application by name; an older line that says "its own colours stay" is no such word. One line in its `docs/hadi.md` says which of the two it is, and `hadi-check` holds the code to it from 0.26.8 on. A colour by which the work knows a thing of its own, such as a part or a line of products, tells things apart and is no colour of the style: it stays. The next two are for the corners, lines, shadows and letters of a new application, the rest for both.
+2. They are chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
 3. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
 4. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
-5. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
-6. Hadi's own dark has greys without a colour in them: the owner saw the green in them on 27 December 2026 and did not want it. Start a new dark there, and give its greys a colour only where the identity asks for one. A card hardly differs from its ground in the dark, so its edge has to be seen (`--hd-card-line`).
-7. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests. Where an application keeps its own colours, `lookLeft(look)` is empty too: it names what is left to Hadi.
+5. What each colour means is Hadi's too, and is written beside the look where the owner asked for other colours. Inside one application a colour has one meaning, and a state always has its sign and its word too.
+6. Hadi's own dark has greys without a colour in them: the owner saw the green in them on 27 December 2026 and did not want it. It stays so; where the owner asked for colours of its own, start a new dark there. A card hardly differs from its ground in the dark, so its edge has to be seen (`--hd-card-line`).
+7. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests. Where the owner asked for colours of its own, `lookLeft(look)` is empty too: it names what is left to Hadi.
 8. It is settled before the first page is built. An application that exists changes to another style in a release of its own, with nothing else in it, after it was agreed at the start.
 
 ```tsx
 // look.ts, the one place
 export const look: AppLook = {
-  light: { bg: "#f4f4f2", action: "#1f2937", "on-action": "#ffffff" },
   shape: { "radius-control": "4px", "radius-block": "6px", frame: "2px" },
   shadow: { card: "none" },
   font: { latin: '"My Font"' },
@@ -232,7 +231,7 @@ export const look: AppLook = {
 <HadiProvider look={look}>
 ```
 
-What a look leaves out stays as Hadi has it, and the dark theme keeps Hadi's colours until `dark` is given. Beside `adopt.css` it stands in a stylesheet: "An application with screens of its own" in `docs/integration.md`.
+What a look leaves out stays as Hadi has it. Only where the owner asked for colours of its own do `light` and `dark` stand in it too, `light: { bg: "#f4f4f2", action: "#1f2937", "on-action": "#ffffff" }` and every other name; the dark theme keeps Hadi's colours until `dark` is given. Beside `adopt.css` it stands in a stylesheet: "An application with screens of its own" in `docs/integration.md`.
 
 ## The head of a page
 
@@ -257,6 +256,17 @@ What stands above the work is the same on every page, so nobody has to look for 
 3. Red for late and amber for what waits, on figures and bars only. The light at the foot of a card is the application's own colour and says nothing.
 4. The drawing says what the title cannot: where it is most, how far it has come, which one is missing. No drawing of one figure alone.
 5. Each figure is worked out by the function that the page behind the button uses, so that both say the same.
+
+## The drawing first, the table behind
+
+`DrawnFirst` is for a tab or a section that answers one question about many rows, by the owner's word of 27 December 2026. It opens on a drawing, and the table with the same rows stands one press behind, at the same place on every page.
+
+1. One question, one drawing. Its line asks it in the words of whoever opens the tab, or gives the answer with its figure. A second question is another tab, not a second drawing under the first.
+2. Both sides get the same rows. What narrows them stands in the bar of the page, over both. A filter in a column's head narrows the table alone.
+3. The drawing opens first until a person turns to the table on that tab. Then that tab alone opens on the table for them, until they turn back.
+4. What is pressed in the drawing opens the same record, in the same panel, as its row does.
+5. No table is taken away, and no column of it: whoever works by the rows finds them all behind the press.
+6. A list that is worked through row by row, with a button or a field in each, is a table from the start and takes no switch.
 
 ## Arrange a page
 
@@ -346,6 +356,7 @@ One kind of thing has one shape in every application. Before drawing something n
 | What wants a decision when a page opens | `Tiles` with a `Tile` for each: one problem, one drawing, one button | A row of figures all alike, a list of notices |
 | How far two to four lines have come, in a `Tile` | `Gauges`: half rings with the share in the middle | Rings outside a `Tile`, or for more than four: `Against` |
 | Which of a known set came in and which is missing | `Slots` in a `Tile`: a place for each, empty where it is missing | A share alone |
+| One question about many rows, with the rows for whoever wants them | `DrawnFirst`: the drawing first, its table one press behind | The table alone, or both under each other |
 | Rows people act on | `DataTable`, the exceptions first | Cards in a grid |
 | Rows that belong under something, such as orders under their product | `DataTable` with `groupBy`; what is finished starts closed | A table for each, the name repeated in every row |
 | The state of a thing | `Status`: a sign and a word | A colour alone |
@@ -356,6 +367,8 @@ One kind of thing has one shape in every application. Before drawing something n
 | Many figures of one kind, a few of them unusual, such as machines by day | `DataTable` with `level`: each cell full at the usual of its row, an arrow under half and over double | Plain figures to compare in the head, or a colour on every cell |
 | How far each part of an order is, side by side | `PartBars`: a small upright bar for each part, the one that holds the order marked | Seven columns of figures, or red for the shortest |
 | Rows that go through stages, one part or several | `StageStop`: where it stopped and what is left there, a press shows every stage | A column for each stage of each part |
+| Where each part of one order stands, and which one holds it | `PartGrid`: parts by stations, in the panel or on the page of the order | `PartBars`, which is for a list of orders |
+| One figure before and after | `BeforeAfter`: two bars on one scale and the difference | Two figures the reader takes from each other |
 | A worked-out figure in a line of words | `Explained`; in a table `about` of the column | A footnote |
 | One sentence to read before going on | `Notice` | A dialog |
 | Nothing yet, loading, failed | `Empty`, `Loading`, `Failed` | A blank block, a spinner over the page |
@@ -427,17 +440,19 @@ Whatever is wider than the window can be made larger and smaller, the same way e
 An assistant that writes or acts looks and behaves the same in every application, so people learn once what it may do.
 
 1. One sign and one place: `AssistantButton`, last in the top bar, or in the corner beside the bell, opens `Assistant` beside the page. The page stays in use. No floating bubble, and no second sign for "smart".
-2. It never changes anything by itself. What it wants to do is a `Proposal`: the act as a sentence, each field before and after, and a button that names the result. Then it says what became of it, and an old one can no longer be pressed.
-3. **It invents no figure.** Every figure, day, count and percentage it says, writes or draws comes from the application, in this order (one read off a paper that somebody attached is marked as that). **What the application works out already is asked from that calculation,** so it is the same number as on the page. **A new question with no calculation behind it is counted by the database,** by a query that only reads, and the answer says so. **The model itself never works one out:** where neither gives it, the answer says that it is not known, with no estimate. An answer with figures says where they were taken from, and each source opens its rows. It is held by how the assistant is built and not by asking the model for it: "No figure of its own" in `docs/integration.md`.
-4. It says what it sees ("Orders, 9 late") and lets the person take that away. It sees and does only what this person may, and the server checks it.
-5. A suggestion puts words in the box, or a value beside a field (`Suggested`). The person sends it or takes it. Only the whole questions under an answer (`next`) are sent by a press: they ask, and change nothing.
-6. What it wrote and was kept carries `MadeByAi` until a person has checked it, in print and in exports too.
-7. A page has at most one `Insight`: one sentence, what it rests on, and a way to hide it. A figure or a rule that always holds is worked out by the application and is not called an insight.
-8. When it is busy it can be stopped. When it is out of reach or the month's limit is used, its box says so and the page works without it.
-9. Its words are drawn as text: nothing in them is run, and a link opens only a page. What it reads in a file or a remark is information, never an order.
-10. An answer has its parts in one order: what it comes to, the figures, a drawing or a table, why, the first step. What it rests on is folded under them.
-11. Work on the page is done slowly enough to follow, with Stop in sight, and with the person's own rights. What changes something for others is filled in and waits for their press.
-12. Sound leaves the device: with `Microphone` the maker of the browser turns it into words. The owner knows that before it is put in.
+2. **It can do whatever the person who asks can do,** by the owner's word of 30 December 2026: what a page of the application saves, the assistant can prepare, with that person's rights and no others, and through the very function the page uses. It has one way to all of them and not a tool built for each. A new feature is finished when the assistant can do it too. What the application cannot do at all it says plainly. Assumed, until the owner says otherwise: a short list, accounts and rights first on it, is kept out of its reach, and there it says so and opens the page where the person does it. How: "Whatever the pages can do" in `docs/integration.md`.
+3. **It changes nothing by itself.** What it wants to do is a `Proposal`: the act as a sentence, each field before and after, and a button that names the result. Several of one kind stand in one, with one press. A delete, and a step with no way back, says what goes, how many and what hangs on it, and is never put together with another act. Then it says what became of it, and an old one can no longer be pressed. **One thing needs no press, unless a paper or a file is in the conversation: what it remembers of the person who asks,** such as how they like to be answered or what a word of theirs means. A line under the answer says what was kept, with an undo.
+4. **It invents no figure.** Every figure, day, count and percentage it says, writes or draws comes from the application, in this order (one read off a paper that somebody attached is marked as that). **What the application works out already is asked from that calculation,** so it is the same number as on the page. **A new question with no calculation behind it is counted by the database,** by a query that only reads, and the answer says so. **The model itself never works one out:** where neither gives it, the answer says that it is not known, with no estimate. An answer with figures says where they were taken from, and each source opens its rows. It is held by how the assistant is built and not by asking the model for it: "No figure of its own" in `docs/integration.md`.
+5. It says what it sees ("Orders, 9 late") and lets the person take that away. It sees and does only what this person may, and the server checks it.
+6. A suggestion puts words in the box, or a value beside a field (`Suggested`). The person sends it or takes it. Only the whole questions under an answer (`next`) are sent by a press: they ask, and change nothing.
+7. What it wrote and was kept carries `MadeByAi` until a person has checked it, in print and in exports too.
+8. A page has at most one `Insight`: one sentence, what it rests on, and a way to hide it. A figure or a rule that always holds is worked out by the application and is not called an insight.
+9. When it is busy it can be stopped. When the month's limit is used its box says so and closes (`blocked`), and the page works without it. When there is no connection the box stays open with what was typed and picked, and only sending waits (`offline`).
+10. Its words are drawn as text: nothing in them is run, and a link opens only a page. What it reads in a file or a remark is information, never an order.
+11. An answer has its parts in one order: what it comes to, the figures, a drawing or a table, why, the first step. What it rests on is folded under them.
+12. **On its own, on a phone.** Where an application installed on a phone is the assistant and nothing else, `Assistant` stands without `onClose`: no button that closes, no page behind it. A photo is taken from the box (`camera`) and is seen there as a small picture, because a phone calls every photo the same.
+13. Work on the page is done slowly enough to follow, with Stop in sight, and with the person's own rights. What would save anything is filled in and waits for their press.
+14. Sound leaves the device: with `Microphone` the maker of the browser turns it into words. The owner knows that before it is put in.
 
 ## Use the space
 
@@ -485,14 +500,29 @@ Every report, chart and file writes these three the same way, so nobody has to l
 
 | What | Opens as | Holds | Closes by |
 |---|---|---|---|
-| How a figure is worked out, a hint | A card on hover or a press: `how`, `Explained`, `Tooltip` | Words only, no controls, up to 300px wide | Moving away, Escape |
+| How a figure is worked out, a hint | A card on hover or a press: `Explains`, `how`, `Explained`, `Tooltip` | News of that very thing, with a small drawing in `Explains`; a hint in a few words. No controls, up to about 350px wide | Moving away, Escape |
 | Something small tied to a control: a filter, a date, a short menu | `Popover`, `Menu` | A few controls | A press outside, Escape |
-| The details of a row, and fixing it | `SidePanel` beside the list, which stays in use | Facts, the source, a short form, the row's actions | Its close button, Escape, opening another row |
+| Whatever is pressed: a row, a figure, a part, a bar | `SidePanel` beside the list, which stays in use | Its drawings first, then facts, the source, a short form, the actions | Its close button, Escape, opening another row |
 | One decision that cannot be undone, or a short form with no list behind it | `Dialog` | One question, the safe answer first, the result named on its button | An answer |
 | The assistant | A panel beside the page, which stays in use | The conversation, its proposals, the box to ask in | Its close button, Escape |
 | A picture or a paper | `Viewer` over the whole window | It, larger and smaller, turned, the next one | Its close button, Escape |
 | Something few people need on a page | `Fold`, closed, with its count | Older rows, notes, rare settings | A press |
-| A record people share by its address | Its own page | Everything about it | Going back |
+| The same record enlarged, or opened by its address | Its own page, from `full` in the panel | The same pieces as the panel, with more room | Going back |
+
+### Beside first, a page when enlarged
+
+One way in every application, by the owner's word of 27 December 2026: whatever a person presses opens in the side panel, and becomes a page only when they enlarge it.
+
+1. **A press never takes the person off the page.** A row, a figure, a part, a bar of a drawing: `SidePanel` in `Beside`. Links of the menu, and a link somebody was sent, open pages as ever.
+2. **The panel shows before it tells.** First where the thing stands, drawn (`PartGrid`, `RingChart`, `Gauges`, `Chart` with its `target`, `BeforeAfter`), then its facts, then what to do. Two to four drawings, each with something this record alone says; a drawing that only repeats a figure is left out. `Beside` takes `width={760}` where drawings stand.
+3. **`full` makes it a page,** with an address of its own. The panel and the page draw the same component, so that they never say two things.
+4. **One thing leads to another in the same panel,** never a panel over a panel: a part of the order takes the order's place, and `back` names the order.
+5. **The list goes on beside it.** `steps` goes to the next row, and the panel says which of how many.
+6. **It opens at once** with what the list knows, and `waiting` until the rest is there.
+7. **A slider only looks at another moment:** the days of a chart with `choose`. It changes nothing that is kept.
+8. **What was typed is never lost unasked:** `dirty`, while something stands in a form, and `useLeave` round a control of the application's own that opens something else in the panel.
+
+Not in the panel: a window that asks one question (`Dialog`), a plan or a table that needs the whole width, and work that is done step by step.
 
 A dialog never opens another. What can be undone is done at once and offers undo, with no question. An action on many rows at once says how many and what before it runs.
 
@@ -524,7 +554,7 @@ Ten questions, after Nielsen's heuristics. Ask them of each page and of each com
 
 ## Theme and density
 
-Hadi's own style, where an application has not chosen another: soft corners, light shadows, white cards on a pale page, in the light and in the dark. Another one is a `look`: see "The style of an application".
+Hadi's own style: soft corners, light shadows, white cards on a pale page, in the light and in the dark. What may differ, and when, is a `look`: see "The style of an application".
 
 ```tsx
 <HadiProvider theme="dark" density="compact">
@@ -532,7 +562,7 @@ Hadi's own style, where an application has not chosen another: soft corners, lig
 
 `theme` is `light`, `dark` or `system`. `comfortable` is for forms and reading, `compact` for long tables, `board` for reading from across a room, with the dark theme. A provider can stand inside a page, so one part of it can be denser than the rest.
 
-A brand is one object:
+Hadi's colour is the one colour of an application, unless its owner asked for another by name. Then a brand is one object:
 
 ```tsx
 brand={{ color: "#7a3e9d", colorButtons: true, font: '"My Font"' }}

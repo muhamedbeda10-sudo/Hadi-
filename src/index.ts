@@ -34,6 +34,7 @@ export {
 export { Brief } from "./core/brief";
 export * from "./core/button";
 export * from "./core/chart";
+export { DrawnFirst, type DrawnFirstProps, type DrawnView } from "./core/drawn";
 export { Combobox, type ComboboxProps, fold, MultiSelect, type MultiSelectProps } from "./core/choose";
 export * from "./core/date";
 export { Entrance, type EntranceProps } from "./core/entrance";
@@ -56,6 +57,7 @@ export {
   type NavItem,
   type Note,
   Notifications,
+  type Task,
   PageBar,
   type PageBarProps,
   PageHead,
@@ -77,11 +79,13 @@ export {
   type SidePanelProps,
   Tooltip,
   useConfirm,
+  useLeave,
 } from "./core/overlay";
 export { explain, type Ink, type Meaning } from "./core/meaning";
 export { Follow, type FollowProps, Was, type WasProps } from "./core/marks";
 export * from "./core/report";
-export { ActionRing, type ActionRingProps, RingButton, RingIcon, type RingItem, type RingOf } from "./core/ring";
+export { ActionRing, type ActionRingProps, type RingItem, type RingOf } from "./core/ring";
+export { RingButton, RingIcon } from "./core/ring-button";
 export { RichText } from "./core/rich";
 export { type AnswerParts, type Colleague, plainAnswer, readAnswer, Said, ShareDialog } from "./core/said";
 export * from "./core/show";
@@ -135,6 +139,7 @@ export { type GaugeItem, Gauges, Slots, Tile, type TileProps, Tiles } from "./co
 export { type Cut, periodName, periodsOf, type Period, type Sight } from "./core/sight";
 export { Wall, type WallPage, type WallProps, type WallRow, WallRows, WallStand } from "./core/wall";
 export { type Talk, Talks, type TalksProps } from "./core/talks";
+export { BeforeAfter, type BeforeAfterProps } from "./core/change";
 export * from "./core/toast";
 export * from "./core/trend";
 export { type Hue } from "./core/hue";

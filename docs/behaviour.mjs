@@ -19,7 +19,7 @@ export const behaviour = {
   Entrance: [
     "Round `SignInPage`, and round any other page before the menu. Never round a page of the work.",
     "None of its own: the form can be used from the first moment. The scene turns a little with the pointer.",
-    "The scene comes, is drawn, or is not there and the logo stands in its place.",
+    "The scene comes, is drawn, or is not there and the logo stands in its place. After three minutes without a hand, a finger or a key it stands still, and the next touch sets it going again.",
     "The scene is the upper part of the page and has fewer points.",
     "Hidden from a screen reader. One moment stands still where less movement is asked for.",
   ],
@@ -81,14 +81,14 @@ export const behaviour = {
   ],
   SidePanel: [
     "Details of a row while the list stays usable.",
-    "Escape closes, unless a window or a picture lies over it: then the key is for that. Change `panelKey` when another row opens. With `steps` two arrows beside the title go to the row before and the one after, and with `dirty` they ask first.",
-    "The content shows its own loading. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.",
+    "Escape closes, unless a window or a picture lies over it: then the key is for that. The wheel anywhere over it reads it and leaves the page still, in `Beside` and in a frame of the application's own where it is `sticky` or `fixed`. Change `panelKey` when another record opens, a part of the same order too. With `steps` two arrows over the title, and Alt with ↑ or ↓, go to the row before and the one after. `full` is a link to the same thing as a page: it can be opened in another tab, and the browser's Back comes back. `back` goes to what was open in the panel before, at the place that was read. With `dirty` each of these asks first, for the typed words of a panel that stands in it or is kept hidden behind it too, and so does a press on another row of the `DataTable` beside it; a control of your own that opens something in the panel asks through `useLeave`. Alt with an arrow is left alone in a field, a list and a slider. One that is kept hidden behind another hears no key.",
+    "`waiting`: the title and what is known already stand, with quiet lines where the rest will be. Its title and figures come from a reading of that record by its number, again after each save, and never from its row in the list: a save can take the row out of the filtered list, and the old figures would stay.",
     "Under 900px it takes the page and the list is hidden.",
     "Focus goes to the title, and back to the row on closing. `quiet` leaves it alone.",
   ],
   Beside: [
     "The frame that holds a list and a `SidePanel`.",
-    "`width` is how wide the panel is, 400px where nothing is said. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept.",
+    "`width` is how wide the panel is, 400px where nothing is said; a panel full of drawings takes 760. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept. The grip stands at the middle of the panel, also beside a long list.",
     "No panel, no empty space. The panel takes at least 300px and leaves the list 480px.",
     "One of the two at a time, without a grip. The list and the page are where they were once the panel closes.",
     "The grip says its width.",
@@ -139,7 +139,7 @@ export const behaviour = {
   Combobox: [
     'One of several or of many. `look="filter"` for a filter in a bar, with `all` for the line that stands for none.',
     "Arrows, a letter, Enter, Escape. From nine lines on there is a search, where Arabic letter forms and marks do not matter.",
-    "A filter that is on is coloured and has a cross that takes it off. `count` beside a choice is the application's own figure: the rows it would leave with every other filter as it is, and without this one. Says when nothing is found.",
+    "A filter that is on is coloured and has a cross that takes it off. `count` beside a choice is the application's own figure: the rows it would leave with every other filter as it is, and without this one. Says when nothing is found. What a filter is on stays in the list, with 0, when no row has it any more.",
     "A sheet from the foot of a phone, which stands on the keyboard. A tap beside it only closes it. The search does not take the focus there by itself.",
     "The search has the role `combobox` with a list box. What is chosen is in the spoken name of a filter.",
   ],
@@ -278,11 +278,11 @@ export const behaviour = {
     "An ordered list.",
   ],
   Section: [
-    "A heading and what belongs to it.",
+    "A heading and what belongs to it. `sign` and `hue` only where several sections of one page are of different things, such as the parts of one product.",
     "One link or control at the end.",
-    "None.",
+    "None. The line of `hue` tells sections apart: a state is `Status` at the end.",
     "The end wraps under.",
-    "A real heading.",
+    "A real heading; the sign and the line say nothing.",
   ],
   Facts: ["Names and values of a record.", "None.", "None.", "Two columns, then one.", "A description list."],
   History: [
@@ -318,14 +318,14 @@ export const behaviour = {
     "Views of one thing, or pages with `href`.",
     "Arrows move and open.",
     'Counts beside the names. `look="filled"`: the open one is a filled button, and a figure stands only where work waits (`waits`).',
-    "Scrolls sideways.",
+    "Scrolls sideways; the open one is brought into sight when it is opened or the row gets another width.",
     "Role `tablist`, or plain links.",
   ],
   Segmented: [
     "Two to four choices that change the view.",
     "Arrows.",
     "None.",
-    "Do not use it for more than four.",
+    "In one line; where a choice would be cut they take a second one. Do not use it for more than four.",
     "Role `radiogroup`.",
   ],
   CountFilter: [
@@ -345,14 +345,14 @@ export const behaviour = {
   Notifications: [
     "What happened while away, and over it the work given to this person.",
     "Mark all as read. A task stays until it is done, read or not.",
-    "Says when nothing is new. A task whose day has passed is marked as late.",
+    "Says when nothing is new. A task whose day has passed is marked as late, and one that is due on no day has no `when`.",
     "Fits the window.",
     "The count is in the spoken name: what is unread and what is to do.",
   ],
   DataTable: [
     "Any list with columns.",
-    "Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. The head of the column under the hand is lit. Arrows move between cells, and the cell they reach stands clear of the heads, the totals and the pinned columns; Ctrl+C copies a cell. A finger holds the edge of a head for a moment before it makes the column wider: a swipe from there scrolls. With `full` a button puts the table over the whole window, and the same button or Escape puts it back: filters, order, chosen rows, what is open and the row in view stay. With `name` a person keeps views of it; `pageFilters` puts the page's own search, line or day into them, and a view saved without those leaves the page as it stands.",
-    "`loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, each at its own height, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say. `hue` gives a group a colour with a line of it down its rows. `level` of a column fills each cell up to the usual of its row, with an arrow under half and over double, and the foot says how to read it; `now` marks the column of today. `sign` and `mark` put a small drawing in a head and before a name, `bar` draws a figure as a bar beside it, `paleZero` quietens a 0, and `hue` of the table is the colour of what it fills. `none` is one sentence in place of the whole table.",
+    "Heads sort (Shift adds a second sort), filter, resize, move and hide. Ctrl and the wheel, two fingers or the buttons at the foot make it larger and smaller. The head of the column under the hand is lit. Arrows move between cells, and the cell they reach stands clear of the heads, the totals and the pinned columns; Ctrl+C copies a cell. A finger holds the edge of a head for a moment before it makes the column wider: a swipe from there scrolls. With `full` a button puts the table over the whole window, and the same button or Escape puts it back: filters, order, chosen rows, what is open and the row in view stay. With `name` a person keeps views of it; `pageFilters` puts the page's own search, line or day into them, and a view saved without those leaves the page as it stands. `record` names the record whose rows these are, where one table stands on the page of each of many: the layout is kept for all of them, the filters and the page of the list begin anew with each.",
+    "`loading`, `busy`, `empty`, `error`. With `fill`, over 80 rows only those in view are drawn, each at its own height, and an open row stays drawn with them. Without `fill` every row is drawn: use `pageSize` for a long list. With `server` the foot shows `server.totals` and adds nothing up by itself. `groupBy` puts the rows under a row for each group, with its count and its totals; which are closed to begin with is the application's to say. `hue` gives a group a colour with a line of it down its rows. `level` of a column fills each cell up to the usual of its row, with an arrow under half and over double, and the foot says how to read it; `now` marks the column of today. `best` marks the best figure of each group, equal ones alike, with the sign explained at the foot. `sign` and `mark` put a small drawing in a head and before a name, `bar` draws a figure as a bar beside it, `paleZero` quietens a 0, and `hue` of the table is the colour of what it fills. `none` is one sentence in place of the whole table.",
     '`phone="scroll"` keeps the first column in place, `cards` makes a card of each row, with the totals under them. Cards have no heads, so nobody sorts or filters by a column there, though a view kept under `name` still does. A page gives them a place of its own through `state` with `onState`, and then keeps the layout itself. With `fill` they scroll in their frame. `expand` opens in the card as it does under a row; while one is open the list keeps its shape when the phone is turned, and once it is closed the list changes and that row stays in view. A head that does not fit takes a second line, and past that ends in dots and says all of it on hover. A pinned column takes the ticks and the arrows before it along. Paper gets every row, the heads on each page and the total once, at the end. Call `window.print()` from the press itself: in an effect it is too early, and only the rows in view are printed.',
     "A real table; the sort and the counts are said. Heads, cells and cards carry `data-column`, rows and cards `data-key`, for a layer of the application's own that explains them. A file it writes cannot carry a formula. `onShown` gets the keys of the rows that pass the filters, for figures of the page's own over the same rows. Rows chosen on other pages go to `bulk` too, and the bar says how many are not in sight, on another page or in a closed group. The tick in the head takes the rows in view; the tick of a group takes all of its rows, closed or not.",
   ],
@@ -384,6 +384,13 @@ export const behaviour = {
     "On a card it takes the whole line. In a column too narrow for it the bars go on under each other; seven want about 200 pixels.",
     "The button is named by every part with its whole name, its figures and what is left, so two letters never stand alone.",
   ],
+  PartGrid: [
+    "The parts of one order by the stations they pass, in its panel or on its page: where each one stands and which one holds the order.",
+    "With `onOpen` the name of a part is a button that opens it.",
+    "Not begun is an empty cell with 0, not known a dashed one with ?, and a station the part does not pass has no cell. Begun never looks empty, nor almost finished full. The red cell comes only from `heldAt`, and is named in words under the grid with what is left; a station that is not in the grid is named there too.",
+    "It moves sideways in its own frame, and the names of the parts stay.",
+    "A table with heads: each cell says its figures of how many, and which one holds the order.",
+  ],
   AvailabilityMatrix: [
     "Which materials run short, and when. Short rows come first, by their first short period.",
     `${T} \`onExplain\` opens the sum behind a balance.`,
@@ -405,6 +412,13 @@ export const behaviour = {
     "The days grow and shrink with Ctrl and the wheel, around the pointer, or with the buttons, which keep today where it stands while it is in sight; the names stay. Overlaps get a second lane; delay is drawn; `locked` does not move.",
     "Scrolls; the names stay.",
     "Every move is read out.",
+  ],
+  useLeave: [
+    "Asks before a control of your own puts something else in a `SidePanel` with typed words in it: `leave(() => setPart(id))`.",
+    "With `dirty` the panel asks, and goes on only after Discard. Without it, or with no panel open, it goes on at once.",
+    "Works in the panel and in the list beside it, in the same `Beside`; not in a window over the page.",
+    "None.",
+    "The question is a dialog; Keep editing leaves everything as it was.",
   ],
   useZoom: [
     "Zoom for a box of your own that scrolls.",
@@ -442,11 +456,11 @@ export const behaviour = {
     "Busy while it is written.",
   ],
   Assistant: [
-    "The conversation beside the page. `AppShell` takes it as `panel`.",
+    "The conversation beside the page. `AppShell` takes it as `panel`. Without `onClose` it is the page itself, for an application installed on a phone. With `inPage` it is a part of a page, between others, where the conversation is the work.",
     "Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. Escape closes. A suggestion fills the box and sends nothing; one of `next`, under the last answer, is a whole question and is sent. With `talks` the conversations stand behind one button, with `onFull` it fills the window.",
-    "`busy` turns send into stop. `blocked` closes the box with its reason. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.",
-    "Over the page under 1280px, the whole window on a phone.",
-    "A complementary part with a log; the focus goes to the box and back.",
+    "`busy` turns send into stop. `blocked` closes the box with its reason. `offline` leaves the box open with what stands in it, and only sending waits. Reading further up is not disturbed by new words. `tools` and `extra` take buttons of the application's own, as `IconButton`: beside send, where `add` puts words at the cursor, and under an answer.",
+    "Over the page under 1280px, the whole window on a phone. With `aboveKeys`, and always without `onClose`, it ends where the keyboard begins.",
+    "A complementary part with a log; the focus goes to the box and back. With `inPage` a part with a name, which takes no focus when the page opens.",
   ],
   Proposal: [
     "What the assistant wants to do, before it is done.",
@@ -577,7 +591,7 @@ export const behaviour = {
   Job: [
     "Work that goes on by itself for more than a few seconds.",
     "Cancel, try again, open what came of it.",
-    "Running with or without a known end, done, failed with its reason, stopped.",
+    "Running with or without a known end, done, failed with its reason, stopped. `result` stands there however it ended, so give what there is: the file, or the rows that failed.",
     "Wraps.",
     "Its state is read out.",
   ],
@@ -646,8 +660,8 @@ export const behaviour = {
   ],
   Viewer: [
     "One picture or paper, large.",
-    "Larger and smaller, turned, the next and the one before. Escape closes.",
-    "The first and the last close their arrow.",
+    "Larger and smaller, turned, the next and the one before, with the arrows too; a picture larger than the window that has the focus keeps them. Escape closes.",
+    "The first and the last close their arrow. `warning` of a paper stands over it: a newer one has taken its place.",
     "The whole window.",
     "As `Dialog`.",
   ],
@@ -678,6 +692,13 @@ export const behaviour = {
     "None.",
     "Narrower edges.",
     "Headings and facts, in order.",
+  ],
+  BeforeAfter: [
+    "One figure at two moments, or in two plans: a bar for each on one scale, and what changed.",
+    "None.",
+    'Not known is a dash without a bar, and then there is no difference. Two figures that are written the same say "no change". Under 0 there is no bar, only the figure.',
+    "None.",
+    "The names, the figures and the difference are words; the bars are hidden. The colour of the difference comes only with `better`.",
   ],
   Spark: [
     "The way a figure went, beside it.",
@@ -724,7 +745,7 @@ export const behaviour = {
   DataStamp: [
     "Which data a page shows: its day, large, at the start of every page's first line.",
     "With `href` or `onOpen` it leads to where the data comes in.",
-    "Takes the warning colour once it is older than `staleAfter` days, with the words that say so.",
+    "Takes the warning colour once it is older than `staleAfter` days, with the words that say so. `date={null}`: nothing has come in yet, and it says that.",
     "Stays; what it is goes under its day.",
     "One link with the day and the age in words.",
   ],
@@ -745,7 +766,7 @@ export const behaviour = {
   Sign: [
     "The page or the kind of thing it names: in the menu, in a page's head, on a card. Never a state: that is `Status`.",
     "None. The entry of the menu it stands in moves it a little under the hand, unless the person asked for less movement.",
-    "`missing` draws what is not there.",
+    "`missing` draws what is not there. The parts of a transformer are pictures in Hadi's green, 6 to 12 kB each, fetched where they are seen.",
     "As large as the row it stands in.",
     "Hidden beside a word; `label` where it stands alone.",
   ],
@@ -776,6 +797,13 @@ export const behaviour = {
     "Colour on the figure and the bars alone. The light at the foot is the application's own colour and says nothing; paper leaves it out.",
     "The figure goes under its sign where they do not fit beside each other.",
     "A section named by its heading; `level` sets which.",
+  ],
+  DrawnFirst: [
+    "One question about many rows: a drawing answers it, and the table stands one press behind.",
+    "The switch at the end of its line. With `name` the choice is kept for each person; `view` and `onView` for a page that keeps it itself.",
+    "Each side is made when it is first asked for, then kept as it was left. A chart in it offers no table of its own.",
+    "The switch goes under the question. On a page that fills the window the line stays and what is under it moves.",
+    "A section named by the question; the switch is one stop, the arrows change it. Paper holds the side in sight.",
   ],
   Gauges: [
     "How far two to four lines have come, in a `Tile`. To compare more, `Against`.",
@@ -928,7 +956,7 @@ export const behaviour = {
     "Two of a kind that somebody chooses between.",
     "`pick` changes one side, `onSwap` changes their places.",
     "`facts` and `verdict` null: they are read, and the names stay. A fact neither has is left out; a dash where one has none. Equal: neither is ticked.",
-    "The two choosers one under the other, each fact with both figures under its name.",
+    "Each name stands over its own figures, and the name of a fact over both. Two choosers stand one under the other, and the names are written again over the figures.",
     "A table whose rows are the facts; the better one is said in words too.",
   ],
   OwnDashboard: [
@@ -1005,7 +1033,7 @@ export const behaviour = {
     "Pages one after the other: a morning round, the suppliers to call.",
     "Next, back, any step from its list, stop. The application goes to the page.",
     "The last step ends it.",
-    "At the foot, over the menu there.",
+    "At the foot, over the menu there. An application with a menu of its own there gives its height as `--hd-foot-bar`.",
     "Says which of how many.",
   ],
   StepMaker: [

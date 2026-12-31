@@ -1,7 +1,8 @@
 import { ListPlus, Sparkles, UserRound } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as H from "../src";
 import { TODAY, type L } from "./data";
+import { OrderMore, PartMore } from "./order-more";
 import { WorksAssistant, WorksRing } from "./works-ai";
 
 type State = "ready" | "dated" | "held" | "unsure";
@@ -140,9 +141,16 @@ export function Works({ l, page }: { l: L; page: string }) {
     rows = useMemo(() => orders(l), [l]),
     meanings = useMemo(() => words(l), [l]),
     toast = H.useToast();
+  // Another page: nothing stands open in it yet.
+  useEffect(() => setPart(null), [page]);
   const [state, setState] = useState<State | "all">("all"),
     [q, setQ] = useState(""),
-    [open, setOpen] = useState<string | null>(null),
+    [open, setRow] = useState<string | null>(null),
+    [part, setPart] = useState<string | null>(null),
+    setOpen = (id: string | null) => {
+      setRow(id);
+      setPart(null);
+    },
     [keys, setKeys] = useState<string[]>([]),
     [stars, setStars] = useState<ReadonlySet<string>>(new Set(["WO-1043", "WO-1047"])),
     [story, setStory] = useState(false),
@@ -169,6 +177,8 @@ export function Works({ l, page }: { l: L; page: string }) {
       (r) => (state === "all" || r.state === state) && H.fold(`${r.id} ${r.product}`).includes(H.fold(q)),
     ),
     now = rows.find((r) => r.id === open),
+    alone = page.startsWith("order1") ? rows.find((r) => r.id === `WO-${page.slice(5)}`) : undefined,
+    facts = (r: Order) => ({ ...r, ready: r.state === "ready" }),
     held = of("held"),
     kg = l("kg", "كجم");
   const follow = (r: Order, long = false) => (
@@ -268,6 +278,49 @@ export function Works({ l, page }: { l: L; page: string }) {
       ...more,
     });
   const title = l("Orders", "الأوامر");
+  const head = (r: Order) => (
+    <>
+      <div>
+        <span ref={H.explain(() => since(r))}>
+          <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>
+        </span>
+        <H.Was state={r.was && n[r.was]} turn={r.turn} />
+      </div>
+      <H.Facts
+        items={[
+          { label: l("Line", "الخط"), value: r.line },
+          { label: l("Start", "البداية"), value: format.date(r.start) },
+          { label: l("Held by", "ينقصه"), value: r.holds || l("Nothing", "لا شيء") },
+        ]}
+      />
+    </>
+  );
+  // The same order as a page of its own: what the panel's button opens, and what a link to it leads to.
+  const own = alone && (
+    <div className="hd-fillpage">
+      <H.Beside
+        name="work"
+        panel={
+          part && (
+            <H.SidePanel panelKey={part} title={part} sub={alone.id} onClose={() => setPart(null)}>
+              <PartMore l={l} order={facts(alone)} part={part} />
+            </H.SidePanel>
+          )
+        }
+      >
+        <div className="g-whole">
+          <H.PageHead
+            named
+            title={alone.id}
+            sub={alone.product}
+            path={[{ label: title, href: to("orders") }, { label: alone.id }]}
+          />
+          {head(alone)}
+          <OrderMore l={l} order={facts(alone)} onPart={setPart} head="h2" />
+        </div>
+      </H.Beside>
+    </div>
+  );
   return (
     <H.AppShell
       title={title}
@@ -343,214 +396,208 @@ export function Works({ l, page }: { l: L; page: string }) {
         item("settings", l("Settings", "الإعدادات"), "dial", { group: "end" }),
       ]}
     >
-      <div className="hd-fillpage">
-        <H.PageHead title={l("Orders", "الأوامر")} />
-        <H.PageBar
-          label={l("Orders: views and filters", "الأوامر: طرق العرض والفلاتر")}
-          views={
-            <H.Tabs
-              label={l("State", "الحالة")}
-              value={state}
-              onChange={(v) => setState(v as State)}
-              tabs={[
-                { value: "all", label: l("All", "الكل"), count: rows.length },
-                ...(Object.keys(n) as State[]).map((s) => ({ value: s, label: n[s], count: of(s).length })),
-              ]}
-            />
-          }
-        />
-        <H.Beside
-          name="works"
-          panel={
-            now && (
-              <H.SidePanel
-                panelKey={now.id}
-                title={now.id}
-                sub={
-                  <>
-                    {now.product}
-                    {follow(now, true)}
-                  </>
-                }
-                onClose={() => setOpen(null)}
-                steps={{ keys, now: now.id, onGo: setOpen }}
-                actions={
-                  <H.Button variant="main" icon={<ListPlus />}>
-                    {l("Give a task", "إضافة مهمة")}
-                  </H.Button>
-                }
-              >
-                <div>
-                  <span ref={H.explain(() => since(now))}>
-                    <H.Status tone={TONE[now.state]}>{n[now.state]}</H.Status>
-                  </span>
-                  <H.Was state={now.was && n[now.was]} turn={now.turn} />
-                </div>
-                <H.Facts
-                  items={[
-                    { label: l("Line", "الخط"), value: now.line },
-                    { label: l("Start", "البداية"), value: format.date(now.start) },
-                    { label: l("Held by", "ينقصه"), value: now.holds || l("Nothing", "لا شيء") },
-                  ]}
-                />
-                <H.Parts
-                  label={l("Steel", "الصلب")}
-                  parts={[
-                    { label: l("in the store", "في المخزن"), value: Math.min(now.stock, now.steel), tone: "success" },
-                    { label: l("on its way", "في الطريق"), value: now.coming, tone: "info" },
-                    {
-                      label: l("missing", "ناقص"),
-                      value: Math.max(0, now.steel - now.stock - now.coming),
-                      tone: "danger",
-                    },
-                  ]}
-                />
-              </H.SidePanel>
-            )
-          }
-        >
-          <H.DataTable
-            name="works"
-            label={title}
-            noun={{ one: l("order", "أمر"), other: l("orders", "أمر") }}
-            rows={shown}
-            rowKey={(r) => r.id}
-            fill
-            full
-            phone="cards"
-            onShown={setKeys}
-            onOpen={(r) => setOpen(r.id)}
-            openKey={open}
-            onExport={(all) =>
-              new Promise<void>((done) => {
-                setTimeout(done, 700);
-              }).then(() =>
-                toast(format.count(all.length, { one: l("order written", "أمر"), other: l("orders written", "أمر") })),
-              )
-            }
-            note={l("The earliest start first.", "الأقرب بداية أولًا.")}
-            toolbar={
-              <H.SearchInput
-                value={q}
-                onChange={setQ}
-                label={l("Order or product", "أمر أو منتج")}
-                placeholder={l("Order or product", "أمر أو منتج")}
+      {own || (
+        <div className="hd-fillpage">
+          <H.PageHead title={l("Orders", "الأوامر")} />
+          <H.PageBar
+            label={l("Orders: views and filters", "الأوامر: طرق العرض والفلاتر")}
+            views={
+              <H.Tabs
+                label={l("State", "الحالة")}
+                value={state}
+                onChange={(v) => setState(v as State)}
+                tabs={[
+                  { value: "all", label: l("All", "الكل"), count: rows.length },
+                  ...(Object.keys(n) as State[]).map((s) => ({ value: s, label: n[s], count: of(s).length })),
+                ]}
               />
             }
-            bulk={(picked) => (
-              <>
-                <H.Sums
-                  items={[
-                    {
-                      label: l("Steel", "الصلب"),
-                      amounts: picked.map((r) => ({ value: r.steel, unit: kg })),
-                    },
-                    {
-                      label: l("Missing", "الناقص"),
-                      tone: "danger",
-                      amounts: picked.map((r) => ({ value: Math.max(0, r.steel - r.stock - r.coming), unit: kg })),
-                    },
-                  ]}
-                />
-                <H.Button icon={<ListPlus />}>{l("One task for these", "مهمة واحدة لهذه")}</H.Button>
-              </>
-            )}
-            columns={[
-              {
-                id: "id",
-                header: title,
-                width: 130,
-                pinned: true,
-                value: (r) => r.id,
-                about: (r) =>
-                  !r ? { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") } : whole(r),
-              },
-              {
-                id: "follow",
-                header: l("Following", "المتابعة"),
-                width: 96,
-                value: (r) => (stars.has(r.id) ? l("Following", "تتابعه") : ""),
-                cell: (r) => follow(r),
-              },
-              { id: "product", header: l("Product", "المنتج"), width: 230, value: (r) => r.product },
-              { id: "line", header: l("Line", "الخط"), width: 110, value: (r) => r.line },
-              { id: "start", header: l("Start", "البداية"), kind: "date", width: 130, value: (r) => r.start },
-              {
-                id: "state",
-                header: l("State", "الحالة"),
-                width: 210,
-                value: (r) => n[r.state],
-                about: (r) =>
-                  !r
-                    ? {
-                        counts: l(
-                          "Whether what the order needs is in the store, or on its way with a day.",
-                          "هل ما يحتاجه الأمر في المخزن، أم في الطريق وله موعد.",
-                        ),
-                      }
-                    : since(r),
-                cell: (r) => (
-                  <>
-                    <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>
-                    <H.Was state={r.was && n[r.was]} turn={r.turn} />
-                  </>
-                ),
-              },
-              { id: "holds", header: l("Held by", "ينقصه"), width: 180, value: (r) => r.holds },
-              {
-                id: "count",
-                header: l("To make", "المطلوب"),
-                kind: "number",
-                width: 110,
-                value: (r) => r.count,
-                total: "sum",
-                about: (r) =>
-                  r
-                    ? null
-                    : {
-                        counts: l(
-                          "Pieces the order asks for, finished ones included.",
-                          "كل قطع الأمر، ومنها ما انتهى.",
-                        ),
-                      },
-              },
-              {
-                id: "steel",
-                header: l("Steel, kg", "الصلب، كجم"),
-                kind: "number",
-                width: 130,
-                value: (r) => r.steel,
-                total: "sum",
-                about: (r) =>
-                  r
-                    ? need(r)
-                    : {
-                        sign: <H.Sign name="reel" />,
-                        counts: l(
-                          "Steel that the order takes, scrap included.",
-                          "الصلب الذي يأخذه الأمر شاملًا الهالك.",
-                        ),
-                        source: l("Bills of material", "قوائم المواد"),
-                      },
-              },
-              {
-                id: "stock",
-                header: l("In the store, kg", "في المخزن، كجم"),
-                kind: "number",
-                width: 140,
-                value: (r) => r.stock,
-              },
-              {
-                id: "coming",
-                header: l("On its way, kg", "في الطريق، كجم"),
-                kind: "number",
-                width: 140,
-                value: (r) => r.coming,
-              },
-            ]}
           />
-        </H.Beside>
-      </div>
+          <H.Beside
+            name="works"
+            width={760}
+            panel={
+              now && (
+                <H.SidePanel
+                  panelKey={part ? `${now.id} ${part}` : now.id}
+                  title={part ?? now.id}
+                  sub={
+                    part ? (
+                      now.product
+                    ) : (
+                      <>
+                        {now.product}
+                        {follow(now, true)}
+                      </>
+                    )
+                  }
+                  back={part ? { to: now.id, onBack: () => setPart(null) } : undefined}
+                  full={part ? undefined : to(`order${now.id.slice(3)}`)}
+                  onClose={() => setOpen(null)}
+                  steps={part ? undefined : { keys, now: now.id, onGo: setOpen }}
+                  actions={
+                    <H.Button variant="main" icon={<ListPlus />}>
+                      {l("Give a task", "إضافة مهمة")}
+                    </H.Button>
+                  }
+                >
+                  {part ? (
+                    <PartMore l={l} order={facts(now)} part={part} />
+                  ) : (
+                    <>
+                      {head(now)}
+                      <OrderMore l={l} order={facts(now)} onPart={setPart} />
+                    </>
+                  )}
+                </H.SidePanel>
+              )
+            }
+          >
+            <H.DataTable
+              name="works"
+              label={title}
+              noun={{ one: l("order", "أمر"), other: l("orders", "أمر") }}
+              rows={shown}
+              rowKey={(r) => r.id}
+              fill
+              full
+              phone="cards"
+              onShown={setKeys}
+              onOpen={(r) => setOpen(r.id)}
+              openKey={open}
+              onExport={(all) =>
+                new Promise<void>((done) => {
+                  setTimeout(done, 700);
+                }).then(() =>
+                  toast(
+                    format.count(all.length, { one: l("order written", "أمر"), other: l("orders written", "أمر") }),
+                  ),
+                )
+              }
+              note={l("The earliest start first.", "الأقرب بداية أولًا.")}
+              toolbar={
+                <H.SearchInput
+                  value={q}
+                  onChange={setQ}
+                  label={l("Order or product", "أمر أو منتج")}
+                  placeholder={l("Order or product", "أمر أو منتج")}
+                />
+              }
+              bulk={(picked) => (
+                <>
+                  <H.Sums
+                    items={[
+                      {
+                        label: l("Steel", "الصلب"),
+                        amounts: picked.map((r) => ({ value: r.steel, unit: kg })),
+                      },
+                      {
+                        label: l("Missing", "الناقص"),
+                        tone: "danger",
+                        amounts: picked.map((r) => ({ value: Math.max(0, r.steel - r.stock - r.coming), unit: kg })),
+                      },
+                    ]}
+                  />
+                  <H.Button icon={<ListPlus />}>{l("One task for these", "مهمة واحدة لهذه")}</H.Button>
+                </>
+              )}
+              columns={[
+                {
+                  id: "id",
+                  header: title,
+                  width: 130,
+                  pinned: true,
+                  value: (r) => r.id,
+                  about: (r) =>
+                    !r ? { counts: l("Every open order of the plant.", "كل أوامر المصنع المفتوحة.") } : whole(r),
+                },
+                {
+                  id: "follow",
+                  header: l("Following", "المتابعة"),
+                  width: 96,
+                  value: (r) => (stars.has(r.id) ? l("Following", "تتابعه") : ""),
+                  cell: (r) => follow(r),
+                },
+                { id: "product", header: l("Product", "المنتج"), width: 230, value: (r) => r.product },
+                { id: "line", header: l("Line", "الخط"), width: 110, value: (r) => r.line },
+                { id: "start", header: l("Start", "البداية"), kind: "date", width: 130, value: (r) => r.start },
+                {
+                  id: "state",
+                  header: l("State", "الحالة"),
+                  width: 210,
+                  value: (r) => n[r.state],
+                  about: (r) =>
+                    !r
+                      ? {
+                          counts: l(
+                            "Whether what the order needs is in the store, or on its way with a day.",
+                            "هل ما يحتاجه الأمر في المخزن، أم في الطريق وله موعد.",
+                          ),
+                        }
+                      : since(r),
+                  cell: (r) => (
+                    <>
+                      <H.Status tone={TONE[r.state]}>{n[r.state]}</H.Status>
+                      <H.Was state={r.was && n[r.was]} turn={r.turn} />
+                    </>
+                  ),
+                },
+                { id: "holds", header: l("Held by", "ينقصه"), width: 180, value: (r) => r.holds },
+                {
+                  id: "count",
+                  header: l("To make", "المطلوب"),
+                  kind: "number",
+                  width: 110,
+                  value: (r) => r.count,
+                  total: "sum",
+                  about: (r) =>
+                    r
+                      ? null
+                      : {
+                          counts: l(
+                            "Pieces the order asks for, finished ones included.",
+                            "كل قطع الأمر، ومنها ما انتهى.",
+                          ),
+                        },
+                },
+                {
+                  id: "steel",
+                  header: l("Steel, kg", "الصلب، كجم"),
+                  kind: "number",
+                  width: 130,
+                  value: (r) => r.steel,
+                  total: "sum",
+                  about: (r) =>
+                    r
+                      ? need(r)
+                      : {
+                          sign: <H.Sign name="reel" />,
+                          counts: l(
+                            "Steel that the order takes, scrap included.",
+                            "الصلب الذي يأخذه الأمر شاملًا الهالك.",
+                          ),
+                          source: l("Bills of material", "قوائم المواد"),
+                        },
+                },
+                {
+                  id: "stock",
+                  header: l("In the store, kg", "في المخزن، كجم"),
+                  kind: "number",
+                  width: 140,
+                  value: (r) => r.stock,
+                },
+                {
+                  id: "coming",
+                  header: l("On its way, kg", "في الطريق، كجم"),
+                  kind: "number",
+                  width: 140,
+                  value: (r) => r.coming,
+                },
+              ]}
+            />
+          </H.Beside>
+        </div>
+      )}
       <H.Explains words={meanings} />
       <H.WhatsNew {...news.window} />
       <WorksRing

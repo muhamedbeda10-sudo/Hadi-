@@ -1,4 +1,4 @@
-import { Download, Mic, Plus, RefreshCw, Volume2 } from "lucide-react";
+import { Download, Mic, Plus, RefreshCw, Volume2, Wifi, WifiOff } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import * as H from "../src";
 import * as T from "../src/templates";
@@ -112,19 +112,105 @@ export function Door({ l, onIn, of = "transformers" }: { l: L; onIn: () => void;
     </H.Entrance>
   );
 }
+const isPicture = (f: File) => f.type.startsWith("image/");
+/** A paper label, as a camera would have taken it. */
+const label = (code: string, ground: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" fill="${ground}"/><g transform="rotate(-5 120 120)"><rect x="34" y="58" width="172" height="124" rx="6" fill="#fff"/><path d="M52 78h8v48h-8zm14 0h4v48h-4zm10 0h12v48H76zm18 0h4v48h-4zm10 0h8v48h-8zm14 0h4v48h-4zm8 0h14v48h-14zm20 0h4v48h-4zm10 0h8v48h-8zm14 0h4v48h-4z" fill="#1b1b1b"/><text x="120" y="162" font-family="sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#1b1b1b">${code}</text></g></svg>`,
+  )}`;
+/** The assistant as the whole of an application on a phone. The line can be cut, to see what stays. */
+export function AssistantAlone({ l }: { l: L }) {
+  const [cut, setCut] = useState(false);
+  return (
+    <TryAssistant
+      l={l}
+      offline={cut}
+      camera
+      extra={() => <H.Button>{l("Open the order", "افتح الأمر")}</H.Button>}
+      tools={(box) => (
+        <>
+          <H.IconButton
+            label={cut ? l("Connect again", "وصّل الاتصال") : l("Cut the connection", "اقطع الاتصال")}
+            icon={cut ? <Wifi /> : <WifiOff />}
+            onClick={() => setCut(!cut)}
+          />
+          <H.Microphone {...box} />
+        </>
+      )}
+      first={[
+        {
+          id: "p1",
+          from: "person",
+          text: l("Are these two for WO-1042?", "هل هاتان للأمر WO-1042؟"),
+          pictures: [
+            { id: "a", name: "label-1.svg", url: label("CT-28", "#b08a5a") },
+            { id: "b", name: "label-2.svg", url: label("CT-35", "#6f8794") },
+          ],
+        },
+        {
+          id: "p2",
+          from: "assistant",
+          text: l(
+            "**The first one is, the second is not.** The order takes copper tube CT-28. CT-35 belongs to WO-1050, which starts on Thursday.",
+            "**الأولى نعم، والثانية لا.** الأمر يأخذ ماسورة النحاس CT-28. أما CT-35 فللأمر WO-1050 الذي يبدأ الخميس.",
+          ),
+          sources: [{ label: l("Parts of WO-1042", "أجزاء WO-1042"), href: "#demo-planning-materials" }],
+          when: "2026-12-22T08:21:00",
+        },
+      ]}
+    />
+  );
+}
+function InPage({ l }: { l: L }) {
+  const [full, setFull] = useState(false);
+  return (
+    <TryAssistant
+      l={l}
+      inPage
+      name={l("Plan with me", "خطط معي")}
+      full={full}
+      onFull={setFull}
+      first={[
+        { id: "1", from: "person", text: l("Plan tomorrow for Line B.", "خطط الغد للخط ب.") },
+        {
+          id: "2",
+          from: "assistant",
+          text: l(
+            "Line B has 8 hours tomorrow, and 3 orders are ready for it:\n\n1. **WO-1051**, 3 hours. It is due first.\n2. **WO-1047**, 2.5 hours. It has the same tools as the one before it.\n3. **WO-1060**, 2 hours.\n\nThat leaves half an hour free.",
+            "للخط ب 8 ساعات غدًا، و3 أوامر جاهزة له:\n\n1. **WO-1051**، 3 ساعات، وموعده أولًا.\n2. **WO-1047**، ساعتان ونصف، وله عدة الأمر الذي قبله.\n3. **WO-1060**، ساعتان.\n\nيبقى نصف ساعة خاليًا.",
+          ),
+          when: "2026-12-22T09:20:00",
+        },
+        { id: "3", from: "person", text: l("Why not WO-1042?", "لماذا ليس WO-1042؟") },
+        {
+          id: "4",
+          from: "assistant",
+          text: l(
+            "Its plates come on 24 December. With them it can start on the morning of the 27th:\n\n- the plates are on the way since Sunday;\n- the drawing is approved;\n- it needs 5 hours, and the 27th has 6 free.",
+            "ألواحه تصل يوم 24 ديسمبر، ويمكن أن يبدأ صباح 27:\n\n- الألواح في الطريق منذ الأحد.\n- الرسمة معتمدة.\n- يحتاج 5 ساعات، ويوم 27 فيه 6 ساعات خالية.",
+          ),
+          when: "2026-12-22T09:22:00",
+        },
+      ]}
+    />
+  );
+}
 /** An assistant that answers with ready words, to try the panel out. */
 export function TryAssistant({
   l,
   onClose,
   about,
   blocked,
+  first,
+  ...more
 }: {
   l: L;
-  onClose: () => void;
+  onClose?: () => void;
   about?: string;
   blocked?: ReactNode;
-}) {
-  const [turns, setTurns] = useState(() => talk(l)),
+  first?: H.Turn[];
+} & Pick<H.AssistantProps, "offline" | "camera" | "tools" | "extra" | "inPage" | "name" | "full" | "onFull">) {
+  const [turns, setTurns] = useState(() => first ?? talk(l)),
     [busy, setBusy] = useState(false),
     [seen, setSeen] = useState(true),
     timer = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -163,7 +249,15 @@ export function TryAssistant({
         const id = String(Date.now());
         setTurns([
           ...turns,
-          { id: `${id}q`, from: "person", text, files: files.map((f) => f.name) },
+          {
+            id: `${id}q`,
+            from: "person",
+            text,
+            files: files.filter((f) => !more.camera || !isPicture(f)).map((f) => f.name),
+            pictures: files
+              .filter((f) => more.camera && isPicture(f))
+              .map((f, i) => ({ id: `${id}${i}`, name: f.name, url: URL.createObjectURL(f) })),
+          },
           { id, from: "assistant", state: "writing" },
         ]);
         answer(id);
@@ -197,6 +291,7 @@ export function TryAssistant({
         { id: "b", title: l("Scrap on Line C", "هالك الخط ج"), when: "2026-12-19T14:20:00" },
       ]}
       onTalk={noop}
+      {...more}
     />
   );
 }
@@ -606,6 +701,49 @@ export function kitPages(l: L): Leaf[] {
             </ul>
           ),
         },
+        {
+          name: "Section",
+          note: l(
+            "With a sign and a coloured line, where the sections of a page are of different things. Neither says how a thing stands.",
+            "بعلامة وخط ملون، عندما تكون أقسام الصفحة عن أشياء مختلفة. لا العلامة ولا الخط يقولان حالة.",
+          ),
+          node: (
+            <div className="hd-stack">
+              {(
+                [
+                  ["tank", l("Tank", "الخزان"), 1, l("Late", "متأخر"), "danger", "12", 5, 3],
+                  ["core-frame", l("Core frame", "إطار القلب"), 2, l("On time", "في الموعد"), "success", "20", 0, 0],
+                  [
+                    "cable-box",
+                    l("Cable box", "صندوق الكابلات"),
+                    "main",
+                    l("On time", "في الموعد"),
+                    "success",
+                    "17",
+                    1,
+                    2,
+                  ],
+                ] as const
+              ).map(([sign, title, hue, state, tone, done, cut, weld]) => (
+                <H.Section
+                  key={sign}
+                  title={title}
+                  sign={<H.Sign name={sign} />}
+                  hue={hue}
+                  note={l(`${done} of 20 units`, `${done} من 20 وحدة`)}
+                  end={<H.Status tone={tone}>{state}</H.Status>}
+                >
+                  <H.Facts
+                    items={[
+                      { label: l("To cut", "تنتظر القص"), value: cut },
+                      { label: l("To weld", "تنتظر اللحام"), value: weld },
+                    ]}
+                  />
+                </H.Section>
+              ))}
+            </div>
+          ),
+        },
       ],
     },
     {
@@ -642,6 +780,14 @@ export function kitPages(l: L): Leaf[] {
               <TryAssistant l={l} onClose={noop} about={l("Orders, 9 late", "الأوامر، 9 متأخرة")} />
             </div>
           ),
+        },
+        {
+          name: l("Assistant, in the page", "المساعد جزء من الصفحة"),
+          note: l(
+            "It stands between the other parts of the page. A button puts it over the whole window, and back to its place.",
+            "يقف بين أجزاء الصفحة الأخرى. وزر يفتحه على الشاشة كلها ثم يعيده إلى مكانه.",
+          ),
+          node: <InPage l={l} />,
         },
         {
           name: "Proposal",
@@ -900,6 +1046,7 @@ export function kitPages(l: L): Leaf[] {
                 state="failed"
                 words={l("The file has no column for the item code.", "لا يوجد في الملف عمود لكود الصنف.")}
                 onRetry={noop}
+                result={<H.Button>{l("Show the rows", "اعرض السطور")}</H.Button>}
               />
               <H.Job
                 title={l("Month report", "تقرير الشهر")}

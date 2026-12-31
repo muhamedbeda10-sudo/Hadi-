@@ -1,5 +1,6 @@
 /** All that lies over the page or takes a part of it for a while. A press in one of them can take it away, and then something else lies under the finger. */
-const OVER = ".hd-dialog,.hd-drawer,.hd-scrim,.hd-float,.hd-panel,.hd-assistant,.hd-toast,.hd-savebar,.hd-bulk";
+const OVER =
+  ".hd-dialog,.hd-drawer,.hd-scrim,.hd-float,.hd-panel,.hd-assistant:not([data-inpage]),.hd-toast,.hd-savebar,.hd-bulk";
 /** How long after a press, and how far from it, the next one still belongs to it, and how long a row of them does. */
 const SOON = 500,
   ROW = 1000,
@@ -59,7 +60,9 @@ let users = 0,
 /** For a press by which a row comes or goes in a window that stays, as the question before typed words are thrown away: all else in it moves, and lies under a second press unread. A page too busy to draw it is waited for. `stays`: the button itself may go on being pressed, as "Next" in a row of steps. */
 export const movedUnder = (stays = false) => {
   if (!last) return;
-  const moved: Moved = { until: Number.POSITIVE_INFINITY, stays };
+  // By one press two things may move, a step and the tabs of its page: the stricter word holds for both.
+  const strict = !!last.moved && !last.moved.stays && performance.now() < last.moved.until,
+    moved: Moved = { until: Number.POSITIVE_INFINITY, stays: stays && !strict };
   last.moved = moved;
   if (click) went = { ...click, moved };
   // A step after the frame, so that it is on the screen.

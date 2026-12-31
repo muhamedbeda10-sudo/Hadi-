@@ -2,6 +2,7 @@ import { defaultRangeExtractor, elementScroll, type Range, useVirtualizer } from
 import {
   ArrowDown,
   ArrowUp,
+  Award,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -23,6 +24,7 @@ import {
   type ReactNode,
   type RefObject,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useId,
@@ -31,16 +33,18 @@ import {
   useState,
 } from "react";
 import { type Noun, UNKNOWN } from "../foundation/format";
-import { useMedia, usePrinting, useStored } from "../foundation/hooks";
-import { goesWith } from "../foundation/press";
+import { useEvent, useMedia, usePrinting, useStored } from "../foundation/hooks";
+import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
+import { bestOf } from "./best";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
 import { Checkbox, SearchInput, TextInput } from "./field";
 import { type Hue, hueOf } from "./hue";
 import { type Meaning, tellTable } from "./meaning";
-import { Popover } from "./overlay";
+import { Popover, useOpenBeside } from "./overlay";
 import { Empty, Failed, Loading } from "./show";
+import { Side } from "./side";
 import { firstInSight, useWhole } from "./whole";
 import { useZoom, ZoomControl } from "./zoom";
 
@@ -50,7 +54,7 @@ export interface Column<T> {
   header: string;
   /** Plain value: sorting, filtering, copying and export read it. */
   value: (row: T) => Plain;
-  /** What the cell shows. Default: the value, formatted. */
+  /** What the cell shows. Default: the value, formatted. A row that stays in view is not asked again while the list scrolls, and is once it rests. */
   cell?: (row: T) => ReactNode;
   /** `number` lines up at the end. */
   kind?: "text" | "number" | "date";
@@ -73,6 +77,8 @@ export interface Column<T> {
   of?: (row: T) => number | null | undefined;
   /** Shows how the figure stands to what is usual for its row, such as a machine's day beside its usual day: the cell fills from its foot, up to the top at the usual. Under half of the usual and over double it, an arrow and a colour say so; all between stays calm. The foot of the table says how to read it. Not together with `of`, which goes before it. */
   level?: Level<T>;
+  /** Marks the best figure of its group, or of the whole table without `groupBy`: a small sign before it, bold and in the colour of what is good, and the foot says what the sign means. Say which side is the good one. Rows that are equal at the top are all marked, as `value` has them: round there what is shown rounded. Nothing is marked where one row alone has a figure or where all are the same, and what is not known is left out. It is worked out from all the table's rows, those a filter of the heads hides too, so nothing else becomes the best because the best is not in sight. Only numbers are held against each other, not a figure given as text. A function says itself which rows are the best: with `server` it has to, since the table knows one page alone. */
+  best?: "more" | "less" | ((row: T) => boolean);
   /** The column of now, such as today among the days: its head and a line at its two sides mark it. */
   now?: boolean;
   /** A small drawing over the word in the head, such as the `Sign` of the part the column is about. It says nothing by itself: the word stays. */
@@ -125,8 +131,10 @@ export interface Grouping<T> {
   key: (row: T) => string;
   /** What the group's row says in place of its name and count. */
   head?: (key: string, rows: T[]) => ReactNode;
-  /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. */
+  /** Which groups are closed to begin with, such as those that are finished. Asked once for each group, with all of its rows, those a filter hides too. While the heads' filters hold rows back, every group with a row that is left stands open, and afterwards each is as it was. The group of the row in `openKey` is opened with it. */
   closed?: (key: string, rows: T[]) => boolean;
+  /** While filters of the page's own hold rows back, which the table cannot know: the closed groups open then too, and go back as they were when it is empty or `false`. Best the filter itself as a text, such as `line`: a group closed by hand opens again when that becomes another one. The filters of the heads need nothing here. */
+  narrowed?: boolean | string;
   /** A colour for the group's row, with a line in it down the side of its rows: a number from 1 on for a group that is only one of several (four colours, none of them that of a warning, then again from the first), `"main"` for the colour of the application, or a tone where the group itself is a state, such as what is late. 0 leaves the group as it is. Tie the number to the group, not to its place in the list, which moves with the sort. A row with `rowTone` keeps the line of its state. `rows` are those that pass the filters, and with `server` those of the page: a tone worked out of them may change with a filter. */
   hue?: (key: string, rows: T[]) => Hue | undefined;
   /** A small drawing before the name of the group, such as a `Sign`. */
@@ -141,8 +149,10 @@ export interface DataTableProps<T> {
   rowKey: (row: T) => string;
   /** Noun after the count: orders, materials. */
   noun?: Noun;
-  /** Remembers the person's layout and views in this browser under this name. */
+  /** Remembers the person's layout and views in this browser under this name. It stands in the page as `data-table`, for a rule of the application's own on this table alone. */
   name?: string;
+  /** Which record these rows belong to, where the same table stands on the page of each of many, such as the parts of an order: its id. Widths, order and hidden columns stay the person's for all of them under `name`; filters and the page begin anew with each record, and are not kept. Without it a filter of one record is on in the next too. `onState` hears it, for rows that come from a server. Nothing of it holds with `state`. Rows that are ticked stay ticked: a `key` per record takes the ticks off, but the table is then a new one and `onState` hears nothing, so with `server` begin your own filters anew yourself. */
+  record?: string;
   /** Controlled state. With `server`, sort, filter and page are the application's work. */
   state?: TableState;
   onState?: (state: TableState) => void;
@@ -201,6 +211,7 @@ const BLANK = "\u0000",
   // From so many columns on, a thin line between them keeps the eye in one.
   MANY = 10,
   MIN = 56;
+const NONE_TURNED: ReadonlyMap<string, boolean> = new Map();
 /** A group with its rows: all that pass the filters, or with a server those of the page. */
 interface Group<T> {
   key: string;
@@ -270,9 +281,16 @@ const tellsOf = (said: Meaning, head: Meaning | null) =>
   FACTS.some((k) => (Array.isArray(said[k]) ? said[k].length > 0 : !!said[k])) ||
   (!!said.counts && said.counts !== head?.counts);
 
+/** Made out here: a function made in the table holds all of that drawing, the cells before it too, and those the ones before them. */
+const openOf =
+  <T,>(now: { current: (r: T) => void }, r: T) =>
+  () =>
+    now.current(r);
+
 /** The data table: sorts, filters from its heads, resizes, moves and hides columns, picks rows, pages, and keeps views. */
 export function DataTable<T>(p: DataTableProps<T>) {
-  const { t, format, dir, density, wider } = useHadi();
+  const hadi = useHadi(),
+    { t, format, dir, density, wider } = hadi;
   // What a column does not say about a row counts nowhere.
   const columns = useMemo(
     () =>
@@ -282,15 +300,36 @@ export function DataTable<T>(p: DataTableProps<T>) {
     [p.columns],
   );
   const [kept, keep] = useStored<TableState>(p.name && `table.${p.name}`, emptyState);
-  const state = p.state ?? { ...emptyState, ...kept };
+  // What narrows the rows of one record says nothing of the next: half of its rows would be missing there.
+  const [lastOwn, setOwn] = useState({ record: p.record, filters: emptyState.filters, page: 1 }),
+    apart = p.record !== undefined;
+  let own = lastOwn;
+  if (own.record !== p.record) setOwn((own = { record: p.record, filters: emptyState.filters, page: 1 }));
+  const state = p.state ?? { ...emptyState, ...kept, ...(apart && { filters: own.filters, page: own.page }) };
   const set = (next: Partial<TableState>) => {
     const s = { ...state, page: 1, ...next };
     if (p.onState) p.onState(s);
-    if (!p.state) keep(s);
+    if (p.state) return;
+    if (apart) setOwn({ record: p.record, filters: s.filters, page: s.page });
+    keep(apart ? { ...s, filters: {}, page: 1 } : s);
   };
+  // An application that fetches the rows by the filters hears that they are off for the next record.
+  const tell = useEvent(() => {
+    if (!p.state) p.onState?.(state);
+  });
+  const toldOf = useRef(p.record);
+  useEffect(() => {
+    if (toldOf.current === p.record) return;
+    toldOf.current = p.record;
+    tell();
+  }, [p.record, tell]);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()),
     [opened, setOpened] = useState<ReadonlySet<string>>(new Set()),
-    [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(new Map()),
+    [turned, setTurned] = useState<ReadonlyMap<string, boolean>>(NONE_TURNED),
+    // Under the filters that are on: whether they have held rows back, and what was opened and closed by hand.
+    [under, setUnder] = useState({ filters: "", narrow: false, of: NONE_TURNED }),
+    /** The `openKey` whose row has been here: it is brought into sight once, not each time it comes back. */
+    [met, setMet] = useState<string | null>(null),
     [starts] = useState(() => new Map<string, boolean>()),
     [said, say] = useState(""),
     [writing, setWriting] = useState(false);
@@ -309,7 +348,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const ordered = [...columns].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || place(a) - place(b));
   const shown = ordered.filter((c) => !(state.hidden[c.id] ?? c.hidden));
   const width = (c: Column<T>) =>
-    state.widths[c.id] ?? Math.round((c.width ?? (c.kind === "number" ? 110 : 160)) * wider);
+    state.widths[c.id] ?? Math.round((c.width ?? (c.kind === "number" ? (c.best ? 132 : 110) : 160)) * wider);
 
   const sorted = useMemo(() => {
     if (p.server) return p.rows;
@@ -354,17 +393,47 @@ export function DataTable<T>(p: DataTableProps<T>) {
   );
   const startsClosed = p.groupBy?.closed,
     groupHue = p.groupBy?.hue;
+  const filtersOn = Object.values(state.filters).some((f) => f.length),
+    byPage = p.groupBy?.narrowed || false,
+    filters = filtersOn || byPage ? JSON.stringify([state.filters, byPage]) : "",
+    sameFilters = under.filters === filters,
+    byHand = sameFilters ? under.of : NONE_TURNED,
+    // A row that was looked for and lies in a closed group reads as if there were none. It stays so when only such rows are left.
+    narrowed =
+      !!grouped &&
+      (!!byPage || (filtersOn && (fromServer || sorted.length < p.rows.length || (sameFilters && under.narrow))));
+  if (!sameFilters || under.narrow !== narrowed) setUnder({ filters, narrow: narrowed, of: byHand });
+  const turnGroups = (keys: Iterable<string>, closed: boolean) => {
+    const turn = (was: ReadonlyMap<string, boolean>) =>
+      new Map([...was, ...[...keys].map((k) => [k, closed] as const)]);
+    if (narrowed) setUnder({ filters, narrow: true, of: turn(byHand) });
+    else setTurned(turn(turned));
+  };
+  // Fetched later than the page was opened, the row is met once it is there.
+  const { seen } = useContext(Side),
+    openKey = p.openKey ?? null,
+    openRow = openKey !== null && met !== openKey ? passed.find((r) => p.rowKey(r) === openKey) : undefined;
+  if (openRow) {
+    setMet(openKey);
+    // Its group opens with it, and stays so when a filter is taken off.
+    const group = groupOf && (groupOf(openRow) || UNKNOWN);
+    if (group !== undefined) {
+      setTurned(new Map(turned).set(group, false));
+      if (byHand.get(group)) setUnder({ filters, narrow: narrowed, of: new Map(byHand).set(group, false) });
+    }
+  } else if (met !== null && met !== openKey) setMet(null);
   const lines = useMemo((): Line<T>[] => {
     if (!grouped || !groupOf) return rows.map((r) => ({ r }));
     // Settled once for a group, by all of its rows: a filter, or a row that was just finished, does not close it under the person's hands.
-    if (startsClosed && [...grouped.keys()].some((k) => !starts.has(k)))
+    // Of the rows that a filter of the page leaves, it is not asked.
+    if (startsClosed && !byPage && [...grouped.keys()].some((k) => !starts.has(k)))
       for (const [k, all] of gather(p.rows, groupOf)) if (!starts.has(k)) starts.set(k, startsClosed(k, all));
     return [...grouped].flatMap(([key, rows]): Line<T>[] => {
-      const closed = turned.get(key) ?? starts.get(key) ?? false;
+      const closed = narrowed ? (byHand.get(key) ?? false) : (turned.get(key) ?? starts.get(key) ?? false);
       const hue = hueOf(groupHue?.(key, rows));
       return [{ g: { key, hue, rows, closed } }, ...(closed ? [] : rows.map((r) => ({ r, hue })))];
     });
-  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, p.rows]);
+  }, [rows, grouped, groupOf, groupHue, startsClosed, starts, turned, narrowed, byPage, byHand, p.rows]);
 
   // A phone that is turned does not change the list under an open row: what was typed there would be gone. It changes once the row is closed.
   const wantsCards = phone && p.phone === "cards",
@@ -385,7 +454,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
   );
   // The height the table had in the page, while it fills the window.
   const [room, setRoom] = useState<number | null>(null),
-    whole = !!p.full && room !== null;
+    whole = !!p.full && room !== null && seen;
+  // The page went to the drawing meanwhile, by the browser's Back: the window is the page's again, now and when the table comes back.
+  if (!seen && room !== null) setRoom(null);
   const rowHeight = { comfortable: 44, compact: 34, board: 64 }[density];
   const virtual = lines.length > VIRTUAL && !!p.fill,
     wrap = useRef<HTMLDivElement>(null),
@@ -397,6 +468,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
     cards.current?.getBoundingClientRect().top ??
     0;
   const fillWindow = (on: boolean) => {
+    // A row comes to lie where the button was.
+    movedUnder(true);
     const row = firstInSight(cards.current ? [...cards.current.children] : rowsDrawn(scroller.current));
     inView.current = row && {
       row,
@@ -410,7 +483,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useLayoutEffect(() => {
     const was = inView.current,
       box = cards.current ?? scroller.current;
-    if (!was || !box || !was.row.isConnected) return;
+    if (!was || !box || !seen || !was.row.isConnected) return;
     if (whole || p.fill) box.scrollTop += was.row.getBoundingClientRect().top - linesFrom() - was.off;
     else if (was.row !== was.page && !firstInSight([was.row])) was.row.scrollIntoView({ block: "center" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once each way
@@ -585,6 +658,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
       j = i + by;
     if (i < 0 || j < 0 || j >= free.length) return;
     [free[i], free[j]] = [free[j]!, free[i]!];
+    // The buttons go with the column: those of the one it changed places with lie under the hand.
+    movedUnder(true);
     set({ order: [...ordered.filter((x) => x.pinned).map((x) => x.id), ...free], page });
   };
   const resize = (c: Column<T>, w: number) =>
@@ -638,11 +713,41 @@ export function DataTable<T>(p: DataTableProps<T>) {
       ),
     [columns, p.rows, format],
   );
+  const best = useMemo(
+    () =>
+      new Map(
+        columns.flatMap((c) =>
+          typeof c.best === "string" && !fromServer
+            ? [[c.id, bestOf(p.rows, c.value, c.best, groupOf && ((r) => groupOf(r) || UNKNOWN))] as const]
+            : [],
+        ),
+      ),
+    [columns, p.rows, fromServer, groupOf],
+  );
+  const isBest = (c: Column<T>, r: T) =>
+    !missing(c, r) && (typeof c.best === "function" ? c.best(r) : !!best.get(c.id)?.has(r));
+  /** The columns that mark a row in this page of the list: the foot explains the sign only while one of them is there. */
+  const withBest = useMemo(
+    () => new Set(columns.flatMap((c) => (c.best && rows.some((r) => isBest(c, r)) ? [c.id] : []))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `isBest` reads `best` and the column alone
+    [columns, rows, best],
+  );
   /** What a cell shows, with its drawing before it and its bar. */
   const dress = (c: Column<T>, r: T, body: ReactNode) => {
     if (missing(c, r)) return body;
     const mark = c.mark?.(r);
     let shown = body;
+    if (isBest(c, r))
+      shown = (
+        <span className="hd-best">
+          <Award aria-hidden />
+          {body}
+          <span className="hd-sr">
+            {t.comma}
+            {grouped ? t.bestOfGroup : t.best}
+          </span>
+        </span>
+      );
     if (c.bar) {
       const n = c.value(r),
         { to, hue } = c.bar,
@@ -657,14 +762,15 @@ export function DataTable<T>(p: DataTableProps<T>) {
             style={
               {
                 "--share": Math.min(1, Math.max(0, n / full)).toFixed(3),
-                "--room": `${(bars.get(c.id)?.room ?? 1) + 0.3}ch`,
+                // The sign of the best takes its room in every row: bars of one column are held against each other.
+                "--room": `${(bars.get(c.id)?.room ?? 1) + (c.best ? 3 : 0.3)}ch`,
               } as CSSProperties
             }
           >
             <span className="hd-cellbar-line" aria-hidden>
               {n > 0 && <i data-hue={hueOf(typeof hue === "function" ? hue(r) : hue)} />}
             </span>
-            <span>{body}</span>
+            <span>{shown}</span>
           </span>
         );
     }
@@ -701,8 +807,20 @@ export function DataTable<T>(p: DataTableProps<T>) {
       if (!e.currentTarget.contains(e.relatedTarget)) at.current = null;
     },
   };
+  const beside = useOpenBeside();
+  /** With typed words in the panel beside it the panel asks first, at the open row too: a press on it may close the panel, or lead back from a part of it. */
+  const opens = (r: T) => beside(() => p.onOpen!(r)),
+    opensNow = useRef(opens);
+  useLayoutEffect(() => {
+    opensNow.current = opens;
+  });
+  /** The cells of the rows that were drawn last. While the list scrolls, a row that stays keeps them as they are. All that they are made of stands here: with any of it changed they are made anew. */
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- not read inside: they say how long it holds
+  const made = useMemo(() => ({ of: new Map<T, ReactNode[]>() }), [p, hadi, kept, phone]);
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
+    // Those of the panel beside it: the row before and the one after.
+    if (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) return;
     const cell = (e.target as HTMLElement).closest<HTMLElement>("td,tbody th");
     if (!cell || (e.target as HTMLElement).matches("input,select,textarea")) return;
     const row = cell.parentElement as HTMLTableRowElement,
@@ -762,6 +880,8 @@ export function DataTable<T>(p: DataTableProps<T>) {
   useColumnAt(wrap);
   useOpened({
     openKey: p.openKey,
+    seen,
+    known: openKey !== null && met === openKey,
     find: (k) => lines.findIndex((l) => !l.g && lineKey(l) === k),
     drawn: (i) =>
       asCards
@@ -785,12 +905,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     told.current = keys;
     onShown(keys);
   }, [onShown, ready, passed, rowKey]);
-  const turnAll = (closed: boolean) => {
-    const n = new Map(turned);
-    for (const k of grouped?.keys() ?? []) n.set(k, closed);
-    setTurned(n);
-  };
-  const filtersOn = Object.values(state.filters).some((f) => f.length);
+  const turnAll = (closed: boolean) => turnGroups(grouped?.keys() ?? [], closed);
   const span = shown.length + (p.bulk ? 1 : 0) + (p.expand ? 1 : 0),
     leads = (p.bulk ? 40 : 0) + (p.expand ? 40 : 0);
   let edge = leads;
@@ -836,11 +951,52 @@ export function DataTable<T>(p: DataTableProps<T>) {
       />
     );
   };
+  /** The cells of a row: while the list moves, those it had, or new ones. Once it rests all are made anew, as at any other drawing: a row that the application changed without drawing the page shows it then. Only the rows in view are kept, however long the list. */
+  const last = virtual && v.isScrolling ? made.of : null,
+    drawnNow = new Map<T, ReactNode[]>(),
+    cellsOf = (r: T) => {
+      const cells =
+        drawnNow.get(r) ??
+        last?.get(r) ??
+        shown.map((c, j) => {
+          const Cell = j === 0 ? "th" : "td",
+            body = face(c, r),
+            level = levelOf(c, r),
+            { style, ...marks } = marksOf(c, r, body, level);
+          return (
+            <Cell
+              key={c.id}
+              scope={j === 0 ? "row" : undefined}
+              data-column={c.id}
+              data-kind={c.kind}
+              data-part={partOf(c)}
+              data-pin={pin.has(c.id) || undefined}
+              data-now={c.now || undefined}
+              {...marks}
+              style={{ ...style, ...stick(c) }}
+              tabIndex={-1}
+              data-copy={String(c.value(r) ?? "")}
+            >
+              {j === 0 && p.onOpen ? (
+                <button type="button" className="hd-open" onClick={openOf(opensNow, r)}>
+                  {dress(c, r, body)}
+                </button>
+              ) : (
+                dress(c, r, body)
+              )}
+              {levelWords(level)}
+            </Cell>
+          );
+        });
+      drawnNow.set(r, cells);
+      return cells;
+    };
+  made.of = drawnNow;
   const bar = (p.toolbar || p.name || p.onExport || p.full || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}
       {filtersOn && (
-        <Button variant="quiet" onClick={() => set({ filters: {} })}>
+        <Button variant="quiet" onClick={goesWith(() => set({ filters: {} }))}>
           {t.clearFilters}
           <b className="hd-pagebar-on" aria-hidden>
             {Object.values(state.filters).filter((f) => f.length).length}
@@ -902,6 +1058,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     <>
       <div
         className="hd-table-wrap"
+        data-table={p.name || undefined}
         data-fill={p.fill || undefined}
         data-whole={whole || undefined}
         data-print={printing || undefined}
@@ -938,7 +1095,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   if (none && p.none && !filtersOn && !whole && !(fromServer && count > 0))
     return (
       <>
-        <div className="hd-table-none" ref={wrap}>
+        <div className="hd-table-none" data-table={p.name || undefined} ref={wrap}>
           {p.toolbar && <div className="hd-toolbar">{p.toolbar}</div>}
           <p>{p.none}</p>
         </div>
@@ -963,6 +1120,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
           <span data-level="over" data-good={better === "more" || undefined}>
             {t.levelOver}
           </span>
+        </span>
+      )}
+      {shown.some((c) => withBest.has(c.id)) && (
+        <span className="hd-best">
+          <Award aria-hidden />
+          {grouped ? t.bestOfGroup : t.best}
         </span>
       )}
       {grouped && rows.length > 0 && (
@@ -1051,7 +1214,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
           label={many ? `${g.key}: ${many}` : g.key}
           aria-expanded={!g.closed}
           icon={g.closed ? dir === "rtl" ? <ChevronLeft /> : <ChevronRight /> : <ChevronDown />}
-          onClick={() => setTurned(new Map(turned).set(g.key, !g.closed))}
+          onClick={() => turnGroups([g.key], !g.closed)}
         />
         {p.groupBy!.mark?.(g.key)}
         <span>
@@ -1194,7 +1357,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       {dress(shown[0]!, r, face(shown[0]!, r))}
                     </div>
                     {p.onOpen && (
-                      <Button variant="quiet" onClick={() => p.onOpen!(r)}>
+                      <Button variant="quiet" onClick={() => opens(r)}>
                         {t.details}
                       </Button>
                     )}
@@ -1291,7 +1454,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       )}
                   </tr>
                 )}
-                <tr>
+                <tr data-signs={shown.some((c) => c.sign) || undefined}>
                   {p.expand && (
                     <th scope="col" className="hd-lead" {...openPin}>
                       <span className="hd-sr">{t.details}</span>
@@ -1451,36 +1614,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                             />
                           </td>
                         )}
-                        {shown.map((c, j) => {
-                          const Cell = j === 0 ? "th" : "td",
-                            body = face(c, r),
-                            level = levelOf(c, r),
-                            { style, ...marks } = marksOf(c, r, body, level);
-                          return (
-                            <Cell
-                              key={c.id}
-                              scope={j === 0 ? "row" : undefined}
-                              data-column={c.id}
-                              data-kind={c.kind}
-                              data-part={partOf(c)}
-                              data-pin={pin.has(c.id) || undefined}
-                              data-now={c.now || undefined}
-                              {...marks}
-                              style={{ ...style, ...stick(c) }}
-                              tabIndex={-1}
-                              data-copy={String(c.value(r) ?? "")}
-                            >
-                              {j === 0 && p.onOpen ? (
-                                <button type="button" className="hd-open" onClick={() => p.onOpen!(r)}>
-                                  {dress(c, r, body)}
-                                </button>
-                              ) : (
-                                dress(c, r, body)
-                              )}
-                              {levelWords(level)}
-                            </Cell>
-                          );
-                        })}
+                        {cellsOf(r)}
                       </tr>
                       {is && (
                         <tr className="hd-expanded" id={more} data-index={i} ref={sized}>
@@ -1714,17 +1848,33 @@ function useColumnAt(wrap: RefObject<HTMLElement | null>) {
 /** Brings the row that a page opened into view, such as with the steps of the side panel, and no further than it takes. Again when it closes on a phone, where the panel stood in place of the list. */
 function useOpened(p: {
   openKey?: string | null;
+  /** The table is in sight, not behind the drawing of `DrawnFirst`: a row opened there is brought into view once it is. */
+  seen: boolean;
+  known: boolean;
   find: (key: string) => number;
   drawn: (i: number) => HTMLElement | undefined;
   go: (i: number) => void;
   turn: (key: string) => void;
 }) {
   const now = useRef(p),
-    last = useRef<string | null>(null);
+    last = useRef<string | null>(null),
+    /** What was open while the table was last in sight, and, from when it was hidden, what was open then. */
+    before = useRef<{ in?: string; left?: string }>({});
   useLayoutEffect(() => {
     now.current = p;
   });
   useLayoutEffect(() => {
+    const at = `${p.known} ${p.openKey ?? ""}`,
+      { left } = before.current;
+    if (!p.seen) {
+      // Something else was open meanwhile: also the same row, closed and opened again.
+      const was = left ?? before.current.in;
+      before.current.left = at === was ? was : "other";
+      return;
+    }
+    before.current = { in: at };
+    // Back from the drawing with the same row open: the list stays where the person left it.
+    if (left === at) return;
     const closed = !p.openKey,
       key = p.openKey ?? last.current;
     last.current = p.openKey ?? null;
@@ -1745,7 +1895,7 @@ function useOpened(p: {
     };
     look(8);
     return () => cancelAnimationFrame(frame);
-  }, [p.openKey]);
+  }, [p.openKey, p.known, p.seen]);
 }
 /** The height of the rows that are not drawn. */
 const Gap = ({ span, size }: { span: number; size: number }) => (
@@ -1808,14 +1958,16 @@ function HeadMenu<T>({
   const { t, format } = useHadi();
   const [text, setText] = useState("");
   const all = useMemo(() => {
-    if (server) return (choices ?? []).map((x) => [x, null] as const);
+    if (server) return [...new Set([...(choices ?? []), ...value])].map((x) => [x, null] as const);
     const n = new Map<string, number>();
     for (const r of rows) {
       const v = textOf(c.value(r));
       n.set(v, (n.get(v) ?? 0) + 1);
     }
+    // Chosen, and no row has it any more: it still holds the table back, so it can be taken off.
+    for (const v of value) if (!n.has(v)) n.set(v, 0);
     return [...n].sort((a, b) => collator.compare(a[0], b[0]));
-  }, [rows, c, choices, server, collator]);
+  }, [rows, c, choices, server, collator, value]);
   const wanted = fold(text),
     found = wanted ? all.filter(([v]) => fold(show(v)).includes(wanted)) : all,
     on = new Set(value);
@@ -1845,7 +1997,11 @@ function HeadMenu<T>({
                 <input
                   type="checkbox"
                   checked={on.has(v)}
-                  onChange={() => onFilter(on.has(v) ? value.filter((x) => x !== v) : [...value, v])}
+                  onChange={() => {
+                    // In no row any more: its line goes with it, and another comes under the hand.
+                    if (on.has(v) && (server ? !choices?.includes(v) : n === 0)) movedUnder();
+                    onFilter(on.has(v) ? value.filter((x) => x !== v) : [...value, v]);
+                  }}
                 />
                 <span className="hd-grow hd-clip">{show(v)}</span>
                 {n !== null && <span className="hd-muted">{format.number(n)}</span>}
@@ -1854,10 +2010,14 @@ function HeadMenu<T>({
             {found.length === 0 && <p className="hd-muted">{t.noResults}</p>}
           </div>
           <div className="hd-row">
-            <Button variant="quiet" onClick={() => onFilter([...new Set([...value, ...found.map(([v]) => v)])])}>
+            <Button
+              variant="quiet"
+              // The line of filters that comes over the table moves the menu with it.
+              onClick={goesWith(() => onFilter([...new Set([...value, ...found.map(([v]) => v)])]))}
+            >
               {t.all}
             </Button>
-            <Button variant="quiet" disabled={!value.length} onClick={() => onFilter([])}>
+            <Button variant="quiet" disabled={!value.length} onClick={goesWith(() => onFilter([]))}>
               {t.clear}
             </Button>
           </div>

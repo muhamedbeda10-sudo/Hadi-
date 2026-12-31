@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Chart } from "../core/chart";
-import { Popover } from "../core/overlay";
+import { Popover, useLeave } from "../core/overlay";
 import { Notice, Progress, Status } from "../core/show";
 import { DataTable } from "../core/table";
+import { goesWith } from "../foundation/press";
 import { type Tone, useHadi } from "../foundation/provider";
 import { daysBetween, isoDay, type Noun, UNKNOWN } from "../foundation/format";
 import { type TableRest, Two, useWords } from "./shared";
@@ -50,6 +51,7 @@ const W = {
     over: (n: string) => `${n} over`,
     holds: "holds the order",
     none: "not in this order",
+    passes: "does not pass here",
     unknown: "not known",
   },
   ar: {
@@ -72,6 +74,7 @@ const W = {
     over: (n: string) => `زيادة ${n}`,
     holds: "يعطل الأمر",
     none: "ليس في هذا الأمر",
+    passes: "لا يمر من هنا",
     unknown: "غير معروف",
   },
 };
@@ -265,6 +268,121 @@ export function PartBars({
         </dl>
       </div>
     </Popover>
+  );
+}
+export interface GridPart {
+  name: string;
+  /** Units the order needs of it. */ quantity: number;
+  /** Units finished at each station, by its name. Null: not known. A station that is not named: the part does not pass there. */
+  done: Record<string, number | null | undefined>;
+  /** The station where this part holds the order. The application says it: the emptiest cell is not always the one that holds. */
+  heldAt?: string;
+}
+const doneOf = (raw: unknown) =>
+  raw == null || String(raw).trim() === "" || Number.isNaN(Number(raw)) ? null : Number(raw);
+/** The parts of one order by the stations they pass: each cell fills as far as its units have come, and the one that holds the order is red and named under the grid. For a side panel or a page of one order. */
+export function PartGrid({
+  label,
+  stations,
+  parts,
+  onOpen,
+  words,
+}: {
+  /** What the parts belong to: "Parts of WO-1042". */
+  label: string;
+  /** In the order of the work. */
+  stations: string[];
+  parts: GridPart[];
+  /** Opens one part, in the same side panel with `back` to the order. With typed words in that panel it asks first. */ onOpen?: (
+    name: string,
+  ) => void;
+  words?: Partial<(typeof W)["en"]>;
+}) {
+  const w = useWords(W, words),
+    { format, t } = useHadi(),
+    n = format.number;
+  const leave = useLeave();
+  if (!parts.length) return UNKNOWN;
+  // Said also where no cell can be red, as for a station that is not in the grid: a held order never looks free.
+  const held = parts.flatMap((p) => {
+    if (!p.heldAt) return [];
+    const done = doneOf(p.done[p.heldAt]),
+      left = done === null ? 0 : Number(p.quantity) - done;
+    return [`${p.name}${t.comma}${p.heldAt}${left > 0 ? `: ${w.left(n(left))}` : ""}`];
+  });
+  return (
+    <div className="hd-partgrid">
+      <div className="hd-scroll" tabIndex={0} role="region" aria-label={label}>
+        <table>
+          <caption className="hd-sr">{label}</caption>
+          <thead>
+            <tr>
+              <td />
+              {stations.map((s) => (
+                <th key={s} scope="col" style={{ inlineSize: `${100 / stations.length}%` }}>
+                  {s}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {parts.map((p) => (
+              <tr key={p.name}>
+                <th scope="row">
+                  {onOpen ? (
+                    <button type="button" className="hd-open" onClick={goesWith(() => leave(() => onOpen(p.name)))}>
+                      {p.name}
+                    </button>
+                  ) : (
+                    p.name
+                  )}
+                </th>
+                {stations.map((s) => {
+                  const all = Number(p.quantity),
+                    done = doneOf(p.done[s]);
+                  if (!(s in p.done))
+                    return (
+                      <td key={s} data-state="none">
+                        <span className="hd-sr">{w.passes}</span>
+                      </td>
+                    );
+                  const known = done !== null,
+                    // Begun is never drawn as empty, nor almost finished as finished.
+                    high = !known || done <= 0 ? 0 : done >= all ? 100 : Math.min(90, Math.max(10, (done / all) * 100)),
+                    holds = p.heldAt === s;
+                  return (
+                    <td
+                      key={s}
+                      data-state={!known ? "unknown" : high === 100 ? "full" : high ? "some" : "zero"}
+                      data-held={holds || undefined}
+                      title={`${p.name}${t.comma}${s}: ${known ? w.of(n(done), n(all)) : w.unknown}`}
+                    >
+                      <i style={{ blockSize: `${high}%` }} aria-hidden />
+                      <b aria-hidden>{known ? n(done) : "?"}</b>
+                      <span className="hd-sr">
+                        {known ? w.of(n(done), n(all)) : w.unknown}
+                        {holds && ` (${w.holds})`}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {held.length > 0 && (
+        <p className="hd-partgrid-held">
+          <i aria-hidden />
+          <span>
+            {held.map((h) => (
+              <span key={h}>{h}</span>
+            ))}
+            <small>{w.holds}</small>
+          </span>
+        </p>
+      )}
+    </div>
   );
 }
 /** Production orders with their stages, the late ones marked in words. */

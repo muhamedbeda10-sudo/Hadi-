@@ -94,6 +94,30 @@ for (const [sheet, marks] of pages)
     );
     await page.close();
   }
+// The way in on such a page: each part of it lies where it lies with the whole stylesheet.
+for (const width of [1366, 390]) {
+  const door = async (sheet) => {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      await page.setContent(
+        `<!doctype html><html class="hd-root" data-theme="light" data-density="compact"><head><style>@layer base{*{box-sizing:border-box;margin:0}button,input{font:inherit}}body{font:15px/1.45 sans-serif}</style><style>${css[sheet]}</style></head><body><div class="hd-entrance"><div class="hd-entrance-scene"></div><main class="hd-signin"><div class="hd-signin-box"><span class="hd-logo" style="block-size:40px"><b>P</b></span><div><h1>Plant Desk</h1><p>Sign in</p></div><form><label class="hd-field">Name<input class="hd-input"></label><div class="hd-signin-word"><label class="hd-field">Password<input class="hd-input"></label><button class="hd-btn">Show</button></div><button class="hd-btn hd-btn-main">Sign in</button></form><div class="hd-signin-or">or</div></div></main></div></body></html>`,
+      );
+      const is = await page.evaluate(() =>
+        [...document.querySelectorAll(".hd-signin,.hd-signin *")].map((e) => {
+          const { x, y, width, height } = e.getBoundingClientRect(),
+            c = getComputedStyle(e);
+          return `${e.tagName}.${e.className} ${[x, y, width, height].map(Math.round)} ${c.display} ${c.padding} ${c.gap} ${c.backgroundColor} ${c.borderRadius}`;
+        }),
+      );
+      await page.close();
+      return is;
+    },
+    [own, whole] = [await door(a), await door(s)];
+  say(
+    `the way in with adopt.css is drawn as with the whole stylesheet, ${width}`,
+    own.join() === whole.join(),
+    own.flatMap((x, i) => (x === whole[i] ? [] : [`${x} -> ${whole[i]}`])),
+  );
+}
 await done();
 if (failed.length) {
   console.log(failed.join("\n"));

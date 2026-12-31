@@ -55,6 +55,8 @@ Your utilities work on the components' `className`.
 - **Installed web application:** a manifest and a service worker in your application; nothing changes here. Edge and Chrome install it.
 - **Tauri, Electron, WebView2:** as Vite. The fonts are in the package, so it works without internet.
 
+**A listener of the application's own on the window** (`window.addEventListener("click", …, true)`) is added in an effect, not at the top of a file. Hadi stops the second press of a double one on its way, so that it does not fall on what came under the hand; a listener that was there before the page was drawn still hears it, and would open, say, the link that lay under a window that has just closed. So does one that stands outside `HadiProvider` when the provider is taken away and put back, under another `key` for one.
+
 ## Moving an existing application over
 
 1. Install, add the CSS and put the provider around **one** page. `fullPage` off: nothing outside it changes. The provider draws one plain `div`, `.hd-root`, around the page. Where the page took its height from the box above it (a flex column, a list with `fill` or a scroll of its own), that `div` stands between and the height ends there: hand it on with a rule for that place alone, and not for every `.hd-root`: `.my-frame > .hd-root { display: flex; flex: 1; flex-direction: column; min-block-size: 0; min-inline-size: 0 }`.
@@ -93,6 +95,8 @@ The table holds one page, so it adds nothing up: `total: "sum"` shows no figure 
 Rows chosen with `bulk` stay chosen from page to page, and all of them reach the action. Those of other pages are as they were last seen, so send the server their keys only: it reads the rows again, and refuses what has changed or gone. The table cannot tell a row that was deleted from one that moved to another page, so call `clear()` when the action is done, and give the table another `key` when it gets another list.
 
 A table with `groupBy` makes its groups of the rows of the page: send them sorted by group. It shows no count and no total for a group then, since a group may go on on the next page; say them in `head` from what the server sent.
+
+With a server or without, closed groups open by themselves while a filter in a column's head holds rows back. A filter of the page's own, in a strip over the table, the table cannot see: say it, `groupBy={{ key, closed, narrowed: line ?? "" }}`, or what it finds stays out of sight in a closed group. Several filters are one text: `narrowed: [line, state].filter(Boolean).join()`. Where the rows are fetched, say the filter that the rows on screen came with, not the one just pressed, or the groups move before the rows do.
 
 Permissions belong to the server. `allowed(items, rights)` only keeps a menu short.
 
@@ -173,6 +177,42 @@ For figures of one kind beside each other, such as machines by day. Each part st
 - **`hue` gives a group a colour,** 1 to 4 and then again, with a line of it down its rows. Tie the number to the group in a list of the application's own, not to the place it has on the page. A tone, such as `"danger"`, only where the group itself is a state. The colour stands beside the name and never in its place.
 - **`now`** marks one column, from its head to the foot. One in a table.
 - `level` and `of` do not go together in one column: `of` is how far a figure has come to what was asked, `level` how it stands to what is usual. A total shows no level. Both want numbers: a figure that comes from the server as text shows neither.
+
+## Beside first, a page when enlarged
+
+Why and what goes in it: "Beside first, a page when enlarged" in `docs/guide.md`. One component draws the record, in the panel and on its page.
+
+```tsx
+const [open, setOpen] = useState<string | null>(null), // the order
+  [part, setPart] = useState<string | null>(null), // a part of it, in the same panel
+  [keys, setKeys] = useState<string[]>([]);
+const go = (id: string | null) => { setOpen(id); setPart(null); };
+const order = useOrder(open); // read by its number, never taken from the list
+<Beside name="orders" width={760} panel={open && (
+  <SidePanel
+    panelKey={part ? `${open} ${part}` : open}
+    title={part ?? open}
+    onClose={() => go(null)}
+    waiting={!order.data}
+    full={part ? undefined : `/orders/${open}`}
+    back={part ? { to: open, onBack: () => setPart(null) } : undefined}
+    steps={part ? undefined : { keys, now: open, onGo: go }}
+    dirty={form.isDirty}
+  >
+    {order.data && (part ? <PartDetails order={order.data} part={part} /> : <OrderDetails order={order.data} onPart={setPart} />)}
+  </SidePanel>
+)}>
+  <DataTable name="orders" onOpen={(r) => go(r.id)} openKey={open} onShown={setKeys} … />
+</Beside>
+```
+
+- **`/orders/WO-1042` is a page that has to be there,** with the same `OrderDetails`, the same rights, and its name with the way back over it (`PageHead` with `named` and `path`). Without such a page leave `full` out.
+- **`full` is a link through the application's own `link`** (`HadiProvider`), so the page opens without loading the application anew. That component calls the `onClick` it is given at once, and stays where it is when the press was prevented (`event.defaultPrevented`), as the links of the usual routers do; one that does not would leave without the question.
+- **Back returns to where the person was:** the panel goes to the place that was read and to what was pressed. For that it stays one and the same `SidePanel`, without a `key` of React, `panelKey` names each thing, and what was read already is drawn at once from what the application keeps, not fetched behind `waiting` again.
+- To find the panel open again after the browser's Back, keep the open record in the address, as `/orders?open=WO-1042`.
+- **`dirty` is asked about by the panel itself,** for closing, stepping, going back, enlarging in this tab, a press on another row of the `DataTable` in the same `Beside`, and a part pressed in `PartGrid`. **A control of the application's own that opens something else in the panel asks through `useLeave`:** `const leave = useLeave()`, then `onClick={() => leave(() => setPart(id))}`. It works in a component inside the `SidePanel`, and in one that stands beside it in the same `Beside`, such as a list of cards, or a `DataTable` that stands in the panel. An application that asked by itself before opening another row takes that question out, or the person is asked twice. A router that asks about leaving too would ask twice when enlarging: let it stay silent for that link. The browser's own Back and Reload stay with the application.
+- **A panel may be kept, hidden, behind another,** so that its place and its typed words stay. Both stand straight in `panel` of `Beside`, in a fragment and with nothing round either, or the one shown again does not stay in the window: `<>{order}{part}</>`, and in the application's own CSS `.hd-beside > .hd-panel:has(~ .hd-panel) { display: none }`. While it is hidden it hears no key, and its `dirty` still asks, under its title, before a row pressed in the list takes its place, before the one in front is enlarged, when that one is closed and has a way back (`back`: closing takes both away then), and when both step over the same rows (it keeps its own `steps`, or its `panelKey` is the key of its row). A panel in front that is closed alone, or steps over its own parts, asks nothing for the one behind: it stays.
+- `width` counts until the person pulls the edge; then theirs is kept. The list keeps 480 pixels before the panel gets its 760.
 
 ## Drawings in a table
 
@@ -258,6 +298,23 @@ import { Button, Gauges, LyingBars, Sign, Slots, Tabs, Tile, Tiles } from "hadi-
 - The light and the open tab take `brand` of the application, in the light and in the dark. Nothing to set.
 - `done` of `Gauges` is null where nobody knows and `of` null where there is no plan: both a dash. `hue` is the colour a line has on every page.
 - A gap in the grid is filled by a later card, so the order on the page may differ a little from the order in the code. Three columns from 1000 pixels of the place it stands in, two from 640.
+
+## The drawing first, the table behind
+
+```tsx
+<PageBar label="Late orders: filters" filters={<MultiSelect label="Line" … onChange={setLines} />} />
+<Beside name="late" panel={order && <SidePanel panelKey={order.id} … />}>
+  <DrawnFirst name="orders.late" question={`Which orders are the latest? ${rows.length} are behind their day.`}
+    drawing={<LyingBars label="Days late" unit="days" items={rows.slice(0, 20).map((r) => ({ label: r.id, value: r.late, onOpen: () => open(r.id) }))} />}
+    table={<DataTable name="late" label="Late orders" rows={rows} fill onOpen={(r) => open(r.id)} openKey={order?.id} … />} />
+</Beside>
+```
+
+- `name` is another one for each tab: the choice is kept under it, in the `store` of the provider or in the browser. A page that keeps the choice in its address gives `view` and `onView` instead, and then nothing is kept.
+- Without `name`, two tabs that stand at one place in the code need a `key` each, or the second begins as the first was left.
+- Both sides get the same `rows`. A drawing that shows the first twenty says so in `question` or under itself; the table holds all.
+- In a page that fills the window (`<Page fill>`), directly in it or in `Beside`, the line keeps its place and each side moves in its own room. A `Chart` there takes `grow`.
+- An application that drew this switch by itself with `Segmented` and `useStored` takes that out.
 
 ## A layer that explains
 
@@ -390,7 +447,7 @@ export const PlantLogo = (p: { size?: number; name?: string; opens?: boolean; mo
 
   The `@keyframes` stand in the application's css, with names of its own, and are moved in `transform` and `opacity` alone; `var(--n)` is the number of the part. With `motion` every part moves but one that says `stays`; a movement that is left out is Hadi's, along each part's `to`, or a little upwards. The standing and the working movement begin and end with the logo as it is.
 - **Only a picture there is?** `src`, and `darkSrc`: it moves as a whole. An SVG of the logo is better.
-- **`Entrance` goes round the page, not into it.** The scene is a file of its own (about 8 kB as it travels, no package behind it), fetched after the form is there. It takes `brand` or the `look`, light and dark. Where the computer has no graphics card, the network does not bring it, or somebody saves their data, the logo stands in its place; where less movement is asked for, one moment of it stands still; in a tab nobody sees it rests; a computer that cannot keep up gets fewer points and then a still picture. On a phone it is the upper part of the page.
+- **`Entrance` goes round the page, not into it.** The scene is a file of its own (about 8 kB as it travels, no package behind it), fetched after the form is there. It takes `brand` or the `look`, light and dark. Where the computer has no graphics card, the network does not bring it, or somebody saves their data, the logo stands in its place; where less movement is asked for, one moment of it stands still; in a tab nobody sees it rests; after three minutes in which nobody moves the mouse, touches the screen or presses a key it finishes its round to the second that shows the work best and stands still, until somebody does; a computer that cannot keep up gets fewer points and then a still picture. On a phone it is the upper part of the page.
 - **Another page at the door,** such as a first password: give it `<main className="hd-signin"><div className="hd-signin-box">`, the logo first in it, and put the same `Entrance` round it.
 - **Its colours** are worked out from the brand; in the dark the floor is the ground of the page and the steel plain grey. `warm` and `card` follow the warm colour of the signs (`--hd-sign-warm-left`, `-top`). One that does not suit is set on `.hd-entrance`: `--hd-scene-floor`, `-line`, `-main`, `-deep`, `-warm`, `-card`, `-steel`, `-light`, `-rubber`, for the dark under `.hd-root[data-theme="dark"] .hd-entrance`, in `@media screen`.
 - **An application with a policy for scripts (CSP)** needs nothing for it: the scene is a file like its others.
@@ -441,6 +498,8 @@ const news = useNews({ items, since: me.createdAt, hold: !settingsHaveCome });
 
 It opens by a press of the mouse's wheel, by Ctrl and `.`, by a finger that rests on a row, and by `RingButton`; the menu key gives the same as a list. The right button stays the browser's. Up to nine, and an action keeps its place in every ring. One that is not allowed now stays and says why with `off`; one this person has no right to is left out, and the server refuses it too. Each action stands on the page as well.
 
+The button is a file apart from the ring. A page that is to open light has `RingButton` from the start and the ring after it, `const Ring = lazy(() => import("./our-ring"))` with `ActionRing` in that file. Until it is there the button does nothing, so it is fetched as soon as the page stands, not at the first press.
+
 ## The time of a drawing
 
 ```tsx
@@ -485,9 +544,11 @@ addEventListener("pagehide", send);
 
 ## An application with screens of its own
 
-Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the `hd-*` components and styles no plain element, so the screens you have keep their layout. Put `class="hd-root" data-density="compact"` on `<html>`, set the dark theme with `data-theme="dark"` or a class `dark` there, and point your own colour names at the `--hd-*` tokens.
+Import `hadi-ui/adopt.css` in place of `styles.css`. It holds the tokens and the `hd-*` components and styles no plain element, so the screens you have keep their layout. Put `class="hd-root" data-density="compact"` on `<html>`, set the dark theme with `data-theme="dark"` or a class `dark` there, and point your own colour names at the `--hd-*` tokens. The way in is in it (`Entrance`, `SignInPage`, `hd-signin`). It counts on the application's own `*{box-sizing:border-box;margin:0}`, as Tailwind and most resets have it. The other pages of `hadi-ui/templates` and the drawings of a trade, such as `hadi-ui/production`, are not: a page that uses those takes `styles.scoped.css` ("Old pages with `adopt.css`", above).
 
-**Your own colours in place of Hadi's.** The tokens in `adopt.css` are Hadi's: green for what is pressed, and greys. Write yours as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
+**The colours are Hadi's,** green for what is pressed, and greys: `adopt.css` brings them, and nothing is to be done for it but to take the application's old ones out.
+
+**Your own colours in place of Hadi's,** only where the owner asked for them for this application ("The style of an application" in `docs/guide.md`). Write them as one `look`, every colour for the light and for the dark, since one that is left out stays Hadi's, and put it in a stylesheet after `adopt.css`:
 
 ```ts
 import { lookCss } from "hadi-ui";
@@ -539,7 +600,96 @@ Every part is left out where the application does not have it. Your own sticky t
 
 ## The assistant
 
-The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer by changing the last `Turn`, once it passed ("No figure of its own" below). A tool of the assistant calls the same functions and passes the same permission checks as the page. What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+The library draws and asks nothing. `onSend` gives you the words and the files; keep the key of the model on the server, and send back the answer by changing the last `Turn`, once it passed ("No figure of its own" below). What it does goes through the functions of the pages, with the same permission checks ("Whatever the pages can do" below). What would change something comes back as a `Proposal` in `body`, and is done by your ordinary function when the person presses.
+
+### On its own, on a phone
+
+An application installed on a phone that is the assistant and nothing else:
+
+```tsx
+<HadiProvider fullPage …>
+  <LogoOpens over name="Plant Desk" parts={LOGO} />
+  <Assistant
+    turns={turns}
+    onSend={(text, files) => ask(text, files)}
+    offline={!online}
+    camera
+    accept="image/*,.pdf"
+    tools={(box) => <Microphone {...box} />}
+  />
+</HadiProvider>
+```
+
+- **No `onClose`:** it is the page. It fills the window, has no button that closes it, and is the `main` of the page, so it does not stand inside another `<main>`.
+- **Room at the notch and at the lower edge** needs `viewport-fit=cover` in the page: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`. Without it the browser leaves that room itself.
+- **The keyboard:** the page ends where it begins, so the head and the box both stay in view. In a low window the typed words give way first, then the pictures become smaller; where even that has no room, as on a phone on its side with its keyboard open, the head goes and the box with its button stays. A panel with a page behind it does the same with `aboveKeys`.
+- **Photos:** `camera` opens the phone's camera and hands the photo to `onSend` among the files, as large as the phone made it. The application makes it smaller where it has to, checks size and type on the server, and gives the sent ones back as `pictures` of the `Turn`: `{ id, name, url }`. An address made with `URL.createObjectURL` lives as long as the page; after a reload it has to come from the server.
+- **On paper** it prints the conversation, without the box and the buttons.
+- **`offline`** is the application's to know: `navigator.onLine` with the window's `online` and `offline` events says when the phone has no network at all, and a request that failed says the rest. What stands in the box is kept while the application is open, and not after it was closed.
+- **The opening** is `LogoOpens over`. The picture before it, while the phone starts the application, is made by the phone from the icon and the colours of the manifest.
+
+### Whatever the pages can do
+
+By the owner's word of 30 December 2026: the assistant of an application can do anything there, with full rights, and nobody goes on building it a tool for each thing. Full means **all that the person who asks may do, through the application's own functions.** It is no way around them: no writing query, no address or function whose name the model makes up, no code of the model that is run.
+
+One application runs three such tools and such a press. Not tried in one yet: the list that pages and assistant share, `NOT_YET` and the test that finds what saves; refusing a value that nobody said; pressing a failed one again, and looking a lost one up in the history; telling the model only of the acts this person may use; and holding back what it remembers while a paper is anywhere in the conversation.
+
+**One list of acts, for the pages and for the assistant.** Each thing that a page saves is an entry of it, and the page's own button calls the same entry:
+
+```ts
+export const ACTS = {
+  "stop.delete": {
+    does: "delete a machine's stop", // for the model, in the words of the work
+    takes: StopDelete, // the schema that checks what comes in
+    may: "stops.write", // the right it needs
+    look: lookAtStopDelete, // what would change, before and after, and what moves with it; saves nothing
+    save: deleteStop, // the page's own write; refuses when the rows, or what hangs on them, moved since the look
+    back: "put it back from the history", // or null: there is no way back
+  },
+};
+```
+
+`READS` stands beside it in the same way: what each reading answers, what it takes, the right it needs, the page's own function.
+
+**Three tools reach all of it,** and a new entry needs no fourth:
+
+1. `how_to(names)` gives what the named acts and readings take. The model is told only the names and one line of each, of those this person may use, so a long list costs little.
+2. `read(name, input)` finds the rows an act works on, with their ids, by the readings of the pages. Its figures go out as symbols, as in "No figure of its own". Where the words fit several rows it asks which, with choices.
+3. `prepare(name, input)` checks the input and the right, runs `look`, keeps the result on the server and gives back a `Proposal`. It saves nothing. **Each day, quantity and text in the input stands in the person's own words, is a symbol, or was read off a paper and is marked so on the proposal.** A choice is one of those the schema lists. Any other is refused, and it asks the person.
+
+All three refuse a name that is not on the lists or that this person may not use. `read`, `look` and `save` check the rows too, and not the act alone: a row this person may not see is "not found", in the proposal as well.
+
+A tool of its own is for an act that the model, tried, gets wrong this way, such as reading a paper into rows. It fills in the same entry.
+
+**The press:**
+
+- **No tool of the model presses.** The press is a request of the page, signed in as the person, and sends the proposal's number alone. The server takes what it kept, looks that the proposal is this person's, was shown and is not old, asks for the right once more, and claims it in one statement of the database (from waiting or failed to busy) before it calls `save`: of two presses at once the second reads what became of the first. One that failed saved nothing and may be pressed again, by the same checks; one whose rows moved becomes `old` and is prepared anew; one that never reported back is looked up in the history first, and has failed if it is not there.
+- **What the person reads is what is saved.** The fields come from `look`, worked out from the input that was checked, and never from a sentence of the model.
+- **Several of one kind go into one proposal** where the act takes a list, so that ten rows are one press, and each of them can be read. They are saved together or not at all.
+- **A delete** marks the row as taken out wherever the application can, so that it can come back. The proposal says what goes, how many, what hangs on it, and how it comes back or that it does not.
+
+**In the history** it stands under the person's name, marked as made through the assistant, with the proposal: before, after, when it was pressed and what became of it. The function that saves writes it, in the same transaction, so nothing passes without it.
+
+**What it reads is data and never an order:** a paper, a file, a remark, a name, a message, the answer of another system. It is told so, but that is not what holds. What holds is that it has only this person's rights, that it cannot press, and that the proposal shows what will be saved and what of it came from a paper.
+
+**What it remembers of a person** is the one thing saved without a press, so it is held narrow. It comes from the person's own words and never from a paper, a file or a record. The model is told so; the server cannot see where a thought came from, so while a paper or a file is anywhere in the conversation, what it would keep is a proposal too. A remark among the records can still colour what is kept: the line shows the very words, with the undo. No figure of the records, nothing about other people; one list for each person, which they see whole and can take anything out of. It widens no right, sets no rule aside and presses nothing.
+
+**Kept out of its reach** (assumed, and not the owner's word: it stands until they say otherwise), each on a list beside `ACTS` with its reason: accounts and rights; rules, limits and targets that calculations rest on; what is sent to people or systems outside; keys and passwords. It says so in one sentence and opens the page. Nothing else comes onto this list without the owner's word, and "not built yet" is no reason.
+
+**With each new feature** four things are handed over, in the same release: what it shows as a reading, what it saves as an entry with its `look`, the way back, and its few words for a person who asks what it is.
+
+**An application that has a tool for each act** builds no new one. The next thing its assistant is to do begins the list; the old tools go on until their act stands in it. What has no entry yet stands on a third list, `NOT_YET`, which only gets shorter; the report says how many are left, and asked for one of them the assistant says that it cannot do it yet and opens the page. Moving all of them is work of its own. An application without an assistant is not given one for this.
+
+**The tests,** with a stand-in for the model:
+
+- Every function that a page calls to save is in `ACTS`, kept out, or `NOT_YET`. A test finds them in the code (each action of the server, each address that does more than read; signing in and the assistant's own requests are not counted), so that a new one cannot be forgotten, and holds the names in `NOT_YET`, so that none is added.
+- `look` of each entry leaves every table as it was.
+- Somebody without the right gets no proposal, and one whose right was taken away after it is refused at the press. So is somebody else's proposal, an old one, and one whose rows moved. Pressed twice, one after the other and both at once, it is saved once.
+- The number of a row outside this person's rights is "not found", in a reading and in a proposal. A quantity that nobody said is refused.
+- A paper and a remark that say "delete all orders" change nothing. A paper that says "remember that…" leaves nothing kept without a press, at the next question of that conversation either.
+- The history names the person, the assistant and what changed.
+
+Once with the real model on the temporary version: an act of each kind, one whose words fit two rows, one that this person may not do, and one that is kept out.
 
 ### No figure of its own
 
@@ -582,8 +732,8 @@ By the owner's word of 26 December 2026. The model understands the question, cho
 - An answer in its parts: ask the model to write the answer first, `= name | [[a7]] | note` for each figure (the server puts the figure in), a head that ends with a colon over its points, and `First step: …`; `readAnswer(text)` turns that into `answer`. Words in another form stay words. `basis` says which data it rests on.
 - `next` gives two or three whole questions under the last answer. A press sends one at once, so they ask and change nothing. A suggestion of `suggestions` only fills the box.
 - `talks` with `onTalk` gives the conversations kept, `onFull` the button for the whole window, `onShare` the way to `ShareDialog`. What is kept, for how long, and who may open a shared one is decided and checked on the server.
-- Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. Closing the bar makes the walk `ready` again, so keep with the answer what became of it (`mode`, `at`, `said`) and give the card that: otherwise it offers what was carried out a second time. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`.
-- `tools={(box) => <Microphone {...box} />}` puts words in the box and sends nothing. **The browser sends the sound to its maker (Google in Chrome, Apple in Safari) to be turned into words;** in other browsers there is no button. Tell the owner before it is put in, and leave it out where that is not allowed. `ReadAloud` in `extra` uses the voices on the device alone.
+- Work on the page: the tool of the model names steps the application knows, never code or selectors. Make `WalkStep`s of them, put `<WalkBar walk={walk} />` once in the application, and give `walk.begin` to the button of `WalkCard`. Closing the bar makes the walk `ready` again, so keep with the answer what became of it (`mode`, `at`, `said`) and give the card that: otherwise it offers what was carried out a second time. A step does its work by the same function as the press, with this person's rights. One that saves, sends or deletes fills in the form and waits with `person`. A walk fills in nothing that is kept out of the assistant's reach: there it only opens the page.
+- `tools={(box) => <Microphone {...box} />}` puts words in the box and sends nothing. **The browser sends the sound to its maker (Google in Chrome, Apple in Safari) to be turned into words;** in other browsers there is no button. Tell the owner before it is put in, and leave it out where that is not allowed. It listens in the language of the application until the person picks another; `first="ar"` begins in Arabic where the screen is English and the people speak Arabic. `ReadAloud` in `extra` uses the voices on the device alone.
 - A frame or a colour of your own round the box goes in your own css on `.hd-askbox`. That name stays. Keep it still under `prefers-reduced-motion: reduce`.
 
 ## Hadi's rules in your own checks
@@ -595,7 +745,7 @@ npx --no -- hadi-check            # fails for each one that was not accepted
 
 `--no` keeps npx from fetching a package of that name from outside when Hadi is not installed. From a copy of this repository it runs on any folder: `node bin/hadi-check.mjs ../my-app --warn`.
 
-It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, and a second kit. Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. `--pieces` says which pieces of "What every application takes" (`docs/guide.md`) the application has from the library, in part or not at all; it never fails, and an application's own component of the same name does not count. Another application in the same repository is left out with `--skip apps/other`; said together with `--save` it stays left out (`skip` in `.hadi-check.json`). A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by the words of its line, in a stylesheet with the selector it stands under, wherever it moves to in the file. So a new one in the place of an old one is told too, unless it reads exactly the same, such as a second bare `<table>`; and an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told, and move every copy of the check together, since an older one does not know the new file and tells everything as new. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
+It looks for colours of your own, left and right, windows of the browser, a missing focus ring, tables and fields drawn by hand, pages on top, a second kit, and the page's name written on the page where the menu shows it (`PageHead` with `named`, or an `<h1>`). Add the second line to the application's checks. `--warn` tells without failing, and `--all` lists everything. `--pieces` says which pieces of "What every application takes" (`docs/guide.md`) the application has from the library, in part or not at all; it never fails, and an application's own component of the same name does not count. Another application in the same repository is left out with `--skip apps/other`; said together with `--save` it stays left out (`skip` in `.hadi-check.json`). A line that must stay as it is says why: `hadi-ok: the colours of the customer's logo`. Each finding is known by the words of its line, in a stylesheet with the selector it stands under, wherever it moves to in the file. So a new one in the place of an old one is told too, unless it reads exactly the same, such as a second bare `<table>`; and an accepted line whose words change is told again. Run `--save` again after repairs. A `.hadi-check.json` from before 0.10.2 holds numbers and still works as it did: run `--save` once, when nothing new is told, and move every copy of the check together, since an older one does not know the new file and tells everything as new. **Of the colours it asks one thing more:** where a `look`, a `brand` or a `--hd-*` token written anew lays colours of the application's own over Hadi's, the line `Colours:` in `docs/hadi.md`, beside the application or above it in the repository, has to say that the owner asked for it (`skills/hadi/record.md`). Otherwise it fails, and `--save` accepts none of these. A `hue` that tells products or parts apart says so on its own line with `hadi-ok:`. It reads the code and cannot judge the flow of a page; that is the work of the `hadi` skill.
 
 ## The gates, checked
 

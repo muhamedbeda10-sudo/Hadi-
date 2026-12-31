@@ -24,7 +24,7 @@ Write a short table before proposing anything: what is wrong, where it was seen,
 - Up to four figures or steps at the top; each says what is missing and opens it.
 - Exceptions, not everything: "63 of 247 rows need a look", and the rest behind one press that says how many.
 - A row that needs something says why, in words, and its answer is a button in the same row.
-- One main action on a page. Details open beside the list, which stays usable; a dialog is for one decision or a short form.
+- One main action on a page. A row, a figure or a part that is pressed opens beside the list, which stays usable, its drawings first, and becomes a page only when it is enlarged: "Beside first, a page when enlarged" in `docs/guide.md`. A dialog is for one decision or a short form.
 - Unknown is a dash, never 0.
 - **Moving or hiding never loses a function.** Keep a list of every function and where it went, and give it to the person.
 
@@ -91,7 +91,7 @@ Draw each page also empty (what will stand here and how to start), loading, fail
 
 ## 4. Draw it before building it
 
-With made-up rows that look like the real ones, before beside after: what moved and why, the presses of each common task then and now, and at least two proposals of your own, one of them another way to divide the work. Disagree when what they ask for hides something they need. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`). Another order or other spaces on a page that is there wait for nothing when they were asked for: the drawing is for you and the reader, and no picture is sent ("Small or large" in `hadi`).
+With made-up rows that look like the real ones, before beside after: what moved and why, the presses of each common task then and now, and at least two proposals of your own, one of them another way to divide the work. Disagree when what they ask for hides something they need. A page that is new or divided anew waits for the owner's yes to that card (`owner.md` of `hadi`), but not where a plan that came ready names it. Another order or other spaces on a page that is there wait for nothing when they were asked for: the drawing is for you and the reader, and no picture is sent ("Small or large" in `hadi`).
 
 Calculations, data, permissions and exports stay as they are; one that should change is a line by itself on the card, and a release of its own. Old addresses lead to the new places.
 

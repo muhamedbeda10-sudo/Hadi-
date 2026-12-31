@@ -16,6 +16,7 @@ const type = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".woff": "font/woff",
+  ".webp": "image/webp",
 };
 const server = createServer((q, s) => {
   const p = join(root, new URL(q.url, "http://x").pathname.replace(/\/$/, "/index.html"));

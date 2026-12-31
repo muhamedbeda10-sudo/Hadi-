@@ -1,6 +1,6 @@
 # Large work: the stations inside the five steps
 
-Part of the skill `hadi`: read `SKILL.md` first. The order of the thinking; nobody writes down when a station begins or ends.
+Part of the skill `hadi`: read `SKILL.md` first. Not for a plan that came ready from the main chat ("A plan that comes ready" there). The order of the thinking; nobody writes down when a station begins or ends.
 
 | Step | Station | Goes out | It is closed when |
 |---|---|---|---|
@@ -37,7 +37,7 @@ In an application whose `docs/hadi.md`, product page and rules are there; what e
 1. **One task** in `docs/tasks/README.md`, in the shape of `build-line`, with the table of `questions.md` answered in it. The feature gets its line in `docs/product.md`, a new rule its line in `docs/system.md`. Held to a specification or a workbook: `reference.md` first.
 2. **One picture** of the page and of each view of it, with rows that look like the real ones, beside how it is today.
 3. **Someone who wrote none of it** reads the task and the picture before the yes.
-4. **One yes,** to the task and the picture together (`owner.md`), and to each of the five that stands on them as a line. Then it is built, tried, read and released as a small change is, without a second yes to the same thing.
+4. **One yes,** to the task and the picture together (`owner.md`), and to each of the five that stands on them as a line. Then it is built, tried, read and released as a small change is, in a new conversation on Sonnet or Opus ("Which model" in `SKILL.md`), without a second yes to the same thing.
 
 ## 1. The idea
 

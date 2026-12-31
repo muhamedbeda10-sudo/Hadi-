@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
   useEffect,
+  useInsertionEffect,
 } from "react";
 import { type Brand, brandVars } from "./brand";
 import { type AppLook, lookVars } from "./look";
@@ -40,7 +41,7 @@ export interface HadiConfig {
   look?: AppLook;
   /** The application's own colour and fonts. */
   brand?: Brand;
-  /** The router's link. Default: a plain anchor. */
+  /** The router's link. Default: a plain anchor. It calls the `onClick` it is given at once, and goes nowhere when that prevented the press: typed words are asked about there. */
   link?: LinkComponent;
   /** Changes some of the built-in words, or adds a language. */
   strings?: Partial<Strings>;
@@ -124,7 +125,8 @@ export function HadiProvider({
     }),
     [shown, density, locale, direction, link, portal, look, brand, wider, strings, digits],
   );
-  useEffect(guardPresses, []);
+  // Before any effect of the application, so that a listener it adds in one hears a press after the guard. No layout effect: the server warns of one.
+  useInsertionEffect(guardPresses, []);
   // A whole page tells the browser its language and side too, for readers and for the scroll bar.
   useEffect(() => {
     if (!fullPage) return;

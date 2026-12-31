@@ -16,6 +16,7 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -24,6 +25,7 @@ import {
   useState,
 } from "react";
 import { cx, useDrawnByServer, useMedia, useOverPage, useShortcut, useStored } from "../foundation/hooks";
+import { movedUnder } from "../foundation/press";
 import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { fold } from "./choose";
@@ -353,7 +355,13 @@ export function AppShell({
         )}
         <main id="hd-main" className="hd-main" tabIndex={-1} ref={mainBox}>
           {corner && (
-            <div className="hd-corner" role="group" aria-label={t.topBar} ref={cornerBox}>
+            <div
+              className="hd-corner"
+              data-alone={(asked && !answered) || undefined}
+              role="group"
+              aria-label={t.topBar}
+              ref={cornerBox}
+            >
               {start && !inPage && <div className="hd-row">{start}</div>}
               {onSearch && (
                 <IconButton label={t.search} icon={<Search />} onClick={onSearch} aria-keyshortcuts="Control+K" />
@@ -517,6 +525,8 @@ export interface Tab {
   waits?: number | string;
   href?: string;
 }
+/** How much of the tab beside the open one is brought in view with it. */
+const NEXT = 28;
 /** Pages of one menu entry, or views of one thing. With `href` they are links, without it arrow keys move between them. */
 export function Tabs({
   tabs,
@@ -533,7 +543,37 @@ export function Tabs({
   look?: "line" | "filled";
 }) {
   const { dir, format } = useHadi();
-  const linked = tabs.some((t) => t.href);
+  const linked = tabs.some((t) => t.href),
+    row = useRef<HTMLElement>(null),
+    list = JSON.stringify(tabs.map((t) => t.value));
+  // The open one stays in sight: when it is opened from elsewhere, when tabs come or go, and when the row gets another width.
+  // Only the row is scrolled, never the page. Whoever scrolls it by hand is left where they are.
+  useLayoutEffect(() => {
+    const el = row.current,
+      open = el?.querySelector<HTMLElement>('[aria-selected="true"],[aria-current]');
+    if (!el || !open) return;
+    let was = "";
+    const show = () => {
+      const now = `${el.clientWidth} ${open.offsetWidth}`;
+      if (now === was) return;
+      was = now;
+      const [a, b] = [el.getBoundingClientRect(), open.getBoundingClientRect()],
+        // A bit of the next one shows that there is more.
+        rest = Math.max(0, Math.min(NEXT, (a.width - b.width) / 2)),
+        before = b.left - rest - a.left,
+        after = b.right + rest - a.right;
+      if (before >= 0 && after <= 0) return;
+      // The next tab may lie under the hand now.
+      movedUnder(true);
+      el.scrollBy?.({ left: before < 0 ? before : after, behavior: "instant" });
+    };
+    show();
+    if (typeof ResizeObserver === "undefined") return;
+    const see = new ResizeObserver(show);
+    see.observe(el);
+    see.observe(open);
+    return () => see.disconnect();
+  }, [value, linked, list]);
   const body = (t: Tab) => (
     <>
       {t.icon}
@@ -550,7 +590,7 @@ export function Tabs({
   );
   if (linked)
     return (
-      <nav className="hd-tabs" data-look={look} aria-label={label}>
+      <nav ref={row} className="hd-tabs" data-look={look} aria-label={label}>
         {tabs.map((t) => (
           <Link key={t.value} href={t.href ?? "#"} aria-current={t.value === value ? "page" : undefined}>
             {body(t)}
@@ -560,6 +600,7 @@ export function Tabs({
     );
   return (
     <div
+      ref={row as RefObject<HTMLDivElement | null>}
       className="hd-tabs"
       data-look={look}
       role="tablist"
@@ -612,9 +653,47 @@ export function Segmented({
   onChange: (value: string) => void;
   label: string;
 }) {
-  const { dir } = useHadi();
+  const { dir } = useHadi(),
+    box = useRef<HTMLDivElement>(null);
+  // In one line as long as each choice can be seen whole. Only then in more, so that none is cut off at the end.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    // It measures from one line each time, so its own turn into more changes nothing the next time.
+    const fit = () => {
+      el.removeAttribute("data-lines");
+      const { left, right } = el.getBoundingClientRect();
+      el.toggleAttribute(
+        "data-lines",
+        [...el.children].some((c) => {
+          const at = c.getBoundingClientRect();
+          return at.left < left - 1 || at.right > right + 1;
+        }),
+      );
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    // In the next frame: its own height changes with it, and the browser reports what changes while it is being told.
+    let soon = 0;
+    const see = new ResizeObserver(() => {
+      cancelAnimationFrame(soon);
+      soon = requestAnimationFrame(fit);
+    });
+    see.observe(el);
+    if (el.parentElement) see.observe(el.parentElement);
+    return () => {
+      cancelAnimationFrame(soon);
+      see.disconnect();
+    };
+  }, [options]);
   return (
-    <div className="hd-segmented" role="radiogroup" aria-label={label} onKeyDown={(e) => arrows(e, dir, "radio")}>
+    <div
+      ref={box}
+      className="hd-segmented"
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={(e) => arrows(e, dir, "radio")}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -827,6 +906,8 @@ export interface Note {
   /** Of a task: its day has passed. */
   late?: boolean;
 }
+/** Work given to a person: one that is due on no day has no `when`. */
+export type Task = Omit<Note, "when"> & { when?: string };
 /** What happened that this person should know, and over it what waits for them. The bell counts what is unread and the open tasks. */
 export function Notifications({
   notes,
@@ -834,21 +915,23 @@ export function Notifications({
   onReadAll,
 }: {
   notes: Note[];
-  /** Work given to this person and not done. `when` is the day it is due. A task stands here until it is done, read or not. */
-  tasks?: Note[];
+  /** Work given to this person and not done. `when` is the day it is due, and is left out where there is none. A task stands here until it is done, read or not. */
+  tasks?: Task[];
   onReadAll?: () => void;
 }) {
   const { t, format } = useHadi();
   const unread = notes.filter((n) => !n.read).length,
     fresh = unread + (tasks?.length ?? 0);
-  const line = (n: Note, close: () => void, task = false) => {
+  const line = (n: Task, close: () => void, task = false) => {
     const body = (
       <>
         <span className="hd-note-title">{n.title}</span>
         {n.body && <span>{n.body}</span>}
-        <time className="hd-note" dateTime={n.when} data-tone={n.late ? "warning" : undefined}>
-          {task ? format.date(n.when) : format.time(n.when)}
-        </time>
+        {n.when && (
+          <time className="hd-note" dateTime={n.when} data-tone={n.late ? "warning" : undefined}>
+            {task ? format.date(n.when) : format.time(n.when)}
+          </time>
+        )}
       </>
     );
     const press = () => {

@@ -13,6 +13,232 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 **How to move over:** only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, and carry over only your addresses, names and labels. What is true in the page is written anew, by one cell, and the opening screen goes into `OPENING`. Measure once again before you compare, since a wait is counted until the page is drawn and the figures of a long table come out higher. The page: take out what `docs/system.md` already says, and in a public repository also the sentence "Not whole yet."; while the repair of a weak spot is open there, all of this waits until it runs.
 
+## 0.26.8 (2026-12-31)
+
+Hadi's colours in every application, by the owner's word of 31 December 2026, and what two applications asked for. Not urgent. Tried in Chromium on the gallery, and the check on the code of two applications; no application has taken it yet.
+
+- **Every application takes Hadi's colours and keeps its own logo** ("The style of an application" in `docs/guide.md`), one that is on Hadi already too. It has colours of its own only where the owner asked for them for that application by name.
+- **`hadi-check` holds the code to it.** It fails where a `look`, a `brand` or a token written anew lays other colours over Hadi's and `docs/hadi.md` does not say `Colours: its own, the owner's word of <date>.`, and it shows the lines. `--save` does not accept them.
+- **`hadi-check` finds the page's name written on the page** where the menu shows it already: `PageHead` with `named` and the words of a menu entry, or an `<h1>` with them.
+- **`hadi-measure` measures a tenth remark, S01:** the same name on the opened page, and, on a desk, one piece of half the page or more (65% on the large window) that stands empty on a page that waits for a choice (`Empty`) or has next to nothing on it.
+- **Signs of a transformer's parts:** `Sign` has `core-frame`, `top-cover`, `tank`, `cable-box`, `mono-box`, `arrester` and `fins`, rendered in painted steel, copper and porcelain. They are pictures in Hadi's green, 6 to 12 kB each, and each is fetched only where it is seen. The signs that were there are not touched.
+- **`Section` takes a `sign` and a `hue`:** a sign before its title and a coloured line above it, where the sections of a page are of different things. `hue` is a number or `"main"`, never a state. Without them it is as it was.
+
+**How to move over.** Take out the application's own colours, in a release of its own: "How it takes Hadi's colours" in `skills/hadi/existing.md` says how, what stays (the logo, a colour that tells products or parts apart, printed forms) and what to look at. Then write `Colours: Hadi's.` in `docs/hadi.md`. Until then `hadi-check` fails, and `--save` does not help. While they go out over several releases, or where something urgent has to go out first, the line is `Colours: on the way to Hadi's, <what is left>.` An application without colours of its own writes the line and is done. Take `named` out where `hadi-check` finds the page's name. An application that carries pictures of its own of these parts may take the signs in their place.
+
+## 0.26.7 (2026-12-30)
+
+Two repairs for a phone, both reported by one application. Not urgent. Tried in Chromium on the gallery and on made-up pages; on no application yet.
+
+- **`Facing` says on a phone which figure is whose.** The two names stood one under the other, and nothing over the two columns of figures said which was which. Each name now stands over its own column. Where the sides have a chooser (`pick`), the choosers stay one under the other, as they need the width, and the names are written again over the figures. In a wide place nothing is different.
+- **The state of a `Job` no longer lies over its title** where the buttons leave it no room, such as "Failed" with `onRetry` and a `result` at 390 px, or "Done" with a long button. The title keeps room for its longest word, and the buttons go to a line of their own. A file name as title is broken and does not widen the page. Squeezed beside other things a `Job` keeps 170 px.
+
+**How to move over.** Nothing has to change. An application that arranged either of them on a phone by its own CSS takes that out.
+
+## 0.26.6 (2026-12-30)
+
+One new prop, asked for by one application. Not urgent, and nothing that is there changes. Tried in Chromium on the gallery and on made-up pages; on no application yet.
+
+- **`inPage` of `Assistant`:** it can stand in the page, as a part of it between others, where the conversation is the work, such as a page of planning. Until now it was a panel beside the page, or the whole page. `inPage` gives it a height of its own, 640 px or less in a low window, and its words scroll in it; `inPage="fill"` takes the height that is left in its parent. It takes no focus when the page opens, Escape closes nothing, the wheel over it is the page's but over the words, and on paper the whole conversation is printed with the page, also while it lies over the window. With `onFull` it goes over the whole window and comes back to its place, with what was typed. The panel of `AppShell` may stand beside it.
+
+**How to move over.** Nothing has to change. An application that put `Assistant` into a page by its own CSS gives it `inPage` and takes that out. Give it a `name` of its own where the panel can be open too.
+
+## 0.26.5 (2026-12-30)
+
+One new option of a column, asked for by one application, and one rule of the way of working. Not urgent. Nothing that is there looks different, but for one case of `NestCompare`. Tried in Chromium on the gallery; on no application yet.
+
+- **`best` of a column in `DataTable`** marks the best figure of its group, or of the whole table without `groupBy`: a small sign before it, bold and in the colour of what is good, said in words to who does not see it and explained at the foot. `best="more"` or `best="less"` says which side is the good one. Rows that are equal at the top are all marked. Nothing is marked where one row alone has a figure or where all are the same; what is not known is no 0 and is left out. A filter of the heads that hides the best names no other in its place. With `server` the table knows one page alone and marks nothing by itself: there `best` is a function that says it for each row. It goes with `bar`, whose bars keep one scale. A column of figures that has `best` and no `width` is 132 px wide in place of 110, and in a narrower one the sign hangs in the edge of the cell: nothing is cut for it.
+- **`NestCompare` names its best by the same rule,** in the look it had. One result alone, or several that are all the same, are no longer called the best.
+
+### The way of working
+
+- **Finished work stands in no queue,** after the owner asked on 30 December 2026 why work goes out so slowly: 14 releases one by one in four hours, with up to five finished pieces behind them. Finished pieces that wait for one another go out as one release, large ones too, up to three, with one full round, and one that fails is taken out alone. Until now large work always went by itself. What is urgent, each of the five, a change to the database and one to the release itself still go alone. Whoever coordinates looks at the queue, a finished piece is read at once and not when its turn comes, and the next full round begins when the release before is merged. "No queue of finished work" in `skills/hadi/together.md`. The limit of three is Claude's; none of it was tried yet.
+
+**How to move over.** In the code nothing has to change. An application that marks its best by hand in `cell` gives the column `best` and takes that out. Look once whether the workflow on the main version tests again what passed on the pull request with the same files, and repair that before the next series of releases (`skills/build-line/checks-github.md`). Finished pieces that wait today are joined by "No queue of finished work".
+
+## 0.26.4 (2026-12-30)
+
+Repairs that three applications reported, and four small props. Not urgent. What looks different: on a phone the window of saved views, a `Segmented` that was cut and a `DataStamp` that is pressed; at a desk the columns of `Facing` and the ground of the frame's corner; and a word in `DateRows` that a dot covered. Tried in Chromium on the gallery and on made-up pages; on no application, real tablet or real graphics card yet. With it go two rules of the way of working: which model plans, builds and reads, and an assistant that can do what the person who asks can do.
+
+- **The scene behind the way in rests when nobody is there.** `Entrance` drew for as long as the page stood open, so a tablet left signed out kept its graphics busy all night. After three minutes without a hand on the mouse, a finger or a key it finishes its round to the second that shows the work best and stands still. The first touch sets it going again, from where it stands.
+- **`adopt.css` holds the whole look of the way in.** It placed `hd-signin` inside `Entrance` and left out what that is made of: its grid, its surface, its spaces. The rules moved to where both stylesheets take them from.
+- **The wheel over a panel of the frame keeps the page still.** Over a `SidePanel` that stands in the application's own frame and not in `Beside`, the page moved once the panel had been read to its end, and over the head and the foot of `Assistant` it moved always. Now the wheel anywhere over them reads the panel and leaves the page, as in `Beside` since 0.26.1. That holds for one that is `fixed` or `sticky`, itself or by what it stands in, and whole in the window; one that goes up with the page, or with a window that scrolls by itself, leaves it the wheel.
+- **A dot in `DateRows` no longer covers the word of a span.** Where a span is short, with a delivery right behind it and another span after that, the row had no free place left, and “9 days late” stood half under the dot. Such a word now stands above the beginning of its span. In the gallery that is 3 of 240 rows on a phone and 1 at a desk; every other word stays where it was. It needs a row of 45 px or higher, as the usual 46 is, and on a wall screen (`density="board"`), where the letters are larger, one of about 53 (`high`); in a lower one the word stays as before.
+
+From one application that moved its screens to Hadi:
+
+- **`record` of `DataTable`.** One table on the page of each of many records, such as the parts of an order, kept its filters under its `name`, so the filter of one order hid rows of the next. With `record={order.id}` the widths, the order and the hidden columns stay the person's for all of them, and the filters and the page of the list begin anew with each; `onState` hears it. Without it nothing changes.
+- **`Job` shows its `result` however the work ended.** The rows that failed, or the file with their reasons, were there and not shown.
+- **On a phone** the window of saved views is no longer wider than its frame, which cut “Save this view” and the bin of a long name (a long name wraps now, at a desk too); a `Segmented` whose words do not fit takes a second line, in a narrow panel at a desk too, where its last choice was cut off; a `DataStamp` that is pressed is as high as a finger needs.
+- **`Facing`:** the facts stand under the heads they belong to. The middle column took a third of the width in place of its 190 px.
+- **The corner of the frame** (`top="corner"`) has a ground on a page without a `PageBar`, so its words are not read through those of the page.
+- **`DataStamp date={null}`** says that no data has come in yet; `null` broke the page until now.
+- **`Viewer`** turns to the next and the one before with the arrow keys, and `warning` of a paper stands over it.
+- **A task in `Notifications`** may leave out `when`: one that is due on no day showed a dash. Its type is `Task`.
+
+Left: a logo that `lives` goes on moving beside a scene that rests.
+
+### The way of working
+
+- **Fable plans, Opus and Sonnet build, and Opus reads,** by the owner's words of 29 and 30 December 2026, for every application. Large work is planned in one conversation on Fable, up to the card and the list of tasks, and each release is built in a new one that starts from the files. Sonnet at high effort builds clear work whose steps are known: pages and looks whose plan is ready, tests and papers, rounds of trial and pictures, small faults. Opus keeps the engine that plans, the files for a machine, calculations and security. Fable and Opus work at medium effort. It holds for new work. Every reader is on Opus, of a small change too, which a middle model read until now. The task names the model, and a conversation says which one it runs on. Where Fable cannot be had, Opus plans and the head of the plan and the card say so; no model is swapped in silence. "Which model" in `skills/hadi/SKILL.md` and `skills/hadi/reader.md`, "Who plans does not build" in `skills/build-line/SKILL.md`. Tried once: a planning conversation started on Fable ran on Fable, and the one that built from its plan, started on Opus, ran on Opus. Sonnet was not tried, nor a level of effort named for one conversation. Not tried in an application.
+- **A plan that comes ready from the main chat is agreed already,** by the owner's word of the same day: the project builds it at once, with no planning, no card and no second yes. A small change goes straight to the project and not through the main chat. Where Fable is at its limit, planning goes on with Opus, the owner is told, and nothing stops. "A plan that comes ready" in `skills/hadi/SKILL.md` says how such a plan is known and what it covers, "Taking down a plan that came ready" in `skills/build-line/SKILL.md` where the builder finds it. Tried on paper: a conversation on Opus was given five made-up messages and one made-up application, told the agreed plan from the four that were none, and wrote it into the files. In no application.
+- **The project does not ask the owner again** about what they answered in the main chat, by our reading of their word of 30 December 2026: where the server attached their own message and it covers the plan or the decision, the project builds. What is truly missing goes back to the main chat as one complete question, and all else goes on. What stands on the five in `gates.md` is as it was. "A plan that comes ready" in `skills/hadi/SKILL.md`. Written after one project had asked twice for a yes that was there. Not tried.
+- **The rules of Hadi itself are planned in the main chat too,** and this repository's project builds, tests, reads and releases them on Opus. `CHANGING.md`.
+- **Claude's own, assumed, around it:** a plan is known by the mark of the server on its message, which the conversation of the project that received it hands on, and that conversation holds each of the five in it against the message before the merge; only what says part by part what will be there is a plan; it has no reader before the first task, and is written into the files and read with its first release; a rule it leaves open waits for an answer; the report names each part with its proof; after the yes the plan is merged into the main version by itself, papers only, and what is not built yet says there from which release it is in use; a fault that two ways did not put right is thought through anew on Fable and built on Opus; Opus builds, however small, also what touches a rule, saved data, a permission, one of the five or another system, a fault whose cause is not known, and what is unclear; one such line makes the whole release Opus's; Sonnet hands over what turns out to be of that kind; the second way for a fault that began on Sonnet is found on Opus; that medium effort holds for the readers too; a reader on another model does not read; where nobody answers the same day about a conversation on Fable, it goes on as if Fable could not be had; no use is bought to get Fable.
+- **An assistant can do whatever the person who asks can do,** by the owner's word of 30 December 2026, in every application that has one: nobody goes on building it a tool for each thing. What the pages save stands in one list of acts, and three tools reach all of it: how an act is filled in, reading, and preparing. It acts with the person's own rights, through the functions of the pages, and the history names the person and the assistant. What reads a paper or a remark takes no orders from it. "The assistant" in `docs/guide.md`, "Whatever the pages can do" in `docs/integration.md`, H016 in `skills/hadi/faults.md`. Written from one application, which reaches 17 acts through one such tool and 5 through tools of their own; there every change waits for a press, and so it stands here. No tool for each act, but still an entry for each: its look before the press is written once, there by hand, and here the page shares it.
+- **What the assistant remembers of a person needs no press,** as the owner asked for in one application: a line says it, with an undo, and no figure of the records is in it. While a paper or a file is anywhere in the conversation it waits for a press. Until now the guide forbade it.
+- **Claude's own, assumed, around the assistant:** a test that finds every function that saves and fails for one that is on none of the lists; a delete is never put together with another act; several of one kind are saved together or not at all; keys and passwords never pass through the assistant. Accounts, rights, rules, targets and what is sent outside stay on their pages until the owner says otherwise. None of this was built from this text yet.
+
+**How to move over.** Give a table that stands on the page of each record its `record`. An application that gives `Job` a `result` also when the work failed or was stopped sees it there now: leave it out where nothing was made. An application on `adopt.css` takes out the base it wrote for `.hd-signin` and `.hd-signin-box`. One that held the wheel over a panel of its frame by its own code takes that out, once the panel is a `SidePanel` or an `Assistant`. An application with an assistant builds no new tool for a single act: the next thing its assistant is to do begins the list, and the old tools go on until their act stands in it. Nothing else has to change.
+
+## 0.26.3 (2026-12-27)
+
+A long `DataTable` with `fill` scrolls with about a third less work for the browser. Nothing looks different. Asked for by one application, which found both causes. Not urgent. Measured on a made-up page in the application shell: 2,400 rows, 22 columns, signs in the heads, 40 steps of the wheel at 1833 x 926 in Chromium. All the work went from 1,144 to 754 ms. On no application yet.
+
+- **One rule for heads with a `sign` made the browser work out the look of every cell anew at every step.** The row of the heads says so itself now (`data-signs`). That part went from 430 to 103 ms. Opening the made-up page took as long as before; a page with more on it may gain there too.
+- **A row that stays in view keeps its cells while the list scrolls.** Until now each step made all of them anew. The table's own code went from 229 to 160 ms. When the list rests, 150 ms after its last movement, all cells are made once more. A new drawing by the page, other columns, widths, words or sizes make them anew at once, also while it moves. Older for longer is only this: a row changed in place, without the page being drawn, in a list that something moves without a pause.
+
+**How to move over.** Nothing has to change. An application that took the rule with `:has(>th>.hd-th-sign)` out by its own CSS, or put a patched `DataTable` in place, takes that out.
+
+## 0.26.2 (2026-12-27)
+
+`Microphone` can begin in another language than the application's. Asked for by one application whose screen is English and whose people speak Arabic. Not urgent. Tried in Chromium with a recognition that is played, not with a real microphone.
+
+- **`<Microphone first="ar" />`:** it listens in that language until the person picks another in the panel; what a person picked stays theirs, as before. A language alone (`ar`) or with its country (`ar-EG`) both do. One that `tongues` does not hold is passed over, and the language of the application stands as before.
+- **The language a person picked is found again whatever its capitals,** so an application that gave `EN-US` in `tongues` as a way round loses nobody's choice.
+- **Without `first` it follows the language of the application** when that is switched while the page stands and nobody has picked one; until now it stayed with the one the page began in. What listens already goes on in the language it began with.
+
+**How to move over.** Nothing has to change. An application that turned the order round with its own `tongues` takes them out and gives `first`.
+
+## 0.26.1 (2026-12-27)
+
+Two small repairs from one application's use on a phone and at a desk. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
+
+- **The button to the newest answer in `Assistant` covers fewer words.** It was a button with a word, 91 px wide, over the conversation; now it is a round sign of 34 px with the word as its name and in its tip, and a finger still has 44 px of height. In the panel at a desk too.
+- **The wheel anywhere over a `SidePanel` reads the panel and keeps the page still,** also over a room that the application gives it, such as a `padding` over its head. Until now only its head, its body and its foot did.
+- **A panel in a scroll area of the application's own** lets the page move by the wheel again where the area is itself cut off at the top of the window, or lies under a bar at the bottom.
+
+**How to move over.** Nothing has to change. An application that made `.hd-assistant-down` small by its own CSS, or put `overscroll-behavior` and `overflow: hidden` on `.hd-panel` for the wheel, takes that out.
+
+## 0.26.0 (2026-12-27)
+
+`DrawnFirst`: a tab opens on one drawing that answers its question, and the table with the same rows stands one press behind. Asked for by one application, whose owner would rather see drawings than tables that are hard to read. Not urgent, and nothing changes where it is not used. Tried on the gallery and on made-up pages in Chrome at six sizes; on no application yet.
+
+- **`<DrawnFirst name question drawing table />`:** the question at the start of a line and the switch Drawing / Table at its end, at the same place on every page. The drawing is first until a person turns to the table on that tab; then the choice is kept for them, for that tab alone. `view` and `onView` are for a page that keeps the choice in its address.
+- **Both sides stay as they were left:** where they were scrolled to, what was typed, which groups are open. The table is made when it is first asked for. A record opened from the drawing is in sight in the table afterwards, and its panel stays through the switch.
+- **A `Chart`, `FlowChart` or `LinkMap` as the drawing offers no "Show as a table" of its own,** so there are not two ways. Everywhere else they keep it.
+- **On a page that fills the window (`<Page fill>`)** the line keeps its place and each side moves in its own room, clear of the bar of steps. On paper stands the side in sight.
+- **The rule:** "The drawing first, the table behind" in `docs/guide.md`, with where it does not fit: a list that is worked through row by row stays a table. How to put it together: the same heading in `docs/integration.md`.
+
+**How to move over.** Nothing has to change. An application that drew this switch by itself, with `Segmented` and a choice it kept with `useStored`, puts `DrawnFirst` there and takes its own line out; what each person had chosen begins anew.
+
+Left, harmless: on a page as long as what it holds the switch goes up with the page; on a phone with a bar of steps the page moves over that bar, as it does with a table; a chart in a window opened from inside the drawing has no table of its own; with a bar of steps, a table without `fill` that stands in a box of its own on such a page may end under that bar, as it does without `DrawnFirst`.
+
+## 0.25.3 (2026-12-27)
+
+Typed words in a `SidePanel` are asked about at every way out, also when what is pressed is another panel, and three small repairs of its steps and its wheel. Not urgent. Tried on made-up pages in Chrome; on no application yet.
+
+Until now each panel asked for its own words only, and those in another one went without a question. It comes by itself, wherever a panel says `dirty`:
+
+- **One that is kept hidden behind another:** before the one in front becomes a page; when that one has a way back (`back`) and is closed, since closing takes both away then; and when both step over the same rows. A row pressed in the list asked already.
+- **One that stands in another,** straight or in a `Beside` in it, also one in the list of another: before the outer one is closed, steps on, goes back or becomes a page, and before another row of the outer list is pressed.
+- **The outer one,** before the one in it becomes a page.
+- **Any other panel on the page,** in a window over it too, before one becomes a page.
+- **It stays one question,** and it says whose words they are, by the title of each panel, where they are not those of the pressed one alone.
+
+Nothing is asked where nothing goes: going back to the hidden one, closing the one in front alone, stepping over its own parts.
+
+**Three more, from the same application's use of 0.25.2:**
+
+- **A step is counted once it was taken.** Where the application asks in `onGo` and the person says no, the next step within a second and a half went one row too far. A no that comes at once and without a question is not seen: there the application leaves the row out of `keys`. Fast presses still go on from the row that is not drawn yet.
+- **A wheel over the panel does not move the page,** over its head and foot as over its middle, with nothing more to read in it too, as long as the whole panel is in sight.
+- **In a card with `overflow: hidden` the page moves again** by a wheel over the panel. Since 0.25.0 it stood still there, and the rest of a long panel was out of reach of the wheel.
+
+**How to move over.** Nothing has to change. An application that asked by itself before one of these takes that out, or the person is asked twice. One that said `dirty` on the outer panel for words in the inner one may leave it: one question comes.
+
+Left to the application, as before: its own links to other pages, and the browser's Back and Reload.
+
+## 0.25.2 (2026-12-27)
+
+The side panel after its first use in an application: six repairs, all by themselves. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
+
+- **A `SidePanel` that is kept hidden behind another hears no key.** It stepped to another row out of sight with Alt and an arrow, and Escape closed it together with the one in front.
+- **Typed words in the hidden one are asked about** (`dirty`) when a row pressed in the list takes its place. Only the panel that was drawn last was asked, so they went without a word.
+- **The way back (`back`) takes the room its row has.** It was cut after some 20 letters. A long name has a row of its own, over the arrows.
+- **The grip of the edge stands at the middle of the panel.** Beside a list longer than the window it stood at the middle of the list, out of sight.
+- **The wheel over the head or the foot of the panel reads the panel** and leaves the page, as over its middle. With nothing more to read in the panel the page moves.
+- **The second press of a double one is stopped before the application's own listeners on the window hear it,** also those added in an effect. One of them opened the link that lay under a window that had just closed. A listener added at the top of a file still hears it, and one outside a `HadiProvider` that was put back: "Windows" in `docs/integration.md`.
+
+**How to move over.** Nothing has to change. An application that added its listener later, held the hidden panel's keys, moved the grip or widened the way back takes that out.
+
+Left, harmless: a panel that is enlarged asks for its own typed words, not for those of a hidden one; with a very long way back and arrows, close stands in a row of its own; while a panel still goes up with what stands over it, its grip follows a frame later; in a card with `overflow: hidden` the panel goes with the page, and its grip stands at the panel's middle there, as before.
+
+## 0.25.1 (2026-12-27)
+
+What a filter finds is no longer hidden in a closed group, and three small things. Asked for by one application. Not urgent. Tried on the gallery and on made-up pages in Chrome; on no application yet.
+
+- **A filter in a column's head opens the closed groups of a `DataTable` that hold what it found.** They stayed closed, and the table looked as if nothing matched. When the filter goes, each group is as it was before. A group closed by hand stays closed until the filter is another one.
+- **`narrowed` of `groupBy`,** for a filter of the page's own in a strip over the table, which the table cannot see: `groupBy={{ key, closed, narrowed: line ?? "" }}`. Only where an application gives it.
+- **The group of the row in `openKey` opens with it,** also when the rows come later than the page, and it stays open when the panel closes.
+- **`RingButton` is a file apart from `ActionRing`:** a page that loads the ring later carries about 1 kB in place of 6. "The actions where the hand is" in `docs/integration.md`.
+- **`data-table`:** a `DataTable` with a `name` writes it in the page, so that an application's own rule can reach one table alone.
+
+**How to move over.** Nothing has to change. An application that opened the groups itself while a filter was on takes that out. One with its own strip of filters and closed groups gives `narrowed`. One that loads the ring later takes `RingButton` out of the file that is loaded later.
+
+Left, harmless: on a table without `fill`, a filter that leaves thousands of rows draws them all, as "Open all" does.
+
+## 0.25.0 (2026-12-27)
+
+The assistant on its own, as an application on a phone, and repairs that come by themselves: in the assistant, the side panel, the bar of steps, filters and tabs. Asked for by one application, with what it found while using 0.24.0. Not urgent. Tried on the gallery and on made-up pages in Chrome, with a played keyboard and a played notch; never on a real phone.
+
+**Two repairs come by themselves:**
+
+- **The button back to the newest answer** stood at a fixed height and covered the words in a box of several lines. It stands on the box now, however tall that is.
+- **A button with words among those under an answer** (`extra`) was cut to the width of a sign. It keeps its own, and the row goes on under itself where it is too long.
+
+**What `Assistant` takes, each only where it is asked for:**
+
+- **No `onClose`:** it is the whole page, with no button that closes it and nothing behind it, room at the notch and at the lower edge, and its end where the keyboard begins. `onClose` was required until now.
+- **`aboveKeys`:** the same steadiness over the keyboard for the panel that has a page behind it.
+- **`camera`:** a button that takes a photo, on a touch screen. The photo goes with the question among its files.
+- **`pictures`:** what was picked stands in the box as small pictures in place of names. It comes with `camera`. `pictures` of a `Turn` shows those of a sent question, and one that is pressed opens larger.
+- **`offline`:** a line over the box says that there is no connection. What was typed and picked stays, more can be written, and only sending waits. `blocked` closes the box as before, for the month's limit.
+- **How to put it together,** with the microphone and the opening, which were there already: "On its own, on a phone" in `docs/integration.md`.
+
+**Small things that come by themselves too:** whoever is at the end of the conversation stays there while the box grows or the keyboard opens; "Write a question" in the empty box stands at the right in Arabic; in the list of `FileUpload` two photos of one name no longer change pictures when the first is taken out; `Viewer` keeps clear of the notch; in a very low window the typed words give way, so that the button that sends stays in sight; and a very long name of what the assistant sees no longer pushes that button off the panel.
+
+**The panel beside a long list stays in the window.** On a page longer than the window the panel of `Beside` went up with the page, and a wheel over it moved the page. It stands under the bar now, as high as the window, reads in itself, and at its end the page stays where it is. From one application's first use of 0.24.0. On a page that fills the window, and on a phone, nothing changes. In a card that cuts what stands out of it (`overflow: hidden`) it goes with the page as before (`overflow: clip` lets it stay), and an application with a sticky head of its own, without `AppShell`, says how high that is in `--hd-beside-top`.
+
+**A double press in the assistant** no longer reaches what came under the hand: a next question pressed twice carried out the proposal of its answer, a conversation pressed twice pressed something in itself, and the second press on "Send" stopped the answer.
+
+- **The steps say it too: beside first, a page when enlarged.** Where pages are planned (`plan-app`), put in order (`arrange-screens`) and looked at (S14 in `checklist.md`). `plan-app` still said that a record has its own page, reached from a list.
+
+**What the same application found elsewhere, and its brothers.** They come by themselves.
+
+- **`StepBar` on a phone stands over the menu at the foot.** An application that moved it in its own CSS can take that out; its own `--hd-foot-bar` still wins.
+- **A double press on Next, Back or Done of a `StepBar` is one step.** Two presses less than half a second apart count as one. Enter is never held.
+- **The same second press elsewhere** reaches nothing any more: a card taken off `OwnDashboard`, "Choose all", "Clear" and the cross of a filter, moving a column, Full screen, Fit the width.
+- **`MultiSelect`, a `Combobox` with `look="filter"` and the filters of a table keep what is chosen in their list,** with 0, when no row has it any more, so that it can be taken off.
+- **`Tabs` bring the open one into sight in their own row,** also when the row gets another width or tabs come later.
+
+**How to move over.** Nothing has to change. An application that held the panel in the window with styles of its own takes them out. An application with a stylesheet of its own over `.hd-assistant-down` or `.hd-answer-tools` takes those lines out. One that built the standing alone by itself takes `onClose` out of `Assistant`, and its own rules for the window, the notch, the keyboard, the photos and the missing connection with it; `viewport-fit=cover` has to stand in its page, and no second `<main>` around it.
+
+## 0.24.0 (2026-12-27)
+
+Whatever is pressed opens beside first, full of drawings, and becomes a page when it is enlarged. By the owner's word of 27 December 2026, for all applications. Not urgent. Tried on the gallery alone, in Chrome; on no application yet.
+
+- **`SidePanel` with `full`:** a sign in its head that makes it a page of its own. It is a link to an address: it goes through the application's router, opens in another tab, and the browser's Back comes back.
+- **`back`:** one thing opened from another takes its place in the same panel, and the way back names it.
+- **`waiting`:** the panel stands at once with its title and what is known, and quiet lines where the rest will be.
+- **Alt with ↑ or ↓** goes to the row before and the one after, where there are `steps`. In a field these keys stay the field's.
+- **Back finds the place again:** how far the order was read, and what was pressed in it. A new thing opens at its top.
+- **`dirty` asks first** on every one of these ways out, as it did for closing and stepping, and now at a press on another row of the `DataTable` beside the panel too, where typed words went without a word. `useLeave` gives the same question to a control of the application's own, in the panel or in the list beside it.
+- **`PartGrid`** (`hadi-ui/production`): the parts of one order by the stations they pass, each cell filled as far as it has come, and the one that holds the order in red and named in words. `onOpen` opens a part.
+- **`BeforeAfter`:** one figure at two moments or in two plans, two bars on one scale, and the difference.
+- **The rule for all applications** is "Beside first, a page when enlarged" in `docs/guide.md`, with its code in `docs/integration.md`. The wide size is `width={760}` of `Beside`; a slider over days is `choose` of `Chart`, as before.
+
+**How to move over.** Three things change by themselves. The two keys go to the panel, and no longer from cell to cell in a `DataTable`. A press on a row asks while `dirty` is set, on the open one too; an application that asks there by itself takes its own question out. And another row pressed in the list opens at its top; the arrows of `steps` keep the place, as before. For each page of the application: give its panel `width={760}`, two to four drawings, and `full` where the record has a page of its own; let what is pressed inside open in the same panel with `back`. A page that opened at a press of a row now opens from the panel. A test that finds the panel's head by its children, or presses Alt with an arrow for something of its own, is looked at once.
+
 ## 0.23.0 (2026-12-27)
 
 Cards and tabs that show what waits, drawings in the tables, and news in every card under the hand. Not urgent. Out on the day of the owner's yes, without waiting for the Thursday.

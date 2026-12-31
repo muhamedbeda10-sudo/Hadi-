@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  useContext,
   useId,
   useLayoutEffect,
   useRef,
@@ -12,6 +13,7 @@ import { cx, useEvent, useMedia, usePrinting, useRoom } from "../foundation/hook
 import { Link, type Tone, useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { type Nearer, TimeSteps, useTurns } from "./nearer";
+import { Side } from "./side";
 import { monthOf } from "./sight";
 
 export interface Series {
@@ -73,7 +75,9 @@ export function Chart(props: ChartProps) {
     { names, figures, grow, bare, sees, time, choose } = props;
   const { format, t, dir } = useHadi(),
     rtl = dir === "rtl",
-    [table, setTable] = useState(false),
+    { inside } = useContext(Side),
+    [asTable, setTable] = useState(false),
+    table = asTable && !inside,
     [at, setAt] = useState<number | null>(null),
     /** The one that Tab comes to; the arrows go from there. */ [stop, setStop] = useState(0),
     [seen, setSeen] = useState(0),
@@ -242,9 +246,11 @@ export function Chart(props: ChartProps) {
       {!bare && (
         <figcaption>
           <strong id={id}>{title}</strong>
-          <Button variant="quiet" onClick={() => setTable(!table)}>
-            {table ? t.showChart : t.showTable}
-          </Button>
+          {!inside && (
+            <Button variant="quiet" onClick={() => setTable(!table)}>
+              {table ? t.showChart : t.showTable}
+            </Button>
+          )}
         </figcaption>
       )}
       {series.length > 1 && !bare && (

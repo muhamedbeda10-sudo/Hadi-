@@ -51,7 +51,7 @@ One of these is enough:
 - a test or a check that failed, was skipped, or never ran on the very version that goes out;
 - a page or view that was changed and was not opened and tried on the temporary version, or a temporary version that was not proved to stand apart from the real data (the owner's word by `trial.md` for an application that has none yet, apart);
 - no reading by someone who did not build it (what "Without a reader" in `small.md` names, apart), something that does harm or a fault still open (`reader.md`; what it calls later stops nothing), a finish line that does not pass, or a file changed after it that had to be read again and was not;
-- one of the five without what `gates.md` wants before it, or a new look that nobody asked for (a look that comes with a version of the library, as its "How to move over" says, apart), or large work or a picture the owner asked to see without their yes (an urgent version of the library apart);
+- one of the five without what `gates.md` wants before it, or a new look that nobody asked for (a look that comes with a version of the library, as its "How to move over" says, apart), or large work or a picture the owner asked to see without their yes (an urgent version of the library apart; a plan that came ready has it);
 - a change about something that shows only in the real place and could not be tried, without the owner's word for it (one of the five, tried as `gates.md` has it, apart, but not such a printer, scanner or link);
 - a line of "The settings of the release" without a result;
 - a line missing in its proof (`small.md`, step 5), or something in it that people will see and that belongs to nothing `reader.md` names in its part 1;
@@ -61,7 +61,7 @@ One of these is enough:
 
 It goes out by itself. What was tried is what runs.
 
-- **One at a time.** The next does not go out until the deployment of the one before ended well. It takes the main version in when its turn has come, and goes to its reader and its full round only then: begun earlier the round has to run again.
+- **One at a time.** The next does not go out until the deployment of the one before ended well. It is read as soon as it is finished. It takes the main version in once the one before is merged, and its full round begins then: begun earlier the round has to run again. **Two or more that are finished and wait go out as one:** "No queue of finished work" in `together.md`.
 - **The deployment is a job of its own,** after the one that builds and stores what goes out. When the server is silent only that job is started again; first see that the main version is not newer by now, since a run started again keeps its old commit: then only the newest is deployed, once its own round is green. The call is tried again for about ten minutes; one that got no answer may still have been heard, and the version that runs says whether it was. Where a deployment ends work that is running, whether any runs is asked again before each call.
 - **The job ends when the running version answers with the number of the new one,** not when the server has taken the request. Where that address cannot be reached from the job, making it so is in the page's "الناقص".
 - **A change to the database is run before the new code,** and only adds, until the old way is no longer used.

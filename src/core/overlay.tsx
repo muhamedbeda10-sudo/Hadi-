@@ -3,7 +3,7 @@ import * as RD from "@radix-ui/react-dialog";
 import * as Drop from "@radix-ui/react-dropdown-menu";
 import * as Pop from "@radix-ui/react-popover";
 import * as Tip from "@radix-ui/react-tooltip";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import {
   Fragment,
   type CSSProperties,
@@ -12,10 +12,14 @@ import {
   type PointerEvent as Pointer,
   type ReactElement,
   type ReactNode,
+  type RefObject,
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -30,10 +34,11 @@ import {
   useStored,
   useSwap,
 } from "../foundation/hooks";
-import { movedUnder } from "../foundation/press";
-import { useHadi } from "../foundation/provider";
+import { goesWith, movedUnder } from "../foundation/press";
+import { useReadsAnywhere } from "../foundation/wheel";
+import { Link, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
-import { liesOver, showOver } from "./whole";
+import { isHidden, liesOver, showOver } from "./whole";
 
 /** Words shown on hover and focus. Never the only place something is said. */
 export function Tooltip({
@@ -125,7 +130,10 @@ export function Dialog({ open, onClose, title, children, actions, dirty, wide, k
             <RD.Title className="hd-title-2">{title}</RD.Title>
             <IconButton label={t.close} icon={<X />} tip={false} onClick={leave} />
           </div>
-          <div className="hd-dialog-body">{children}</div>
+          <div className="hd-dialog-body">
+            {/* What is picked in a window takes nothing from the panel under it. */}
+            <Leaving.Provider value={null}>{children}</Leaving.Provider>
+          </div>
           {/* Two keys, two rows of buttons: else "Keep editing" would become the window's own button under the press, and send its form. */}
           {asking ? (
             <div key="asked" className="hd-actions">
@@ -433,7 +441,12 @@ export interface SidePanelProps {
   /** Leaves the focus where it is, for a panel that is there from the start. */ quiet?: boolean;
   /** From the open row to the one before and the one after it, without going back to the list. `keys` are those of the list in its order: `onShown` of `DataTable` gives them. The table brings the row into view by its `openKey`. */
   steps?: { keys: string[]; now: string; onGo: (key: string) => void };
-  /** There is typed text: closing, and going on to another row, asks first. */ dirty?: boolean;
+  /** Opens the same thing as a page of its own: the address of that page. It is a link, so it can be sent, opened in another tab, and the browser's Back comes back here. */
+  full?: string;
+  /** What was open in this panel before, when one thing in it led to another. `to` names it. Left out, there is nothing to go back to. */
+  back?: { to: string; onBack: () => void };
+  /** The rest is still on its way: the title and whatever is known already stand, with quiet lines under them. */ waiting?: boolean;
+  /** There is typed text: closing, going on to another row, by its arrows or by a press in the `DataTable` beside it, going back and opening the page all ask first. What the application opens in the panel by itself asks through `useLeave`. */ dirty?: boolean;
 }
 /** The row that was stepped to last, and which way: the panel of the next row may be another one, and its button takes the focus. */
 let stepped: {
@@ -442,8 +455,96 @@ let stepped: {
   when: number;
   /** The rows passed on the way, which may be drawn yet: the next press goes on from `key`. */ via: string[];
 } | null = null;
+type Leave = (go: () => void) => void;
+/** A panel, or a frame in a panel, as what stands round it knows it. */
+interface Known {
+  /** Its question, for the typed words of all that `whose` finds. `near`: it is what was pressed, or stands right beside it. */ ask: (
+    go: () => void,
+    whose: Whose,
+    near: boolean,
+  ) => void;
+  title: ReactNode;
+  /** Something typed waits in it now. */ dirty: boolean;
+  now?: string;
+  /** The panels that stand in it. */ inner: Panels;
+}
+type One = RefObject<Known | null>;
+type Panels = Set<One>;
+type Whose = () => One[];
+interface LeavingFrom {
+  from: "list" | "panel";
+  /** All that stand there: one may be kept, hidden, behind another. */ panels: Panels;
+  /** The panel that this is the inside of. */ self?: One;
+  /** The one round it, for a list whose own frame has no panel open. */ outer?: LeavingFrom | null;
+}
+/** The open panel's own question before typed words are lost, for what takes its place: a row pressed in the list beside it, or a part pressed in it. */
+const Leaving = createContext<LeavingFrom | null>(null);
+/** Every panel on the page, for a press that takes the whole page away. */
+const onPage: Panels = new Set();
+/** Those of them, and of what stands in them, in which something typed waits. */
+const typedIn = (panels: Iterable<One>, only: (one: Known) => boolean = () => true): One[] =>
+  [...panels].flatMap((at) => {
+    const one = at.current;
+    return one && only(one) ? [...(one.dirty ? [at] : []), ...typedIn(one.inner)] : [];
+  });
+const askOf = (at: LeavingFrom | null): Leave | null => {
+  if (!at) return null;
+  const { self } = at;
+  // A list whose own frame has no panel open stands beside the one round it.
+  if (!at.panels.size && at.from === "list" && at.outer?.from === "list") return askOf(at.outer);
+  const whose = () => typedIn(self ? [self] : at.panels),
+    first = whose()[0];
+  return first ? (go) => first.current?.ask(go, whose, first === self || (!self && at.panels.has(first))) : null;
+};
+/** What stands in the panel that a frame lies in, also where it lies in the list of another frame there. */
+const panelRound = (at: LeavingFrom | null | undefined): Panels | null =>
+  at ? (at.from === "panel" ? at.panels : panelRound(at.outer)) : null;
+/** For a control that opens something else in the `SidePanel`, in the panel itself or in the list beside it: `leave(() => setPart(id))`. With `dirty` the panel asks first, without it `go` runs at once. */
+export function useLeave(): Leave {
+  const at = useContext(Leaving);
+  return (go) => {
+    const ask = askOf(at);
+    if (ask) ask(go);
+    else go();
+  };
+}
+/** The same for a table, which asks only from beside the panel: one that stands in it may open something else than the panel. */
+export function useOpenBeside(): Leave {
+  const at = useContext(Leaving),
+    leave = useLeave();
+  return (go) => (at?.from === "list" ? leave(go) : go());
+}
+/** What can be pressed in a panel, in its order. */
+const pressable = (body: HTMLElement | null) => [
+  ...(body?.querySelectorAll<HTMLElement>("a[href],button,[role=button],[tabindex='0']") ?? []),
+];
+/** Keys with Alt belong to these. */
+const TYPED =
+  "textarea,select,[role=combobox],[role=slider],[role=separator],[role=listbox],input:not([type=checkbox],[type=button],[type=submit])";
+/** Quiet lines where the rest will stand. */
+const Waiting = ({ label }: { label: string }) => (
+  <div className="hd-loading" role="status">
+    <span className="hd-sr">{label}</span>
+    {[88, 64, 80, 58].map((w) => (
+      <i key={w} style={{ inlineSize: `${w}%` }} aria-hidden />
+    ))}
+  </div>
+);
 /** The details of a row beside the list, which stays usable. Under 900px it takes the page. Put it in `Beside`. */
-export function SidePanel({ title, sub, onClose, children, actions, panelKey, quiet, steps, dirty }: SidePanelProps) {
+export function SidePanel({
+  title,
+  sub,
+  onClose,
+  children,
+  actions,
+  panelKey,
+  quiet,
+  steps,
+  full,
+  back,
+  waiting,
+  dirty,
+}: SidePanelProps) {
   const { t, format, dir } = useHadi();
   const [confirm, question] = useConfirm();
   const shown = steps?.now ?? panelKey,
@@ -451,13 +552,70 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
   useLayoutEffect(() => {
     latest.current = { shown, keys: steps?.keys };
   });
-  const leave = async (go: () => void) => {
-    if (!dirty) return go();
-    const yes = await confirm({ title: t.unsaved, confirm: t.discard, cancel: t.keep, danger: true });
-    // Another record may have come in meanwhile: what was typed there was not asked about.
-    if (yes && latest.current.shown === shown) go();
+  /** One question for all of them. It says whose words they are, but for its own, which are in sight. */
+  const ask = async (go: () => void, whose: Whose, near: boolean) => {
+    const were = whose().map((at) => ({ at, now: at.current?.now, title: at.current?.title })),
+      plain = near && were.length === 1 && were[0]!.at === own && !isHidden(panel.current),
+      yes = await confirm({
+        title: t.unsaved,
+        body: plain
+          ? undefined
+          : were.map(({ title }, i) => (
+              <div key={i}>
+                <bdi>{title}</bdi>
+              </div>
+            )),
+        confirm: t.discard,
+        cancel: t.keep,
+        danger: true,
+      });
+    // Another record may have come in meanwhile, here or there: what was typed in that was not asked about.
+    const same = (at: One) => were.some((was) => was.at === at && was.now === at.current?.now);
+    if (yes && latest.current.shown === shown && whose().every(same)) go();
   };
-  const close0 = () => void leave(onClose);
+  const panel = useRef<HTMLElement>(null),
+    around = useContext(Leaving),
+    beside = around?.from === "panel" ? around.panels : null,
+    own = useRef<Known | null>(null),
+    [inner] = useState<Panels>(() => new Set()),
+    [inside] = useState(() => ({ from: "panel" as const, self: own, panels: inner }));
+  /** Asks before typed words go with it: its own, those of a panel in it, and what `others` finds. */
+  const leave = (go: () => void, others: Whose = () => []) => {
+    const whose = () => [...new Set([...typedIn([own]), ...others()])];
+    if (whose().length) void ask(go, whose, true);
+    else go();
+  };
+  // With a way back it stands before what it goes back to, and closing takes both away.
+  const close0 = () => leave(onClose, () => (back && beside ? typedIn(beside) : []));
+  useLayoutEffect(() => {
+    own.current = { ask: (...of) => void ask(...of), title, dirty: !!dirty, now: shown, inner };
+  });
+  useLayoutEffect(() => {
+    onPage.add(own);
+    return () => void onPage.delete(own);
+  }, []);
+  useLayoutEffect(() => {
+    beside?.add(own);
+    return () => void beside?.delete(own);
+  }, [beside]);
+  const asked = useRef(false);
+  /** The link of the page. In this tab what was typed is asked about first, and then the same link is pressed again, so that the router has it. */
+  const enlarge = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    // The second press of a double one, while the page is on its way.
+    if (e.detail > 1) return e.preventDefault();
+    if (asked.current || !typedIn(onPage).length) return;
+    e.preventDefault();
+    const link = e.currentTarget;
+    leave(
+      () => {
+        asked.current = true;
+        link.click();
+        asked.current = false;
+      },
+      () => typedIn(onPage),
+    );
+  };
   const place = steps ? steps.keys.indexOf(steps.now) : -1,
     goes = useRef<HTMLDivElement>(null),
     nowKey = useRef<string | null>(null);
@@ -468,7 +626,7 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
       from = going ? steps.keys.indexOf(going.key) : place,
       key = steps.keys[(from < 0 ? place : from) + by];
     if (key === undefined) return;
-    void leave(() => {
+    const on = () => {
       // It may have left the list while the question stood: then on to the one that is there now.
       const keys = latest.current.keys ?? [],
         here = keys.indexOf(steps.now),
@@ -480,21 +638,136 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
         when: Date.now(),
         via: [...(going?.via ?? []), steps.now, ...(going ? [going.key] : [])],
       };
+      const since = Date.now();
       steps.onGo(to);
-    });
+      // The browser's own question (`confirm`) holds everything while it stands, and tells nobody of its answer.
+      if (stepped?.key === to && Date.now() - since > 300) stepped = { ...stepped, via: [] };
+    };
+    // One kept behind it goes on too, where both step over the same rows.
+    leave(on, () => (beside ? typedIn(beside, (one) => one.now !== undefined && steps.keys.includes(one.now)) : []));
   };
   const id = useId(),
     head = useRef<HTMLHeadingElement>(null),
-    panel = useRef<HTMLElement>(null),
+    body = useRef<HTMLDivElement>(null),
+    /** How far each thing that was open here had been read, and what was pressed in it, for `back`. */
+    left = useRef(new Map<string, { top: number; on?: { at: number; says: string | null } }>()),
+    goesBack = useRef(0),
+    pressedIn = useRef(0),
+    drawn = useRef(panelKey),
     close = useRef(onClose),
+    go = useRef<(by: 1 | -1) => boolean>(() => false),
     before = useRef<HTMLElement[]>([]),
     small = useMedia("(max-width: 900px)");
   useEffect(() => {
     close.current = close0;
+    go.current = (by) => {
+      if (place < 0) return false;
+      step(by);
+      return true;
+    };
     if (steps) nowKey.current = steps.now;
   });
+  useLayoutEffect(() => {
+    const was = drawn.current;
+    drawn.current = panelKey;
+    if (was === panelKey || !body.current) return;
+    // From row to row the eye stays on the same drawing. A new thing is read from its top, and one that was left from where it was.
+    if (stepped && stepped.key === steps?.now && Date.now() - stepped.when < 1500) return;
+    const old = Date.now() - goesBack.current < 1500 ? left.current.get(panelKey ?? "") : undefined;
+    body.current.scrollTop = old?.top ?? 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when another thing opens
+  }, [panelKey]);
   // Before the title takes the focus.
   useLayoutEffect(() => showOver(panel.current), []);
+  // Beside a list longer than the window it is as high as what is left of the window under its top, and reads in itself.
+  useLayoutEffect(() => {
+    const el = panel.current,
+      beside = el?.parentElement;
+    if (!el || small || !beside?.matches(".hd-beside")) return;
+    let next = 0,
+      was = "",
+      mid = "",
+      sized = true,
+      area: HTMLElement | null = null,
+      bar: HTMLElement | null = null,
+      tall = 0,
+      follows = false;
+    const inner = body.current,
+      // What it scrolls in: an area of the application's own, the panel it lies in, or the page, where the bar on top covers a part.
+      measure = () => {
+        area = beside.parentElement;
+        while (area && area !== document.body && !/auto|scroll|hidden/.test(getComputedStyle(area).overflowY))
+          area = area.parentElement;
+        if (area === document.body) area = null;
+        if (!area) return;
+        // How high the area can get, asked with a panel of twice the window. One that follows it, such as a card, is no limit, and nothing stays in place in it.
+        const read = inner?.scrollTop ?? 0;
+        el.style.minBlockSize = `${window.innerHeight * 2}px`;
+        tall = area.getBoundingClientRect().height;
+        follows = tall > window.innerHeight * 2 - 2;
+        el.style.minBlockSize = "";
+        if (inner && inner.scrollTop !== read) inner.scrollTop = read;
+      },
+      place = () => {
+        if (sized) measure();
+        sized = false;
+        // Asked each time: the shell changes its bar with the width of the window.
+        const now = area
+          ? null
+          : (el.closest(".hd-shell")?.querySelector<HTMLElement>(".hd-workbar,.hd-smallbar") ?? null);
+        if (now && now !== bar) see?.observe(now);
+        bar = now;
+        if (area) el.style.setProperty("--hd-beside-top", "0px");
+        else if (bar) el.style.setProperty("--hd-beside-top", `${bar.offsetHeight}px`);
+        // Without a bar of the shell the application may say it itself, for a head of its own.
+        else el.style.removeProperty("--hd-beside-top");
+        const top = area?.getBoundingClientRect().top ?? 0,
+          first = top + (parseFloat(getComputedStyle(el).insetBlockStart) || 0),
+          foot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hd-bottom-size")) || 0,
+          end = area ? Math.min(top + tall, window.innerHeight) : window.innerHeight - foot,
+          room = Math.ceil(end - Math.max(first, el.getBoundingClientRect().top)),
+          high = area && follows ? "none" : `${Math.max(Math.min(320, end - first), room)}px`;
+        if (high !== was) el.style.setProperty("--hd-panel-room", high);
+        was = high;
+        // Whole in sight it keeps the wheel to itself. In a card, or with its head or foot out of sight, the page has to move for the rest of it.
+        const seen = el.getBoundingClientRect();
+        el.toggleAttribute(
+          "data-stays",
+          high !== "none" &&
+            seen.top >= Math.max(first, 0) - 1 &&
+            seen.bottom <= Math.min(end, window.innerHeight - foot) + 2,
+        );
+        // The grip of the edge stands at the middle of the panel, wherever that is beside a long list.
+        const within = area ? area.clientTop + (parseFloat(getComputedStyle(area).paddingTop) || 0) : 0,
+          at = `${Math.round(el.getBoundingClientRect().top - top - within + el.offsetHeight / 2)}px`;
+        if (at !== mid && beside.querySelector(":scope>.hd-edge")) beside.style.setProperty("--hd-grip-at", at);
+        mid = at;
+      },
+      soon = () => {
+        cancelAnimationFrame(next);
+        next = requestAnimationFrame(place);
+      },
+      again = () => {
+        sized = true;
+        soon();
+      },
+      see = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(again);
+    place();
+    // Whatever changes its place changes the size of one of these.
+    for (let up: HTMLElement | null = el; up; up = up.parentElement) see?.observe(up);
+    window.addEventListener("scroll", soon, { capture: true, passive: true });
+    window.addEventListener("resize", again);
+    return () => {
+      cancelAnimationFrame(next);
+      see?.disconnect();
+      window.removeEventListener("scroll", soon, true);
+      window.removeEventListener("resize", again);
+      el.style.removeProperty("--hd-beside-top");
+      el.style.removeProperty("--hd-panel-room");
+      el.removeAttribute("data-stays");
+      beside.style.removeProperty("--hd-grip-at");
+    };
+  }, [small]);
   useEffect(() => {
     return () => {
       requestAnimationFrame(() => {
@@ -524,34 +797,82 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
         [one, other] = by > 0 ? [on, back] : [back, on];
       (one?.disabled ? other : one)?.focus({ preventScroll: true });
       stepped = null;
-    } else if (!quiet) head.current?.focus({ preventScroll: !small });
+    } else if (!quiet) {
+      const on = Date.now() - goesBack.current < 1500 ? left.current.get(panelKey ?? "")?.on : undefined,
+        was = on && pressable(body.current)[on.at];
+      // Where the page scrolls in place of the panel, what was opened in the panel, or gone back to, is brought into sight. A row of the list leaves the page where it is.
+      const el = body.current,
+        still = !!el && el.scrollHeight > el.clientHeight + 1,
+        far = !still && (goesBack.current > 0 || Date.now() - pressedIn.current < 1500);
+      goesBack.current = pressedIn.current = 0;
+      if (was && was.textContent === on.says) was.focus({ preventScroll: !far });
+      else head.current?.focus({ preventScroll: !small && !far });
+    }
   }, [panelKey, small, quiet, steps?.now]);
   useEffect(() => {
-    const over = () => !!document.querySelector(".hd-dialog,.hd-drawer,.hd-float") || liesOver(panel.current);
+    // One that is kept, hidden, behind another has no key of its own.
+    const over = () =>
+      !!document.querySelector(".hd-dialog,.hd-drawer,.hd-float") || isHidden(panel.current) || liesOver(panel.current);
     let was = false;
+    // Fast presses go on from the row that is not drawn yet. Anything else pressed since, such as "Cancel" in a question that the application asked before it, ends that.
+    const slow = (e: Event) => {
+      // The arrows of any panel: each one on the page listens here.
+      if (stepped?.via.length && !(e.target instanceof Element && e.target.closest(".hd-panel-steps")))
+        stepped = { ...stepped, via: [] };
+    };
     // Looked at before anything takes the key: a window that it closes may be gone by the time the key arrives here.
     const before = (e: KeyboardEvent) => {
         if (e.key === "Escape") was = over();
+        if (!e.altKey && e.key !== "Alt") slow(e);
       },
       key = (e: KeyboardEvent) => {
+        const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        // In a field these keys are the field's: they open a list, and on a Mac they go over a paragraph.
+        if (by && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.defaultPrevented) {
+          const at = e.target instanceof HTMLElement ? e.target : null;
+          if (at?.isContentEditable || at?.matches(TYPED) || over()) return;
+          if (go.current(by)) e.preventDefault();
+        }
         if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing && !was && !over()) close.current();
       };
+    window.addEventListener("click", slow, true);
     window.addEventListener("keydown", before, true);
     window.addEventListener("keydown", key);
     return () => {
+      window.removeEventListener("click", slow, true);
       window.removeEventListener("keydown", before, true);
       window.removeEventListener("keydown", key);
     };
   }, []);
+  useReadsAnywhere(panel, () => body.current);
   return (
     <aside className="hd-panel" aria-labelledby={id} ref={panel}>
-      <header className="hd-panel-head" data-steps={place >= 0 || undefined}>
+      <header className="hd-panel-head" data-steps={place >= 0 || !!back || undefined}>
+        {back && (
+          <Button
+            variant="quiet"
+            className="hd-panel-back"
+            icon={dir === "rtl" ? <ArrowRight /> : <ArrowLeft />}
+            aria-label={`${t.back}: ${back.to}`}
+            onClick={goesWith(() =>
+              leave(() => {
+                goesBack.current = Date.now();
+                back.onBack();
+              }),
+            )}
+          >
+            <span className="hd-clip" dir="auto">
+              {back.to}
+            </span>
+          </Button>
+        )}
         {place >= 0 && (
           <div className="hd-panel-steps" ref={goes}>
             <IconButton
               tip={false}
               label={t.previousRow}
-              title={t.previousRow}
+              title={`${t.previousRow} (Alt ↑)`}
+              aria-keyshortcuts="Alt+ArrowUp"
               icon={dir === "rtl" ? <ChevronRight /> : <ChevronLeft />}
               disabled={place === 0}
               onClick={() => step(-1)}
@@ -559,7 +880,8 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
             <IconButton
               tip={false}
               label={t.nextRow}
-              title={t.nextRow}
+              title={`${t.nextRow} (Alt ↓)`}
+              aria-keyshortcuts="Alt+ArrowDown"
               icon={dir === "rtl" ? <ChevronLeft /> : <ChevronRight />}
               disabled={place === steps!.keys.length - 1}
               onClick={() => step(1)}
@@ -575,9 +897,42 @@ export function SidePanel({ title, sub, onClose, children, actions, panelKey, qu
           </h2>
           {sub && <p className="hd-muted">{sub}</p>}
         </div>
-        <IconButton label={t.close} icon={<X />} onClick={close0} />
+        <div className="hd-panel-ends">
+          {full && (
+            <Link
+              href={full}
+              className="hd-btn hd-btn-quiet hd-btn-icon"
+              aria-label={t.wholePage}
+              title={t.wholePage}
+              onClick={enlarge}
+            >
+              <Maximize2 aria-hidden />
+            </Link>
+          )}
+          <IconButton label={t.close} icon={<X />} onClick={close0} />
+        </div>
       </header>
-      <div className="hd-panel-body">{children}</div>
+      <div
+        className="hd-panel-body"
+        aria-busy={waiting || undefined}
+        ref={body}
+        onScroll={(e) => {
+          if (e.target === e.currentTarget && !waiting)
+            left.current.set(panelKey ?? "", { ...left.current.get(panelKey ?? ""), top: e.currentTarget.scrollTop });
+        }}
+        onClickCapture={(e) => {
+          pressedIn.current = Date.now();
+          const all = pressable(e.currentTarget),
+            at = all.findLastIndex((el) => el.contains(e.target as Node));
+          left.current.set(panelKey ?? "", {
+            top: e.currentTarget.scrollTop,
+            on: at < 0 ? undefined : { at, says: all[at]!.textContent },
+          });
+        }}
+      >
+        <Leaving.Provider value={inside}>{children}</Leaving.Provider>
+        {waiting && <Waiting label={t.loading} />}
+      </div>
       {actions && <footer className="hd-actions">{actions}</footer>}
       {question}
     </aside>
@@ -613,9 +968,20 @@ export function Beside({
     usual = width && width > 0 && Number.isFinite(width) ? width : USUAL,
     now = size ?? (usual === USUAL ? null : usual),
     both = useRef<HTMLDivElement>(null),
+    [panels] = useState<Panels>(() => new Set()),
+    outer = useContext(Leaving),
+    list = useMemo(() => ({ from: "list" as const, panels, outer }), [panels, outer]),
+    [side] = useState(() => ({ from: "panel" as const, panels })),
+    round = panelRound(outer),
     open = !!panel,
     [was, setWas] = useState(open),
     [place] = useState(() => ({ all: [] as ReturnType<typeof placesOf> }));
+  // The panel that this stands in asks for the typed words of the ones in here.
+  useLayoutEffect(() => {
+    const frame = { current: { ask: () => {}, title: null, dirty: false, inner: panels } };
+    round?.add(frame);
+    return () => void round?.delete(frame);
+  }, [round, panels]);
   // Read while drawing: once the panel stands in place of a long list, the page is short and has moved up already.
   if (open !== was) {
     setWas(open);
@@ -636,8 +1002,10 @@ export function Beside({
       data-sized={((!!name || now !== null) && !small) || undefined}
       style={now && !small ? ({ "--hd-panel-size": `${now}px` } as CSSProperties) : undefined}
     >
-      <div className="hd-beside-main">{children}</div>
-      {panel}
+      <div className="hd-beside-main">
+        <Leaving.Provider value={list}>{children}</Leaving.Provider>
+      </div>
+      <Leaving.Provider value={side}>{panel}</Leaving.Provider>
       {!!panel && name && !small && (
         <EdgeGrip
           label={t.panelWidth}

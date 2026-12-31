@@ -594,6 +594,15 @@ const person = async ([lang, theme, width]) => {
     }
   });
   await step(async () => {
+    await go("signs");
+    const inside = await page.evaluate(async () => {
+      await window.takePicture();
+      const all = [...new DOMParser().parseFromString(window.shot, "text/html").querySelectorAll("svg[data-part]")];
+      return [all.length, all.filter((e) => e.style.backgroundImage.includes("data:image/webp")).length];
+    });
+    say(`${who} the parts among the signs are in a picture of the page`, inside.join() === "10,10", inside.join());
+  });
+  await step(async () => {
     await go("demo/planning/today");
     const ask = page.getByRole("button", { name: L("Assistant", "المساعد"), exact: true });
     await ask.click();
@@ -1526,8 +1535,21 @@ const savedView = async ([lang, theme, width]) => {
   await page.waitForTimeout(100);
   const was = await rows();
   await views.click();
+  const cut = () =>
+    page.getByRole("dialog").evaluate((box) => {
+      const { left, right } = box.getBoundingClientRect();
+      return [...box.querySelectorAll("button,input")]
+        .map((e) => [e, e.getBoundingClientRect()])
+        .filter(([, r]) => r.left < left || r.right > right)
+        .map(([e]) => e.getAttribute("aria-label") ?? e.textContent)
+        .join();
+    });
+  const first = await cut();
   await page.getByRole("dialog").getByRole("textbox").fill("Mine");
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Mine", exact: true }).waitFor();
+  const kept = await cut();
+  say(`${who} is saved, picked and deleted by buttons that are whole`, !first && !kept, `${first} | ${kept}`);
   await page.keyboard.press("Escape");
   await tab("All materials", "كل المواد").click();
   await search.fill("");
@@ -2827,6 +2849,44 @@ const levels = async ([lang, theme, width]) => {
   });
   say(`${who} moved sideways the rows of the groups keep their height`, still);
   say(`${who} each group has its colour, and now is marked`, seen.colours === 3 && seen.now > 5, JSON.stringify(seen));
+  // The best of its group: a sign and words at the figure, the figures under each other, the bars held to one scale.
+  const best = await page.evaluate(() => {
+    const wrap = [...document.querySelectorAll(".hd-table-wrap")].find((w) =>
+        w.querySelector(".hd-table-foot .hd-best"),
+      ),
+      cells = (id) => [...wrap.querySelectorAll(`:is(tr[data-row]>td:not([data-under]),dl>div)[data-column="${id}"]`)],
+      rtl = getComputedStyle(wrap).direction === "rtl",
+      // Where the last figure ends, or at the start on a card.
+      edge = (e) => {
+        const words = document.createTreeWalker(e.querySelector("dd") ?? e, NodeFilter.SHOW_TEXT),
+          at = [];
+        while (words.nextNode()) {
+          if (words.currentNode.parentElement.closest(".hd-sr") || !/\d/.test(words.currentNode.data)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(words.currentNode);
+          at.push(range.getBoundingClientRect());
+        }
+        return at.at(-1);
+      },
+      used = cells("used"),
+      marked = used.filter((e) => e.querySelector(".hd-best>svg")),
+      bars = cells("minutes").flatMap((e) => {
+        const bar = e.querySelector(".hd-cellbar-line");
+        return bar ? [bar.getBoundingClientRect().width / Number(e.textContent.match(/\d+/)[0])] : [];
+      }),
+      ends = used.map((e) => (rtl ? edge(e).left : edge(e).right));
+    return {
+      marked: marked.length,
+      words: marked.every((e) => /Best of its group|الأفضل في مجموعته/.test(e.querySelector(".hd-sr").textContent)),
+      under: !!wrap.querySelector("ul") || Math.max(...ends) - Math.min(...ends) < 1,
+      scale: Math.max(...bars) / Math.min(...bars) < 1.03,
+    };
+  });
+  say(
+    `${who} the best of each group is marked, in words too, and the bars keep one scale`,
+    best.marked === 3 && best.words && best.under && best.scale,
+    JSON.stringify(best),
+  );
   const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
   say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
   await table.getByText(L("Figures alone", "الأرقام وحدها"), { exact: true }).click();
@@ -2954,6 +3014,222 @@ await Promise.all(
     ["ar", "light", 390],
     ["en", "dark", 390],
   ].map(drawings),
+);
+/** The assistant as the whole of an application on a phone: the keyboard is played, the rest is pressed. */
+const assistantAlone = async ([lang, theme, width, height, keys]) => {
+  const who = `[${lang} ${theme} ${width}x${height} the assistant alone]`,
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+  await context.addInitScript(axeSource);
+  await context.addInitScript(() => {
+    const seen = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, scale: 1, offsetTop: 0 });
+    Object.defineProperty(window, "visualViewport", { value: seen });
+    window.keyboard = (size) => {
+      seen.height = innerHeight - size;
+      seen.dispatchEvent(new Event("resize"));
+    };
+  });
+  const page = await context.newPage(),
+    button = (name) => page.getByRole("button", { name, exact: true }),
+    box = page.getByRole("textbox"),
+    send = page.locator(".hd-askbox .hd-end"),
+    at = (q) =>
+      page.locator(q).evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, wide: r.width };
+      }),
+    fromEnd = () => page.locator(".hd-assistant-list").evaluate((e) => e.scrollHeight - e.scrollTop - e.clientHeight);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#demo-planning-ask`);
+  await page.locator("main.hd-assistant").waitFor();
+  say(`${who} nothing closes it`, (await button(L("Close", "إغلاق")).count()) === 0);
+  const own = page.locator(".hd-answer-tools .hd-btn:not(.hd-btn-icon)").first();
+  say(`${who} a button with words keeps its width`, await own.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+  const photo = (name) => ({
+    name,
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9"/></svg>',
+    ),
+  });
+  const camera = page.locator("input[capture]");
+  await camera.setInputFiles(photo("image.svg"));
+  await camera.setInputFiles(photo("image.svg"));
+  await box.fill(Array(9).fill(L("Is this the right label?", "هل هذه هي الملصقة الصحيحة؟")).join("\n"));
+  await button(L("Cut the connection", "اقطع الاتصال")).tap();
+  await page.locator(".hd-assistant-line .hd-notice").waitFor();
+  for (const [name, size] of [
+    ["", 0],
+    [" over the keyboard", keys],
+  ]) {
+    await page.evaluate((x) => keyboard(x), size);
+    await page.waitForTimeout(100);
+    const [title, foot, go] = [await at(".hd-assistant h1"), await at(".hd-askbox"), await at(".hd-askbox .hd-end")],
+      end = height - size;
+    say(
+      `${who} its name, the box and the button that sends are in sight${name}`,
+      title.top >= 0 && foot.bottom <= end && foot.left >= 0 && foot.right <= width && go.bottom <= end,
+      JSON.stringify([title, foot, go, end]),
+    );
+    say(`${who} who is at the end stays there${name}`, (await fromEnd()) < 2, String(await fromEnd()));
+  }
+  await page.evaluate(() => (document.querySelector(".hd-assistant-list").scrollTop = 0));
+  const latest = page.locator(".hd-assistant-down");
+  if (await comes(async () => (await latest.count()) === 1))
+    say(
+      `${who} the button to the newest answer stands on the box`,
+      (await at(".hd-assistant-down")).bottom <= (await at(".hd-assistant-foot")).top,
+    );
+  else say(`${who} the button to the newest answer comes`, false);
+  say(
+    `${who} that button is a small round sign with a name`,
+    (await at(".hd-assistant-down")).wide <= 40 && (await latest.getAttribute("aria-label")) === L("Latest", "الأحدث"),
+  );
+  await page.evaluate(() => keyboard(0));
+  say(`${who} without a connection nothing is sent`, await send.isDisabled());
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+  say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  await button(L("Connect again", "وصّل الاتصال")).tap();
+  say(
+    `${who} the words and the photos are still there`,
+    (await box.inputValue()).split("\n").length === 9 && (await page.locator(".hd-askbox .hd-shot img").count()) === 2,
+  );
+  const r = await send.boundingBox();
+  for (const _ of [1, 2]) await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+  say(
+    `${who} a double press sends once and does not stop the answer`,
+    (await comes(async () => (await page.locator(".hd-question").count()) === 2)) &&
+      !(await page.getByText(L("Stopped", "توقف"), { exact: false }).count()),
+  );
+  await page.locator("button.hd-shot").last().tap();
+  say(`${who} a sent photo opens larger`, await comes(async () => (await page.getByRole("dialog").count()) === 1));
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 390, 780, 300],
+    ["ar", "dark", 360, 640, 280],
+    ["ar", "light", 320, 568, 230],
+  ].map(assistantAlone),
+);
+// The assistant as a part of a page: a height of its own, the wheel the page's but over the words, over the window and back to its place.
+const assistantInPage = async ([lang, theme, width]) => {
+  const context = await browser.newContext({ viewport: { width, height: 700 } }),
+    page = await context.newPage(),
+    L = (en, ar) => (lang === "ar" ? ar : en),
+    who = `[${lang} ${theme} ${width} assistant in the page]`;
+  page.setDefaultTimeout(4000);
+  await page.goto(`${base}?bare&lang=${lang}&theme=${theme}#/assistant`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const part = page.locator(".hd-assistant[data-inpage]"),
+    down = () => page.evaluate(() => scrollY),
+    place = () => part.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+  await part.evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 80));
+  const words = part.locator(".hd-assistant-list");
+  const seen = await part.evaluate((e) => {
+    const box = e.getBoundingClientRect(),
+      foot = e.querySelector(".hd-assistant-foot").getBoundingClientRect(),
+      list = e.querySelector(".hd-assistant-list");
+    return {
+      high: box.height <= innerHeight - 100 && box.height >= 360,
+      holds: foot.bottom <= box.bottom + 1 && box.right <= innerWidth && box.left >= 0,
+      reads: list.scrollHeight > list.clientHeight,
+      focus: !e.contains(document.activeElement),
+    };
+  });
+  say(
+    `${who} it stands in the page and its words scroll in it`,
+    Object.values(seen).every(Boolean),
+    JSON.stringify(seen),
+  );
+  const head = await part.locator(".hd-assistant-head").boundingBox();
+  await words.evaluate((e) => (e.scrollTop = 0));
+  await page.mouse.move(head.x + head.width / 2, head.y + 8);
+  const was = await down();
+  await page.mouse.wheel(0, 40);
+  say(
+    `${who} the wheel over its head moves the page and not the words`,
+    (await comes(async () => (await down()) > was)) && (await words.evaluate((e) => e.scrollTop === 0)),
+  );
+  const list = await words.boundingBox(),
+    still = await down();
+  await page.mouse.move(list.x + list.width / 2, list.y + 60);
+  await page.mouse.wheel(0, 40);
+  say(
+    `${who} over the words it reads them`,
+    (await comes(() => words.evaluate((e) => e.scrollTop > 0))) && (await down()) === still,
+  );
+  // On paper: all its answers one under the other, in their place between the other parts, whether or not it lay over the window.
+  const paper = async (as) => {
+    await page.emulateMedia({ media: "print" });
+    const seen = await page.locator("section.hd-assistant").evaluate((e) => {
+      const box = e.getBoundingClientRect(),
+        said = [...e.querySelectorAll(".hd-assistant-list>:not(.hd-asks)")].map((x) => x.getBoundingClientRect()),
+        list = e.querySelector(".hd-assistant-list");
+      return {
+        said: said.length >= 4 && said.every((r) => r.height > 0 && r.top >= box.top && r.bottom <= box.bottom + 1),
+        whole: list.scrollHeight <= list.clientHeight + 1,
+        flows: getComputedStyle(e).position !== "fixed",
+        noGap: [...document.querySelectorAll(".hd-assistant-place")].every((x) => !x.offsetHeight),
+      };
+    });
+    say(`${who} on paper ${as}`, Object.values(seen).every(Boolean), JSON.stringify(seen));
+    await page.emulateMedia({ media: null });
+  };
+  await paper("from its place");
+  if (width > 640) {
+    const at = [await place(), await down()],
+      long = () => page.evaluate(() => document.documentElement.scrollHeight),
+      whole = await long();
+    await part.getByRole("textbox").fill("late");
+    await part.getByRole("button", { name: L("Full screen", "ملء الشاشة"), exact: true }).click();
+    const full = page.locator("section.hd-assistant[data-full]");
+    say(`${who} it goes over the window`, await comes(async () => (await full.count()) === 1));
+    say(`${who} the page keeps its length under it`, (await long()) === whole, `${whole} ${await long()}`);
+    await paper("from the whole window");
+    // Drawn for paper, its buttons were hidden and lost the focus; a real print leaves it.
+    await full.getByRole("textbox").focus();
+    await page.keyboard.press("Escape");
+    say(
+      `${who} and back to its place, with what was typed`,
+      (await comes(async () => (await part.count()) === 1)) &&
+        `${[await place(), await down()]}` === `${at}` &&
+        (await part.getByRole("textbox").inputValue()) === "late",
+      `${at} ${await place()} ${await down()}`,
+    );
+  }
+  const bad = [...(await page.evaluate(faults)), ...(await page.evaluate(axe))];
+  say(`${who} no faults`, bad.length === 0, bad.join(" | ").slice(0, 400));
+  // `fill` in a part of the page that has a height: on paper that part grows with it, and nothing is printed over it.
+  await part.evaluate((e) => {
+    e.dataset.inpage = e.dataset.part = "fill";
+    e.parentElement.style.cssText =
+      "display:flex;flex-direction:column;block-size:300px;min-block-size:0;overflow:hidden";
+  });
+  const held = await part.evaluate((e) => e.offsetHeight <= 300);
+  await page.emulateMedia({ media: "print" });
+  say(
+    `${who} filling a part of the page it is whole on paper`,
+    held &&
+      (await part.evaluate((e) => {
+        const list = e.querySelector(".hd-assistant-list").getBoundingClientRect(),
+          end = e.parentElement.getBoundingClientRect().bottom;
+        return list.height > 100 && list.bottom <= end + 1;
+      })),
+  );
+  await context.close();
+};
+await Promise.all(
+  [
+    ["en", "light", 1280],
+    ["ar", "dark", 1280],
+    ["ar", "light", 390],
+  ].map(assistantInPage),
 );
 await turnsDark();
 await done();

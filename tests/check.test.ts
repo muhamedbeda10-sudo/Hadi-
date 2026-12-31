@@ -4,7 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 // @ts-expect-error a script without types
-import { look, PIECES, pieces } from "../bin/hadi-check.mjs";
+import { COLOURS, look, ownColours, PIECES, pieces, saidOfColours } from "../bin/hadi-check.mjs";
+import { LOOK as LOOK_OF_HADI, SHARED } from "../src/foundation/tokens.mjs";
+
+const HUES = Object.keys(SHARED).filter((n) => n.startsWith("hue-"));
 
 const homes: string[] = [];
 afterEach(() => {
@@ -235,5 +238,113 @@ describe("hadi-check --pieces", () => {
     expect(corner["One first line"]!.not).toEqual([]);
     expect(bar["A card that explains whatever the hand rests on"]!.not).toEqual(["about"]);
     expect(corner["A card that explains whatever the hand rests on"]!.not).toEqual([]);
+  });
+});
+
+describe("hadi-check, the application's own colours", () => {
+  const PKG = { "package.json": '{"dependencies":{"hadi-ui":"1.0.0"}}' },
+    LOOK = 'import type { AppLook } from "hadi-ui";\nexport const look: AppLook = {\n  light: { bg: "#f3f6f9" },\n};\n',
+    says = (line: string) => ({ "docs/hadi.md": `# Hadi in Plant\n${line}\nOpen releases: .\n` });
+  it("fails for an old look where nothing is said, and where they are said to be Hadi's; --save accepts none", () => {
+    const a = app({ ...PKG, "lib/look.ts": LOOK });
+    expect(a.run()).toMatchObject({ code: 1 });
+    expect(a.run().out).toContain("lib/look.ts:3");
+    a.run("--save");
+    expect(a.run().code).toBe(1);
+    expect(a.run("--warn").code).toBe(0);
+    a.write(says("Colours: Hadi's."));
+    expect(a.run()).toMatchObject({ code: 1, out: expect.stringContaining("says they are Hadi's") });
+    a.write({ "lib/look.ts": LOOK.replace('bg: "#f3f6f9"', "") });
+    expect(a.run().code).toBe(0);
+    expect(a.run().out).not.toContain("Colours");
+  });
+  it("lets them stand by the owner's word of that day or later, and not by an older one or none", () => {
+    const a = app({ ...PKG, "lib/look.ts": LOOK, ...says("Colours: its own, the owner's word of 2026-12-31.") });
+    expect(a.run().code).toBe(0);
+    a.write(says("**Colours:** its own, the owner's word of 2 January 2027."));
+    expect(a.run().code).toBe(0);
+    a.write(says("`Colours: its own, the owner's word of January 2, 2027.`"));
+    expect(a.run().code).toBe(0);
+    for (const old of ["its own, the owner's word of 2026-12-26.", "its own."]) {
+      a.write(says(`Colours: ${old}`));
+      expect(a.run().code).toBe(1);
+    }
+    a.write(says("Colours: on the way to Hadi's, the charts are left."));
+    expect(a.run()).toMatchObject({ code: 0, out: expect.stringContaining("on the way to Hadi's: 1 line") });
+  });
+  it("says so where the words are missing or late, and fails for neither", () => {
+    const a = app(PKG);
+    expect(a.run()).toMatchObject({ code: 0, out: expect.stringContaining("write `Colours: Hadi's.`") });
+    a.write(says("Colours: its own, the owner's word of 2027-01-02."));
+    expect(a.run()).toMatchObject({ code: 0, out: expect.stringContaining("though docs/hadi.md says otherwise") });
+    expect(app({ "src/a.css": FINE }).run().out).not.toContain("Colours");
+  });
+  it("finds a brand, a token written anew, a look under a name of its own, and what stands under another name", () => {
+    const { root } = app({
+      "app/a.tsx": '<HadiProvider fullPage\n  brand={{ color: "#123456" }}>',
+      "app/b.css":
+        ".hd-root{--hd-bg:#fff}\n.x{--hd-surface:var(--hd-quiet);--hd-fs-note:14px}\n.y{--hd-text:var(--ink)}\n",
+      "app/c.tsx": '<div style={{ "--hd-action": "teal" }} />;\nconst labels = { light: "Light", dark: "Dark" };',
+      "lib/style.ts": "const day = {};\nexport const mine = {\n  dark: day,\n  shape: { frame: '2px' },\n};",
+      "app/d.tsx": "<HadiProvider look={mine} theme={x}>",
+      "lib/e.ts": 'export const own: AppLook = { signs: { warm: "#c98a52" }, assistant: [] };',
+      "lib/f.ts":
+        'export const f: AppLook = { shape: { frame: "2px" }, light, dark };\nconst weight = { light: 300, dark: 700 };',
+      "lib/g.ts":
+        'root.style.setProperty("--hd-brand", "#123456");\nconst s = { ["--hd-bg" as string]: "#fff" };\nconst ink = "var(--hd-text, #111111)", pen = token("--hd-brand", "#1a8150");',
+      "lib/other.ts": 'export const map = { light: { bg: "#fff" } };',
+    });
+    expect(
+      ownColours(root)
+        .map((f: { file: string; line: number }) => `${f.file}:${f.line}`)
+        .sort(),
+    ).toEqual([
+      "app/a.tsx:1",
+      "app/b.css:1",
+      "app/b.css:3",
+      "app/c.tsx:1",
+      "lib/e.ts:1",
+      "lib/f.ts:1",
+      "lib/g.ts:1",
+      "lib/g.ts:2",
+      "lib/style.ts:3",
+    ]);
+  });
+  it("leaves a colour alone that tells products apart, where its line says so, and a look of corners", () => {
+    const { root } = app({
+      "lib/look.ts":
+        'export const look: AppLook = {\n  light: {\n    "hue-1": "#2a78d6", // hadi-ok: the tank\n    "hue-2": "#c2541f",\n  },\n  shape: { "radius-block": "6px" },\n};',
+    });
+    expect(ownColours(root)).toMatchObject([{ line: 4 }]);
+  });
+  it("looks for docs/hadi.md above the application, up to its repository", () => {
+    const a = app({ ...says("Colours: Hadi's."), "web/lib/look.ts": LOOK, ".git/HEAD": "" });
+    expect(saidOfColours(join(a.root, "web"))).toBe("hadi");
+  });
+  it("knows every colour of the library by name", () => {
+    expect([...COLOURS].sort()).toEqual([...Object.keys(LOOK_OF_HADI.light), ...HUES].sort());
+  });
+});
+
+describe("hadi-check, the page's name", () => {
+  it("finds it written on the page where the menu shows it, and leaves a record's and a page outside the menu", () => {
+    const a = app({
+      "menu.tsx":
+        'export const PAGES = [{ href: "/nest", label: "Nest", sign: <Sign name="sheet" /> }, { href: "/new", label: t("nav.new"), icon: <Plus /> }];\nconst path = [{ label: "Suppliers", href: "/suppliers" }];\nconst fields = [{ label: "Colour" }];',
+      "app/nest.tsx": '<PageHead named title="Nest" sub="Any parts" />',
+      "app/new.tsx": '<PageHead\n  named\n  title={t("nav.new")} />',
+      "app/own.tsx": '<h1 className="x">\n  Nest\n</h1>',
+      "app/right.tsx":
+        '<><PageHead title="Nest" /><PageHead named title={order.number} /><PageHead named title={name ?? "Nest"} /><PageHead named title="Colour" /><PageHead named title="Suppliers" /><PageHead title="Nest" sub="not named yet" /><PageHead named={false} title="Nest" /></>',
+      "app/why.tsx": '// hadi-ok: this one is printed\n<PageHead named title="Nest" />',
+    });
+    const found = look(a.root).filter((f: { rule: string }) => f.rule === "name");
+    expect(found.map((f: { file: string; line: number }) => `${f.file}:${f.line}`).sort()).toEqual([
+      "app/nest.tsx:1",
+      "app/new.tsx:1",
+      "app/own.tsx:1",
+    ]);
+    a.run("--save");
+    expect(a.run().code).toBe(0);
   });
 });

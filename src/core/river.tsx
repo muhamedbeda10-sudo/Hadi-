@@ -1,8 +1,9 @@
-import { type KeyboardEvent, type ReactNode, useId, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
 import type { Noun } from "../foundation/format";
 import { useRoom } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button } from "./button";
+import { Side } from "./side";
 
 export type RowId = string | number;
 export interface FlowNode {
@@ -141,6 +142,7 @@ export function FlowChart(props: FlowChartProps) {
     id = useId(),
     box = useRef<HTMLDivElement>(null),
     room = useRoom(box, { w: 1000, h: height }),
+    { inside } = useContext(Side),
     [asTable, setTable] = useState(false),
     [over, setOver] = useState<string | null>(null),
     tight = room.w < LEAST,
@@ -175,7 +177,7 @@ export function FlowChart(props: FlowChartProps) {
     <figure className="hd-river hd-block" aria-labelledby={id}>
       <figcaption>
         <strong id={id}>{title}</strong>
-        {!tight && (
+        {!tight && !inside && (
           <Button variant="quiet" onClick={() => setTable(!asTable)}>
             {table ? t.showChart : t.showTable}
           </Button>

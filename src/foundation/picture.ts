@@ -51,6 +51,22 @@ async function styles(): Promise<string> {
   // The page's own `html` and `body` stand in the picture as boxes of these names.
   return (await Promise.all(out)).join("\n").replace(/(^|[\s,}>])(html|body)(?=[\s,{.:[>])/gm, "$1.hd-shot-$2");
 }
+/** The pictures among the signs, as data, by what the page names them. One that cannot be read is left out. */
+async function pictures(): Promise<Map<string, string>> {
+  const named = new Set(
+      [...document.querySelectorAll("svg.hd-sign[data-part]")].map((e) => getComputedStyle(e).backgroundImage),
+    ),
+    read = async (name: string) => {
+      const url = /^url\(["']?(.+?)["']?\)$/.exec(name)?.[1];
+      if (!url) return null;
+      const data = await fetch(url)
+        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error())))
+        .then(asData)
+        .catch(() => null);
+      return data && ([name, data] as const);
+    };
+  return new Map((await Promise.all([...named].map(read))).filter((x) => !!x));
+}
 // The menu of a small screen too: the way to send a remark stands in it, and it would cover what the remark is about.
 const hidden =
   ".hd-drawer-menu,.hd-scrim:has(+.hd-drawer-menu),script,noscript,style,link,meta,title,iframe,video,audio,object,embed";
@@ -65,7 +81,8 @@ export async function takePicture(): Promise<Blob | null> {
       w = html.clientWidth,
       h = window.innerHeight;
     if (!w || !h || !document.createElement("canvas").getContext("2d")) return null;
-    const real = [...document.body.querySelectorAll<HTMLElement>("*")];
+    const parts = await pictures(),
+      real = [...document.body.querySelectorAll<HTMLElement>("*")];
     // How far each sticky part has been carried from its own place. Measured and put back before anything is painted.
     const sticky = real.filter((e) => getComputedStyle(e).position === "sticky"),
       now = sticky.map((e) => e.getBoundingClientRect()),
@@ -111,6 +128,8 @@ export async function takePicture(): Promise<Blob | null> {
         cover.style.cssText += `;display:inline-block;inline-size:${r.width}px;block-size:${r.height}px;background:currentColor;opacity:.25`;
         return;
       }
+      const part = e.matches("svg.hd-sign[data-part]") && parts.get(getComputedStyle(e).backgroundImage);
+      if (part) c.style.backgroundImage = `url("${part}")`;
       if (e instanceof HTMLInputElement) {
         if (e.type === "checkbox" || e.type === "radio") c.toggleAttribute("checked", e.checked);
         else c.setAttribute("value", secret(e) ? "•".repeat(Math.min(8, e.value.length)) : e.value);

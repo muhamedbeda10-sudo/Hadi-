@@ -63,6 +63,10 @@ const open = async ({ width, height = 768, drawn, count, calm, query = "", at, b
   await page.goto(`${base}?bare${query}#${at}`);
   return { page, errors, fetched, end: () => context.close() };
 };
+/** Lets the clock of the page run on, a second at a time: the scene draws all the pictures of that time. */
+const later = async (page, seconds) => {
+  for (let i = 0; i < seconds; i += 20) await page.clock.runFor(Math.min(20, seconds - i) * 1000);
+};
 const settled = (page) => page.waitForSelector(".hd-entrance:not([data-scene=comes])");
 /** How many different colours stand in the middle of the scene, and what its first point is. */
 const seen = (page) =>
@@ -121,6 +125,39 @@ const tries = [
     const asked = await page.evaluate(() => window.asked);
     await page.waitForTimeout(1200);
     say("[calm] a scene that stood still ends too", (await page.evaluate(() => window.asked)) === asked);
+    await end();
+  },
+  async () => {
+    // Nobody is there: a tablet that was left at the way in.
+    const { page, end } = await open({
+        width: 1366,
+        count: true,
+        at: "demo-quality-signin",
+        before: (p) => p.clock.install(),
+      }),
+      drawnFor = async (seconds) => {
+        const before = await page.evaluate(() => window.drawn);
+        await later(page, seconds);
+        return (await page.evaluate(() => window.drawn)) - before;
+      };
+    await later(page, 2);
+    await settled(page);
+    say("[left] it runs while somebody may be there", (await drawnFor(170)) > 100_000);
+    await page.mouse.move(300, 300);
+    say("[left] a hand on the mouse begins the time anew", (await drawnFor(60)) > 0 && (await drawnFor(2)) > 1000);
+    await later(page, 150);
+    say("[left] after three minutes it stands still", (await drawnFor(60)) === 0);
+    for (const [by, touch] of [
+      ["the mouse", () => page.mouse.move(400, 300)],
+      ["a press", () => page.dispatchEvent("h1", "pointerdown", { bubbles: true })],
+      ["a key", () => page.getByLabel("User name").press("a")],
+    ]) {
+      await touch();
+      say(`[left] ${by} wakes it`, (await drawnFor(2)) > 1000);
+      await later(page, 210);
+      say(`[left] and it stands still again after ${by}`, (await drawnFor(20)) === 0);
+    }
+    say("[left] what was typed is there", (await page.getByLabel("User name").inputValue()) === "a");
     await end();
   },
   async () => {

@@ -580,6 +580,20 @@ describe("the word of a span", () => {
       ),
     ).toBeNull();
   });
+  it("stands above its own beginning where the row has no other place for it, and only where there is that room", () => {
+    const at: [number, number] = [20, 60],
+      dots: [number, number][] = [[60, 84]],
+      place = (start: [number, number], wide: number, above?: [number, number][]) =>
+        wordPlace(start, { wide, word: 60, near: false }, dots, [], [], above);
+    expect(place(at, 120)).toBeNull();
+    expect(place(at, 120, [])).toEqual({ at: "above", by: 0 });
+    // Not cut by the far edge, not on the word of another span, and not in a row that is narrower than the word.
+    expect(place([45, 60], 100, [])).toEqual({ at: "above", by: -5 });
+    expect(place(at, 120, [[0, 30]])).toBeNull();
+    expect(place([20, 60], 50, [])).toBeNull();
+    // A free place in the line of the span comes first.
+    expect(place(at, 1000, [])).toEqual({ at: "after", by: 24 });
+  });
   it("leaves the inside of one near the edge for a dot that lies there", () => {
     expect(word([600, 900], { near: true }, [])).toEqual({ at: "in" });
     expect(word([600, 900], { near: true }, [[850, 874]])).toEqual({ at: "after" });

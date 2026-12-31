@@ -11,14 +11,23 @@ import {
   X,
 } from "lucide-react";
 import * as RD from "@radix-ui/react-dialog";
-import { type CSSProperties, Fragment, type MouseEvent, type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  Fragment,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { addDays, isoDay } from "../foundation/format";
-import { cx, useOverPage, useSwap } from "../foundation/hooks";
+import { cx, useEvent, useOverPage, useSwap } from "../foundation/hooks";
 import { type Tone, useHadi } from "../foundation/provider";
 import { Button, IconButton } from "./button";
 import { Textarea } from "./field";
 import { Menu, Popover } from "./overlay";
-import { Badge, Empty, Status } from "./show";
+import { Badge, Empty, Notice, Status } from "./show";
 import type { Column } from "./table";
 import { useZoom, Zoomable, ZoomControl } from "./zoom";
 
@@ -560,6 +569,8 @@ export interface Paper {
   who?: string;
   when?: string;
   onDelete?: () => void;
+  /** What whoever opens it has to know first, such as that a newer one has taken its place. It stands over it in `Viewer`. */
+  warning?: ReactNode;
 }
 const kindOf = (p: Paper) =>
   p.kind ?? (/\.(png|jpe?g|webp|gif|avif|svg)$/i.test(p.name) ? "image" : /\.pdf$/i.test(p.name) ? "pdf" : "other");
@@ -611,7 +622,13 @@ export function Papers({ papers, label }: { papers: Paper[]; label: string }) {
     </>
   );
 }
-/** A picture or a paper over the whole window: larger and smaller, turned, the next and the one before. */
+type Held = "ctrlKey" | "metaKey" | "altKey" | "shiftKey";
+/** The arrows belong to what is written in, and to a picture that is larger than the window and has them. */
+const ownArrows = (el: Element) => {
+  const box = el.closest(".hd-scroll");
+  return !!el.closest("input,textarea,select,[contenteditable]") || (!!box && box.scrollWidth > box.clientWidth + 1);
+};
+/** A picture or a paper over the whole window: larger and smaller, turned, the next and the one before, with the arrows too. */
 export function Viewer({
   papers,
   at,
@@ -634,11 +651,28 @@ export function Viewer({
     setSize([1, 1]);
   }, [at]);
   const overPage = useOverPage(!!now);
-  if (!now) return null;
   const go = (by: number) => {
     const next = papers[i + by];
     if (next) onAt(next.id);
   };
+  const turnTo = useEvent((e: Pick<globalThis.KeyboardEvent, "key" | "target" | "preventDefault" | Held>) => {
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!by || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || ownArrows(e.target as Element)) return;
+    e.preventDefault();
+    go(dir === "rtl" ? -by : by);
+  });
+  // A button that was pressed to its end is closed, and leaves the focus to nobody. A window over this one hides it from the reader.
+  const stands = !!now,
+    own = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!stands) return;
+    const press = (e: globalThis.KeyboardEvent) => {
+      if (e.target === document.body && own.current && !own.current.closest('[aria-hidden="true"]')) turnTo(e);
+    };
+    document.addEventListener("keydown", press);
+    return () => document.removeEventListener("keydown", press);
+  }, [stands, turnTo]);
+  if (!now) return null;
   const Before = dir === "rtl" ? ChevronRight : ChevronLeft,
     After = dir === "rtl" ? ChevronLeft : ChevronRight;
   return (
@@ -649,6 +683,11 @@ export function Viewer({
           className="hd-dialog hd-viewer"
           aria-describedby={undefined}
           {...overPage}
+          ref={(el) => {
+            own.current = el;
+            overPage.ref(el);
+          }}
+          onKeyDown={turnTo}
           onOpenAutoFocus={(e) => {
             // The window itself: on a button its words would open too, and take the first Escape.
             e.preventDefault();
@@ -676,6 +715,7 @@ export function Viewer({
             </a>
             <IconButton label={t.close} icon={<X />} tip={false} onClick={onClose} />
           </div>
+          {now.warning && <Notice tone="warning">{now.warning}</Notice>}
           {kindOf(now) === "image" ? (
             <Zoomable key={now.id} label={now.name} min={0.25} max={4}>
               {/* On its side a picture takes another room: its width is the room's height. */}

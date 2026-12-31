@@ -13,7 +13,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { cx, useMedia } from "../foundation/hooks";
+import { cx, useKeys, useMedia } from "../foundation/hooks";
+import { goesWith, movedUnder } from "../foundation/press";
 import { useHadi } from "../foundation/provider";
 import { Button } from "./button";
 import { type Option, useControl } from "./field";
@@ -44,6 +45,38 @@ interface Common {
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
 }
+const keyed = (options: Option[], values: string[]) => options.filter((o) => values.includes(o.value));
+/** The choices, and at the end those that are on though they are offered no more, as when the last row of one is closed. What holds a list back stays in sight under its own name, and can be taken off. */
+function useKept(options: Option[], chosen: string[], on: boolean): Option[] {
+  const [seen, setSeen] = useState<Option[]>([]),
+    key = JSON.stringify(chosen);
+  useEffect(() => {
+    if (!on) return;
+    const now = keyed(options, chosen);
+    if (now.length)
+      setSeen((was) => {
+        const next = [...keyed(was, chosen).filter((o) => !now.some((n) => n.value === o.value)), ...now];
+        return next.length === was.length && next.every((o) => was.includes(o)) ? was : next;
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is what is chosen
+  }, [options, key, on]);
+  return useMemo(() => {
+    const gone = on ? chosen.filter((v) => !options.some((o) => o.value === v)) : [];
+    if (!gone.length) return options;
+    const counted = options.some((o) => o.count !== undefined);
+    return [
+      ...options,
+      ...gone.map((value) => ({
+        label: value || "—",
+        ...seen.find((o) => o.value === value),
+        value,
+        count: counted ? 0 : undefined,
+        disabled: undefined,
+      })),
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is what is chosen
+  }, [options, key, on, seen]);
+}
 export interface ComboboxProps extends Common {
   value: string | null;
   onChange: (value: string | null) => void;
@@ -57,7 +90,8 @@ export interface ComboboxProps extends Common {
 export function Combobox({ value, onChange, placeholder, look = "field", all, ...own }: ComboboxProps) {
   const p = useControl(own);
   const filter = look === "filter",
-    shown = p.options.find((o) => o.value === value)?.label ?? (filter && value !== null ? value : undefined),
+    options = useKept(p.options, value ? [value] : [], filter),
+    shown = options.find((o) => o.value === value)?.label ?? (filter && value !== null ? value : undefined),
     none = all ?? placeholder ?? (filter ? p.label : undefined);
   return (
     <Chooser
@@ -66,7 +100,8 @@ export function Combobox({ value, onChange, placeholder, look = "field", all, ..
       all={all}
       on={value !== null}
       face={shown ?? (filter ? none : <span className="hd-muted">{none ?? "—"}</span>)}
-      faces={() => [none ?? "", ...p.options.map((o) => o.label)]}
+      options={options}
+      faces={() => [none ?? "", ...options.map((o) => o.label)]}
       spoken={shown ?? (none === p.label ? undefined : none)}
       chosen={value === null ? [] : [value]}
       onPick={(v, close) => {
@@ -89,11 +124,12 @@ export function MultiSelect({ value, onChange, look = "filter", ...own }: MultiS
   const p = useControl(own);
   const { t } = useHadi();
   const filter = look === "filter",
+    options = useKept(p.options, value, true),
     words =
       value.length === 0
         ? null
         : value.length === 1
-          ? (p.options.find((o) => o.value === value[0])?.label ?? value[0])
+          ? (options.find((o) => o.value === value[0])?.label ?? value[0])
           : t.selected(value.length);
   return (
     <Chooser
@@ -102,36 +138,23 @@ export function MultiSelect({ value, onChange, look = "filter", ...own }: MultiS
       filter={filter}
       on={value.length > 0}
       face={filter ? (words ? `${p.label}: ${words}` : p.label) : (words ?? <span className="hd-muted">—</span>)}
-      faces={() => [t.selected(p.options.length), ...p.options.map((o) => o.label)].map((w) => `${p.label}: ${w}`)}
+      options={options}
+      faces={() => [t.selected(options.length), ...options.map((o) => o.label)].map((w) => `${p.label}: ${w}`)}
       spoken={words ?? undefined}
       chosen={value}
-      onPick={(v) => v !== null && onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])}
+      onPick={(v) => {
+        if (v === null) return;
+        const off = value.includes(v);
+        // Offered no more, its line goes with it, and another comes under the hand.
+        if (off && !p.options.some((o) => o.value === v)) movedUnder();
+        onChange(off ? value.filter((x) => x !== v) : [...value, v]);
+      }}
       onAll={(vs) => onChange([...new Set([...value, ...vs])])}
       onNone={() => onChange([])}
     />
   );
 }
 
-/** How much of the window the keyboard of a phone covers, for the sheet that stands on it. */
-function useKeys(open: boolean) {
-  useEffect(() => {
-    const seen = window.visualViewport,
-      root = document.documentElement;
-    if (!open || !seen) return;
-    const place = () => {
-      const covered = window.innerHeight - seen.height * seen.scale - seen.offsetTop;
-      root.style.setProperty("--hd-keys", `${Math.max(0, Math.round(covered))}px`);
-    };
-    place();
-    seen.addEventListener("resize", place);
-    seen.addEventListener("scroll", place);
-    return () => {
-      seen.removeEventListener("resize", place);
-      seen.removeEventListener("scroll", place);
-      root.style.removeProperty("--hd-keys");
-    };
-  }, [open]);
-}
 /** What was typed, marked in the name where it stands in it letter for letter. */
 function lit(name: string, text: string): ReactNode {
   const from = text ? name.toLowerCase().indexOf(text.toLowerCase()) : -1,
@@ -450,10 +473,10 @@ function Chooser({
               type="button"
               className="hd-filter-off"
               aria-label={`${t.clear}: ${label}`}
-              onClick={() => {
+              onClick={goesWith(() => {
                 onNone();
                 button.current?.focus();
-              }}
+              })}
             >
               <X aria-hidden />
             </button>
@@ -540,11 +563,13 @@ function Chooser({
               <div className="hd-chooser-end">
                 <Button
                   variant="quiet"
-                  onClick={() => onAll!(found.flatMap((o) => (o.disabled || o.value === null ? [] : [o.value])))}
+                  onClick={goesWith(() =>
+                    onAll!(found.flatMap((o) => (o.disabled || o.value === null ? [] : [o.value]))),
+                  )}
                 >
                   {t.all}
                 </Button>
-                <Button variant="quiet" disabled={chosen.length === 0} onClick={onNone}>
+                <Button variant="quiet" disabled={chosen.length === 0} onClick={goesWith(onNone)}>
                   {t.clear}
                 </Button>
                 <Button className="hd-chooser-done" onClick={close}>

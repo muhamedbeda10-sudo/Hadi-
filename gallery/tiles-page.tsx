@@ -17,6 +17,9 @@ const Kept = ({ start, children }: { start: string; children: (v: string, set: (
   return children(v, set);
 };
 
+const DAYS = ["16", "17", "18", "19", "20", "21", "22", "23"],
+  DONE = [31, 28, 34, 26, 22, 33, 24, 36];
+
 /** The cards at the top of a page and the filled tabs, with made-up figures. */
 export const tilesPage = (l: L, group: string) => ({
   id: "tiles",
@@ -68,6 +71,40 @@ export const tilesPage = (l: L, group: string) => ({
       ),
     },
     { name: "Tiles, Tile, Gauges, Slots", node: <Cards l={l} /> },
+    {
+      name: "DrawnFirst",
+      note: l(
+        "The drawing first, the table one press behind, at one place in every page",
+        "الرسم أولًا، والجدول وراءه بضغطة، في مكان واحد في كل الصفحات",
+      ),
+      node: (
+        <H.DrawnFirst
+          level={3}
+          question={l("Did we finish what was needed each day?", "هل أنهينا المطلوب كل يوم؟")}
+          drawing={
+            <H.Chart
+              title={l("Finished each day", "المنتهي كل يوم")}
+              labels={DAYS}
+              series={[{ name: l("Finished", "المنتهي"), values: DONE }]}
+              target={{ value: 30, label: l("Needed", "المطلوب") }}
+            />
+          }
+          table={
+            <H.DataTable
+              name="gallery-finished"
+              label={l("Finished each day", "المنتهي كل يوم")}
+              noun={{ one: l("day", "يوم"), other: l("days", "يوم") }}
+              rows={DAYS.map((name, i) => ({ name, done: DONE[i]! }))}
+              rowKey={(r) => r.name}
+              columns={[
+                { id: "day", header: l("Day", "اليوم"), value: (r) => r.name },
+                { id: "done", header: l("Finished", "المنتهي"), kind: "number", value: (r) => r.done },
+              ]}
+            />
+          }
+        />
+      ),
+    },
     {
       name: "About, Figure about",
       note: l("Rest on the figure, the name or the link", "قف بالمؤشر على الرقم أو الاسم أو الرابط"),

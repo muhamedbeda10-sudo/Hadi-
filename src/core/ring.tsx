@@ -11,7 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { useEvent } from "../foundation/hooks";
 import { useHadi } from "../foundation/provider";
-import { IconButton } from "./button";
+import { type How, type Opened, type Point, stand } from "./ring-button";
 import { isShut } from "./whole";
 
 export interface RingItem {
@@ -37,18 +37,6 @@ export interface ActionRingProps {
   find: (at: Element | null) => RingOf;
   /** On these a finger that rests opens it. Elsewhere the finger is the browser's, which marks words and asks about links. Default: rows and cards. */
   holds?: string;
-}
-interface Point {
-  x: number;
-  y: number;
-}
-interface Opened {
-  at: Point;
-  el: Element | null;
-  /** What had the focus: it gets it back. */ from: Element | null;
-  /** By a press that is still held: drag towards an action and let go. */ held: boolean;
-  /** By the keyboard: the first one is on, and the numbers show. */ keys: boolean;
-  /** An ordinary list in place of the ring. */ list: boolean;
 }
 
 /** The ring, its hole, and where the words stand: from the middle, in pixels. */
@@ -441,7 +429,6 @@ function AsList({ of, how: { at, from }, onClose }: Shown) {
   );
 }
 
-type How = Pick<Opened, "at" | "el"> & Partial<Opened>;
 /** Something stands over the page. A window of the application's own that leaves the page to be used, as a panel at its side does, is no reason, however wide it is. */
 const busy = () =>
   !!document.querySelector(OVER) ||
@@ -546,8 +533,6 @@ function useOpening(holds: string, onOpen: (how: How) => boolean): void {
   }, [open, held]);
 }
 
-/** Opens the ring that stands in the page, for `RingButton`. */
-let opener: ((how: How) => void) | null = null;
 /** A round menu of the actions people take most, where their hand already is: the wheel of the mouse, Ctrl and ".", or a finger that rests on a row. One of it stands in the application, inside `HadiProvider`. It opens nothing that has no other way, and gives nobody more than their rights. */
 export function ActionRing({ find, holds = "tr,li,[data-key]" }: ActionRingProps) {
   const { portal } = useHadi(),
@@ -561,9 +546,9 @@ export function ActionRing({ find, holds = "tr,li,[data-key]" }: ActionRingProps
   const press = useEvent(open);
   useEffect(() => {
     const mine = (now: How) => void press(now);
-    opener = mine;
+    stand.open = mine;
     return () => {
-      if (opener === mine) opener = null;
+      if (stand.open === mine) stand.open = null;
     };
   }, [press]);
   const of = how && find(how.el),
@@ -580,48 +565,4 @@ export function ActionRing({ find, holds = "tr,li,[data-key]" }: ActionRingProps
   if (!how || !of?.items.length || !portal) return null;
   const shown = { of, how, onClose: () => setHow(null) };
   return createPortal(how.list ? <AsList {...shown} /> : <Round {...shown} />, portal);
-}
-
-/** Eight pieces round a middle: the ring itself. */
-export const RingIcon = () => (
-  <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" aria-hidden>
-    <circle cx="12" cy="12" r="8.2" strokeWidth="4.4" strokeDasharray="4.84 1.6" />
-    <circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />
-  </svg>
-);
-/** The button of the ring, for whoever does not know the wheel and the keys: in the menu's foot at a desk, in the bar of a phone. There it opens the list. It is about the open side panel, else about the page. */
-export function RingButton({ label }: { label?: string }) {
-  const { t, dir } = useHadi();
-  return (
-    <IconButton
-      label={label ?? t.ring}
-      icon={<RingIcon />}
-      aria-haspopup="menu"
-      onClick={(e) => {
-        const from = e.currentTarget,
-          b = from.getBoundingClientRect(),
-          small = matchMedia("(max-width: 1023.98px)").matches;
-        const show = (from?: Element) =>
-          opener?.({
-            at: {
-              x: small ? (dir === "rtl" ? b.right : b.left) : dir === "rtl" ? b.left - 180 : b.right + 180,
-              y: small ? b.bottom + 4 : b.top,
-            },
-            el: document.querySelector(".hd-panel"),
-            keys: !small && e.detail === 0,
-            list: small,
-            ...(from && { from }),
-          });
-        if (!from.closest(".hd-drawer")) return show(from);
-        // The drawer of a small screen lets nothing outside it be pressed, so it goes first and the list takes its place.
-        from.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-        let left = 60;
-        const wait = () => {
-          if (from.isConnected && left--) requestAnimationFrame(wait);
-          else show();
-        };
-        wait();
-      }}
-    />
-  );
 }
