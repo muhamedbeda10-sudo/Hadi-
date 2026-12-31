@@ -52,7 +52,7 @@ The skill `hadi` holds the five steps in full, `plan-system` plans what stands b
 8. **Write what was agreed and what was refused** in `docs/hadi.md`, and never ask it again.
 9. **Build in small releases,** one after the other, each with a version to go back to, so the work of the floor does not stop.
 10. **Bring back what suits every application:** propose it for Hadi, not for this one alone.
-11. **End with the list of rules and pieces, and tell the owner what is missing.** Applied, partly, not applied, and why, in `docs/hadi.md`: `hadi-check --pieces` runs once more, and what it still misses has its reason there. **The report that closes the work names in plain words what is there only in part or not at all, and why,** in a line or two with those of one reason together, also where the card had it; when nothing is missing it says that. New colours alone are never "Hadi applied".
+11. **End with the list of rules and pieces, and tell the owner what is missing.** Applied, partly, not applied, and why, in `docs/hadi.md`: `hadi-check --pieces` runs once more, and what it still misses has its reason there. **The report that closes the work names in plain words which parts, rules and pieces of Hadi are there only in part or not at all, and why,** in a line or two with those of one reason together, also where the card had them; when nothing is missing it says that. It is the one the owner gets when all is finished or only what waits is left, also after several releases, and what still waits is named with what it waits for. New colours alone are never "Hadi applied".
 
 ## What every application takes
 
