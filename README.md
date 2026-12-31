@@ -12,7 +12,7 @@ A methodology for building and repairing systems, from the seed of an idea to th
 - **The assistant, one look for it:** beside the page, with its sources. It can do whatever the person who asks can do, and changes no record without their press.
 - **`npx --no -- hadi-check`** tells when a change to an application leaves these rules.
 - **`hadi-measure`** opens the pages, measures nine remarks about the look, and keeps a picture of each view on a desk and on a phone.
-- **Your identity from one object:** a colour and, if you like, fonts. Shades that can be read are worked out from it.
+- **Another colour or font, where it is asked for, from one object.** Shades that can be read are worked out from it.
 - **Arabic and English** down to the arrow keys. The side follows the language.
 - **Seven industry modules** that draw and do not decide, each imported on its own, so an application without a factory carries none of them.
 - **Eleven page templates.**
@@ -33,7 +33,7 @@ import "hadi-ui/fonts.css";   // carries its fonts, no internet needed
 import "hadi-ui/styles.css";  // with Tailwind 3 use "hadi-ui/styles.unlayered.css"
 import { AppShell, HadiProvider, ToastProvider } from "hadi-ui";
 
-<HadiProvider fullPage theme="system" locale="ar-EG" brand={{ color: "#0f6f8a" }}>
+<HadiProvider fullPage theme="system" locale="ar-EG">
   <ToastProvider>
     <AppShell brand="My app" title="Orders" items={menu} onSearch={openSearch}>…</AppShell>
   </ToastProvider>

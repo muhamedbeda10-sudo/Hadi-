@@ -13,7 +13,7 @@ This is the look alone. **"طبق هادي" and "apply Hadi" mean the whole way:
 
 The newest you find of: `vendor/hadi-ui-*.tgz` in the project or `hadi-ui` in its `package.json`; one attached to the conversation; the folder `packed/` of the GitHub repository `muhamedbeda10-sudo/Hadi-`. None can be reached: ask for the file. Never install another package with a similar name. Keep it in the project's `vendor/` folder and install it from there.
 
-Then read `docs/guide.md` and `docs/integration.md` inside the package, and `docs/components.md` for each component you use. They are the truth for names and props; this file is not.
+Then read `docs/guide.md` and `docs/integration.md` inside the package, and `docs/components.md` for each component you use. They are the truth for names and props; this file is not. For the colours the guide in 0.26.7 and before still holds an older rule: what stands here goes before it.
 
 ## Choose the way in
 
@@ -43,7 +43,7 @@ Then read `docs/guide.md` and `docs/integration.md` inside the package, and `doc
 
 ## Settings
 
-- **The style** is one `look` on `HadiProvider`, in one file of the application, or in a stylesheet beside `adopt.css` (`docs/integration.md`), never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep what is there. **The colours are Hadi's, in a new application and under "طبق هادي",** and only the logo is its own: no colour stands in the `look`, and `brand` is not given. Colours of its own only where the owner asked for them for this application, and `docs/hadi.md` says so in its line `Colours:`, which `hadi-check` reads (`record.md` of `hadi`). For the corners, lines, shadows and letters of a new application two or three go on the card by "The style of an application"; one asked for alone is settled in words, and only where the ask leaves it open, and goes to its end.
+- **The style** is one `look` on `HadiProvider`, in one file of the application, or in a stylesheet beside `adopt.css` (`docs/integration.md`), never rules of CSS on the components. `lookFaults(look)` has to be empty, in the application's tests. It is the one that was agreed (part 8 of `docs/design.md`); not agreed yet: keep the corners, shadows and letters that are there. **The colours are Hadi's, in a new application, under "طبق هادي" and where the look alone is asked for,** and only the logo is its own: no colour stands in the `look`, and `brand` is not given. Colours of its own only where the owner asked for them for this application, and `docs/hadi.md` says so in its line `Colours:`, which `hadi-check` reads (`record.md` of `hadi`). For the corners, lines, shadows and letters of a new application two or three go on the card by "The style of an application"; one asked for alone is settled in words, and only where the ask leaves it open, and goes to its end.
 - Work applications full of tables: compact density. A wall screen: the dark theme and the board density.
 - Arabic counts: give a table its `noun` in the forms the language asks for, `{ one: "أمر", few: "أوامر", many: "أمرًا", other: "أمر" }`.
 - A count in the menu that is still loading is `count: null`, so the menu does not move when it arrives.

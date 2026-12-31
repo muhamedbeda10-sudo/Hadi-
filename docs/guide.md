@@ -215,15 +215,14 @@ Colours, corners, lines, shadows and letters. The components are the library's, 
 2. They are chosen for each application, together, after its shape. On the card of large work the person sees two or three that fit, drawn on a page of this application with its own rows, the recommended one first with its reason. A style asked for alone is settled in words, and only where the ask leaves it open. Hadi's own style is one of them.
 3. Look at four things: who works with it and for how many hours, where they stand (a desk, a bright hall, a screen far away), the identity the business has already, and how much stands on a page. Full pages want a quiet style.
 4. It is written once, as one look in one file of the application, and named in `docs/design.md`. Every page takes its values from there, and none is typed on a page.
-5. What each colour means belongs to the style and is written beside it. Two applications may differ. Inside one application a colour has one meaning, and a state always has its sign and its word too.
-6. Hadi's own dark has greys without a colour in them: the owner saw the green in them on 27 December 2026 and did not want it. Start a new dark there, and give its greys a colour only where the identity asks for one. A card hardly differs from its ground in the dark, so its edge has to be seen (`--hd-card-line`).
+5. What each colour means is Hadi's too, and is written beside the look where the owner asked for other colours. Inside one application a colour has one meaning, and a state always has its sign and its word too.
+6. Hadi's own dark has greys without a colour in them: the owner saw the green in them on 27 December 2026 and did not want it. It stays so; where the owner asked for colours of its own, start a new dark there. A card hardly differs from its ground in the dark, so its edge has to be seen (`--hd-card-line`).
 7. Every style can be read: `lookFaults(look)` is empty, in the light and in the dark, and stands in the application's own tests. Where the owner asked for colours of its own, `lookLeft(look)` is empty too: it names what is left to Hadi.
 8. It is settled before the first page is built. An application that exists changes to another style in a release of its own, with nothing else in it, after it was agreed at the start.
 
 ```tsx
 // look.ts, the one place
 export const look: AppLook = {
-  light: { bg: "#f4f4f2", action: "#1f2937", "on-action": "#ffffff" },
   shape: { "radius-control": "4px", "radius-block": "6px", frame: "2px" },
   shadow: { card: "none" },
   font: { latin: '"My Font"' },
@@ -232,7 +231,7 @@ export const look: AppLook = {
 <HadiProvider look={look}>
 ```
 
-What a look leaves out stays as Hadi has it, and the dark theme keeps Hadi's colours until `dark` is given. Beside `adopt.css` it stands in a stylesheet: "An application with screens of its own" in `docs/integration.md`.
+What a look leaves out stays as Hadi has it. Only where the owner asked for colours of its own do `light` and `dark` stand in it too, `light: { bg: "#f4f4f2", action: "#1f2937", "on-action": "#ffffff" }` and every other name; the dark theme keeps Hadi's colours until `dark` is given. Beside `adopt.css` it stands in a stylesheet: "An application with screens of its own" in `docs/integration.md`.
 
 ## The head of a page
 
@@ -555,7 +554,7 @@ Ten questions, after Nielsen's heuristics. Ask them of each page and of each com
 
 ## Theme and density
 
-Hadi's own style, where an application has not chosen another: soft corners, light shadows, white cards on a pale page, in the light and in the dark. Another one is a `look`: see "The style of an application".
+Hadi's own style: soft corners, light shadows, white cards on a pale page, in the light and in the dark. What may differ, and when, is a `look`: see "The style of an application".
 
 ```tsx
 <HadiProvider theme="dark" density="compact">
@@ -563,7 +562,7 @@ Hadi's own style, where an application has not chosen another: soft corners, lig
 
 `theme` is `light`, `dark` or `system`. `comfortable` is for forms and reading, `compact` for long tables, `board` for reading from across a room, with the dark theme. A provider can stand inside a page, so one part of it can be denser than the rest.
 
-A brand is one object:
+Hadi's colour is the one colour of an application, unless its owner asked for another by name. Then a brand is one object:
 
 ```tsx
 brand={{ color: "#7a3e9d", colorButtons: true, font: '"My Font"' }}
