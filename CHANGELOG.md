@@ -2,7 +2,11 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
-## Not in a version yet
+## 0.26.9 (2027-01-01)
+
+One repair in the library, for whoever builds an application, and what was written since 0.26.8. Not urgent. The repair was tried in the tests; on no application yet.
+
+- **A long table that scrolls lets the old cells go in development too.** React's build for development keeps with each element the functions that made it, and those of `DataTable` held the cells of the drawing before, these the ones before them: after 80 steps of the wheel on a busy machine all 1,841 cells were still in memory. Now it is 58, those of two drawings. In an application that is built nothing was held this way, and nothing else of the table is different. It was also why the test of this failed now and then.
 
 ### The way of working
 
@@ -12,7 +16,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
   - **The tryout sheet** names the browser of the tests, and what they change on an account. What breaks the application is seen when a change touches it, no longer all of it for the sheet.
   - **The page on security** is shorter: it points to `docs/system.md` in place of telling it again, and a line says only what was sent to the server and what it answered. In a public repository nothing on it, or beside it, says that a weak spot is open.
 
-**How to move over:** only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, and carry over only your addresses, names and labels. What is true in the page is written anew, by one cell, and the opening screen goes into `OPENING`. Measure once again before you compare, since a wait is counted until the page is drawn and the figures of a long table come out higher. The page: take out what `docs/system.md` already says, and in a public repository also the sentence "Not whole yet." Each line that stays under "From whom" is tried at the server again and gets what was sent, the answer and the date; one that was not tried is taken out. One that turns out not to be true is a weak spot: read the last points of `security-page.md` before anything on the page is changed. While the repair of one is open in a public repository, the page waits until it runs.
+**How to move over:** the library: nothing to do. The three papers: only an application that holds a `scripts/speed.mjs` or a `docs/security.md` already. The program: copy the new one, and carry over only your addresses, names and labels. What is true in the page is written anew, by one cell, and the opening screen goes into `OPENING`. Measure once again before you compare, since a wait is counted until the page is drawn and the figures of a long table come out higher. The page: take out what `docs/system.md` already says, and in a public repository also the sentence "Not whole yet." Each line that stays under "From whom" is tried at the server again and gets what was sent, the answer and the date; one that was not tried is taken out. One that turns out not to be true is a weak spot: read the last points of `security-page.md` before anything on the page is changed. While the repair of one is open in a public repository, the page waits until it runs.
 
 ## 0.26.8 (2026-12-31)
 

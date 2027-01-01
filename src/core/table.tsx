@@ -281,7 +281,12 @@ const tellsOf = (said: Meaning, head: Meaning | null) =>
   FACTS.some((k) => (Array.isArray(said[k]) ? said[k].length > 0 : !!said[k])) ||
   (!!said.counts && said.counts !== head?.counts);
 
-/** Made out here: a function made in the table holds all of that drawing, the cells before it too, and those the ones before them. */
+/** The cells of the rows of this drawing, and, while the list moves, of the one before it. */
+interface Made<T> {
+  now: Map<T, ReactNode[]>;
+  before: Map<T, ReactNode[]> | null;
+}
+/** Made out here: a function made in the table holds all of that drawing for as long as its cell lives. */
 const openOf =
   <T,>(now: { current: (r: T) => void }, r: T) =>
   () =>
@@ -816,7 +821,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   });
   /** The cells of the rows that were drawn last. While the list scrolls, a row that stays keeps them as they are. All that they are made of stands here: with any of it changed they are made anew. */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- not read inside: they say how long it holds
-  const made = useMemo(() => ({ of: new Map<T, ReactNode[]>() }), [p, hadi, kept, phone]);
+  const made = useMemo((): Made<T> => ({ now: new Map(), before: null }), [p, hadi, kept, phone]);
   // arrow keys between cells, Enter opens, Ctrl+C copies the cell
   const key = (e: KeyboardEvent<HTMLTableElement>) => {
     // Those of the panel beside it: the row before and the one after.
@@ -951,47 +956,46 @@ export function DataTable<T>(p: DataTableProps<T>) {
       />
     );
   };
-  /** The cells of a row: while the list moves, those it had, or new ones. Once it rests all are made anew, as at any other drawing: a row that the application changed without drawing the page shows it then. Only the rows in view are kept, however long the list. */
-  const last = virtual && v.isScrolling ? made.of : null,
-    drawnNow = new Map<T, ReactNode[]>(),
-    cellsOf = (r: T) => {
-      const cells =
-        drawnNow.get(r) ??
-        last?.get(r) ??
-        shown.map((c, j) => {
-          const Cell = j === 0 ? "th" : "td",
-            body = face(c, r),
-            level = levelOf(c, r),
-            { style, ...marks } = marksOf(c, r, body, level);
-          return (
-            <Cell
-              key={c.id}
-              scope={j === 0 ? "row" : undefined}
-              data-column={c.id}
-              data-kind={c.kind}
-              data-part={partOf(c)}
-              data-pin={pin.has(c.id) || undefined}
-              data-now={c.now || undefined}
-              {...marks}
-              style={{ ...style, ...stick(c) }}
-              tabIndex={-1}
-              data-copy={String(c.value(r) ?? "")}
-            >
-              {j === 0 && p.onOpen ? (
-                <button type="button" className="hd-open" onClick={openOf(opensNow, r)}>
-                  {dress(c, r, body)}
-                </button>
-              ) : (
-                dress(c, r, body)
-              )}
-              {levelWords(level)}
-            </Cell>
-          );
-        });
-      drawnNow.set(r, cells);
-      return cells;
-    };
-  made.of = drawnNow;
+  /** The cells of a row: while the list moves, those it had, or new ones. Once it rests all are made anew, as at any other drawing: a row that the application changed without drawing the page shows it then. Only the rows in view are kept, however long the list: both lists stand in `made` and nowhere else. A `const` of this drawing would be held by every function made in it, and so each drawing by the next. */
+  made.before = virtual && v.isScrolling ? made.now : null;
+  made.now = new Map();
+  const cellsOf = (r: T) => {
+    const cells =
+      made.now.get(r) ??
+      made.before?.get(r) ??
+      shown.map((c, j) => {
+        const Cell = j === 0 ? "th" : "td",
+          body = face(c, r),
+          level = levelOf(c, r),
+          { style, ...marks } = marksOf(c, r, body, level);
+        return (
+          <Cell
+            key={c.id}
+            scope={j === 0 ? "row" : undefined}
+            data-column={c.id}
+            data-kind={c.kind}
+            data-part={partOf(c)}
+            data-pin={pin.has(c.id) || undefined}
+            data-now={c.now || undefined}
+            {...marks}
+            style={{ ...style, ...stick(c) }}
+            tabIndex={-1}
+            data-copy={String(c.value(r) ?? "")}
+          >
+            {j === 0 && p.onOpen ? (
+              <button type="button" className="hd-open" onClick={openOf(opensNow, r)}>
+                {dress(c, r, body)}
+              </button>
+            ) : (
+              dress(c, r, body)
+            )}
+            {levelWords(level)}
+          </Cell>
+        );
+      });
+    made.now.set(r, cells);
+    return cells;
+  };
   const bar = (p.toolbar || p.name || p.onExport || p.full || filtersOn) && (
     <div className="hd-toolbar">
       {p.toolbar}

@@ -396,8 +396,8 @@ describe("what a row keeps", () => {
     clean();
     const held = left.filter((w) => w.deref()).length;
     expect(left.length).toBeGreaterThan(800);
-    // React's own build for tests holds some of them. With a function in a cell that holds its drawing it is every one.
-    expect(held).toBeLessThan(left.length * 0.75);
+    // Two drawings of some 30 rows. React's own build for tests keeps with each element the functions that made it: where one of them holds the cells before it, it is every one on a busy machine, and a good part on a quiet one.
+    expect(held).toBeLessThan(150);
   });
   it("no rule of the table asks `:has()` for each of its cells: the browser then works out all of them at every step of the scroll", () => {
     const css = readFileSync("src/styles/core.css", "utf8");
