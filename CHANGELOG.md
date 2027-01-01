@@ -6,7 +6,7 @@ Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, 
 
 One repair in the library, for whoever builds an application, and what was written since 0.26.8. Not urgent. The repair was tried in the tests; on no application yet.
 
-- **A long table that scrolls lets the old cells go in development too.** React's build for development keeps with each element the functions that made it, and those of `DataTable` held the cells of the drawing before, these the ones before them: after 80 steps of the wheel on a busy machine all 1,841 cells were still in memory. Now it is 58, those of two drawings. In an application that is built nothing was held this way, and nothing else of the table is different. It was also why the test of this failed now and then.
+- **A long table that scrolls lets the old cells go in development too.** React 19's build for development keeps with each element the functions that made it, and those of `DataTable` held the cells of the drawing before, these the ones before them: after 80 steps of the wheel on a busy machine all 1,841 cells were still in memory. Now it is 58, those of two drawings. In an application that is built nothing piled up this way, and nothing else of the table is different. It was also why the test of this failed now and then.
 
 ### The way of working
 
