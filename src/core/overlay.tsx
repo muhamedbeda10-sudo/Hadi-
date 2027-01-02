@@ -1049,7 +1049,10 @@ export function EdgeGrip({
   useLayoutEffect(() => {
     const both = grip.current?.closest(".hd-beside,.hd-shell");
     if (!both || typeof ResizeObserver === "undefined") return;
-    const see = new ResizeObserver(() => setRoom(both.clientWidth));
+    // Between the list and the panel of an ordinary page there is a gap, which is no room for either.
+    const see = new ResizeObserver(() =>
+      setRoom(both.clientWidth - (parseFloat(getComputedStyle(both).columnGap) || 0)),
+    );
     see.observe(both);
     return () => see.disconnect();
   }, []);

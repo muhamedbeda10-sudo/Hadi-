@@ -479,6 +479,58 @@ await Promise.all(
     ["ar", "light", 800],
   ].map(place),
 );
+/** On a page with room round it the list ends before the panel; one that fills its page runs up to it. However far the edge is pulled, the list keeps its 480 px. */
+const apart = async (how) => {
+  const { page, who, leave, stuck } = await enter("apart", how),
+    now = () =>
+      page.evaluate(() => {
+        const at = (s) => document.querySelector(s).getBoundingClientRect(),
+          [list, table, panel, edge] = [
+            ".hd-beside-main",
+            ".hd-beside-main .hd-table-wrap",
+            ".hd-panel",
+            ".hd-edge",
+          ].map(at),
+          turned = document.querySelector(".hd-root").dir === "rtl",
+          before = (a) => (turned ? a.left - panel.right : panel.left - a.right);
+        return {
+          list: Math.round(before(list)),
+          table: Math.round(before(table)),
+          edge: Math.round(turned ? panel.right - edge.right : edge.left - panel.left),
+          wide: Math.round(list.width),
+          said: +document.querySelector(".hd-edge").getAttribute("aria-valuemax") - Math.round(panel.width),
+        };
+      });
+  try {
+    await page.locator(".hd-beside-main [data-key] .hd-open").nth(2).click();
+    await page.locator(".hd-panel").waitFor();
+    const fills = await now();
+    say(`${who} a list that fills its page runs up to the panel`, fills.table === 0, JSON.stringify(fills));
+    await page.evaluate(() => document.querySelector(".hd-fillpage").classList.replace("hd-fillpage", "hd-page"));
+    await page.waitForTimeout(200);
+    const room = await now();
+    say(
+      `${who} on a page with room round it both stand apart`,
+      room.list === 20 && room.table === 20,
+      JSON.stringify(room),
+    );
+    say(`${who} the grip stays on the panel's edge`, room.edge === fills.edge, JSON.stringify(room));
+    await page.locator(".hd-edge").focus();
+    for (let i = 0; i < 100; i++) await page.keyboard.press(how[0] === "ar" ? "ArrowRight" : "ArrowLeft");
+    await page.waitForTimeout(200);
+    const least = await now();
+    say(`${who} at its widest the list keeps 480 px`, least.wide === 480 && least.said === 0, JSON.stringify(least));
+  } catch (e) {
+    stuck(e);
+  }
+  await leave();
+};
+await Promise.all(
+  [
+    ["en", "light", 1366],
+    ["ar", "dark", 1920],
+  ].map(apart),
+);
 /** Beside a list longer than the window the panel stays in it, and a wheel over it moves the panel alone. */
 const stays = async (how) => {
   const { page, who, leave, stuck } = await enter("stays", how),

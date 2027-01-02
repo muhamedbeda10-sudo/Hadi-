@@ -2,6 +2,14 @@
 
 Versions follow semver. Until 1.0 a middle number (0.**2**.0) may change props, and says how to move over.
 
+## 0.26.10 (2027-01-02)
+
+One repair, reported by one application. Not urgent. Tried in Chromium on the gallery; on no application yet.
+
+- **On a page with room round it a list ends before the panel that is open beside it.** In a `Page` without `fill` the table, and what stands under it, ran right up to the edge of the panel. 20 px now lie between them, where there is room for both (over 900 px). However far the panel's edge is pulled, the list keeps its 480 px beside that. A list that fills its page (`<Page fill>`, `DataPage`), and a `Beside` that holds the whole page with its own room, are as they were.
+
+**How to move over:** nothing has to change. Where the application gave the list or the panel in `Beside` a margin of its own for this, take that out, or the two add up.
+
 ## 0.26.9 (2027-01-01)
 
 One repair in the library, for whoever builds an application, and what was written since 0.26.8. Not urgent. The repair was tried in the tests; on no application yet.

@@ -42,7 +42,9 @@
 .hd-beside{position:relative}
 /* beside a list longer than the window the panel stays in it, under the bar, and a wheel over it moves the panel alone */
 @media screen and (min-width:900.02px){.hd-beside-open>.hd-panel{position:sticky;inset-block-start:var(--hd-beside-top,0px);max-block-size:var(--hd-panel-room,100dvh)}.hd-beside-open>.hd-panel[data-stays]>.hd-panel-body{overscroll-behavior:contain}}
-@media(min-width:900.02px){.hd-beside-open[data-sized]{--hd-panel-now:clamp(300px,var(--hd-panel-size,400px),max(300px,100% - 480px));grid-template-columns:minmax(0,1fr) var(--hd-panel-now)}}
+@media(min-width:900.02px){.hd-beside-open[data-sized]{--hd-panel-now:clamp(300px,var(--hd-panel-size,400px),max(300px,100% - 480px - var(--hd-beside-gap,0px)));grid-template-columns:minmax(0,1fr) var(--hd-panel-now)}}
+/* on a page with room round it the list ends before the panel; a list that fills its page runs up to it */
+@media screen and (min-width:900.02px){.hd-page .hd-beside-open{--hd-beside-gap:var(--hd-space-5);column-gap:var(--hd-beside-gap)}}
 .hd-edge{position:absolute;z-index:calc(var(--hd-z-sticky) + 4);inset-block:0;inline-size:12px;cursor:col-resize;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.hd-beside>.hd-edge{grid-area:1/2;inset-inline-start:-2px}
 .hd-edge::before,.hd-edge::after{content:"";position:absolute;inset-inline-start:1px}.hd-edge::before{inset-block:0;inline-size:2px}.hd-edge::after{inset-block-start:calc(50% - 22px);inset-inline-start:-1px;inline-size:6px;block-size:44px;border:1px solid var(--hd-edge);border-radius:3px;background:var(--hd-surface)}
 .hd-beside>.hd-edge::after{position:sticky;display:block;margin-inline-start:-1px;inset-block-start:calc(var(--hd-grip-at,50%) - 22px)}

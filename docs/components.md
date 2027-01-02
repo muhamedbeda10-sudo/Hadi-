@@ -173,7 +173,7 @@ The details of a row beside the list, which stays usable. Under 900px it takes t
 A list and, when there is one, its side panel. The frame that holds a list and a `SidePanel`.
 
 - **Interaction:** `width` is how wide the panel is, 400px where nothing is said; a panel full of drawings takes 760. With `name` the edge between them has a grip: a mouse pulls it, the arrows move it, a double press puts it back, and the width is kept. The grip stands at the middle of the panel, also beside a long list.
-- **States:** No panel, no empty space. The panel takes at least 300px and leaves the list 480px.
+- **States:** No panel, no empty space. The panel takes at least 300px and leaves the list 480px. On a page with room round it (`Page` without `fill`) 20px lie between the two; a list that fills its page runs up to the panel.
 - **Small screens:** One of the two at a time, without a grip. The list and the page are where they were once the panel closes.
 - **Accessibility:** The grip says its width.
 
